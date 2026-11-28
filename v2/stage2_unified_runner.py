@@ -10,6 +10,10 @@ from pathlib import Path
 from datetime import datetime, timezone
 from collections import Counter
 from urllib.parse import urlencode
+from concurrent.futures import ThreadPoolExecutor
+import re
+import time
+import urllib.error
 
 from v2.playlist_parts_manager import PLAYLIST, ROOT
 from v2.discovery_34_live_contract import probe_queries
@@ -50,18 +54,56 @@ def command(module, relative, timeout):
         return result("OBSERVED" if run.returncode==0 else "INCOMPLETE",
                       exit_code=run.returncode,counts=counts,report_sha256=digest(target.read_bytes()))
 
+def gist_first():
+    from v2.github_source_discovery import discover_gists
+    found, errors, checked = discover_gists()
+    return result("OBSERVED" if checked and not errors else "INCOMPLETE",
+                  gists_checked=checked, gist_sources_found=len(found),
+                  gist_errors=len(errors))
+
+def youtube_live(search=None, verify=None):
+    from v2.youtube_discovery import search as default_search, verify_detailed
+    search, verify = search or default_search, verify or verify_detailed
+    candidates, errors = {}, 0
+    for term in ("TRT haber canlı yayın resmi", "Azərbaycan TV canlı yayım rəsmi",
+                 "official television live news"):
+        rows, error = search(term)
+        errors += bool(error)
+        for row in rows:
+            candidates[row["video_id"]] = row
+    statuses = Counter()
+    for row in list(candidates.values())[:30]:
+        status, reason = verify(row)
+        statuses[status] += 1
+        if reason == "UPSTREAM_RATE_LIMITED":
+            break
+    live = statuses["LIVE_METADATA_VERIFIED"]
+    return result("OBSERVED" if live else "INCOMPLETE", candidates=len(candidates),
+                  checked=sum(statuses.values()), live_verified=live,
+                  search_errors=errors, statuses=dict(statuses),
+                  official_identity_verified=0)
+
 def sources():
     out={}
     out["B01"]=guard(lambda:command("public_source_audit.py","v2/reports/public-source-audit.json",240))
-    out["B03"]=guard(lambda:command("github_source_discovery.py","v2/reports/github-source-discovery.json",360))
+    out["B03"]=guard(gist_first)
+    # Reserve the Gist budget before repository search consumes it.
+    if out["B03"].get("status")=="OBSERVED":
+        repo=guard(lambda:command("github_source_discovery.py","v2/reports/github-source-discovery.json",360))
+        out["B03"]["repository_search"]=repo
+        if repo["status"]!="OBSERVED":
+            out["B03"]["status"]="INCOMPLETE"
     for task,provider in (("B04","gitlab"),("B05","codeberg")):
         def federated(p=provider):
-            d=discover_provider(p,queries=("turkish-iptv","iptv"))
+            d=discover_provider(p,queries=("iptv","m3u","turkish-iptv"))
+            # Existing adapter applies Retry-After, bounded exponential delay
+            # and provider-wide circuit breaker; do not retry an open circuit.
+            
             return result("OBSERVED" if d["status"]=="ok" else "INCOMPLETE",
                           projects=d["projects_discovered"],sources=d["sources_found"],
                           rate_limited=bool(d.get("rate_limited")))
         out[task]=guard(federated)
-    out["B06"]=guard(lambda:command("youtube_discovery.py","v2/reports/youtube-live-candidates.json",240))
+    out["B06"]=guard(youtube_live)
     def directory():
         doc=json.loads(fetch("https://iptv-org.github.io/api/channels.json",25_000_000))
         rows=select_official_sites(doc,worldwide=True)
@@ -93,21 +135,84 @@ def guard(fn):
     except Exception as exc:
         return result("INCOMPLETE",error=type(exc).__name__)
 
-def media(raw, model_dir, limit):
-    rows=inventory(raw,"nonforeign")
-    # Exclude all YEDEKLER and archive records: do not touch the 685 hold.
-    selected=[r for r in rows if "YEDEKLER" not in r["category"].upper()
-              and "ARŞİV" not in r["category"].upper() and r["url"]][:limit]
+HISTORY_SHA="dbdbdc6d1d19d343bdb1b7693649c83537d8dba40e9a6da7ad13e8374102ad99d"
+HISTORY_PLAYLIST="265f368758e75c5b18bc1b936a9792fef36528ba486288ddb35e4e7e23775ecf"
+
+def history_urls(data, expected_sha=HISTORY_SHA):
+    if digest(data)!=expected_sha:
+        raise ValueError("unreviewed historical report")
+    doc=json.loads(data)
+    if not doc.get("complete") or doc.get("playlist_sha256")!=HISTORY_PLAYLIST or doc.get("total")!=1562 or len(doc["results"])!=1562:
+        raise ValueError("incomplete historical coverage")
+    return {r["url_sha256"] for r in doc["results"]
+            if r.get("classification") in ("AV_60S_VERIFIED","AV_60S_LATE_START_VERIFIED")
+            and len(r.get("rounds",[]))==3
+            and all(x.get("healthy_60s") is True for x in r["rounds"])}
+
+def select_media(raw, historical, limit):
+    from v2.playlist_parts_manager import split_records
+    from v2.nonforeign_fresh_full import turkic_hint
+    blocks=split_records(raw)[1]
+    pool=[]
+    for row in inventory(raw,"nonforeign"):
+        if "YEDEKLER" in row["category"].upper() or "ARŞİV" in row["category"].upper() or not row["url"]:
+            continue
+        block=blocks[row["position"]-1]
+        if row["url_sha256"] not in historical:
+            continue
+        head=block.splitlines()[0].decode("utf-8",errors="replace")
+        priority=(turkic_hint(block)=="Belirsiz/diğer",
+                  not bool(re.search(r"(?i)QHD|1440P|ALTYAZ|SUBTITLE|WEBVTT",head)),
+                  row["position"])
+        pool.append((priority,row))
+    # Prefer different channel names, not repeated favorite copies of a URL.
+    selected=[]; seen=set()
+    for _,row in sorted(pool,key=lambda p:p[0]):
+        if row["url_sha256"] not in seen:
+            selected.append(row); seen.add(row["url_sha256"])
+        if len(selected)>=limit:
+            break
+    return selected
+
+def local_measurement(data,fmt):
+    """Measure only bytes already retrieved by the existing safe decoder."""
+    proc=subprocess.run(["/usr/bin/ffprobe","-v","error","-protocol_whitelist","pipe",
+        "-f",fmt,"-show_streams","-of","json","pipe:0"],input=data,
+        stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=30,check=False)
+    if proc.returncode or len(proc.stdout)>1_000_000:
+        return {}
+    streams=json.loads(proc.stdout).get("streams",[])
+    v=next((x for x in streams if x.get("codec_type")=="video"),{})
+    def positive(value):
+        try:
+            return max(0,int(value))
+        except (ValueError,TypeError):
+            return 0
+    return {"width":positive(v.get("width")),"height":positive(v.get("height")),
+            "video_bitrate":positive(v.get("bit_rate")),
+            "subtitle_tracks":sum(x.get("codec_type")=="subtitle" for x in streams)}
+
+def media(raw, model_dir, limit, historical):
+    selected=select_media(raw,historical,limit)
+    if not selected:
+        raise ValueError("no previously verified eligible stream in current main categories")
     exe=get_quality_decoder()
     if not exe or model_dir is None:
         raise ValueError("decoder and pinned model required")
     from faster_whisper import WhisperModel
     from v2.foreign_language_sample import sample
+    # Serial model inference avoids sharing a model across threads.
     model=WhisperModel(str(model_dir),device="cpu",compute_type="int8",local_files_only=True)
+    def observe(data,fmt):
+        value=sample(data,fmt,exe,model)
+        try:
+            value["measurements"]=local_measurement(data,fmt)
+        except (ValueError,OSError,subprocess.TimeoutExpired):
+            value["measurements"]={}
+        return value
     records=[]
     for row in selected:
-        observed=review(row,exe,set(),lambda data,fmt:sample(data,fmt,exe,model))
-        # Never authorize a negative decision, movement or replacement.
+        observed=review(row,exe,historical,observe)
         observed["red_eligible"]=False
         records.append(observed)
     return records
@@ -123,6 +228,12 @@ def summarize_media(records):
          "B29":result("INDEPENDENT_IDENTITY_REQUIRED",verified=0)}
     for task,key in (("B26","asr"),("B27","ocr"),("B28","webvtt")):
         values=[x[key] for x in lang if isinstance(x.get(key),dict)]
+        if key=="asr":
+            values=[v for v in values if v.get("speech_detected") is True]
+        elif key=="ocr":
+            values=[v for v in values if v.get("observations")]
+        else:
+            values=[v for v in values if v.get("cue_count",0)>0]
         out[task]=result("OBSERVED" if values else "INCOMPLETE",observations=len(values),
                          status_counts=dict(Counter(str(x.get("status","UNSPECIFIED")) for x in values)))
     # Existing review has no independently established identity or measured bitrate.
@@ -130,7 +241,8 @@ def summarize_media(records):
     ranked=decide([{"channel_id":None,"url_sha256":r.get("url_sha256"),
                     "identity_evidence_verified":False} for r in records])
     out["B30"]=result("INDEPENDENT_IDENTITY_AND_MEASUREMENTS_REQUIRED",
-                      selected=sum(x["selected"] for x in ranked["decisions"]))
+                      selected=sum(x["selected"] for x in ranked["decisions"]),
+                      measured_samples=sum(bool(x.get("measurements",{}).get("height")) for x in lang))
     return out
 
 def run(raw, source_fn, media_fn, output, mode):
@@ -160,10 +272,12 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument("--output",type=Path,required=True)
     p.add_argument("--model-dir",type=Path,required=True)
-    p.add_argument("--limit",type=int,default=2,choices=range(1,5))
+    p.add_argument("--limit",type=int,default=4,choices=range(1,7))
+    p.add_argument("--history",type=Path,required=True)
     a=p.parse_args()
     raw=PLAYLIST.read_bytes()
-    report=run(raw,sources,lambda:media(raw,a.model_dir,a.limit),a.output,"live")
+    historical=history_urls(a.history.read_bytes())
+    report=run(raw,sources,lambda:media(raw,a.model_dir,a.limit,historical),a.output,"live")
     if PLAYLIST.read_bytes()!=raw:
         raise RuntimeError("playlist changed")
     print(json.dumps(report))

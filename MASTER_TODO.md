@@ -4714,3 +4714,7 @@ Her satırda snapshot/PR referansı, kaynak, okuma sonucu ve çıkarılan kayıt
 
 ## 28 Kasım 2026 — Aşama 2 birleşik koşucu
 B01/B03–B07/B10–B11/B19/B24–B30: mevcut modüller için salt okunur, SHA-bağlı birleşik koşucu ve JSON/Markdown kanıt raporu eklendi. B25 için YEDEKLER ve arşiv örnekleri kapsam dışı. Canlı kabul henüz yapılmadı; bağımsız kimlik ve kalite ölçümü eksikse seçim yok. Aşama 1 run 46143664019 SUCCESS: 2 mevcut EPG ID, 93 program, 0 yeni logo/ID; artifact 15262058240. Playlist değişikliği yok.
+
+
+## 28 Kasım 2026 — Aşama 2 canlı kabul düzeltmesi
+Run 46161762242 FAILURE: 29/34 HTTP kaynak, 5339 yeni doğrulanmamış URL, GitLab 4 kaynak, Codeberg rate limit, 0 tam AV/ASR/OCR/WebVTT. SHA doğrulamalı 26 Kasım raporu üzerinden yalnız mevcut ana kategorilerdeki geçmiş tam AV URL'leri seçilir; Türkî/QHD/altyazı etiketleri öncelik ipucudur, gerçek çözünürlük yerel ffprobe ile ölçülür. Gist önce, Codeberg genel arama ve mevcut 429 devre kesici, YouTube gerçek canlı metadata kontrolü. B25 korunur. Canlı sonuçlar, bağımsız kimlik, DASH ve kalite seçimi henüz kabul edilmedi. Playlist değişikliği yok.
