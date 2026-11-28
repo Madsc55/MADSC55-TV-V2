@@ -23,6 +23,7 @@ from v2.stage1_metadata_refresh import fetch
 from v2.nonforeign_fresh_full import inventory, review
 from v2.yedekler_quality_review import get_quality_decoder
 from v2.stream_quality_decision import decide
+from v2.stage2_subtitle_rendition import observe_rendition
 
 TASKS = ("B01","B03","B04","B05","B06","B07","B10","B11","B19","B24",
          "B25","B26","B27","B28","B29","B30")
@@ -288,6 +289,10 @@ def media(raw, model_dir, limit, historical):
                 observed["publisher_identity"]=publisher_identity(row,index)
             except Exception as exc:
                 observed["publisher_identity"]={"error":type(exc).__name__}
+        try:
+            observed["subtitle_rendition"] = observe_rendition(row["url"])
+        except Exception as exc:
+            observed["subtitle_rendition"] = {"status": "READ_ERROR", "error": type(exc).__name__}
         records.append(observed)
     return records
 
@@ -301,6 +306,7 @@ def summarize_media(records):
         else:
             lang.extend(e["language_review"] for rnd in r.get("rounds",[])
                         for e in rnd.get("evidence",[]) if isinstance(e.get("language_review"),dict))
+    lang.extend({"webvtt": r["subtitle_rendition"]} for r in records if "subtitle_rendition" in r)
     av=sum(r.get("healthy_rounds")==3 for r in records)
     out={"B19":result("OBSERVED" if av else "INCOMPLETE",samples=len(records),three_round_av=av),
          "B24":result("OBSERVED" if attempts else "INCOMPLETE",attempts=len(attempts),
