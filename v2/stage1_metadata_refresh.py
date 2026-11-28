@@ -16,6 +16,7 @@ from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from html.parser import HTMLParser
+from itertools import islice
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
@@ -264,7 +265,16 @@ def build_guide(active, rows, proposals):
                         ET.SubElement(node,name).text = val[:16000]
     return root, len(existing), len(new), len(seen)
 
-def run(output):
+def publisher_batches(groups, batch_count):
+    remaining = iter(groups)
+    for _ in range(batch_count):
+        batch = list(islice(remaining, MAX_PUBLISHER_PAGES))
+        if not batch:
+            break
+        yield batch
+
+
+def run(output, batch_count=1):
     raw = PLAYLIST.read_bytes()
     rows = playlist_rows(raw)
     valid = [r for r in rows if not r.get("invalid")]
@@ -312,7 +322,6 @@ def run(output):
     grouped = defaultdict(list)
     for r,m in eligible:
         grouped[(r["url"],m[0],r["tvg_id"],r["logo"])].append((r,m))
-    selected = list(grouped.values())[:MAX_PUBLISHER_PAGES]
     def check(group):
         row,match = group[0]
         try:
@@ -322,8 +331,14 @@ def run(output):
             return [dict(p,position=r["position"],record_sha256=r["record_sha256"]) for r,_ in group]
         except Exception:
             return []
+    proposals = []
+    checked = 0
     with ThreadPoolExecutor(max_workers=4) as pool:
-        proposals = [p for group in pool.map(check,selected) for p in group]
+        for batch in publisher_batches(grouped.values(), batch_count):
+            for verified in pool.map(check, batch):
+                proposals.extend(verified)
+            checked += len(batch)
+            print(f"Publisher groups checked: {checked}/{len(grouped)}", flush=True)
     proposals.sort(key=lambda p:p["position"])
     guide,existing,new,programmes = build_guide(active,valid,proposals)
     if PLAYLIST.read_bytes() != raw:
@@ -333,7 +348,7 @@ def run(output):
               "missing_tvg_id":sum(not r["tvg_id"] for r in valid),
               "missing_logo":sum(not r["logo"] for r in valid),
               "directory_exact_candidates":len(candidates),
-              "publisher_checks_selected":len(selected),"publisher_checks_pending":len(grouped)-len(selected),
+              "publisher_checks_selected":checked,"publisher_checks_pending":len(grouped)-checked,
               "existing_exact_current_epg_ids":existing,"proposed_new_epg_ids":new,
               "proposed_tvg_id_records":sum("tvg_id" in p["changes"] for p in proposals),
               "proposed_logo_records":sum("logo" in p["changes"] for p in proposals),
@@ -352,7 +367,9 @@ def run(output):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output",type=Path,required=True)
-    run(parser.parse_args().output)
+    parser.add_argument("--publisher-batches", type=int, choices=range(1, 11), default=1)
+    args = parser.parse_args()
+    run(args.output, args.publisher_batches)
 
 if __name__ == "__main__":
     main()
