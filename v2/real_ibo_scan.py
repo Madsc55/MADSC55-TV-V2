@@ -729,19 +729,23 @@ def main():
     # Resume is bound to the exact stream URL, authentic AES ciphertext and a
     # short evidence lifetime. Previous AV proof remains tagged as previous-run
     # evidence; it is never labeled as a new FFmpeg decode in this invocation.
-    from scan_checkpoint import checkpoint_row, load_resume_history, save_progress
+    from scan_checkpoint import checkpoint_row, partition_resume_history, read_progress_rows, save_progress
     checkpoint_path = args.inventory.parent / 'ibo-scan-progress.enc'
-    recent, expired_failures = {}, {}
+    baseline = {}
     if args.resume_checkpoint is not None:
-        recent, expired_failures = load_resume_history(
+        baseline = read_progress_rows(
             args.resume_checkpoint, os.environ['V2_ARCHIVE_PASSPHRASE'],
             worldwide=args.worldwide)
+    recent, expired_failures = partition_resume_history(baseline)
     retry_history = {**expired_failures, **recent}
     retry_urls, eligible_retries = select_checkpoint_retry_urls(
         retry_history, candidates, args.retry_failed_limit)
     deferred_urls = (expired_failures.keys() & candidates.keys()) - retry_urls
     # A periodic save must also retain inherited rows that the pool has yet to visit.
     progress_rows = {url: row for url, row in retry_history.items() if url in candidates}
+    # Retain the authenticated observation ledger even for expired or absent URLs.
+    progress_rows.update({url: row for url, row in baseline.items()
+                          if row["diagnostics"].get("fresh_av_history")})
     resumed_urls = set()
     resumed_verified_urls = set()
     successfully_retried_urls = set()
@@ -757,6 +761,9 @@ def main():
             return url, result, prior['diagnostics'], True, prior['checked_at']
         diagnostics = {}
         result = check_hls(candidate, args.timeout, diagnostics)
+        history = baseline.get(url, {}).get("diagnostics", {}).get("fresh_av_history")
+        if history:
+            diagnostics["fresh_av_history"] = history
         return url, result, diagnostics, False, time.time()
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as pool:
         for url, result, diagnostics, reused, checked_at in pool.map(

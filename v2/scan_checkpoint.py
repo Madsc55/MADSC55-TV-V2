@@ -50,7 +50,11 @@ def load_failed_retry_candidates(path, passphrase, *, worldwide, now=None):
 
 def load_resume_history(path, passphrase, *, worldwide, now=None):
     """Read one authenticated snapshot, separating current evidence from retry history."""
-    rows = _read_progress_rows(path, passphrase, worldwide=worldwide)
+    rows = read_progress_rows(path, passphrase, worldwide=worldwide)
+    return partition_resume_history(rows, now=now)
+
+
+def partition_resume_history(rows, *, now=None):
     now = time.time() if now is None else now
     recent, expired_failures = {}, {}
     for url, row in rows.items():
@@ -62,7 +66,7 @@ def load_resume_history(path, passphrase, *, worldwide, now=None):
     return recent, expired_failures
 
 
-def _read_progress_rows(path, passphrase, *, worldwide):
+def read_progress_rows(path, passphrase, *, worldwide):
     path = Path(path)
     if path.is_symlink():
         raise ValueError("Symlinked scan checkpoint refused")
@@ -96,6 +100,9 @@ def _read_progress_rows(path, passphrase, *, worldwide):
             raise ValueError("Duplicate checkpoint URL")
         accepted[url] = item
     return accepted
+
+
+_read_progress_rows = read_progress_rows
 
 
 def save_progress(path, passphrase, *, worldwide, rows):
