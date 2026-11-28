@@ -1223,7 +1223,7 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15147217790/zip" > "$RUNNER_TEMP/stage2-history.zip"
           echo "42c8a2481fda6989bc8a351ae370f6af11a52207f7e64a9c3c3ca29e7a22eab5  $RUNNER_TEMP/stage2-history.zip" | sha256sum --check
           unzip -p "$RUNNER_TEMP/stage2-history.zip" fresh-summary.json > "$RUNNER_TEMP/stage2-history.json"
-          echo "dbdbdc6d1d19d343bdb1b7693649c83537d8dba40e9a6da7ad13e8374102ad99d  $RUNNER_TEMP/stage2-history.json" | sha256sum --check
+          PYTHONPATH=v2:. python -c 'import sys; from pathlib import Path; from v2.stage2_unified_runner import verify_history_digest; verify_history_digest(Path(sys.argv[1]).read_bytes()); print("Stage 2 history SHA-256 verified")' "$RUNNER_TEMP/stage2-history.json"
       - run: PYTHONPATH=v2:. python v2/stage2_unified_runner.py --model-dir "$RUNNER_TEMP/stage2-model" --history "$RUNNER_TEMP/stage2-history.json" --output "$RUNNER_TEMP/stage2-evidence"
       - uses: actions/upload-artifact@v4
         if: always()

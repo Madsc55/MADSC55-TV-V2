@@ -4718,3 +4718,9 @@ B01/B03–B07/B10–B11/B19/B24–B30: mevcut modüller için salt okunur, SHA-b
 
 ## 28 Kasım 2026 — Aşama 2 canlı kabul düzeltmesi
 Run 46161762242 FAILURE: 29/34 HTTP kaynak, 5339 yeni doğrulanmamış URL, GitLab 4 kaynak, Codeberg rate limit, 0 tam AV/ASR/OCR/WebVTT. SHA doğrulamalı 26 Kasım raporu üzerinden yalnız mevcut ana kategorilerdeki geçmiş tam AV URL'leri seçilir; Türkî/QHD/altyazı etiketleri öncelik ipucudur, gerçek çözünürlük yerel ffprobe ile ölçülür. Gist önce, Codeberg genel arama ve mevcut 429 devre kesici, YouTube gerçek canlı metadata kontrolü. B25 korunur. Canlı sonuçlar, bağımsız kimlik, DASH ve kalite seçimi henüz kabul edilmedi. Playlist değişikliği yok.
+
+
+## 28 Kasım 2026 — Aşama 2 checksum düzeltmesi
+Run 46172966590: ZIP SHA kontrolü başarılı; JSON sha256sum stdin format hatası nedeniyle canlı koşucu başlamadı. Artifact 15147217790 içindeki fresh-summary.json (4.183.980 bayt) doğrudan okunarak SHA-256 dbdbdc6d1d19d343bdb1b7693649c83537d8ba40e9a6da7ad13e8374102ad99d doğrulandı. CI JSON doğrulaması Python hashlib tabanlı ortak fonksiyona taşındı; bozuk hash ve değiştirilmiş içerik reddedilir. Canlı kabul henüz açık. Ana playlist ve yabancı arşiv işlerine dokunulmadı.
+
+PR #810 takip düzeltmesi: orijinal artifact 15147217790 ZIP içindeki 4.183.980 bayt fresh-summary.json yerel hashlib ile yeniden ölçüldü; 65 karakterli yanlış sabit gerçek 64 karakterli digest ile değiştirildi. CI doğrulaması bekleniyor.

@@ -40,3 +40,22 @@ class Stage2Tests(unittest.TestCase):
         report=summarize_media([r])
         for task in ("B26","B27","B28"):
             self.assertEqual(report[task]["observations"],0)
+
+    def test_history_digest_format_and_bytes(self):
+        import hashlib
+        from v2.stage2_unified_runner import verify_history_digest, HISTORY_SHA
+        self.assertRegex(HISTORY_SHA, r"^[0-9a-f]{64}$")
+        data=b"historical report fixture"
+        expected=hashlib.sha256(data).hexdigest()
+        verify_history_digest(data,expected)
+        for invalid in (expected+"0",expected[:-1],"x"*64):
+            with self.assertRaises(ValueError):
+                verify_history_digest(data,invalid)
+        with self.assertRaises(ValueError):
+            verify_history_digest(data+b"changed",expected)
+
+    def test_ci_uses_python_history_verification(self):
+        workflow=(Path(__file__).resolve().parents[1]/".github/workflows/ci.yml").read_text()
+        job=workflow.split("  stage2-unified-live:",1)[1]
+        self.assertIn("verify_history_digest(Path(sys.argv[1]).read_bytes())",job)
+        self.assertNotRegex(job,r'echo "[0-9a-f]+  .*stage2-history\.json"')

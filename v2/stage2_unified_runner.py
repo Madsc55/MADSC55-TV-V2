@@ -135,12 +135,17 @@ def guard(fn):
     except Exception as exc:
         return result("INCOMPLETE",error=type(exc).__name__)
 
-HISTORY_SHA="dbdbdc6d1d19d343bdb1b7693649c83537d8dba40e9a6da7ad13e8374102ad99d"
+HISTORY_SHA="dbdbdc6d1d19d343bdb1b7693649c83537d8ba40e9a6da7ad13e8374102ad99d"
 HISTORY_PLAYLIST="265f368758e75c5b18bc1b936a9792fef36528ba486288ddb35e4e7e23775ecf"
 
-def history_urls(data, expected_sha=HISTORY_SHA):
+def verify_history_digest(data, expected_sha=HISTORY_SHA):
+    if not re.fullmatch(r"[0-9a-f]{64}", expected_sha):
+        raise ValueError("invalid historical checksum format")
     if digest(data)!=expected_sha:
         raise ValueError("unreviewed historical report")
+
+def history_urls(data, expected_sha=HISTORY_SHA):
+    verify_history_digest(data, expected_sha)
     doc=json.loads(data)
     if not doc.get("complete") or doc.get("playlist_sha256")!=HISTORY_PLAYLIST or doc.get("total")!=1562 or len(doc["results"])!=1562:
         raise ValueError("incomplete historical coverage")
