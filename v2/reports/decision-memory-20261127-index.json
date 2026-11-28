@@ -41,8 +41,17 @@
     "production_security_gate": "success"
   },
   "limits": [
-    "Artifact expires; permanent independent encrypted backup not established by this index.",
+    "The GitHub artifact expires after 90 days. A separately retrieved external recovery copy matched the pinned ZIP digest.",
     "Continuous discovery-engine use of updated ledger has not been demonstrated.",
     "Receipt is historical and cannot certify later playlist revisions."
-  ]
+  ],
+  "external_recovery_copy": {
+    "provider": "Google Drive",
+    "archive_name": "madsc-authenticated-decisions-20261127.zip",
+    "verified_on_utc": "2026-11-28",
+    "archive_bytes": 22035701,
+    "retrieved_sha256": "ef54521aa1d55079eef9111c521a846113cf9d346ef461448b6defbdd41b8031",
+    "retrieved_bytes_equal_source": true,
+    "decryption_performed_on_external_copy": false
+  }
 }

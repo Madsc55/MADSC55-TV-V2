@@ -9,6 +9,12 @@ Durum sözlüğü: **Güncel** = halen geçerli koruma veya açık kayıt; **Tar
 Tarama kapsamı: main ağacındaki tüm .md/.txt/.json/.yml/.yaml dosyaları, açık Issue ve açık PR'lar; açık PR'ların değişen not dosyaları ayrıca. Dosya bazlı tarama fihristi en altta. Makine verilerindeki kanal başına URL/logo/pozisyon satırları ayrı kullanıcı görevi değildir; görev, not, açıklama, durum ve kural alanları indekslenir. Sadece aynı kaynak içindeki yapı satırları (örneğin JSON parantezleri) ayıklanır.
 
 
+## 29 Kasım 2026 — Kurulum ve kurtarma kanıtı
+
+- B22/B23 şifreli karar paketi, projenin bağımsız kurtarma klasörüne kaydedildi. Drive üzerinden geri okunan 22.035.701 bayt, #803 kaynak ZIP dosyasıyla bire bir eşleşti. [Kurtarma makbuzu](v2/reports/decision-memory-20261127-index.json). Keşif motorunun güncel defteri sürekli kullanımı açık.
+- B28 ayrı HLS WebVTT yolu [#812](https://github.com/Madsc55/MADSC55-TV-V2/pull/812) ile birleşti. [Canlı doğrulama](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/46201842850).
+- Aşama 1 ilk çalışmada 200 yayıncı grubu kontrol etti, 1.436 grup bekledi. İki güncel EPG kimliğinde 93 program bulundu. Yeni logo ve TVG-ID önerisi sıfır. [#813](https://github.com/Madsc55/MADSC55-TV-V2/pull/813) aynı kaynaklarla dört işçi ve en fazla on tur destekler. [Genişletilmiş canlı çalışma](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/46201976947).
+
 ## 28 Kasım 2026 — Aşama 1 gerçek karar aktarımı ve metadata kabul sınırı
 
 - B22/B23: [PR #803](https://github.com/Madsc55/MADSC55-TV-V2/pull/803) main merge 985676bbd79876385c531e14ea1851b0f778c633. [Gerçek aktarım ve ayrı runner restore](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/46060758978) SUCCESS; [Production Security Gate](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/46060758906) SUCCESS. Gerçek iş makbuzlarının sayıları birebir eşleşiyor: 28.844 checkpoint satırı korundu ve geri okundu; 8.696 önceki olumlu sonuç korundu; 3.952 gözlem, 1.588 URL; 747 eşleşen URL'ye 1.494 gözlem, 841 eşleşmeyen URL'ye 2.458 gözlem ayrı şifreli defter; tekrar uygulama 0. Kalıcı makbuz/referans indeksi: [v2/reports/decision-memory-20261127-index.json](v2/reports/decision-memory-20261127-index.json). Aktarım ve bağımsız restore kabulü tamamlandı; artifact 90 günle sınırlı, kalıcı şifreli depolama ve sürekli motor entegrasyonu ayrı açık kabul.
