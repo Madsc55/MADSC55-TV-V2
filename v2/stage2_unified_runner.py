@@ -72,17 +72,19 @@ def youtube_live(search=None, verify=None):
         errors += bool(error)
         for row in rows:
             candidates[row["video_id"]] = row
-    statuses = Counter()
+    statuses, reasons = Counter(), Counter()
     for row in list(candidates.values())[:30]:
         status, reason = verify(row)
         # Do not retry sign-in, access denial or throttling with alternative endpoints.
         statuses[status] += 1
+        if reason:
+            reasons[reason]+=1
         if reason == "UPSTREAM_RATE_LIMITED":
             break
     live = statuses["LIVE_METADATA_VERIFIED"]
     return result("OBSERVED" if live else "INCOMPLETE", candidates=len(candidates),
                   checked=sum(statuses.values()), live_verified=live,
-                  search_errors=errors, statuses=dict(statuses),
+                  search_errors=errors, statuses=dict(statuses), failure_reasons=dict(reasons),
                   official_identity_verified=0)
 
 def codeberg_raw_fallback(read=fetch):
@@ -124,8 +126,14 @@ def sources():
                           projects=d["projects_discovered"],sources=d["sources_found"],
                           rate_limited=bool(d.get("rate_limited")))
         out[task]=guard(federated)
-        if provider=="codeberg" and not out[task].get("rate_limited"):
-            out[task]["raw_fallback"]=guard(codeberg_raw_fallback)
+        if provider=="codeberg":
+            if not out[task].get("rate_limited"):
+                out[task]["raw_fallback"]=guard(codeberg_raw_fallback)
+            else:
+                out[task]["raw_fallback"]={"status":"DEFERRED_PROVIDER_CIRCUIT_OPEN"}
+            out[task]["alternative_discovery"]= {"provider":"configured_public_sources",
+                "status":"UNVERIFIED_CANDIDATES_ONLY",
+                "candidate_count":out["B01"].get("counts",{}).get("new_candidate_urls_not_in_main_unverified",0)}
     out["B06"]=guard(youtube_live)
     def directory():
         doc=json.loads(fetch("https://iptv-org.github.io/api/channels.json",25_000_000))
@@ -202,6 +210,24 @@ def select_media(raw, historical, limit):
             break
     return selected
 
+def packet_video_bitrate(packets):
+    """Elementary video packet bytes over observed DTS span, not container bitrate."""
+    import math
+    valid=[]
+    for p in packets:
+        try:
+            t=float(p["dts_time"]); size=int(p["size"]); duration=float(p.get("duration_time",0))
+            if math.isfinite(t) and math.isfinite(duration) and size>0 and 0<=duration<=2:
+                valid.append((t,size,duration))
+        except (ValueError,TypeError,KeyError):
+            continue
+    if len(valid)<2:
+        return 0
+    span=max(t+d for t,s,d in valid)-min(t for t,s,d in valid)
+    if not 10<=span<=120:
+        return 0
+    return int(sum(s for t,s,d in valid)*8/span)
+
 def local_measurement(data,fmt):
     """Measure only bytes already retrieved by the existing safe decoder."""
     proc=subprocess.run(["/usr/bin/ffprobe","-v","error","-protocol_whitelist","pipe",
@@ -216,16 +242,72 @@ def local_measurement(data,fmt):
             return max(0,int(value))
         except (ValueError,TypeError):
             return 0
+    bitrate=positive(v.get("bit_rate"))
+    method="stream_reported" if bitrate else "unavailable"
+    if not bitrate and v:
+        packet=subprocess.run(["/usr/bin/ffprobe","-v","error","-protocol_whitelist","pipe",
+            "-f",fmt,"-select_streams","v:0","-show_packets","-show_entries",
+            "packet=dts_time,duration_time,size","-of","json","pipe:0"],input=data,
+            stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=30,check=False)
+        if packet.returncode==0 and len(packet.stdout)<=8_000_000:
+            bitrate=packet_video_bitrate(json.loads(packet.stdout).get("packets",[]))
+            if bitrate:
+                method="video_packet_bytes_per_observed_second"
     return {"width":positive(v.get("width")),"height":positive(v.get("height")),
-            "video_bitrate":positive(v.get("bit_rate")),
+            "video_bitrate":bitrate,"bitrate_method":method,
             "subtitle_tracks":sum(x.get("codec_type")=="subtitle" for x in streams)}
+
+def language_tracks(data,fmt,exe,model,runner=None,transcriber=None):
+    """Independent local track analysis; one engine failure cannot erase others."""
+    from v2.spoken_language_sample_review import transcribe_sample
+    from v2.backup_text_evidence import inspect_text_observations
+    from v2.turkish_webvtt_evidence import review_decoded_cues
+    runner=runner or subprocess.run
+    transcriber=transcriber or transcribe_sample
+    def decode(args):
+        return runner([str(exe),"-nostdin","-hide_banner","-loglevel","error",
+            "-threads","1","-protocol_whitelist","pipe","-f",fmt,"-i","pipe:0",*args],
+            input=data,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=45,check=False)
+    def asr():
+        p=decode(["-map","0:a:0","-t","20","-ac","1","-ar","16000","-f","wav","pipe:1"])
+        if p.returncode or not 16000<len(p.stdout)<1000000:
+            return {"status":"AUDIO_UNAVAILABLE"}
+        with tempfile.TemporaryDirectory() as work:
+            wav=Path(work)/"sample.wav"
+            wav.write_bytes(p.stdout)
+            return transcriber(wav,model)
+    def ocr():
+        p=decode(["-map","0:v:0","-frames:v","1","-vf","scale=640:-2","-f","image2pipe","-vcodec","png","pipe:1"])
+        if p.returncode or not 0<len(p.stdout)<4000000:
+            return {"status":"FRAME_UNAVAILABLE"}
+        q=runner(["tesseract","stdin","stdout","-l","tur+eng"],input=p.stdout,
+                 stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=25,check=False)
+        text=q.stdout.decode("utf-8",errors="replace")[:4096].strip()
+        if q.returncode or not any(c.isalpha() for c in text):
+            return {"status":"NO_TEXT"}
+        return {"status":"OCR_HINT",**inspect_text_observations([{"kind":"OCR","text":text}])}
+    def webvtt():
+        p=decode(["-map","0:s:0","-t","60","-c:s","webvtt","-f","webvtt","pipe:1"])
+        if p.returncode or not 0<len(p.stdout)<=262144:
+            return {"status":"SUBTITLE_UNAVAILABLE"}
+        return {"status":"DECODED_CUES",**review_decoded_cues(p.stdout.decode("utf-8",errors="replace"),"",60000)}
+    out={}
+    for key,fn in (("asr",asr),("ocr",ocr),("webvtt",webvtt)):
+        try:
+            out[key]=fn()
+        except Exception as exc:
+            # No exception messages: they may contain media identifiers.
+            import traceback
+            frames=traceback.extract_tb(exc.__traceback__)
+            out[key]={"status":"SAMPLE_ERROR","error":type(exc).__name__,
+                      "location":Path(frames[-1].filename).name+":"+str(frames[-1].lineno)}
+    return out
 
 def observe_local(data, fmt, exe, model, sampler=None, measure=None):
     """Analyze the exact bytes from the safe AV collector; never publish media."""
     if fmt not in ("mov","mpegts") or not 0<len(data)<=72*1024*1024:
         return {"capture_status":"INVALID_SAMPLE"}
-    from v2.foreign_language_sample import sample
-    sampler,measure=sampler or sample,measure or local_measurement
+    sampler,measure=sampler or language_tracks,measure or local_measurement
     with tempfile.TemporaryDirectory(prefix="stage2-media-") as work:
         path=Path(work)/("sample.mp4" if fmt=="mov" else "sample.ts")
         path.write_bytes(data)
@@ -327,12 +409,29 @@ def summarize_media(records):
         out[task]=result("OBSERVED" if values else "INCOMPLETE",observations=len(values),
                          status_counts=dict(Counter(str(x.get("status","UNSPECIFIED")) for x in values)),
                          attempted_statuses=dict(Counter(str(x[key].get("status","UNSPECIFIED")) for x in lang if isinstance(x.get(key),dict))))
-    # Existing review has no independently established identity or measured bitrate.
-    # Run selection fail-closed rather than fabricate these prerequisites.
-    ranked=decide([{"channel_id":None,"url_sha256":r.get("url_sha256"),
-                    "identity_evidence_verified":False} for r in records])
+    # Publisher page corroboration alone is not decoded broadcast identity.
+    # Preserve the verified-identity gate and provide non-production rankings.
+    rows=[]
+    for r in records:
+        identity=r.get("publisher_identity",{})
+        for rnd in r.get("rounds",[]):
+            for e in rnd.get("evidence",[]):
+                m=e.get("language_review",{}).get("measurements",{})
+                if not isinstance(m,dict):
+                    continue
+                rows.append({**m,**identity,"url_sha256":r.get("url_sha256"),
+                    "decoded_video":e.get("video") is True and e.get("full_sample") is True,
+                    "decoded_audio":e.get("audio") is True and e.get("full_sample") is True,
+                    "startup_seconds":e.get("startup_seconds")})
+    ranked=decide(rows)
+    candidates=[x for x in rows if x.get("decoded_video") and x.get("decoded_audio")
+                and x.get("height",0)>0 and x.get("width",0)>0 and x.get("video_bitrate",0)>0
+                and isinstance(x.get("startup_seconds"),(int,float))]
+    candidates.sort(key=lambda x:(-x["height"],-x["width"],-x["video_bitrate"],x["startup_seconds"]))
+    quality_preview=[{k:x[k] for k in ("height","width","video_bitrate","startup_seconds")} for x in candidates]
     out["B30"]=result("INDEPENDENT_IDENTITY_AND_MEASUREMENTS_REQUIRED",
                       selected=sum(x["selected"] for x in ranked["decisions"]),
+                      unverified_quality_preview=quality_preview,
                       measured_samples=sum(bool(x.get("measurements",{}).get("height")) for x in lang),
                       measurements=[x["measurements"] for x in lang if x.get("measurements",{}).get("height")],
                       startup_seconds=[e["startup_seconds"] for e in attempts if e.get("startup_seconds") is not None])
