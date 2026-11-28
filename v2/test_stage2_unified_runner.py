@@ -102,3 +102,38 @@ class Stage2Tests(unittest.TestCase):
         documents[base + "master.m3u8"] = master.replace("sub.m3u8", "//other.example/sub.m3u8")
         with self.assertRaises(ValueError):
             observe()
+
+    def test_isolated_typeerror_does_not_erase_ocr_or_subtitles(self):
+        from types import SimpleNamespace
+        from v2.stage2_unified_runner import language_tracks
+        def runner(args,**kwargs):
+            if args[0]=="tesseract":
+                payload="Türkçe haber".encode()
+            elif "0:a:0" in args:
+                payload=b"a"*32000
+            elif "0:v:0" in args:
+                payload=b"image"
+            else:
+                payload=b"WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nHello\n"
+            return SimpleNamespace(returncode=0,stdout=payload)
+        def asr(wav,model):
+            self.assertIsInstance(wav,Path)
+            self.assertEqual(wav.read_bytes(),b"a"*32000)
+            raise TypeError("fixture")
+        value=language_tracks(b"sample","mpegts",Path("/usr/bin/ffmpeg"),None,runner,asr)
+        self.assertEqual(value["asr"]["error"],"TypeError")
+        self.assertEqual(len(value["ocr"]["observations"]),1)
+        self.assertEqual(value["webvtt"]["cue_count"],1)
+
+    def test_bitrate_uses_video_packets_and_observed_duration(self):
+        from v2.stage2_unified_runner import packet_video_bitrate
+        packets=[{"dts_time":str(i),"duration_time":"1","size":"125000"} for i in range(20)]
+        self.assertEqual(packet_video_bitrate(packets),1000000)
+        self.assertEqual(packet_video_bitrate(packets[:2]),0)
+
+    def test_youtube_failure_reason_is_reported(self):
+        from v2.stage2_unified_runner import youtube_live
+        report=youtube_live(lambda _:([{"video_id":"abcdefghijk"}],None),
+                            lambda _:("UNVERIFIED","SIGN_IN_REQUIRED"))
+        self.assertEqual(report["live_verified"],0)
+        self.assertEqual(report["failure_reasons"],{"SIGN_IN_REQUIRED":1})
