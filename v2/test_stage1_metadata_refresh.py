@@ -17,6 +17,15 @@ class Stage1MetadataTests(unittest.TestCase):
         self.logos = [{"channel":"TV.tr","in_use":True,"url":"https://tv.example/logo.png"}]
         self.xml = b'<tv><channel id="TV.tr"/><programme channel="TV.tr" start="20261128110000 +0000" stop="20261128130000 +0000"><title>News</title></programme></tv>'
         self.page = b'<title>TV</title><video src="/live.m3u8"></video><img src="/logo.png" alt="TV">'
+    def test_publisher_batches_cover_following_pages_without_replay(self):
+        from v2.stage1_metadata_refresh import publisher_batches
+        groups = range(1636)
+        batches = list(publisher_batches(groups, 10))
+        self.assertEqual([len(batch) for batch in batches], [200] * 8 + [36])
+        self.assertEqual([item for batch in batches for item in batch], list(groups))
+        self.assertEqual(list(publisher_batches(groups, 1)), [list(range(200))])
+        self.assertEqual(list(publisher_batches([], 10)), [])
+
     def test_fresh_not_stale(self):
         claimed, fresh = collect_feed(feed_xml(self.xml),{"TV.tr"},self.now)
         self.assertEqual(claimed,{"TV.tr"})
