@@ -327,6 +327,12 @@ class ScannerOfflineTests(unittest.TestCase):
         for name, stamp in (("recent-av", recent), ("expired-av", old)):
             rows[urls[name]] = scan_checkpoint.checkpoint_row(urls[name], good, {}, checked_at=stamp)
 
+        attached = {"historical-run/2": {"date": "2026-11-26"}}
+        absent = "https://example.org/archived-history.m3u8"
+        rows[absent] = scan_checkpoint.checkpoint_row(absent, None, {}, checked_at=old)
+        for url in (urls["check-av"], urls["expired-av"], absent):
+            rows[url]["diagnostics"]["fresh_av_history"] = attached
+
         def probe(entry, timeout, diagnostics):
             diagnostics["last_http_status"] = 200
             return {**entry, **good} if entry["url"] == urls["check-av"] else None
@@ -368,6 +374,10 @@ class ScannerOfflineTests(unittest.TestCase):
                 if budget:
                     expected.append(urls["check-av"])
                 self.assertCountEqual([call.args[0]["url"] for call in network.call_args_list], expected)
+                final = scan_checkpoint.read_progress_rows(root / "ibo-scan-progress.enc", secret, worldwide=False)
+                for url in (urls["check-av"], urls["expired-av"], absent):
+                    self.assertEqual(final[url]["diagnostics"]["fresh_av_history"], attached)
+                self.assertEqual(final[absent], rows[absent])
                 self.assertEqual(saved[0][urls["timeout"]], rows[urls["timeout"]])
                 self.assertEqual(saved[0][urls["recent-av"]], rows[urls["recent-av"]])
                 result = json.loads(report.read_text())
