@@ -1195,9 +1195,10 @@ jobs:
     name: Stage 2 bounded read-only production evidence
     if: github.event_name == 'push' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.ref == 'refs/heads/main' && github.actor == 'Madsc55' && contains(github.event.head_commit.message, '[stage2-unified-live]')
     runs-on: ubuntu-24.04
-    timeout-minutes: 65
+    timeout-minutes: 120
     permissions:
       contents: read
+      actions: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -1213,7 +1214,17 @@ jobs:
           mkdir -p "$RUNNER_TEMP/stage2-model"
           python -c 'from huggingface_hub import snapshot_download; import os; snapshot_download("Systran/faster-whisper-tiny",local_dir=os.environ["RUNNER_TEMP"]+"/stage2-model",allow_patterns=["config.json","model.bin","tokenizer.json","vocabulary.txt"])'
           (cd "$RUNNER_TEMP/stage2-model" && sha256sum --check "$GITHUB_WORKSPACE/v2/foreign_whisper_tiny.sha256")
-      - run: PYTHONPATH=v2:. python v2/stage2_unified_runner.py --model-dir "$RUNNER_TEMP/stage2-model" --output "$RUNNER_TEMP/stage2-evidence"
+      - name: Retrieve reviewed November 26 positive AV history
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15147217790/zip" > "$RUNNER_TEMP/stage2-history.zip"
+          echo "42c8a2481fda6989bc8a351ae370f6af11a52207f7e64a9c3c3ca29e7a22eab5  $RUNNER_TEMP/stage2-history.zip" | sha256sum --check
+          unzip -p "$RUNNER_TEMP/stage2-history.zip" fresh-summary.json > "$RUNNER_TEMP/stage2-history.json"
+          echo "dbdbdc6d1d19d343bdb1b7693649c83537d8dba40e9a6da7ad13e8374102ad99d  $RUNNER_TEMP/stage2-history.json" | sha256sum --check
+      - run: PYTHONPATH=v2:. python v2/stage2_unified_runner.py --model-dir "$RUNNER_TEMP/stage2-model" --history "$RUNNER_TEMP/stage2-history.json" --output "$RUNNER_TEMP/stage2-evidence"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

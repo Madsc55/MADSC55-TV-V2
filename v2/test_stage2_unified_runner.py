@@ -21,3 +21,22 @@ class Stage2Tests(unittest.TestCase):
             run(b"fixture",lambda:{},lambda:[],Path("unused"),"live")
     def test_no_evidence_is_not_pass(self):
         self.assertEqual(summarize_media([])["B19"]["status"],"INCOMPLETE")
+
+    def test_history_rejects_unreviewed_bytes(self):
+        from v2.stage2_unified_runner import history_urls
+        with self.assertRaises(ValueError):
+            history_urls(b"fake")
+
+    def test_active_video_requires_live_metadata(self):
+        from v2.stage2_unified_runner import youtube_live
+        def search(_):
+            return [{"video_id":"abcdefghijk"}],None
+        self.assertEqual(youtube_live(search,lambda r:("NOT_CURRENTLY_LIVE",None))["live_verified"],0)
+        self.assertEqual(youtube_live(search,lambda r:("LIVE_METADATA_VERIFIED",None))["live_verified"],1)
+
+    def test_no_fake_language_evidence(self):
+        r={"rounds":[{"evidence":[{"language_review":{"asr":{"speech_detected":False},
+             "ocr":{"status":"UNAVAILABLE"},"webvtt":{"cue_count":0}}}]}]}
+        report=summarize_media([r])
+        for task in ("B26","B27","B28"):
+            self.assertEqual(report[task]["observations"],0)
