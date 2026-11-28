@@ -80,3 +80,25 @@ class Stage2Tests(unittest.TestCase):
             self.assertEqual(report[task]["observations"],1)
         self.assertEqual(report["B30"]["measured_samples"],1)
         self.assertEqual(report["B30"]["selected"],0)
+
+    def test_separate_subtitle_rendition(self):
+        from v2.stage2_subtitle_rendition import observe_rendition
+        base = "https://media.example/live/"
+        master = ('#EXTM3U\n#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID="s",LANGUAGE="tr",'
+                  'NAME="Türkçe, CC",URI="sub.m3u8"\n'
+                  '#EXT-X-STREAM-INF:BANDWIDTH=200000,SUBTITLES="s"\nvideo.m3u8')
+        documents = {base + "master.m3u8": master, base + "sub.m3u8": "#EXTM3U\n#EXTINF:4,\nseg.vtt",
+                     base + "seg.vtt": "WEBVTT\n\n00:02:01.000 --> 00:02:03.000\nMerhaba dünya\n"}
+        def read(url, limit, timeout):
+            return documents[url].encode()
+        observe = lambda: observe_rendition(base + "master.m3u8", read)
+        result = observe()
+        self.assertEqual(result["cue_count"], 1)
+        self.assertEqual(summarize_media([{"subtitle_rendition":result}])["B28"]["observations"], 1)
+        documents[base + "seg.vtt"] = "WEBVTT\n"
+        self.assertEqual(observe()["cue_count"], 0)
+        documents[base + "sub.m3u8"] += '\n#EXT-X-KEY:METHOD=AES-128'
+        self.assertEqual(observe()["status"], "UNSUPPORTED_RENDITION")
+        documents[base + "master.m3u8"] = master.replace("sub.m3u8", "//other.example/sub.m3u8")
+        with self.assertRaises(ValueError):
+            observe()
