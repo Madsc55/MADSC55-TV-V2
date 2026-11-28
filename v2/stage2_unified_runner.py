@@ -135,7 +135,7 @@ def guard(fn):
     except Exception as exc:
         return result("INCOMPLETE",error=type(exc).__name__)
 
-HISTORY_SHA="dbdbdc6d1d19d343bdb1b7693649c83537d8dba40e9a6da7ad13e8374102ad99d"
+HISTORY_SHA="dbdbdc6d1d19d343bdb1b7693649c83537d8ba40e9a6da7ad13e8374102ad99d"
 HISTORY_PLAYLIST="265f368758e75c5b18bc1b936a9792fef36528ba486288ddb35e4e7e23775ecf"
 
 def verify_history_digest(data, expected_sha=HISTORY_SHA):
