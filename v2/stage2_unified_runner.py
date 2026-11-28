@@ -74,6 +74,7 @@ def youtube_live(search=None, verify=None):
     statuses = Counter()
     for row in list(candidates.values())[:30]:
         status, reason = verify(row)
+        # Do not retry sign-in, access denial or throttling with alternative endpoints.
         statuses[status] += 1
         if reason == "UPSTREAM_RATE_LIMITED":
             break
@@ -82,6 +83,25 @@ def youtube_live(search=None, verify=None):
                   checked=sum(statuses.values()), live_verified=live,
                   search_errors=errors, statuses=dict(statuses),
                   official_identity_verified=0)
+
+def codeberg_raw_fallback(read=fetch):
+    """Only configured public raw sources, no guessed URLs or rate-limit bypass."""
+    from urllib.parse import urlsplit
+    from v2.discover import entries
+    config=json.loads((ROOT/"v2/config/sources.json").read_text())
+    urls=[]
+    for row in config.get("sources",[]):
+        url=row.get("url","")
+        p=urlsplit(url)
+        if p.scheme=="https" and p.hostname=="codeberg.org" and "/raw/branch/" in p.path:
+            urls.append(url)
+    found=0
+    for url in list(dict.fromkeys(urls))[:8]:
+        try:
+            found+=bool(list(entries(read(url,2_000_000).decode("utf-8-sig"))))
+        except Exception:
+            continue
+    return {"configured_raw_sources":len(urls),"parsed_raw_sources":found}
 
 def sources():
     out={}
@@ -103,6 +123,8 @@ def sources():
                           projects=d["projects_discovered"],sources=d["sources_found"],
                           rate_limited=bool(d.get("rate_limited")))
         out[task]=guard(federated)
+        if provider=="codeberg" and not out[task].get("rate_limited"):
+            out[task]["raw_fallback"]=guard(codeberg_raw_fallback)
     out["B06"]=guard(youtube_live)
     def directory():
         doc=json.loads(fetch("https://iptv-org.github.io/api/channels.json",25_000_000))
@@ -197,6 +219,45 @@ def local_measurement(data,fmt):
             "video_bitrate":positive(v.get("bit_rate")),
             "subtitle_tracks":sum(x.get("codec_type")=="subtitle" for x in streams)}
 
+def observe_local(data, fmt, exe, model, sampler=None, measure=None):
+    """Analyze the exact bytes from the safe AV collector; never publish media."""
+    if fmt not in ("mov","mpegts") or not 0<len(data)<=72*1024*1024:
+        return {"capture_status":"INVALID_SAMPLE"}
+    from v2.foreign_language_sample import sample
+    sampler,measure=sampler or sample,measure or local_measurement
+    with tempfile.TemporaryDirectory(prefix="stage2-media-") as work:
+        path=Path(work)/("sample.mp4" if fmt=="mov" else "sample.ts")
+        path.write_bytes(data)
+        captured=path.read_bytes()
+        value={"capture_status":"CAPTURED","sample_sha256":digest(captured),"sample_bytes":len(captured)}
+        try:
+            observation=sampler(captured,fmt,exe,model)
+            if isinstance(observation,dict):
+                value.update({k:observation[k] for k in ("asr","ocr","webvtt") if isinstance(observation.get(k),dict)})
+        except Exception as exc:
+            value["language_error"]=type(exc).__name__
+        try:
+            value["measurements"]=measure(captured,fmt)
+        except Exception as exc:
+            value["measurement_error"]=type(exc).__name__
+        return value
+
+def publisher_identity(row,index,read=fetch):
+    """Exact directory URL and independent HTTPS publisher page corroboration."""
+    from v2.stage1_metadata_refresh import directory_match,PublisherPage
+    match=directory_match({"url":row["url"],"tvg_id":row.get("tvg_id","")},index)
+    if not match:
+        return {}
+    expected,site,labels,_=match
+    payload=read(site,2_000_000,6)
+    page=PublisherPage(site)
+    page.feed(payload.decode("utf-8",errors="strict"))
+    if not labels.intersection(page.labels) or row["url"] not in page.streams:
+        return {}
+    return {"channel_id":expected,"observed_channel_id":expected,
+            "publisher_page_sha256":digest(payload),"publisher_url_confirmed":True,
+            "identity_evidence_verified":False}
+
 def media(raw, model_dir, limit, historical):
     selected=select_media(raw,historical,limit)
     if not selected:
@@ -205,32 +266,50 @@ def media(raw, model_dir, limit, historical):
     if not exe or model_dir is None:
         raise ValueError("decoder and pinned model required")
     from faster_whisper import WhisperModel
-    from v2.foreign_language_sample import sample
-    # Serial model inference avoids sharing a model across threads.
+    from v2.stage1_metadata_refresh import directory_index
     model=WhisperModel(str(model_dir),device="cpu",compute_type="int8",local_files_only=True)
-    def observe(data,fmt):
-        value=sample(data,fmt,exe,model)
-        try:
-            value["measurements"]=local_measurement(data,fmt)
-        except (ValueError,OSError,subprocess.TimeoutExpired):
-            value["measurements"]={}
-        return value
+    try:
+        index=directory_index(json.loads(fetch("https://iptv-org.github.io/api/channels.json",25_000_000)),
+                              json.loads(fetch("https://iptv-org.github.io/api/streams.json",25_000_000)),[])
+    except Exception:
+        index=None
     records=[]
     for row in selected:
+        captures=[]
+        def observe(data,fmt):
+            value=observe_local(data,fmt,exe,model)
+            captures.append(value)
+            return value
         observed=review(row,exe,historical,observe)
         observed["red_eligible"]=False
+        observed["local_captures"]=captures
+        if index is not None:
+            try:
+                observed["publisher_identity"]=publisher_identity(row,index)
+            except Exception as exc:
+                observed["publisher_identity"]={"error":type(exc).__name__}
         records.append(observed)
     return records
 
 def summarize_media(records):
     attempts=[e for r in records for rnd in r.get("rounds",[]) for e in rnd.get("evidence",[])]
-    lang=[e["language_review"] for e in attempts if isinstance(e.get("language_review"),dict)]
+    lang=[]
+    for r in records:
+        # Keep callback observations even when a downstream evidence adapter drops fields.
+        if "local_captures" in r:
+            lang.extend(r["local_captures"])
+        else:
+            lang.extend(e["language_review"] for rnd in r.get("rounds",[])
+                        for e in rnd.get("evidence",[]) if isinstance(e.get("language_review"),dict))
     av=sum(r.get("healthy_rounds")==3 for r in records)
     out={"B19":result("OBSERVED" if av else "INCOMPLETE",samples=len(records),three_round_av=av),
          "B24":result("OBSERVED" if attempts else "INCOMPLETE",attempts=len(attempts),
-                     full_media=sum(e.get("full_sample") is True for e in attempts)),
+                     full_media=sum(e.get("full_sample") is True for e in attempts),
+                     captured_samples=sum(x.get("capture_status")=="CAPTURED" for x in lang),
+                     language_errors=dict(Counter(x["language_error"] for x in lang if "language_error" in x))),
          "B25":result("PRESERVED",backup_scope_excluded=True),
-         "B29":result("INDEPENDENT_IDENTITY_REQUIRED",verified=0)}
+         "B29":result("INDEPENDENT_IDENTITY_REQUIRED",verified=0,
+                      publisher_corroborated=sum(r.get("publisher_identity",{}).get("publisher_url_confirmed") is True for r in records))}
     for task,key in (("B26","asr"),("B27","ocr"),("B28","webvtt")):
         values=[x[key] for x in lang if isinstance(x.get(key),dict)]
         if key=="asr":
@@ -240,14 +319,17 @@ def summarize_media(records):
         else:
             values=[v for v in values if v.get("cue_count",0)>0]
         out[task]=result("OBSERVED" if values else "INCOMPLETE",observations=len(values),
-                         status_counts=dict(Counter(str(x.get("status","UNSPECIFIED")) for x in values)))
+                         status_counts=dict(Counter(str(x.get("status","UNSPECIFIED")) for x in values)),
+                         attempted_statuses=dict(Counter(str(x[key].get("status","UNSPECIFIED")) for x in lang if isinstance(x.get(key),dict))))
     # Existing review has no independently established identity or measured bitrate.
     # Run selection fail-closed rather than fabricate these prerequisites.
     ranked=decide([{"channel_id":None,"url_sha256":r.get("url_sha256"),
                     "identity_evidence_verified":False} for r in records])
     out["B30"]=result("INDEPENDENT_IDENTITY_AND_MEASUREMENTS_REQUIRED",
                       selected=sum(x["selected"] for x in ranked["decisions"]),
-                      measured_samples=sum(bool(x.get("measurements",{}).get("height")) for x in lang))
+                      measured_samples=sum(bool(x.get("measurements",{}).get("height")) for x in lang),
+                      measurements=[x["measurements"] for x in lang if x.get("measurements",{}).get("height")],
+                      startup_seconds=[e["startup_seconds"] for e in attempts if e.get("startup_seconds") is not None])
     return out
 
 def run(raw, source_fn, media_fn, output, mode):

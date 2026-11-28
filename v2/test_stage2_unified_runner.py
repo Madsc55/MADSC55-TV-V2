@@ -59,3 +59,24 @@ class Stage2Tests(unittest.TestCase):
         job=workflow.split("  stage2-unified-live:",1)[1]
         self.assertIn("verify_history_digest(Path(sys.argv[1]).read_bytes())",job)
         self.assertNotRegex(job,r'echo "[0-9a-f]+  .*stage2-history\.json"')
+
+    def test_local_capture_survives_language_error(self):
+        from v2.stage2_unified_runner import observe_local
+        def fail(*args):
+            raise RuntimeError("fixture")
+        value=observe_local(b"sample","mpegts","ffmpeg",None,fail,
+                            lambda data,fmt:{"height":720,"width":1280,"video_bitrate":1000000})
+        self.assertEqual(value["capture_status"],"CAPTURED")
+        self.assertEqual(value["language_error"],"RuntimeError")
+        self.assertEqual(value["measurements"]["height"],720)
+
+    def test_capture_summary_is_not_lost(self):
+        row={"local_captures":[{"capture_status":"CAPTURED",
+             "asr":{"speech_detected":True,"detected_language":"tr"},
+             "ocr":{"observations":[{"kind":"OCR"}]},"webvtt":{"cue_count":1},
+             "measurements":{"height":720}}],"rounds":[]}
+        report=summarize_media([row])
+        for task in ("B26","B27","B28"):
+            self.assertEqual(report[task]["observations"],1)
+        self.assertEqual(report["B30"]["measured_samples"],1)
+        self.assertEqual(report["B30"]["selected"],0)
