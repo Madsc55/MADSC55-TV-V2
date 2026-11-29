@@ -1127,6 +1127,14 @@ jobs:
           set -euo pipefail
           git cat-file blob 9af851fa1d9bb0ff2cc2102c94ae8eb734008b15 > /tmp/foreign-baseline.m3u8
           PYTHONPATH=v2:. python v2/foreign_archive_wave_review.py --playlist MADSC55_TV_IBO_CALISANLAR_TEST.m3u8 --baseline /tmp/foreign-baseline.m3u8 --root /tmp/foreign-state --output /tmp/foreign-wave-review
+      - name: Materialize and verify physical reorder in isolated temporary directory
+        run: |
+          set -euo pipefail
+          umask 077
+          PYTHONPATH=v2:. python v2/foreign_archive_apply.py --playlist MADSC55_TV_IBO_CALISANLAR_TEST.m3u8 --baseline /tmp/foreign-baseline.m3u8 --root /tmp/foreign-state --receipt /tmp/foreign-wave-review/wave-review.json --output "$RUNNER_TEMP/foreign-reorder-proposal"
+          if [ -d "$RUNNER_TEMP/foreign-reorder-proposal" ]; then
+            sha256sum "$RUNNER_TEMP/foreign-reorder-proposal/MADSC55_TV_IBO_CALISANLAR_TEST.m3u8" | cut -d' ' -f1 > /tmp/foreign-wave-review/materialized-sha256.txt
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: foreign-wave-review-${{ github.run_id }}
