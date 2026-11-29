@@ -43,23 +43,18 @@ def language_candidate(result):
             "identity_review_pending":av,"identity_verified":False,
             "reorder_eligible":False}
 
-def batch(raw, number, path, probe, resume=None, expected=EXPECTED):
-    rows = inventory(raw, "foreign")
+def batch(raw, number, path, probe, resume=None, expected=EXPECTED, baseline=None):
+    from foreign_archive_checkpoint import stable_inventory, validate_checkpoint
+    baseline=raw if baseline is None else baseline
+    rows = stable_inventory(raw,baseline)
     if len(rows) != expected or not 0 <= number < (len(rows)+BATCH_SIZE-1)//BATCH_SIZE:
         raise ValueError("Unexpected archive inventory or batch")
     selected = rows[number*BATCH_SIZE:(number+1)*BATCH_SIZE]
-    doc = {"schema":1,"scope":"foreign","playlist_sha256":digest(raw),
+    doc = {"schema":1,"scope":"foreign","playlist_sha256":digest(baseline),
            "batch":number,"expected":len(selected),"complete":False,"results":[]}
     if resume:
         old=json.loads(Path(resume).read_text())
-        if any(old.get(k)!=doc[k] for k in ("schema","scope","playlist_sha256","batch","expected")):
-            raise ValueError("Stale checkpoint")
-        prior=old["results"]
-        if len(prior)>len(selected) or [identity(x) for x in prior]!=[identity(x) for x in selected[:len(prior)]]:
-            raise ValueError("Checkpoint coverage mismatch")
-        if any(len(x.get("rounds",[]))!=3 for x in prior):
-            raise ValueError("Incomplete checkpoint observation")
-        doc["results"]=prior
+        doc["results"]=validate_checkpoint(old,selected,digest(baseline),number)
     write_json_atomic(path,doc)
     for row in selected[len(doc["results"]):]:
         result=probe(row)
@@ -81,8 +76,11 @@ def main():
     p.add_argument("--output",type=Path,required=True)
     p.add_argument("--resume",type=Path)
     p.add_argument("--history",type=Path,action="append",default=[])
+    p.add_argument("--baseline",type=Path)
     a=p.parse_args()
     raw=PLAYLIST.read_bytes()
+    from foreign_archive_checkpoint import load_baseline
+    baseline=load_baseline(a.baseline) if a.baseline else raw
     exe=get_quality_decoder()
     if not exe:
         raise RuntimeError("System FFmpeg required")
@@ -116,7 +114,7 @@ def main():
         if result["classification"]=="CONFIRMED_UNAVAILABLE":
             result["classification"]="RECHECK_REQUIRED"
         return result
-    batch(raw,a.batch,a.output,probe,a.resume)
+    batch(raw,a.batch,a.output,probe,a.resume,baseline=baseline)
     if PLAYLIST.read_bytes()!=raw:
         raise ValueError("Playlist changed")
 
