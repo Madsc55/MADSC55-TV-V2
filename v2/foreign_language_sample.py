@@ -7,13 +7,19 @@ from v2.turkish_asr_ocr_evidence import evaluate_observation
 from v2.turkish_webvtt_evidence import review_decoded_cues
 from v2.backup_text_evidence import inspect_text_observations
 
-def sample(data, fmt, exe, model):
+def sample(data, fmt, exe, model, runner=None, transcriber=None):
     if fmt not in ("mov","mpegts") or len(data)>72*1024*1024:
         raise ValueError("Invalid local sample")
+    runner=runner or subprocess.run
+    transcriber=transcriber or transcribe_sample
+    def failure(exc):
+        import traceback
+        frame=traceback.extract_tb(exc.__traceback__)[-1]
+        return {"status":"SAMPLE_ERROR","error":type(exc).__name__,"location":Path(frame.filename).name+":"+str(frame.lineno)}
     result={"asr":{"status":"UNAVAILABLE"},"ocr":{"status":"UNAVAILABLE"},
             "webvtt":{"status":"UNAVAILABLE"},"identity_verified":False}
     def decode(args):
-        return subprocess.run([exe,"-nostdin","-hide_banner","-loglevel","error",
+        return runner([str(exe),"-nostdin","-hide_banner","-loglevel","error",
             "-threads","1","-protocol_whitelist","pipe","-f",fmt,"-i","pipe:0",
             *args],input=data,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,
             timeout=45,check=False)
@@ -23,26 +29,29 @@ def sample(data, fmt, exe, model):
             with tempfile.TemporaryDirectory() as d:
                 wav=Path(d)/"audio.wav"
                 wav.write_bytes(audio.stdout)
-                result["asr"]=transcribe_sample(wav,model)
+                result["asr"]=transcriber(wav,model)
                 if result["asr"]["speech_detected"]:
                     result["asr"]["review"]=evaluate_observation("sample",{
                         "source":"asr","language":result["asr"]["detected_language"],"text":"speech detected"})
-    except (OSError,ValueError,RuntimeError,subprocess.TimeoutExpired):
-        result["asr"]={"status":"SAMPLE_ERROR"}
+    except Exception as exc:
+        result["asr"]=failure(exc)
     try:
         frame=decode(["-map","0:v:0","-frames:v","1","-vf","scale=640:-2","-f","image2pipe","-vcodec","png","pipe:1"])
         if frame.returncode==0 and 0<len(frame.stdout)<4000000:
-            ocr=subprocess.run(["tesseract","stdin","stdout","-l","tur+eng"],input=frame.stdout,
+            ocr=runner(["tesseract","stdin","stdout","-l","tur+eng"],input=frame.stdout,
                 stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=25,check=False)
             if ocr.returncode==0:
                 value=ocr.stdout.decode("utf-8",errors="replace")[:4096]
-                result["ocr"]=inspect_text_observations([{"kind":"OCR","text":value}])
-    except (OSError,ValueError,subprocess.TimeoutExpired):
-        result["ocr"]={"status":"SAMPLE_ERROR"}
+                if any(c.isalpha() for c in value):
+                    result["ocr"]={"status":"OCR_HINT",**inspect_text_observations([{"kind":"OCR","text":value}])}
+                else:
+                    result["ocr"]={"status":"NO_TEXT"}
+    except Exception as exc:
+        result["ocr"]=failure(exc)
     try:
         subs=decode(["-map","0:s:0","-t","60","-c:s","webvtt","-f","webvtt","pipe:1"])
         if subs.returncode==0 and 0<len(subs.stdout)<=262144:
             result["webvtt"]=review_decoded_cues(subs.stdout.decode("utf-8",errors="replace"),"",60000)
-    except (OSError,ValueError,subprocess.TimeoutExpired):
-        result["webvtt"]={"status":"SAMPLE_ERROR"}
+    except Exception as exc:
+        result["webvtt"]=failure(exc)
     return result

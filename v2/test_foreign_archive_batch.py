@@ -25,3 +25,33 @@ class ForeignAuditTests(unittest.TestCase):
             (p/"batch-0.json").write_text(json.dumps({"playlist_sha256":"b","batch":0,"scope":"foreign"}))
             with self.assertRaises(ValueError):
                 next_group(p,"a")
+
+    def test_foreign_name_does_not_exclude_speech_candidate(self):
+        from foreign_archive_batch import language_candidate
+        row={"turkic_metadata_hint":"Belirsiz/diğer","rounds":[{"evidence":[{"video":True,"audio":True}]}],
+             "language_review":[{"asr":{"speech_detected":True,"detected_language":"az"}}]}
+        result=language_candidate(row)
+        self.assertTrue(result["candidate"])
+        self.assertFalse(result["reorder_eligible"])
+        self.assertFalse(result["identity_verified"])
+
+    def test_asr_error_does_not_discard_ocr_or_subtitle(self):
+        from types import SimpleNamespace
+        from v2.foreign_language_sample import sample
+        def runner(args,**kwargs):
+            if args[0]=="tesseract":
+                data="Türkçe haber".encode()
+            elif "0:a:0" in args:
+                data=b"a"*32000
+            elif "0:v:0" in args:
+                data=b"image"
+            else:
+                data=b"WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nGünaydın\n"
+            return SimpleNamespace(returncode=0,stdout=data)
+        def asr(wav,model):
+            self.assertIsInstance(wav,Path)
+            raise TypeError("fixture")
+        result=sample(b"media","mpegts",Path("/usr/bin/ffmpeg"),None,runner,asr)
+        self.assertEqual(result["asr"]["error"],"TypeError")
+        self.assertEqual(result["ocr"]["status"],"OCR_HINT")
+        self.assertEqual(result["webvtt"]["cue_count"],1)
