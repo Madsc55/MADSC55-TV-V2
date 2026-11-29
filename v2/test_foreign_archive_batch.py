@@ -111,3 +111,32 @@ class ForeignAuditTests(unittest.TestCase):
         proof=independent_review(source,row,index,lambda *a:b'<title>A</title><video src="/live.m3u8"></video>')
         self.assertTrue(proof["identity_evidence_verified"])
         self.assertEqual(proof["broadcast_origin"],"TR")
+
+    def test_wave_manifest_physical_parts_and_prefix(self):
+        from foreign_archive_apply import build_proposal,materialize,REQUEST
+        from foreign_archive_reorder import prepare_wave
+        from foreign_archive_checkpoint import digest
+        from playlist_parts_manager import split_records
+        def rec(name,group):
+            return ('#EXTINF:-1 group-title="'+group+'",'+name+'\nhttps://example.org/'+name+'\n').encode()
+        before=rec("X","OTHER")
+        a,b,c=[rec(n,"YABANCI ARŞİVİ (3)") for n in ("A","B","C")]
+        after=rec("Y","OTHER2")
+        raw=b'#EXTM3U\n'+before+a+b+c+after
+        row={k:v for k,v in inventory(raw,"foreign")[2].items() if k!="url"}
+        row.update(classification="AV_60S_VERIFIED",healthy_rounds=3,rounds=[
+            {"healthy_60s":True,"evidence":[{"full_sample":True,"video":True,"audio":True}]} for _ in range(3)])
+        proof=dict(row,identity_evidence_verified=True,channel_id="C.tr",observed_channel_id="C.tr",
+                   origin_review_verified=True,broadcast_origin="TR",publisher_page_sha256="a"*64)
+        expected,manifest=prepare_wave(raw,raw,[row],[proof],REQUEST)
+        receipt={"baseline_sha256":digest(raw),"current_sha256":digest(raw),"completed_records":1,
+                 "reviewed":[proof],"manifest":manifest,"result_sha256":digest(expected)}
+        proposal=build_proposal(raw,raw,[row],receipt)
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)/"proposal"
+            self.assertTrue(materialize(root,proposal))
+            written=(root/"MADSC55_TV_IBO_CALISANLAR_TEST.m3u8").read_bytes()
+            self.assertEqual(split_records(written)[1],[before,c,a,b,after])
+            self.assertEqual(written,expected)
+        with self.assertRaises(ValueError):
+            build_proposal(raw,raw,[row],dict(receipt,result_sha256="0"*64))
