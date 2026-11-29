@@ -409,6 +409,19 @@ def summarize_media(records):
         out[task]=result("OBSERVED" if values else "INCOMPLETE",observations=len(values),
                          status_counts=dict(Counter(str(x.get("status","UNSPECIFIED")) for x in values)),
                          attempted_statuses=dict(Counter(str(x[key].get("status","UNSPECIFIED")) for x in lang if isinstance(x.get(key),dict))))
+        diagnostics = Counter(
+            (track["error"], track["location"])
+            for capture in lang
+            if isinstance(track := capture.get(key), dict)
+            and track.get("status") == "SAMPLE_ERROR"
+            and isinstance(track.get("error"), str)
+            and isinstance(track.get("location"), str)
+        )
+        if diagnostics:
+            out[task]["sample_errors"] = [
+                {"error": error, "location": location, "count": count}
+                for (error, location), count in sorted(diagnostics.items())
+            ]
     # Publisher page corroboration alone is not decoded broadcast identity.
     # Preserve the verified-identity gate and provide non-production rankings.
     rows=[]
