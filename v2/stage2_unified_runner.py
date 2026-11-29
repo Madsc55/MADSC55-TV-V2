@@ -89,24 +89,29 @@ def youtube_live(search=None, verify=None):
                   search_errors=errors, statuses=dict(statuses), failure_reasons=dict(reasons),
                   official_identity_verified=0)
 
-def codeberg_raw_fallback(read=fetch):
+def codeberg_raw_fallback(read=fetch, discovered=()):
     """Only configured public raw sources, no guessed URLs or rate-limit bypass."""
     from urllib.parse import urlsplit
     from v2.discover import entries
     config=json.loads((ROOT/"v2/config/sources.json").read_text())
     urls=[]
-    for row in config.get("sources",[]):
+    for row in [*config.get("sources",[]), *discovered]:
         url=row.get("url","")
         p=urlsplit(url)
         if p.scheme=="https" and p.hostname=="codeberg.org" and "/raw/branch/" in p.path:
             urls.append(url)
     found=0
+    checks=[]
     for url in list(dict.fromkeys(urls))[:8]:
         try:
-            found+=bool(list(entries(read(url,2_000_000).decode("utf-8-sig"))))
+            data=read(url,2_000_000)
+            count=len(list(entries(data.decode("utf-8-sig"))))
+            if count:
+                found+=1
+                checks.append({"source_sha256":digest(url.encode()),"content_sha256":digest(data),"entries":count})
         except Exception:
             continue
-    return {"configured_raw_sources":len(urls),"parsed_raw_sources":found}
+    return {"configured_raw_sources":len(urls),"parsed_raw_sources":found,"evidence":checks}
 
 def github_evidence(token):
     """Scope the read-only credential to GitHub discovery, not media or other providers."""
@@ -142,9 +147,12 @@ def sources(candidate_sink=None):
             return result("OBSERVED" if ok else "INCOMPLETE",counts={"sources_ok":ok,"sources_configured":len(rows)})
         out["B01"]=guard(collect)
     out["B03"]=github_evidence(token)
+    codeberg_discovered=[]
     for task,provider in (("B04","gitlab"),("B05","codeberg")):
         def federated(p=provider):
             d=discover_provider(p,queries=("iptv",) if p=="codeberg" else ("iptv","m3u","turkish-iptv"))
+            if p=="codeberg":
+                codeberg_discovered.extend(d.get("sources",[]))
             # Existing adapter applies Retry-After, bounded exponential delay
             # and provider-wide circuit breaker; do not retry an open circuit.
             
@@ -154,7 +162,7 @@ def sources(candidate_sink=None):
         out[task]=guard(federated)
         if provider=="codeberg":
             if not out[task].get("rate_limited"):
-                out[task]["raw_fallback"]=guard(codeberg_raw_fallback)
+                out[task]["raw_fallback"]=guard(lambda:codeberg_raw_fallback(discovered=codeberg_discovered))
             else:
                 out[task]["raw_fallback"]={"status":"DEFERRED_PROVIDER_CIRCUIT_OPEN"}
             out[task]["alternative_discovery"]= {"provider":"configured_public_sources",
