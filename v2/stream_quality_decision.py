@@ -1,5 +1,6 @@
 """Rank independently verified streams without changing production playlists."""
 import re
+import math
 import unicodedata
 from collections import defaultdict
 
@@ -36,13 +37,15 @@ def decide(rows):
             status = "IDENTITY_MISMATCH"
         elif verified and expected and expected == observed:
             status = "ELIGIBLE" if av and height and width and bitrate and valid_digest else "INSUFFICIENT_MEASUREMENTS"
-        result = {"channel_id": row.get("channel_id"), "url_sha256": digest if valid_digest else None,
+        startup = row.get("startup_seconds")
+        startup = float(startup) if type(startup) in (int,float) and math.isfinite(startup) and startup >= 0 else None
+        result = {"startup_seconds": startup, "channel_id": row.get("channel_id"), "url_sha256": digest if valid_digest else None,
                   "height": height, "width": width, "video_bitrate": bitrate,
                   "status": status, "selected": False}
         decisions.append(result)
         if status == "ELIGIBLE":
             groups[expected].append(result)
     for candidates in groups.values():
-        best = min(candidates, key=lambda x: (-x["height"], -x["width"], -x["video_bitrate"], x["url_sha256"]))
+        best = min(candidates, key=lambda x: (-x["height"], -x["width"], -x["video_bitrate"], x["startup_seconds"] if x["startup_seconds"] is not None else float("inf"), x["url_sha256"]))
         best["selected"] = True
     return {"policy": "READ_ONLY_REVIEW_NO_PLAYLIST_MUTATION", "decisions": decisions}
