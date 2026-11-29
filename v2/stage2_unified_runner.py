@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Read-only bounded Stage 2 orchestration. Evidence is not automatic acceptance."""
 import argparse
+import os
 import hashlib
 import json
 import subprocess
@@ -107,16 +108,29 @@ def codeberg_raw_fallback(read=fetch):
             continue
     return {"configured_raw_sources":len(urls),"parsed_raw_sources":found}
 
+def github_evidence(token):
+    """Scope the read-only credential to GitHub discovery, not media or other providers."""
+    previous=os.environ.get("GITHUB_TOKEN")
+    os.environ["GITHUB_TOKEN"]=token
+    try:
+        evidence=guard(gist_first)
+        if evidence.get("status")=="OBSERVED":
+            repo=guard(lambda:command("github_source_discovery.py","v2/reports/github-source-discovery.json",360,("--skip-gists",)))
+            evidence["repository_search"]=repo
+            if repo["status"]!="OBSERVED":
+                evidence["status"]="INCOMPLETE"
+        return evidence
+    finally:
+        if previous is None:
+            os.environ.pop("GITHUB_TOKEN", None)
+        else:
+            os.environ["GITHUB_TOKEN"]=previous
+
 def sources():
+    token=os.environ.pop("STAGE2_GITHUB_READ_TOKEN", "")
     out={}
     out["B01"]=guard(lambda:command("public_source_audit.py","v2/reports/public-source-audit.json",240))
-    out["B03"]=guard(gist_first)
-    # Reserve the Gist budget before repository search consumes it.
-    if out["B03"].get("status")=="OBSERVED":
-        repo=guard(lambda:command("github_source_discovery.py","v2/reports/github-source-discovery.json",360,("--skip-gists",)))
-        out["B03"]["repository_search"]=repo
-        if repo["status"]!="OBSERVED":
-            out["B03"]["status"]="INCOMPLETE"
+    out["B03"]=github_evidence(token)
     for task,provider in (("B04","gitlab"),("B05","codeberg")):
         def federated(p=provider):
             d=discover_provider(p,queries=("iptv","m3u","turkish-iptv"))
