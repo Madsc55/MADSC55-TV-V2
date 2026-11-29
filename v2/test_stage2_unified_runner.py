@@ -122,6 +122,12 @@ class Stage2Tests(unittest.TestCase):
             raise TypeError("fixture")
         value=language_tracks(b"sample","mpegts",Path("/usr/bin/ffmpeg"),None,runner,asr)
         self.assertEqual(value["asr"]["error"],"TypeError")
+        report = summarize_media([{"local_captures": [dict(value, capture_status="CAPTURED")],
+                                   "rounds": []}])
+        self.assertEqual(report["B26"]["observations"], 0)
+        self.assertEqual(report["B26"]["sample_errors"], [
+            {"error": "TypeError", "location": value["asr"]["location"], "count": 1}
+        ])
         self.assertEqual(len(value["ocr"]["observations"]),1)
         self.assertEqual(value["webvtt"]["cue_count"],1)
 
