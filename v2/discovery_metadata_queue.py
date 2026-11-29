@@ -7,8 +7,8 @@ from v2.secure_archive import encrypt, decrypt, atomic_write
 def sha(url):
     return hashlib.sha256(url.encode("utf-8")).hexdigest()
 
-def queue_candidates(candidates, playlist_urls, checkpoint, observations, previous=()):
-    known = {sha(u) for u in playlist_urls} | {sha(u) for u in checkpoint} | set(observations)
+def queue_candidates(candidates, playlist_urls, checkpoint, observations, previous=(), archived=()):
+    known = {sha(u) for u in playlist_urls} | {sha(u) for u in checkpoint} | set(observations) | set(archived)
     pending = {}
     for row in previous:
         url = row["url"]
