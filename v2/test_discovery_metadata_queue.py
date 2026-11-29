@@ -29,3 +29,50 @@ class DiscoveryQueueTests(unittest.TestCase):
         self.assertEqual(positive_av([{**row,"rounds":rounds[:2]}]),set())
         rounds[1]["evidence"][0]["audio"]=False
         self.assertEqual(positive_av([row]),set())
+
+    def test_independent_zip_restore_and_tamper(self):
+        import hashlib
+        import io
+        from zipfile import ZipFile
+        from v2.discovery_metadata_queue import restore_queue_zip
+        secret="fixture-only-long-passphrase"
+        rows=queue_candidates(["https://example.com/fixture"],[],{}, {})
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            source=root/"source.enc"
+            write_queue(source,rows,secret)
+            buf=io.BytesIO()
+            with ZipFile(buf,"w") as archive:
+                archive.writestr("discovery-queue.enc",source.read_bytes())
+            blob=buf.getvalue()
+            digest=hashlib.sha256(blob).hexdigest()
+            destination=root/"independent.enc"
+            self.assertEqual(restore_queue_zip(blob,digest,destination,secret),1)
+            self.assertEqual(source.read_bytes(),destination.read_bytes())
+            self.assertEqual(read_queue(destination,secret),rows)
+            with self.assertRaises(ValueError):
+                restore_queue_zip(blob+b"x",digest,root/"bad.enc",secret)
+            self.assertFalse((root/"bad.enc").exists())
+
+    def test_parser_preserves_one_invalid_record(self):
+        from v2.stage1_metadata_refresh import playlist_rows
+        from v2.playlist_parts_manager import split_records
+        import hashlib
+        raw=(b'#EXTM3U\n#EXTINF:-1 group-title="Test",Valid\nhttps://example.com/a\n'
+             b'#EXTINF:-1 group-title="Test" tvg-id="a" tvg-id="b",Ambiguous\nhttps://example.com/b\n'
+             b'#EXTINF:-1 group-title="Test",Valid2\nhttps://example.com/c\n')
+        rows=playlist_rows(raw)
+        self.assertEqual(len(rows),3)
+        self.assertEqual([r["position"] for r in rows if r.get("invalid")],[2])
+        self.assertEqual(rows[1]["record_sha256"],hashlib.sha256(split_records(raw)[1][1]).hexdigest())
+        header,blocks=split_records(raw)
+        self.assertEqual(header+b"".join(blocks),raw)
+
+    def test_prior_artifact_selection(self):
+        from v2.discovery_metadata_queue import select_previous_artifact
+        base={"event":"push","head_branch":"main","status":"completed","actor":{"login":"Madsc55"}}
+        runs=[dict(base,id=1),dict(base,id=2,status="in_progress"),dict(base,id=3,head_branch="other")]
+        item={"name":"encrypted-discovery-queue","digest":"sha256:"+"a"*64,"expired":False}
+        self.assertEqual(select_previous_artifact(runs,4,lambda _: [item]),item)
+        with self.assertRaises(ValueError):
+            select_previous_artifact(runs,4,lambda _: [dict(item,expired=True)])
