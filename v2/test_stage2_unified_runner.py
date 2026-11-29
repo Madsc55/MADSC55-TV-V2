@@ -143,3 +143,22 @@ class Stage2Tests(unittest.TestCase):
                             lambda _:("UNVERIFIED","SIGN_IN_REQUIRED"))
         self.assertEqual(report["live_verified"],0)
         self.assertEqual(report["failure_reasons"],{"SIGN_IN_REQUIRED":1})
+
+    def test_gist_failure_reason_preserved(self):
+        from unittest.mock import patch
+        from v2.stage2_unified_runner import gist_first
+        with patch("v2.github_source_discovery.discover_gists", return_value=([], [{"error": "HTTP_403"}], 0)):
+            evidence = gist_first()
+        self.assertEqual(evidence["status"], "INCOMPLETE")
+        self.assertEqual(evidence["failure_reasons"], {"HTTP_403": 1})
+
+    def test_stage2_repository_scan_does_not_repeat_gists(self):
+        from unittest.mock import patch
+        from v2.stage2_unified_runner import sources
+        calls = []
+        def command(module, relative, timeout, args=()):
+            calls.append((module, args))
+            return {"status": "OBSERVED", "counts": {}}
+        with patch("v2.stage2_unified_runner.command", side_effect=command), patch("v2.stage2_unified_runner.gist_first", return_value={"status": "OBSERVED"}), patch("v2.stage2_unified_runner.discover_provider", side_effect=ValueError), patch("v2.stage2_unified_runner.youtube_live", side_effect=ValueError), patch("v2.stage2_unified_runner.fetch", side_effect=ValueError), patch("v2.discovery_34.fetch_with_retry", side_effect=ValueError):
+            sources()
+        self.assertIn(("github_source_discovery.py", ("--skip-gists",)), calls)

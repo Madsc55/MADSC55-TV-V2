@@ -90,6 +90,10 @@ def discover_gists(api_fn=api, fetch_fn=fetch, configured_urls=None):
 
 
 def main():
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--skip-gists", action="store_true", help="Gists already checked separately by the caller")
+    args = parser.parse_args()
     if OUT.exists() or OUT.is_symlink():
         raise SystemExit("GitHub discovery report already exists")
     configured = {x["url"] for x in json.loads(CONFIG.read_text())["sources"]}
@@ -156,7 +160,7 @@ def main():
             errors.append({"repository": name, "error": reason})
             rate_limited = reason == "RATE_LIMITED"
     gist_sources, gist_errors, gists_checked = [], [], 0
-    if not rate_limited:
+    if not rate_limited and not args.skip_gists:
         gist_sources, gist_errors, gists_checked = discover_gists(
             api_fn=api, fetch_fn=fetch, configured_urls=configured)
     found.extend(gist_sources)
