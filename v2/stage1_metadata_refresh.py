@@ -404,7 +404,7 @@ def scoped_match(row,index,names,feed_ids,healthy):
         return None
     return match
 
-def run(output, batch_count=1, history=None):
+def run(output, batch_count=1, history=None, fresh_av=()):
     raw = PLAYLIST.read_bytes()
     from v2.stage2_unified_runner import history_urls, PIN
     if digest(raw)!=PIN:
@@ -412,6 +412,8 @@ def run(output, batch_count=1, history=None):
     if history is None:
         raise ValueError("REVIEWED_AV_HISTORY_REQUIRED")
     healthy=history_urls(history.read_bytes())
+    from v2.discovery_metadata_queue import positive_av
+    healthy.update(positive_av(fresh_av))
     rows = playlist_rows(raw)
     valid = [r for r in rows if not r.get("invalid")]
     now = datetime.now(timezone.utc)
