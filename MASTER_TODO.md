@@ -4730,3 +4730,31 @@ Run 46161762242 FAILURE: 29/34 HTTP kaynak, 5339 yeni doğrulanmamış URL, GitL
 Run 46172966590: ZIP SHA kontrolü başarılı; JSON sha256sum stdin format hatası nedeniyle canlı koşucu başlamadı. Artifact 15147217790 içindeki fresh-summary.json (4.183.980 bayt) doğrudan okunarak SHA-256 dbdbdc6d1d19d343bdb1b7693649c83537d8ba40e9a6da7ad13e8374102ad99d doğrulandı. CI JSON doğrulaması Python hashlib tabanlı ortak fonksiyona taşındı; bozuk hash ve değiştirilmiş içerik reddedilir. Canlı kabul henüz açık. Ana playlist ve yabancı arşiv işlerine dokunulmadı.
 
 PR #810 takip düzeltmesi: orijinal artifact 15147217790 ZIP içindeki 4.183.980 bayt fresh-summary.json yerel hashlib ile yeniden ölçüldü; 65 karakterli yanlış sabit gerçek 64 karakterli digest ile değiştirildi. CI doğrulaması bekleniyor.
+
+
+## 29 Kasım 2026 — Kalan sistem işleri ve canlı kabul kontrol listesi
+
+Durum: Bu liste açık işleri kaydeder; CI başarısı canlı kabul yerine geçmez. PR #816 sonrası Actions #46203302788 sonucu bekleniyor. Önce mevcut sonucu oku, aynı testi gereksiz yere tekrar başlatma.
+
+- [ ] B03 GitHub/Gist: gerçek yeni kaynak keşfi ve kanıtı.
+- [ ] B04 GitLab: hız sınırı, güvenli geri çekilme ve kaynak doğrulaması.
+- [ ] B05 Codeberg: doğrulanmış alternatif kaynak/önbellek; hız sınırını aşmaya çalışma.
+- [ ] B06 YouTube: aktif canlı yayın ve yayıncı doğrulaması; erişim kısıtlarına uy.
+- [ ] B07 Resmî TV: dizin bilgisinden ayrı gerçek yayın keşfi.
+- [ ] B10 Internet Archive: kaynak ve yayın kökeni doğrulaması.
+- [ ] B11 Dünya/Türkî kaynaklar: gerçek aday keşfi ve doğrulama.
+- [ ] B24 HLS/DASH: güvenli tam medya desteği ve canlı kanıt.
+- [ ] B26 ASR: gerçek konuşma gözlemleri, TypeError kök nedeninin kapanışı.
+- [ ] B27 OCR: gerçek ekran metni gözlemleri.
+- [ ] B28 WebVTT: gömülü ve ayrı altyazı akışlarının gerçek kanıtı.
+- [ ] B29 Bağımsız Türk/Türkî yayıncı kimliği; metadata tek başına yeterli değil.
+- [ ] B30 Video bitrate ölçümü ve çözünürlük/bitrate/açılış süresiyle bağımsız kimliği doğrulanmış kalite seçimi.
+- [ ] Yeni keşfedilen adresleri tekilleştir, karar hafızasıyla eşleştir ve gerçek AV testine al.
+- [ ] Ayrıştırılamayan 1 playlist kaydını salt okunur incele; düzeltme ayrı yetki ve güvenlik kontrolü gerektirir.
+- [ ] Aşama 1 logo/EPG: alternatif güvenilir kaynaklar, kesin eşleştirme ve güncel XMLTV. #46201976947: 18.330 kayıt, 17.311 eksik tvg-id, 4.363 eksik logo, 1.636/1.636 yayıncı kontrolü, 68 program, 0 yeni doğrulanmış öneri, yayınlanmadı.
+- [ ] Yabancı arşiv: mevcut otomatik kuyruğu bitir (son kontrol 52/638 paket, 1.300/15.940 kanal; 586 paket ve 14.640 kanal kaldı). Tamamlanmış artifact'lerden Türk/KKTC/Azerbaycan/Türkî adayları birleştir; bağımsız kimlik ve yetkilendirilmiş taşıma ayrı kontrol.
+- [ ] Son kabul: bütünlük, güvenlik, otomasyon, gerçek canlı kanıt, karar hafızası ve bağımsız geri yükleme kanıtlarının güncelliği; 685 kanal güvenlik kilidini koru.
+
+Sıra: mevcut Aşama 2 sonucu → kaynak keşfi → dil/kimlik/kalite → logo/EPG → yeni aday AV doğrulaması → yabancı arşiv (paralel mevcut kuyruk) → son kabul.
+
+Sabit kurallar: IBO Player cihaz testleri hariç. Ana playlist SHA-256 68fcad6bdcde53fffb25de32cefbecb7758986dfd3fd866b9928084012ba5d92 korunur. Kanal silme, işaretleme veya taşıma yapılmaz; yalnızca açıkça yetkilendirilmiş değişiklik ayrı SHA-bağlı PR ile. Çalışan testlere müdahale yok. Offline CI ve Production Security Gate PASS olmadan merge yok. Canlı kanıt olmayan işler açık kalır.
