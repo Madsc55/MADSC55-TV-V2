@@ -109,6 +109,7 @@ def main():
                 value={"status":"READ_ERROR","error":type(exc).__name__}
             captures.append({"webvtt":value})
         result["local_language_captures"]=captures
+        result["language_engine_version"]=2
         # Historical archive evidence may not cover this URL. Do not authorize red.
         result["red_eligible"]=False
         if result["classification"]=="CONFIRMED_UNAVAILABLE":

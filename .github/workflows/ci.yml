@@ -1076,7 +1076,14 @@ jobs:
           mkdir -p /tmp/foreign-state
           file="/tmp/foreign-state/batch-$BATCH.json"
           args=()
-          if [[ -f "$file" ]]; then args=(--resume "$file"); fi
+          if [[ -f "$file" ]]; then
+            if PYTHONPATH=v2:. python -c 'import json,sys; from foreign_archive_wave_review import needs_language_replay; d=json.load(open(sys.argv[1])); sys.exit(0 if any(needs_language_replay(r) for r in d["results"]) else 1)' "$file"; then
+              # Preserve immutable original artifacts; replay only this batch on the new runner.
+              args=()
+            else
+              args=(--resume "$file")
+            fi
+          fi
           git cat-file blob 9af851fa1d9bb0ff2cc2102c94ae8eb734008b15 > /tmp/foreign-baseline.m3u8
           PYTHONPATH=v2:. python v2/foreign_archive_batch.py --baseline /tmp/foreign-baseline.m3u8 --model-dir "$RUNNER_TEMP/foreign-whisper-tiny" --batch "$BATCH" --output "$file" "${args[@]}"
           test "$(sha256sum MADSC55_TV_IBO_CALISANLAR_TEST.m3u8 | cut -d' ' -f1)" = "${{ needs.foreign-archive-plan.outputs.revision }}"
@@ -1088,6 +1095,44 @@ jobs:
           retention-days: 90
           if-no-files-found: error
 
+
+  foreign-archive-wave-review:
+    name: Foreign archive completed-wave identity and reorder proposal
+    needs: [foreign-archive-plan, foreign-archive-audit]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.foreign-archive-audit.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: foreign-plan-${{ github.run_id }}
+          path: /tmp/foreign-state
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: foreign-68fcad6bdcde53fffb25de32cefbecb7758986dfd3fd866b9928084012ba5d92-*-${{ github.run_id }}-*
+          path: /tmp/foreign-state
+          merge-multiple: true
+      - name: Review verified identity and generate authorized reorder proposal
+        run: |
+          set -euo pipefail
+          git cat-file blob 9af851fa1d9bb0ff2cc2102c94ae8eb734008b15 > /tmp/foreign-baseline.m3u8
+          PYTHONPATH=v2:. python v2/foreign_archive_wave_review.py --playlist MADSC55_TV_IBO_CALISANLAR_TEST.m3u8 --baseline /tmp/foreign-baseline.m3u8 --root /tmp/foreign-state --output /tmp/foreign-wave-review
+      - uses: actions/upload-artifact@v4
+        with:
+          name: foreign-wave-review-${{ github.run_id }}
+          path: /tmp/foreign-wave-review/
+          retention-days: 90
+          if-no-files-found: error
 
   import-reviewed-decisions:
     name: Import November 25 and 26 decision history
