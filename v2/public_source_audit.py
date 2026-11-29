@@ -29,11 +29,13 @@ def inspect(source):
         out["error"] = type(exc).__name__
     return out
 
-def main():
+def main(candidate_sink=None):
     sources = json.loads((ROOT / "v2/config/sources.json").read_text(encoding="utf-8"))["sources"]
     with concurrent.futures.ThreadPoolExecutor(max_workers=10) as pool:
         results = list(pool.map(inspect, sources))
     unique_urls = set().union(*(set(x["candidate_urls"]) for x in results))
+    if candidate_sink is not None:
+        candidate_sink(unique_urls)
     # Reference may be unavailable; keep valid discovery evidence but never claim
     # that candidates are absent from the protected IBO playlist.
     main_urls = None

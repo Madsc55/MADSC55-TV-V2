@@ -1288,7 +1288,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: PYTHONPATH=v2:. python -m unittest -v v2.test_stage2_unified_runner
+      - run: PYTHONPATH=v2:. python -m unittest -v v2.test_stage2_unified_runner v2.test_discovery_metadata_queue
       - run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ffmpeg tesseract-ocr tesseract-ocr-tur tesseract-ocr-eng yt-dlp
@@ -1321,13 +1321,42 @@ jobs:
           echo "42c8a2481fda6989bc8a351ae370f6af11a52207f7e64a9c3c3ca29e7a22eab5  $RUNNER_TEMP/stage2-history.zip" | sha256sum --check
           unzip -p "$RUNNER_TEMP/stage2-history.zip" fresh-summary.json > "$RUNNER_TEMP/stage2-history.json"
           PYTHONPATH=v2:. python -c 'import sys; from pathlib import Path; from v2.stage2_unified_runner import verify_history_digest; verify_history_digest(Path(sys.argv[1]).read_bytes()); print("Stage 2 history SHA-256 verified")' "$RUNNER_TEMP/stage2-history.json"
+      - name: Retrieve authenticated decision bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          python -m pip install 'cryptography>=42,<47' 'Pillow>=11.3,<13'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15228706985/zip" > "$RUNNER_TEMP/decision-bundle.zip"
+          echo "ef54521aa1d55079eef9111c521a846113cf9d346ef461448b6defbdd41b8031  $RUNNER_TEMP/decision-bundle.zip" | sha256sum --check
+          mkdir "$RUNNER_TEMP/decision-bundle"
+          unzip -q "$RUNNER_TEMP/decision-bundle.zip" -d "$RUNNER_TEMP/decision-bundle"
+          git fetch --no-tags origin 50c4c03f2006884d5cf7b0aefbc5b05e73841c74
+          git show 50c4c03f2006884d5cf7b0aefbc5b05e73841c74:MADSC55_TV_IBO_CALISANLAR_TEST.m3u8 > "$RUNNER_TEMP/decision-playlist"
       - name: Collect bounded Stage 2 evidence
         env:
           STAGE2_GITHUB_READ_TOKEN: ${{ github.token }}
-        run: PYTHONPATH=v2:. python v2/stage2_unified_runner.py --model-dir "$RUNNER_TEMP/stage2-model" --history "$RUNNER_TEMP/stage2-history.json" --output "$RUNNER_TEMP/stage2-evidence"
+          V2_ARCHIVE_PASSPHRASE: ${{ secrets.V2_ARCHIVE_PASSPHRASE }}
+        run: PYTHONPATH=v2:. python v2/stage2_unified_runner.py --model-dir "$RUNNER_TEMP/stage2-model" --history "$RUNNER_TEMP/stage2-history.json" --output "$RUNNER_TEMP/stage2-evidence" --decision-bundle "$RUNNER_TEMP/decision-bundle" --decision-playlist "$RUNNER_TEMP/decision-playlist" --queue-output "$RUNNER_TEMP/discovery-queue.enc" --metadata-output "$RUNNER_TEMP/stage2-metadata"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: stage2-unified-evidence
           path: ${{ runner.temp }}/stage2-evidence/
           retention-days: 90
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: encrypted-discovery-queue
+          path: ${{ runner.temp }}/discovery-queue.enc
+          retention-days: 90
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage2-scoped-metadata
+          path: ${{ runner.temp }}/stage2-metadata/
+          retention-days: 90
+          if-no-files-found: warn

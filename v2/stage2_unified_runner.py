@@ -126,10 +126,21 @@ def github_evidence(token):
         else:
             os.environ["GITHUB_TOKEN"]=previous
 
-def sources():
+def sources(candidate_sink=None):
     token=os.environ.pop("STAGE2_GITHUB_READ_TOKEN", "")
     out={}
-    out["B01"]=guard(lambda:command("public_source_audit.py","v2/reports/public-source-audit.json",240))
+    if candidate_sink is None:
+        out["B01"]=guard(lambda:command("public_source_audit.py","v2/reports/public-source-audit.json",240))
+    else:
+        def collect():
+            from v2.public_source_audit import inspect
+            config=json.loads((ROOT/"v2/config/sources.json").read_text())["sources"]
+            with ThreadPoolExecutor(max_workers=10) as pool:
+                rows=list(pool.map(inspect,config))
+            candidate_sink(set().union(*(set(x["candidate_urls"]) for x in rows)))
+            ok=sum(x["status"]=="ok" for x in rows)
+            return result("OBSERVED" if ok else "INCOMPLETE",counts={"sources_ok":ok,"sources_configured":len(rows)})
+        out["B01"]=guard(collect)
     out["B03"]=github_evidence(token)
     for task,provider in (("B04","gitlab"),("B05","codeberg")):
         def federated(p=provider):
@@ -465,7 +476,7 @@ def summarize_media(records):
                       startup_seconds=[e["startup_seconds"] for e in attempts if e.get("startup_seconds") is not None])
     return out
 
-def run(raw, source_fn, media_fn, output, mode):
+def run(raw, source_fn, media_fn, output, mode, av_sink=None):
     if mode=="live" and digest(raw)!=PIN:
         raise ValueError("playlist checkpoint mismatch")
     results=source_fn()
@@ -475,6 +486,8 @@ def run(raw, source_fn, media_fn, output, mode):
     except Exception as exc:
         records=[]
         media_error=type(exc).__name__
+    if av_sink is not None:
+        av_sink(records)
     results.update(summarize_media(records))
     if set(results)!=set(TASKS):
         raise ValueError("missing task evidence")
@@ -494,10 +507,38 @@ def main():
     p.add_argument("--model-dir",type=Path,required=True)
     p.add_argument("--limit",type=int,default=4,choices=range(1,7))
     p.add_argument("--history",type=Path,required=True)
+    p.add_argument("--decision-bundle",type=Path)
+    p.add_argument("--decision-playlist",type=Path)
+    p.add_argument("--queue-output",type=Path)
+    p.add_argument("--previous-queue",type=Path)
+    p.add_argument("--metadata-output",type=Path)
     a=p.parse_args()
+    secret=os.environ.pop("V2_ARCHIVE_PASSPHRASE","")
     raw=PLAYLIST.read_bytes()
     historical=history_urls(a.history.read_bytes())
-    report=run(raw,sources,lambda:media(raw,a.model_dir,a.limit,historical),a.output,"live")
+    candidates=set()
+    fresh=[]
+    if a.decision_bundle:
+        from v2.discovery_metadata_queue import authenticated_history,queue_candidates,read_queue,write_queue
+        from v2.stage1_metadata_refresh import playlist_rows
+        if not (a.decision_playlist and a.queue_output and secret):
+            raise ValueError("Authenticated queue inputs required")
+        checkpoint,observations=authenticated_history(a.decision_bundle,a.decision_playlist.read_bytes(),secret)
+        previous=read_queue(a.previous_queue,secret) if a.previous_queue else []
+        playlist_urls={r["url"] for r in playlist_rows(raw) if r.get("url")}
+        def collect_and_save():
+            results=sources(candidates.update)
+            if results["B01"]["status"]!="OBSERVED":
+                raise ValueError("Discovery incomplete; prior queue preserved")
+            write_queue(a.queue_output,queue_candidates(candidates,playlist_urls,checkpoint,observations,previous),secret)
+            return results
+        source_fn=collect_and_save
+    else:
+        source_fn=sources
+    report=run(raw,source_fn,lambda:media(raw,a.model_dir,a.limit,historical),a.output,"live",av_sink=fresh.extend)
+    if a.metadata_output:
+        from v2.stage1_metadata_refresh import run as refresh
+        refresh(a.metadata_output,10,a.history,fresh_av=fresh)
     if PLAYLIST.read_bytes()!=raw:
         raise RuntimeError("playlist changed")
     print(json.dumps(report))
