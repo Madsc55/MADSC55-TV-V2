@@ -108,5 +108,19 @@ class Stage1MetadataTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             metadata_patch(raw.replace(b",TV",b",Other"),[p])
 
+    def test_epg_scope_requires_reviewed_av_and_target_identity(self):
+        from v2.stage1_metadata_refresh import scoped_match,name_index,target_directory_channel
+        channel=dict(self.channels[0],country="TR")
+        idx=directory_index([channel],self.streams,self.logos)
+        healthy={digest(self.row["url"].encode())}
+        self.assertIsNotNone(scoped_match(self.row,idx,name_index(idx),set(),healthy))
+        self.assertIsNone(scoped_match(self.row,idx,name_index(idx),set(),set()))
+        foreign=directory_index([dict(channel,country="DE",languages=["deu"])],self.streams,self.logos)
+        self.assertIsNone(scoped_match(self.row,foreign,name_index(foreign),set(),healthy))
+        self.assertTrue(target_directory_channel({"country":"DE","languages":["tur"]}))
+        self.assertFalse(target_directory_channel({"country":"CY","languages":["ell"]}))
+        self.assertTrue(target_directory_channel({"country":"CY","languages":["tur"]}))
+        self.assertTrue(target_directory_channel({"country":"AZ"}))
+
 if __name__ == "__main__":
     unittest.main()

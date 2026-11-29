@@ -4758,3 +4758,8 @@ Durum: Bu liste açık işleri kaydeder; CI başarısı canlı kabul yerine geç
 Sıra: mevcut Aşama 2 sonucu → kaynak keşfi → dil/kimlik/kalite → logo/EPG → yeni aday AV doğrulaması → yabancı arşiv (paralel mevcut kuyruk) → son kabul.
 
 Sabit kurallar: IBO Player cihaz testleri hariç. Ana playlist SHA-256 68fcad6bdcde53fffb25de32cefbecb7758986dfd3fd866b9928084012ba5d92 korunur. Kanal silme, işaretleme veya taşıma yapılmaz; yalnızca açıkça yetkilendirilmiş değişiklik ayrı SHA-bağlı PR ile. Çalışan testlere müdahale yok. Offline CI ve Production Security Gate PASS olmadan merge yok. Canlı kanıt olmayan işler açık kalır.
+
+
+## Kalıcı EPG kapsamı — 29 Kasım 2026
+
+Kullanıcı talimatı: Yalnızca gerçek AV kanıtı olan Türkiye, KKTC, Azerbaycan, Türkî ülkeler ve Türkçe yayın yapan yurt dışı kanalları için EPG/logo önerisi. Diğer yabancı yayınlar kapsam dışı; yabancı arşiv yalnızca ilgili kanalları bulmak için taranır. Ülke/dil dizini aday ipucudur, bağımsız yayıncı sayfası ve kesin yayın URL doğrulaması gereklidir. Mevcut EPG kimlikleri de kapsam kontrolünden geçer. İlk kapsam güvenilir SHA bağlı 26 Kasım AV geçmişiyle sınırlıdır; yeni doğrulanmış arşiv ve ana kategori raporları sonraki güvenli entegrasyonda eklenmelidir. 15.878 sayısı önceki eksik tvg-id sayısıdır, doğrulanmış yabancı dil sayısı değildir. Ana playlist ve çalışan testler değişmez. IBO cihaz testi hariç.

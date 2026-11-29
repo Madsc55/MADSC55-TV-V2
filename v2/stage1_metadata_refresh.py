@@ -383,8 +383,35 @@ def publisher_batches(groups, batch_count):
         yield batch
 
 
-def run(output, batch_count=1):
+TARGET_COUNTRIES={"tr","az","kz","kg","uz","tm","cy"}
+TARGET_LANGUAGES={"tur","tr","aze","az","kaz","kk","kir","ky","uzb","uz","tuk","tk"}
+
+def target_directory_channel(c):
+    countries=tag_set(c.get("country"))
+    languages=tag_set(c.get("languages"))
+    # Cyprus alone does not establish Northern Cyprus / Turkish broadcasting.
+    return bool((countries & (TARGET_COUNTRIES-{"cy"})) or (languages & TARGET_LANGUAGES))
+
+def scoped_match(row,index,names,feed_ids,healthy):
+    if digest(row["url"].encode()) not in healthy:
+        return None
+    match=directory_match(row,index) or candidate_by_name(row,index,names,feed_ids)
+    if not match:
+        return None
+    cid=match[0].split("@",1)[0]
+    channels=index[0].get(cid,[])
+    if len(channels)!=1 or not target_directory_channel(channels[0]):
+        return None
+    return match
+
+def run(output, batch_count=1, history=None):
     raw = PLAYLIST.read_bytes()
+    from v2.stage2_unified_runner import history_urls, PIN
+    if digest(raw)!=PIN:
+        raise ValueError("PLAYLIST_CHECKPOINT_MISMATCH")
+    if history is None:
+        raise ValueError("REVIEWED_AV_HISTORY_REQUIRED")
+    healthy=history_urls(history.read_bytes())
     rows = playlist_rows(raw)
     valid = [r for r in rows if not r.get("invalid")]
     now = datetime.now(timezone.utc)
@@ -392,6 +419,7 @@ def run(output, batch_count=1):
     candidates = []
     exact_count=0
     name_count=0
+    scoped=[]
     try:
         metadata = []
         for name in ("channels","streams","logos"):
@@ -406,24 +434,24 @@ def run(output, batch_count=1):
         # Bound feed-specific exclusion to a precomputed set rather than scanning per record.
         feed_ids={cid for claims in index[1].values() for cid,fid in claims if fid}
         for row in valid:
+            match=scoped_match(row,index,names,feed_ids,healthy)
+            if match is None:
+                continue
+            scoped.append((row,match))
             if not row["tvg_id"] or not row["logo"]:
-                match = directory_match(row,index)
-                if match is not None:
+                if directory_match(row,index) is not None:
                     exact_count+=1
                 else:
-                    match=candidate_by_name(row,index,names,feed_ids)
-                    if match is not None:
-                        name_count+=1
-                if match is not None:
-                    candidates.append((row,match))
+                    name_count+=1
+                candidates.append((row,match))
     except Exception as exc:
         sources.append({"source":"iptv-org-directory","status":"failed","error":type(exc).__name__})
         candidates = []
-    wanted = {r["tvg_id"] for r in valid if r["tvg_id"]}
-    wanted.update(m[0] for _,m in candidates)
+        scoped=[]
+    wanted = {m[0] for _,m in scoped}
     declarations = Counter()
     active = {}
-    for url in FEEDS:
+    for url in FEEDS if wanted else ():
         try:
             data = fetch(url,30_000_000,20)
             claimed, fresh = collect_feed(feed_xml(data),wanted,now)
@@ -435,8 +463,7 @@ def run(output, batch_count=1):
             sources.append({"source":url,"status":"failed","error":type(exc).__name__})
     # Conflicting declarations across feeds are not silently merged.
     active = {cid:val for cid,val in active.items() if declarations[cid] == 1}
-    eligible = [(r,m) for r,m in candidates if (not r["tvg_id"] and m[0] in active)
-                or (not r["logo"] and m[3])]
+    eligible = [(r,m) for r,m in scoped if m[0] in active or (not r["logo"] and m[3])]
     # Deduplicate exact identical publisher checks by stream and channel, without
     # conflating the positions of duplicate playlist records.
     grouped = defaultdict(list)
@@ -446,8 +473,13 @@ def run(output, batch_count=1):
         row,match = group[0]
         try:
             p = confirm(row,match,active,decode_logo=image_decode)
+            # Existing IDs also require independent publisher evidence before guide inclusion.
             if not p:
-                return []
+                existing_probe=dict(row,tvg_id="")
+                p=confirm(existing_probe,match,active,decode_logo=None)
+                if not p or not row["tvg_id"]:
+                    return []
+                p["changes"]={}
             return [dict(p,position=r["position"],record_sha256=r["record_sha256"]) for r,_ in group]
         except Exception:
             return []
@@ -459,14 +491,18 @@ def run(output, batch_count=1):
                 proposals.extend(verified)
             checked += len(batch)
             print(f"Publisher groups checked: {checked}/{len(grouped)}", flush=True)
+    verified_positions={p["position"] for p in proposals}
+    proposals=[p for p in proposals if p["changes"]]
     proposals.sort(key=lambda p:p["position"])
-    guide,existing,new,programmes = build_guide(active,valid,proposals)
+    guide,existing,new,programmes = build_guide(active,[r for r,_ in scoped if r["position"] in verified_positions],proposals)
     if PLAYLIST.read_bytes() != raw:
         raise RuntimeError("PLAYLIST_CHANGED_DURING_REFRESH")
     report = {"schema":1,"created_utc":now.isoformat(),"playlist_sha256":digest(raw),
               "records":len(rows),"unparseable_records":len(rows)-len(valid),
-              "missing_tvg_id":sum(not r["tvg_id"] for r in valid),
-              "missing_logo":sum(not r["logo"] for r in valid),
+              "scope":"REVIEWED_AV_TURKIC_DIRECTORY_AND_PUBLISHER_ONLY",
+              "scope_candidates":len(scoped),"scope_excluded":len(valid)-len(scoped),
+              "missing_tvg_id":sum(not r["tvg_id"] for r,_ in scoped),
+              "missing_logo":sum(not r["logo"] for r,_ in scoped),
               "directory_exact_candidates":exact_count,"directory_name_country_candidates":name_count,
               "publisher_checks_selected":checked,"publisher_checks_pending":len(grouped)-checked,
               "existing_exact_current_epg_ids":existing,"proposed_new_epg_ids":new,
@@ -489,8 +525,9 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output",type=Path,required=True)
     parser.add_argument("--publisher-batches", type=int, choices=range(1, 11), default=1)
+    parser.add_argument("--history",type=Path,required=True)
     args = parser.parse_args()
-    run(args.output, args.publisher_batches)
+    run(args.output, args.publisher_batches,args.history)
 
 if __name__ == "__main__":
     main()

@@ -1166,6 +1166,7 @@ jobs:
     timeout-minutes: 150
     permissions:
       contents: read
+      actions: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -1177,11 +1178,21 @@ jobs:
         run: PYTHONPATH=v2:. python -m unittest -v v2.test_stage1_metadata_refresh v2.test_package2_evidence
       - name: Install bounded raster image decoder
         run: python -m pip install 'Pillow>=11.3,<13'
+      - name: Retrieve reviewed positive AV history for metadata scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15147217790/zip" > "$RUNNER_TEMP/stage1-history.zip"
+          echo "42c8a2481fda6989bc8a351ae370f6af11a52207f7e64a9c3c3ca29e7a22eab5  $RUNNER_TEMP/stage1-history.zip" | sha256sum --check
+          unzip -p "$RUNNER_TEMP/stage1-history.zip" fresh-summary.json > "$RUNNER_TEMP/stage1-history.json"
+          PYTHONPATH=v2:. python -c 'import sys; from pathlib import Path; from v2.stage2_unified_runner import verify_history_digest; verify_history_digest(Path(sys.argv[1]).read_bytes())' "$RUNNER_TEMP/stage1-history.json"
       - name: Build fresh XMLTV and SHA-bound metadata proposals
         run: |
           set -euo pipefail
           before=$(sha256sum MADSC55_TV_IBO_CALISANLAR_TEST.m3u8)
-          PYTHONPATH=v2:. python v2/stage1_metadata_refresh.py --publisher-batches 10 --output "$RUNNER_TEMP/stage1-metadata"
+          PYTHONPATH=v2:. python v2/stage1_metadata_refresh.py --publisher-batches 10 --history "$RUNNER_TEMP/stage1-history.json" --output "$RUNNER_TEMP/stage1-metadata"
           test "$before" = "$(sha256sum MADSC55_TV_IBO_CALISANLAR_TEST.m3u8)"
       - uses: actions/upload-artifact@v4
         if: always()
