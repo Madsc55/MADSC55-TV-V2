@@ -91,3 +91,37 @@ def restore_queue_zip(blob, expected_digest, destination, secret):
         raise ValueError("Duplicate queue identity")
     atomic_write(destination,cipher)
     return len(rows)
+
+def select_previous_artifact(runs, current_run, artifacts_for):
+    """Use only earlier completed owner main push runs, including partial live failures."""
+    for run in sorted(runs,key=lambda r:int(r["id"]),reverse=True):
+        if (int(run["id"])>=current_run or run.get("event")!="push"
+                or run.get("head_branch")!="main" or run.get("status")!="completed"
+                or run.get("actor",{}).get("login")!="Madsc55"):
+            continue
+        matches=[a for a in artifacts_for(run["id"]) if a.get("name")=="encrypted-discovery-queue"]
+        if not matches:
+            continue
+        if len(matches)!=1:
+            raise ValueError("Ambiguous queue artifact")
+        item=matches[0]
+        if item.get("expired") or not str(item.get("digest","")).startswith("sha256:"):
+            raise ValueError("Previous queue unavailable; refusing reset")
+        return item
+    return None
+
+def main():
+    import argparse
+    import os
+    from pathlib import Path
+    p=argparse.ArgumentParser()
+    p.add_argument("archive",type=Path)
+    p.add_argument("digest")
+    p.add_argument("destination",type=Path)
+    a=p.parse_args()
+    secret=os.environ.pop("V2_ARCHIVE_PASSPHRASE","")
+    count=restore_queue_zip(a.archive.read_bytes(),a.digest,a.destination,secret)
+    print(json.dumps({"restored_pending":count}))
+
+if __name__=="__main__":
+    main()
