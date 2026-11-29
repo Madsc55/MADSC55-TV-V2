@@ -51,3 +51,13 @@ def read_queue(path, secret):
     if doc.get("schema")!=1 or not isinstance(doc.get("pending"),list):
         raise ValueError("Invalid queue")
     return doc["pending"]
+
+def authenticated_history(bundle, historical_playlist, secret):
+    from v2.import_fresh_decisions import verify, read_reports, CHECKPOINT, OBSERVATIONS, RECEIPT
+    from v2.scan_checkpoint import read_progress_rows
+    receipt = verify(bundle,historical_playlist,secret)
+    if json.loads((bundle/RECEIPT).read_bytes()) != receipt:
+        raise ValueError("Decision receipt mismatch")
+    checkpoint=read_progress_rows(bundle/CHECKPOINT,secret,worldwide=True)
+    observations=read_reports(decrypt((bundle/OBSERVATIONS).read_bytes(),secret),historical_playlist)
+    return checkpoint, observations
