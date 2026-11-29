@@ -89,24 +89,29 @@ def youtube_live(search=None, verify=None):
                   search_errors=errors, statuses=dict(statuses), failure_reasons=dict(reasons),
                   official_identity_verified=0)
 
-def codeberg_raw_fallback(read=fetch):
+def codeberg_raw_fallback(read=fetch, discovered=()):
     """Only configured public raw sources, no guessed URLs or rate-limit bypass."""
     from urllib.parse import urlsplit
     from v2.discover import entries
     config=json.loads((ROOT/"v2/config/sources.json").read_text())
     urls=[]
-    for row in config.get("sources",[]):
+    for row in [*config.get("sources",[]), *discovered]:
         url=row.get("url","")
         p=urlsplit(url)
         if p.scheme=="https" and p.hostname=="codeberg.org" and "/raw/branch/" in p.path:
             urls.append(url)
     found=0
+    checks=[]
     for url in list(dict.fromkeys(urls))[:8]:
         try:
-            found+=bool(list(entries(read(url,2_000_000).decode("utf-8-sig"))))
+            data=read(url,2_000_000)
+            count=len(list(entries(data.decode("utf-8-sig"))))
+            if count:
+                found+=1
+                checks.append({"source_sha256":digest(url.encode()),"content_sha256":digest(data),"entries":count})
         except Exception:
             continue
-    return {"configured_raw_sources":len(urls),"parsed_raw_sources":found}
+    return {"configured_raw_sources":len(urls),"parsed_raw_sources":found,"evidence":checks}
 
 def github_evidence(token):
     """Scope the read-only credential to GitHub discovery, not media or other providers."""
@@ -142,9 +147,12 @@ def sources(candidate_sink=None):
             return result("OBSERVED" if ok else "INCOMPLETE",counts={"sources_ok":ok,"sources_configured":len(rows)})
         out["B01"]=guard(collect)
     out["B03"]=github_evidence(token)
+    codeberg_discovered=[]
     for task,provider in (("B04","gitlab"),("B05","codeberg")):
         def federated(p=provider):
             d=discover_provider(p,queries=("iptv",) if p=="codeberg" else ("iptv","m3u","turkish-iptv"))
+            if p=="codeberg":
+                codeberg_discovered.extend(d.get("sources",[]))
             # Existing adapter applies Retry-After, bounded exponential delay
             # and provider-wide circuit breaker; do not retry an open circuit.
             
@@ -154,7 +162,7 @@ def sources(candidate_sink=None):
         out[task]=guard(federated)
         if provider=="codeberg":
             if not out[task].get("rate_limited"):
-                out[task]["raw_fallback"]=guard(codeberg_raw_fallback)
+                out[task]["raw_fallback"]=guard(lambda:codeberg_raw_fallback(discovered=codeberg_discovered))
             else:
                 out[task]["raw_fallback"]={"status":"DEFERRED_PROVIDER_CIRCUIT_OPEN"}
             out[task]["alternative_discovery"]= {"provider":"configured_public_sources",
@@ -353,7 +361,7 @@ def observe_local(data, fmt, exe, model, sampler=None, measure=None):
 
 def publisher_identity(row,index,read=fetch):
     """Exact directory URL and independent HTTPS publisher page corroboration."""
-    from v2.stage1_metadata_refresh import directory_match,PublisherPage
+    from v2.stage1_metadata_refresh import directory_match,PublisherPage,normalized_label
     match=directory_match({"url":row["url"],"tvg_id":row.get("tvg_id","")},index)
     if not match:
         return {}
@@ -361,11 +369,26 @@ def publisher_identity(row,index,read=fetch):
     payload=read(site,2_000_000,6)
     page=PublisherPage(site)
     page.feed(payload.decode("utf-8",errors="strict"))
-    if not labels.intersection(page.labels) or row["url"] not in page.streams:
+    if not {normalized_label(x) for x in labels}.intersection(normalized_label(x) for x in page.labels) or row["url"] not in page.streams:
         return {}
     return {"channel_id":expected,"observed_channel_id":expected,
             "publisher_page_sha256":digest(payload),"publisher_url_confirmed":True,
+            "publisher_domain":__import__("urllib.parse",fromlist=["urlsplit"]).urlsplit(site).hostname,
+            "identity_basis":"EXACT_DIRECTORY_URL_AND_PUBLISHER_PAGE",
             "identity_evidence_verified":False}
+
+def subtitle_candidates(raw,historical,limit=24,observe=observe_rendition):
+    """Probe only existing historically healthy, nonarchive channels; no synthetic cues."""
+    from v2.discovery_metadata_queue import sha
+    candidates=select_media(raw,historical,limit)
+    for row in candidates:
+        try:
+            evidence=observe(row["url"])
+        except Exception:
+            continue
+        if evidence.get("status")=="CUES_OBSERVED" and evidence.get("cue_count",0)>0:
+            return {"url_sha256":sha(row["url"]),"subtitle_rendition":evidence,"rounds":[]}
+    return None
 
 def media(raw, model_dir, limit, historical):
     selected=select_media(raw,historical,limit)
@@ -402,6 +425,10 @@ def media(raw, model_dir, limit, historical):
         except Exception as exc:
             observed["subtitle_rendition"] = {"status": "READ_ERROR", "error": type(exc).__name__}
         records.append(observed)
+    if not any(r.get("subtitle_rendition",{}).get("cue_count",0)>0 for r in records):
+        extra=subtitle_candidates(raw,historical)
+        if extra is not None:
+            records.append(extra)
     return records
 
 def summarize_media(records):
@@ -416,7 +443,7 @@ def summarize_media(records):
                         for e in rnd.get("evidence",[]) if isinstance(e.get("language_review"),dict))
     lang.extend({"webvtt": r["subtitle_rendition"]} for r in records if "subtitle_rendition" in r)
     av=sum(r.get("healthy_rounds")==3 for r in records)
-    out={"B19":result("OBSERVED" if av else "INCOMPLETE",samples=len(records),three_round_av=av),
+    out={"B19":result("OBSERVED" if av else "INCOMPLETE",samples=sum(bool(r.get("rounds")) for r in records),three_round_av=av),
          "B24":result("OBSERVED" if attempts else "INCOMPLETE",attempts=len(attempts),
                      full_media=sum(e.get("full_sample") is True for e in attempts),
                      captured_samples=sum(x.get("capture_status")=="CAPTURED" for x in lang),
