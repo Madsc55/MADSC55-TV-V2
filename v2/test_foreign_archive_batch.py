@@ -46,7 +46,7 @@ class ForeignAuditTests(unittest.TestCase):
             elif "0:v:0" in args:
                 data=b"image"
             else:
-                data=b"WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nGünaydın\n"
+                data="WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nGünaydın\n".encode("utf-8")
             return SimpleNamespace(returncode=0,stdout=data)
         def asr(wav,model):
             self.assertIsInstance(wav,Path)
