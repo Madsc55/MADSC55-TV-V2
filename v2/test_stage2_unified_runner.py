@@ -162,3 +162,19 @@ class Stage2Tests(unittest.TestCase):
         with patch("v2.stage2_unified_runner.command", side_effect=command), patch("v2.stage2_unified_runner.gist_first", return_value={"status": "OBSERVED"}), patch("v2.stage2_unified_runner.discover_provider", side_effect=ValueError), patch("v2.stage2_unified_runner.youtube_live", side_effect=ValueError), patch("v2.stage2_unified_runner.fetch", side_effect=ValueError), patch("v2.discovery_34.fetch_with_retry", side_effect=ValueError):
             sources()
         self.assertIn(("github_source_discovery.py", ("--skip-gists",)), calls)
+
+    def test_stage2_github_token_scoped_to_discovery(self):
+        import os
+        from unittest.mock import patch
+        from v2.stage2_unified_runner import github_evidence
+        seen=[]
+        def gist():
+            seen.append(os.environ.get("GITHUB_TOKEN"))
+            return {"status":"OBSERVED"}
+        def repo(*args):
+            seen.append(os.environ.get("GITHUB_TOKEN"))
+            return {"status":"OBSERVED"}
+        with patch.dict(os.environ, {"GITHUB_TOKEN":"previous"}), patch("v2.stage2_unified_runner.gist_first", side_effect=gist), patch("v2.stage2_unified_runner.command", side_effect=repo):
+            self.assertEqual(github_evidence("fixture-read-token")["status"],"OBSERVED")
+            self.assertEqual(os.environ.get("GITHUB_TOKEN"),"previous")
+        self.assertEqual(seen,["fixture-read-token","fixture-read-token"])
