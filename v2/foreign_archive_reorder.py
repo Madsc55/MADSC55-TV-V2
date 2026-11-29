@@ -58,3 +58,40 @@ def prepare(raw, report, reviewed, request):
         manifest={"base_sha256":digest(raw),"result_sha256":digest(result),"operation":"reorder",
                   "request":request,"channels":[records[i].splitlines()[0].decode().rsplit(",",1)[-1] for i in selected]}
     return result,manifest
+
+
+def prepare_wave(raw,baseline,results,reviewed,request):
+    """Build a proposal for a completed subset. Unreviewed occurrences stay put relative to each other."""
+    from foreign_archive_checkpoint import stable_inventory,key
+    rows=stable_inventory(raw,baseline)
+    by_slot={r["position"]:r for r in rows}
+    checked={}
+    for item in results:
+        pos=item["position"]
+        if pos in checked or pos not in by_slot or key(item)!=key(by_slot[pos]) or len(item.get("rounds",[]))!=3:
+            raise ValueError("Invalid completed occurrence")
+        checked[pos]=item
+    # Map original occurrence IDs to current positions; duplicate identical
+    # records remain distinct, and the original multiset must be preserved.
+    current={}
+    from collections import defaultdict,deque
+    from nonforeign_fresh_full import inventory
+    slots=defaultdict(deque)
+    for row in inventory(raw,"foreign"):
+        slots[key(row)].append(row["position"])
+    for row in rows:
+        current[row["position"]]=slots[key(row)].popleft()
+    evidence=[]
+    seen=set()
+    for item in reviewed:
+        pos=item["position"]
+        if pos in seen or pos not in checked or key(item)!=key(checked[pos]):
+            raise ValueError("Unbound independent review")
+        seen.add(pos)
+        evidence.append(dict(item,position=current[pos]))
+    # Existing verified reorder logic remains the sole selection rule.
+    mapped={current[pos]:dict(item,position=current[pos]) for pos,item in checked.items()}
+    report_rows=[]
+    for row in inventory(raw,"foreign"):
+        report_rows.append(mapped.get(row["position"],{k:v for k,v in row.items() if k!="url"}))
+    return prepare(raw,{"complete":True,"playlist_sha256":digest(raw),"results":report_rows},evidence,request)

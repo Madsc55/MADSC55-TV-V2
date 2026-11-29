@@ -4,7 +4,7 @@ from pathlib import Path
 from foreign_archive_batch import EXPECTED,BATCH_SIZE,digest
 from yedekler_deep_review import PLAYLIST
 
-def pending_batches(root, revision):
+def pending_batches(root, revision, rows=None):
     total=(EXPECTED+BATCH_SIZE-1)//BATCH_SIZE
     missing=[]
     for i in range(total):
@@ -13,6 +13,9 @@ def pending_batches(root, revision):
             x=json.loads(p.read_text())
             if x.get("playlist_sha256")!=revision or x.get("batch")!=i or x.get("scope")!="foreign":
                 raise ValueError("Stale checkpoint")
+            if rows is not None:
+                from foreign_archive_checkpoint import validate_checkpoint
+                validate_checkpoint(x,rows[i*BATCH_SIZE:(i+1)*BATCH_SIZE],revision,i)
             if x.get("complete") is True and len(x.get("results",[]))==min(BATCH_SIZE,EXPECTED-i*BATCH_SIZE):
                 continue
         missing.append(i)
@@ -25,9 +28,16 @@ if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("--root",type=Path,required=True)
     p.add_argument("--queue-output",type=Path)
+    p.add_argument("--baseline",type=Path)
     a=p.parse_args()
-    revision=digest(PLAYLIST.read_bytes())
-    pending=pending_batches(a.root,revision)
+    raw=PLAYLIST.read_bytes()
+    from foreign_archive_checkpoint import load_baseline,stable_inventory
+    baseline=load_baseline(a.baseline) if a.baseline else raw
+    revision=digest(baseline)
+    rows=stable_inventory(raw,baseline)
+    if len(rows)!=EXPECTED:
+        raise ValueError("Unexpected archive inventory")
+    pending=pending_batches(a.root,revision,rows)
     if a.queue_output:
         from full_playlist_url_audit import write_json_atomic
         write_json_atomic(a.queue_output, {

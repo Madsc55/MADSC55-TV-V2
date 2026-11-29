@@ -55,3 +55,38 @@ class ForeignAuditTests(unittest.TestCase):
         self.assertEqual(result["asr"]["error"],"TypeError")
         self.assertEqual(result["ocr"]["status"],"OCR_HINT")
         self.assertEqual(result["webvtt"]["cue_count"],1)
+
+    def test_reorder_preserves_checkpoint_slots_and_duplicates(self):
+        from foreign_archive_checkpoint import stable_inventory
+        prefix=b'#EXTM3U\n'
+        def rec(name,url):
+            return ('#EXTINF:-1 group-title="YABANCI ARŞİVİ (3)",'+name+'\nhttps://example.org/'+url+'\n').encode()
+        a,b,c=rec("A","same"),rec("B","same"),rec("C","other")
+        original=prefix+a+b+a+c
+        reordered=prefix+c+a+b+a
+        rows=stable_inventory(reordered,original)
+        self.assertEqual([x["record_sha256"] for x in rows],[x["record_sha256"] for x in inventory(original,"foreign")])
+        with self.assertRaises(ValueError):
+            stable_inventory(prefix+c+a+b+c,original)
+        def probe(row):
+            return {**{k:v for k,v in row.items() if k!="url"},"rounds":[{}, {}, {}]}
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/"batch-0.json"
+            first=batch(original,0,path,probe,expected=4)
+            self.assertEqual(batch(reordered,0,path,lambda _:self.fail("retested"),resume=path,expected=4,baseline=original),first)
+
+    def test_wave_reorder_only_independently_reviewed_healthy_occurrence(self):
+        from foreign_archive_reorder import prepare_wave
+        def rec(name):
+            return ('#EXTINF:-1 group-title="YABANCI ARŞİVİ (3)",'+name+'\nhttps://example.org/'+name+'\n').encode()
+        a,b,c=map(rec,("A","B","C"))
+        raw=b'#EXTM3U\n'+a+b+c
+        row={k:v for k,v in inventory(raw,"foreign")[2].items() if k!="url"}
+        row.update(classification="AV_60S_VERIFIED",healthy_rounds=3,rounds=[
+            {"healthy_60s":True,"evidence":[{"full_sample":True,"video":True,"audio":True}]} for _ in range(3)])
+        review=dict(row,identity_evidence_verified=True,channel_id="C.tr",observed_channel_id="C.tr",
+                    origin_review_verified=True,broadcast_origin="TR")
+        result,manifest=prepare_wave(raw,raw,[row],[review],"Owner approved foreign reorder")
+        self.assertEqual(result,b'#EXTM3U\n'+c+a+b)
+        self.assertEqual(manifest["operation"],"reorder")
+        self.assertEqual(prepare_wave(raw,raw,[row],[],"Owner approved foreign reorder"),(raw,None))
