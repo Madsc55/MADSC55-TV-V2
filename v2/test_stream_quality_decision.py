@@ -24,6 +24,10 @@ class PackageOneTests(unittest.TestCase):
         self.assertEqual(out[4]["status"], "IDENTITY_REVIEW_REQUIRED")
         self.assertEqual(out[5]["status"], "INSUFFICIENT_MEASUREMENTS")
 
+    def test_startup_tie_break(self):
+        rows=[self.row("a",startup_seconds=4),self.row("b",startup_seconds=1),self.row("c",startup_seconds=0.1,identity_evidence_verified=False)]
+        self.assertEqual([x["url_sha256"] for x in decide(rows)["decisions"] if x["selected"]],["b"*64])
+
     def test_throttle(self):
         for host in ("gitlab.com", "codeberg.org"):
             headers = Message()
