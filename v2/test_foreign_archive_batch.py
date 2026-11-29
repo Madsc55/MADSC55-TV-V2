@@ -90,3 +90,24 @@ class ForeignAuditTests(unittest.TestCase):
         self.assertEqual(result,b'#EXTM3U\n'+c+a+b)
         self.assertEqual(manifest["operation"],"reorder")
         self.assertEqual(prepare_wave(raw,raw,[row],[],"Owner approved foreign reorder"),(raw,None))
+
+    def test_legacy_av_requires_replay_and_new_receipt_does_not(self):
+        from foreign_archive_wave_review import needs_language_replay
+        row={"rounds":[{"evidence":[{"video":True,"audio":True}]}]}
+        self.assertTrue(needs_language_replay(row))
+        row.update(language_engine_version=2,language_review=[{"sample_sha256":"a"*64,"asr":{},"ocr":{},"webvtt":{}}])
+        self.assertFalse(needs_language_replay(row))
+
+    def test_independent_publisher_not_metadata_alone(self):
+        from foreign_archive_wave_review import independent_review
+        from v2.stage1_metadata_refresh import directory_index
+        url="https://example.org/live.m3u8"
+        source={"url":url,"tvg_id":""}
+        index=directory_index([{"id":"A.tr","name":"A","country":"TR","website":"https://example.org/"}],
+                              [{"channel":"A.tr","url":url}],[])
+        row={"position":1,"url_sha256":"a"*64,"record_sha256":"b"*64,"healthy_rounds":3,
+             "rounds":[{"evidence":[{"video":True,"audio":True}]}]}
+        self.assertIsNone(independent_review(source,row,index,lambda *a:b"<title>A</title>"))
+        proof=independent_review(source,row,index,lambda *a:b'<title>A</title><video src="/live.m3u8"></video>')
+        self.assertTrue(proof["identity_evidence_verified"])
+        self.assertEqual(proof["broadcast_origin"],"TR")

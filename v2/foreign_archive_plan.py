@@ -17,7 +17,9 @@ def pending_batches(root, revision, rows=None):
                 from foreign_archive_checkpoint import validate_checkpoint
                 validate_checkpoint(x,rows[i*BATCH_SIZE:(i+1)*BATCH_SIZE],revision,i)
             if x.get("complete") is True and len(x.get("results",[]))==min(BATCH_SIZE,EXPECTED-i*BATCH_SIZE):
-                continue
+                from foreign_archive_wave_review import needs_language_replay
+                if rows is None or not any(needs_language_replay(r) for r in x["results"]):
+                    continue
         missing.append(i)
     return missing
 
