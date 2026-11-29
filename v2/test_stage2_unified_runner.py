@@ -187,3 +187,35 @@ class Stage2Tests(unittest.TestCase):
         self.assertTrue(value["repository_fallback_observed"])
         self.assertEqual(value["status"],"INCOMPLETE")
         self.assertEqual(value["failure_reasons"],{"HTTP_403":1})
+
+    def test_codeberg_fallback_requires_real_parsed_content(self):
+        from unittest.mock import patch
+        from v2.stage2_unified_runner import codeberg_raw_fallback
+        import json
+        config={"sources":[{"url":"https://codeberg.org/fixture/repo/raw/branch/main/index.m3u"}]}
+        with patch("pathlib.Path.read_text",return_value=json.dumps(config)):
+            value=codeberg_raw_fallback(lambda *_:b"#EXTM3U\n#EXTINF:-1,Fixture\nhttps://example.com/live\n")
+            self.assertEqual(value["parsed_raw_sources"],1)
+            self.assertEqual(codeberg_raw_fallback(lambda *_:b"not a playlist")["parsed_raw_sources"],0)
+
+    def test_subtitle_candidate_requires_positive_cues(self):
+        from unittest.mock import patch
+        from v2.stage2_unified_runner import subtitle_candidates
+        rows=[{"url":"https://example.com/a.m3u8"},{"url":"https://example.com/b.m3u8"}]
+        with patch("v2.stage2_unified_runner.select_media",return_value=rows):
+            self.assertIsNone(subtitle_candidates(b"",set(),observe=lambda _:{"status":"NO_CUES","cue_count":0}))
+            value=subtitle_candidates(b"",set(),observe=lambda u:{"status":"CUES_OBSERVED","cue_count":1} if "/b." in u else {"status":"NO_CUES"})
+            self.assertEqual(value["subtitle_rendition"]["cue_count"],1)
+            self.assertEqual(value["rounds"],[])
+
+    def test_publisher_domain_requires_exact_url_and_label(self):
+        from unittest.mock import patch
+        from v2.stage2_unified_runner import publisher_identity
+        row={"url":"https://media.example/live.m3u8"}
+        match=("Fixture.tr","https://publisher.example/",{"Fixture"},set())
+        with patch("v2.stage1_metadata_refresh.directory_match",return_value=match):
+            self.assertEqual(publisher_identity(row,None,lambda *_:b"<title>Fixture</title>"),{})
+            value=publisher_identity(row,None,lambda *_:b'<title>fixture</title><video src="https://media.example/live.m3u8"></video>')
+            self.assertEqual(value["publisher_domain"],"publisher.example")
+            self.assertTrue(value["publisher_url_confirmed"])
+            self.assertFalse(value["identity_evidence_verified"])
