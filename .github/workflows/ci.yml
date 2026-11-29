@@ -44,6 +44,9 @@ jobs:
       - name: Run full offline regression suite
         if: steps.move_scope.outputs.eligible != 'true'
         run: make run
+      - name: Verify discovery queue continuity and parser regression
+        if: steps.move_scope.outputs.eligible != 'true'
+        run: PYTHONPATH=v2:. python -m unittest v2.test_discovery_metadata_queue
       - name: Verify foreign archive offline batch and checkpoint
         run: PYTHONPATH=v2:. python -m unittest v2.test_foreign_archive_batch
       - name: Verify deep AV decision lock
@@ -1277,7 +1280,10 @@ jobs:
     name: Stage 2 bounded read-only production evidence
     if: github.event_name == 'push' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.ref == 'refs/heads/main' && github.actor == 'Madsc55' && contains(github.event.head_commit.message, '[stage2-unified-live]')
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 240
+    concurrency:
+      group: stage2-discovery-queue
+      cancel-in-progress: false
     permissions:
       contents: read
       actions: read
@@ -1285,9 +1291,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: python -m pip install 'cryptography>=42,<47'
       - run: PYTHONPATH=v2:. python -m unittest -v v2.test_stage2_unified_runner v2.test_discovery_metadata_queue
       - run: |
           sudo apt-get update
@@ -1332,13 +1340,31 @@ jobs:
           echo "ef54521aa1d55079eef9111c521a846113cf9d346ef461448b6defbdd41b8031  $RUNNER_TEMP/decision-bundle.zip" | sha256sum --check
           mkdir "$RUNNER_TEMP/decision-bundle"
           unzip -q "$RUNNER_TEMP/decision-bundle.zip" -d "$RUNNER_TEMP/decision-bundle"
-          git fetch --no-tags origin 50c4c03f2006884d5cf7b0aefbc5b05e73841c74
           git show 50c4c03f2006884d5cf7b0aefbc5b05e73841c74:MADSC55_TV_IBO_CALISANLAR_TEST.m3u8 > "$RUNNER_TEMP/decision-playlist"
+      - name: Locate previous encrypted queue from trusted main runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          PYTHONPATH=v2:. python v2/restore_discovery_queue.py
+      - name: Authenticate previous queue before discovery
+        env:
+          V2_ARCHIVE_PASSPHRASE: ${{ secrets.V2_ARCHIVE_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          if [ -f "$RUNNER_TEMP/previous-queue.zip" ]; then
+            PYTHONPATH=v2:. python -m v2.discovery_metadata_queue "$RUNNER_TEMP/previous-queue.zip" "$(cat "$RUNNER_TEMP/previous-queue.sha256")" "$RUNNER_TEMP/previous-queue.enc"
+          fi
       - name: Collect bounded Stage 2 evidence
         env:
           STAGE2_GITHUB_READ_TOKEN: ${{ github.token }}
           V2_ARCHIVE_PASSPHRASE: ${{ secrets.V2_ARCHIVE_PASSPHRASE }}
-        run: PYTHONPATH=v2:. python v2/stage2_unified_runner.py --model-dir "$RUNNER_TEMP/stage2-model" --history "$RUNNER_TEMP/stage2-history.json" --output "$RUNNER_TEMP/stage2-evidence" --decision-bundle "$RUNNER_TEMP/decision-bundle" --decision-playlist "$RUNNER_TEMP/decision-playlist" --queue-output "$RUNNER_TEMP/discovery-queue.enc" --metadata-output "$RUNNER_TEMP/stage2-metadata"
+        run: |
+          set -euo pipefail
+          args=()
+          if [ -f "$RUNNER_TEMP/previous-queue.enc" ]; then args+=(--previous-queue "$RUNNER_TEMP/previous-queue.enc"); fi
+          PYTHONPATH=v2:. python v2/stage2_unified_runner.py --model-dir "$RUNNER_TEMP/stage2-model" --history "$RUNNER_TEMP/stage2-history.json" --output "$RUNNER_TEMP/stage2-evidence" --decision-bundle "$RUNNER_TEMP/decision-bundle" --decision-playlist "$RUNNER_TEMP/decision-playlist" --queue-output "$RUNNER_TEMP/discovery-queue.enc" --metadata-output "$RUNNER_TEMP/stage2-metadata" "${args[@]}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
