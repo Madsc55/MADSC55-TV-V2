@@ -11,6 +11,7 @@ import hashlib
 import io
 import json
 import re
+import unicodedata
 import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
@@ -91,7 +92,12 @@ def playlist_rows(raw):
     for pos, block in enumerate(blocks, 1):
         try:
             head = block.splitlines()[0].decode("utf-8")
+            # Keep name/country/language only as candidate hints.
+            parts=re.split(r',(?=(?:[^"]*"[^"]*")*[^"]*$)',head,maxsplit=1)
             result.append({"position":pos, "record_sha256":digest(block),
+                "name":parts[1].strip() if len(parts)==2 else "",
+                "tvg_name":attr(head,"tvg-name"),
+                "country":attr(head,"tvg-country"),"language":attr(head,"tvg-language"),
                 "url":record_url(block), "group":category(block),
                 "tvg_id":attr(head,"tvg-id"), "logo":attr(head,"tvg-logo")})
         except (ValueError, UnicodeError):
@@ -148,6 +154,71 @@ def directory_index(channels, streams, logos):
             by_logo[item["channel"]].append(item)
     return by_id,by_url,by_logo
 
+def normalized_label(value):
+    # Preserve digits and language-specific letters; no fuzzy/transliterated matches.
+    return " ".join(unicodedata.normalize("NFKC",value).casefold().split()) if isinstance(value,str) else ""
+
+def tag_set(value):
+    if isinstance(value,list):
+        return {normalized_label(v) for v in value if isinstance(v,str) and v.strip()}
+    if not isinstance(value,str):
+        return set()
+    return {normalized_label(v) for v in re.split(r"[,;|]",value) if v.strip()}
+
+def name_index(index):
+    by_id,_,_=index
+    names=defaultdict(set)
+    for cid,items in by_id.items():
+        if len(items)!=1:
+            continue
+        c=items[0]
+        for label in [c.get("name"),*(c.get("alt_names") or [])]:
+            key=normalized_label(label)
+            if key:
+                names[key].add(cid)
+    return names
+
+def candidate_by_name(row,index,names,feed_ids=None):
+    """Exact normalized name + explicit country; never sufficient for a patch."""
+    by_id,by_url,by_logo=index
+    # Never override conflicting or explicitly unknown stream claims.
+    if by_url.get(row["url"]):
+        return None
+    labels={normalized_label(row.get(k)) for k in ("name","tvg_name")}-{""}
+    countries=tag_set(row.get("country"))
+    languages=tag_set(row.get("language"))
+    if not labels or not countries:
+        return None
+    sets=[names.get(label,set()) for label in labels]
+    if any(not x for x in sets):
+        return None
+    candidates=set.intersection(*sets)
+    filtered=[]
+    if feed_ids is None:
+        feed_ids={cid for claims in by_url.values() for cid,fid in claims if fid}
+    for cid in candidates:
+        c=by_id[cid][0]
+        if c.get("closed") or c.get("replaced_by") or not public_asset(c.get("website")):
+            continue
+        if not countries.intersection(tag_set(c.get("country"))):
+            continue
+        if languages and not languages.intersection(tag_set(c.get("languages"))):
+            continue
+        if row.get("tvg_id") and row["tvg_id"]!=cid:
+            continue
+        # A feed-specific ID cannot be inferred from a name alone.
+        if cid in feed_ids:
+            continue
+        filtered.append(cid)
+    if len(filtered)!=1:
+        return None
+    cid=filtered[0]
+    c=by_id[cid][0]
+    labels={x for x in [c.get("name"),*(c.get("alt_names") or [])] if isinstance(x,str) and x.strip()}
+    logos={l["url"] for l in by_logo[cid] if l.get("in_use") is True
+           and l.get("feed") in (None,"") and public_asset(l.get("url"))}
+    return cid,c["website"],labels,logos
+
 def directory_match(row, index):
     by_id,by_url,by_logo = index
     claims = by_url.get(row["url"],set())
@@ -203,14 +274,14 @@ def confirm(row, match, active, read=fetch, decode_logo=None):
     data = read(site, 2_000_000, 6)
     page = PublisherPage(site)
     page.feed(data.decode("utf-8",errors="strict"))
-    if not labels.intersection(page.labels) or row["url"] not in page.streams:
+    if not {normalized_label(x) for x in labels}.intersection(normalized_label(x) for x in page.labels) or row["url"] not in page.streams:
         return {}
     evidence = {"identity_evidence_verified":True,"observed_channel_id":expected}
     if not row["tvg_id"] and expected in active:
         evidence["epg"] = {"verified":True,"channel_id":expected,
                            "tvg_id":expected,"source_url":active[expected][0]}
     if not row["logo"] and decode_logo is not None:
-        official = {url for url,alt in page.images if alt in labels and url in logo_urls
+        official = {url for url,alt in page.images if normalized_label(alt) in {normalized_label(x) for x in labels} and url in logo_urls
                     and urlsplit(url).hostname == urlsplit(site).hostname}
         if len(official) == 1:
             url = next(iter(official))
@@ -265,6 +336,44 @@ def build_guide(active, rows, proposals):
                         ET.SubElement(node,name).text = val[:16000]
     return root, len(existing), len(new), len(seen)
 
+def metadata_patch(raw, proposals):
+    """SHA-bound metadata-only patch, with no playable URL or playlist writes."""
+    _,blocks=split_records(raw)
+    seen=set()
+    operations=[]
+    for p in proposals:
+        pos=p["position"]
+        if type(pos) is not int or not 1<=pos<=len(blocks) or pos in seen:
+            raise ValueError("INVALID_PATCH_POSITION")
+        seen.add(pos)
+        block=blocks[pos-1]
+        if digest(block)!=p["record_sha256"]:
+            raise ValueError("STALE_PATCH_RECORD")
+        url=record_url(block)
+        if digest(url.encode())!=p["url_sha256"]:
+            raise ValueError("STALE_PATCH_URL")
+        head=block.splitlines()[0].decode("utf-8")
+        expected=p["channel_id"]
+        evidence=p["evidence"]
+        if evidence.get("identity_evidence_verified") is not True or evidence.get("observed_channel_id")!=expected:
+            raise ValueError("PATCH_IDENTITY_REQUIRED")
+        allowed=assets(expected,evidence)
+        fields={}
+        for key,val in p["changes"].items():
+            if key not in ("tvg_id","logo") or not isinstance(val,str) or not val or allowed.get(key)!=val:
+                raise ValueError("INVALID_PATCH_FIELD")
+            tag={"tvg_id":"tvg-id","logo":"tvg-logo"}[key]
+            if attr(head,tag) or any(c in val for c in ('"','\r','\n','\x00')):
+                raise ValueError("PATCH_OVERWRITE_OR_INVALID_VALUE")
+            fields[tag]={"old":"","new":val}
+        if fields:
+            operations.append({"position":pos,"record_sha256":p["record_sha256"],
+                               "url_sha256":p["url_sha256"],"fields":fields,
+                               "publisher_page_sha256":p["publisher_page_sha256"]})
+    return {"schema":1,"playlist_sha256":digest(raw),"record_count":len(blocks),
+            "requires_fresh_evidence_and_explicit_authorization":True,
+            "applied":False,"operations":operations}
+
 def publisher_batches(groups, batch_count):
     remaining = iter(groups)
     for _ in range(batch_count):
@@ -281,6 +390,8 @@ def run(output, batch_count=1):
     now = datetime.now(timezone.utc)
     sources = []
     candidates = []
+    exact_count=0
+    name_count=0
     try:
         metadata = []
         for name in ("channels","streams","logos"):
@@ -291,9 +402,18 @@ def run(output, batch_count=1):
             metadata.append(obj)
             sources.append({"source":API+name+".json","sha256":digest(payload),"status":"ok"})
         index = directory_index(*metadata)
+        names = name_index(index)
+        # Bound feed-specific exclusion to a precomputed set rather than scanning per record.
+        feed_ids={cid for claims in index[1].values() for cid,fid in claims if fid}
         for row in valid:
             if not row["tvg_id"] or not row["logo"]:
                 match = directory_match(row,index)
+                if match is not None:
+                    exact_count+=1
+                else:
+                    match=candidate_by_name(row,index,names,feed_ids)
+                    if match is not None:
+                        name_count+=1
                 if match is not None:
                     candidates.append((row,match))
     except Exception as exc:
@@ -347,7 +467,7 @@ def run(output, batch_count=1):
               "records":len(rows),"unparseable_records":len(rows)-len(valid),
               "missing_tvg_id":sum(not r["tvg_id"] for r in valid),
               "missing_logo":sum(not r["logo"] for r in valid),
-              "directory_exact_candidates":len(candidates),
+              "directory_exact_candidates":exact_count,"directory_name_country_candidates":name_count,
               "publisher_checks_selected":checked,"publisher_checks_pending":len(grouped)-checked,
               "existing_exact_current_epg_ids":existing,"proposed_new_epg_ids":new,
               "proposed_tvg_id_records":sum("tvg_id" in p["changes"] for p in proposals),
@@ -358,6 +478,7 @@ def run(output, batch_count=1):
     output.mkdir(parents=True,exist_ok=False)
     (output/"metadata-report.json").write_text(json.dumps(report,indent=2)+"\n")
     (output/"verified-metadata-proposals.json").write_text(json.dumps({"playlist_sha256":digest(raw),"proposals":proposals},indent=2)+"\n")
+    (output/"metadata-only-patch.json").write_text(json.dumps(metadata_patch(raw,proposals),indent=2)+"\n")
     if programmes:
         ET.ElementTree(guide).write(output/"madsc-epg.xml",encoding="utf-8",xml_declaration=True)
     print(json.dumps({k:v for k,v in report.items() if k != "sources"}))

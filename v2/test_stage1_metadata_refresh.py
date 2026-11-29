@@ -77,5 +77,36 @@ class Stage1MetadataTests(unittest.TestCase):
         self.assertEqual(r["replay_insertions"],0)
         self.assertEqual(doc["artifact_retention_days"],90)
 
+    def test_normalized_name_is_hint_only(self):
+        from v2.stage1_metadata_refresh import candidate_by_name,name_index
+        channels=[dict(self.channels[0],country="TR",languages=["tur"],alt_names=["TV Haber"])]
+        idx=directory_index(channels,[],self.logos)
+        row=dict(self.row,name=" TV   HABER ",country="tr",language="tur")
+        match=candidate_by_name(row,idx,name_index(idx))
+        self.assertIsNotNone(match)
+        self.assertFalse(confirm(row,match,{},lambda *a:b"<title>TV Haber</title>",lambda d:None))
+        self.assertIsNone(candidate_by_name(dict(row,country="AZ"),idx,name_index(idx)))
+        self.assertIsNone(candidate_by_name(dict(row,language="eng"),idx,name_index(idx)))
+        ambiguous=directory_index(channels+[dict(channels[0],id="Other.tr")],[],self.logos)
+        self.assertIsNone(candidate_by_name(row,ambiguous,name_index(ambiguous)))
+
+    def test_metadata_patch_is_sha_bound_and_nonwriting(self):
+        from v2.stage1_metadata_refresh import metadata_patch
+        raw=b'#EXTM3U\n#EXTINF:-1 group-title="A" tvg-id="" tvg-logo="",TV\nhttps://tv.example/live.m3u8\n'
+        row=playlist_rows(raw)[0]
+        match=directory_match(row,directory_index(self.channels,self.streams,self.logos))
+        _,fresh=collect_feed(feed_xml(self.xml),{"TV.tr"},self.now)
+        p=confirm(row,match,{"TV.tr":("https://guide.example/guide.xml",fresh["TV.tr"])},
+                  lambda url,*a:self.page if url.endswith("/") else b"image",lambda d:None)
+        patch=metadata_patch(raw,[p])
+        self.assertFalse(patch["applied"])
+        self.assertEqual(patch["playlist_sha256"],digest(raw))
+        self.assertEqual(patch["operations"][0]["fields"]["tvg-id"]["new"],"TV.tr")
+        self.assertNotIn("live.m3u8",json.dumps(patch))
+        with self.assertRaises(ValueError):
+            metadata_patch(raw,[p,p])
+        with self.assertRaises(ValueError):
+            metadata_patch(raw.replace(b",TV",b",Other"),[p])
+
 if __name__ == "__main__":
     unittest.main()
