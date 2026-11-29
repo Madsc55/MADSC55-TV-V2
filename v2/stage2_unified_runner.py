@@ -35,7 +35,7 @@ def digest(data):
 def result(status, **details):
     return {"status":status, **details}
 
-def command(module, relative, timeout):
+def command(module, relative, timeout, args=()):
     """Run existing adapter in a disposable checkout copy, not the live tree."""
     import shutil
     with tempfile.TemporaryDirectory() as temp:
@@ -44,7 +44,7 @@ def command(module, relative, timeout):
         shutil.copy2(PLAYLIST,root/PLAYLIST.name)
         target=root/relative
         target.unlink(missing_ok=True)
-        run=subprocess.run([sys.executable,str(root/"v2"/module)],cwd=root,
+        run=subprocess.run([sys.executable,str(root/"v2"/module),*args],cwd=root,
                            stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
                            timeout=timeout,check=False)
         if not target.is_file() or target.stat().st_size>30_000_000:
@@ -60,7 +60,8 @@ def gist_first():
     found, errors, checked = discover_gists()
     return result("OBSERVED" if checked and not errors else "INCOMPLETE",
                   gists_checked=checked, gist_sources_found=len(found),
-                  gist_errors=len(errors))
+                  gist_errors=len(errors),
+                  failure_reasons=dict(Counter(e.get("error", "UNKNOWN") for e in errors)))
 
 def youtube_live(search=None, verify=None):
     from v2.youtube_discovery import search as default_search, verify_detailed
@@ -112,7 +113,7 @@ def sources():
     out["B03"]=guard(gist_first)
     # Reserve the Gist budget before repository search consumes it.
     if out["B03"].get("status")=="OBSERVED":
-        repo=guard(lambda:command("github_source_discovery.py","v2/reports/github-source-discovery.json",360))
+        repo=guard(lambda:command("github_source_discovery.py","v2/reports/github-source-discovery.json",360,("--skip-gists",)))
         out["B03"]["repository_search"]=repo
         if repo["status"]!="OBSERVED":
             out["B03"]["status"]="INCOMPLETE"
