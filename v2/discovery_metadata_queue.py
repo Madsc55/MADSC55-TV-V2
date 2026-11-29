@@ -47,10 +47,18 @@ def write_queue(path, rows, secret):
     atomic_write(path, encrypt(payload,secret))
 
 def read_queue(path, secret):
+    if path.is_symlink() or not path.is_file() or path.stat().st_size>64*1024*1024:
+        raise ValueError("Invalid encrypted queue file")
     doc=json.loads(decrypt(path.read_bytes(),secret))
     if doc.get("schema")!=1 or not isinstance(doc.get("pending"),list):
         raise ValueError("Invalid queue")
-    return doc["pending"]
+    rows=doc["pending"]
+    if len(rows)>200000:
+        raise ValueError("Queue row limit")
+    validated=queue_candidates([],[],{}, {},rows)
+    if len(validated)!=len(rows):
+        raise ValueError("Duplicate queue identity")
+    return validated
 
 def authenticated_history(bundle, historical_playlist, secret):
     from v2.import_fresh_decisions import verify, read_reports, CHECKPOINT, OBSERVATIONS, RECEIPT
@@ -61,3 +69,25 @@ def authenticated_history(bundle, historical_playlist, secret):
     checkpoint=read_progress_rows(bundle/CHECKPOINT,secret,worldwide=True)
     observations=read_reports(decrypt((bundle/OBSERVATIONS).read_bytes(),secret),historical_playlist)
     return checkpoint, observations
+
+def restore_queue_zip(blob, expected_digest, destination, secret):
+    """Authenticate transport and encrypted contents before no-clobber publication."""
+    import io
+    from zipfile import ZipFile
+    if len(blob)>65*1024*1024 or hashlib.sha256(blob).hexdigest()!=expected_digest:
+        raise ValueError("Queue artifact digest mismatch")
+    with ZipFile(io.BytesIO(blob)) as archive:
+        if archive.namelist()!=["discovery-queue.enc"]:
+            raise ValueError("Unexpected queue artifact contents")
+        member=archive.getinfo("discovery-queue.enc")
+        if member.file_size>64*1024*1024:
+            raise ValueError("Queue artifact size limit")
+        cipher=archive.read(member)
+    doc=json.loads(decrypt(cipher,secret))
+    if doc.get("schema")!=1 or not isinstance(doc.get("pending"),list) or len(doc["pending"])>200000:
+        raise ValueError("Invalid queue artifact")
+    rows=queue_candidates([],[],{}, {},doc["pending"])
+    if len(rows)!=len(doc["pending"]):
+        raise ValueError("Duplicate queue identity")
+    atomic_write(destination,cipher)
+    return len(rows)
