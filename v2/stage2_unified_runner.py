@@ -114,11 +114,11 @@ def github_evidence(token):
     os.environ["GITHUB_TOKEN"]=token
     try:
         evidence=guard(gist_first)
-        if evidence.get("status")=="OBSERVED":
-            repo=guard(lambda:command("github_source_discovery.py","v2/reports/github-source-discovery.json",360,("--skip-gists",)))
-            evidence["repository_search"]=repo
-            if repo["status"]!="OBSERVED":
-                evidence["status"]="INCOMPLETE"
+        repo=guard(lambda:command("github_source_discovery.py","v2/reports/github-source-discovery.json",360,("--skip-gists",)))
+        evidence["repository_search"]=repo
+        evidence["repository_fallback_observed"]=repo.get("counts",{}).get("sources_found",0)>0
+        if repo["status"]!="OBSERVED" or evidence.get("status")!="OBSERVED":
+            evidence["status"]="INCOMPLETE"
         return evidence
     finally:
         if previous is None:
@@ -144,7 +144,7 @@ def sources(candidate_sink=None):
     out["B03"]=github_evidence(token)
     for task,provider in (("B04","gitlab"),("B05","codeberg")):
         def federated(p=provider):
-            d=discover_provider(p,queries=("iptv","m3u","turkish-iptv"))
+            d=discover_provider(p,queries=("iptv",) if p=="codeberg" else ("iptv","m3u","turkish-iptv"))
             # Existing adapter applies Retry-After, bounded exponential delay
             # and provider-wide circuit breaker; do not retry an open circuit.
             
@@ -470,6 +470,7 @@ def summarize_media(records):
     quality_preview=[{k:x[k] for k in ("height","width","video_bitrate","startup_seconds")} for x in candidates]
     out["B30"]=result("INDEPENDENT_IDENTITY_AND_MEASUREMENTS_REQUIRED",
                       selected=sum(x["selected"] for x in ranked["decisions"]),
+                      selected_candidate=[x for x in ranked["decisions"] if x["selected"]],
                       unverified_quality_preview=quality_preview,
                       measured_samples=sum(bool(x.get("measurements",{}).get("height")) for x in lang),
                       measurements=[x["measurements"] for x in lang if x.get("measurements",{}).get("height")],
