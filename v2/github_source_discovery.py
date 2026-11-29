@@ -89,11 +89,11 @@ def discover_gists(api_fn=api, fetch_fn=fetch, configured_urls=None):
     return found, errors, checked
 
 
-def main():
+def main(argv=()):
     import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument("--skip-gists", action="store_true", help="Gists already checked separately by the caller")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if OUT.exists() or OUT.is_symlink():
         raise SystemExit("GitHub discovery report already exists")
     configured = {x["url"] for x in json.loads(CONFIG.read_text())["sources"]}
@@ -182,4 +182,5 @@ def main():
         raise SystemExit(1)
 
 if __name__ == "__main__":
-    main()
+    import sys
+    main(sys.argv[1:])
