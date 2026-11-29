@@ -178,3 +178,12 @@ class Stage2Tests(unittest.TestCase):
             self.assertEqual(github_evidence("fixture-read-token")["status"],"OBSERVED")
             self.assertEqual(os.environ.get("GITHUB_TOKEN"),"previous")
         self.assertEqual(seen,["fixture-read-token","fixture-read-token"])
+
+    def test_repository_evidence_survives_gist_denial(self):
+        from unittest.mock import patch
+        from v2.stage2_unified_runner import github_evidence
+        with patch("v2.stage2_unified_runner.gist_first",return_value={"status":"INCOMPLETE","failure_reasons":{"HTTP_403":1}}), patch("v2.stage2_unified_runner.command",return_value={"status":"OBSERVED","counts":{"sources_found":2}}):
+            value=github_evidence("fixture")
+        self.assertTrue(value["repository_fallback_observed"])
+        self.assertEqual(value["status"],"INCOMPLETE")
+        self.assertEqual(value["failure_reasons"],{"HTTP_403":1})
