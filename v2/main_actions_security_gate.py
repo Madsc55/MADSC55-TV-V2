@@ -223,7 +223,16 @@ def audit_one(filename,source):
             continue
         if any(v=="write" for v in mapping(job.get("permissions")).values()):
             problems.append("JOB_HAS_WRITE_PERMISSION")
-    if MUTATION.search(source):
+    # Owner-authorized narrow publisher: pin the entire reviewed job text.
+    # All other jobs remain subject to the original mutation prohibition.
+    mutation_source = source
+    if filename == OFFLINE_CI and "publish-owner-turkic-prefix" in jobs:
+        approved_job = "\n  publish-owner-turkic-prefix:\n    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && contains(github.event.head_commit.message, '[turkic-auto-publish]')\n    needs: offline-tests\n    runs-on: ubuntu-24.04\n    permissions:\n      contents: read\n    concurrency:\n      group: owner-turkic-publisher\n      cancel-in-progress: false\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          persist-credentials: false\n          fetch-depth: 0\n      - uses: actions/setup-python@v5\n        with:\n          python-version: '3.12'\n      - name: Prepare exact authorized proposal\n        run: PYTHONPATH=v2:. python v2/turkic_auto_pipeline.py --output \"$RUNNER_TEMP/publish\"\n      - name: Publish only through a reviewed PR\n        if: hashFiles('v2/USER_AUTHORIZED_CHANGE_MANIFEST.json') != ''\n        env:\n          GH_TOKEN: ${{ secrets.V2_PLAYLIST_PUBLISH_TOKEN }}\n        run: |\n          set -euo pipefail\n          proposal=\"$RUNNER_TEMP/publish\"\n          test -d \"$proposal\" || exit 0\n          test -n \"$GH_TOKEN\"\n          test \"$(gh api \"repos/$GITHUB_REPOSITORY/git/ref/heads/main\" --jq .object.sha)\" = \"$GITHUB_SHA\"\n          branch=\"chore/apply-physical-reorder-${GITHUB_SHA:0:12}\"\n          git switch -c \"$branch\"\n          cp \"$proposal/MADSC55_TV_IBO_CALISANLAR_TEST.m3u8\" .\n          cp \"$proposal/v2/ibo_authorized_change.json\" v2/\n          cp \"$proposal/v2/playlists/parts/\"* v2/playlists/parts/\n          git config user.name \"MADSC55 playlist publisher\"\n          git config user.email \"41898282+github-actions[bot]@users.noreply.github.com\"\n          git add -- MADSC55_TV_IBO_CALISANLAR_TEST.m3u8 v2/ibo_authorized_change.json v2/playlists/parts\n          git diff --cached --quiet && exit 0\n          git commit -m \"USER_AUTHORIZED_CHANGE_MANIFEST: physical Turkic prefix\"\n          gh auth setup-git\n          git push origin \"HEAD:refs/heads/$branch\"\n          pr=$(gh pr create --base main --head \"$branch\" --fill)\n          gh pr merge \"$pr\" --auto --squash\n"
+        if source.endswith(approved_job) and source.count(approved_job) == 1:
+            mutation_source = source[:-len(approved_job)]
+        else:
+            problems.append("OWNER_TURKIC_PUBLISHER_CHANGED")
+    if MUTATION.search(mutation_source):
         problems.append("GIT_MUTATION_COMMAND")
     if PERSISTED.search(source):
         problems.append("PERSISTED_CHECKOUT_WRITE_CREDENTIALS")
