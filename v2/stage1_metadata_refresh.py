@@ -404,7 +404,7 @@ def scoped_match(row,index,names,feed_ids,healthy):
         return None
     return match
 
-def run(output, batch_count=1, history=None, fresh_av=()):
+def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=True):
     raw = PLAYLIST.read_bytes()
     from v2.stage2_unified_runner import history_urls, PIN
     if digest(raw)!=PIN:
@@ -464,6 +464,7 @@ def run(output, batch_count=1, history=None, fresh_av=()):
         except Exception as exc:
             sources.append({"source":url,"status":"failed","error":type(exc).__name__})
     # Conflicting declarations across feeds are not silently merged.
+    conflicting_ids = sum(declarations[cid] != 1 for cid in active)
     active = {cid:val for cid,val in active.items() if declarations[cid] == 1}
     eligible = [(r,m) for r,m in scoped if m[0] in active or (not r["logo"] and m[3])]
     # Deduplicate exact identical publisher checks by stream and channel, without
@@ -511,6 +512,9 @@ def run(output, batch_count=1, history=None, fresh_av=()):
               "proposed_tvg_id_records":sum("tvg_id" in p["changes"] for p in proposals),
               "proposed_logo_records":sum("logo" in p["changes"] for p in proposals),
               "programmes":programmes,"sources":sources,
+              "feed_diagnostics":{"feeds_ok":sum(s["status"]=="ok" for s in sources if s["source"] in FEEDS),
+                  "feeds_failed":sum(s["status"]=="failed" for s in sources if s["source"] in FEEDS),
+                  "wanted_ids":len(wanted),"active_unambiguous_ids":len(active),"conflicting_ids":conflicting_ids},
               "playlist_records_modified":0,"published":False,
               "policy":"Exact identity evidence only; no automatic playlist mutation; proposals require reviewed SHA-bound application."}
     output.mkdir(parents=True,exist_ok=False)
@@ -520,8 +524,9 @@ def run(output, batch_count=1, history=None, fresh_av=()):
     if programmes:
         ET.ElementTree(guide).write(output/"madsc-epg.xml",encoding="utf-8",xml_declaration=True)
     print(json.dumps({k:v for k,v in report.items() if k != "sources"}))
-    if not programmes:
+    if require_programmes and not programmes:
         raise SystemExit("No unambiguous currently airing exact-ID guide; no XMLTV published")
+    return report
 
 def main():
     parser = argparse.ArgumentParser()
