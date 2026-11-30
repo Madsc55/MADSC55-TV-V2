@@ -142,9 +142,17 @@ def sources(candidate_sink=None):
             config=json.loads((ROOT/"v2/config/sources.json").read_text())["sources"]
             with ThreadPoolExecutor(max_workers=10) as pool:
                 rows=list(pool.map(inspect,config))
-            candidate_sink(set().union(*(set(x["candidate_urls"]) for x in rows)))
+            from v2.stage1_metadata_refresh import playlist_rows
+            urls=set().union(*(set(x["candidate_urls"]) for x in rows if x["status"]=="ok"))
+            candidate_sink(urls)
+            main_urls={r["url"] for r in playlist_rows(PLAYLIST.read_bytes()) if r.get("url")}
+            if not main_urls:
+                raise ValueError("Protected playlist reference empty")
             ok=sum(x["status"]=="ok" for x in rows)
-            return result("OBSERVED" if ok else "INCOMPLETE",counts={"sources_ok":ok,"sources_configured":len(rows)})
+            return result("OBSERVED" if ok else "INCOMPLETE",counts={"sources_ok":ok,"sources_configured":len(rows),
+                "sources_failed":len(rows)-ok,"unique_candidate_urls_across_sources":len(urls),
+                "candidate_urls_already_in_main":len(urls & main_urls),
+                "new_candidate_urls_not_in_main_unverified":len(urls-main_urls)})
         out["B01"]=guard(collect)
     out["B03"]=github_evidence(token)
     codeberg_discovered=[]

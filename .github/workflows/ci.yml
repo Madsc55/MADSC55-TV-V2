@@ -1440,7 +1440,10 @@ jobs:
           set -euo pipefail
           proposal="$RUNNER_TEMP/publish"
           test -d "$proposal" || exit 0
-          test -n "$GH_TOKEN"
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::V2_PLAYLIST_PUBLISH_TOKEN is not configured; authorized proposal was prepared but publishing is blocked. Configure the scoped publisher credential; no playlist was published."
+            exit 1
+          fi
           test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
           branch="chore/apply-physical-reorder-${GITHUB_SHA:0:12}"
           git switch -c "$branch"
