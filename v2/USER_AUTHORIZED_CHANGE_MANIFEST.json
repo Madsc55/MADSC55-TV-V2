@@ -1,0 +1,43 @@
+{
+  "operation": "reorder",
+  "request": "USER_AUTHORIZED_CHANGE_MANIFEST: owner authorized exact seven-channel foreign archive prefix; no deletion",
+  "expected_sha256": "68fcad6bdcde53fffb25de32cefbecb7758986dfd3fd866b9928084012ba5d92",
+  "category": "YABANCI ARŞİVİ",
+  "channels": [
+    {
+      "name": "NR 1 DAMAR",
+      "position": 2392,
+      "target_position": 1
+    },
+    {
+      "name": "Leyla",
+      "position": 2393,
+      "target_position": 2
+    },
+    {
+      "name": "AZ TV",
+      "position": 2469,
+      "target_position": 3
+    },
+    {
+      "name": "Az TV (1080p)",
+      "position": 2470,
+      "target_position": 4
+    },
+    {
+      "name": "BBC FİRST TURKİYE",
+      "position": 2474,
+      "target_position": 5
+    },
+    {
+      "name": "TR SPORT (480P)",
+      "position": 2728,
+      "target_position": 6
+    },
+    {
+      "name": "TURKMENISTAN SPORT (406P)",
+      "position": 2456,
+      "target_position": 7
+    }
+  ]
+}
