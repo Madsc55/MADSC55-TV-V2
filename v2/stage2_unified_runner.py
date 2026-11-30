@@ -529,6 +529,23 @@ def run(raw, source_fn, media_fn, output, mode, av_sink=None):
     (output/"stage2.md").write_text("\n".join(md)+"\n")
     return report
 
+def record_metadata_result(report, output, refresh):
+    """Preserve independent evidence even when current EPG is unavailable; fail closed."""
+    try:
+        metadata=refresh()
+        count=metadata["programmes"]
+        complete=type(count) is int and count>0
+        value={"status":"OBSERVED" if complete else "INCOMPLETE",
+               "programmes":count,"feed_diagnostics":metadata.get("feed_diagnostics",{})}
+    except Exception as exc:
+        complete=False
+        value={"status":"INCOMPLETE","error":type(exc).__name__}
+    report["metadata_refresh"]=value
+    (output/"stage2.json").write_text(json.dumps(report,indent=2)+"\n")
+    with (output/"stage2.md").open("a") as md:
+        md.write("\nMetadata refresh: "+value["status"]+"\n")
+    return complete
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--output",type=Path,required=True)
@@ -567,13 +584,15 @@ def main():
     else:
         source_fn=sources
     report=run(raw,source_fn,lambda:media(raw,a.model_dir,a.limit,historical),a.output,"live",av_sink=fresh.extend)
+    metadata_complete=True
     if a.metadata_output:
         from v2.stage1_metadata_refresh import run as refresh
-        refresh(a.metadata_output,10,a.history,fresh_av=fresh)
+        metadata_complete=record_metadata_result(report, a.output, lambda: refresh(
+            a.metadata_output,10,a.history,fresh_av=fresh,require_programmes=False))
     if PLAYLIST.read_bytes()!=raw:
         raise RuntimeError("playlist changed")
     print(json.dumps(report))
-    if report["media_error"] or any(v["status"]=="INCOMPLETE" for v in report["tasks"].values()):
+    if not metadata_complete or report["media_error"] or any(v["status"]=="INCOMPLETE" for v in report["tasks"].values()):
         raise SystemExit(1)
 
 if __name__=="__main__":

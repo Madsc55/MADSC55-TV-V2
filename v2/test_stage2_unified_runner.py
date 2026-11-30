@@ -219,3 +219,20 @@ class Stage2Tests(unittest.TestCase):
             self.assertEqual(value["publisher_domain"],"publisher.example")
             self.assertTrue(value["publisher_url_confirmed"])
             self.assertFalse(value["identity_evidence_verified"])
+
+    def test_metadata_failure_preserves_stage2_report_and_fails_closed(self):
+        import json
+        from v2.stage2_unified_runner import record_metadata_result
+        with tempfile.TemporaryDirectory() as d:
+            out=Path(d)
+            report={"tasks":{"B03":{"status":"OBSERVED"}},"production_accepted":False}
+            self.assertFalse(record_metadata_result(report,out,lambda:{"programmes":0,"feed_diagnostics":{"feeds_failed":2}}))
+            saved=json.loads((out/"stage2.json").read_text())
+            self.assertEqual(saved["tasks"],report["tasks"])
+            self.assertEqual(saved["metadata_refresh"]["status"],"INCOMPLETE")
+            self.assertFalse(saved["production_accepted"])
+            self.assertTrue(record_metadata_result(report,out,lambda:{"programmes":1}))
+            def failed():
+                raise ValueError("private source detail")
+            self.assertFalse(record_metadata_result(report,out,failed))
+            self.assertEqual(report["metadata_refresh"],{"status":"INCOMPLETE","error":"ValueError"})
