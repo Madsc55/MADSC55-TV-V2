@@ -72,6 +72,8 @@ def analyze(raw, evidence=()):
             by_identity[(e["content_identity"],e["region_identity"])].append(pos)
     groups=[]
     proposals={}
+    backup_proposals={}
+    dead_proposals={}
     def priority(positions):
         return (all(rows[p]["priority"]=="Belirsiz/diğer" for p in positions),min(positions))
     for label,index in (("EXACT_URL",by_url),("TVG_ID_COLLISION",by_id),("NAME_COLLISION",by_name),
@@ -86,21 +88,41 @@ def analyze(raw, evidence=()):
             ranked=all(quality(proof.get(rows[p]["url_sha256"])) is not None for p in positions)
             same_identity=ranked and len({(proof[rows[p]["url_sha256"]]["content_identity"],
                                         proof[rows[p]["url_sha256"]]["region_identity"]) for p in positions})==1
-            if label in ("EXACT_URL","VERIFIED_CONTENT_REGION") and same_identity:
+            if label=="EXACT_URL" and same_identity:
                 keep=min(positions,key=lambda p:(quality(proof[rows[p]["url_sha256"]]),
                          "ARŞİV" in rows[p]["category"].upper() or "YEDEKLER" in rows[p]["category"].upper(),p))
                 group.update(status="ARCHIVE_PROPOSAL",keep=keep)
                 for pos in positions:
                     if pos!=keep:
                         proposals.setdefault(pos,keep)
+            elif label=="VERIFIED_CONTENT_REGION" and same_identity and len(keys)>1:
+                keep=min(positions,key=lambda p:(quality(proof[rows[p]["url_sha256"]]),
+                         "ARŞİV" in rows[p]["category"].upper() or "YEDEKLER" in rows[p]["category"].upper(),p))
+                group.update(status="YEDEKLER_PROPOSAL",keep=keep)
+                for pos in positions:
+                    if rows[pos]["url_sha256"]!=rows[keep]["url_sha256"] and "YEDEKLER" not in rows[pos]["category"].upper():
+                        backup_proposals[pos]=keep
             groups.append(group)
+    from v2.nonforeign_fresh_full import red_eligible
+    for pos,row in rows.items():
+        e=proof.get(row["url_sha256"],{})
+        if (row["url_sha256"] and e.get("red_eligible") is True
+                and e.get("historical_playable") is False
+                and e.get("classification")=="CONFIRMED_UNAVAILABLE"
+                and red_eligible(e.get("rounds",[]),False)):
+            dead_proposals[pos]={"position":pos,"keep_position":None,
+                "record_sha256":row["record_sha256"],"url_sha256":row["url_sha256"],
+                "reason":"CONFIRMED_DEAD"}
     # Never archive a survivor required by another proposal.
     survivors=set(proposals.values())
     proposed=[{"position":p,"keep_position":k,"record_sha256":rows[p]["record_sha256"],
-               "url_sha256":rows[p]["url_sha256"]} for p,k in sorted(proposals.items()) if p not in survivors]
+               "url_sha256":rows[p]["url_sha256"],"reason":"EXACT_URL_COPY"} for p,k in sorted(proposals.items()) if p not in survivors and p not in dead_proposals]
+    proposed.extend(dead_proposals.values())
+    archived_positions={p["position"] for p in proposed}
+    backups=[{"position":p,"keep_position":k,"target":"YEDEKLER","record_sha256":rows[p]["record_sha256"],"url_sha256":rows[p]["url_sha256"]} for p,k in sorted(backup_proposals.items()) if p not in archived_positions]
     return {"schema":1,"playlist_sha256":sha(raw),"total_records":len(blocks),
             "invalid_records":[r for r in rows.values() if r["invalid"]],
-            "groups":groups,"archive_proposals":proposed,"playlist_modified":False}
+            "groups":groups,"archive_proposals":proposed,"yedekler_proposals":backups,"playlist_modified":False}
 
 def prepare_archive(raw, evidence, output, secret, previous=None):
     """Store exact records and URL decisions privately; no canonical M3U write."""
@@ -131,7 +153,7 @@ def read_archive(path,secret):
     return doc["entries"]
 
 def archived_hashes(path,secret):
-    return {r["url_sha256"] for r in read_archive(path,secret).values()}
+    return {r["url_sha256"] for r in read_archive(path,secret).values() if r.get("reason")=="CONFIRMED_DEAD"}
 
 def main():
     p=argparse.ArgumentParser()
