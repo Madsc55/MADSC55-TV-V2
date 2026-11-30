@@ -540,6 +540,7 @@ def main():
     p.add_argument("--queue-output",type=Path)
     p.add_argument("--previous-queue",type=Path)
     p.add_argument("--metadata-output",type=Path)
+    p.add_argument("--dedup-archive",type=Path)
     a=p.parse_args()
     secret=os.environ.pop("V2_ARCHIVE_PASSPHRASE","")
     raw=PLAYLIST.read_bytes()
@@ -552,13 +553,15 @@ def main():
         if not (a.decision_playlist and a.queue_output and secret):
             raise ValueError("Authenticated queue inputs required")
         checkpoint,observations=authenticated_history(a.decision_bundle,a.decision_playlist.read_bytes(),secret)
+        from v2.dedup_archive import archived_hashes
+        archived=archived_hashes(a.dedup_archive,secret) if a.dedup_archive else set()
         previous=read_queue(a.previous_queue,secret) if a.previous_queue else []
         playlist_urls={r["url"] for r in playlist_rows(raw) if r.get("url")}
         def collect_and_save():
             results=sources(candidates.update)
             if results["B01"]["status"]!="OBSERVED":
                 raise ValueError("Discovery incomplete; prior queue preserved")
-            write_queue(a.queue_output,queue_candidates(candidates,playlist_urls,checkpoint,observations,previous),secret)
+            write_queue(a.queue_output,queue_candidates(candidates,playlist_urls,checkpoint,observations,previous,archived=archived),secret)
             return results
         source_fn=collect_and_save
     else:
