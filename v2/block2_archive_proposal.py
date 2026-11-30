@@ -1,0 +1,66 @@
+"""Lossless owner archive proposals; encrypted ledger is required before publication."""
+import base64
+import hashlib
+import json
+from collections import Counter
+from channel_command_engine import record_url, record_name, parts_for
+from playlist_parts_manager import split_records, checksum, category
+from turkic_auto_pipeline import require_owner
+from v2.secure_archive import encrypt, decrypt
+
+def archive_selection(raw, spec, secret, previous=None):
+    require_owner(spec)
+    if spec.get("expected_sha256") != checksum(raw):
+        raise ValueError("Stale archive request")
+    header, records = split_records(raw)
+    positions = spec.get("positions")
+    if not isinstance(positions,list) or not positions or any(type(p) is not int or not 1<=p<=len(records) for p in positions) or len(set(positions))!=len(positions):
+        raise ValueError("Invalid archive occurrences")
+    if spec.get("reason") != "OWNER_DELETED":
+        raise ValueError("Automatic dead verdict requires independent acceptance")
+    if not secret:
+        raise ValueError("Archive secret required")
+    ledger = json.loads(decrypt(previous,secret)) if previous else {"schema":1,"entries":{}}
+    if ledger.get("schema")!=1 or not isinstance(ledger.get("entries"),dict):
+        raise ValueError("Invalid ledger")
+    selected = set(positions)
+    for p in positions:
+        record = records[p-1]
+        url = record_url(record)
+        key = checksum(raw)+":"+str(p)
+        ledger["entries"][key] = {"record_b64":base64.b64encode(record).decode(),
+          "record_sha256":checksum(record),"url_sha256":hashlib.sha256(url.encode()).hexdigest(),
+          "reason":"OWNER_DELETED","category":category(record),"name":record_name(record)}
+    remaining = [r for p,r in enumerate(records,1) if p not in selected]
+    if not remaining:
+        raise ValueError("Cannot archive entire playlist")
+    # Retag existing category counts, retaining all other record fields.
+    from channel_command_engine import grouped, _retag_and_recount
+    interim = header+b"".join(remaining)
+    _,buckets,labels = grouped(interim)
+    rebuilt,_ = _retag_and_recount(buckets,labels)
+    result = header+b"".join(rebuilt)
+    if Counter(map(record_url,remaining))!=Counter(map(record_url,rebuilt)):
+        raise ValueError("Archive conservation failure")
+    payload = json.dumps(ledger,ensure_ascii=False,sort_keys=True).encode()
+    encrypted = encrypt(payload,secret)
+    if decrypt(encrypted,secret)!=payload:
+        raise ValueError("Archive roundtrip failure")
+    parts,manifest=parts_for(result,checksum(raw))
+    return result,parts,manifest,encrypted
+
+def exclusion_index(encrypted,secret):
+    if not encrypted or not secret:
+        raise ValueError("Missing authenticated archive")
+    doc=json.loads(decrypt(encrypted,secret))
+    if doc.get("schema")!=1 or not isinstance(doc.get("entries"),dict):
+        raise ValueError("Invalid ledger")
+    blocked=set()
+    for entry in doc["entries"].values():
+        record=base64.b64decode(entry["record_b64"],validate=True)
+        urlhash=hashlib.sha256(record_url(record).encode()).hexdigest()
+        if checksum(record)!=entry["record_sha256"] or urlhash!=entry["url_sha256"]:
+            raise ValueError("Archive integrity mismatch")
+        if entry["reason"]=="OWNER_DELETED":
+            blocked.add(urlhash)
+    return blocked
