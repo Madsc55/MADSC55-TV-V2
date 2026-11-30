@@ -44,6 +44,16 @@ jobs:
       - name: Run full offline regression suite
         if: steps.move_scope.outputs.eligible != 'true'
         run: make run
+      - name: Materialize owner-authorized seven-channel prefix in isolation
+        if: steps.move_scope.outputs.eligible != 'true'
+        run: PYTHONPATH=v2:. python -c 'import json,os; from pathlib import Path; from collections import Counter; from playlist_parts_manager import PLAYLIST,split_records,category,checksum; from channel_command_engine import parts_for,record_name; from foreign_archive_checkpoint import stable_inventory; from foreign_archive_apply import materialize; m=json.loads(Path("v2/USER_AUTHORIZED_CHANGE_MANIFEST.json").read_text()); raw=PLAYLIST.read_bytes(); assert checksum(raw)==m["expected_sha256"]; h,rows=split_records(raw); foreign=[i for i,r in enumerate(rows) if category(r).startswith("YABANCI ARŞİVİ")]; selected=[c["position"]-1 for c in m["channels"]]; assert len(selected)==len(set(selected))==7 and all(i in foreign and record_name(rows[i])==c["name"] and c["target_position"]==n for n,(i,c) in enumerate(zip(selected,m["channels"]),1)); assert foreign==list(range(foreign[0],foreign[-1]+1)); result=h+b"".join(rows[:foreign[0]]+[rows[i] for i in selected]+[rows[i] for i in foreign if i not in selected]+rows[foreign[-1]+1:]); assert Counter(split_records(result)[1])==Counter(rows); stable_inventory(result,raw); payloads,parts=parts_for(result,checksum(raw)); auth={"operation":"reorder","base_sha256":checksum(raw),"result_sha256":checksum(result),"request":m["request"],"channels":[c["name"] for c in m["channels"]]}; assert materialize(Path(os.environ["RUNNER_TEMP"])/"owner-seven-proposal",(result,auth,payloads,parts)); assert PLAYLIST.read_bytes()==raw'
+      - name: Upload isolated owner-authorized physical reorder
+        if: steps.move_scope.outputs.eligible != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: owner-seven-reorder-proposal
+          path: ${{ runner.temp }}/owner-seven-proposal
+          retention-days: 90
       - name: Verify discovery queue continuity and parser regression
         if: steps.move_scope.outputs.eligible != 'true'
         run: PYTHONPATH=v2:. python -m unittest v2.test_discovery_metadata_queue
