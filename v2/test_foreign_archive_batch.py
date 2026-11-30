@@ -140,3 +140,20 @@ class ForeignAuditTests(unittest.TestCase):
             self.assertEqual(written,expected)
         with self.assertRaises(ValueError):
             build_proposal(raw,raw,[row],dict(receipt,result_sha256="0"*64))
+
+    def test_one_pass_asr_threshold_and_partial_protection(self):
+        from foreign_archive_reorder import prepare_wave
+        raw=(b'#EXTM3U\n#EXTINF:-1 group-title="YABANCI AR\xc5\x9e\xc4\xb0V\xc4\xb0",A\nhttps://example.org/a\n'
+             b'#EXTINF:-1 group-title="YABANCI AR\xc5\x9e\xc4\xb0V\xc4\xb0",B\nhttps://example.org/b\n')
+        row={k:v for k,v in inventory(raw,"foreign")[1].items() if k!="url"}
+        media={"full_sample":True,"video":True,"audio":True,"quality_flags":[]}
+        asr={"speech_detected":True,"detected_language":"tr","language_probability":0.85}
+        row.update(rounds=[{"evidence":[media]}, {}, {}],
+                   language_review=[{"sample_sha256":"a"*64,"asr":asr}])
+        request="Owner approved one pass reorder"
+        self.assertIsNotNone(prepare_wave(raw,raw,[row],[],request)[1])
+        asr["language_probability"]=0.849
+        self.assertIsNone(prepare_wave(raw,raw,[row],[],request)[1])
+        asr["language_probability"]=0.99
+        media["full_sample"]=False
+        self.assertIsNone(prepare_wave(raw,raw,[row],[],request)[1])
