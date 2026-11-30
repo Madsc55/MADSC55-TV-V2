@@ -27,7 +27,62 @@ def owner_prefix(raw, manifest):
         raise ValueError("Record loss")
     return result
 
+# Explicit owner commands remain SHA-bound; no unattended mutation is authorized.
+OWNER_DIRECT_COMMAND = "OWNER_DIRECT_COMMAND"
+TARGET_ORIGINS = frozenset(("TR","CY-NORTH","AZ","TM","KZ","UZ","KG"))
+TARGET_LANGUAGES = frozenset(("tr","tur","az","aze","tk","tuk","kk","kaz","uz","uzb","ky","kir"))
+
+def require_owner(spec):
+    if spec.get("authority") != OWNER_DIRECT_COMMAND or not str(spec.get("request","")).strip():
+        raise ValueError("Explicit owner command required")
+
+def archive_records(path, records, key):
+    """Authenticated encrypted archive; reject corrupt input and preserve prior entries."""
+    import os
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    from hashlib import sha256
+    if len(key) != 32:
+        raise ValueError("AES-256 key required")
+    path = Path(path)
+    aad = b"DELETED_BROKEN_ARCHIVE:v1"
+    cipher = AESGCM(key)
+    old = path.read_bytes() if path.exists() else None
+    entries = json.loads(cipher.decrypt(old[:12],old[12:],aad)) if old else {}
+    for entry in records:
+        if not all(isinstance(entry.get(k),str) for k in ("name","url","tvg-id","tvg-logo","status")) or not entry["url"]:
+            raise ValueError("Invalid archive entry")
+        entries[sha256(entry["url"].strip().encode()).hexdigest()] = entry
+    nonce = os.urandom(12)
+    path.parent.mkdir(parents=True,exist_ok=True)
+    import tempfile
+    fd,tmp = tempfile.mkstemp(dir=path.parent)
+    try:
+        with os.fdopen(fd,"wb") as stream:
+            stream.write(nonce+cipher.encrypt(nonce,json.dumps(entries,ensure_ascii=False).encode(),aad))
+        os.replace(tmp,path)
+    finally:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+    return entries
+
+def discovery_allowed(candidate, blocked):
+    from hashlib import sha256
+    url = str(candidate.get("url","")).strip()
+    if not url or sha256(url.encode()).hexdigest() in blocked:
+        return False
+    return (candidate.get("origin") in TARGET_ORIGINS or
+            candidate.get("language") in TARGET_LANGUAGES)
+
+def eligible_new_channel(candidate, blocked, existing_urls):
+    if not discovery_allowed(candidate,blocked) or candidate["url"] in existing_urls:
+        return False
+    rounds=candidate.get("rounds",[])
+    return len(rounds)==3 and all(any(e.get("full_sample") is True and e.get("video") is True
+        and e.get("audio") is True and not e.get("quality_flags") for e in rnd.get("evidence",[]))
+        for rnd in rounds)
+
 def command(raw, spec):
+    require_owner(spec)
     aliases = {"taşı":"move","kopyala":"copy","sırala":"reorder","sil":"remove","kategori say":"recount","işaretle":"mark"}
     spec = dict(spec)
     spec["action"] = aliases.get(spec["action"],spec["action"])
