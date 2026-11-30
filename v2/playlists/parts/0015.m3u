@@ -1,15 +1,17 @@
-#EXTINF:-1 tvg-name="Radyo Kulüp" group-title="YABANCI ARŞİVİ (15940)",Radyo Kulüp
-http://cdn-radyokulup.yayin.com.tr/radyokulup/radyokulup/chunklist.m3u8
 #EXTINF:-1 group-title="YABANCI ARŞİVİ (15940)",NR 1 DAMAR
 https://b01c02nl.mediatriple.net/videoonlylive/mtkgeuihrlfwlive/broadcast_5c9e19877b340.smil/chunklist_b400000.m3u8?md5=api5VtN5dEXl5cvRHMQBNQ&expires=1696713505
 #EXTINF:-1 tvg-name="Leyla" group-title="YABANCI ARŞİVİ (15940)",Leyla
 http://45.159.95.10:8880/STORE/DIZI.SON.BOLUMLER/Leyla.SON.mkv
-#EXTINF:-1 tvg-name="Teşkilat" group-title="YABANCI ARŞİVİ (15940)",Teşkilat
-http://45.159.95.10:8880/STORE/DIZI.SON.BOLUMLER/Teskilat.SON.mkv
-#EXTINF:-1 tvg-name="Uzak Şehir" group-title="YABANCI ARŞİVİ (15940)",Uzak Şehir
-http://45.159.95.10:8880/STORE/DIZI.SON.BOLUMLER/Uzak.Sehir.SON.mkv
-#EXTINF:-1 tvg-name="Zembilli" group-title="YABANCI ARŞİVİ (15940)",Zembilli
-http://45.159.95.10:8880/STORE/DIZI.SON.BOLUMLER/Zembilli.SON.mkv
+#EXTINF:-1 group-title="YABANCI ARŞİVİ (15940)",AZ TV
+https://stream8.cinerama.uz/1455/tracks-v1a1/mono.m3u8
+#EXTINF:-1 tvg-name="Az TV (1080p)" group-title="YABANCI ARŞİVİ (15940)",Az TV (1080p)
+https://str.yodacdn.net/azertv/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/UBoBYUI.png" group-title="YABANCI ARŞİVİ (15940)",BBC FİRST TURKİYE
+http://88.212.7.14/live/bbc_first/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/ELXmaqg.png" group-title="YABANCI ARŞİVİ (15940)",TR SPORT (480P)
+https://livetr.teleromagna.it/mia/live/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/n6vITLu.png" group-title="YABANCI ARŞİVİ (15940)",TURKMENISTAN SPORT (406P)
+https://alpha.tv.online.tm/legacyhls/ch004.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/Z7URrp1.png" group-title="YABANCI ARŞİVİ (15940)",TV8 (360P)
 http://109.74.145.11:1935/tv8/mp4:tv8.stream_360p/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/9EruWIQ.png" group-title="YABANCI ARŞİVİ (15940)",LUYS TV (1080P)
@@ -20,46 +22,12 @@ https://live.zendzend.com/mpegts/29375_107244/media_mpegts_0.m3u8
 http://88.212.7.14/live/test_atv_hungary_1200_atk/playlist.m3u8
 #EXTINF:-1 tvg-logo="http://epg.one/img/2266.png" group-title="YABANCI ARŞİVİ (15940)",EURONEWS RUSSİAN TR
 http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/32069/index.m3u8
-#EXTINF:-1 tvg-id="CGTNDocumentary.tr" group-title="YABANCI ARŞİVİ (15940)",CGTN Documentary
-https://mn-nl.mncdn.com/dogusdyg_drone/cgtn/playlist.m3u8
-#EXTINF:-1 tvg-id="HelwaTV.tr" group-title="YABANCI ARŞİVİ (15940)",Helwa TV (1080p)
-https://raw.githubusercontent.com/ipstreet312/freeiptv/master/ressources/dzflix/helwa.m3u8
-#EXTINF:-1 tvg-id="Discovering China.tr" tvg-logo="https://i.ibb.co/xt5Kx7SN/Ekran-g-r-nt-s-2026-07-25-103937.jpg" group-title="YABANCI ARŞİVİ (15940)", Discovering China
-https://amg01314-amg01314c8-distrotv-us-10218.playouts.now.amagi.tv/playlist/amg01314-cgtn-cgtndiscoveringchina-distrotvus/playlist.m3u8
 #EXTINF:-1 tvg-name="NTV [TEST]" tvg-logo="" group-title="YABANCI ARŞİVİ (15940)",NTV [TEST]
 https://tvsen5.aynaott.com/xV4jEKf3D9zc/index.m3u8
-#EXTINF:-1 tvg-id="AlRafidainTV.tr@SD" tvg-logo="https://i.imgur.com/rjXDCN5.png" group-title="YABANCI ARŞİVİ (15940)",Al Rafidain (720p) [Not 24/7]
-https://arrafidain.tvplayer.online/arrafidaintv/source/playlist.m3u8
-#EXTINF:-1 tvg-name="Alvin Channel TV (360p) [Not 24/7]" group-title="YABANCI ARŞİVİ (15940)",Alvin Channel TV (360p) [Not 24/7]
-https://cdn10-alvinchannel.yayin.com.tr/alvinchannel/alvinchannel/playlist.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/sVc8cFt.png" group-title="YABANCI ARŞİVİ (15940)",AUTO PLUS
-https://stream8.cinerama.uz/1036/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-logo="https://31.kz/noimage.png" group-title="YABANCI ARŞİVİ (15940)",31 KANAL (576P)
 http://stream.mcquack.net/388/index.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/LwXNUhf.png" group-title="YABANCI ARŞİVİ (15940)",NVK SAKHA (1080P) [NOT 24/7]
-https://live-saha.cdnvideo.ru/saha/saha/playlist.m3u8
 #EXTINF:-1 tvg-name="Ala-Too 24 (480p)" group-title="YABANCI ARŞİVİ (15940)",Ala-Too 24 (480p)
 https://st2.mediabay.tv/KG_KTRK-Ala-too/playlist.m3u8
-#EXTINF:-1 tvg-name="Annem Ankara" group-title="YABANCI ARŞİVİ (15940)",Annem Ankara
-http://45.159.95.10:8880/STORE/DIZI.SON.BOLUMLER/Annem.Ankara.SON.mkv
-#EXTINF:-1 tvg-name="Bahar" group-title="YABANCI ARŞİVİ (15940)",Bahar
-http://45.159.95.10:8880/STORE/DIZI.SON.BOLUMLER/Bahar.SON.mkv
-#EXTINF:-1 tvg-name="Bashkortostan 24 (1080p)" group-title="YABANCI ARŞİVİ (15940)",Bashkortostan 24 (1080p)
-https://vgtrkregion-reg.cdnvideo.ru/vgtrk/ufa/bashkortostan24-hd/index.m3u8
-#EXTINF:-1 tvg-name="Başka Bir Gün" group-title="YABANCI ARŞİVİ (15940)",Başka Bir Gün
-http://45.159.95.10:8880/STORE/DIZI.SON.BOLUMLER/Baska.Bir.Gun.SON.mkv
-#EXTINF:-1 tvg-name="Bir Gece Masalı" group-title="YABANCI ARŞİVİ (15940)",Bir Gece Masalı
-http://45.159.95.10:8880/STORE/DIZI.SON.BOLUMLER/Bir.Gece.Masali.SON.mkv
-#EXTINF:-1 tvg-name="Bir Zamanlar Istanbul" group-title="YABANCI ARŞİVİ (15940)",Bir Zamanlar Istanbul
-http://45.159.95.10:8880/STORE/DIZI.SON.BOLUMLER/Bir.Zamanlar.Istanbul.SON.mkv
-#EXTINF:-1 tvg-logo="https://i.ibb.co/cXd3MBV/symkr.png" group-title="YABANCI ARŞİVİ (15940)",WELAT TV
-http://stream.welattv.net:1935/welat/tv/.m3u8
-#EXTINF:-1 tvg-id="GEMPixel.tr@SD" tvg-logo="https://i.ibb.co/Q3tkbPrn/icon-27.png" group-title="YABANCI ARŞİVİ (15940)",GEM Pixel
-https://glserver1.tamashaland.com/live/aBCH96886YznRbGOiqTnnQ__/stream_0.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/s3Sqd4L.png" group-title="YABANCI ARŞİVİ (15940)",TIMELESS DIZI CHANNEL (576I)
-https://nosignal1.antenaplay.ro/hls/dzi-int-hd/index.m3u8
-#EXTINF:-1 tvg-name="Timeless Dizi Channel (Poland) (1080p)" group-title="YABANCI ARŞİVİ (15940)",Timeless Dizi Channel (Poland) (1080p)
-http://hls127.freeott.top:8080/BG_Dizi_HD/video.m3u8
 #EXTINF:-1 tvg-logo="https://i.ibb.co/4ntLXmKw/N5-EVE5b0-SFu6-Uwcg-AJVxxw.webp" tvg-name="TRT Türkü" group-title="YABANCI ARŞİVİ (15940)",TRT Türkü
 https://rd-trtturku.medya.trt.com.tr/master_128.m3u8
 #EXTINF:-1 tvg-name="TV8" group-title="YABANCI ARŞİVİ (15940)" tvg-logo="https://www.lyngsat.com/logo/tv/tt/tv8_tr.png",TV8
@@ -96,26 +64,6 @@ http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432166
 https://tv.prectv5.sbs/live/bsstars.m3u8
 #EXTINF:-1 tvg-name="Bein Movies premiere" group-title="YABANCI ARŞİVİ (15940)",Bein Movies premiere
 https://tv.prectv5.sbs/live/bspremier1.m3u8
-#EXTINF:-1 tvg-name="beIN SPORTS" group-title="YABANCI ARŞİVİ (15940)",beIN SPORTS
-https://12mumdur.online/701/index.m3u8
-#EXTINF:-1 tvg-name="beIN SPORTS" group-title="YABANCI ARŞİVİ (15940)",beIN SPORTS
-https://ancient-shape-c20a.yedekbirkankam.workers.dev/https://cinque.c53af06fa4e55583.click/p/selcuksportshd1611.xyz/601/a.cf-worker-f1a2134fd551fa4b.workers.dev/chunklist_hd.m3u8
-#EXTINF:-1 tvg-name="beIN SPORTS" group-title="YABANCI ARŞİVİ (15940)",beIN SPORTS
-https://avyyrtb95k.zortspor1.online/599/index.m3u8
-#EXTINF:-1 tvg-name="beIN SPORTS" group-title="YABANCI ARŞİVİ (15940)",beIN SPORTS
-https://avyyrtb95k.zortspor1.online/7000/index.m3u8
-#EXTINF:-1 tvg-name="beIN SPORTS" group-title="YABANCI ARŞİVİ (15940)",beIN SPORTS
-https://fxazuc197k.zortspor1.online/599/index.m3u8
-#EXTINF:-1 tvg-name="beIN SPORTS" group-title="YABANCI ARŞİVİ (15940)",beIN SPORTS
-https://fxazuc197k.zortspor1.online/7000/index.m3u8
-#EXTINF:-1 tvg-name="beIN SPORTS" group-title="YABANCI ARŞİVİ (15940)",beIN SPORTS
-https://j0pgnqplxcrgtwz8ioahynbwnfr3xmij.zortspor1.online/599/index.m3u8
-#EXTINF:-1 tvg-name="beIN SPORTS" group-title="YABANCI ARŞİVİ (15940)",beIN SPORTS
-https://j0pgnqplxcrgtwz8ioahynbwnfr3xmij.zortspor1.online/7000/index.m3u8
-#EXTINF:-1 tvg-name="beIN SPORTS" group-title="YABANCI ARŞİVİ (15940)",beIN SPORTS
-https://za.mevzuhls15.cfd/yayinzirve.m3u8
-#EXTINF:-1 tvg-name="beIN SPORTS 3" group-title="YABANCI ARŞİVİ (15940)",beIN SPORTS 3
-https://ancient-shape-c20a.yedekbirkankam.workers.dev/https://nove.7fb7a3c9b851c072.click/p/mackeyfi3286.sbs/603/a.cf-worker-82ce8898971031cf.workers.dev/chunklist_hd.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/gtZLzxq.png" group-title="YABANCI ARŞİVİ (15940)",NTV (720P)
 https://protokolldns.xyz/ntv.l.i.v.e5547892023/index.m3u8
 #EXTINF:-1 tvg-name="NTV (1080p)" group-title="YABANCI ARŞİVİ (15940)",NTV (1080p)
@@ -128,8 +76,6 @@ https://alpha.tv.online.tm/hls/ch004.m3u8
 https://alpha.tv.online.tm/legacyhls/ch007.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/Ap7l2jC.png" group-title="YABANCI ARŞİVİ (15940)",TURKMEN OWAZY (406P)
 https://alpha.tv.online.tm/legacyhls/ch005.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/n6vITLu.png" group-title="YABANCI ARŞİVİ (15940)",TURKMENISTAN SPORT (406P)
-https://alpha.tv.online.tm/legacyhls/ch004.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/Ap7l2jC.png" group-title="YABANCI ARŞİVİ (15940)",TURKMEN OWAZY (406P) [NOT 24/7]
 https://alpha.tv.online.tm/hls/ch005.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/iBBpBx4.png" group-title="YABANCI ARŞİVİ (15940)",TURKMENİSTAN (406P) [NOT 24/7]
@@ -154,18 +100,12 @@ https://alpha.tv.online.tm/hls/ch006.m3u8
 https://janya-ayaztv.vgcdn.net/ptnr-Vipo%20TV/title-Ayaz_TV/v1/vglive-sk-934820/AyazTV_1500k.m3u8
 #EXTINF:-1 group-title="YABANCI ARŞİVİ (15940)",AZ TV
 http://109.205.166.68/server124/aztv/index3.m3u8?e=1676581573&st=AzGSZjk1DpXY1SLc1m4OvA
-#EXTINF:-1 group-title="YABANCI ARŞİVİ (15940)",AZ TV
-https://stream8.cinerama.uz/1455/tracks-v1a1/mono.m3u8
-#EXTINF:-1 tvg-name="Az TV (1080p)" group-title="YABANCI ARŞİVİ (15940)",Az TV (1080p)
-https://str.yodacdn.net/azertv/index.m3u8
 #EXTINF:-1 tvg-name="AZAD TV" tvg-logo="https://i.imgur.com/rDYSoRL.png" group-title="YABANCI ARŞİVİ (15940)",AZAD TV 1080P FHD
 https://lives.atv.az:5443/ATV_TV_STREAM/streams/atvcanli.m3u8
 #EXTINF:-1 group-title="YABANCI ARŞİVİ (15940)",AZERI-RETRO FILMLER
 https://v2.catcast.tv/content/50852/index.m3u8?token=672c28bb6eb0194cb71b87a5f2c13d8a
 #EXTINF:-1 tvg-name="BAKU.TV" tvg-logo="https://raw.githubusercontent.com/Madsc55/madsc-tv/main/logos/resmi-baku-20261012.png" group-title="YABANCI ARŞİVİ (15940)",BAKU.TV
 https://rtmp.baku.tv/hls/bakutv.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/UBoBYUI.png" group-title="YABANCI ARŞİVİ (15940)",BBC FİRST TURKİYE
-http://88.212.7.14/live/bbc_first/index.m3u8
 #EXTINF:-1 tvg-name="BBC FİRST TURKİYE" tvg-logo="https://raw.githubusercontent.com/Madsc55/madsc-tv/main/logos/resmi-bbc-20261012.png" group-title="YABANCI ARŞİVİ (15940)",BBC FİRST TURKİYE
 http://88.212.15.29/live/bbc_first/index.m3u8
 #EXTINF:-1 tvg-id="3876" tvg-logo="http://epg.one/img/3876.png" group-title="YABANCI ARŞİVİ (15940)",BEIN SPORTS 3 HD TR
@@ -310,10 +250,6 @@ https://i41.ozelip.com:3269/hybrid/play.m3u8
 https://v2.catcast.tv/content/50370/index.m3u8?token=373f94c90ae8540eb69a1fa766f0b925
 #EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/fa/f/f2/Ardabil_SABALAN.png" group-title="YABANCI ARŞİVİ (15940)",SABALAN TV
 https://ncdn.telewebion.ir/sabalan/live/playlist.m3u8
-#EXTINF:-1 tvg-name="Viva Istanbul (1080p)" group-title="YABANCI ARŞİVİ (15940)",Viva Istanbul (1080p)
-http://str2.iptvhd.ru:8080/viva_plus/index.m3u8
-#EXTINF:-1 tvg-name="Timeless Dizi Channel" group-title="YABANCI ARŞİVİ (15940)",Timeless Dizi Channel
-https://atlantida1.aquax1.cfd/dizy/usergendlk0tas9c.m3u8
 #EXTINF:-1 tvg-name="MILYON TV" tvg-id="" tvg-logo="https://i.ibb.co/sQRhqCs/milyon-tv.png" group-title="YABANCI ARŞİVİ (15940)",MILYON TV
 https://sosyoapp-live.cdnnew.com/sosyo/buraya-bir-isim-verin.m3u8
 #EXTINF:-1 group-title="YABANCI ARŞİVİ (15940)",PLAYERFILMAZERBAYCAN-TV
@@ -324,8 +260,6 @@ https://restreamer.livetv.az/yurdfm.index.m3u8
 https://ncdn.telewebion.ir/sahand/live/playlist.m3u8
 #EXTINF:-1 tvg-name="Naxcivan TV (720p) [TEST]" tvg-logo="" group-title="YABANCI ARŞİVİ (15940)",Naxcivan TV (720p) [TEST]
 https://str2.yodacdn.net/ntv/video.m3u8
-#EXTINF:-1 group-title="YABANCI ARŞİVİ (15940)" tvg-logo="https://netspor-amp.xyz/logo.png",v.Bein Sport 1 NetSpor
-http://463758a0.ucomist.net/iptv/V4ZVP6G52HVXDE/6817/index.m3u8
 #EXTINF:-1 tvg-name="KAÇKAR TV" group-title="YABANCI ARŞİVİ (15940)",KAÇKAR TV GLOBAL ADAY
 https://kackartv.ozelip.com:3898/hybrid/play.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/Abg1fct.png" group-title="YABANCI ARŞİVİ (15940)",HUZUR TV (1080P)
@@ -450,26 +384,14 @@ https://stream.kaztrk.kz/regional/kyzylordatv/index.m3u8
 https://fs.uplink.kz/sport+/mono.m3u8?token=onlinetv
 #EXTINF:-1 tvg-logo="https://i.imgur.com/Z9R4nZg.png" group-title="YABANCI ARŞİVİ (15940)",TOSHKENT (576P)
 https://stream8.cinerama.uz/1003/tracks-v1a1/playlist.m3u8
-#EXTINF:-1 group-title="YABANCI ARŞİVİ (15940)",DigiNET Cinema
-https://a8.radyotelekom.com.tr:3276/stream/play.m3u8
 #EXTINF:-1 tvg-name="MANAS TV" tvg-logo="https://i.ibb.co/2Kvcj5Q/manas.jpg" group-title="YABANCI ARŞİVİ (15940)",MANAS TV 720P HD
 http://212.42.111.152:8080/hls/manas.m3u8
 #EXTINF:-1 group-title="YABANCI ARŞİVİ (15940)",MEDIA FM TV
 https://restreamer.livetv.az/mediafm.index.m3u8
-#EXTINF:-1 tvg-name="Cartoon Network" group-title="YABANCI ARŞİVİ (15940)",Cartoon Network
-http://stream.tvcdn.net/cocuk-egitim/cartoon-network.m3u8
 #EXTINF:-1 tvg-logo="https://i.ibb.co/HV0x9JZ/fashion-one.png" group-title="YABANCI ARŞİVİ (15940)",NR1 FASHION ONE
 http://b01c02nl.mediatriple.net/videoonlylive/mtkgeuihrlfwlive/u_stream_5c9e2ee6997cb_1/playlist.m3u8
-#EXTINF:-1 tvg-name="FX" group-title="YABANCI ARŞİVİ (15940)",FX
-https://tv.prectv5.sbs/live/fx.m3u8
-#EXTINF:-1 tvg-name="History Channel" group-title="YABANCI ARŞİVİ (15940)",History Channel
-https://tv.prectv5.sbs/live/history.m3u8
-#EXTINF:-1 tvg-name="Nat Geo Wild" group-title="YABANCI ARŞİVİ (15940)",Nat Geo Wild
-https://tv.prectv5.sbs/live/natgeowild.m3u8
 #EXTINF:-1 tvg-name="Cartoonito TV" group-title="YABANCI ARŞİVİ (15940)",Cartoonito TV
 https://cartoonito.blutv.com/blutv_cartoonito/smil:cartoonito.smil/playlist.m3u8
-#EXTINF:-1 tvg-name="Viasat History" group-title="YABANCI ARŞİVİ (15940)",Viasat History
-https://tv.prectv5.sbs/live/viasatexplore.m3u8
 #EXTINF:-1 group-title="YABANCI ARŞİVİ (15940)",TRT ARABI
 https://tv-trtarabi.medya.trt.com.tr/master_720.m3u8
 #EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/kuz3-orange/TurkishIPTV-Claude/main/logos/trtarabi.png" group-title="YABANCI ARŞİVİ (15940)",TRT ARABI
@@ -492,18 +414,6 @@ https://stream8.cinerama.uz/1213/tracks-v1a1/mono.m3u8
 https://stream8.cinerama.uz/1212/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-logo="https://biztv.uz/static/media/logo.5f993187.png" group-title="YABANCI ARŞİVİ (15940)",BIZ TV
 https://stream8.cinerama.uz/1211/tracks-v1a1/mono.m3u8
-#EXTINF:-1 tvg-name="beIN SPORTS" group-title="YABANCI ARŞİVİ (15940)",beIN SPORTS
-http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432184
-#EXTINF:-1 tvg-name="beIN SPORTS" group-title="YABANCI ARŞİVİ (15940)",beIN SPORTS
-https://pp.centtv38.live/yayinzirve.m3u8
-#EXTINF:-1 tvg-name="beIN SPORTS 5" group-title="YABANCI ARŞİVİ (15940)",beIN SPORTS 5
-https://pp.centtv38.live/yayinb5.m3u8
-#EXTINF:-1 tvg-name="beIN SPORTS Max" group-title="YABANCI ARŞİVİ (15940)",beIN SPORTS Max
-https://pp.centtv38.live/yayinbm1.m3u8
-#EXTINF:-1 tvg-name="beIN SPORTS Max 2" group-title="YABANCI ARŞİVİ (15940)",beIN SPORTS Max 2
-https://pp.centtv38.live/yayinbm2.m3u8
-#EXTINF:-1 tvg-logo="https://i.ibb.co/8HZyRDN/Ekran-g-r-nt-s-2026-07-25-103937.jpg" group-title="YABANCI ARŞİVİ (15940)",MEDYAHABER TV
-https://hlspackager.akamaized.net/live/DB/MEDYA_HABER/HLS/MEDYA_HABER.m3u8
 #EXTINF:-1 tvg-logo="https://i.ibb.co/3m9LrLj/k7gIibH.png" group-title="YABANCI ARŞİVİ (15940)",312 KINO (406P)
 http://176.126.166.43:1935/live/312kino/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://i.ibb.co/S6sZvqk/iLSGi6c.png" group-title="YABANCI ARŞİVİ (15940)",312 TV (406P)
@@ -522,12 +432,8 @@ http://tvcdn01.esilnet.kz/tv/mir/index.m3u8
 https://tvcdn01.oktv.kz/tv/mtrk/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/bjlzu5k.png" group-title="YABANCI ARŞİVİ (15940)",MY5 (576P)
 https://stream8.cinerama.uz/1217/tracks-v1a1/playlist.m3u8
-#EXTINF:-1 tvg-logo="https://i.ibb.co/cXd3MBV/symkr.png" group-title="YABANCI ARŞİVİ (15940)",ZAROK SORANÎ
-https://zindisorani.zaroktv.com.tr/hls/stream.m3u8
 #EXTINF:-1 tvg-name="Channel 7 (576p)" group-title="YABANCI ARŞİVİ (15940)",Channel 7 (576p)
 https://fs.uplink.kz/7_kanal/mono.m3u8?token=onlinetv
-#EXTINF:-1 tvg-logo="https://i.imgur.com/LebKU09.png" group-title="YABANCI ARŞİVİ (15940)",CHANNEL 7 (576P)
-http://stream.mcquack.net/27/index.m3u8
 #EXTINF:-1 tvg-name="Channel One Eurasia (576p)" group-title="YABANCI ARŞİVİ (15940)",Channel One Eurasia (576p)
 https://fs.uplink.kz/perviy_kanal_evrasia/mono.m3u8?token=onlinetv
 #EXTINF:-1 tvg-name="Cheksiz TV" group-title="YABANCI ARŞİVİ (15940)",Cheksiz TV
@@ -546,8 +452,6 @@ http://89.218.30.37/ktklive/live.hq/playlist.m3u8
 https://streams.adapto.kz/hls/live/muzzone/main_stream.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/7dZ64y9.png" group-title="YABANCI ARŞİVİ (15940)",NAVO (576P)
 https://stream8.cinerama.uz/1008/tracks-v1a1/playlist.m3u8
-#EXTINF:-1 tvg-name="Next TV (1080p)" group-title="YABANCI ARŞİVİ (15940)",Next TV (1080p)
-http://gohoski.fvds.ru:3000/mediabay/601/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/mmKWrWs.png" group-title="YABANCI ARŞİVİ (15940)",NOVOE TELEVIDENIE
 http://120.70.60.179:9901/tsfile/live/1010_1.m3u8?authid=0&key=txiptv&playlive=0
 #EXTINF:-1 tvg-logo="https://i.imgur.com/mmKWrWs.png" group-title="YABANCI ARŞİVİ (15940)",NOVOE TELEVIDENIE (720P)
@@ -572,24 +476,8 @@ https://stream.qazcdn.net/ex6r514/silkwaycinema/index.m3u8
 https://st2.mediabay.tv/KG_KTRK-Sport/index.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/V3rtPEl.jpg" group-title="YABANCI ARŞİVİ (15940)",TARAQQIYOT TV
 https://stream8.cinerama.uz/1204/tracks-v1a1/mono.m3u8
-#EXTINF:-1 tvg-name="TV15 (1080p)" group-title="YABANCI ARŞİVİ (15940)",TV15 (1080p)
-http://gohoski.fvds.ru:3000/mediabay/655/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://vilayet.tv/wp-content/uploads/elementor/thumbs/logo-q3w2md1u47q39x7d0004wqzz74xdv1glw356ex6ph0.png" group-title="YABANCI ARŞİVİ (15940)",VILAYET TV
 https://nl.livekadeh.com/hls2/vilayet.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/GXFLqxx.png" group-title="YABANCI ARŞİVİ (15940)",XINJIANG TV 2
-http://110.153.180.106:55555/out_3/index.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/GXFLqxx.png" group-title="YABANCI ARŞİVİ (15940)",XINJIANG TV 2
-https://infolive.hongshannet.cn/RedHillEye/1781077833267957853648adb1cc9957853648adb1cc9.m3u8?auth_key=1812613833-0-0-4dabcc60fbe41e40712b37dbf24dc877
-#EXTINF:-1 tvg-logo="https://i.imgur.com/GXFLqxx.png" group-title="YABANCI ARŞİVİ (15940)",XINJIANG TV 2
-https://hls.quklive.com/live/play-sh-21.quklive.com/1777511615189085.m3u8?auth_key=2092871636-a39d8614688744d0b170b856b086ba80-0-33900446b83fa0b5befeb6bedbcd51a0
-#EXTINF:-1 tvg-logo="https://i.imgur.com/l8S5qQB.png" group-title="YABANCI ARŞİVİ (15940)",XINJIANG TV 3
-http://110.153.180.106:55555/out_2/index.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/l8S5qQB.png" group-title="YABANCI ARŞİVİ (15940)",XINJIANG TV 3
-http://218.84.35.38:3000/m3u8/live/tctv-2/index.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/l8S5qQB.png" group-title="YABANCI ARŞİVİ (15940)",XINJIANG TV 3
-http://120.70.60.179:9901/tsfile/live/1006_1.m3u8?authid=0&key=txiptv&playlive=1
-#EXTINF:-1 tvg-logo="https://i.imgur.com/l8S5qQB.png" group-title="YABANCI ARŞİVİ (15940)",XINJIANG TV 3
-https://st-video.xjmty.com/fs/livedit/e55abfa37af26e19/8ce9971c2177b3dd.m3u8
 #EXTINF:-1 tvg-name="Music (480p)" group-title="YABANCI ARŞİVİ (15940)",Music (480p)
 https://st2.mediabay.tv/KG_KTRK-Muzika/index.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/ijA1zDw.png" group-title="YABANCI ARŞİVİ (15940)",TNV-PLANET
@@ -598,8 +486,6 @@ https://stream8.cinerama.uz/1062/tracks-v1a1/mono.m3u8
 https://planeta.mediacdn.ru/cdn/tnvplanet/playlist.m3u8
 #EXTINF:-1 tvg-name="TNV-Planet (576p)" group-title="YABANCI ARŞİVİ (15940)",TNV-Planet (576p)
 https://fs.uplink.kz/tnv/mono.m3u8?token=onlinetv
-#EXTINF:-1 tvg-logo="https://i.imgur.com/JJw1Ndc.png" group-title="YABANCI ARŞİVİ (15940)",XINJIANG TV 8
-http://120.70.60.179:9901/tsfile/live/1002_1.m3u8?authid=0&key=txiptv&playlive=1
 #EXTINF:-1 tvg-logo="https://tooku.ru/wp-content/uploads/2024/11/tooku-kanal-logo.png" group-title="YABANCI ARŞİVİ (15940)",TOOKU (1080P)
 http://live-saha.cdnvideo.ru/saha/tooky/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/2BAQklm.png" group-title="YABANCI ARŞİVİ (15940)",ЯКУТИЯ 24
@@ -616,16 +502,6 @@ https://bsttv.bonus-tv.ru/cdn/bst/playlist.m3u8
 https://zindikurmanci.zaroktv.com.tr/hls/stream.m3u8
 #EXTINF:-1 group-title="YABANCI ARŞİVİ (15940)" tvg-logo="https://upload.wikimedia.org/wikipedia/tr/thumb/8/87/Zarok_TV_logosu.png/512px-Zarok_TV_logosu.png",ZAROK TV
 https://zindikurmanci.zaroktv.com.tr/hls/stream.m3u8#all
-#EXTINF:-1 tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/GS_TV.png" group-title="YABANCI ARŞİVİ (15940)",GS TV (576P)
-https://cdnplay.peanutsquare.com/560828843292539228453915.m3u8
-#EXTINF:-1 tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/GS_TV.png" group-title="YABANCI ARŞİVİ (15940)",GS TV (720P)
-https://mumt05.tangotv.in/87NeALx2GSTV/index.m3u8
-#EXTINF:-1 group-title="YABANCI ARŞİVİ (15940)",SDM TV
-https://host.onlineradyotv.net:8081/sdmtv/tracks-v1a1/mono.m3u8
-#EXTINF:-1 group-title="YABANCI ARŞİVİ (15940)",15.DHA Canlı 1 [TEKNIK TEST - KANAL KIMLIGI DOGRULANMADI]
-https://603c568fccdf5.streamlock.net/live/dhaweb1_C5efC/chunklist.m3u8
-#EXTINF:-1 group-title="YABANCI ARŞİVİ (15940)",15.DHA Canlı 2 [TEKNIK TEST - KANAL KIMLIGI DOGRULANMADI]
-https://603c568fccdf5.streamlock.net/live2/dhaweb2/chunklist.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/di3XX5L.png" group-title="YABANCI ARŞİVİ (15940)",AZSTARTV
 http://live.azstartv.com/azstar/smil:azstar.smil/playlist.m3u8
 #EXTINF:-1 tvg-logo="" group-title="YABANCI ARŞİVİ (15940)",06.KanalD Drama
@@ -636,6 +512,150 @@ https://jmp2.uk/plu-639751f81a36b400072b8f5a.m3u8
 https://thema-vivekanald-rakuten.amagi.tv/playlist.m3u8
 #EXTINF:-1 tvg-id="MedMuzik.tr@SD" tvg-logo="https://i.imgur.com/gtUFmCD.png" group-title="YABANCI ARŞİVİ (15940)",MED MUZİK 1080P FHD
 http://54.36.110.140/live3/live3.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/g0jPOcC.png" group-title="YABANCI ARŞİVİ (15940)",TRT
+https://av.hellasnet.tv/rst/trt/index.m3u8
+#EXTINF:-1 tvg-name="Alau TV (576p)" group-title="YABANCI ARŞİVİ (15940)",Alau TV (576p)
+https://otv.wotom.net/alau/stream.m3u8
+#EXTINF:-1 tvg-name="AnewZ TV" group-title="YABANCI ARŞİVİ (15940)",AnewZ TV
+https://53be5ef2d13aa.streamlock.net/cubesanewz-secure/smil:cubesanewz-secure-web.smil/playlist.m3u8
+#EXTINF:-1 tvg-name="Beinbox Office 3" group-title="YABANCI ARŞİVİ (15940)",Beinbox Office 3
+http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432168
+#EXTINF:-1 tvg-name="Bilim Ilim (480p)" group-title="YABANCI ARŞİVİ (15940)",Bilim Ilim (480p)
+http://gohoski.fvds.ru:3000/mediabay/611/index.m3u8
+#EXTINF:-1 tvg-name="BIZ Cinema (720p) [TEST]" tvg-logo="" group-title="YABANCI ARŞİVİ (15940)",BIZ Cinema (720p) [TEST]
+https://fl.biztv.media/cinema_720_EMfSyXgoRdiIHgldXTZICucKTIeCKO/index.m3u8
+#EXTINF:-1 tvg-logo="https://www.lyngsat.com/logo/tv/bb/biz-music-uz.png" tvg-name="BIZ Music" group-title="YABANCI ARŞİVİ (15940)",BIZ Music
+https://fl.biztv.media/music_480_FbLnBjkOoclIXBLHLbLTuwFOKaihFS/tracks-v1a1/mono.m3u8
+#EXTINF:-1 tvg-name="BIZ Music (720p) [TEST]" tvg-logo="" group-title="YABANCI ARŞİVİ (15940)",BIZ Music (720p) [TEST]
+https://fl.biztv.media/music_720_QAKpGmVUjaPApCNjpsgBxrdqNihAkl/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/BtqrHmz.png" group-title="YABANCI ARŞİVİ (15940)",MUZ-TV
+https://stream8.cinerama.uz/1200/tracks-v1a1/mono.m3u8
+#EXTINF:-1 tvg-name="Radyo Kulüp" group-title="YABANCI ARŞİVİ (15940)",Radyo Kulüp
+http://cdn-radyokulup.yayin.com.tr/radyokulup/radyokulup/chunklist.m3u8
+#EXTINF:-1 tvg-name="Teşkilat" group-title="YABANCI ARŞİVİ (15940)",Teşkilat
+http://45.159.95.10:8880/STORE/DIZI.SON.BOLUMLER/Teskilat.SON.mkv
+#EXTINF:-1 tvg-name="Uzak Şehir" group-title="YABANCI ARŞİVİ (15940)",Uzak Şehir
+http://45.159.95.10:8880/STORE/DIZI.SON.BOLUMLER/Uzak.Sehir.SON.mkv
+#EXTINF:-1 tvg-name="Zembilli" group-title="YABANCI ARŞİVİ (15940)",Zembilli
+http://45.159.95.10:8880/STORE/DIZI.SON.BOLUMLER/Zembilli.SON.mkv
+#EXTINF:-1 tvg-id="CGTNDocumentary.tr" group-title="YABANCI ARŞİVİ (15940)",CGTN Documentary
+https://mn-nl.mncdn.com/dogusdyg_drone/cgtn/playlist.m3u8
+#EXTINF:-1 tvg-id="HelwaTV.tr" group-title="YABANCI ARŞİVİ (15940)",Helwa TV (1080p)
+https://raw.githubusercontent.com/ipstreet312/freeiptv/master/ressources/dzflix/helwa.m3u8
+#EXTINF:-1 tvg-id="Discovering China.tr" tvg-logo="https://i.ibb.co/xt5Kx7SN/Ekran-g-r-nt-s-2026-07-25-103937.jpg" group-title="YABANCI ARŞİVİ (15940)", Discovering China
+https://amg01314-amg01314c8-distrotv-us-10218.playouts.now.amagi.tv/playlist/amg01314-cgtn-cgtndiscoveringchina-distrotvus/playlist.m3u8
+#EXTINF:-1 tvg-id="AlRafidainTV.tr@SD" tvg-logo="https://i.imgur.com/rjXDCN5.png" group-title="YABANCI ARŞİVİ (15940)",Al Rafidain (720p) [Not 24/7]
+https://arrafidain.tvplayer.online/arrafidaintv/source/playlist.m3u8
+#EXTINF:-1 tvg-name="Alvin Channel TV (360p) [Not 24/7]" group-title="YABANCI ARŞİVİ (15940)",Alvin Channel TV (360p) [Not 24/7]
+https://cdn10-alvinchannel.yayin.com.tr/alvinchannel/alvinchannel/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/sVc8cFt.png" group-title="YABANCI ARŞİVİ (15940)",AUTO PLUS
+https://stream8.cinerama.uz/1036/tracks-v1a1/mono.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/LwXNUhf.png" group-title="YABANCI ARŞİVİ (15940)",NVK SAKHA (1080P) [NOT 24/7]
+https://live-saha.cdnvideo.ru/saha/saha/playlist.m3u8
+#EXTINF:-1 tvg-name="Annem Ankara" group-title="YABANCI ARŞİVİ (15940)",Annem Ankara
+http://45.159.95.10:8880/STORE/DIZI.SON.BOLUMLER/Annem.Ankara.SON.mkv
+#EXTINF:-1 tvg-name="Bahar" group-title="YABANCI ARŞİVİ (15940)",Bahar
+http://45.159.95.10:8880/STORE/DIZI.SON.BOLUMLER/Bahar.SON.mkv
+#EXTINF:-1 tvg-name="Bashkortostan 24 (1080p)" group-title="YABANCI ARŞİVİ (15940)",Bashkortostan 24 (1080p)
+https://vgtrkregion-reg.cdnvideo.ru/vgtrk/ufa/bashkortostan24-hd/index.m3u8
+#EXTINF:-1 tvg-name="Başka Bir Gün" group-title="YABANCI ARŞİVİ (15940)",Başka Bir Gün
+http://45.159.95.10:8880/STORE/DIZI.SON.BOLUMLER/Baska.Bir.Gun.SON.mkv
+#EXTINF:-1 tvg-name="Bir Gece Masalı" group-title="YABANCI ARŞİVİ (15940)",Bir Gece Masalı
+http://45.159.95.10:8880/STORE/DIZI.SON.BOLUMLER/Bir.Gece.Masali.SON.mkv
+#EXTINF:-1 tvg-name="Bir Zamanlar Istanbul" group-title="YABANCI ARŞİVİ (15940)",Bir Zamanlar Istanbul
+http://45.159.95.10:8880/STORE/DIZI.SON.BOLUMLER/Bir.Zamanlar.Istanbul.SON.mkv
+#EXTINF:-1 tvg-logo="https://i.ibb.co/cXd3MBV/symkr.png" group-title="YABANCI ARŞİVİ (15940)",WELAT TV
+http://stream.welattv.net:1935/welat/tv/.m3u8
+#EXTINF:-1 tvg-id="GEMPixel.tr@SD" tvg-logo="https://i.ibb.co/Q3tkbPrn/icon-27.png" group-title="YABANCI ARŞİVİ (15940)",GEM Pixel
+https://glserver1.tamashaland.com/live/aBCH96886YznRbGOiqTnnQ__/stream_0.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/s3Sqd4L.png" group-title="YABANCI ARŞİVİ (15940)",TIMELESS DIZI CHANNEL (576I)
+https://nosignal1.antenaplay.ro/hls/dzi-int-hd/index.m3u8
+#EXTINF:-1 tvg-name="Timeless Dizi Channel (Poland) (1080p)" group-title="YABANCI ARŞİVİ (15940)",Timeless Dizi Channel (Poland) (1080p)
+http://hls127.freeott.top:8080/BG_Dizi_HD/video.m3u8
+#EXTINF:-1 tvg-name="beIN SPORTS" group-title="YABANCI ARŞİVİ (15940)",beIN SPORTS
+https://12mumdur.online/701/index.m3u8
+#EXTINF:-1 tvg-name="beIN SPORTS" group-title="YABANCI ARŞİVİ (15940)",beIN SPORTS
+https://ancient-shape-c20a.yedekbirkankam.workers.dev/https://cinque.c53af06fa4e55583.click/p/selcuksportshd1611.xyz/601/a.cf-worker-f1a2134fd551fa4b.workers.dev/chunklist_hd.m3u8
+#EXTINF:-1 tvg-name="beIN SPORTS" group-title="YABANCI ARŞİVİ (15940)",beIN SPORTS
+https://avyyrtb95k.zortspor1.online/599/index.m3u8
+#EXTINF:-1 tvg-name="beIN SPORTS" group-title="YABANCI ARŞİVİ (15940)",beIN SPORTS
+https://avyyrtb95k.zortspor1.online/7000/index.m3u8
+#EXTINF:-1 tvg-name="beIN SPORTS" group-title="YABANCI ARŞİVİ (15940)",beIN SPORTS
+https://fxazuc197k.zortspor1.online/599/index.m3u8
+#EXTINF:-1 tvg-name="beIN SPORTS" group-title="YABANCI ARŞİVİ (15940)",beIN SPORTS
+https://fxazuc197k.zortspor1.online/7000/index.m3u8
+#EXTINF:-1 tvg-name="beIN SPORTS" group-title="YABANCI ARŞİVİ (15940)",beIN SPORTS
+https://j0pgnqplxcrgtwz8ioahynbwnfr3xmij.zortspor1.online/599/index.m3u8
+#EXTINF:-1 tvg-name="beIN SPORTS" group-title="YABANCI ARŞİVİ (15940)",beIN SPORTS
+https://j0pgnqplxcrgtwz8ioahynbwnfr3xmij.zortspor1.online/7000/index.m3u8
+#EXTINF:-1 tvg-name="beIN SPORTS" group-title="YABANCI ARŞİVİ (15940)",beIN SPORTS
+https://za.mevzuhls15.cfd/yayinzirve.m3u8
+#EXTINF:-1 tvg-name="beIN SPORTS 3" group-title="YABANCI ARŞİVİ (15940)",beIN SPORTS 3
+https://ancient-shape-c20a.yedekbirkankam.workers.dev/https://nove.7fb7a3c9b851c072.click/p/mackeyfi3286.sbs/603/a.cf-worker-82ce8898971031cf.workers.dev/chunklist_hd.m3u8
+#EXTINF:-1 tvg-name="Viva Istanbul (1080p)" group-title="YABANCI ARŞİVİ (15940)",Viva Istanbul (1080p)
+http://str2.iptvhd.ru:8080/viva_plus/index.m3u8
+#EXTINF:-1 tvg-name="Timeless Dizi Channel" group-title="YABANCI ARŞİVİ (15940)",Timeless Dizi Channel
+https://atlantida1.aquax1.cfd/dizy/usergendlk0tas9c.m3u8
+#EXTINF:-1 group-title="YABANCI ARŞİVİ (15940)" tvg-logo="https://netspor-amp.xyz/logo.png",v.Bein Sport 1 NetSpor
+http://463758a0.ucomist.net/iptv/V4ZVP6G52HVXDE/6817/index.m3u8
+#EXTINF:-1 group-title="YABANCI ARŞİVİ (15940)",DigiNET Cinema
+https://a8.radyotelekom.com.tr:3276/stream/play.m3u8
+#EXTINF:-1 tvg-name="Cartoon Network" group-title="YABANCI ARŞİVİ (15940)",Cartoon Network
+http://stream.tvcdn.net/cocuk-egitim/cartoon-network.m3u8
+#EXTINF:-1 tvg-name="FX" group-title="YABANCI ARŞİVİ (15940)",FX
+https://tv.prectv5.sbs/live/fx.m3u8
+#EXTINF:-1 tvg-name="History Channel" group-title="YABANCI ARŞİVİ (15940)",History Channel
+https://tv.prectv5.sbs/live/history.m3u8
+#EXTINF:-1 tvg-name="Nat Geo Wild" group-title="YABANCI ARŞİVİ (15940)",Nat Geo Wild
+https://tv.prectv5.sbs/live/natgeowild.m3u8
+#EXTINF:-1 tvg-name="Viasat History" group-title="YABANCI ARŞİVİ (15940)",Viasat History
+https://tv.prectv5.sbs/live/viasatexplore.m3u8
+#EXTINF:-1 tvg-name="beIN SPORTS" group-title="YABANCI ARŞİVİ (15940)",beIN SPORTS
+http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432184
+#EXTINF:-1 tvg-name="beIN SPORTS" group-title="YABANCI ARŞİVİ (15940)",beIN SPORTS
+https://pp.centtv38.live/yayinzirve.m3u8
+#EXTINF:-1 tvg-name="beIN SPORTS 5" group-title="YABANCI ARŞİVİ (15940)",beIN SPORTS 5
+https://pp.centtv38.live/yayinb5.m3u8
+#EXTINF:-1 tvg-name="beIN SPORTS Max" group-title="YABANCI ARŞİVİ (15940)",beIN SPORTS Max
+https://pp.centtv38.live/yayinbm1.m3u8
+#EXTINF:-1 tvg-name="beIN SPORTS Max 2" group-title="YABANCI ARŞİVİ (15940)",beIN SPORTS Max 2
+https://pp.centtv38.live/yayinbm2.m3u8
+#EXTINF:-1 tvg-logo="https://i.ibb.co/8HZyRDN/Ekran-g-r-nt-s-2026-07-25-103937.jpg" group-title="YABANCI ARŞİVİ (15940)",MEDYAHABER TV
+https://hlspackager.akamaized.net/live/DB/MEDYA_HABER/HLS/MEDYA_HABER.m3u8
+#EXTINF:-1 tvg-logo="https://i.ibb.co/cXd3MBV/symkr.png" group-title="YABANCI ARŞİVİ (15940)",ZAROK SORANÎ
+https://zindisorani.zaroktv.com.tr/hls/stream.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/LebKU09.png" group-title="YABANCI ARŞİVİ (15940)",CHANNEL 7 (576P)
+http://stream.mcquack.net/27/index.m3u8
+#EXTINF:-1 tvg-name="Next TV (1080p)" group-title="YABANCI ARŞİVİ (15940)",Next TV (1080p)
+http://gohoski.fvds.ru:3000/mediabay/601/playlist.m3u8
+#EXTINF:-1 tvg-name="TV15 (1080p)" group-title="YABANCI ARŞİVİ (15940)",TV15 (1080p)
+http://gohoski.fvds.ru:3000/mediabay/655/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/GXFLqxx.png" group-title="YABANCI ARŞİVİ (15940)",XINJIANG TV 2
+http://110.153.180.106:55555/out_3/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/GXFLqxx.png" group-title="YABANCI ARŞİVİ (15940)",XINJIANG TV 2
+https://infolive.hongshannet.cn/RedHillEye/1781077833267957853648adb1cc9957853648adb1cc9.m3u8?auth_key=1812613833-0-0-4dabcc60fbe41e40712b37dbf24dc877
+#EXTINF:-1 tvg-logo="https://i.imgur.com/GXFLqxx.png" group-title="YABANCI ARŞİVİ (15940)",XINJIANG TV 2
+https://hls.quklive.com/live/play-sh-21.quklive.com/1777511615189085.m3u8?auth_key=2092871636-a39d8614688744d0b170b856b086ba80-0-33900446b83fa0b5befeb6bedbcd51a0
+#EXTINF:-1 tvg-logo="https://i.imgur.com/l8S5qQB.png" group-title="YABANCI ARŞİVİ (15940)",XINJIANG TV 3
+http://110.153.180.106:55555/out_2/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/l8S5qQB.png" group-title="YABANCI ARŞİVİ (15940)",XINJIANG TV 3
+http://218.84.35.38:3000/m3u8/live/tctv-2/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/l8S5qQB.png" group-title="YABANCI ARŞİVİ (15940)",XINJIANG TV 3
+http://120.70.60.179:9901/tsfile/live/1006_1.m3u8?authid=0&key=txiptv&playlive=1
+#EXTINF:-1 tvg-logo="https://i.imgur.com/l8S5qQB.png" group-title="YABANCI ARŞİVİ (15940)",XINJIANG TV 3
+https://st-video.xjmty.com/fs/livedit/e55abfa37af26e19/8ce9971c2177b3dd.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/JJw1Ndc.png" group-title="YABANCI ARŞİVİ (15940)",XINJIANG TV 8
+http://120.70.60.179:9901/tsfile/live/1002_1.m3u8?authid=0&key=txiptv&playlive=1
+#EXTINF:-1 tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/GS_TV.png" group-title="YABANCI ARŞİVİ (15940)",GS TV (576P)
+https://cdnplay.peanutsquare.com/560828843292539228453915.m3u8
+#EXTINF:-1 tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/GS_TV.png" group-title="YABANCI ARŞİVİ (15940)",GS TV (720P)
+https://mumt05.tangotv.in/87NeALx2GSTV/index.m3u8
+#EXTINF:-1 group-title="YABANCI ARŞİVİ (15940)",SDM TV
+https://host.onlineradyotv.net:8081/sdmtv/tracks-v1a1/mono.m3u8
+#EXTINF:-1 group-title="YABANCI ARŞİVİ (15940)",15.DHA Canlı 1 [TEKNIK TEST - KANAL KIMLIGI DOGRULANMADI]
+https://603c568fccdf5.streamlock.net/live/dhaweb1_C5efC/chunklist.m3u8
+#EXTINF:-1 group-title="YABANCI ARŞİVİ (15940)",15.DHA Canlı 2 [TEKNIK TEST - KANAL KIMLIGI DOGRULANMADI]
+https://603c568fccdf5.streamlock.net/live2/dhaweb2/chunklist.m3u8
 #EXTINF:-1 group-title="YABANCI ARŞİVİ (15940)",15.DHA 2 [TEKNIK TEST - KANAL KIMLIGI DOGRULANMADI]
 https://603c568fccdf5.streamlock.net/live2/dhaweb2/chunklist_w1843782493.m3u8
 #EXTINF:-1 tvg-name="beIN SPORTS" group-title="YABANCI ARŞİVİ (15940)",beIN SPORTS
@@ -664,16 +684,12 @@ https://alpha.cf-worker-c4d6a2ea181de1b9.workers.dev/live/bein-sports-2/playlist
 https://alpha.cf-worker-c4d6a2ea181de1b9.workers.dev/live/bein-sports-3/playlist.m3u8
 #EXTINF:-1 tvg-name="beIN SPORTS 4" group-title="YABANCI ARŞİVİ (15940)",beIN SPORTS 4
 https://k0.b4c8d3e9f1a2b7c5d28.cfd/yayinb4.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/g0jPOcC.png" group-title="YABANCI ARŞİVİ (15940)",TRT
-https://av.hellasnet.tv/rst/trt/index.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/Z7URrp1.png" group-title="YABANCI ARŞİVİ (15940)",TV8
 https://dash3.antik.sk/live/test_osem/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/15ILp0P.png" group-title="YABANCI ARŞİVİ (15940)",KANAL D (720P)
 https://stream1.kanald.ro/iphone/knd-live.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/JINE5xS.png" group-title="YABANCI ARŞİVİ (15940)",ATV SPİRİT
 http://88.212.7.14/live/test_atv_spirit/playlist.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/ELXmaqg.png" group-title="YABANCI ARŞİVİ (15940)",TR SPORT (480P)
-https://livetr.teleromagna.it/mia/live/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Atv_logo_2018.png/250px-Atv_logo_2018.png" group-title="YABANCI ARŞİVİ (15940)",ATV
 http://141.94.193.53:80/ATV_HD/index.m3u8
 #EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/ATV_Peru_2025.svg/1920px-ATV_Peru_2025.svg.png" group-title="YABANCI ARŞİVİ (15940)",ATV (720P)
@@ -3538,8 +3554,6 @@ https://shd-gcp-live.edgenextcdn.net/live/bitmovin-alarabiya/7f90de73d777d04f3da
 https://live.alarabiya.net/alarabiapublish/alarabiya.smil/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/69c51060ed1b1f1acb5092dc/colorLogoPNG_1778483817519.png" group-title="YABANCI ARŞİVİ (15940)",ALASKA Y MARIO
 https://jmp2.uk/plu-69c51060ed1b1f1acb5092dc.m3u8
-#EXTINF:-1 tvg-name="Alau TV (576p)" group-title="YABANCI ARŞİVİ (15940)",Alau TV (576p)
-https://otv.wotom.net/alau/stream.m3u8
 #EXTINF:-1 tvg-logo="https://i.ibb.co/DtWPcjN/alw.png" group-title="YABANCI ARŞİVİ (15940)",ALAWLA TV
 https://63b03f7689049.streamlock.net/live/1tv/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://i.ibb.co/HtKQ15z/alw1.png" group-title="YABANCI ARŞİVİ (15940)",ALAWLA TV
@@ -3946,8 +3960,6 @@ https://jmp2.uk/plu-5e8db96bccae160007c71eec.m3u8
 https://service-stitcher.clusters.pluto.tv/v1/stitch/embed/hls/channel/60802d37ee238e0007c94e64/master.m3u8?deviceId=channel&deviceModel=web&deviceVersion=1.0&appVersion=1.0&deviceType=rokuChannel&deviceMake=rokuChannel&deviceDNT=1&advertisingId=channel&embedPartner=rokuChannel&appName=rokuchannel&is_lat=1&bmodel=bm1&content=channel&platform=web&tags=ROKU_CONTENT_TAGS&coppa=false&content_type=livefeed&rdid=channel&genre=ROKU_ADS_CONTENT_GENRE&content_rating=ROKU_ADS_CONTENT_RATING&studio_id=viacom&channel_id=channel
 #EXTINF:-1 tvg-logo="https://i.imgur.com/rmCBD3e.png" group-title="YABANCI ARŞİVİ (15940)",ANDY HARYANA (720P)
 https://mumt03.tangotv.in/Dsly5z3HANDYHARYANA/index.m3u8
-#EXTINF:-1 tvg-name="AnewZ TV" group-title="YABANCI ARŞİVİ (15940)",AnewZ TV
-https://53be5ef2d13aa.streamlock.net/cubesanewz-secure/smil:cubesanewz-secure-web.smil/playlist.m3u8
 #EXTINF:-1 tvg-name="Angel TV (1080p)" group-title="YABANCI ARŞİVİ (15940)",Angel TV (1080p)
 https://janya-digimix.akamaized.net/vglive-sk-394914/india/ngrp:angelindia_all/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/qKLEGU7.png" group-title="YABANCI ARŞİVİ (15940)",ANGEL TV (1080P)
@@ -5088,23 +5100,3 @@ http://193.239.186.231/BBC1/index.m3u8
 http://193.46.58.239:8080/BBCOneHD/index.m3u8
 #EXTINF:-1 tvg-name="BBC One (720p)" group-title="YABANCI ARŞİVİ (15940)",BBC One (720p)
 https://vs-cmaf-pushb-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_one_channel_islands/pc_hd_abr_v2.mpd
-#EXTINF:-1 tvg-name="BBC One (720p)" group-title="YABANCI ARŞİVİ (15940)",BBC One (720p)
-https://vs-cmaf-pushb-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_one_east/pc_hd_abr_v2.mpd
-#EXTINF:-1 tvg-name="BBC One (720p)" group-title="YABANCI ARŞİVİ (15940)",BBC One (720p)
-https://vs-cmaf-pushb-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_one_east_midlands/pc_hd_abr_v2.mpd
-#EXTINF:-1 tvg-name="BBC Parliament" group-title="YABANCI ARŞİVİ (15940)",BBC Parliament
-https://vs-cmaf-pushb-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_parliament/hevc_iptv_mse_v0.mpd
-#EXTINF:-1 tvg-name="BBC Parliament (720p)" group-title="YABANCI ARŞİVİ (15940)",BBC Parliament (720p)
-https://vs-cmaf-pushb-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_parliament/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-name="BBC Persian (1080p)" group-title="YABANCI ARŞİVİ (15940)",BBC Persian (1080p)
-https://vs-cmaf-pushb-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_persian_tv/hevc_iptv_mse_v0.mpd
-#EXTINF:-1 tvg-logo="https://i.imgur.com/4uTMnPb.png" group-title="YABANCI ARŞİVİ (15940)",BBC PERSIAN (576P)
-https://vs-hls-pushb-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_persian_tv/pc_hd_abr_v2.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/4uTMnPb.png" group-title="YABANCI ARŞİVİ (15940)",BBC PERSIAN (576P)
-https://vs-hls-pushb-ww.live.cf.md.bbci.co.uk/x=4/i=urn:bbc:pips:service:bbc_persian_tv/pc_hd_abr_v2.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/4uTMnPb.png" group-title="YABANCI ARŞİVİ (15940)",BBC PERSIAN (720P)
-https://vs-hls-pushb-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_persian_tv/mobile_wifi_main_hd_abr_v2.m3u8
-#EXTINF:-1 tvg-name="BBC Red Button 1 (720p)" group-title="YABANCI ARŞİVİ (15940)",BBC Red Button 1 (720p)
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_001/iptv_hd_abr_v1.mpd
-#EXTINF:-1 tvg-name="BBC Red Button 10 (720p)" group-title="YABANCI ARŞİVİ (15940)",BBC Red Button 10 (720p)
-https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_010/iptv_hd_abr_v1.mpd

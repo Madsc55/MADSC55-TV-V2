@@ -1,3 +1,13 @@
+#EXTINF:-1 tvg-logo="https://www.lyngsat.com/logo/tv/kk/kronehit-tv-at.png" tvg-name="KRONEHIT TV" group-title="YABANCI ARŞİVİ (15940)",KRONEHIT TV
+https://bitcdn-kronehit.bitmovin.com/v2/hls/chunklist_b1628000.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/FioxUa3.png" group-title="YABANCI ARŞİVİ (15940)",KSCE 38.1 (360P)
+https://2-fss-2.streamhoster.com/pl_138/200226-1359204-1/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/P0vZXU0.png" group-title="YABANCI ARŞİVİ (15940)",KSCE 38.3 (360P)
+https://2-fss-1.streamhoster.com/pl_122/200226-1427780-1/playlist.m3u8
+#EXTINF:-1 tvg-name="KSTV Uganda" group-title="YABANCI ARŞİVİ (15940)",KSTV Uganda
+https://unseenlive.s3.eu-west-1.amazonaws.com/kstv/hls/0/stream.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/RtEzpPQ.png" group-title="YABANCI ARŞİVİ (15940)",KTN NEWS
+https://cdn4.mjunoon.tv:8087/streamtest/151M/chunks.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/RtEzpPQ.png" group-title="YABANCI ARŞİVİ (15940)",KTN NEWS (360P)
 https://vodzong.mjunoon.tv:8087/streamtest/KTNNews-151/playlist.m3u8
 #EXTINF:-1 tvg-name="KTO (576p)" group-title="YABANCI ARŞİVİ (15940)",KTO (576p)
@@ -2648,8 +2658,6 @@ https://fastly.live.brightcove.com/6374054671112/eu-west-1/6058004203001/eyJhbGc
 https://goliveafrica.media:9998/live/62b3ffb71a3d6/index.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/Puk1Bhx.png" group-title="YABANCI ARŞİVİ (15940)",MUZ SOYUZ (1080P)
 https://hls-tvsoyuz.cdnvideo.ru/tvsoyuz2/muzsoyuz.6fw0-58xp-acts-esy0/playlist.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/BtqrHmz.png" group-title="YABANCI ARŞİVİ (15940)",MUZ-TV
-https://stream8.cinerama.uz/1200/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/BtqrHmz.png" group-title="YABANCI ARŞİVİ (15940)",MUZ-TV (450P)
 https://zabava-htlive.cdn.ngenix.net/hls/CH_MUZTV/variant.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/BtqrHmz.png" group-title="YABANCI ARŞİVİ (15940)",MUZ-TV (576P)
@@ -4924,11 +4932,3 @@ https://jmp2.uk/stvp-GBAJ700002OS
 https://jmp2.uk/plu-5877ac8cb791f4eb4a140d81.m3u8
 #EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/5dc280c9aa218c0009724b4b/colorLogoPNG_1769092247484.png" group-title="YABANCI ARŞİVİ (15940)",PLUTO TV FOOD GB
 https://jmp2.uk/plu-5ddf930548ff9b00090d5686.m3u8
-#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/68fbf8101d26140175db8b58/colorLogoPNG_1762383685562.png" group-title="YABANCI ARŞİVİ (15940)",PLUTO TV FRANCHISE FAVORITES
-https://jmp2.uk/plu-68fbf8101d26140175db8b58.m3u8
-#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/62f3e0522443200008c567d7/colorLogoPNG.png" group-title="YABANCI ARŞİVİ (15940)",PLUTO TV FRENCH COLLECTION
-https://jmp2.uk/plu-62f3e0522443200008c567d7.m3u8
-#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/63c6e37e636b7e0007ccb635/colorLogoPNG_1777492822828.png" group-title="YABANCI ARŞİVİ (15940)",PLUTO TV FÚTBOL
-https://jmp2.uk/plu-63c6e37e636b7e0007ccb635.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/JXZEg2e.png" group-title="YABANCI ARŞİVİ (15940)",PLUTO TV GAME SHOWS
-https://jmp2.uk/plu-6036e7c385749f00075dbd3b.m3u8

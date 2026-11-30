@@ -1,7 +1,7 @@
 {
   "version": 1,
   "header_hex": "234558544d33550a",
-  "source_sha256": "265f368758e75c5b18bc1b936a9792fef36528ba486288ddb35e4e7e23775ecf",
+  "source_sha256": "68fcad6bdcde53fffb25de32cefbecb7758986dfd3fd866b9928084012ba5d92",
   "total_records": 18330,
   "entries": [
     {
@@ -97,44 +97,44 @@
     {
       "file": "0015.m3u",
       "group": "YABANCI ARŞİVİ (15940)",
-      "records": 2555,
-      "sha256": "ab80072d7d7a1c67eb4ed6eec0ed435d38b7dd189b78dd361ba1cc60073ba5a2"
+      "records": 2551,
+      "sha256": "94892d53f7c7172fb32cc577a752091df37b516d112cf0ce573e5781aced8eb6"
     },
     {
       "file": "0016.m3u",
       "group": "YABANCI ARŞİVİ (15940)",
       "records": 2486,
-      "sha256": "043ed93ed41782def11763b1e25a6bb80e144c43e705c1852b474dc3066bfa5b"
+      "sha256": "c09585d89a555187b4fd2d39b6441fdac3778b32ba2423949d38074cd357f73c"
     },
     {
       "file": "0017.m3u",
       "group": "YABANCI ARŞİVİ (15940)",
       "records": 2477,
-      "sha256": "070544db28c60e89407a911e97bd2529fd4e433e7bdb5e6e9cad31608be4b3f2"
+      "sha256": "407657267e89e37cbecc330a40de6e891efc1881628c6fd7944bcc7cc939bb74"
     },
     {
       "file": "0018.m3u",
       "group": "YABANCI ARŞİVİ (15940)",
       "records": 2467,
-      "sha256": "c5c9d55aa3e864679b5caca5fddca82db03edf7d9ea9a03c7952cf1913ed1108"
+      "sha256": "e585e2d1607aeeeb2dca5cb1d7c182b9f5971dcd9ebe54989476cf0160490c37"
     },
     {
       "file": "0019.m3u",
       "group": "YABANCI ARŞİVİ (15940)",
       "records": 2499,
-      "sha256": "57f74bc82541f4fb75e6255c1e58ed111bcca96a5d77db49cc9c31be8de41e54"
+      "sha256": "4163bb75f0a03cfd332778b9830df56e81c13a3395b81ab78a0af1e1ac59d87c"
     },
     {
       "file": "0020.m3u",
       "group": "YABANCI ARŞİVİ (15940)",
       "records": 2506,
-      "sha256": "627c4f092cc46be6f5c276fb4df41b5e57b3fc71cc2756bfcccad37586a50447"
+      "sha256": "302dfb721cc1f0596df4f908b4a8b6e45a473d471a652dfe2040ceed1d0f88bf"
     },
     {
       "file": "0021.m3u",
       "group": "YABANCI ARŞİVİ (15940)",
-      "records": 950,
-      "sha256": "c6c6f3c0d83131a1fe9409e0a26fd489583f150c0f58e6de6ffbb055eddc82fe"
+      "records": 954,
+      "sha256": "d78df863d1d709f2d564fae72a4e2ab10f6df20ba0c86b59af8f2add5684ad76"
     }
   ]
 }

@@ -1,3 +1,23 @@
+#EXTINF:-1 tvg-name="BBC One (720p)" group-title="YABANCI ARŞİVİ (15940)",BBC One (720p)
+https://vs-cmaf-pushb-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_one_east/pc_hd_abr_v2.mpd
+#EXTINF:-1 tvg-name="BBC One (720p)" group-title="YABANCI ARŞİVİ (15940)",BBC One (720p)
+https://vs-cmaf-pushb-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_one_east_midlands/pc_hd_abr_v2.mpd
+#EXTINF:-1 tvg-name="BBC Parliament" group-title="YABANCI ARŞİVİ (15940)",BBC Parliament
+https://vs-cmaf-pushb-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_parliament/hevc_iptv_mse_v0.mpd
+#EXTINF:-1 tvg-name="BBC Parliament (720p)" group-title="YABANCI ARŞİVİ (15940)",BBC Parliament (720p)
+https://vs-cmaf-pushb-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_parliament/iptv_hd_abr_v1.mpd
+#EXTINF:-1 tvg-name="BBC Persian (1080p)" group-title="YABANCI ARŞİVİ (15940)",BBC Persian (1080p)
+https://vs-cmaf-pushb-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_persian_tv/hevc_iptv_mse_v0.mpd
+#EXTINF:-1 tvg-logo="https://i.imgur.com/4uTMnPb.png" group-title="YABANCI ARŞİVİ (15940)",BBC PERSIAN (576P)
+https://vs-hls-pushb-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_persian_tv/pc_hd_abr_v2.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/4uTMnPb.png" group-title="YABANCI ARŞİVİ (15940)",BBC PERSIAN (576P)
+https://vs-hls-pushb-ww.live.cf.md.bbci.co.uk/x=4/i=urn:bbc:pips:service:bbc_persian_tv/pc_hd_abr_v2.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/4uTMnPb.png" group-title="YABANCI ARŞİVİ (15940)",BBC PERSIAN (720P)
+https://vs-hls-pushb-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_persian_tv/mobile_wifi_main_hd_abr_v2.m3u8
+#EXTINF:-1 tvg-name="BBC Red Button 1 (720p)" group-title="YABANCI ARŞİVİ (15940)",BBC Red Button 1 (720p)
+https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_001/iptv_hd_abr_v1.mpd
+#EXTINF:-1 tvg-name="BBC Red Button 10 (720p)" group-title="YABANCI ARŞİVİ (15940)",BBC Red Button 10 (720p)
+https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_010/iptv_hd_abr_v1.mpd
 #EXTINF:-1 tvg-name="BBC Red Button 11 (720p)" group-title="YABANCI ARŞİVİ (15940)",BBC Red Button 11 (720p)
 https://ve-cmaf-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:uk_bbc_stream_011/iptv_hd_abr_v1.mpd
 #EXTINF:-1 tvg-name="BBC Red Button 12" group-title="YABANCI ARŞİVİ (15940)",BBC Red Button 12
@@ -136,8 +156,6 @@ https://bein-beinxtrasports-firetv.amagi.tv/playlist.m3u8
 https://aegis-cloudfront-1.tubi.video/01f6c149-449b-4248-8bda-2278799205ec/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/V562tpO.png" group-title="YABANCI ARŞİVİ (15940)",BEIN SPORTS XTRA EN ESPANOL (1080P)
 https://bein-esp-xumo.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-name="Beinbox Office 3" group-title="YABANCI ARŞİVİ (15940)",Beinbox Office 3
-http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432168
 #EXTINF:-1 tvg-logo="https://i.imgur.com/s8PfUQy.png" group-title="YABANCI ARŞİVİ (15940)",BEİTOLABBAS TV CHANNEL (1080P)
 https://live.beitolabbas.tv/live/beitolabbastv.m3u8
 #EXTINF:-1 tvg-logo="https://bejoy.kids/wp-content/uploads/2025/09/Logo_Bejoy.png" group-title="YABANCI ARŞİVİ (15940)",BEJOY.KİDS (1080P)
@@ -434,8 +452,6 @@ https://jmp2.uk/stvp-ESBC2700003T8
 http://stream.mcquack.net/340/index.m3u8
 #EXTINF:-1 tvg-logo="https://static.wikia.nocookie.net/logopedia/images/d/d8/Bihortvlogo.png/revision/latest/scale-to-width-down/1000?cb=20241223065621" group-title="YABANCI ARŞİVİ (15940)",BİHOR TV (576P)
 https://bihor-tv.ro/hls/bihortv.m3u8
-#EXTINF:-1 tvg-name="Bilim Ilim (480p)" group-title="YABANCI ARŞİVİ (15940)",Bilim Ilim (480p)
-http://gohoski.fvds.ru:3000/mediabay/611/index.m3u8
 #EXTINF:-1 tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/US1300003SW_20260203T191109SQUARE.png" group-title="YABANCI ARŞİVİ (15940)",BILLBOARD TV
 https://jmp2.uk/stvp-US1300003SW
 #EXTINF:-1 tvg-logo="https://provider-static.plex.tv/epg/cms/production/7a0799ac-c06c-417e-a1d1-3fade474e07d/Plex_billiard__1500x1000__color_rdxfds__1_.png" group-title="YABANCI ARŞİVİ (15940)",BILLIARD TV
@@ -456,12 +472,6 @@ http://181.119.66.28:8081/BITME/index.m3u8
 http://200.229.147.210:9999/play/a01y/index.m3u8
 #EXTINF:-1 tvg-name="bitMe Latin America (576p)" group-title="YABANCI ARŞİVİ (15940)",bitMe Latin America (576p)
 https://cablered.iptvperu.tv:1936/cablered/bitme_new/playlist.m3u8
-#EXTINF:-1 tvg-name="BIZ Cinema (720p) [TEST]" tvg-logo="" group-title="YABANCI ARŞİVİ (15940)",BIZ Cinema (720p) [TEST]
-https://fl.biztv.media/cinema_720_EMfSyXgoRdiIHgldXTZICucKTIeCKO/index.m3u8
-#EXTINF:-1 tvg-logo="https://www.lyngsat.com/logo/tv/bb/biz-music-uz.png" tvg-name="BIZ Music" group-title="YABANCI ARŞİVİ (15940)",BIZ Music
-https://fl.biztv.media/music_480_FbLnBjkOoclIXBLHLbLTuwFOKaihFS/tracks-v1a1/mono.m3u8
-#EXTINF:-1 tvg-name="BIZ Music (720p) [TEST]" tvg-logo="" group-title="YABANCI ARŞİVİ (15940)",BIZ Music (720p) [TEST]
-https://fl.biztv.media/music_720_QAKpGmVUjaPApCNjpsgBxrdqNihAkl/index.m3u8
 #EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/0/05/A_logo_for_BizTV.png" group-title="YABANCI ARŞİVİ (15940)",BİZ TV (1080P)
 https://2-fss-1.streamhoster.com/pl_154/205722-2251224-1/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQc9BALoDt-xvKETysdwh4x_G7ZEQ94RYxE-A&s" group-title="YABANCI ARŞİVİ (15940)",BIZ TV (1080P)
@@ -4960,13 +4970,3 @@ https://diretta.arcapuglia.it:8080/live/easytv/index.m3u8
 https://streamer12.vdn.dstreamone.net/saazoawaz/saazoawaz/playlist.m3u8
 #EXTINF:-1 tvg-name="EBC Financial News (1080p)" group-title="YABANCI ARŞİVİ (15940)",EBC Financial News (1080p)
 http://seb.sason.top/sc/dscjxw_fhd.m3u8
-#EXTINF:-1 tvg-logo="https://elearning.ebc.edu.kh/pluginfile.php/1/theme_remui/logo/1770608989/ebc-logo.png" group-title="YABANCI ARŞİVİ (15940)",EBC GENERAL EDUCATION (720P)
-https://iptv.ebc.edu.kh/iptv/channel/1.m3u8
-#EXTINF:-1 tvg-name="EBC News (1080p)" group-title="YABANCI ARŞİVİ (15940)",EBC News (1080p)
-http://seb.sason.top/sc/dsxw_fhd.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/IC30j61.png" group-title="YABANCI ARŞİVİ (15940)",EBENEZER TV (1080P)
-https://5e85d90130e77.streamlock.net/6010/ngrp:6010_all/playlist.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/4OCptwT.png" group-title="YABANCI ARŞİVİ (15940)",EBN TELEVISION WIDP (1080P)
-https://627bb251f23c7.streamlock.net:444/EBNTELEVISION/EBNTELEVISION/playlist.m3u8
-#EXTINF:-1 tvg-name="EBN TV (720p)" group-title="YABANCI ARŞİVİ (15940)",EBN TV (720p)
-https://goliveafrica.media:9998/live/65d8475d1e6cb/index.m3u8
