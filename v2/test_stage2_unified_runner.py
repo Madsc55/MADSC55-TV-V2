@@ -236,3 +236,15 @@ class Stage2Tests(unittest.TestCase):
                 raise ValueError("private source detail")
             self.assertFalse(record_metadata_result(report,out,failed))
             self.assertEqual(report["metadata_refresh"],{"status":"INCOMPLETE","error":"ValueError"})
+
+    def test_queue_discovery_counts_use_actual_playlist_reference(self):
+        from unittest.mock import patch
+        from v2.stage2_unified_runner import sources
+        import json
+        rows=[{"status":"ok","candidate_urls":["https://example.com/a","https://example.com/b"]},{"status":"ok","candidate_urls":["https://example.com/b"]}]
+        got=set()
+        with patch("v2.public_source_audit.inspect",side_effect=rows), patch("pathlib.Path.read_text",return_value=json.dumps({"sources":[{},{}]})), patch("pathlib.Path.read_bytes",return_value=b"fixture"), patch("v2.stage1_metadata_refresh.playlist_rows",return_value=[{"url":"https://example.com/a"}]), patch("v2.stage2_unified_runner.github_evidence",return_value={"status":"INCOMPLETE"}), patch("v2.stage2_unified_runner.discover_provider",return_value={"status":"error","projects_discovered":0,"sources_found":0,"rate_limited":True}), patch("v2.stage2_unified_runner.youtube_live",return_value={"status":"INCOMPLETE"}), patch("v2.stage2_unified_runner.fetch",side_effect=ValueError), patch("v2.discovery_34.fetch_with_retry",side_effect=ValueError):
+            report=sources(got.update)
+        self.assertEqual(len(got),2)
+        self.assertEqual(report["B01"]["counts"]["new_candidate_urls_not_in_main_unverified"],1)
+        self.assertEqual(report["B05"]["alternative_discovery"]["candidate_count"],1)
