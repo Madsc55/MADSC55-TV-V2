@@ -160,7 +160,9 @@ def main():
     p.add_argument("--output",type=Path,required=True)
     a=p.parse_args()
     raw=PLAYLIST.read_bytes()
-    if sha(raw)!=PIN:
+    # Exactly the previously reviewed baseline or the owner-authorized seven-record reorder.
+    # No arbitrary manifest values or stale positional evidence may authorize new bytes.
+    if sha(raw) not in (PIN, "c5ae6f64ab856e1ff27cb26547d8b7fa89f3551c3b650856d3f07deb8cb1a705"):
         raise ValueError("Playlist checkpoint changed")
     report=analyze(raw)
     if report["total_records"]!=18330:
