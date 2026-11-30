@@ -1,0 +1,25 @@
+import unittest
+from v2.block3_turkic_admission import allowed,admit,quality_order
+from v2.playlist_parts_manager import checksum
+
+def candidate(url="https://example.invalid/new"):
+    return dict(url=url,url_sha256=checksum(url.encode()),provider="official_tv",origin="TR",origin_review_verified=True,identity_evidence_verified=True,name="New",classification="AV_60S_VERIFIED",rounds=[dict(started=i*200,finished=i*200+60,healthy_60s=True,evidence=[dict(full_sample=True,video=True,audio=True)]) for i in range(3)])
+
+class TurkicAdmissionTests(unittest.TestCase):
+    def setUp(self):
+        self.raw=b'#EXTM3U\n#EXTINF:-1 group-title="A (1)",One\nhttps://example.invalid/a\n#EXTINF:-1 group-title="YEDEKLER (1)",Two\nhttps://example.invalid/b\n'
+    def test_append_and_exclusion(self):
+        row=candidate()
+        result,_,m,report=admit(self.raw,[row,row],set(),checksum(self.raw))
+        self.assertEqual(report,dict(added=1,deleted=0))
+        self.assertEqual(m["total_records"],3)
+        self.assertTrue(result.endswith(b"https://example.invalid/new\n"))
+        self.assertEqual(admit(self.raw,[row],{row["url_sha256"]},checksum(self.raw))[0],self.raw)
+    def test_scope_and_av(self):
+        row=candidate()
+        self.assertFalse(allowed(dict(row,origin="US"),set()))
+        self.assertFalse(allowed(dict(row,origin_review_verified=False),set()))
+        self.assertEqual(admit(self.raw,[dict(row,rounds=row["rounds"][:2])],set(),checksum(self.raw))[0],self.raw)
+        with self.assertRaises(ValueError): admit(self.raw,[row],None,checksum(self.raw))
+    def test_quality_mixed_rejected(self):
+        with self.assertRaises(ValueError): quality_order([candidate()],set())
