@@ -3,6 +3,8 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
 permissions:
   contents: read
 jobs:
@@ -47,6 +49,9 @@ jobs:
       - name: Materialize owner-authorized seven-channel prefix in isolation
         if: steps.move_scope.outputs.eligible != 'true'
         run: PYTHONPATH=v2:. python v2/turkic_auto_pipeline.py --output "$RUNNER_TEMP/owner-seven-proposal"
+      - name: Verify language threshold regression
+        if: steps.move_scope.outputs.eligible != 'true'
+        run: PYTHONPATH=v2:. python -c 'from foreign_archive_reorder import one_pass_language as accept; row={"language_review":[{"sample_sha256":"a"*64,"asr":{"speech_detected":True,"detected_language":"tr","language_probability":0.85}}]}; assert accept(row); row["language_review"][0]["asr"]["language_probability"]=0.84; assert not accept(row)'
       - name: Verify owner prefix regression
         if: steps.move_scope.outputs.eligible != 'true'
         run: PYTHONPATH=v2:. python -c 'import json,os; from pathlib import Path; from turkic_auto_pipeline import owner_prefix; from playlist_parts_manager import PLAYLIST; m=json.loads(Path("v2/USER_AUTHORIZED_CHANGE_MANIFEST.json").read_text()); raw=PLAYLIST.read_bytes(); proposed=owner_prefix(raw,m); assert owner_prefix(proposed,m)==proposed; p=Path(os.environ["RUNNER_TEMP"])/"owner-seven-proposal"/PLAYLIST.name; assert proposed==raw or p.read_bytes()==proposed'
@@ -960,7 +965,7 @@ jobs:
 
   foreign-archive-plan:
     name: Foreign archive live checkpoint plan
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && (contains(github.event.head_commit.message, '[foreign-archive-deep]') || contains(github.event.head_commit.message, '[foreign-live-20261127]'))
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[foreign-archive-deep]') || contains(github.event.head_commit.message, '[foreign-live-20261127]') || contains(github.event.head_commit.message, '[foreign-archive-live]'))))
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -1037,7 +1042,7 @@ jobs:
   foreign-archive-audit:
     name: Foreign archive live AV batch ${{ matrix.batch }}
     needs: foreign-archive-plan
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.foreign-archive-plan.result == 'success' && needs.foreign-archive-plan.outputs.matrix != '' && needs.foreign-archive-plan.outputs.matrix != '[]'
+    if: (github.event_name == 'push' || github.event_name == 'schedule') && github.ref == 'refs/heads/main' && needs.foreign-archive-plan.result == 'success' && needs.foreign-archive-plan.outputs.matrix != '' && needs.foreign-archive-plan.outputs.matrix != '[]'
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -1128,7 +1133,7 @@ jobs:
   foreign-archive-wave-review:
     name: Foreign archive completed-wave identity and reorder proposal
     needs: [foreign-archive-plan, foreign-archive-audit]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.foreign-archive-audit.result == 'success'
+    if: (github.event_name == 'push' || github.event_name == 'schedule') && github.ref == 'refs/heads/main' && needs.foreign-archive-audit.result == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     permissions:
