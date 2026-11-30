@@ -69,7 +69,7 @@ def youtube_live(search=None, verify=None):
     search, verify = search or default_search, verify or verify_detailed
     candidates, errors = {}, 0
     for term in ("TRT haber canlı yayın resmi", "Azərbaycan TV canlı yayım rəsmi",
-                 "official television live news"):
+                 "Türkmenistan Kazakistan Özbekistan Kırgızistan canlı TV"):
         rows, error = search(term)
         errors += bool(error)
         for row in rows:
@@ -150,7 +150,7 @@ def sources(candidate_sink=None):
     codeberg_discovered=[]
     for task,provider in (("B04","gitlab"),("B05","codeberg")):
         def federated(p=provider):
-            d=discover_provider(p,queries=("iptv",) if p=="codeberg" else ("iptv","m3u","turkish-iptv"))
+            d=discover_provider(p,queries=("turkish-iptv","azerbaijan iptv","turkmenistan iptv","kazakhstan iptv","uzbekistan iptv","kyrgyzstan iptv","kktc iptv"))
             if p=="codeberg":
                 codeberg_discovered.extend(d.get("sources",[]))
             # Existing adapter applies Retry-After, bounded exponential delay
@@ -171,7 +171,7 @@ def sources(candidate_sink=None):
     out["B06"]=guard(youtube_live)
     def directory():
         doc=json.loads(fetch("https://iptv-org.github.io/api/channels.json",25_000_000))
-        rows=select_official_sites(doc,worldwide=True)
+        rows=[r for r in select_official_sites(doc,worldwide=True) if r["country"] in ("TR","AZ","TM","KZ","UZ","KG") or re.search(r"(?i)türkçe|turkish|kktc|trnc",r["name"])]
         return result("DIRECTORY_ONLY",worldwide=len(rows),
                       country_counts=dict(Counter(r["country"] for r in rows)))
     out["B07"]=guard(directory)

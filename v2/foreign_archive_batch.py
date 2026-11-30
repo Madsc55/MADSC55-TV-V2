@@ -3,7 +3,8 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
-from nonforeign_fresh_full import inventory, review, history_index
+from nonforeign_fresh_full import inventory, history_index
+from yedekler_quality_review import inspect
 from yedekler_quality_review import get_quality_decoder
 from yedekler_deep_review import PLAYLIST
 from full_playlist_url_audit import write_json_atomic
@@ -43,7 +44,26 @@ def language_candidate(result):
             "identity_review_pending":av,"identity_verified":False,
             "reorder_eligible":False}
 
-def batch(raw, number, path, probe, resume=None, expected=EXPECTED, baseline=None):
+def quick_language_probe(row,exe,language_probe,inspect_fn=inspect):
+    """Every occurrence gets an AV check, irrespective of label or country."""
+    import time
+    captures=[]
+    def observe(data,fmt):
+        value=language_probe(data,fmt)
+        value["sample_sha256"]=digest(data)
+        captures.append(value)
+        return value
+    started=time.time()
+    evidence=inspect_fn(row["url"],exe,timeout=12,seconds=20,language_probe=observe) if row.get("url") else []
+    av=any(e.get("video") is True and e.get("audio") is True for e in evidence)
+    healthy=any(e.get("full_sample") is True and e.get("video") is True and e.get("audio") is True and not e.get("quality_flags") for e in evidence)
+    return {**{k:v for k,v in row.items() if k!="url"},
+            "rounds":[{"started":started,"finished":time.time(),"evidence":evidence,"healthy_60s":False},{},{}],
+            "healthy_rounds":0,"language_engine_version":2,"local_language_captures":captures,
+            "classification":"QUICK_AV_VERIFIED" if healthy else "AV_SHORT_REVIEW" if av else "QUICK_RECHECK_REQUIRED",
+            "scan_protocol":"ALL_NAMES_QUICK_AV_20S","red_eligible":False}
+
+def batch(raw, number, path, probe, resume=None, expected=EXPECTED, baseline=None,workers=1):
     from foreign_archive_checkpoint import stable_inventory, validate_checkpoint
     baseline=raw if baseline is None else baseline
     rows = stable_inventory(raw,baseline)
@@ -62,8 +82,11 @@ def batch(raw, number, path, probe, resume=None, expected=EXPECTED, baseline=Non
     for prior in doc["results"]:
         prior["channel_name"]=name(prior)
     write_json_atomic(path,doc)
-    for row in selected[len(doc["results"]):]:
-        result=probe(row)
+    from concurrent.futures import ThreadPoolExecutor
+    remaining=selected[len(doc["results"]):]
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        observed=list(pool.map(probe,remaining))
+    for row,result in zip(remaining,observed):
         if identity(result)!=identity(row) or len(result.get("rounds",[]))!=3 or "url" in result:
             raise ValueError("Invalid probe result")
         # No identity or language evidence is fabricated from metadata.
@@ -106,7 +129,7 @@ def main():
             value["sample_sha256"]=digest(data)
             captures.append(value)
             return value
-        result=review(row,exe,history,observe)
+        result=quick_language_probe(row,exe,observe)
         # Separate HLS subtitle renditions are not embedded in captured video.
         if row["url"] and any(e.get("video") and e.get("audio") for rnd in result["rounds"] for e in rnd.get("evidence",[])):
             try:
@@ -122,7 +145,7 @@ def main():
         if result["classification"]=="CONFIRMED_UNAVAILABLE":
             result["classification"]="RECHECK_REQUIRED"
         return result
-    batch(raw,a.batch,a.output,probe,a.resume,baseline=baseline)
+    batch(raw,a.batch,a.output,probe,a.resume,baseline=baseline,workers=4)
     if PLAYLIST.read_bytes()!=raw:
         raise ValueError("Playlist changed")
 
