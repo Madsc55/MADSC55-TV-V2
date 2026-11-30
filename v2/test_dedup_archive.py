@@ -36,14 +36,32 @@ class DedupTests(unittest.TestCase):
             path=Path(tmp)/"system_dedup_archive.enc"
             secret="fixture-only-long-passphrase"
             report=prepare_archive(raw,ev,path,secret)
-            self.assertEqual({p["position"] for p in report["archive_proposals"]},{2,3})
+            self.assertEqual({p["position"] for p in report["archive_proposals"]},{2})
+            self.assertEqual({p["position"] for p in report["yedekler_proposals"]},{3})
             self.assertFalse(report["playlist_modified"])
             self.assertNotIn(b"example.com",path.read_bytes())
             hashes=archived_hashes(path,secret)
-            self.assertEqual(queue_candidates(["https://example.com/b"],[],{}, {},archived=hashes),[])
+            self.assertEqual(hashes,set())
+            self.assertEqual(len(queue_candidates(["https://example.com/b"],[],{}, {},archived=hashes)),1)
             with self.assertRaises(FileExistsError):
                 prepare_archive(raw,ev,path,secret)
 
     def test_stale_evidence_rejected(self):
         with self.assertRaises(ValueError):
             analyze(fixture(),[proof(b"other","https://example.com/a")])
+
+    def test_dead_only_with_three_hard_failures(self):
+        raw=fixture()
+        url="https://example.com/b"
+        dead=dict(playlist_sha256=sha(raw),url_sha256=sha(url.encode()),
+                  classification="CONFIRMED_UNAVAILABLE",red_eligible=True,historical_playable=False,
+                  rounds=[{"started":i*180,"finished":i*180+60,
+                           "evidence":[{"status":"ORIGINAL_HTTP_410","video":False,"audio":False}]} for i in range(3)])
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"system_dedup_archive.enc"
+            secret="fixture-only-long-passphrase"
+            report=prepare_archive(raw,[dead],path,secret)
+            self.assertEqual([p["position"] for p in report["archive_proposals"]],[3])
+            self.assertEqual(queue_candidates([url],[],{}, {},archived=archived_hashes(path,secret)),[])
+        self.assertEqual(analyze(raw,[dict(dead,historical_playable=True)])["archive_proposals"],[])
+        self.assertEqual(analyze(raw,[dict(dead,rounds=dead["rounds"][:2])])["archive_proposals"],[])
