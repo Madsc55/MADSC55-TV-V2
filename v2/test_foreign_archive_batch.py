@@ -157,3 +157,28 @@ class ForeignAuditTests(unittest.TestCase):
         asr["language_probability"]=0.99
         media["full_sample"]=False
         self.assertIsNone(prepare_wave(raw,raw,[row],[],request)[1])
+
+    def test_quick_scan_never_filters_foreign_prefix(self):
+        from foreign_archive_batch import quick_language_probe
+        from foreign_archive_reorder import one_pass_av,one_pass_language
+        for prefix in ("DE","FR","US","NL","UK","AR","RU","Unknown"):
+            row={"position":1,"url":"https://example.org/live","name":prefix+": TV"}
+            def inspect(url,exe,**kwargs):
+                self.assertEqual(url,row["url"])
+                self.assertEqual(kwargs["seconds"],20)
+                kwargs["language_probe"](b"fixture","mpegts")
+                return [{"video":True,"audio":True,"full_sample":True,"quality_flags":[]}]
+            result=quick_language_probe(row,None,lambda *_:{"asr":{"speech_detected":True,
+                "detected_language":"tr","language_probability":0.95}},inspect)
+            result["language_review"]=result["local_language_captures"]
+            self.assertTrue(one_pass_av(result))
+            self.assertTrue(one_pass_language(result))
+            self.assertFalse(result["red_eligible"])
+
+    def test_quick_failure_not_dead(self):
+        from foreign_archive_batch import quick_language_probe
+        row={"position":1,"url":"https://example.org/live"}
+        result=quick_language_probe(row,None,lambda *_:self.fail("no media"),
+            lambda *a,**k:[{"video":False,"audio":False,"status":"TIMEOUT"}])
+        self.assertEqual(result["classification"],"QUICK_RECHECK_REQUIRED")
+        self.assertFalse(result["red_eligible"])
