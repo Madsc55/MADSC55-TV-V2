@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 from foreign_archive_checkpoint import load_baseline,stable_inventory,validate_checkpoint,digest,key
-from foreign_archive_reorder import prepare_wave
+from foreign_archive_reorder import prepare_wave,one_pass_av
 from foreign_archive_batch import BATCH_SIZE,EXPECTED
 from full_playlist_url_audit import write_json_atomic
 from v2.stage1_metadata_refresh import (API,fetch,directory_index,directory_match,
@@ -28,7 +28,7 @@ def needs_language_replay(row):
 
 def independent_review(source,result,index,read=fetch):
     """Exact directory URL and independent publisher page, not name-only matching."""
-    if result.get("healthy_rounds")!=3 or not av_seen(result):
+    if not one_pass_av(result) and not (result.get("healthy_rounds")==3 and av_seen(result)):
         return None
     match=directory_match(source,index)
     if not match:

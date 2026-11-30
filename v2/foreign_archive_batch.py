@@ -55,6 +55,12 @@ def batch(raw, number, path, probe, resume=None, expected=EXPECTED, baseline=Non
     if resume:
         old=json.loads(Path(resume).read_text())
         doc["results"]=validate_checkpoint(old,selected,digest(baseline),number)
+    from playlist_parts_manager import split_records
+    blocks=split_records(baseline)[1]
+    def name(row):
+        return blocks[row["position"]-1].splitlines()[0].decode("utf-8",errors="replace").rsplit(",",1)[-1]
+    for prior in doc["results"]:
+        prior["channel_name"]=name(prior)
     write_json_atomic(path,doc)
     for row in selected[len(doc["results"]):]:
         result=probe(row)
@@ -62,6 +68,7 @@ def batch(raw, number, path, probe, resume=None, expected=EXPECTED, baseline=Non
             raise ValueError("Invalid probe result")
         # No identity or language evidence is fabricated from metadata.
         result.update(language_review=result.get("local_language_captures",[e["language_review"] for rnd in result["rounds"] for e in rnd.get("evidence",[]) if "language_review" in e]), reorder_eligible=False)
+        result["channel_name"]=name(row)
         result["target_language_review"]=language_candidate(result)
         doc["results"].append(result)
         write_json_atomic(path,doc)

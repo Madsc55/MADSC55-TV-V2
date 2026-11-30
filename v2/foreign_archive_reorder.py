@@ -7,6 +7,31 @@ from playlist_parts_manager import split_records, category
 def digest(data):
     return sha256(data).hexdigest()
 
+def one_pass_av(row):
+    # A full clean observation, not an interrupted/partial sample, suffices.
+    return any(x.get("full_sample") is True and x.get("video") is True
+               and x.get("audio") is True and not x.get("quality_flags")
+               for rnd in row.get("rounds",[]) for x in rnd.get("evidence",[]))
+
+def one_pass_language(row):
+    import math
+    from foreign_archive_batch import TARGET_LANGUAGES
+    for obs in row.get("language_review",[]):
+        if not re.fullmatch(r"[0-9a-f]{64}",str(obs.get("sample_sha256",""))):
+            continue
+        a=obs.get("asr",{})
+        p=a.get("language_probability")
+        if (a.get("speech_detected") is True and a.get("detected_language") in TARGET_LANGUAGES
+                and type(p) in (float,int) and math.isfinite(p) and 0.85<=p<=1):
+            return True
+        for kind in ("ocr","webvtt"):
+            v=obs.get(kind,{})
+            p=v.get("language_probability")
+            if (v.get("language_evidence_verified") is True and v.get("detected_language") in TARGET_LANGUAGES
+                    and type(p) in (float,int) and math.isfinite(p) and 0.85<=p<=1):
+                return True
+    return False
+
 def prepare(raw, report, reviewed, request):
     if report.get("complete") is not True or report.get("playlist_sha256") != digest(raw):
         raise ValueError("Incomplete or stale audit")
@@ -44,7 +69,7 @@ def prepare(raw, report, reviewed, request):
                   and ((e.get("speech_review_verified") is True and e.get("speech_language") in ("tr","tur"))
                        or (e.get("origin_review_verified") is True and e.get("broadcast_origin") in
                            ("TR","CY-NORTH","AZ","TM","KZ","KG","UZ"))))
-        if green and verified and url_hash:
+        if url_hash and ((green and verified) or (one_pass_av(row) and (verified or one_pass_language(row)))):
             selected.append(i)
     chosen=set(selected)
     order=selected+[i for i in foreign if i not in chosen]
