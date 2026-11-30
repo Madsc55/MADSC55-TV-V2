@@ -52,6 +52,16 @@ jobs:
       - name: Verify language threshold regression
         if: steps.move_scope.outputs.eligible != 'true'
         run: PYTHONPATH=v2:. python -c 'from foreign_archive_reorder import one_pass_language as accept; row={"language_review":[{"sample_sha256":"a"*64,"asr":{"speech_detected":True,"detected_language":"tr","language_probability":0.85}}]}; assert accept(row); row["language_review"][0]["asr"]["language_probability"]=0.84; assert not accept(row)'
+      - name: Generate catalog Turkic reorder proposal
+        if: steps.move_scope.outputs.eligible != 'true'
+        run: PYTHONPATH=v2:. python3 v2/catalog_turkic_reorder.py --output "$RUNNER_TEMP/catalog-turkic-reorder"
+      - name: Upload catalog Turkic reorder proposal
+        if: steps.move_scope.outputs.eligible != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: catalog-turkic-reorder
+          path: ${{ runner.temp }}/catalog-turkic-reorder
+          if-no-files-found: ignore
       - name: Verify owner prefix regression
         if: steps.move_scope.outputs.eligible != 'true'
         run: PYTHONPATH=v2:. python -c 'import json,os; from pathlib import Path; from turkic_auto_pipeline import owner_prefix; from playlist_parts_manager import PLAYLIST; m=json.loads(Path("v2/USER_AUTHORIZED_CHANGE_MANIFEST.json").read_text()); raw=PLAYLIST.read_bytes(); proposed=owner_prefix(raw,m); assert owner_prefix(proposed,m)==proposed; p=Path(os.environ["RUNNER_TEMP"])/"owner-seven-proposal"/PLAYLIST.name; assert proposed==raw or p.read_bytes()==proposed'
