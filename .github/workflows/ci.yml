@@ -47,6 +47,18 @@ jobs:
       - name: Verify discovery queue continuity and parser regression
         if: steps.move_scope.outputs.eligible != 'true'
         run: PYTHONPATH=v2:. python -m unittest v2.test_discovery_metadata_queue
+      - name: Read-only full playlist dedup audit
+        if: steps.move_scope.outputs.eligible != 'true'
+        run: |
+          PYTHONPATH=v2:. python -m unittest v2.test_dedup_archive
+          PYTHONPATH=v2:. python -m v2.dedup_archive --output "$RUNNER_TEMP/dedup-audit.json"
+      - name: Upload read-only collision report
+        if: steps.move_scope.outputs.eligible != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dedup-readonly-audit
+          path: ${{ runner.temp }}/dedup-audit.json
+          retention-days: 90
       - name: Verify foreign archive offline batch and checkpoint
         run: PYTHONPATH=v2:. python -m unittest v2.test_foreign_archive_batch
       - name: Verify deep AV decision lock
