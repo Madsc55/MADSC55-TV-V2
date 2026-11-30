@@ -33,6 +33,49 @@ def command(raw, spec):
     spec["action"] = aliases.get(spec["action"],spec["action"])
     return operate(raw,bind_git_blob_revision(raw,spec))
 
+def wave_proposal(raw, baseline, results, receipt):
+    from foreign_archive_reorder import one_pass_language
+    from foreign_archive_checkpoint import key, digest
+    from nonforeign_fresh_full import inventory
+    from collections import defaultdict, deque
+    if receipt.get("baseline_sha256") != digest(baseline) or receipt.get("current_sha256") != digest(raw) or receipt.get("completed_records") != len(results):
+        raise ValueError("Stale or incomplete receipt")
+    original = {r["position"]: r for r in stable_inventory(raw, baseline)}
+    slots = defaultdict(deque)
+    for row in inventory(raw, "foreign"):
+        slots[key(row)].append(row["position"])
+    current = {pos: slots[key(row)].popleft() for pos,row in original.items()}
+    seen = set()
+    selected = []
+    for row in results:
+        pos = row["position"]
+        if pos in seen or pos not in original or key(row) != key(original[pos]):
+            raise ValueError("Unbound or duplicate evidence")
+        seen.add(pos)
+        av = any(e.get("video") is True and e.get("audio") is True and not e.get("quality_flags")
+                 for rnd in row.get("rounds", []) for e in rnd.get("evidence", []))
+        if av and one_pass_language(row):
+            selected.append(current[pos]-1)
+    header, rows = split_records(raw)
+    foreign = [i for i,r in enumerate(rows) if category(r).startswith("YABANCI ARŞİVİ")]
+    if not foreign or foreign != list(range(foreign[0],foreign[-1]+1)):
+        raise ValueError("Invalid archive slots")
+    chosen = set(selected)
+    if not chosen.issubset(foreign):
+        raise ValueError("Outside archive")
+    ordered = sorted(chosen)
+    result = header+b"".join(rows[:foreign[0]]+[rows[i] for i in ordered]+[rows[i] for i in foreign if i not in chosen]+rows[foreign[-1]+1:])
+    stable_inventory(result,baseline)
+    if Counter(split_records(result)[1]) != Counter(rows):
+        raise ValueError("Record loss")
+    if result == raw:
+        return None
+    auth = dict(operation="reorder",base_sha256=checksum(raw),result_sha256=checksum(result),
+                request="USER_AUTHORIZED_CHANGE_MANIFEST: verified AV and Turkish/Turkic language evidence, minimum 0.85",
+                channels=[record_name(rows[i]) for i in ordered])
+    payloads, parts = parts_for(result,checksum(raw))
+    return result,auth,payloads,parts
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--output",type=Path,required=True)
@@ -49,7 +92,7 @@ def main():
     elif a.receipt:
         baseline=load_baseline(a.baseline)
         _,results=collect(raw,baseline,a.root)
-        proposal=build_proposal(raw,baseline,results,json.loads(a.receipt.read_text()))
+        proposal=wave_proposal(raw,baseline,results,json.loads(a.receipt.read_text()))
         materialize(a.output,proposal)
         return
     else:
