@@ -79,6 +79,17 @@ class MainActionsGateTests(unittest.TestCase):
         self.assertTrue(safe_category_reorder([one, two], [two2, one2]))
         self.assertFalse(safe_category_reorder([one, two], [two2]))
 
+    def test_connector_only_publication(self):
+        from main_actions_security_gate import ROOT, OFFLINE_CI
+        source=(ROOT/".github/workflows/ci.yml").read_text(encoding="utf-8")
+        self.assertEqual(audit_one(OFFLINE_CI,source),[])
+        for command in ("gh pr create --base main", "gh pr merge 1", "git push origin HEAD:main"):
+            altered=source.replace("      - name: Upload prepared proposal for connector review",
+                "      - run: "+command+"\n      - name: Upload prepared proposal for connector review")
+            self.assertTrue(audit_one(OFFLINE_CI,altered))
+        self.assertIn("CI_PUBLISHER_FORBIDDEN",audit_one(OFFLINE_CI,
+            source+"\n# V2_PLAYLIST_PUBLISH_TOKEN\n"))
+
     def test_manual_readonly_allowed(self):
         self.assertEqual(audit_one("v2-world-discovery.yml",fixture()),[])
     def test_685_manual_publisher_is_scoped(self):

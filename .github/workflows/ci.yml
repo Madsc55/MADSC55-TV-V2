@@ -1437,27 +1437,10 @@ jobs:
           python-version: '3.12'
       - name: Prepare exact authorized proposal
         run: PYTHONPATH=v2:. python v2/turkic_auto_pipeline.py --output "$RUNNER_TEMP/publish"
-      - name: Publish only through a reviewed PR
-        if: hashFiles('v2/USER_AUTHORIZED_CHANGE_MANIFEST.json') != ''
-        env:
-          GH_TOKEN: ${{ secrets.V2_PLAYLIST_PUBLISH_TOKEN }}
-        run: |
-          set -euo pipefail
-          proposal="$RUNNER_TEMP/publish"
-          test -d "$proposal" || exit 0
-          test -n "$GH_TOKEN"
-          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
-          branch="chore/apply-physical-reorder-${GITHUB_SHA:0:12}"
-          git switch -c "$branch"
-          cp "$proposal/MADSC55_TV_IBO_CALISANLAR_TEST.m3u8" .
-          cp "$proposal/v2/ibo_authorized_change.json" v2/
-          cp "$proposal/v2/playlists/parts/"* v2/playlists/parts/
-          git config user.name "MADSC55 playlist publisher"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- MADSC55_TV_IBO_CALISANLAR_TEST.m3u8 v2/ibo_authorized_change.json v2/playlists/parts
-          git diff --cached --quiet && exit 0
-          git commit -m "USER_AUTHORIZED_CHANGE_MANIFEST: physical Turkic prefix"
-          gh auth setup-git
-          git push origin "HEAD:refs/heads/$branch"
-          pr=$(gh pr create --base main --head "$branch" --fill)
-          gh pr merge "$pr" --auto --squash
+      - name: Upload prepared proposal for connector review
+        uses: actions/upload-artifact@v4
+        with:
+          name: owner-turkic-prefix-proposal
+          path: ${{ runner.temp }}/publish/
+          if-no-files-found: ignore
+          retention-days: 7
