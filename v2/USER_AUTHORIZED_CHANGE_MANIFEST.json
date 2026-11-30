@@ -1,6 +1,6 @@
 {
   "operation": "reorder",
-  "request": "USER_AUTHORIZED_CHANGE_MANIFEST: owner authorized exact seven-channel foreign archive prefix; no deletion",
+  "request": "USER_AUTHORIZED_CHANGE_MANIFEST: OWNER_DIRECT_COMMAND explicitly authorizes physical reorder of these seven occurrences to foreign archive positions 1–7, without deletion",
   "expected_sha256": "68fcad6bdcde53fffb25de32cefbecb7758986dfd3fd866b9928084012ba5d92",
   "category": "YABANCI ARŞİVİ",
   "channels": [
