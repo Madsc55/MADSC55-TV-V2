@@ -46,13 +46,17 @@ jobs:
         run: make run
       - name: Materialize owner-authorized seven-channel prefix in isolation
         if: steps.move_scope.outputs.eligible != 'true'
-        run: PYTHONPATH=v2:. python -c 'import json,os; from pathlib import Path; from collections import Counter; from playlist_parts_manager import PLAYLIST,split_records,category,checksum; from channel_command_engine import parts_for,record_name; from foreign_archive_checkpoint import stable_inventory; from foreign_archive_apply import materialize; m=json.loads(Path("v2/USER_AUTHORIZED_CHANGE_MANIFEST.json").read_text()); raw=PLAYLIST.read_bytes(); assert checksum(raw)==m["expected_sha256"]; h,rows=split_records(raw); foreign=[i for i,r in enumerate(rows) if category(r).startswith("YABANCI ARŞİVİ")]; selected=[c["position"]-1 for c in m["channels"]]; assert len(selected)==len(set(selected))==7 and all(i in foreign and record_name(rows[i])==c["name"] and c["target_position"]==n for n,(i,c) in enumerate(zip(selected,m["channels"]),1)); assert foreign==list(range(foreign[0],foreign[-1]+1)); result=h+b"".join(rows[:foreign[0]]+[rows[i] for i in selected]+[rows[i] for i in foreign if i not in selected]+rows[foreign[-1]+1:]); assert Counter(split_records(result)[1])==Counter(rows); stable_inventory(result,raw); payloads,parts=parts_for(result,checksum(raw)); auth={"operation":"reorder","base_sha256":checksum(raw),"result_sha256":checksum(result),"request":m["request"],"channels":[c["name"] for c in m["channels"]]}; assert materialize(Path(os.environ["RUNNER_TEMP"])/"owner-seven-proposal",(result,auth,payloads,parts)); assert PLAYLIST.read_bytes()==raw'
+        run: PYTHONPATH=v2:. python v2/turkic_auto_pipeline.py --output "$RUNNER_TEMP/owner-seven-proposal"
+      - name: Verify owner prefix regression
+        if: steps.move_scope.outputs.eligible != 'true'
+        run: PYTHONPATH=v2:. python -c 'import json,os; from pathlib import Path; from turkic_auto_pipeline import owner_prefix; from playlist_parts_manager import PLAYLIST; m=json.loads(Path("v2/USER_AUTHORIZED_CHANGE_MANIFEST.json").read_text()); raw=PLAYLIST.read_bytes(); proposed=owner_prefix(raw,m); assert owner_prefix(proposed,m)==proposed; p=Path(os.environ["RUNNER_TEMP"])/"owner-seven-proposal"/PLAYLIST.name; assert proposed==raw or p.read_bytes()==proposed'
       - name: Upload isolated owner-authorized physical reorder
         if: steps.move_scope.outputs.eligible != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: owner-seven-reorder-proposal
           path: ${{ runner.temp }}/owner-seven-proposal
+          if-no-files-found: ignore
           retention-days: 90
       - name: Verify discovery queue continuity and parser regression
         if: steps.move_scope.outputs.eligible != 'true'
@@ -1156,7 +1160,7 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
-          PYTHONPATH=v2:. python v2/foreign_archive_apply.py --playlist MADSC55_TV_IBO_CALISANLAR_TEST.m3u8 --baseline /tmp/foreign-baseline.m3u8 --root /tmp/foreign-state --receipt /tmp/foreign-wave-review/wave-review.json --output "$RUNNER_TEMP/foreign-reorder-proposal"
+          PYTHONPATH=v2:. python v2/turkic_auto_pipeline.py --baseline /tmp/foreign-baseline.m3u8 --root /tmp/foreign-state --receipt /tmp/foreign-wave-review/wave-review.json --output "$RUNNER_TEMP/foreign-reorder-proposal"
           if [ -d "$RUNNER_TEMP/foreign-reorder-proposal" ]; then
             sha256sum "$RUNNER_TEMP/foreign-reorder-proposal/MADSC55_TV_IBO_CALISANLAR_TEST.m3u8" | cut -d' ' -f1 > /tmp/foreign-wave-review/materialized-sha256.txt
           fi
@@ -1408,3 +1412,47 @@ jobs:
           path: ${{ runner.temp }}/stage2-metadata/
           retention-days: 90
           if-no-files-found: warn
+
+  publish-owner-turkic-prefix:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && contains(github.event.head_commit.message, '[turkic-auto-publish]')
+    needs: offline-tests
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    concurrency:
+      group: owner-turkic-publisher
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare exact authorized proposal
+        run: PYTHONPATH=v2:. python v2/turkic_auto_pipeline.py --output "$RUNNER_TEMP/publish"
+      - name: Publish only through a reviewed PR
+        if: hashFiles('v2/USER_AUTHORIZED_CHANGE_MANIFEST.json') != ''
+        env:
+          GH_TOKEN: ${{ secrets.V2_PLAYLIST_PUBLISH_TOKEN }}
+        run: |
+          set -euo pipefail
+          proposal="$RUNNER_TEMP/publish"
+          test -d "$proposal" || exit 0
+          test -n "$GH_TOKEN"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+          branch="chore/apply-physical-reorder-${GITHUB_SHA:0:12}"
+          git switch -c "$branch"
+          cp "$proposal/MADSC55_TV_IBO_CALISANLAR_TEST.m3u8" .
+          cp "$proposal/v2/ibo_authorized_change.json" v2/
+          cp "$proposal/v2/playlists/parts/"* v2/playlists/parts/
+          git config user.name "MADSC55 playlist publisher"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- MADSC55_TV_IBO_CALISANLAR_TEST.m3u8 v2/ibo_authorized_change.json v2/playlists/parts
+          git diff --cached --quiet && exit 0
+          git commit -m "USER_AUTHORIZED_CHANGE_MANIFEST: physical Turkic prefix"
+          gh auth setup-git
+          git push origin "HEAD:refs/heads/$branch"
+          pr=$(gh pr create --base main --head "$branch" --fill)
+          gh pr merge "$pr" --auto --squash
