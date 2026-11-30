@@ -1,43 +1,73 @@
 {
   "operation": "reorder",
-  "request": "USER_AUTHORIZED_CHANGE_MANIFEST: OWNER_DIRECT_COMMAND explicitly authorizes physical reorder of these seven occurrences to foreign archive positions 1–7, without deletion",
-  "expected_sha256": "68fcad6bdcde53fffb25de32cefbecb7758986dfd3fd866b9928084012ba5d92",
+  "request": "USER_AUTHORIZED_CHANGE_MANIFEST: OWNER_DIRECT_COMMAND supersedes seven-channel request; exclude GS TV (576P) from selected prefix without deleting it; include KANAL D2 (360P) by explicit owner authorization, short AV review with Turkish ASR, not full AV certification. Source Actions 46512399712 artifact 15424142303. Manifest-only proposal, physical publication requires separate verified application.",
+  "expected_sha256": "d46e7a14d2af0c06759c6bdb95d8bb28b870f2ab08d22a05beb9b50fe8452cc7",
   "category": "YABANCI ARŞİVİ",
   "channels": [
     {
-      "name": "NR 1 DAMAR",
-      "position": 2392,
+      "name": "NTV [TEST]",
+      "position": 2391,
       "target_position": 1
     },
     {
-      "name": "Leyla",
-      "position": 2393,
+      "name": "NTV (720P)",
+      "position": 2392,
       "target_position": 2
     },
     {
-      "name": "AZ TV",
-      "position": 2469,
+      "name": "NTV (1080p)",
+      "position": 2393,
       "target_position": 3
     },
     {
-      "name": "Az TV (1080p)",
-      "position": 2470,
+      "name": "TURKMENİSTAN SPORT (406P) [NOT 24/7]",
+      "position": 2394,
       "target_position": 4
     },
     {
-      "name": "BBC FİRST TURKİYE",
-      "position": 2474,
+      "name": "TURKMENISTAN (406P)",
+      "position": 2395,
       "target_position": 5
     },
     {
-      "name": "TR SPORT (480P)",
-      "position": 2728,
+      "name": "TURKMENISTAN SPORT (406P)",
+      "position": 2396,
       "target_position": 6
     },
     {
-      "name": "TURKMENISTAN SPORT (406P)",
-      "position": 2456,
+      "name": "TURKMENİSTAN (406P) [NOT 24/7]",
+      "position": 2397,
       "target_position": 7
+    },
+    {
+      "name": "AZ TV",
+      "position": 2398,
+      "target_position": 8
+    },
+    {
+      "name": "BBC FİRST TURKİYE",
+      "position": 2399,
+      "target_position": 9
+    },
+    {
+      "name": "BBC FİRST TURKİYE",
+      "position": 2400,
+      "target_position": 10
+    },
+    {
+      "name": "NR1 FASHION ONE",
+      "position": 2401,
+      "target_position": 11
+    },
+    {
+      "name": "KANAL D2 (360P)",
+      "position": 3292,
+      "target_position": 12
+    },
+    {
+      "name": "POWERHD (720P)",
+      "position": 2403,
+      "target_position": 13
     }
   ]
 }
