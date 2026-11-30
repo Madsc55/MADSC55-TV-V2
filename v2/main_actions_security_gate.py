@@ -160,9 +160,27 @@ def audit_one(filename,source):
              {"pull_request"} if filename==OFFLINE else
              {"pull_request","workflow_dispatch"} if filename==HISTORICAL_AUDIT else
              {"workflow_dispatch"})
+    # Only the owner-approved hourly, read-only foreign archive schedule.
+    # No scheduled writer, PR publisher, or other workflow receives an exception.
+    scheduled_archive = filename == OFFLINE_CI and events.get("schedule") == [{"cron":"17 * * * *"}]
+    if scheduled_archive:
+        allowed = allowed | {"schedule"}
+        scheduled_jobs = mapping(doc.get("jobs"))
+        approved_conditions = {"foreign-archive-plan":"github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[foreign-archive-deep]') || contains(github.event.head_commit.message, '[foreign-live-20261127]') || contains(github.event.head_commit.message, '[foreign-archive-live]'))))","foreign-archive-audit":"(github.event_name == 'push' || github.event_name == 'schedule') && github.ref == 'refs/heads/main' && needs.foreign-archive-plan.result == 'success' && needs.foreign-archive-plan.outputs.matrix != '' && needs.foreign-archive-plan.outputs.matrix != '[]'","foreign-archive-wave-review":"(github.event_name == 'push' || github.event_name == 'schedule') && github.ref == 'refs/heads/main' && needs.foreign-archive-audit.result == 'success'"}
+        for name, condition in approved_conditions.items():
+            job = mapping(scheduled_jobs.get(name))
+            if job.get("if") != condition or any(v == "write" for v in mapping(job.get("permissions")).values()):
+                problems.append("ARCHIVE_SCHEDULE_SCOPE_CHANGED")
+        for name, job in scheduled_jobs.items():
+            if name in approved_conditions or name == "offline-tests":
+                continue
+            condition = str(mapping(job).get("if", ""))
+            # Dependent jobs cannot run unless their guarded prerequisites run.
+            if "github.event_name == 'push'" not in condition and not mapping(job).get("needs"):
+                problems.append("ARCHIVE_SCHEDULE_UNGUARDED_JOB")
     if set(events)!=allowed:
         problems.append("UNAPPROVED_TRIGGER")
-    if any(e in events for e in ("schedule","pull_request_target","workflow_run","repository_dispatch")):
+    if any(e in events for e in ("pull_request_target","workflow_run","repository_dispatch")) or ("schedule" in events and not scheduled_archive):
         problems.append("UNTRUSTED_AUTOMATIC_EVENT")
     if "push" in events:
         cfg=mapping(events["push"])
