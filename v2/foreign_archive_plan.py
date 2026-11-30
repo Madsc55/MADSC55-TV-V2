@@ -4,6 +4,12 @@ from pathlib import Path
 from foreign_archive_batch import EXPECTED,BATCH_SIZE,digest
 from yedekler_deep_review import PLAYLIST
 
+def needs_recheck(row):
+    from foreign_archive_wave_review import needs_language_replay
+    return needs_language_replay(row) or row.get("classification") in {
+        "QUICK_RECHECK_REQUIRED", "RECHECK_REQUIRED", "AV_SHORT_REVIEW"
+    }
+
 def pending_batches(root, revision, rows=None):
     total=(EXPECTED+BATCH_SIZE-1)//BATCH_SIZE
     missing=[]
@@ -17,8 +23,7 @@ def pending_batches(root, revision, rows=None):
                 from foreign_archive_checkpoint import validate_checkpoint
                 validate_checkpoint(x,rows[i*BATCH_SIZE:(i+1)*BATCH_SIZE],revision,i)
             if x.get("complete") is True and len(x.get("results",[]))==min(BATCH_SIZE,EXPECTED-i*BATCH_SIZE):
-                from foreign_archive_wave_review import needs_language_replay
-                if rows is None or not any(needs_language_replay(r) for r in x["results"]):
+                if not any(needs_recheck(r) for r in x["results"]):
                     continue
         missing.append(i)
     return missing

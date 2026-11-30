@@ -1,0 +1,56 @@
+"""Owner-authorized, SHA-bound command proposals. Never publish from a runner."""
+import re
+from collections import Counter
+from channel_command_engine import operate, parts_for, record_url, record_name
+from playlist_parts_manager import checksum, split_records
+from turkic_auto_pipeline import require_owner
+
+def parse_command(text, expected_sha256):
+    """Strict Turkish grammar; ambiguous free text must not mutate records."""
+    text = text.strip()
+    m = re.fullmatch(r'"([^"\n]+)" kanalını "([^"\n]+)" kategorisinin (başına|sonuna) (taşı|kopyala)', text)
+    if not m:
+        raise ValueError("Unsupported or ambiguous owner command")
+    name, target, where, verb = m.groups()
+    spec = dict(authority="OWNER_DIRECT_COMMAND", request=text,
+                expected_sha256=expected_sha256, channels=[name],
+                target=target, action={"taşı":"move","kopyala":"copy"}[verb])
+    if where == "başına":
+        spec["position"] = 1
+    return spec
+
+def proposal(raw, spec, statuses=None):
+    require_owner(spec)
+    result, status, report = operate(raw, spec, statuses)
+    payloads, manifest = parts_for(result, checksum(raw))
+    rebuilt = bytes.fromhex(manifest["header_hex"]) + b"".join(
+        payloads[e["file"]] for e in manifest["entries"])
+    if rebuilt != result:
+        raise ValueError("Parts do not reconstruct playlist")
+    before = Counter(record_url(r) for r in split_records(raw)[1])
+    after = Counter(record_url(r) for r in split_records(result)[1])
+    if any(after[u] < n for u,n in before.items()):
+        raise ValueError("Unauthorized channel loss")
+    return result, payloads, manifest, status, report
+
+def filter_discovery(rows, blocked_hashes):
+    """Reject blocked URLs before network testing. No raw URL in receipt."""
+    import hashlib
+    if blocked_hashes is None:
+        raise ValueError("Archive exclusion index unavailable")
+    return [r for r in rows if isinstance(r.get("url"), str) and r["url"].strip()
+            and hashlib.sha256(r["url"].strip().encode()).hexdigest() not in blocked_hashes]
+
+def pending_positions(results, eligible_positions):
+    """Keep unknown outcomes in a retry queue, without calling them dead."""
+    allowed = set(eligible_positions)
+    seen = set()
+    pending = []
+    for row in results:
+        pos = row["position"]
+        if pos not in allowed or pos in seen:
+            raise ValueError("Invalid checkpoint occurrence")
+        seen.add(pos)
+        if row.get("classification") == "RECHECK_REQUIRED":
+            pending.append(pos)
+    return sorted(set(pending) | (allowed - seen))
