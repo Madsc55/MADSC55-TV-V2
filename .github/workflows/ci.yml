@@ -46,9 +46,36 @@ jobs:
       - name: Run full offline regression suite
         if: steps.move_scope.outputs.eligible != 'true'
         run: make run
-      - name: Materialize owner-authorized seven-channel prefix in isolation
+      - name: Verify owner-authorized seven-channel prefix on isolated fixture
         if: steps.move_scope.outputs.eligible != 'true'
-        run: PYTHONPATH=v2:. python v2/turkic_auto_pipeline.py --output "$RUNNER_TEMP/owner-seven-proposal"
+        run: |
+          PYTHONPATH=v2:. python - <<'PY'
+          import json
+          from pathlib import Path
+          from collections import Counter
+          from turkic_auto_pipeline import owner_prefix
+          from playlist_parts_manager import split_records, checksum
+          from channel_command_engine import record_name
+          manifest = json.loads(Path("v2/USER_AUTHORIZED_CHANGE_MANIFEST.json").read_text())
+          names = [c["name"] for c in manifest["channels"]]
+          def record(name, group, i):
+              return f'#EXTINF:-1 group-title="{group}",{name}\nhttps://example.invalid/{i}\n'.encode()
+          rows = [record("Outside", "ULUSAL", 0), record("Unselected", "YABANCI ARŞİVİ", 1)]
+          rows += [record(n, "YABANCI ARŞİVİ", i+2) for i,n in enumerate(reversed(names))]
+          raw = b"#EXTM3U\n" + b"".join(rows)
+          fixture = dict(manifest, expected_sha256=checksum(raw), channels=[dict(name=n, position=rows.index(next(r for r in rows if record_name(r)==n))+1) for n in names])
+          proposed = owner_prefix(raw, fixture)
+          _, result = split_records(proposed)
+          assert [record_name(r) for r in result[1:1+len(names)]] == names
+          assert Counter(result) == Counter(rows)
+          assert owner_prefix(proposed, fixture) == proposed
+          try:
+              owner_prefix(raw.replace(b"example.invalid", b"changed.invalid"), fixture)
+          except ValueError as exc:
+              assert str(exc) == "Stale explicit owner request"
+          else:
+              raise AssertionError("Stale request accepted")
+          PY
       - name: Verify language threshold regression
         if: steps.move_scope.outputs.eligible != 'true'
         run: PYTHONPATH=v2:. python -c 'from foreign_archive_reorder import one_pass_language as accept; row={"language_review":[{"sample_sha256":"a"*64,"asr":{"speech_detected":True,"detected_language":"tr","language_probability":0.85}}]}; assert accept(row); row["language_review"][0]["asr"]["language_probability"]=0.84; assert not accept(row)'
@@ -62,17 +89,6 @@ jobs:
           name: catalog-turkic-reorder
           path: ${{ runner.temp }}/catalog-turkic-reorder
           if-no-files-found: ignore
-      - name: Verify owner prefix regression
-        if: steps.move_scope.outputs.eligible != 'true'
-        run: PYTHONPATH=v2:. python -c 'import json,os; from pathlib import Path; from turkic_auto_pipeline import owner_prefix; from playlist_parts_manager import PLAYLIST; m=json.loads(Path("v2/USER_AUTHORIZED_CHANGE_MANIFEST.json").read_text()); raw=PLAYLIST.read_bytes(); proposed=owner_prefix(raw,m); assert owner_prefix(proposed,m)==proposed; p=Path(os.environ["RUNNER_TEMP"])/"owner-seven-proposal"/PLAYLIST.name; assert proposed==raw or p.read_bytes()==proposed'
-      - name: Upload isolated owner-authorized physical reorder
-        if: steps.move_scope.outputs.eligible != 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: owner-seven-reorder-proposal
-          path: ${{ runner.temp }}/owner-seven-proposal
-          if-no-files-found: ignore
-          retention-days: 90
       - name: Verify discovery queue continuity and parser regression
         if: steps.move_scope.outputs.eligible != 'true'
         run: PYTHONPATH=v2:. python -m unittest v2.test_discovery_metadata_queue
