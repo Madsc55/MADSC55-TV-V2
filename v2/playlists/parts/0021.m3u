@@ -1,3 +1,11 @@
+#EXTINF:-1 tvg-logo="https://i.ibb.co/brFBnw8/vevopop.png" group-title="YABANCI ARŞİVİ (15940)",VEVO POP FAST
+https://amg00056-amg00056c9-rakuten-fr-3243.playouts.now.amagi.tv/ts-eu-w1-n2/playlist/amg00056-vevotvfast-vevopopfr-rakutenfr/playlist.m3u8?ads_amagi_channel=920
+#EXTINF:-1 tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/USBC3900009K5_20260421T141834SQUARE.png" group-title="YABANCI ARŞİVİ (15940)",VEVO R&B
+https://jmp2.uk/stvp-USBC3900009K5
+#EXTINF:-1 tvg-name="Vevo R&B (1080p)" group-title="YABANCI ARŞİVİ (15940)",Vevo R&B (1080p)
+https://d1hf773q57zx9s.cloudfront.net/Vevo_R_B.m3u8
+#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/64dab5fe35425100080e2991/colorLogoPNG.png" group-title="YABANCI ARŞİVİ (15940)",VEVO REGIONAL MEXICANO
+https://jmp2.uk/plu-64dab5fe35425100080e2991.m3u8
 #EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ESBD230000289_20250513T005434SQUARE.png" group-title="YABANCI ARŞİVİ (15940)",VEVO RETRO
 https://jmp2.uk/stvp-ESBD230000289
 #EXTINF:-1 tvg-name="Vevo Retro Rock (1080p)" group-title="YABANCI ARŞİVİ (15940)",Vevo Retro Rock (1080p)

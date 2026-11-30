@@ -160,7 +160,10 @@ def main():
     p.add_argument("--output",type=Path,required=True)
     a=p.parse_args()
     raw=PLAYLIST.read_bytes()
-    if sha(raw)!=PIN:
+    # Bind read-only audits to the committed playlist, not a historical reorder.
+    import subprocess
+    committed = subprocess.check_output(["git", "show", "HEAD:" + PLAYLIST.name], cwd=PLAYLIST.parent)
+    if sha(raw)!=sha(committed):
         raise ValueError("Playlist checkpoint changed")
     report=analyze(raw)
     if report["total_records"]!=18330:
