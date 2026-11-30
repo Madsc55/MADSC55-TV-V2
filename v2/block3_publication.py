@@ -1,0 +1,39 @@
+"""Connect restricted provider queries to verified admission and physical proposal output."""
+from v2.block3_turkic_admission import PROVIDERS,QUERIES,allowed,admit
+from v2.foreign_archive_apply import materialize
+from v2.playlist_parts_manager import checksum
+from v2.channel_command_engine import record_name,record_url
+from v2.playlist_parts_manager import split_records
+
+def discover(adapters, blocked):
+    if set(adapters)!=PROVIDERS or blocked is None:
+        raise ValueError("All six scoped adapters and authenticated exclusion required")
+    accepted={}
+    status={}
+    for provider in sorted(PROVIDERS):
+        try:
+            rows=adapters[provider](QUERIES)
+            count=0
+            for row in rows:
+                row=dict(row,provider=provider)
+                if allowed(row,blocked):
+                    accepted.setdefault(row["url"],row)
+                    count+=1
+            status[provider]={"status":"OBSERVED","eligible":count}
+        except Exception as exc:
+            status[provider]={"status":"INCOMPLETE","error":type(exc).__name__}
+    return list(accepted.values()),status
+
+def prepare_publication(raw,candidates,blocked,expected_sha256,output):
+    result,parts,manifest,report=admit(raw,candidates,blocked,expected_sha256)
+    if result==raw:
+        return report
+    original={record_url(r) for r in split_records(raw)[1]}
+    names=[record_name(r) for r in split_records(result)[1] if record_url(r) not in original]
+    if len(names)!=report["added"]:
+        raise ValueError("Admission count mismatch")
+    receipt=dict(operation="add",base_sha256=checksum(raw),result_sha256=checksum(result),
+        request="OWNER_DIRECT_COMMAND: verified Turkish/Turkic new channels to YEDEKLER",
+        channels=names)
+    materialize(output,(result,receipt,parts,manifest))
+    return report
