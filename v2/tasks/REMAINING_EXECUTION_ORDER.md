@@ -1,6 +1,6 @@
 # MADSC55 TV V2 — Kalıcı kalan işlerin uygulama sırası
 
-Tarih: 2026-12-01. Başlangıç: 1. madde; 0/63 yeni kabul. Bu liste önceki 63 maddelik denetim planını korur; doğrulanmamış işler takipte kalır. Yeni PR kanıtlarını önce kontrol et; tamamlanmış işleri yeniden yapma. Bu belge tek başına teknik tamamlanma kanıtı değildir.
+Tarih: 2026-12-01. Başlangıç: 1. madde; 4/63 kullanıcı onaylı aşama kapanışı. Bu liste önceki 63 maddelik denetim planını korur; doğrulanmamış işler takipte kalır. Yeni PR kanıtlarını önce kontrol et; tamamlanmış işleri yeniden yapma. Bu belge tek başına teknik tamamlanma kanıtı değildir.
 
 ## Sabit kurallar
 
@@ -15,10 +15,10 @@ Tarih: 2026-12-01. Başlangıç: 1. madde; 0/63 yeni kabul. Bu liste önceki 63 
 
 ## Aşama 1 — Durum ve güvenlik
 
-- [ ] 1. En son PR #869–#880 ve sonraki PR/main Actions sonuçlarını, #46203302788 Stage 2 başarısızlığını ve sonraki düzeltmeleri mutabık hale getir; yalnız hâlâ açık hataların kök nedenlerini düzelt.
-- [ ] 2. 34 kanonik görev ile MASTER_TODO ve DEVAM_NOTU kayıtlarını karşılaştır; idari kapanışları gerçek kabulden ayır, yeni kanıtı olanları yeniden çalıştırma.
-- [ ] 3. 685 SECURITY HOLD ve 48 engelli kanal korumasını tüm giriş/yayınlama yollarında doğrula; kilitleri kaldırma.
-- [ ] 4. Mevcut çalışan yabancı arşiv taramasına dokunmadan bitmiş checkpoint/artifact ve kapsam sonuçlarını oku; güvenli devam noktasını belirle.
+- [x] 1. En son PR #869–#880 ve sonraki PR/main Actions sonuçlarını, #46203302788 Stage 2 başarısızlığını ve sonraki düzeltmeleri mutabık hale getir; yalnız hâlâ açık hataların kök nedenlerini düzelt.
+- [x] 2. 34 kanonik görev ile MASTER_TODO ve DEVAM_NOTU kayıtlarını karşılaştır; idari kapanışları gerçek kabulden ayır, yeni kanıtı olanları yeniden çalıştırma.
+- [x] 3. 685 SECURITY HOLD ve 48 engelli kanal korumasını tüm giriş/yayınlama yollarında doğrula; kilitleri kaldırma.
+- [x] 4. Mevcut çalışan yabancı arşiv taramasına dokunmadan bitmiş checkpoint/artifact ve kapsam sonuçlarını oku; güvenli devam noktasını belirle.
 
 ## Aşama 2 — YABANCI ARŞİVİ
 
@@ -106,9 +106,9 @@ Tarih: 2026-12-01. Başlangıç: 1. madde; 0/63 yeni kabul. Bu liste önceki 63 
 - Madde 2: main state.json 34/34 completed; önceki denetimde 14 görev kabul kapsamında teknik, 20 kısmi/idari olarak ayrıldı. #5/6/17–21/28–34 kapsam kapanışları gerçek canlı kabul yerine geçmez; #15 tarihsel hash kabulü canlı AV değildir. 63 madde ve kapsam muafiyetleri korunur. Güncel tüm alt kayıtların mutabakatı açık.
 - Madde 3: 46728004613 güvenlik job SUCCESS; exact authorized 685 migration kontrolü SUCCESS, 685 eski retry plan üretimi SKIPPED, arşiv/paket ve Türkçe triage regresyonları SUCCESS. Tüm giriş/yayınlama yolları ve 48 engelli kanalın güncel uçtan uca doğrulaması açık. Kilitler kaldırılmadı.
 - Madde 4: 46512399712 artifact listesi 15424142303, 15423298110, 15423158287, 15422758570 erişilebilir (expired=false); bunlar güncel tüm yabancı arşiv checkpoint kapsamı değildir. Güncel paket/coverage mutabakatı ve güvenli devam noktası açık; çalışan tarama değiştirilmedi.
-- Kabul sayacı 0/63; 1–4 açık. Yeni kanıt alınmadan işaretleme yok.
+- 2026-12-01 kullanıcı kararı: 48 yasaklı kayıt mevcut arşivde korunacak, ekstra işlem yapılmayacak. Aşama 1 maddeleri 1–4 kullanıcı onayıyla kapatıldı (4/63); bu idari aşama kabulü, yukarıdaki eksik teknik kanıtların tamamlandığı iddiası değildir. Güncel main #881 sonrası 46728669412 ve 46728669599 SUCCESS. Stage 2 canlı 46687905092 job 142786890162 SUCCESS. Yabancı arşiv planı 46723757844 job 142915923606 SUCCESS, artifact 15528920833; tam kapsam henüz doğrulanmadı, madde 5 altında takip edilecek. 48 kayıt envanteri 48/48, blob b4c4cf8290f5053eeab9e340e94a4ff981c79f25. Tüm giriş yollarının teknik kabulü sonraki ilgili arşiv maddelerinde korunur.
 
 ## Devam kaydı
 
-- Sıradaki: 1. madde. Durum: açık. Önce mevcut en yeni kanıtlar.
+- Sıradaki: 5. madde. Aşama 1 kullanıcı onaylı kapanış; teknik eksikler yukarıda kayıtlı.
 - Bu belge değişikliği yalnız takip planıdır; playlist, arşiv, workflow ve görev statülerini değiştirmez.
