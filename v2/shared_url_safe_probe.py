@@ -43,7 +43,12 @@ def vetted_target(url):
         if not addresses or len(addresses) > 32:
             raise SafeFetchError("DNS_UNVERIFIED")
         ips = {item[4][0] for item in addresses}
-        if not all(ipaddress.ip_address(ip).is_global for ip in ips):
+        def public_unicast(value):
+            addr = ipaddress.ip_address(value)
+            if isinstance(addr, ipaddress.IPv6Address) and addr.ipv4_mapped:
+                addr = addr.ipv4_mapped
+            return addr.is_global and not (addr.is_multicast or addr.is_reserved or addr.is_loopback or addr.is_link_local or addr.is_unspecified)
+        if not all(public_unicast(ip) for ip in ips):
             raise SafeFetchError("PRIVATE_IP")
         # Return only vetted numeric IPs; never reconnect using the DNS name.
         ip = sorted(ips)[0]

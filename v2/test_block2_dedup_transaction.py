@@ -13,8 +13,8 @@ class DedupTransactionTests(unittest.TestCase):
         report=dict(archive_proposals=[entry(2,1,"EXACT_URL_COPY"),entry(4,None,"CONFIRMED_DEAD")],yedekler_proposals=[dict(position=3,keep_position=1)])
         spec=dict(authority="OWNER_DIRECT_COMMAND",request="reviewed archive",expected_sha256=checksum(raw),archive_positions=[2,4],backup_positions=[3])
         with patch("v2.block2_dedup_transaction.analyze",return_value=report):
-            result,_,m,cipher=prepare(raw,spec,[],"test-only")
+            result,_,m,cipher=prepare(raw,spec,[],"test-only-fixture-key")
             self.assertEqual(m["total_records"],3)
             self.assertIn(b'group-title="YEDEKLER (2)",Alt',result)
-            self.assertEqual(dead_exclusions(cipher,"test-only"),{checksum(b"https://example.invalid/3")})
-            with self.assertRaises(ValueError): prepare(raw,dict(spec,archive_positions=[1]),[],"test-only")
+            self.assertEqual(dead_exclusions(cipher,"test-only-fixture-key"),{checksum(b"https://example.invalid/3")})
+            with self.assertRaises(ValueError): prepare(raw,dict(spec,archive_positions=[1]),[],"test-only-fixture-key")

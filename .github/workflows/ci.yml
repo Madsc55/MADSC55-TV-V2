@@ -108,6 +108,8 @@ jobs:
           name: dedup-readonly-audit
           path: ${{ runner.temp }}/dedup-audit.json
           retention-days: 90
+      - name: Run cross-block offline acceptance
+        run: PYTHONPATH=v2:. python -m v2.block4_final_acceptance
       - name: Verify foreign archive offline batch and checkpoint
         run: PYTHONPATH=v2:. python -m unittest v2.test_foreign_archive_batch v2.test_block2_hourly_checkpoint
       - name: Verify deep AV decision lock
