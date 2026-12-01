@@ -1674,3 +1674,39 @@ jobs:
           path: ${{ runner.temp }}/stage2-pinned-proposal/stage2-receipt.json
           if-no-files-found: error
           retention-days: 90
+
+  encrypted-foreign-audit:
+    name: Foreign archive encryption evidence ${{ matrix.shard }}
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && contains(github.event.head_commit.message, '[encrypted-foreign-audit]')
+    needs: offline-tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check encryption detection without keys
+        run: |
+          PYTHONPATH=v2:. python - <<'PY'
+          from encrypted_foreign_audit import observe
+          assert observe("https://example.invalid/a",lambda *a: b'#EXTM3U\n#EXT-X-KEY:METHOD=AES-128,URI="key"\n') == "HLS_ENCRYPTION_DECLARED"
+          assert observe("https://example.invalid/a",lambda *a: b'#EXTM3U\n#EXT-X-KEY:METHOD=NONE\n') == "NO_HLS_ENCRYPTION_DECLARED"
+          PY
+      - name: Read-only encryption metadata check
+        run: PYTHONPATH=v2:. python v2/encrypted_foreign_audit.py --shard ${{ matrix.shard }} --output "$RUNNER_TEMP/encryption.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: encrypted-foreign-${{ matrix.shard }}
+          path: ${{ runner.temp }}/encryption.json
+          if-no-files-found: error
+          retention-days: 90
