@@ -635,7 +635,7 @@ def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=
         match = matched_names.get(candidate["candidate_tvg_id"])
         if match:
             candidate["xmltv_match"] = match
-    eligible = [(r,m) for r,m in scoped if m[0] in active or (not r["logo"] and m[3])]
+    eligible = [(r,m) for r,m in scoped if not r["tvg_id"] or m[0] in active or (not r["logo"] and m[3])]
     # Deduplicate exact identical publisher checks by stream and channel, without
     # conflating the positions of duplicate playlist records.
     grouped = defaultdict(list)
