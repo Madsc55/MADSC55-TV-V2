@@ -34,6 +34,23 @@ class Stage1MetadataTests(unittest.TestCase):
         self.assertFalse(stale)
         duplicate=self.xml.replace(b'<channel id="TV.tr"/>',b'<channel id="TV.tr"/><channel id="TV.tr"/>')
         self.assertFalse(collect_feed(feed_xml(duplicate),{"TV.tr"},self.now)[1])
+    def test_live_provider_alias_maps_actual_programme_to_standard_id(self):
+        from v2.stage1_metadata_refresh import match_feed_display_names
+        row=dict(self.row,name=" TV   Haber ")
+        match=("TV.tr","https://tv.example/",{"TV Haber"},set())
+        xml=self.xml.replace(b'TV.tr',b'provider-42').replace(b'<channel id="provider-42"/>',b'<channel id="provider-42"><display-name>tv haber</display-name></channel>')
+        root=feed_xml(xml)
+        found=match_feed_display_names(root,[(row,match)],self.now,"https://guide.example/guide.xml")
+        self.assertEqual(found["TV.tr"][2],"provider-42")
+        self.assertEqual(found["TV.tr"][1][0].get("channel"),"TV.tr")
+        self.assertEqual(root.find("programme").get("channel"),"provider-42")
+        self.assertFalse(match_feed_display_names(root,[(row,match)],datetime(2026,11,30,tzinfo=timezone.utc),"https://guide.example/guide.xml"))
+        ambiguous=xml.replace(b'</tv>',b'<channel id="other"><display-name>TV Haber</display-name></channel></tv>')
+        self.assertFalse(match_feed_display_names(feed_xml(ambiguous),[(row,match)],self.now,"https://guide.example/guide.xml"))
+        second=(dict(row,position=2),("Other.tr",match[1],match[2],set()))
+        self.assertFalse(match_feed_display_names(root,[(row,match),second],self.now,"https://guide.example/guide.xml"))
+        self.assertFalse(match_feed_display_names(root,[(row,("TV.tr@HD",match[1],match[2],set()))],self.now,"https://guide.example/guide.xml"))
+
     def test_xml_entity_rejected(self):
         with self.assertRaises(ValueError):
             feed_xml(b'<!DOCTYPE tv SYSTEM "file:///etc/passwd"><tv/>')
