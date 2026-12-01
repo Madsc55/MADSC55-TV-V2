@@ -37,7 +37,7 @@ class Stage3MetadataTests(unittest.TestCase):
         from types import SimpleNamespace
         for payload in ('[]', 'null', '"unexpected"', '{\"streams\": null}', '{\"streams\": [null]}', '{\"streams\": {}}'):
             with self.subTest(payload=payload):
-                with patch('stream_probe.shutil.which', return_value='/usr/bin/ffprobe'), patch('stream_probe.subprocess.run', return_value=SimpleNamespace(returncode=0, stdout=payload)):
+                with patch('stream_probe.sample_transport_stream', return_value=b'fixture-media'), patch('stream_probe.shutil.which', return_value='/usr/bin/ffprobe'), patch('stream_probe.subprocess.run', return_value=SimpleNamespace(returncode=0, stdout=payload)):
                     self.assertEqual(probe('https://93.184.216.34/test.m3u8')['status'], 'INVALID_PROBE_RESULT')
 
     def test_category_no_guess(self):

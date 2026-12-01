@@ -1603,4 +1603,4 @@ jobs:
           V2_ARCHIVE_PASSPHRASE: ${{ secrets.V2_ARCHIVE_PASSPHRASE }}
         run: PYTHONPATH=v2:. python v2/import_fresh_decisions.py verify --playlist "$RUNNER_TEMP/group2-baseline" --bundle "$RUNNER_TEMP/group2-decisions"
       - name: Offline media ingress regressions
-        run: PYTHONPATH=v2:. python -m unittest -v v2.test_shared_url_safe_probe v2.test_block4_media_guard
+        run: PYTHONPATH=v2:. python -m unittest -v v2.test_shared_url_safe_probe v2.test_block4_media_guard v2.test_stream_probe v2.test_stream_probe_public_target v2.test_turkish_hls_safe_segments v2.test_turkish_safe_dns_capture v2.test_turkish_media_sample_capture v2.test_authorized_vault_external_restore_acceptance v2.test_block4_archive_restore v2.test_stage4_historical_restore_verify

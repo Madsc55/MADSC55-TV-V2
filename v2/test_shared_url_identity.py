@@ -85,11 +85,15 @@ class SharedUrlIdentityTests(unittest.TestCase):
         with (
             patch("stream_probe._public_http_url", return_value=True),
             patch("stream_probe.shutil.which", return_value="/usr/bin/ffprobe"),
+            patch("stream_probe.sample_transport_stream", return_value=b"offline-test-sample"),
             patch("stream_probe.subprocess.run",
                   return_value=subprocess.CompletedProcess([], 0, json.dumps(payload), "")) as run,
         ):
             result = probe("https://example.invalid/multiplex.ts")
         self.assertIn("-show_programs", run.call_args.args[0])
+        self.assertEqual(run.call_args.args[0][-1], "pipe:0")
+        self.assertEqual(run.call_args.args[0][run.call_args.args[0].index("-protocol_whitelist") + 1], "pipe")
+        self.assertEqual(run.call_args.kwargs["input"], b"offline-test-sample")
         self.assertEqual(result["mpegts_program_numbers"], [101, 202])
         self.assertTrue(result["mpegts_multiple_programs_detected"])
         self.assertFalse(result["mpegts_programs_playback_verified"])
