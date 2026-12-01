@@ -138,6 +138,53 @@ def collect_feed(root, wanted, now):
         schedules[cid].append(p)
     return set(counts), {cid:schedules[cid] for cid in current}
 
+def xmltv_name_matches(root, labels_by_id, now):
+    """Match unique normalized display names to real, current XMLTV IDs.
+
+    Directory identity remains canonical. Feed-specific variants cannot be
+    inferred from a label. Ambiguous names or duplicate IDs fail closed.
+    """
+    names = defaultdict(set)
+    for cid, labels in labels_by_id.items():
+        for label in labels:
+            if normalized_label(label):
+                names[normalized_label(label)].add(cid)
+    by_id = defaultdict(list)
+    by_name = defaultdict(set)
+    for channel in root.findall("channel"):
+        source_id = channel.get("id")
+        if not source_id:
+            continue
+        by_id[source_id].append(channel)
+        for label in channel.findall("display-name"):
+            name = normalized_label(label.text)
+            if name:
+                by_name[name].add(source_id)
+    matches = defaultdict(set)
+    for name, ids in names.items():
+        if len(ids) == 1 and len(by_name[name]) == 1:
+            cid = next(iter(ids))
+            source_id = next(iter(by_name[name]))
+            if "@" not in cid and len(by_id[source_id]) == 1:
+                matches[cid].add(source_id)
+    reverse = defaultdict(set)
+    for cid, ids in matches.items():
+        for source_id in ids:
+            reverse[source_id].add(cid)
+    _, fresh = collect_feed(root, set(reverse), now)
+    out = {}
+    for cid, ids in matches.items():
+        if len(ids) != 1:
+            continue
+        source_id = next(iter(ids))
+        if len(reverse[source_id]) != 1 or source_id not in fresh:
+            continue
+        # Do not let a label override another known exact directory ID.
+        if source_id in labels_by_id and source_id != cid:
+            continue
+        out[cid] = (source_id, fresh[source_id])
+    return out
+
 def directory_index(channels, streams, logos):
     """Feed-specific, exact URL joins; conflicting or unknown mappings fail closed."""
     by_id = defaultdict(list)
@@ -409,7 +456,7 @@ def scoped_match(row,index,names,feed_ids,healthy):
         return None
     return match
 
-def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=True):
+def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=True, match_display_names=False):
     raw = PLAYLIST.read_bytes()
     from v2.stage2_unified_runner import history_urls
     from v2.current_playlist_checkpoint import verify
@@ -465,10 +512,21 @@ def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=
     wanted = {m[0] for _,m in scoped}
     declarations = Counter()
     active = {}
+    alias_evidence = {}
+    labels_by_id = defaultdict(set)
+    for _, m in scoped:
+        labels_by_id[m[0]].update(m[2])
+    def record_aliases(root, url, payload):
+        if not match_display_names:
+            return
+        for cid, (source_id, progs) in xmltv_name_matches(root, labels_by_id, now).items():
+            alias_evidence.setdefault(cid, []).append((url, source_id, progs, digest(payload)))
     for url in FEEDS if wanted else ():
         try:
             data = fetch(url,30_000_000,20)
-            claimed, fresh = collect_feed(feed_xml(data),wanted,now)
+            root = feed_xml(data)
+            claimed, fresh = collect_feed(root,wanted,now)
+            record_aliases(root, url, data)
             declarations.update(claimed)
             for cid,progs in fresh.items():
                 active[cid] = (url,progs)
@@ -487,13 +545,32 @@ def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=
             break
         try:
             data=fetch(url,30_000_000,20)
-            _,fresh=collect_feed(feed_xml(data),remaining,now)
+            root=feed_xml(data)
+            _,fresh=collect_feed(root,remaining,now)
+            record_aliases(root, url, data)
             for cid,progs in fresh.items():
                 active[cid]=(url,progs)
             remaining.difference_update(fresh)
             sources.append({"source":url,"status":"ok","sha256":digest(data),"fresh_matching_ids":len(fresh)})
         except Exception as exc:
             sources.append({"source":url,"status":"failed","error":type(exc).__name__})
+    matched_names = {}
+    for cid, observations in alias_evidence.items():
+        if cid in active or declarations[cid] > 1:
+            continue
+        # Ordered feeds are fallbacks; conflicting provider IDs remain visible
+        # but are not used to create an automatic proposal.
+        if len({item[1] for item in observations}) != 1:
+            continue
+        url, source_id, progs, sha = observations[0]
+        active[cid] = (url, progs)
+        matched_names[cid] = {"source_url":url,"xmltv_channel_id":source_id,
+                              "feed_sha256":sha,"programmes":len(progs),
+                              "status":"CURRENT_XMLTV_NAME_MATCH_PUBLISHER_PENDING"}
+    for candidate in id_candidates:
+        match = matched_names.get(candidate["candidate_tvg_id"])
+        if match:
+            candidate["xmltv_match"] = match
     eligible = [(r,m) for r,m in scoped if m[0] in active or (not r["logo"] and m[3])]
     # Deduplicate exact identical publisher checks by stream and channel, without
     # conflating the positions of duplicate playlist records.
@@ -534,6 +611,8 @@ def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=
               "scope_candidates":len(scoped),"scope_excluded":len(valid)-len(scoped),
               "missing_tvg_id":sum(not r["tvg_id"] for r,_ in scoped),
               "unverified_tvg_id_candidates":len(id_candidates),
+              "current_xmltv_name_matched_candidates":sum("xmltv_match" in x for x in id_candidates),
+              "current_xmltv_name_matched_programmes":sum(x["programmes"] for x in matched_names.values()),
               "missing_logo":sum(not r["logo"] for r,_ in scoped),
               "directory_exact_candidates":exact_count,"directory_name_country_candidates":name_count,
               "publisher_checks_selected":checked,"publisher_checks_pending":len(grouped)-checked,
@@ -564,7 +643,7 @@ def main():
     parser.add_argument("--publisher-batches", type=int, choices=range(1, 11), default=1)
     parser.add_argument("--history",type=Path,required=True)
     args = parser.parse_args()
-    run(args.output, args.publisher_batches,args.history)
+    run(args.output, args.publisher_batches,args.history,match_display_names=True)
 
 if __name__ == "__main__":
     main()
