@@ -406,9 +406,9 @@ def scoped_match(row,index,names,feed_ids,healthy):
 
 def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=True):
     raw = PLAYLIST.read_bytes()
-    from v2.stage2_unified_runner import history_urls, PIN
-    if digest(raw)!=PIN:
-        raise ValueError("PLAYLIST_CHECKPOINT_MISMATCH")
+    from v2.stage2_unified_runner import history_urls
+    from v2.current_playlist_checkpoint import verify
+    verify(raw)
     if history is None:
         raise ValueError("REVIEWED_AV_HISTORY_REQUIRED")
     healthy=history_urls(history.read_bytes())
