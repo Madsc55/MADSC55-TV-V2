@@ -144,69 +144,81 @@ def collect_feed(root, wanted, now):
         schedules[cid].append(p)
     return set(counts), {cid:schedules[cid] for cid in current}
 
-def xmltv_name_matches(root, labels_by_id, now):
-    """Match unique normalized display names to real, current XMLTV IDs.
+def guide_key(value):
+    """Normalize Turkish letters and terminal country/quality tags for EPG only."""
+    if not isinstance(value,str):
+        return ""
+    value=unicodedata.normalize("NFKC",value).translate(str.maketrans({"İ":"i","ı":"i"})).casefold()
+    value=unicodedata.normalize("NFKD",value)
+    value="".join(c for c in value if not unicodedata.combining(c))
+    for _ in range(4):
+        value=re.sub(r"(?:[.@](?:tr|az|cy|tm|kz|uz|kg)|[\s._@(-]+(?:sd|hd|fhd|uhd|360p|480p|576p|720p|1080p|2160p)[)\]]*)\s*$","",value)
+    return "".join(c for c in value if c.isalnum())
 
-    Directory identity remains canonical. Feed-specific variants cannot be
-    inferred from a label. Ambiguous names or duplicate IDs fail closed.
-    """
-    names = defaultdict(set)
-    for cid, labels in labels_by_id.items():
-        for label in labels:
-            if normalized_label(label):
-                names[normalized_label(label)].add(cid)
-    by_id = defaultdict(list)
-    by_name = defaultdict(set)
+
+def xmltv_name_matches(root, labels_by_id, now):
+    """Unique guide aliases only; keep distinct feed variants and publisher gate."""
+    if now.tzinfo is None or now.utcoffset() is None:
+        raise ValueError("UTC-aware guide clock required")
+    now=now.astimezone(timezone.utc)
+    by_id=defaultdict(list)
+    by_key=defaultdict(set)
+    owners=defaultdict(set)
+    for cid,labels in labels_by_id.items():
+        for label in [cid,*labels]:
+            key=guide_key(label)
+            if key:
+                owners[key].add(cid.split("@",1)[0])
     for channel in root.findall("channel"):
-        source_id = channel.get("id")
+        source_id=channel.get("id")
         if not source_id:
             continue
         by_id[source_id].append(channel)
-        for label in channel.findall("display-name"):
-            name = normalized_label(label.text)
-            if name:
-                by_name[name].add(source_id)
-    matches = defaultdict(set)
-    # Provider may use a different ID but explicitly identify the SD/HD feed
-    # in its display-name. Require exact variant label and one source record.
-    for cid, labels in labels_by_id.items():
-        base, sep, variant = cid.partition("@")
-        if not sep or variant not in ("SD","HD","FHD","UHD"):
-            continue
-        hits=set()
-        for label in labels:
-            for spelling in (label+" "+variant, label+" ("+variant+")",label+" ["+variant+"]"):
-                hits.update(by_name[normalized_label(spelling)])
-        # Explicit source ID is sufficient to associate the guide, not the stream.
+        for label in [source_id,*[n.text for n in channel.findall("display-name")]]:
+            key=guide_key(label)
+            if key:
+                by_key[key].add(source_id)
+    matches={}
+    for cid,labels in labels_by_id.items():
         if len(by_id[cid])==1:
-            hits.add(cid)
+            matches[cid]=cid
+            continue
+        if by_id[cid]:
+            continue
+        base,sep,variant=cid.partition("@")
+        keys={guide_key(x) for x in [base,*labels]}-{""}
+        hits=set()
+        for key in keys:
+            if owners[key]=={base}:
+                hits.update(by_key[key])
+        hits={x for x in hits if len(by_id[x])==1 and (x not in labels_by_id or x==cid)}
+        if sep:
+            # Do not silently substitute a different quality-specific guide.
+            # Only explicit matching variant or a single unqualified station
+            # guide shared by variants of the same catalogue station.
+            explicit=set()
+            neutral=set()
+            for source_id in hits:
+                values=[source_id,*[n.text or "" for n in by_id[source_id][0].findall("display-name")]]
+                tags=set()
+                for value in values:
+                    tags.update(re.findall(r"(?:^|[\s.@(_-])(sd|hd|fhd|uhd|360p|480p|576p|720p|1080p|2160p)(?=$|[\s.)_\]-])",value.casefold()))
+                if variant.casefold() in tags:
+                    explicit.add(source_id)
+                elif not tags:
+                    neutral.add(source_id)
+            # Unqualified guides are not proof of a feed-specific identity.
+            # Accept only when the feed's base ID is explicitly declared.
+            hits=explicit or {x for x in neutral if x==base}
         if len(hits)==1:
-            source_id=next(iter(hits))
-            if len(by_id[source_id])==1:
-                matches[cid].add(source_id)
-    for name, ids in names.items():
-        if len(ids) == 1 and len(by_name[name]) == 1:
-            cid = next(iter(ids))
-            source_id = next(iter(by_name[name]))
-            if "@" not in cid and len(by_id[source_id]) == 1:
-                matches[cid].add(source_id)
-    reverse = defaultdict(set)
-    for cid, ids in matches.items():
-        for source_id in ids:
-            reverse[source_id].add(cid)
-    _, fresh = collect_feed(root, set(reverse), now)
-    out = {}
-    for cid, ids in matches.items():
-        if len(ids) != 1:
-            continue
-        source_id = next(iter(ids))
-        if len(reverse[source_id]) != 1 or source_id not in fresh:
-            continue
-        # Do not let a label override another known exact directory ID.
-        if source_id in labels_by_id and source_id != cid:
-            continue
-        out[cid] = (source_id, fresh[source_id])
-    return out
+            matches[cid]=next(iter(hits))
+    reverse=defaultdict(set)
+    for cid,source_id in matches.items():
+        reverse[source_id].add(cid.split("@",1)[0])
+    _,fresh=collect_feed(root,set(reverse),now)
+    return {cid:(source_id,fresh[source_id]) for cid,source_id in matches.items()
+            if len(reverse[source_id])==1 and source_id in fresh}
+
 
 def directory_index(channels, streams, logos):
     """Feed-specific, exact URL joins; conflicting or unknown mappings fail closed."""
@@ -479,7 +491,7 @@ def scoped_match(row,index,names,feed_ids,healthy):
         return None
     return match
 
-def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=True, match_display_names=False):
+def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=True, match_display_names=True):
     raw = PLAYLIST.read_bytes()
     from v2.stage2_unified_runner import history_urls
     from v2.current_playlist_checkpoint import verify
