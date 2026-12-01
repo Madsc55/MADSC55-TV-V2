@@ -18,3 +18,12 @@ class MediaGuardTests(unittest.TestCase):
         self.assertEqual(args[args.index("-protocol_whitelist")+1],"pipe")
         self.assertEqual(runner.call_args.kwargs["input"],b"fixture")
         with self.assertRaises(ValueError): decode_bytes(b"fixture","hls",runner=runner)
+
+    def test_shared_dns_rejects_non_unicast(self):
+        from v2.shared_url_safe_probe import vetted_target, SafeFetchError
+        import socket
+        for address in ("224.0.0.1","ff02::1","::ffff:127.0.0.1","10.0.0.2","169.254.169.254"):
+            family=socket.AF_INET6 if ":" in address else socket.AF_INET
+            with patch("v2.shared_url_safe_probe.socket.getaddrinfo",return_value=[(family,socket.SOCK_STREAM,6,"",(address,443))]):
+                with self.assertRaises(SafeFetchError):
+                    vetted_target("https://example.com/live")
