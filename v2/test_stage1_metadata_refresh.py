@@ -60,6 +60,28 @@ class Stage1MetadataTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             xmltv_name_matches(root,{"Isik.tr@HD":{"Işık"}},datetime(2026,11,28,12))
 
+    def test_current_guide_only_does_not_verify_publisher_or_patch_playlist(self):
+        from v2.stage1_metadata_refresh import guide_only_acceptance,FEEDS
+        match=directory_match(self.row,directory_index(self.channels,self.streams,self.logos))
+        _,fresh=collect_feed(feed_xml(self.xml),{"TV.tr"},self.now)
+        source=FEEDS[0]
+        active={"TV.tr":(source,fresh["TV.tr"])}
+        evidence={"TV.tr":{"source_url":source,"xmltv_channel_id":"TV.tr","feed_sha256":"a"*64,"programmes":1}}
+        accepted=guide_only_acceptance(self.row,match,active,evidence,self.now)
+        self.assertEqual(accepted["status"],"ACCEPTED_GUIDE_ONLY")
+        self.assertFalse(accepted["publisher_identity_verified"])
+        self.assertFalse(accepted["automatic_apply"])
+        guide,existing,new,count=build_guide(active,[],[],[accepted])
+        self.assertEqual((existing,new,count),(0,0,1))
+        self.assertEqual(guide.find("programme").get("channel"),"TV.tr")
+        self.assertFalse(confirm(self.row,match,active,lambda *a:b"<title>TV</title>"))
+        self.assertIsNone(guide_only_acceptance(self.row,match,active,{},self.now))
+        self.assertIsNone(guide_only_acceptance(self.row,match,active,evidence,datetime(2026,11,30,tzinfo=timezone.utc)))
+        self.assertIsNone(guide_only_acceptance(dict(self.row,tvg_id="Wrong.tr"),match,active,evidence,self.now))
+        bad={"TV.tr":dict(evidence["TV.tr"],xmltv_channel_id="other")}
+        self.assertIsNone(guide_only_acceptance(self.row,match,active,bad,self.now))
+        self.assertIsNone(guide_only_acceptance(self.row,match,{"TV.tr":("https://unknown.example/epg",fresh["TV.tr"])},evidence,self.now))
+
     def test_xml_entity_rejected(self):
         with self.assertRaises(ValueError):
             feed_xml(b'<!DOCTYPE tv SYSTEM "file:///etc/passwd"><tv/>')
