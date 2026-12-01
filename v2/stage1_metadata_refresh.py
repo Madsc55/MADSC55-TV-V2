@@ -400,11 +400,38 @@ def image_decode(data):
     with Image.open(io.BytesIO(data)) as im:
         im.load()
 
-def build_guide(active, rows, proposals):
+def guide_only_acceptance(row, match, active, matched_names, now):
+    """Owner-approved guide association, not proof of broadcast or publisher identity."""
+    cid=match[0]
+    evidence=matched_names.get(cid)
+    if not evidence or cid not in active:
+        return None
+    source,programmes=active[cid]
+    if source not in FEEDS+BACKUP_FEEDS or evidence.get("source_url")!=source:
+        return None
+    if not re.fullmatch(r"[a-f0-9]{64}",evidence.get("feed_sha256","")):
+        return None
+    provider=evidence.get("xmltv_channel_id")
+    if not provider or not programmes or evidence.get("programmes")!=len(programmes):
+        return None
+    if row.get("tvg_id") not in ("",cid):
+        return None
+    if not all(p.get("channel")==provider and programme_in_window(p,now,now+timedelta(days=4)) for p in programmes):
+        return None
+    if not any(parse_xmltv_time(p.get("start"))<=now<parse_xmltv_time(p.get("stop")) for p in programmes):
+        return None
+    return {"position":row["position"],"record_sha256":row["record_sha256"],
+            "channel_id":cid,"source_url":source,"xmltv_channel_id":provider,
+            "feed_sha256":evidence["feed_sha256"],"programmes":len(programmes),
+            "status":"ACCEPTED_GUIDE_ONLY","publisher_identity_verified":False,
+            "automatic_apply":False}
+
+
+def build_guide(active, rows, proposals, guide_only=()):
     existing = {r.get("tvg_id") for r in rows if r.get("tvg_id") in active}
     new = {p["changes"]["tvg_id"] for p in proposals if p["changes"].get("tvg_id")}
     root = ET.Element("tv",{"generator-info-name":"MADSC55-TV-V2 exact metadata refresh"})
-    ids = sorted(existing | new)
+    ids = sorted(existing | new | {p['channel_id'] for p in guide_only})
     for cid in ids:
         c = ET.SubElement(root,"channel",{"id":cid})
         ET.SubElement(c,"display-name").text = cid
@@ -639,7 +666,20 @@ def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=
     verified_positions={p["position"] for p in proposals}
     proposals=[p for p in proposals if p["changes"]]
     proposals.sort(key=lambda p:p["position"])
-    guide,existing,new,programmes = build_guide(active,[r for r,_ in scoped if r["position"] in verified_positions],proposals)
+    # Only independently unambiguous directory URL claims qualify for the
+    # guide-only route. Name-only stream matches cannot bypass publisher review.
+    guide_only=[]
+    for row,match in scoped:
+        if row["position"] in verified_positions or directory_match(row,index)!=match:
+            continue
+        accepted=guide_only_acceptance(row,match,active,matched_names,now)
+        if accepted:
+            guide_only.append(accepted)
+    accepted_positions={p["position"] for p in guide_only}
+    for candidate in id_candidates:
+        if candidate["position"] in accepted_positions:
+            candidate["status"]="ACCEPTED_GUIDE_ONLY_PUBLISHER_UNVERIFIED"
+    guide,existing,new,programmes = build_guide(active,[r for r,_ in scoped if r["position"] in verified_positions],proposals,guide_only)
     if PLAYLIST.read_bytes() != raw:
         raise RuntimeError("PLAYLIST_CHANGED_DURING_REFRESH")
     report = {"schema":1,"created_utc":now.isoformat(),"playlist_sha256":digest(raw),
@@ -656,16 +696,18 @@ def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=
               "existing_exact_current_epg_ids":existing,"proposed_new_epg_ids":new,
               "proposed_tvg_id_records":sum("tvg_id" in p["changes"] for p in proposals),
               "proposed_logo_records":sum("logo" in p["changes"] for p in proposals),
-              "programmes":programmes,"sources":sources,
+              "programmes":programmes,"guide_only_accepted_records":len(guide_only),
+              "guide_only_accepted_ids":len({p["channel_id"] for p in guide_only}),"sources":sources,
               "feed_diagnostics":{"feeds_ok":sum(s["status"]=="ok" for s in sources if s["source"] in FEEDS+BACKUP_FEEDS),
                   "feeds_failed":sum(s["status"]=="failed" for s in sources if s["source"] in FEEDS+BACKUP_FEEDS),
                   "wanted_ids":len(wanted),"active_unambiguous_ids":len(active),"conflicting_ids":conflicting_ids},
               "playlist_records_modified":0,"published":False,
-              "policy":"Exact identity evidence only; no automatic playlist mutation; proposals require reviewed SHA-bound application."}
+              "policy":"Guide-only acceptance uses approved current XMLTV and exact catalogue URL; publisher verification remains required for metadata patches. No automatic playlist mutation."}
     output.mkdir(parents=True,exist_ok=False)
     (output/"metadata-report.json").write_text(json.dumps(report,indent=2)+"\n")
     (output/"verified-metadata-proposals.json").write_text(json.dumps({"playlist_sha256":digest(raw),"proposals":proposals},indent=2)+"\n")
     (output/"tvg-id-candidates.json").write_text(json.dumps({"playlist_sha256":digest(raw),"candidates":id_candidates,"automatic_apply":False},indent=2)+"\n")
+    (output/"guide-only-acceptance.json").write_text(json.dumps({"playlist_sha256":digest(raw),"records":guide_only,"automatic_apply":False},indent=2)+"\n")
     (output/"metadata-only-patch.json").write_text(json.dumps(metadata_patch(raw,proposals),indent=2)+"\n")
     if programmes:
         ET.ElementTree(guide).write(output/"madsc-epg.xml",encoding="utf-8",xml_declaration=True)
