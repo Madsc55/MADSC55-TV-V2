@@ -92,7 +92,7 @@ class FastMoveScopeTests(unittest.TestCase):
             doc = yaml.safe_load((ROOT / path).read_text(encoding="utf-8"))
             steps = {step.get("name"): step for step in doc["jobs"][job]["steps"]}
             for name in names:
-                self.assertIn("steps.move_scope.outputs.eligible != 'true'", steps[name]["if"])
+                self.assertIn("steps.move_scope.outputs.eligible != 'true'", steps[name.split(" #", 1)[0].rstrip()]["if"] if name not in steps else steps[name]["if"])
 
     def test_one_move_passes_and_labels_are_consistent(self):
         self.assertTrue(safe_move_bytes(
