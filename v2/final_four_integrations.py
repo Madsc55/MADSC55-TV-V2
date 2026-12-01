@@ -54,3 +54,29 @@ def open_review(connector, proposal, expected_base):
 
 def finish_review(connector,number,expected_head):
     return finish(connector,number,expected_head)
+
+
+def live_evidence(raw, metadata_dir, archive):
+    """Audit actual reviewed metadata and historical data; never assert publication."""
+    import json
+    from pathlib import Path
+    from v2.current_playlist_checkpoint import verify
+    verify(raw)
+    root=Path(metadata_dir)
+    report=json.loads((root/"metadata-report.json").read_text())
+    proposals=json.loads((root/"verified-metadata-proposals.json").read_text())
+    candidates=json.loads((root/"tvg-id-candidates.json").read_text())
+    revision=digest(raw)
+    if any(x.get("playlist_sha256")!=revision for x in (report,proposals,candidates)):
+        raise ValueError("Stale metadata evidence")
+    locked=reconcile_artifact(raw,archive)
+    verified=[p for p in proposals["proposals"] if p.get("changes",{}).get("tvg_id")]
+    prepared=prepare(raw,verified,revision,archive,authorized=True)
+    total=len(candidates["candidates"])
+    return {"playlist_sha256":revision,"tvg_id_candidates":total,
+            "verified_tvg_id_records":len(verified),
+            "metadata_proposal_operations":len(prepared["patch"]["operations"]),
+            "proposal_result_sha256":prepared["result_sha256"],
+            "guide_programmes":report["programmes"],"locked_reconciliation":locked,
+            "playlist_modified":False,"published":False,"publication_pr_merged":False,
+            "production_accepted":False}
