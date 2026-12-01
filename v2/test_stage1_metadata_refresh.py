@@ -47,6 +47,19 @@ class Stage1MetadataTests(unittest.TestCase):
         self.assertFalse(xmltv_name_matches(root,{"TV.tr@SD":{"TV"}},self.now))
         self.assertFalse(xmltv_name_matches(feed_xml(raw.replace(b'TV (HD)',b'TV')),{"TV.tr@HD":{"TV"}},self.now))
     
+    def test_turkish_guide_normalization_and_utc_offsets(self):
+        from v2.stage1_metadata_refresh import guide_key,xmltv_name_matches
+        self.assertEqual(guide_key("İŞİK ÇAĞRI ÖZÜ (720P).tr"),"isikcagriozu")
+        self.assertEqual(guide_key("Işık Çağrı Özü FHD"),"isikcagriozu")
+        self.assertEqual(guide_key("Az TV.az"),"aztv")
+        raw='<tv><channel id="ISIK.tr"><display-name>IŞIK (HD)</display-name></channel><programme channel="ISIK.tr" start="20261128140000 +0300" stop="20261128160000 +0300"><title>Haber</title></programme></tv>'
+        root=feed_xml(raw.encode())
+        self.assertEqual(xmltv_name_matches(root,{"Isik.tr@HD":{"Işık"}},self.now)["Isik.tr@HD"][0],"ISIK.tr")
+        self.assertFalse(xmltv_name_matches(root,{"Isik.tr@SD":{"Işık"}},self.now))
+        self.assertFalse(xmltv_name_matches(root,{"Isik.tr@HD":{"Işık"}},datetime(2026,11,28,13,tzinfo=timezone.utc)))
+        with self.assertRaises(ValueError):
+            xmltv_name_matches(root,{"Isik.tr@HD":{"Işık"}},datetime(2026,11,28,12))
+
     def test_xml_entity_rejected(self):
         with self.assertRaises(ValueError):
             feed_xml(b'<!DOCTYPE tv SYSTEM "file:///etc/passwd"><tv/>')
