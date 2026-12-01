@@ -34,6 +34,19 @@ class Stage1MetadataTests(unittest.TestCase):
         self.assertFalse(stale)
         duplicate=self.xml.replace(b'<channel id="TV.tr"/>',b'<channel id="TV.tr"/><channel id="TV.tr"/>')
         self.assertFalse(collect_feed(feed_xml(duplicate),{"TV.tr"},self.now)[1])
+    def test_inert_xmltv_declaration_and_explicit_variant(self):
+        from v2.stage1_metadata_refresh import xmltv_name_matches
+        self.assertEqual(feed_xml(b'<!DOCTYPE tv SYSTEM "xmltv.dtd">'+self.xml).tag,"tv")
+        with self.assertRaises(ValueError):
+            feed_xml(b'<!DOCTYPE tv SYSTEM "https://example.com/xmltv.dtd">'+self.xml)
+        with self.assertRaises(ValueError):
+            feed_xml(b'<!DOCTYPE tv [<!ENTITY x "x">]>'+self.xml)
+        raw=self.xml.replace(b'TV.tr',b'provider-7').replace(b'<channel id="provider-7"/>',b'<channel id="provider-7"><display-name>TV (HD)</display-name></channel>')
+        root=feed_xml(raw)
+        self.assertEqual(xmltv_name_matches(root,{"TV.tr@HD":{"TV"}},self.now)["TV.tr@HD"][0],"provider-7")
+        self.assertFalse(xmltv_name_matches(root,{"TV.tr@SD":{"TV"}},self.now))
+        self.assertFalse(xmltv_name_matches(feed_xml(raw.replace(b'TV (HD)',b'TV')),{"TV.tr@HD":{"TV"}},self.now))
+    
     def test_xml_entity_rejected(self):
         with self.assertRaises(ValueError):
             feed_xml(b'<!DOCTYPE tv SYSTEM "file:///etc/passwd"><tv/>')
