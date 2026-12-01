@@ -327,7 +327,9 @@ def language_tracks(data,fmt,exe,model,runner=None,transcriber=None):
         text=q.stdout.decode("utf-8",errors="replace")[:4096].strip()
         if q.returncode or not any(c.isalpha() for c in text):
             return {"status":"NO_TEXT"}
-        return {"status":"OCR_HINT",**inspect_text_observations([{"kind":"OCR","text":text}])}
+        # Keep only matched catalogue labels, not the raw captured text.
+        return {"status":"OCR_HINT",**inspect_text_observations([{"kind":"OCR","text":text}]),
+                "_identity_text":text}
     def webvtt():
         p=decode(["-map","0:s:0","-t","60","-c:s","webvtt","-f","webvtt","pipe:1"])
         if p.returncode or not 0<len(p.stdout)<=262144:
@@ -345,7 +347,7 @@ def language_tracks(data,fmt,exe,model,runner=None,transcriber=None):
                       "location":Path(frames[-1].filename).name+":"+str(frames[-1].lineno)}
     return out
 
-def observe_local(data, fmt, exe, model, sampler=None, measure=None):
+def observe_local(data, fmt, exe, model, sampler=None, measure=None, identity_labels=()):
     """Analyze the exact bytes from the safe AV collector; never publish media."""
     if fmt not in ("mov","mpegts") or not 0<len(data)<=72*1024*1024:
         return {"capture_status":"INVALID_SAMPLE"}
@@ -358,7 +360,10 @@ def observe_local(data, fmt, exe, model, sampler=None, measure=None):
         try:
             observation=sampler(captured,fmt,exe,model)
             if isinstance(observation,dict):
-                value.update({k:observation[k] for k in ("asr","ocr","webvtt") if isinstance(observation.get(k),dict)})
+                value.update({k:dict(observation[k]) for k in ("asr","ocr","webvtt") if isinstance(observation.get(k),dict)})
+                if "ocr" in value:
+                    text=value["ocr"].pop("_identity_text","")
+                    value["ocr"]["catalogue_label_observed"]=broadcast_label_match(text,identity_labels)
         except Exception as exc:
             value["language_error"]=type(exc).__name__
         try:
@@ -366,6 +371,73 @@ def observe_local(data, fmt, exe, model, sampler=None, measure=None):
         except Exception as exc:
             value["measurement_error"]=type(exc).__name__
         return value
+
+def broadcast_label_match(text, labels):
+    """Match a distinctive complete OCR line; never infer identity from language."""
+    from v2.stream_quality_decision import normalize
+    keys={normalize(x) for x in labels}
+    keys={x for x in keys if len(x.replace(" ",""))>=5 and x not in {"haber","sport","canli","news","music","turkey"}}
+    return bool(keys & {normalize(line) for line in text.splitlines()})
+
+
+def catalogue_identity(row,index):
+    from v2.stage1_metadata_refresh import directory_match,target_directory_channel
+    match=directory_match({"url":row["url"],"tvg_id":row.get("tvg_id","")},index)
+    if not match:
+        return None
+    cid,_,labels,_=match
+    channels=index[0].get(cid.split("@",1)[0],[])
+    if len(channels)!=1 or not target_directory_channel(channels[0]):
+        return None
+    # Reject ambiguous labels shared by other catalogue channels.
+    from v2.stream_quality_decision import normalize
+    other={normalize(label) for key,items in index[0].items() if key!=cid.split("@",1)[0]
+           for item in items for label in [item.get("name"),*(item.get("alt_names") or [])] if isinstance(label,str)}
+    return cid,{label for label in labels if normalize(label) not in other}
+
+
+def corroborated_identity(row,catalogue):
+    from v2.discovery_metadata_queue import positive_av
+    if not catalogue or row.get("url_sha256") not in positive_av([row]):
+        return {}
+    cid,_=catalogue
+    captures=row.get("local_captures",[])
+    # Require two distinct decoded samples with observed exact station branding,
+    # and positive target-language speech in at least one of those samples.
+    branded={c.get("sample_sha256") for c in captures if c.get("ocr",{}).get("catalogue_label_observed") is True
+             and isinstance(c.get("sample_sha256"),str) and re.fullmatch(r"[a-f0-9]{64}",c["sample_sha256"])}
+    speech=any(c.get("sample_sha256") in branded and c.get("asr",{}).get("speech_detected") is True
+               and c["asr"].get("detected_language") in {"tr","az","tk","kk","uz","ky","tur","aze","tuk","kaz","uzb","kir"}
+               and c["asr"].get("language_probability",0)>=0.8 for c in captures)
+    if len(branded)<2 or not speech:
+        return {}
+    return {"channel_id":cid,"observed_channel_id":cid,"identity_evidence_verified":True,
+            "identity_basis":"EXACT_CATALOGUE_URL_AND_REPEATED_DECODED_BRANDING_AND_ASR",
+            "publisher_url_confirmed":False,"branding_samples":len(branded)}
+
+
+def bounded_acceptance(report,metadata_complete):
+    """Accept bounded observation, not provider access or production publication."""
+    tasks=report["tasks"]
+    counts=tasks["B01"].get("counts",{})
+    sources_ok=counts.get("sources_ok",0)
+    optional=set()
+    if sources_ok>0 and counts.get("unique_candidate_urls_across_sources",0)>0:
+        if tasks["B03"].get("failure_reasons",{}).get("HTTP_403",0)>0:
+            optional.add("B03")
+        if tasks["B05"].get("rate_limited") is True:
+            optional.add("B05")
+        reasons=tasks["B06"].get("failure_reasons",{})
+        if reasons and set(reasons)<={"SIGN_IN_REQUIRED","METADATA_TIMEOUT","UPSTREAM_RATE_LIMITED"}:
+            optional.add("B06")
+    if report["fallback_evidence"]["webvtt_optional_for_media_observation"]:
+        optional.add("B28")
+    blocked=[k for k,v in tasks.items() if v["status"]=="INCOMPLETE" and k not in optional]
+    return {"deferred_provider_tasks":sorted(optional & {"B03","B05","B06"}),
+            "blocking_tasks":blocked,"metadata_complete":metadata_complete,
+            "bounded_observation_accepted":not blocked and not report["media_error"] and metadata_complete,
+            "production_accepted":False}
+
 
 def publisher_identity(row,index,read=fetch):
     """Exact directory URL and independent HTTPS publisher page corroboration."""
@@ -440,8 +512,9 @@ def media(raw, model_dir, limit, historical):
     records=[]
     for row in selected:
         captures=[]
+        catalogue=catalogue_identity(row,index) if index is not None else None
         def observe(data,fmt):
-            value=observe_local(data,fmt,exe,model)
+            value=observe_local(data,fmt,exe,model,identity_labels=catalogue[1] if catalogue else ())
             captures.append(value)
             return value
         observed=review(row,exe,historical,observe)
@@ -452,6 +525,9 @@ def media(raw, model_dir, limit, historical):
                 observed["publisher_identity"]=publisher_identity(row,index)
             except Exception as exc:
                 observed["publisher_identity"]={"error":type(exc).__name__}
+        identity=corroborated_identity(observed,catalogue)
+        if identity:
+            observed["publisher_identity"]={**observed.get("publisher_identity",{}),**identity}
         try:
             observed["subtitle_rendition"] = observe_rendition(row["url"])
         except Exception as exc:
@@ -481,7 +557,7 @@ def summarize_media(records):
                      captured_samples=sum(x.get("capture_status")=="CAPTURED" for x in lang),
                      language_errors=dict(Counter(x["language_error"] for x in lang if "language_error" in x))),
          "B25":result("PRESERVED",backup_scope_excluded=True),
-         "B29":result("INDEPENDENT_IDENTITY_REQUIRED",verified=0,
+         "B29":result("INDEPENDENT_IDENTITY_REQUIRED",verified=sum(r.get("publisher_identity",{}).get("identity_evidence_verified") is True for r in records),
                       publisher_corroborated=sum(r.get("publisher_identity",{}).get("publisher_url_confirmed") is True for r in records))}
     for task,key in (("B26","asr"),("B27","ocr"),("B28","webvtt")):
         values=[x[key] for x in lang if isinstance(x.get(key),dict)]
@@ -645,8 +721,10 @@ def main():
             a.metadata_output,10,a.history,fresh_av=fresh,require_programmes=False))
     if PLAYLIST.read_bytes()!=raw:
         raise RuntimeError("playlist changed")
+    report["bounded_acceptance"]=bounded_acceptance(report,metadata_complete)
+    (a.output/"stage2.json").write_text(json.dumps(report,indent=2)+"\n")
     print(json.dumps(report))
-    if not metadata_complete or report["media_error"] or any(v["status"]=="INCOMPLETE" and not (k=="B28" and report["fallback_evidence"]["webvtt_optional_for_media_observation"]) for k,v in report["tasks"].items()):
+    if not report["bounded_acceptance"]["bounded_observation_accepted"]:
         raise SystemExit(1)
 
 if __name__=="__main__":
