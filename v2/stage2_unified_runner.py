@@ -666,7 +666,11 @@ def record_metadata_result(report, output, refresh):
         count=metadata["programmes"]
         complete=type(count) is int and count>0
         value={"status":"OBSERVED" if complete else "INCOMPLETE",
-               "programmes":count,"feed_diagnostics":metadata.get("feed_diagnostics",{})}
+               "programmes":count,"feed_diagnostics":metadata.get("feed_diagnostics",{}),
+               "guide_only_accepted_records":metadata.get("guide_only_accepted_records",0),
+               "guide_only_accepted_ids":metadata.get("guide_only_accepted_ids",0),
+               "publisher_verified_tvg_id_records":metadata.get("proposed_tvg_id_records",0),
+               "published":metadata.get("published",False)}
     except Exception as exc:
         complete=False
         value={"status":"INCOMPLETE","error":type(exc).__name__}
@@ -718,7 +722,8 @@ def main():
     if a.metadata_output:
         from v2.stage1_metadata_refresh import run as refresh
         metadata_complete=record_metadata_result(report, a.output, lambda: refresh(
-            a.metadata_output,10,a.history,fresh_av=fresh,require_programmes=False))
+            a.metadata_output,10,a.history,fresh_av=fresh,require_programmes=False,
+            match_display_names=True))
     if PLAYLIST.read_bytes()!=raw:
         raise RuntimeError("playlist changed")
     report["bounded_acceptance"]=bounded_acceptance(report,metadata_complete)
