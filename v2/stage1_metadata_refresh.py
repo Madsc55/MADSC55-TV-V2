@@ -404,7 +404,7 @@ def guide_only_acceptance(row, match, active, matched_names, now):
     """Owner-approved guide association, not proof of broadcast or publisher identity."""
     cid=match[0]
     evidence=matched_names.get(cid)
-    if not evidence or cid not in active:
+    if not active_metadata_group(row.get("group")) or not evidence or cid not in active:
         return None
     source,programmes=active[cid]
     if source not in FEEDS+BACKUP_FEEDS or evidence.get("source_url")!=source:
@@ -506,7 +506,25 @@ def target_directory_channel(c):
     # Cyprus alone does not establish Northern Cyprus / Turkish broadcasting.
     return bool((countries & (TARGET_COUNTRIES-{"cy"})) or (languages & TARGET_LANGUAGES))
 
+# Explicit active categories from the canonical parts manifest. Unknown and
+# hidden categories fail closed; never look up archived or backup records.
+ACTIVE_METADATA_GROUPS = frozenset({
+    "FAVORILER", "FAVORILER 1", "FAVORILER 2", "ULUSAL-HEPSI",
+    "SINEMA", "HABER", "SPOR", "BELGESEL", "COCUK", "MUZIK", "YEREL", "DINI",
+})
+
+def active_metadata_group(group):
+    if not isinstance(group,str):
+        return False
+    group=unicodedata.normalize("NFKD",group.translate(str.maketrans({"ı":"i","İ":"I"})))
+    group="".join(c for c in group if not unicodedata.combining(c)).upper()
+    group=re.sub(r"\s*\(\d+\)\s*$","",group)
+    group=re.sub(r"^[^A-Z0-9]+","",group).strip()
+    return group in ACTIVE_METADATA_GROUPS
+
 def scoped_match(row,index,names,feed_ids,healthy):
+    if not active_metadata_group(row.get("group")):
+        return None
     if digest(row["url"].encode()) not in healthy:
         return None
     match=directory_match(row,index) or candidate_by_name(row,index,names,feed_ids)
@@ -529,7 +547,7 @@ def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=
     from v2.discovery_metadata_queue import positive_av
     healthy.update(positive_av(fresh_av))
     rows = playlist_rows(raw)
-    valid = [r for r in rows if not r.get("invalid")]
+    valid = [r for r in rows if not r.get("invalid") and active_metadata_group(r.get("group"))]
     now = datetime.now(timezone.utc)
     sources = []
     candidates = []
@@ -683,9 +701,10 @@ def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=
     if PLAYLIST.read_bytes() != raw:
         raise RuntimeError("PLAYLIST_CHANGED_DURING_REFRESH")
     report = {"schema":1,"created_utc":now.isoformat(),"playlist_sha256":digest(raw),
-              "records":len(rows),"unparseable_records":len(rows)-len(valid),
+              "records":len(rows),"unparseable_records":sum(bool(r.get("invalid")) for r in rows),
+              "inactive_category_excluded":sum(not r.get("invalid") and not active_metadata_group(r.get("group")) for r in rows),
               "scope":"REVIEWED_AV_TURKIC_DIRECTORY_AND_PUBLISHER_ONLY",
-              "scope_candidates":len(scoped),"scope_excluded":len(valid)-len(scoped),
+              "scope_candidates":len(scoped),"scope_excluded":len(rows)-len(scoped),
               "missing_tvg_id":sum(not r["tvg_id"] for r,_ in scoped),
               "unverified_tvg_id_candidates":len(id_candidates),
               "current_xmltv_name_matched_candidates":sum("xmltv_match" in x for x in id_candidates),
