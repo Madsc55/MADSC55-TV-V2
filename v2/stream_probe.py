@@ -8,7 +8,10 @@ import os
 import shutil
 import subprocess
 from urllib.parse import urlsplit
-from v2.shared_url_safe_probe import sample_transport_stream, bounded_get
+if __package__:
+    from .shared_url_safe_probe import sample_transport_stream, bounded_get
+else:
+    from shared_url_safe_probe import sample_transport_stream, bounded_get
 
 def _public_http_url(url):
     """Reject unsafe initial targets; FFmpeg still needs OS egress isolation.
