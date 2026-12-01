@@ -42,6 +42,10 @@ FEEDS = (
     "https://iptv-epg.org/files/epg-es.xml",
     "https://epgshare01.online/epgshare01/epg_ripper_TR1.xml.gz",
 )
+BACKUP_FEEDS = (
+    "https://epgshare01.online/epgshare01/epg_ripper_TR1.xml",
+    "https://epg.tvcdn.net/guide/tr-guide.xml",
+)
 MAX_PUBLISHER_PAGES = 200
 
 def digest(data):
@@ -469,6 +473,21 @@ def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=
     # Conflicting declarations across feeds are not silently merged.
     conflicting_ids = sum(declarations[cid] != 1 for cid in active)
     active = {cid:val for cid,val in active.items() if declarations[cid] == 1}
+    # Ordered backup feeds cover missing exact IDs only. Never replace a
+    # primary match or resolve a primary conflict by guessing.
+    remaining = wanted - set(active) - {cid for cid,n in declarations.items() if n>1}
+    for url in BACKUP_FEEDS:
+        if not remaining:
+            break
+        try:
+            data=fetch(url,30_000_000,20)
+            _,fresh=collect_feed(feed_xml(data),remaining,now)
+            for cid,progs in fresh.items():
+                active[cid]=(url,progs)
+            remaining.difference_update(fresh)
+            sources.append({"source":url,"status":"ok","sha256":digest(data),"fresh_matching_ids":len(fresh)})
+        except Exception as exc:
+            sources.append({"source":url,"status":"failed","error":type(exc).__name__})
     eligible = [(r,m) for r,m in scoped if m[0] in active or (not r["logo"] and m[3])]
     # Deduplicate exact identical publisher checks by stream and channel, without
     # conflating the positions of duplicate playlist records.
@@ -515,8 +534,8 @@ def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=
               "proposed_tvg_id_records":sum("tvg_id" in p["changes"] for p in proposals),
               "proposed_logo_records":sum("logo" in p["changes"] for p in proposals),
               "programmes":programmes,"sources":sources,
-              "feed_diagnostics":{"feeds_ok":sum(s["status"]=="ok" for s in sources if s["source"] in FEEDS),
-                  "feeds_failed":sum(s["status"]=="failed" for s in sources if s["source"] in FEEDS),
+              "feed_diagnostics":{"feeds_ok":sum(s["status"]=="ok" for s in sources if s["source"] in FEEDS+BACKUP_FEEDS),
+                  "feeds_failed":sum(s["status"]=="failed" for s in sources if s["source"] in FEEDS+BACKUP_FEEDS),
                   "wanted_ids":len(wanted),"active_unambiguous_ids":len(active),"conflicting_ids":conflicting_ids},
               "playlist_records_modified":0,"published":False,
               "policy":"Exact identity evidence only; no automatic playlist mutation; proposals require reviewed SHA-bound application."}
