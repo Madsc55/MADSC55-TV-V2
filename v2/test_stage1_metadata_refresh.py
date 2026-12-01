@@ -180,5 +180,25 @@ class Stage1MetadataTests(unittest.TestCase):
         self.assertEqual(count,1)
         self.assertEqual(guide.find("programme").get("channel"),"TV.tr")
 
+    def test_publisher_diagnostics_preserve_identity_gate(self):
+        match=directory_match(self.row,directory_index(self.channels,self.streams,self.logos))
+        _,fresh=collect_feed(feed_xml(self.xml),{"TV.tr"},self.now)
+        active={"TV.tr":("https://guide.example/guide.xml",fresh["TV.tr"])}
+        for page,expected in [(b"<title>TV</title>","PUBLISHER_STREAM_MISSING"),
+                              (b'<title>Other</title><video src="/live.m3u8">',"PUBLISHER_LABEL_MISSING"),
+                              (b"<title>Other</title>","PUBLISHER_LABEL_AND_STREAM_MISSING")]:
+            diagnostics=[]
+            self.assertFalse(confirm(self.row,match,active,lambda *a:page,diagnostics=diagnostics))
+            self.assertEqual(diagnostics,[expected])
+        def blocked(*args):
+            raise ValueError("ASSET_HTTP_403")
+        diagnostics=[]
+        with self.assertRaises(ValueError):
+            confirm(self.row,match,active,blocked,diagnostics=diagnostics)
+        self.assertEqual(diagnostics,["ASSET_HTTP_403"])
+        diagnostics=[]
+        self.assertTrue(confirm(self.row,match,active,lambda *a:self.page,diagnostics=diagnostics))
+        self.assertFalse(diagnostics)
+
 if __name__ == "__main__":
     unittest.main()
