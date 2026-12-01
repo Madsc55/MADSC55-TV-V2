@@ -1426,6 +1426,15 @@ jobs:
           before=$(sha256sum MADSC55_TV_IBO_CALISANLAR_TEST.m3u8)
           PYTHONPATH=v2:. python v2/stage1_metadata_refresh.py --publisher-batches 10 --history "$RUNNER_TEMP/stage1-history.json" --output "$RUNNER_TEMP/stage1-metadata"
           test "$before" = "$(sha256sum MADSC55_TV_IBO_CALISANLAR_TEST.m3u8)"
+      - name: Audit final integration evidence against pinned historical artifact
+        if: contains(github.event.head_commit.message, '[final-integration-evidence]')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/14702596056/zip" > "$RUNNER_TEMP/locked-plan.zip"
+          PYTHONPATH=v2:. python -c 'import json,sys; from pathlib import Path; from v2.playlist_parts_manager import PLAYLIST; from v2.final_four_integrations import live_evidence; result=live_evidence(PLAYLIST.read_bytes(),sys.argv[1],Path(sys.argv[2]).read_bytes()); Path(sys.argv[1],"final-integration-evidence.json").write_text(json.dumps(result,indent=2)); print(json.dumps(result))' "$RUNNER_TEMP/stage1-metadata" "$RUNNER_TEMP/locked-plan.zip"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
