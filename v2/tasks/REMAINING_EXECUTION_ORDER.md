@@ -108,6 +108,13 @@ Tarih: 2026-12-01. Başlangıç: 1. madde; 4/63 kullanıcı onaylı aşama kapan
 - Madde 4: 46512399712 artifact listesi 15424142303, 15423298110, 15423158287, 15422758570 erişilebilir (expired=false); bunlar güncel tüm yabancı arşiv checkpoint kapsamı değildir. Güncel paket/coverage mutabakatı ve güvenli devam noktası açık; çalışan tarama değiştirilmedi.
 - 2026-12-01 kullanıcı kararı: 48 yasaklı kayıt mevcut arşivde korunacak, ekstra işlem yapılmayacak. Aşama 1 maddeleri 1–4 kullanıcı onayıyla kapatıldı (4/63); bu idari aşama kabulü, yukarıdaki eksik teknik kanıtların tamamlandığı iddiası değildir. Güncel main #881 sonrası 46728669412 ve 46728669599 SUCCESS. Stage 2 canlı 46687905092 job 142786890162 SUCCESS. Yabancı arşiv planı 46723757844 job 142915923606 SUCCESS, artifact 15528920833; tam kapsam henüz doğrulanmadı, madde 5 altında takip edilecek. 48 kayıt envanteri 48/48, blob b4c4cf8290f5053eeab9e340e94a4ff981c79f25. Tüm giriş yollarının teknik kabulü sonraki ilgili arşiv maddelerinde korunur.
 
+## Aşama 2 — runner hazırlığı (kabul bekliyor)
+
+- 2026-12-01: 46723757844 schedule run SUCCESS; 20 batch (0–19), plan 15528920833 ve review 15533980493 SHA256 ile sabitlendi (stage2_wave_inputs.json).
+- #853 yetkili 13 occurrence, KANAL D2 dahil, GS TV seçili önek dışında korunarak; runner mevcut checkpoint ve review SHA bağlarını, kayıpsız sıralamayı, fiziksel geçici M3U8/parts üretimini ve SHA kontrolünü doğrulayacak. Repo yayınlama yetkisi verilmedi; mevcut production gate connector-only politikasına dokunulmadı.
+- 384 aday için 16 paketlik replay ve stale revision regression eklendi; gerçek saatlik queue kabulü ayrıca gerekir.
+- 5–15 açık: runner sonucu, fiziksel main yayını ve gerçek tam kapsam kanıtı olmadan tamamlanmış işaretlenmez. Sayacı 4/63 olarak koru.
+
 ## Devam kaydı
 
 - Sıradaki: 5. madde. Aşama 1 kullanıcı onaylı kapanış; teknik eksikler yukarıda kayıtlı.
