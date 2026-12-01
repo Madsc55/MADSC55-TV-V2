@@ -1391,7 +1391,7 @@ jobs:
   stage1-metadata-refresh:
     name: Current XMLTV and independently verified metadata (read-only)
     # Owner-reviewed main pushes only. Never interfere with the active foreign wave.
-    if: github.event_name == 'push' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.ref == 'refs/heads/main' && github.actor == 'Madsc55' && (contains(github.event.head_commit.message, '[stage1-metadata-refresh]') || contains(github.event.head_commit.message, '[group1-live-acceptance]'))
+    if: github.event_name == 'push' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.ref == 'refs/heads/main' && github.actor == 'Madsc55' && (contains(github.event.head_commit.message, '[stage1-metadata-refresh]') || contains(github.event.head_commit.message, '[group1-live-acceptance]') || contains(github.event.head_commit.message, '[group2-live-acceptance]'))
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     permissions:
@@ -1569,3 +1569,38 @@ jobs:
           path: ${{ runner.temp }}/publish/
           if-no-files-found: ignore
           retention-days: 7
+
+  group2-independent-decision-restore:
+    name: Group 2 independent authenticated decision archive restore
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && contains(github.event.head_commit.message, '[group2-live-acceptance]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'cryptography>=42,<47'
+      - name: Fetch pinned encrypted decision archive on independent runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15228706985/zip" > "$RUNNER_TEMP/group2-decisions.zip"
+          echo "ef54521aa1d55079eef9111c521a846113cf9d346ef461448b6defbdd41b8031  $RUNNER_TEMP/group2-decisions.zip" | sha256sum --check
+          mkdir "$RUNNER_TEMP/group2-decisions"
+          unzip -q "$RUNNER_TEMP/group2-decisions.zip" -d "$RUNNER_TEMP/group2-decisions"
+          git show 50c4c03f2006884d5cf7b0aefbc5b05e73841c74:MADSC55_TV_IBO_CALISANLAR_TEST.m3u8 > "$RUNNER_TEMP/group2-baseline"
+      - name: Authenticate and verify restored decision records
+        env:
+          V2_ARCHIVE_PASSPHRASE: ${{ secrets.V2_ARCHIVE_PASSPHRASE }}
+        run: PYTHONPATH=v2:. python v2/import_fresh_decisions.py verify --playlist "$RUNNER_TEMP/group2-baseline" --bundle "$RUNNER_TEMP/group2-decisions"
+      - name: Offline media ingress regressions
+        run: PYTHONPATH=v2:. python -m unittest -v v2.test_shared_url_safe_probe v2.test_block4_media_guard
