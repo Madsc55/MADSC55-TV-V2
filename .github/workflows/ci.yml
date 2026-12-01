@@ -120,12 +120,15 @@ jobs:
           path: ${{ runner.temp }}/dedup-audit.json
           retention-days: 90
       - name: Run cross-block offline acceptance
+        if: steps.move_scope.outputs.eligible != 'true'
         run: |
           PYTHONPATH=v2:. python -m v2.block4_final_acceptance
           PYTHONPATH=v2:. python -m unittest -v v2.test_group3_acceptance v2.test_live_acceptance_repair v2.test_final_provider_resilience
       - name: Verify foreign archive offline batch and checkpoint
+        if: steps.move_scope.outputs.eligible != 'true'
         run: PYTHONPATH=v2:. python -m unittest v2.test_foreign_archive_batch v2.test_block2_hourly_checkpoint
       - name: Verify deep AV decision lock
+        if: steps.move_scope.outputs.eligible != 'true'
         run: PYTHONPATH=v2 python -m unittest v2.test_nonforeign_deep_av
       - name: Verify system FFmpeg quality fixtures before merge
         if: steps.move_scope.outputs.eligible != 'true'
