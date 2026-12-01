@@ -11,7 +11,7 @@ class Stage1MetadataTests(unittest.TestCase):
     def setUp(self):
         self.now = datetime(2026,11,28,12,tzinfo=timezone.utc)
         self.row = {"position":1,"record_sha256":"a"*64,"url":"https://tv.example/live.m3u8",
-                    "tvg_id":"","logo":""}
+                    "tvg_id":"","logo":"","group":"🇹🇷 ULUSAL-HEPSİ (427)"}
         self.channels = [{"id":"TV.tr","name":"TV","website":"https://tv.example/"}]
         self.streams = [{"channel":"TV.tr","feed":None,"url":self.row["url"]}]
         self.logos = [{"channel":"TV.tr","in_use":True,"url":"https://tv.example/logo.png"}]
@@ -204,3 +204,16 @@ class Stage1MetadataTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+    def test_metadata_scope_blocks_archive_before_any_lookup(self):
+        from unittest.mock import patch
+        from v2.stage1_metadata_refresh import active_metadata_group, scoped_match
+        for group in ("DELETED_BROKEN_ARCHIVE","DEDUP_ARCHIVE","GİZLİ HABER",
+                      "YABANCI ARŞİVİ (15940)","TÜRK ARŞİVİ (1)","ANA ARŞİV",
+                      "🗂️ YEDEKLER (1519)","",None,"Unknown"):
+            self.assertFalse(active_metadata_group(group),group)
+            with patch("v2.stage1_metadata_refresh.directory_match",side_effect=AssertionError("Lookup forbidden")), patch("v2.stage1_metadata_refresh.candidate_by_name",side_effect=AssertionError("Lookup forbidden")):
+                self.assertIsNone(scoped_match(dict(self.row,group=group),None,None,None,{digest(self.row["url"].encode())}))
+        for group in ("⭐ FAVORİLER 2 (1)","🇹🇷 ULUSAL-HEPSİ (427)","📺 HABER (84)","🕌 DİNİ (22)","🎧 MÜZİK (46)"):
+            self.assertTrue(active_metadata_group(group),group)
