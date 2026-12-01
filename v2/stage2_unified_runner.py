@@ -510,7 +510,14 @@ def media(raw, model_dir, limit, historical):
         seen={row["url_sha256"] for row in preferred}
         selected=(preferred+[row for row in selected if row["url_sha256"] not in seen])[:limit]
     records=[]
+    # Keep every failed attempt in the receipt. Try a bounded reserve pool
+    # instead of treating a transiently inaccessible first choice as coverage.
+    reserve=select_media(raw,historical,min(24,limit*3))
+    seen={r["url_sha256"] for r in selected}
+    selected=selected+[r for r in reserve if r["url_sha256"] not in seen]
     for row in selected:
+        if sum(r.get("healthy_rounds")==3 for r in records)>=limit:
+            break
         captures=[]
         catalogue=catalogue_identity(row,index) if index is not None else None
         def observe(data,fmt):
@@ -554,6 +561,8 @@ def summarize_media(records):
     out={"B19":result("OBSERVED" if av else "INCOMPLETE",samples=sum(bool(r.get("rounds")) for r in records),three_round_av=av),
          "B24":result("OBSERVED" if attempts else "INCOMPLETE",attempts=len(attempts),
                      full_media=sum(e.get("full_sample") is True for e in attempts),
+                     attempt_statuses=dict(Counter(str(e.get("status","UNSPECIFIED")) for e in attempts)),
+                     quality_flags=dict(Counter(flag for e in attempts for flag in e.get("quality_flags",[]))),
                      captured_samples=sum(x.get("capture_status")=="CAPTURED" for x in lang),
                      language_errors=dict(Counter(x["language_error"] for x in lang if "language_error" in x))),
          "B25":result("PRESERVED",backup_scope_excluded=True),
