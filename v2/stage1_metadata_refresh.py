@@ -355,13 +355,24 @@ class PublisherPage(HTMLParser):
         if self.title and data.strip():
             self.labels.add(data.strip())
 
-def confirm(row, match, active, read=fetch, decode_logo=None):
+def confirm(row, match, active, read=fetch, decode_logo=None, diagnostics=None):
     """Never set verified flags on directory metadata alone."""
     expected, site, labels, logo_urls = match
-    data = read(site, 2_000_000, 6)
-    page = PublisherPage(site)
-    page.feed(data.decode("utf-8",errors="strict"))
-    if not {normalized_label(x) for x in labels}.intersection(normalized_label(x) for x in page.labels) or row["url"] not in page.streams:
+    try:
+        data = read(site, 2_000_000, 6)
+        page = PublisherPage(site)
+        page.feed(data.decode("utf-8",errors="strict"))
+        page.close()
+    except Exception as exc:
+        if diagnostics is not None:
+            code = str(exc)
+            diagnostics.append(code if isinstance(exc, ValueError) and re.fullmatch(r"ASSET_[A-Z0-9_]+|UNSAFE_ASSET_[A-Z_]+", code) else type(exc).__name__)
+        raise
+    label_ok = bool({normalized_label(x) for x in labels}.intersection(normalized_label(x) for x in page.labels))
+    stream_ok = row["url"] in page.streams
+    if not label_ok or not stream_ok:
+        if diagnostics is not None:
+            diagnostics.append("PUBLISHER_LABEL_AND_STREAM_MISSING" if not label_ok and not stream_ok else "PUBLISHER_LABEL_MISSING" if not label_ok else "PUBLISHER_STREAM_MISSING")
         return {}
     evidence = {"identity_evidence_verified":True,"observed_channel_id":expected}
     if not row["tvg_id"] and expected in active:
@@ -616,24 +627,27 @@ def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=
         grouped[(r["url"],m[0],r["tvg_id"],r["logo"])].append((r,m))
     def check(group):
         row,match = group[0]
+        diagnostics = []
         try:
-            p = confirm(row,match,active,decode_logo=image_decode)
+            p = confirm(row,match,active,decode_logo=image_decode,diagnostics=diagnostics)
             # Existing IDs also require independent publisher evidence before guide inclusion.
             if not p:
                 existing_probe=dict(row,tvg_id="")
-                p=confirm(existing_probe,match,active,decode_logo=None)
+                p=confirm(existing_probe,match,active,decode_logo=None,diagnostics=diagnostics) if row["tvg_id"] else {}
                 if not p or not row["tvg_id"]:
-                    return []
+                    return [], {"channel_id":match[0],"status":diagnostics[-1] if diagnostics else "NO_VERIFIED_ASSET"}
                 p["changes"]={}
-            return [dict(p,position=r["position"],record_sha256=r["record_sha256"]) for r,_ in group]
-        except Exception:
-            return []
+            return [dict(p,position=r["position"],record_sha256=r["record_sha256"]) for r,_ in group], {"channel_id":match[0],"status":"VERIFIED"}
+        except Exception as exc:
+            return [], {"channel_id":match[0],"status":diagnostics[-1] if diagnostics else type(exc).__name__}
     proposals = []
+    publisher_diagnostics = []
     checked = 0
     with ThreadPoolExecutor(max_workers=4) as pool:
         for batch in publisher_batches(grouped.values(), batch_count):
-            for verified in pool.map(check, batch):
+            for verified, diagnostic in pool.map(check, batch):
                 proposals.extend(verified)
+                publisher_diagnostics.append(diagnostic)
             checked += len(batch)
             print(f"Publisher groups checked: {checked}/{len(grouped)}", flush=True)
     verified_positions={p["position"] for p in proposals}
@@ -652,6 +666,7 @@ def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=
               "current_xmltv_name_matched_programmes":sum(x["programmes"] for x in matched_names.values()),
               "missing_logo":sum(not r["logo"] for r,_ in scoped),
               "directory_exact_candidates":exact_count,"directory_name_country_candidates":name_count,
+              "publisher_verification_diagnostics":dict(Counter(d["status"] for d in publisher_diagnostics)),
               "publisher_checks_selected":checked,"publisher_checks_pending":len(grouped)-checked,
               "existing_exact_current_epg_ids":existing,"proposed_new_epg_ids":new,
               "proposed_tvg_id_records":sum("tvg_id" in p["changes"] for p in proposals),
@@ -664,6 +679,7 @@ def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=
               "policy":"Exact identity evidence only; no automatic playlist mutation; proposals require reviewed SHA-bound application."}
     output.mkdir(parents=True,exist_ok=False)
     (output/"metadata-report.json").write_text(json.dumps(report,indent=2)+"\n")
+    (output/"publisher-diagnostics.json").write_text(json.dumps(publisher_diagnostics,indent=2)+"\n")
     (output/"verified-metadata-proposals.json").write_text(json.dumps({"playlist_sha256":digest(raw),"proposals":proposals},indent=2)+"\n")
     (output/"tvg-id-candidates.json").write_text(json.dumps({"playlist_sha256":digest(raw),"candidates":id_candidates,"automatic_apply":False},indent=2)+"\n")
     (output/"metadata-only-patch.json").write_text(json.dumps(metadata_patch(raw,proposals),indent=2)+"\n")
