@@ -8,6 +8,7 @@ import os
 import shutil
 import subprocess
 from urllib.parse import urlsplit
+from v2.shared_url_safe_probe import sample_transport_stream, bounded_get
 
 def _public_http_url(url):
     """Reject unsafe initial targets; FFmpeg still needs OS egress isolation.
@@ -56,12 +57,16 @@ def probe(url, timeout=25, ffprobe='ffprobe'):
     executable = shutil.which(ffprobe)
     if not executable:
         return {'status': 'PROBE_UNAVAILABLE', 'video': False, 'audio': False}
-    command = [executable, '-v', 'error', '-probesize', '1500000',
+    try:
+        sample = sample_transport_stream(url, fetch=lambda target, limit: bounded_get(target, limit, timeout=min(timeout, 10)))
+    except Exception:
+        return {'status': 'PROBE_FAILED', 'video': False, 'audio': False}
+    command = [executable, '-v', 'error', '-protocol_whitelist', 'pipe', '-f', 'mpegts', '-probesize', '1500000',
                '-analyzeduration', '3000000', '-rw_timeout', str(int(timeout * 1000000)),
                '-show_entries', 'stream=codec_type,codec_name,width,height:program=program_id,program_num',
-               '-show_programs', '-of', 'json', url]
+               '-show_programs', '-of', 'json', 'pipe:0']
     try:
-        result = subprocess.run(command, capture_output=True, text=True, timeout=timeout + 5,
+        result = subprocess.run(command, input=sample, capture_output=True, timeout=timeout + 5,
                                 check=False, env={**os.environ, 'AV_LOG_FORCE_NOCOLOR': '1'})
     except subprocess.TimeoutExpired:
         return {'status': 'TIMEOUT', 'video': False, 'audio': False}
@@ -120,20 +125,24 @@ def verify_decoded_av(url, timeout=25, ffmpeg='ffmpeg'):
     executable = shutil.which(ffmpeg)
     if not executable:
         return {'decoded_av_verified': False, 'decode_status': 'DECODER_UNAVAILABLE'}
+    try:
+        sample = sample_transport_stream(url, fetch=lambda target, limit: bounded_get(target, limit, timeout=min(timeout, 10)))
+    except Exception:
+        return {'decoded_av_verified': False, 'decode_status': 'DECODE_FAILED'}
     for selector in ('v:0', 'a:0'):
         command = [executable, '-nostdin', '-hide_banner', '-v', 'error',
-                   '-rw_timeout', str(int(timeout * 1000000)), '-i', url,
+                   '-protocol_whitelist', 'pipe', '-f', 'mpegts', '-i', 'pipe:0',
                    '-map', '0:' + selector, '-frames:' + selector[0], '1',
                    '-f', 'framemd5', '-']
         try:
-            result = subprocess.run(command, capture_output=True, text=True,
+            result = subprocess.run(command, input=sample, capture_output=True,
                                     timeout=timeout + 5, check=False)
         except subprocess.TimeoutExpired:
             return {'decoded_av_verified': False, 'decode_status': 'TIMEOUT'}
         except OSError:
             return {'decoded_av_verified': False, 'decode_status': 'DECODE_FAILED'}
         # framemd5 emits a non-comment CSV line only for an actual decoded frame.
-        frames = [line for line in result.stdout.splitlines()
+        frames = [line for line in (result.stdout.decode('utf-8', errors='replace') if isinstance(result.stdout, bytes) else result.stdout).splitlines()
                   if line.strip() and not line.lstrip().startswith('#')
                   and len(line.split(',')) == 6
                   and all(part.strip() for part in line.split(','))]
