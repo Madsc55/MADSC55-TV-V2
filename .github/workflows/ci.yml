@@ -111,7 +111,7 @@ jobs:
       - name: Run cross-block offline acceptance
         run: |
           PYTHONPATH=v2:. python -m v2.block4_final_acceptance
-          PYTHONPATH=v2:. python -m unittest -v v2.test_group3_acceptance
+          PYTHONPATH=v2:. python -m unittest -v v2.test_group3_acceptance v2.test_live_acceptance_repair
       - name: Verify foreign archive offline batch and checkpoint
         run: PYTHONPATH=v2:. python -m unittest v2.test_foreign_archive_batch v2.test_block2_hourly_checkpoint
       - name: Verify deep AV decision lock
@@ -1409,7 +1409,7 @@ jobs:
       - name: Verify offline metadata acceptance rules
         run: PYTHONPATH=v2:. python -m unittest -v v2.test_stage1_metadata_refresh v2.test_package2_evidence
       - name: Install metadata and authenticated archive dependencies
-        run: python -m pip install 'Pillow>=11.3,<13' 'cryptography>=42,<47'
+        run: python -m pip install 'Pillow>=11.3,<13' 'cryptography>=42,<47' 'cryptography>=42,<47'
       - name: Retrieve reviewed positive AV history for metadata scope
         env:
           GH_TOKEN: ${{ github.token }}
