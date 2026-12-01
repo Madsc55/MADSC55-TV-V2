@@ -68,8 +68,10 @@ def fetch(url, limit, timeout=12):
         connection.request("GET", path, headers={"Accept-Encoding": "identity",
             "User-Agent": "MADSC55-TV-V2-Metadata/1.0"})
         res = connection.getresponse()
-        if res.status != 200 or res.getheader("Content-Encoding", "identity").lower() != "identity":
-            raise ValueError("ASSET_HTTP_OR_ENCODING")
+        if res.status != 200:
+            raise ValueError("ASSET_HTTP_" + str(res.status))
+        if res.getheader("Content-Encoding", "identity").lower() != "identity":
+            raise ValueError("ASSET_ENCODING_UNSUPPORTED")
         length = res.getheader("Content-Length")
         if length is not None and (not length.isdecimal() or int(length) > limit):
             raise ValueError("ASSET_LENGTH_LIMIT")
@@ -462,7 +464,8 @@ def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=
                 active[cid] = (url,progs)
             sources.append({"source":url,"status":"ok","sha256":digest(data),"fresh_matching_ids":len(fresh)})
         except Exception as exc:
-            sources.append({"source":url,"status":"failed","error":type(exc).__name__})
+            sources.append({"source":url,"status":"failed","error":type(exc).__name__,
+                            "reason":str(exc) if isinstance(exc,ValueError) and re.fullmatch(r"ASSET_[A-Z_0-9]+|XMLTV_SIZE_OR_DTD|NOT_XMLTV",str(exc)) else type(exc).__name__})
     # Conflicting declarations across feeds are not silently merged.
     conflicting_ids = sum(declarations[cid] != 1 for cid in active)
     active = {cid:val for cid,val in active.items() if declarations[cid] == 1}
