@@ -25,3 +25,40 @@ class Group3Tests(unittest.TestCase):
         self.assertEqual(report["missing"],684)
         self.assertFalse(report["live_retry_authorized"])
         with self.assertRaises(ValueError): reconcile(raw,dict(plan,items=rows[:-1]))
+
+
+    def test_final_four_requires_authorization_and_revision(self):
+        from v2.final_four_integrations import prepare
+        raw=b'#EXTM3U\n#EXTINF:-1 group-title="A",Fixture\nhttps://example.org/a\n'
+        with self.assertRaises(ValueError):
+            prepare(raw,[],sha(raw),b"invalid")
+        with self.assertRaises(ValueError):
+            prepare(raw,[],"0"*64,b"invalid",authorized=True)
+        with self.assertRaises(ValueError):
+            prepare(raw,[],sha(raw),b"invalid",authorized=True)
+
+    def test_final_four_verified_metadata_proposal_preserves_records(self):
+        from unittest.mock import patch
+        from v2.final_four_integrations import prepare
+        raw=b'#EXTM3U\n#EXTINF:-1 group-title="A" tvg-id="",Fixture\nhttps://example.org/a\n'
+        operation={"position":1,"fields":{"tvg-id":{"old":"","new":"Fixture.tr"}}}
+        with patch("v2.final_four_integrations.reconcile_artifact",return_value={"locked":685}), patch("v2.final_four_integrations.metadata_patch",return_value={"operations":[operation]}):
+            result=prepare(raw,[],sha(raw),b"fixture",authorized=True)
+            self.assertEqual(result["playlist"],raw.replace(b'tvg-id=""',b'tvg-id="Fixture.tr"'))
+            self.assertEqual(result["locked_reconciliation"]["locked"],685)
+            self.assertFalse(result["published"])
+            self.assertEqual(result["manifest"]["total_records"],1)
+            protected=raw.replace(b'group-title="A"',b'group-title="YABANCI AR\xc5\x9e\xc4\xb0V\xc4\xb0"')
+            with self.assertRaises(ValueError):
+                prepare(protected,[],sha(protected),b"fixture",authorized=True)
+
+    def test_final_four_connector_requires_bound_revision(self):
+        from v2.final_four_integrations import open_review
+        from unittest.mock import Mock
+        connector=Mock()
+        proposal={"base_sha256":"a","result_sha256":"b"}
+        with self.assertRaises(ValueError):
+            open_review(connector,proposal,"c")
+        connector.open_metadata_proposal.assert_not_called()
+        connector.open_metadata_proposal.return_value={"base":"main","number":1,"head_sha":"head"}
+        self.assertEqual(open_review(connector,proposal,"a")["status"],"PR_OPEN")
