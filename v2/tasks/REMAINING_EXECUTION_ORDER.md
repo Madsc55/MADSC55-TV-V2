@@ -125,3 +125,9 @@ Tarih: 2026-12-01. Başlangıç: 1. madde; 4/63 kullanıcı onaylı aşama kapan
 
 - Sıradaki: 5. madde. Aşama 1 kullanıcı onaylı kapanış; teknik eksikler yukarıda kayıtlı.
 - Bu belge değişikliği yalnız takip planıdır; playlist, arşiv, workflow ve görev statülerini değiştirmez.
+
+## Paket B — 2026-12-01
+
+- Paket A #884 merge f8c9a8be; Offline CI 46737808025 ve Security Gate 46737807929 PASS.
+- Paket B: aktif hedef kanal metadata/EPG fiziksel öneri, bağımsız arşiv hash doğrulama ve medya/kalite/1000–2000 paket regresyonları CI hattına eklendi.
+- 5–63 gerçek üretim kabulü açık; 4/63 kullanıcı onaylı kapanış korunur. Canlı AV, fiziksel main yayını, bağımsız gerçek kasa restore ve tüm paket kanıtları olmadan nihai state/DEVAM kapanışı yapılmaz.
