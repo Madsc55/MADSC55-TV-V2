@@ -108,6 +108,14 @@ class Stage1MetadataTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             metadata_patch(raw.replace(b",TV",b",Other"),[p])
 
+    def test_replacement_sources_are_unique_https_and_old_endpoints_removed(self):
+        from v2.stage1_metadata_refresh import FEEDS,BACKUP_FEEDS,public_asset
+        urls=FEEDS+BACKUP_FEEDS
+        self.assertEqual(len(urls),len(set(urls)))
+        self.assertTrue(all(public_asset(url) for url in urls))
+        self.assertFalse(any("iptv-epg.org" in url or "epg.tvcdn.net" in url for url in urls))
+        self.assertTrue(any("epghost" in url for url in urls))
+
     def test_epg_scope_requires_reviewed_av_and_target_identity(self):
         from v2.stage1_metadata_refresh import scoped_match,name_index,target_directory_channel
         channel=dict(self.channels[0],country="TR")

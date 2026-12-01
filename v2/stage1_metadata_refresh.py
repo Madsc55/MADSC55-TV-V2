@@ -32,19 +32,18 @@ ROOT = Path(__file__).resolve().parents[1]
 PLAYLIST = ROOT / "MADSC55_TV_IBO_CALISANLAR_TEST.m3u8"
 API = "https://iptv-org.github.io/api/"
 # Explicitly configured public feed URLs; never follow feed-supplied links.
+# Primary Turkish guide published by epghost; remaining providers are ordered
+# fallbacks, not competing declarations. Each must pass current exact-ID checks.
 FEEDS = (
-    "https://iptv-epg.org/files/epg-tr.xml",
-    "https://iptv-epg.org/files/epg-de.xml",
-    "https://iptv-epg.org/files/epg-fr.xml",
-    "https://iptv-epg.org/files/epg-gb.xml",
-    "https://iptv-epg.org/files/epg-se.xml",
-    "https://iptv-epg.org/files/epg-it.xml",
-    "https://iptv-epg.org/files/epg-es.xml",
-    "https://epgshare01.online/epgshare01/epg_ripper_TR1.xml.gz",
+    "https://raw.githubusercontent.com/ahmethascelik/epghost/main/xmltv.xml",
 )
 BACKUP_FEEDS = (
-    "https://epgshare01.online/epgshare01/epg_ripper_TR1.xml",
-    "https://epg.tvcdn.net/guide/tr-guide.xml",
+    "https://epgshare01.online/epgshare01/epg_ripper_TR1.xml.gz",
+    "https://epgshare01.online/epgshare01/epg_ripper_TR3.xml.gz",
+    "https://epgshare01.online/epgshare01/epg_ripper_CY1.xml.gz",
+    "https://epgshare01.online/epgshare01/epg_ripper_KZ1.xml.gz",
+    "https://www.open-epg.com/files/turkey1.xml.gz",
+    "https://epg.today/free/rucis.xml.gz",
 )
 MAX_PUBLISHER_PAGES = 200
 
@@ -456,6 +455,13 @@ def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=
         sources.append({"source":"iptv-org-directory","status":"failed","error":type(exc).__name__})
         candidates = []
         scoped=[]
+    # Record standard directory IDs as hints even if guide/publisher data is
+    # unavailable. These are not verified patches and cannot mutate the playlist.
+    id_candidates = [{"position":r["position"],"record_sha256":r["record_sha256"],
+                      "url_sha256":digest(r["url"].encode()),"candidate_tvg_id":m[0],
+                      "name_matches_directory":bool({normalized_label(r.get("name")),normalized_label(r.get("tvg_name"))}.intersection({normalized_label(n) for n in m[2]})-{""}),
+                      "status":"UNVERIFIED_DIRECTORY_HINT"}
+                     for r,m in scoped if not r["tvg_id"]]
     wanted = {m[0] for _,m in scoped}
     declarations = Counter()
     active = {}
@@ -527,6 +533,7 @@ def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=
               "scope":"REVIEWED_AV_TURKIC_DIRECTORY_AND_PUBLISHER_ONLY",
               "scope_candidates":len(scoped),"scope_excluded":len(valid)-len(scoped),
               "missing_tvg_id":sum(not r["tvg_id"] for r,_ in scoped),
+              "unverified_tvg_id_candidates":len(id_candidates),
               "missing_logo":sum(not r["logo"] for r,_ in scoped),
               "directory_exact_candidates":exact_count,"directory_name_country_candidates":name_count,
               "publisher_checks_selected":checked,"publisher_checks_pending":len(grouped)-checked,
@@ -542,6 +549,7 @@ def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=
     output.mkdir(parents=True,exist_ok=False)
     (output/"metadata-report.json").write_text(json.dumps(report,indent=2)+"\n")
     (output/"verified-metadata-proposals.json").write_text(json.dumps({"playlist_sha256":digest(raw),"proposals":proposals},indent=2)+"\n")
+    (output/"tvg-id-candidates.json").write_text(json.dumps({"playlist_sha256":digest(raw),"candidates":id_candidates,"automatic_apply":False},indent=2)+"\n")
     (output/"metadata-only-patch.json").write_text(json.dumps(metadata_patch(raw,proposals),indent=2)+"\n")
     if programmes:
         ET.ElementTree(guide).write(output/"madsc-epg.xml",encoding="utf-8",xml_declaration=True)
