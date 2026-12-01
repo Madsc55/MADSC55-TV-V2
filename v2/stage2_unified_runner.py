@@ -513,8 +513,9 @@ def summarize_media(records):
     return out
 
 def run(raw, source_fn, media_fn, output, mode, av_sink=None):
-    if mode=="live" and digest(raw)!=PIN:
-        raise ValueError("playlist checkpoint mismatch")
+    if mode=="live":
+        from v2.current_playlist_checkpoint import verify
+        verify(raw)
     results=source_fn()
     media_error=None
     try:
