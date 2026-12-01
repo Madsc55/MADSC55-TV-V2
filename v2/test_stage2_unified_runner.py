@@ -232,6 +232,16 @@ class Stage2Tests(unittest.TestCase):
             self.assertEqual(saved["metadata_refresh"]["status"],"INCOMPLETE")
             self.assertFalse(saved["production_accepted"])
             self.assertTrue(record_metadata_result(report,out,lambda:{"programmes":1}))
+            self.assertTrue(record_metadata_result(report,out,lambda:{"programmes":54,
+                "guide_only_accepted_records":3,"guide_only_accepted_ids":1,
+                "proposed_tvg_id_records":0,"published":False}))
+            metadata=json.loads((out/"stage2.json").read_text())["metadata_refresh"]
+            self.assertEqual(metadata["programmes"],54)
+            self.assertEqual(metadata["guide_only_accepted_records"],3)
+            self.assertEqual(metadata["guide_only_accepted_ids"],1)
+            self.assertEqual(metadata["publisher_verified_tvg_id_records"],0)
+            self.assertFalse(metadata["published"])
+            self.assertFalse(report["production_accepted"])
             def failed():
                 raise ValueError("private source detail")
             self.assertFalse(record_metadata_result(report,out,failed))
