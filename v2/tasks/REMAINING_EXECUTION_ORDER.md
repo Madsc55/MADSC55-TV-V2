@@ -115,6 +115,12 @@ Tarih: 2026-12-01. Başlangıç: 1. madde; 4/63 kullanıcı onaylı aşama kapan
 - 384 aday için 16 paketlik replay ve stale revision regression eklendi; gerçek saatlik queue kabulü ayrıca gerekir.
 - 5–15 açık: runner sonucu, fiziksel main yayını ve gerçek tam kapsam kanıtı olmadan tamamlanmış işaretlenmez. Sayacı 4/63 olarak koru.
 
+## Paket A — ortak işlem entegrasyonu, kabul bekliyor
+
+- #883 merge 0b172872; Offline CI 46734470027 ve Security Gate 46734470034 SUCCESS; runner receipt artifact 15536036260 mevcut. Fiziksel main yayın kabulü henüz yok.
+- package_a_transaction.py ortak SHA bağlı owner/metadata/kategori arşiv/dedup/kalite/admission fiziksel öneri motoru; iki doğrulanmış arşiv zorunlu. test_package_a_transaction.py ve mevcut cross-block regresyonlar Offline CI içine bağlandı. Üretim arşivleri, altı canlı kaynak ve connector yayın işlemi bu fixture testleriyle kabul edilmiş sayılmaz.
+- 5–38 maddeleri açık; canlı kanıt, fiziksel main yayın ve tüm keşif/test yollarına arşiv engeli entegrasyonu ayrı kabul gerektirir. 4/63 kullanıcı onaylı kapanış korunur.
+
 ## Devam kaydı
 
 - Sıradaki: 5. madde. Aşama 1 kullanıcı onaylı kapanış; teknik eksikler yukarıda kayıtlı.

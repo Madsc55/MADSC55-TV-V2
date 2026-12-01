@@ -80,6 +80,11 @@ jobs:
           else:
               raise AssertionError("Stale request accepted")
           PY
+      - name: Package A integrated offline physical proposal regressions
+        if: steps.move_scope.outputs.eligible != 'true'
+        run: |
+          PYTHONPATH=v2:. python -m unittest -v v2.test_package_a_transaction
+          PYTHONPATH=v2:. python -m v2.block4_final_acceptance
       - name: Verify language threshold regression
         if: steps.move_scope.outputs.eligible != 'true'
         run: PYTHONPATH=v2:. python -c 'from foreign_archive_reorder import one_pass_language as accept; row={"language_review":[{"sample_sha256":"a"*64,"asr":{"speech_detected":True,"detected_language":"tr","language_probability":0.85}}]}; assert accept(row); row["language_review"][0]["asr"]["language_probability"]=0.84; assert not accept(row)'

@@ -1,0 +1,42 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+from v2.secure_archive import encrypt
+from v2.dedup_archive import SCHEMA
+from v2.test_block3_turkic_admission import candidate
+from package_a_transaction import materialize_transaction, prepare_transaction, authenticated_blocks
+from playlist_parts_manager import checksum
+
+class PackageATransactionTests(unittest.TestCase):
+    def setUp(self):
+        self.secret="fixture-only-secret-2026"
+        self.archives={"deleted":encrypt(b'{"schema":1,"entries":{}}',self.secret),
+                       "dedup":encrypt(json.dumps({"schema":SCHEMA,"entries":{}}).encode(),self.secret)}
+        self.raw='#EXTM3U\n#EXTINF:-1 group-title="A (2)",One\nhttps://example.invalid/1\n#EXTINF:-1 group-title="A (2)",Two\nhttps://example.invalid/2\n#EXTINF:-1 group-title="YEDEKLER (1)",Backup\nhttps://example.invalid/3\n#EXTINF:-1 group-title="ANA ARŞİV (1)",Archive\nhttps://example.invalid/4\n'.encode()
+    def spec(self,raw,action,**kw):
+        return dict(authority="OWNER_DIRECT_COMMAND",request="explicit fixture operation",expected_sha256=checksum(raw),action=action,**kw)
+    def test_physical_admission_and_archive_exclusion(self):
+        raw,_,_,archives=prepare_transaction(self.raw,self.spec(self.raw,"delete",positions=[1],reason="OWNER_DELETED"),self.secret,self.archives)
+        blocked=candidate("https://example.invalid/1")
+        self.assertIn(blocked["url_sha256"],authenticated_blocks(archives["deleted"],archives["dedup"],self.secret))
+        with tempfile.TemporaryDirectory() as tmp:
+            out=Path(tmp)/"proposal"
+            report=materialize_transaction(raw,self.spec(raw,"admit"),self.secret,archives,out,[blocked,candidate()])
+            result=(out/"MADSC55_TV_IBO_CALISANLAR_TEST.m3u8").read_bytes()
+            self.assertNotIn(b"https://example.invalid/1\n",result)
+            self.assertIn(b"https://example.invalid/new\n",result)
+            self.assertEqual(report["records_after"],report["records_before"]+1)
+            self.assertFalse(report["published"])
+    def test_metadata_and_category_roundtrip(self):
+        raw,_,_,a=prepare_transaction(self.raw,self.spec(self.raw,"edit",channels=["One"],changes={"name":"New","tvg-id":"fixture.id"}),self.secret,self.archives)
+        hidden,_,_,a=prepare_transaction(raw,self.spec(raw,"hide_category",category="A"),self.secret,a)
+        restored,_,_,a=prepare_transaction(hidden,self.spec(hidden,"restore_category",category="A"),self.secret,a)
+        self.assertIn(b'tvg-id="fixture.id"',restored)
+        self.assertNotIn(b",New\n",hidden)
+    def test_fail_closed(self):
+        with self.assertRaises(ValueError):
+            prepare_transaction(self.raw,self.spec(self.raw,"admit"),self.secret,{},[candidate()])
+        with self.assertRaises(ValueError):
+            prepare_transaction(self.raw,self.spec(b"stale","admit"),self.secret,self.archives,[candidate()])
