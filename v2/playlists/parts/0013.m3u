@@ -1,4 +1,20 @@
-#EXTINF:-1 tvg-name="Yalan" group-title="ANA ARŞİV (2)",YALAN
+#EXTINF:-1 tvg-name="Yalan" group-title="ANA ARŞİV (10)",YALAN
 http://45.159.95.10:8880/STORE/DIZI.SON.BOLUMLER/Yalan.SON.mkv
-#EXTINF:-1 tvg-name="Yalı Çapkını" group-title="ANA ARŞİV (2)",YALI ÇAPKINI
+#EXTINF:-1 tvg-name="Yalı Çapkını" group-title="ANA ARŞİV (10)",YALI ÇAPKINI
 http://45.159.95.10:8880/STORE/DIZI.SON.BOLUMLER/Yali.Capkini.SON.mkv
+#EXTINF:-1 tvg-name="NTV [TEST]" tvg-logo="" group-title="ANA ARŞİV (10)",NTV [TEST]
+https://tvsen5.aynaott.com/xV4jEKf3D9zc/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/gtZLzxq.png" group-title="ANA ARŞİV (10)",NTV (720P)
+https://protokolldns.xyz/ntv.l.i.v.e5547892023/index.m3u8
+#EXTINF:-1 tvg-name="NTV (1080p)" group-title="ANA ARŞİV (10)",NTV (1080p)
+https://strhlslb01.streamakaci.tv/str_ntv_ntv/str_ntv_ntv_multi/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/n6vITLu.png" group-title="ANA ARŞİV (10)",TURKMENİSTAN SPORT (406P) [NOT 24/7]
+https://alpha.tv.online.tm/hls/ch004.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/iBBpBx4.png" group-title="ANA ARŞİV (10)",TURKMENISTAN (406P)
+https://alpha.tv.online.tm/legacyhls/ch007.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/n6vITLu.png" group-title="ANA ARŞİV (10)",TURKMENISTAN SPORT (406P)
+https://alpha.tv.online.tm/legacyhls/ch004.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/iBBpBx4.png" group-title="ANA ARŞİV (10)",TURKMENİSTAN (406P) [NOT 24/7]
+https://alpha.tv.online.tm/hls/ch007.m3u8
+#EXTINF:-1 group-title="ANA ARŞİV (10)",AZ TV
+http://109.205.166.68/server124/aztv/index3.m3u8?e=1676581573&st=AzGSZjk1DpXY1SLc1m4OvA
