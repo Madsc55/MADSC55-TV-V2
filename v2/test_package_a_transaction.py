@@ -14,7 +14,7 @@ class PackageATransactionTests(unittest.TestCase):
         self.secret="fixture-only-secret-2026"
         self.archives={"deleted":encrypt(b'{"schema":1,"entries":{}}',self.secret),
                        "dedup":encrypt(json.dumps({"schema":SCHEMA,"entries":{}}).encode(),self.secret)}
-        self.raw=b'#EXTM3U\n#EXTINF:-1 group-title="A (2)",One\nhttps://example.invalid/1\n#EXTINF:-1 group-title="A (2)",Two\nhttps://example.invalid/2\n#EXTINF:-1 group-title="YEDEKLER (1)",Backup\nhttps://example.invalid/3\n#EXTINF:-1 group-title="ANA ARŞİV (1)",Archive\nhttps://example.invalid/4\n'
+        self.raw='#EXTM3U\n#EXTINF:-1 group-title="A (2)",One\nhttps://example.invalid/1\n#EXTINF:-1 group-title="A (2)",Two\nhttps://example.invalid/2\n#EXTINF:-1 group-title="YEDEKLER (1)",Backup\nhttps://example.invalid/3\n#EXTINF:-1 group-title="ANA ARŞİV (1)",Archive\nhttps://example.invalid/4\n'.encode()
     def spec(self,raw,action,**kw):
         return dict(authority="OWNER_DIRECT_COMMAND",request="explicit fixture operation",expected_sha256=checksum(raw),action=action,**kw)
     def test_physical_admission_and_archive_exclusion(self):
