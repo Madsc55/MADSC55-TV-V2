@@ -1736,8 +1736,21 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
-          run=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --branch main --event push --commit c6167ec41d923d3b9f758948844df4ca7f44e050 --json databaseId,status,conclusion --jq '[.[] | select(.status=="completed" and .conclusion=="success")][0].databaseId // empty')
-          test -n "$run"
+          # Only accept the pinned audit run; never restart or cancel it.
+          run=46754563265
+          for attempt in $(seq 1 30); do
+            audit=$(gh run view "$run" --repo "$GITHUB_REPOSITORY" --json headSha,headBranch,event,status,conclusion)
+            jq -e '.headSha=="c6167ec41d923d3b9f758948844df4ca7f44e050" and .headBranch=="main" and .event=="push"' <<< "$audit" >/dev/null
+            if jq -e '.status=="completed"' <<< "$audit" >/dev/null; then
+              jq -e '.conclusion=="success"' <<< "$audit" >/dev/null || { echo "::error::Pinned encryption audit failed; no physical proposal allowed"; exit 1; }
+              break
+            fi
+            if [ "$attempt" -eq 30 ]; then
+              echo "::error::Pinned encryption audit still pending; rerun only materialization after audit succeeds"
+              exit 1
+            fi
+            sleep 30
+          done
           gh run download "$run" --repo "$GITHUB_REPOSITORY" --pattern 'encrypted-foreign-*' --dir "$RUNNER_TEMP/encrypted-reports"
       - name: Materialize lossless physical proposal
         run: |
