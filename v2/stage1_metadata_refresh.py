@@ -38,11 +38,12 @@ FEEDS = (
     "https://raw.githubusercontent.com/ahmethascelik/epghost/main/xmltv.xml",
 )
 BACKUP_FEEDS = (
+    "https://raw.githubusercontent.com/trology85/iptv-epg-turkey/main/epg/turksat_epg.xml.gz",
     "https://epgshare01.online/epgshare01/epg_ripper_TR1.xml.gz",
     "https://epgshare01.online/epgshare01/epg_ripper_TR3.xml.gz",
     "https://epgshare01.online/epgshare01/epg_ripper_CY1.xml.gz",
     "https://epgshare01.online/epgshare01/epg_ripper_KZ1.xml.gz",
-    "https://www.open-epg.com/files/turkey1.xml.gz",
+    "https://www.open-epg.com/files/turkey2.xml.gz",
     "https://epg.today/free/rucis.xml.gz",
 )
 MAX_PUBLISHER_PAGES = 200
@@ -115,7 +116,12 @@ def feed_xml(data):
     if data.startswith(b"\x1f\x8b"):
         with gzip.GzipFile(fileobj=io.BytesIO(data)) as stream:
             data = stream.read(100_000_001)
-    if len(data) > 100_000_000 or b"<!DOCTYPE" in data.upper() or b"<!ENTITY" in data.upper():
+    if len(data) > 100_000_000 or b"<!ENTITY" in data.upper():
+        raise ValueError("XMLTV_SIZE_OR_DTD")
+    # Common XMLTV generators emit an inert standard declaration. Strip only
+    # these exact literals before parsing; never resolve any external DTD.
+    data=re.sub(br'<!DOCTYPE tv(?: SYSTEM ["\x27]xmltv\.dtd["\x27])?\s*>',b'',data,count=1)
+    if b"<!DOCTYPE" in data.upper():
         raise ValueError("XMLTV_SIZE_OR_DTD")
     root = ET.fromstring(data)
     if root.tag != "tv":
@@ -161,6 +167,23 @@ def xmltv_name_matches(root, labels_by_id, now):
             if name:
                 by_name[name].add(source_id)
     matches = defaultdict(set)
+    # Provider may use a different ID but explicitly identify the SD/HD feed
+    # in its display-name. Require exact variant label and one source record.
+    for cid, labels in labels_by_id.items():
+        base, sep, variant = cid.partition("@")
+        if not sep or variant not in ("SD","HD","FHD","UHD"):
+            continue
+        hits=set()
+        for label in labels:
+            for spelling in (label+" "+variant, label+" ("+variant+")",label+" ["+variant+"]"):
+                hits.update(by_name[normalized_label(spelling)])
+        # Explicit source ID is sufficient to associate the guide, not the stream.
+        if len(by_id[cid])==1:
+            hits.add(cid)
+        if len(hits)==1:
+            source_id=next(iter(hits))
+            if len(by_id[source_id])==1:
+                matches[cid].add(source_id)
     for name, ids in names.items():
         if len(ids) == 1 and len(by_name[name]) == 1:
             cid = next(iter(ids))
@@ -530,7 +553,9 @@ def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=
             declarations.update(claimed)
             for cid,progs in fresh.items():
                 active[cid] = (url,progs)
-            sources.append({"source":url,"status":"ok","sha256":digest(data),"fresh_matching_ids":len(fresh)})
+            sources.append({"source":url,"status":"ok","sha256":digest(data),"fresh_matching_ids":len(fresh),
+                            "channel_count":len(root.findall("channel")),"programme_count":len(root.findall("programme")),
+                            "current_programme_count":sum(programme_in_window(p,now,now+timedelta(seconds=1)) for p in root.findall("programme"))})
         except Exception as exc:
             sources.append({"source":url,"status":"failed","error":type(exc).__name__,
                             "reason":str(exc) if isinstance(exc,ValueError) and re.fullmatch(r"ASSET_[A-Z_0-9]+|XMLTV_SIZE_OR_DTD|NOT_XMLTV",str(exc)) else type(exc).__name__})
