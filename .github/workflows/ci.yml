@@ -1629,3 +1629,39 @@ jobs:
         run: PYTHONPATH=v2:. python v2/import_fresh_decisions.py verify --playlist "$RUNNER_TEMP/group2-baseline" --bundle "$RUNNER_TEMP/group2-decisions"
       - name: Offline media ingress regressions
         run: PYTHONPATH=v2:. python -m unittest -v v2.test_shared_url_safe_probe v2.test_block4_media_guard v2.test_stream_probe v2.test_stream_probe_public_target v2.test_turkish_hls_safe_segments v2.test_turkish_safe_dns_capture v2.test_turkish_media_sample_capture v2.test_authorized_vault_external_restore_acceptance v2.test_block4_archive_restore v2.test_stage4_historical_restore_verify
+
+  stage2-pinned-wave-materialization:
+    name: Owner Stage 2 pinned wave physical materialization (read-only)
+    needs: offline-tests
+    if: github.event_name == 'pull_request' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == 'Madsc55' && github.head_ref == 'stage2/foreign-archive-acceptance-20261201' && github.base_ref == 'main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install offline dependencies
+        run: python -m pip install 'cryptography>=42,<47' PyYAML==6.0.2
+      - name: Run 384 candidate queue regression
+        run: PYTHONPATH=v2:. python -m unittest -v v2.test_block2_hourly_checkpoint
+      - name: Materialize authorized prefix and completed wave without publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          PYTHONPATH=v2:. python v2/stage2_pinned_wave_materialize.py --output "$RUNNER_TEMP/stage2-pinned-proposal"
+          git diff --exit-code
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stage2-pinned-wave-receipt
+          path: ${{ runner.temp }}/stage2-pinned-proposal/stage2-receipt.json
+          if-no-files-found: error
+          retention-days: 90
