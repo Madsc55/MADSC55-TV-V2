@@ -130,5 +130,29 @@ class Stage1MetadataTests(unittest.TestCase):
         self.assertTrue(target_directory_channel({"country":"CY","languages":["tur"]}))
         self.assertTrue(target_directory_channel({"country":"AZ"}))
 
+    def test_xmltv_name_join_current_unique_and_publisher_guard(self):
+        from v2.stage1_metadata_refresh import xmltv_name_matches
+        raw=self.xml.replace(b'<channel id="TV.tr"/>',b'<channel id="provider-7"><display-name>  Tv  </display-name></channel>').replace(b'programme channel="TV.tr"',b'programme channel="provider-7"')
+        root=feed_xml(raw)
+        labels={"TV.tr":{"TV"}}
+        result=xmltv_name_matches(root,labels,self.now)
+        self.assertEqual(result["TV.tr"][0],"provider-7")
+        self.assertEqual(len(result["TV.tr"][1]),1)
+        self.assertFalse(xmltv_name_matches(root,labels,datetime(2026,11,30,tzinfo=timezone.utc)))
+        self.assertFalse(xmltv_name_matches(root,{"TV.tr":{"TV"},"Other.tr":{"TV"}},self.now))
+        self.assertFalse(xmltv_name_matches(root,{"TV.tr@HD":{"TV"}},self.now))
+        duplicate=raw.replace(b'</channel>',b'</channel><channel id="provider-8"><display-name>TV</display-name></channel>',1)
+        self.assertFalse(xmltv_name_matches(feed_xml(duplicate),labels,self.now))
+        duplicate_id=raw.replace(b'</channel>',b'</channel><channel id="provider-7"/>',1)
+        self.assertFalse(xmltv_name_matches(feed_xml(duplicate_id),labels,self.now))
+        active={"TV.tr":("https://guide.example/guide.xml",result["TV.tr"][1])}
+        match=directory_match(self.row,directory_index(self.channels,self.streams,self.logos))
+        self.assertFalse(confirm(self.row,match,active,lambda *a:b"<title>TV</title>"))
+        proposal=confirm(self.row,match,active,lambda *a:self.page)
+        self.assertEqual(proposal["changes"]["tvg_id"],"TV.tr")
+        guide,_,_,count=build_guide(active,[],[proposal])
+        self.assertEqual(count,1)
+        self.assertEqual(guide.find("programme").get("channel"),"TV.tr")
+
 if __name__ == "__main__":
     unittest.main()
