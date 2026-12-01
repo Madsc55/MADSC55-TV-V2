@@ -85,6 +85,10 @@ jobs:
         run: |
           PYTHONPATH=v2:. python -m unittest -v v2.test_package_a_transaction
           PYTHONPATH=v2:. python -m v2.block4_final_acceptance
+      - name: Package B final integrated offline regressions
+        if: steps.move_scope.outputs.eligible != 'true'
+        run: |
+          PYTHONPATH=v2:. python -m unittest -v v2.test_package_b_acceptance v2.test_block4_media_guard v2.test_stage2_unified_runner v2.test_shared_url_safe_probe v2.test_block3_quality_promotion v2.test_stage1_metadata_refresh v2.test_authorized_vault_external_restore_acceptance v2.test_ibo_package_acceptance v2.test_ibo_final_acceptance
       - name: Verify language threshold regression
         if: steps.move_scope.outputs.eligible != 'true'
         run: PYTHONPATH=v2:. python -c 'from foreign_archive_reorder import one_pass_language as accept; row={"language_review":[{"sample_sha256":"a"*64,"asr":{"speech_detected":True,"detected_language":"tr","language_probability":0.85}}]}; assert accept(row); row["language_review"][0]["asr"]["language_probability"]=0.84; assert not accept(row)'
