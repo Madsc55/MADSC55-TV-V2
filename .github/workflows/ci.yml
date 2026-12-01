@@ -1391,7 +1391,7 @@ jobs:
   stage1-metadata-refresh:
     name: Current XMLTV and independently verified metadata (read-only)
     # Owner-reviewed main pushes only. Never interfere with the active foreign wave.
-    if: github.event_name == 'push' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.ref == 'refs/heads/main' && github.actor == 'Madsc55' && contains(github.event.head_commit.message, '[stage1-metadata-refresh]')
+    if: github.event_name == 'push' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.ref == 'refs/heads/main' && github.actor == 'Madsc55' && (contains(github.event.head_commit.message, '[stage1-metadata-refresh]') || contains(github.event.head_commit.message, '[group1-live-acceptance]'))
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     permissions:
@@ -1434,7 +1434,7 @@ jobs:
 
   stage2-unified-live:
     name: Stage 2 bounded read-only production evidence
-    if: github.event_name == 'push' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.ref == 'refs/heads/main' && github.actor == 'Madsc55' && contains(github.event.head_commit.message, '[stage2-unified-live]')
+    if: github.event_name == 'push' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.ref == 'refs/heads/main' && github.actor == 'Madsc55' && (contains(github.event.head_commit.message, '[stage2-unified-live]') || contains(github.event.head_commit.message, '[group1-live-acceptance]'))
     runs-on: ubuntu-24.04
     timeout-minutes: 240
     concurrency:
