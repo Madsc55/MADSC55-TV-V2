@@ -85,6 +85,9 @@ jobs:
         run: |
           PYTHONPATH=v2:. python -m unittest -v v2.test_package_a_transaction
           PYTHONPATH=v2:. python -m v2.block4_final_acceptance
+      - name: Encrypted archive lossless materialization tests
+        if: steps.move_scope.outputs.eligible != 'true'
+        run: PYTHONPATH=v2:. python -m unittest -v v2.test_encrypted_archive_materialize
       - name: Package B final integrated offline regressions
         if: steps.move_scope.outputs.eligible != 'true'
         run: |
@@ -1710,3 +1713,41 @@ jobs:
           path: ${{ runner.temp }}/encryption.json
           if-no-files-found: error
           retention-days: 90
+
+  encrypted-archive-materialization:
+    name: Owner encrypted archive physical proposal
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && contains(github.event.head_commit.message, '[encrypted-archive-materialize]')
+    needs: offline-tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch only trusted PR 888 audit results
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          run=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --branch main --event push --commit c6167ec41d923d3b9f758948844df4ca7f44e050 --json databaseId,status,conclusion --jq '[.[] | select(.status=="completed" and .conclusion=="success")][0].databaseId // empty')
+          test -n "$run"
+          gh run download "$run" --repo "$GITHUB_REPOSITORY" --pattern 'encrypted-foreign-*' --dir "$RUNNER_TEMP/encrypted-reports"
+      - name: Materialize lossless physical proposal
+        run: |
+          set -euo pipefail
+          PYTHONPATH=v2:. python -m unittest -v v2.test_encrypted_archive_materialize
+          PYTHONPATH=v2:. python v2/encrypted_archive_materialize.py --reports "$RUNNER_TEMP/encrypted-reports" --output "$RUNNER_TEMP/encrypted-proposal"
+          git diff --exit-code
+      - uses: actions/upload-artifact@v4
+        with:
+          name: encrypted-archive-physical-proposal
+          path: ${{ runner.temp }}/encrypted-proposal/
+          retention-days: 7
+          if-no-files-found: error
