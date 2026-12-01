@@ -55,7 +55,14 @@ class FastMoveScopeTests(unittest.TestCase):
         )[1].split("      - name: Issue 497 targeted uncertain retry", 1)[0]
         self.assertIn("if: steps.move_scope.outputs.eligible != 'true'", section)
         self.assertNotIn("apt-get update", section)
-        self.assertIn("timeout 120s sudo", section)
+        self.assertIn("for attempt in 1 2 3; do", section)
+        self.assertIn("timeout --kill-after=15s 240s sudo", section)
+        self.assertIn("Acquire::Retries=2", section)
+        self.assertIn('if [ "$attempt" -eq 3 ]; then', section)
+        self.assertIn("Signed OCR dependencies unavailable after three bounded attempts", section)
+        self.assertIn('sleep "$((attempt * 15))"', section)
+        self.assertRegex(section, r"Signed OCR dependencies unavailable[^\n]*\n\s+exit 1")
+        self.assertIn('install -y --no-install-recommends "${ocr_missing[@]}"', section)
         self.assertIn("tesseract-ocr", section)
         self.assertIn("sha256sum -c -", section)
         self.assertIn(

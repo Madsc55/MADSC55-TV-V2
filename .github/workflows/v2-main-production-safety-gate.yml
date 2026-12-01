@@ -373,10 +373,19 @@ jobs:
           command -v tesseract >/dev/null || ocr_missing+=(tesseract-ocr)
           command -v fc-match >/dev/null || ocr_missing+=(fontconfig fonts-dejavu-core)
           if (( ${#ocr_missing[@]} )); then
-            timeout 120s sudo env DEBIAN_FRONTEND=noninteractive apt-get \
-              -o Acquire::Retries=0 -o Acquire::http::Timeout=15 \
-              -o Acquire::https::Timeout=15 -o DPkg::Lock::Timeout=15 \
-              install -y -qq --no-install-recommends "${ocr_missing[@]}"
+            for attempt in 1 2 3; do
+              if timeout --kill-after=15s 240s sudo env DEBIAN_FRONTEND=noninteractive apt-get \
+                -o Acquire::Retries=2 -o Acquire::http::Timeout=30 \
+                -o Acquire::https::Timeout=30 -o DPkg::Lock::Timeout=30 \
+                install -y --no-install-recommends "${ocr_missing[@]}"; then
+                break
+              fi
+              if [ "$attempt" -eq 3 ]; then
+                echo "::error::Signed OCR dependencies unavailable after three bounded attempts"
+                exit 1
+              fi
+              sleep "$((attempt * 15))"
+            done
           fi
           command -v tesseract
           command -v fc-match
