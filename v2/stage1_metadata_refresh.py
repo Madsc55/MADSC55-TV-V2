@@ -138,6 +138,67 @@ def collect_feed(root, wanted, now):
         schedules[cid].append(p)
     return set(counts), {cid:schedules[cid] for cid in current}
 
+def match_feed_display_names(root, scoped, now, source_url):
+    """Match actual provider IDs to unique exact normalized directory labels.
+
+    Retain standard IDs separately from provider IDs. Ambiguous names, duplicate
+    declarations, feed-specific IDs and stale schedules never qualify by alias.
+    """
+    counts=Counter(c.get("id") for c in root.findall("channel"))
+    names=defaultdict(set)
+    for c in root.findall("channel"):
+        cid=c.get("id")
+        if not cid or counts[cid]!=1:
+            continue
+        for n in c.findall("display-name"):
+            key=normalized_label(n.text)
+            if key:
+                names[key].add(cid)
+    wanted={m[0] for _,m in scoped}
+    owners=defaultdict(set)
+    for _,m in scoped:
+        for label in m[2]:
+            key=normalized_label(label)
+            if key:
+                owners[key].add(m[0])
+    mapping={}
+    ambiguous=set()
+    for row,m in scoped:
+        expected=m[0]
+        if counts[expected]==1:
+            mapping[expected]=expected
+            continue
+        if counts[expected]>1 or "@" in expected:
+            continue
+        labels={normalized_label(n) for n in m[2]}-{""}
+        row_labels={normalized_label(row.get(k)) for k in ("name","tvg_name")}-{""}
+        labels={n for n in labels & row_labels if owners[n]=={expected}}
+        hits=set().union(*(names[n] for n in labels)) if labels else set()
+        # A provider ID already belonging to another standard channel is not an alias.
+        hits={cid for cid in hits if cid not in wanted or cid==expected}
+        if len(hits)>1:
+            ambiguous.add(expected)
+        elif len(hits)==1:
+            cid=next(iter(hits))
+            if expected in mapping and mapping[expected]!=cid:
+                ambiguous.add(expected)
+            mapping[expected]=cid
+    reverse=Counter(mapping.values())
+    mapping={k:v for k,v in mapping.items() if k not in ambiguous and reverse[v]==1}
+    _,fresh=collect_feed(root,set(mapping.values()),now)
+    result={}
+    for expected,cid in mapping.items():
+        if cid not in fresh:
+            continue
+        programmes=[]
+        for original in fresh[cid]:
+            p=ET.fromstring(ET.tostring(original,encoding="utf-8"))
+            p.set("channel",expected)
+            programmes.append(p)
+        result[expected]=(source_url,programmes,cid)
+    return result
+
+
 def directory_index(channels, streams, logos):
     """Feed-specific, exact URL joins; conflicting or unknown mappings fail closed."""
     by_id = defaultdict(list)
@@ -465,10 +526,14 @@ def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=
     wanted = {m[0] for _,m in scoped}
     declarations = Counter()
     active = {}
+    alias_matches = {}
     for url in FEEDS if wanted else ():
         try:
             data = fetch(url,30_000_000,20)
-            claimed, fresh = collect_feed(feed_xml(data),wanted,now)
+            root=feed_xml(data)
+            claimed, fresh = collect_feed(root,wanted,now)
+            for cid,match in match_feed_display_names(root,scoped,now,url).items():
+                alias_matches.setdefault(cid,match)
             declarations.update(claimed)
             for cid,progs in fresh.items():
                 active[cid] = (url,progs)
@@ -487,13 +552,25 @@ def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=
             break
         try:
             data=fetch(url,30_000_000,20)
-            _,fresh=collect_feed(feed_xml(data),remaining,now)
+            root=feed_xml(data)
+            _,fresh=collect_feed(root,remaining,now)
+            for cid,match in match_feed_display_names(root,scoped,now,url).items():
+                alias_matches.setdefault(cid,match)
             for cid,progs in fresh.items():
                 active[cid]=(url,progs)
             remaining.difference_update(fresh)
             sources.append({"source":url,"status":"ok","sha256":digest(data),"fresh_matching_ids":len(fresh)})
         except Exception as exc:
             sources.append({"source":url,"status":"failed","error":type(exc).__name__})
+    for cid,(source,programmes,provider_id) in alias_matches.items():
+        if cid not in active and declarations[cid]<=1:
+            active[cid]=(source,programmes)
+    for item in id_candidates:
+        cid=item["candidate_tvg_id"]
+        if cid in active:
+            item["status"]="CURRENT_XMLTV_MATCH_PENDING_PUBLISHER"
+            item["xmltv_channel_id"]=alias_matches[cid][2] if cid in alias_matches and alias_matches[cid][0]==active[cid][0] else cid
+            item["current_window_programmes"]=len(active[cid][1])
     eligible = [(r,m) for r,m in scoped if m[0] in active or (not r["logo"] and m[3])]
     # Deduplicate exact identical publisher checks by stream and channel, without
     # conflating the positions of duplicate playlist records.
@@ -523,6 +600,9 @@ def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=
             checked += len(batch)
             print(f"Publisher groups checked: {checked}/{len(grouped)}", flush=True)
     verified_positions={p["position"] for p in proposals}
+    for item in id_candidates:
+        if item["position"] in verified_positions and item["status"]=="CURRENT_XMLTV_MATCH_PENDING_PUBLISHER":
+            item["status"]="VERIFIED_XMLTV_AND_PUBLISHER"
     proposals=[p for p in proposals if p["changes"]]
     proposals.sort(key=lambda p:p["position"])
     guide,existing,new,programmes = build_guide(active,[r for r,_ in scoped if r["position"] in verified_positions],proposals)
@@ -533,7 +613,10 @@ def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=
               "scope":"REVIEWED_AV_TURKIC_DIRECTORY_AND_PUBLISHER_ONLY",
               "scope_candidates":len(scoped),"scope_excluded":len(valid)-len(scoped),
               "missing_tvg_id":sum(not r["tvg_id"] for r,_ in scoped),
-              "unverified_tvg_id_candidates":len(id_candidates),
+              "unverified_tvg_id_candidates":sum(i["status"]!="VERIFIED_XMLTV_AND_PUBLISHER" for i in id_candidates),
+              "xmltv_matched_candidates":sum("xmltv_channel_id" in i for i in id_candidates),
+              "xmltv_candidate_programmes":sum(len(v[1]) for v in active.values()),
+              "verified_tvg_id_candidates":sum(i["status"]=="VERIFIED_XMLTV_AND_PUBLISHER" for i in id_candidates),
               "missing_logo":sum(not r["logo"] for r,_ in scoped),
               "directory_exact_candidates":exact_count,"directory_name_country_candidates":name_count,
               "publisher_checks_selected":checked,"publisher_checks_pending":len(grouped)-checked,
