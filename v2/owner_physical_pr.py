@@ -1,0 +1,219 @@
+"""Owner-local GitHub publication: one atomic Git commit, one reviewed PR.
+Never run with an Actions token; never write main or bypass either CI gate.
+"""
+import argparse
+import base64
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+import uuid
+
+from v2.playlist_parts_manager import checksum, split_records
+from v2.block2_owner_integration import parse_command
+from v2.package_a_transaction import prepare_transaction, MANUAL_ACTIONS, protected_snapshot, verified_target, mandatory_category_blocks, optional_owner_blocks
+from v2.channel_command_engine import record_name
+
+REPO = "Madsc55/MADSC55-TV-V2"
+PLAYLIST = "MADSC55_TV_IBO_CALISANLAR_TEST.m3u8"
+PARTS = "v2/playlists/parts/"
+AUTH = "v2/ibo_authorized_change.json"
+LEDGERS = {n:"v2/archives/owner_transactions/"+n+".enc" for n in ("deleted","dedup","categories")}
+SHA = re.compile(r"[0-9a-f]{40}")
+PART = re.compile(r"v2/playlists/parts/[0-9]{4}\.m3u")
+
+def git_blob(data):
+    return hashlib.sha1(b"blob "+str(len(data)).encode()+b"\0"+data).hexdigest()
+
+def encode(doc):
+    return (json.dumps(doc,ensure_ascii=False,sort_keys=True,indent=2)+"\n").encode()
+
+class GitHubOwner:
+    """Use the authenticated owner's gh session outside CI, not a workflow token."""
+    def __init__(self):
+        if os.environ.get("GITHUB_ACTIONS","").lower()=="true":
+            raise ValueError("Owner publication is not allowed in Actions")
+        if self.api("GET","user").get("login")!="Madsc55":
+            raise ValueError("Authenticated repository owner required")
+
+    def api(self,method,path,payload=None):
+        args=["gh","api","--hostname","github.com","--method",method,path]
+        if payload is not None:
+            args+=["--input","-"]
+        run=subprocess.run(args,input=json.dumps(payload).encode() if payload is not None else None,
+                           stdout=subprocess.PIPE,stderr=subprocess.PIPE,check=False,timeout=120)
+        if run.returncode:
+            raise RuntimeError("GitHub API request failed: "+method)
+        return json.loads(run.stdout)
+
+    def repo(self,method,path,payload=None):
+        return self.api(method,"repos/"+REPO+"/"+path,payload)
+
+    def head(self):
+        return self.repo("GET","git/ref/heads/main")["object"]["sha"]
+
+    def commit(self,sha):
+        return self.repo("GET","git/commits/"+sha)
+
+    def tree(self,sha):
+        doc=self.repo("GET","git/trees/"+sha+"?recursive=1")
+        if doc.get("truncated"):
+            raise ValueError("Incomplete Git tree")
+        return {x["path"]:x["sha"] for x in doc["tree"] if x["type"]=="blob"}
+
+    def blob(self,sha):
+        doc=self.repo("GET","git/blobs/"+sha)
+        if doc.get("encoding")!="base64":
+            raise ValueError("Unexpected Git blob encoding")
+        data=base64.b64decode(doc["content"])
+        if git_blob(data)!=sha:
+            raise ValueError("Git blob digest mismatch")
+        return data
+
+    def put_blob(self,data):
+        sha=self.repo("POST","git/blobs",dict(content=base64.b64encode(data).decode(),encoding="base64"))["sha"]
+        if sha!=git_blob(data):
+            raise ValueError("Uploaded blob digest mismatch")
+        return sha
+
+def load_base(client, expected_sha):
+    base=client.head()
+    commit=client.commit(base)
+    tree=commit["tree"]["sha"]
+    paths=client.tree(tree)
+    raw=client.blob(paths[PLAYLIST])
+    if checksum(raw)!=expected_sha:
+        raise ValueError("Stale explicit owner command")
+    return base,tree,paths,raw
+
+def build_proposal(raw,command,expected_sha,locked,observations,archives,secret,output):
+    if checksum(raw)!=expected_sha:
+        raise ValueError("Stale explicit owner command")
+    spec=parse_command(command,expected_sha)
+    if spec["action"] not in MANUAL_ACTIONS:
+        raise ValueError("Not a manual owner command")
+    result,parts,manifest,updated=prepare_transaction(raw,spec,secret,archives,observations,locked_inventory=locked)
+    if result==raw:
+        return None
+    blocked=mandatory_category_blocks(locked)|optional_owner_blocks(archives,secret)
+    eligible={row["url_sha256"] for row in observations if verified_target(row,blocked)}
+    if protected_snapshot(raw,eligible)!=protected_snapshot(result,eligible):
+        raise ValueError("Protected records changed")
+    # Existing gate authorization vocabulary; unsupported edits still require both gates.
+    operation={"archive":"move","category_reorder":"reorder","recount":"category",
+               "delete":"remove","hide_category":"remove","restore_category":"add","edit":"rename"}.get(spec["action"],spec["action"])
+    from collections import Counter
+    old=Counter(split_records(raw)[1]); new=Counter(split_records(result)[1])
+    selected=list(dict.fromkeys(record_name(r) for r in list((old-new).elements())+list((new-old).elements())))
+    if not selected:
+        from v2.channel_command_engine import grouped,resolve_selectors
+        if spec.get("channels") or spec.get("range"):
+            selected=[record_name(r) for _,_,r in resolve_selectors(grouped(raw)[1],spec)]
+        else:
+            selected=list(spec.get("order",[]))
+    if not selected or len(selected)>2500:
+        raise ValueError("Missing or excessive authorization selectors")
+    receipt=dict(operation=operation,request=command,channels=selected,base_sha256=expected_sha,result_sha256=checksum(result))
+    payloads={PLAYLIST:result,AUTH:encode(receipt),PARTS+"manifest.json":encode(manifest)}
+    payloads.update({PARTS+n:v for n,v in parts.items()})
+    for n,path in LEDGERS.items():
+        if updated.get(n) is not None and updated[n]!=archives.get(n):
+            payloads[path]=updated[n]
+    output=Path(output)
+    output.mkdir(parents=True,exist_ok=False)
+    for path,data in payloads.items():
+        target=output/path
+        target.parent.mkdir(parents=True,exist_ok=True)
+        target.write_bytes(data)
+        if target.read_bytes()!=data:
+            raise ValueError("Physical write verification failed")
+    verify_payloads(payloads,expected_sha)
+    return payloads
+
+def verify_payloads(payloads,expected_sha):
+    manifest=json.loads(payloads[PARTS+"manifest.json"])
+    auth=json.loads(payloads[AUTH])
+    result=payloads[PLAYLIST]
+    entries=manifest["entries"]
+    names=[PARTS+e["file"] for e in entries]
+    if (manifest["source_sha256"]!=expected_sha or auth["base_sha256"]!=expected_sha or
+        auth["result_sha256"]!=checksum(result) or len(names)!=len(set(names)) or
+        any(not PART.fullmatch(n) for n in names) or
+        set(names)!={p for p in payloads if PART.fullmatch(p)}):
+        raise ValueError("Invalid physical manifest")
+    if any(checksum(payloads[n])!=e["sha256"] or len(split_records(payloads[n])[1])!=e["records"]
+           for n,e in zip(names,entries)):
+        raise ValueError("Physical part mismatch")
+    if (bytes.fromhex(manifest["header_hex"])+b"".join(payloads[n] for n in names)!=result or
+        len(split_records(result)[1])!=manifest["total_records"]):
+        raise ValueError("Physical playlist reconstruction failed")
+    return checksum(result)
+
+def verify_live(client,number,expected_head,expected_base,expected_sha):
+    """Real GitHub readback, not a mocked or skipped success."""
+    pr=client.repo("GET","pulls/"+str(number))
+    if (pr["head"]["sha"]!=expected_head or pr["head"]["repo"]["full_name"]!=REPO or
+        pr["base"]["ref"]!="main" or pr["base"]["sha"]!=expected_base or pr["user"]["login"]!="Madsc55"):
+        raise ValueError("Live PR identity mismatch")
+    commit=client.commit(expected_head)
+    if [p["sha"] for p in commit["parents"]]!=[expected_base]:
+        raise ValueError("Proposal is not a single base-bound commit")
+    old=client.tree(client.commit(expected_base)["tree"]["sha"])
+    current=client.tree(commit["tree"]["sha"])
+    if checksum(client.blob(old[PLAYLIST]))!=expected_sha:
+        raise ValueError("Live base digest mismatch")
+    changed={p for p in set(old)|set(current) if old.get(p)!=current.get(p)}
+    allowed=lambda p: p in {PLAYLIST,AUTH,PARTS+"manifest.json",*LEDGERS.values()} or bool(PART.fullmatch(p))
+    if not changed or not all(allowed(p) for p in changed):
+        raise ValueError("Unexpected live PR files")
+    payloads={p:client.blob(s) for p,s in current.items() if p in (PLAYLIST,AUTH,PARTS+"manifest.json") or PART.fullmatch(p)}
+    result=verify_payloads(payloads,expected_sha)
+    return dict(status="LIVE_PR_VERIFIED",number=number,head_sha=expected_head,result_sha256=result)
+
+def publish(client,command,expected_sha,locked,observations,secret,output):
+    base,tree,paths,raw=load_base(client,expected_sha)
+    archives={n:client.blob(paths[p]) for n,p in LEDGERS.items() if p in paths}
+    payloads=build_proposal(raw,command,expected_sha,locked,observations,archives,secret,output)
+    if payloads is None:
+        return dict(status="NO_CHANGE")
+    if client.head()!=base:
+        raise ValueError("Main advanced before publication")
+    changes=[]
+    for path,data in payloads.items():
+        if paths.get(path)!=git_blob(data):
+            changes.append(dict(path=path,mode="100644",type="blob",sha=client.put_blob(data)))
+    changes.extend(dict(path=p,mode="100644",type="blob",sha=None)
+                   for p in paths if PART.fullmatch(p) and p not in payloads)
+    newtree=client.repo("POST","git/trees",dict(base_tree=tree,tree=changes))["sha"]
+    head=client.repo("POST","git/commits",dict(message="Owner verified Turkish channel command",tree=newtree,parents=[base]))["sha"]
+    if not SHA.fullmatch(head) or client.head()!=base:
+        raise ValueError("Main advanced before branch creation")
+    branch="command/ibo-owner-"+uuid.uuid4().hex
+    client.repo("POST","git/refs",dict(ref="refs/heads/"+branch,sha=head))
+    if client.head()!=base:
+        raise ValueError("Main advanced before PR creation")
+    pr=client.repo("POST","pulls",dict(title="Owner verified Turkish channel command",head=branch,base="main",
+        body="Explicit SHA-bound owner command. Both required CI gates must pass; no direct main write."))
+    report=verify_live(client,pr["number"],head,base,expected_sha)
+    report["url"]=pr["html_url"]
+    report["status"]="PR_OPEN_LIVE_VERIFIED"
+    return report
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--command-file",type=Path,required=True)
+    p.add_argument("--expected-sha256",required=True)
+    p.add_argument("--locked",type=Path,required=True)
+    p.add_argument("--verified-scope",type=Path,required=True)
+    p.add_argument("--output",type=Path,required=True)
+    a=p.parse_args()
+    secret=os.environ.pop("V2_ARCHIVE_PASSPHRASE","")
+    report=publish(GitHubOwner(),a.command_file.read_text().strip(),a.expected_sha256,a.locked.read_bytes(),
+                   json.loads(a.verified_scope.read_text()),secret,a.output)
+    print(json.dumps(report,ensure_ascii=False))
+
+if __name__=="__main__":
+    main()
