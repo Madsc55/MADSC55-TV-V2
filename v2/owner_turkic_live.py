@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 from v2.stage1_metadata_refresh import fetch,directory_index,target_directory_channel,directory_match
 from v2.stage2_unified_runner import publisher_identity
 from v2.clear_stream_policy import manifest_status,reject_encrypted_candidates
-from v2.shared_url_safe_probe import bounded_get
+from v2.shared_url_safe_probe import bounded_get, SafeFetchError
 from v2.turkish_hls_safe_segments import parse_hls_media_playlist
 from v2.block3_turkic_admission import allowed,verified
 from v2.block3_turkic_admission import admit
@@ -31,8 +31,10 @@ def run(raw,locked,output,limit=1):
         raise ValueError("System decoder missing")
     rows=[]
     tried=0
+    checked=0
+    fetch_failures=0
     for url,claims in index[1].items():
-        if tried>=limit:
+        if tried>=limit or checked>=max(12,limit*12):
             break
         if url in known or checksum(url.encode()) in blocked or not urlsplit(url).path.lower().endswith(".m3u8"):
             continue
@@ -48,6 +50,7 @@ def run(raw,locked,output,limit=1):
         if origin not in {"TR","AZ","TM","KZ","UZ","KG"}:
             continue
         row=dict(url=url,url_sha256=checksum(url.encode()),name=channel["name"],provider="official_tv",origin=origin)
+        checked+=1
         try:
             if not publisher_identity(row,index).get("publisher_url_confirmed"):
                 continue
@@ -73,6 +76,9 @@ def run(raw,locked,output,limit=1):
             result.update(row,encryption_status="CLEAR",encryption_evidence_verified=True,encryption_url_sha256=row["url_sha256"])
             if verified(result,blocked):
                 rows.append(result)
+        except SafeFetchError:
+            fetch_failures+=1
+            continue
         except (ValueError,OSError,TimeoutError):
             continue
     # Owner explicitly retired legacy archive dependency. Never admit encrypted rows.
@@ -80,7 +86,7 @@ def run(raw,locked,output,limit=1):
     proposed,parts,manifest,stats=admit(raw,rows,blocked|rejected,checksum(raw))
     receipt=dict(operation="admit",request="Owner clear Turkish/Turkic discovery to existing YEDEKLER",base_sha256=checksum(raw),result_sha256=checksum(proposed),channels=[])
     materialize(output,(proposed,receipt,parts,manifest))
-    receipt.update(attempted=tried,added=stats["added"],legacy_archive_required=False,mandatory_exclusions=len(blocked),encrypted_rejected=len(rejected),published=False)
+    receipt.update(attempted=tried,publisher_candidates_checked=checked,safe_fetch_failures=fetch_failures,added=stats["added"],legacy_archive_required=False,mandatory_exclusions=len(blocked),encrypted_rejected=len(rejected),published=False)
     receipt["main_unchanged"]=True
     (output/"receipt.json").write_text(json.dumps(receipt,sort_keys=True))
     return receipt
