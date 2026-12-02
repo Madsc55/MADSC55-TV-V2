@@ -14,13 +14,16 @@ def prepare(raw, expected_sha, archives, secret, adapters, quality_groups=(), me
     if checksum(raw)!=expected_sha:
         raise ValueError("Stale source revision")
     blocked=authenticated_blocks(archives.get("deleted"),archives.get("dedup"),secret)
-    candidates,status=discover(adapters,blocked)
+    rejected=[]
+    candidates,status=discover(adapters,blocked,rejected)
     if any(x["status"]!="OBSERVED" for x in status.values()):
         raise ValueError("Incomplete provider observation")
     def spec(action,data):
         return dict(authority="OWNER_DIRECT_COMMAND",request="Restricted verified integration proposal",
                     expected_sha256=checksum(data),action=action)
-    current,parts,manifest,_=prepare_transaction(raw,spec("admit",raw),secret,archives,candidates)
+    current,parts,manifest,updated=prepare_transaction(raw,spec("admit",raw),secret,archives,candidates+rejected)
+    blocked=authenticated_blocks(updated["deleted"],updated["dedup"],secret)
+    archives=updated
     for group in quality_groups:
         current,parts,manifest,_=prepare_transaction(current,spec("quality",current),secret,archives,group)
     if metadata is not None:
@@ -40,4 +43,5 @@ def prepare(raw, expected_sha, archives, secret, adapters, quality_groups=(), me
     if bytes.fromhex(manifest["header_hex"])+b"".join(parts[e["file"]] for e in manifest["entries"])!=current:
         raise ValueError("Physical reconstruction failed")
     return current,parts,manifest,dict(providers=status,added=sum((after-before).values()),
-                  deleted=0,published=False,live_accepted=False)
+                  deleted=0,published=False,live_accepted=False,archive_update_required=bool(rejected),
+                  updated_deleted_archive=updated["deleted"] if rejected else None)
