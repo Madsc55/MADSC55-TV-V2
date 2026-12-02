@@ -8,7 +8,10 @@ from v2.shared_url_safe_probe import SafeFetchError
 
 class OwnerDiscoveryDNS(unittest.TestCase):
     def test_bad_publisher_does_not_abort_or_bypass_exclusions(self):
-        raw=b'#EXTM3U\n#EXTINF:-1 group-title="YEDEKLER",Existing\nhttps://example.org/existing.m3u8\n'
+        raw=(b'#EXTM3U\n#EXTINF:-1 group-title="ULUSAL (1)",Protected\n'
+             b'https://example.org/protected.m3u8\n'
+             b'#EXTINF:-1 group-title="YEDEKLER (1)",Existing\n'
+             b'https://example.org/existing.m3u8\n')
         urls=["https://example.org/blocked.m3u8","https://example.org/bad.m3u8","https://example.org/next.m3u8"]
         channels=[dict(id="Test.tr",name="Test",country="TR")]
         streams=[dict(channel="Test.tr",url=u) for u in urls]
