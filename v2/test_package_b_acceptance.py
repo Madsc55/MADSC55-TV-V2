@@ -39,3 +39,38 @@ class PackageBAcceptanceTests(unittest.TestCase):
         hashes[next(iter(hashes))]="0"*64
         with self.assertRaises(ValueError):
             independent_restore(hashes,bundle,keys,key)
+
+    def test_final_chain_six_sources_and_authenticated_exclusions(self):
+        from v2.final_integration import prepare
+        from v2.block3_turkic_admission import PROVIDERS
+        from v2.test_package_a_transaction import PackageATransactionTests
+        from package_a_transaction import prepare_transaction
+        fixture=PackageATransactionTests()
+        fixture.setUp()
+        raw,_,_,archives=prepare_transaction(fixture.raw,fixture.spec(fixture.raw,"delete",positions=[1],reason="OWNER_DELETED"),fixture.secret,fixture.archives)
+        raw+= '#EXTINF:-1 group-title="YABANCI ARŞİVİ (1)",Foreign\nhttps://example.invalid/foreign\n'.encode()
+        good=candidate()
+        blocked=candidate("https://example.invalid/1")
+        foreign=dict(candidate("https://example.invalid/us"),origin="US")
+        adapters={p:(lambda queries:[good,blocked,foreign]) for p in PROVIDERS}
+        out,_,manifest,receipt=prepare(raw,checksum(raw),archives,fixture.secret,adapters)
+        self.assertEqual(receipt["added"],1)
+        self.assertFalse(receipt["live_accepted"])
+        self.assertFalse(receipt["published"])
+        self.assertNotIn(b"https://example.invalid/1\n",out)
+        self.assertNotIn(b"https://example.invalid/us\n",out)
+        self.assertIn(b"https://example.invalid/foreign\n",out)
+        self.assertEqual(manifest["source_sha256"],checksum(raw))
+        again,_,_,r=prepare(out,checksum(out),archives,fixture.secret,adapters)
+        self.assertEqual(again,out)
+        self.assertEqual(r["added"],0)
+        def unavailable(queries):
+            raise RuntimeError("fixture provider failure")
+        adapters["codeberg"]=unavailable
+        with self.assertRaises(ValueError):
+            prepare(raw,checksum(raw),archives,fixture.secret,adapters)
+
+    def test_final_chain_rejects_stale_revision(self):
+        from v2.final_integration import prepare
+        with self.assertRaises(ValueError):
+            prepare(b"#EXTM3U\n","0"*64,{},None,{})

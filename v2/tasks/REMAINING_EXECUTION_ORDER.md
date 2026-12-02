@@ -168,3 +168,12 @@ YABANCI ARŞİVİ şimdilik yalnız kullanıcının açık komutlarıyla yöneti
 - #886 kalıcı denetim main merge 0f42c5dd, CI 46848903018/46848902979 PASS. #887 main merge 1ec78138, CI 46849560840/46849560912 PASS; main yayın koşusu 46850045301 eski arşiv kimliği uyuşmazlığı nedeniyle başarısız, otomatik yayın kabulü yok. #894 bu otomatik yayın düzeltmesi kullanıcı kararıyla ertelendi; merge edilmez. #891 ve #893 yetkili manuel 8+10 kayıt taşıması main'de; #892 fast-track main'de. Bu önceki manuel taşımalara dokunulmaz.
 - 4/63 kullanıcı onaylı kapanış korunur; 10 madde (5–14) ertelendi, 49 diğer açık madde. Teknik kabul ile kapsam ertelemesi birbirinden ayrılır.
 - Yeni devam noktası: **15 (manuel bütünlük kontrolü), ardından 16–22 OWNER_DIRECT_COMMAND**; sonra 23–63 mevcut kapsamla sırayla. Eski tarihsel görev kayıtları silinmez. 685 SECURITY HOLD ve 48 yasaklı kayıt koruması aynen sürer.
+
+
+## 2 Aralık 2026 — Birleşik final entegrasyonu, teknik kabul ayrımı
+
+- #896 main merge 678529ab, Offline CI 46855188085 ve Security Gate 46855188092 PASS: kesin sıra/aralık komutları ve kayıpsız arşive kaldırma.
+- #897 main merge 918636bf, Offline CI 46857733661 ve Security Gate 46857733365 PASS: Türkçe metadata, kanal ekleme, yeni kategori, gizle/geri yükle altyapısı. Gerçek üretim komut yayını kabulü açık.
+- Final dal: final_integration.py, doğrulanmış şifreli engel indeksini altı sağlayıcılı adaptör zincirine bağlar; eksik sağlayıcıda işlem reddedilir; doğrulanmış adayların YEDEKLER'e kayıpsız kabulü, kalite ve aktif metadata önerileri, yabancı arşiv byte koruması ve kaynak SHA bağlı parts yeniden üretimi. XMLTV zaman aralığı doğrulaması sıkılaştırıldı. Birleşik fixture testleri mevcut Paket B CI kapsamına eklendi.
+- 23–63 için bu commit canlı kabul, gerçek harici restore veya fiziksel main yayını kanıtı değildir. Kullanıcının 63/63 nihai teslim hedefi kayıtlıdır; kanıtsız teknik tamamlanma işaretlenmez. 5–14 ertelenmiş kapsam olarak korunur, 4 idari kapanış ve 49 açık madde kalır. Yeni entegrasyonun CI sonucu ve canlı kabul ayrı izlenir.
+- Yabancı arşiv taramasına, playlist ve arşivlere dokunulmadı; gerçek kanal silinmedi.

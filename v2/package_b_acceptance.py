@@ -1,6 +1,7 @@
 """Package B isolated metadata proposal and evidence acceptance helpers."""
 from collections import Counter
 import json
+from datetime import datetime
 from pathlib import Path
 import xml.etree.ElementTree as ET
 from v2.stage1_metadata_refresh import metadata_patch,active_metadata_group,attr
@@ -33,8 +34,16 @@ def prepare_metadata(raw,proposals,observations,blocked,guide):
     allowed={attr(r.splitlines()[0].decode(),"tvg-id") for r in rows if active_metadata_group(category(r)) and checksum(record_url(r).encode()) in healthy}
     if root.tag!="tv" or not ids or len(ids)!=len(set(ids)) or any(not x or x not in allowed for x in ids):
         raise ValueError("Out-of-scope guide")
-    if any(p.get("channel") not in ids or not p.get("start") or not p.get("stop") for p in root.findall("programme")):
-        raise ValueError("Unbound programme")
+    for p in root.findall("programme"):
+        if p.get("channel") not in ids:
+            raise ValueError("Unbound programme")
+        try:
+            start=datetime.strptime(p.get("start",""),"%Y%m%d%H%M%S %z")
+            stop=datetime.strptime(p.get("stop",""),"%Y%m%d%H%M%S %z")
+        except ValueError as exc:
+            raise ValueError("Invalid programme time") from exc
+        if start>=stop:
+            raise ValueError("Invalid programme interval")
     parts,manifest=parts_for(result,checksum(raw))
     if bytes.fromhex(manifest["header_hex"])+b"".join(parts[e["file"]] for e in manifest["entries"])!=result:
         raise ValueError("Parts mismatch")
