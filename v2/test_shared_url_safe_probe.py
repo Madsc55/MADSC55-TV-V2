@@ -106,6 +106,19 @@ class SampleSafetyTests(unittest.TestCase):
             with self.assertRaisesRegex(SafeFetchError, "UNSUPPORTED_PORT"):
                 vetted_target(root)
 
+    def test_catalogue_high_ports_are_scoped(self):
+        root="https://public.example:12345/live.m3u8"
+        with patch("shared_url_safe_probe.socket.getaddrinfo",
+                   return_value=[(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("8.8.8.8", 443))]):
+            with owner_iptv_scope(root,set(),{root}):
+                self.assertEqual(vetted_target(root)[2],12345)
+                self.assertEqual(vetted_target("https://public.example:2082/live.m3u8")[2],2082)
+                self.assertEqual(vetted_target("https://public.example:2086/live.m3u8")[2],2086)
+                with self.assertRaisesRegex(SafeFetchError,"UNSUPPORTED_PORT"):
+                    vetted_target("https://public.example:12346/live.m3u8")
+            with self.assertRaisesRegex(SafeFetchError,"UNSUPPORTED_PORT"):
+                vetted_target(root)
+
     def test_scoped_redirect_returns_final_manifest_url(self):
         from unittest.mock import Mock
         root = "https://public.example/live.m3u8"

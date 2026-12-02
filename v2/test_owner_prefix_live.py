@@ -32,5 +32,22 @@ class TestDiagnosticRecovery(unittest.TestCase):
             retry_public_read(read,"x")
         self.assertEqual(read.call_count,1)
 
+class TestClearMaster(unittest.TestCase):
+    def test_clear_variant_and_encrypted_variant(self):
+        from v2.owner_prefix_live import clear_hls_tree, SafeFetchError
+        from unittest.mock import Mock
+        root="https://example.org/master.m3u8"
+        child="https://example.org/variant.m3u8"
+        master=b"#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1000000\nvariant.m3u8\n"
+        media=b"#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXTINF:6,\nsegment.ts\n"
+        read=Mock(side_effect=lambda u: ({root:master,child:media}[u],u))
+        self.assertTrue(clear_hls_tree(root,read))
+        self.assertEqual(read.call_count,2)
+        encrypted=b'#EXTM3U\n#EXT-X-KEY:METHOD=AES-128,URI="key"\n#EXTINF:6,\nsegment.ts\n'
+        read=Mock(side_effect=lambda u: ({root:master,child:encrypted}[u],u))
+        with self.assertRaisesRegex(SafeFetchError,"ENCRYPTED_HLS_UNSUPPORTED"):
+            clear_hls_tree(root,read)
+        self.assertEqual(read.call_count,2)
+
 if __name__=="__main__":
     unittest.main()
