@@ -57,3 +57,19 @@ class PackageATransactionTests(unittest.TestCase):
             prepare_transaction(moved,spec,self.secret,archives) # empty protected category
         with self.assertRaises(ValueError):
             parse_command("hepsini sil",checksum(moved))
+
+    def test_owner_metadata_add_category_and_restore(self):
+        from block2_owner_integration import parse_command
+        from channel_command_engine import grouped,key
+        raw=self.raw
+        for command in ('"A" kategorisinin 1. sırasındaki kanalın adını "Renamed" olarak değiştir',
+                        '"New" kanalını "https://example.invalid/new" adresiyle yeni "NEW GROUP" kategorisine ekle',
+                        '"NEW GROUP" kategorisini gizle',
+                        '"NEW GROUP" kategorisini geri yükle'):
+            spec=parse_command(command,checksum(raw))
+            raw,_,_,archives=prepare_transaction(raw,spec,self.secret,locals().get("archives",self.archives))
+        self.assertIn(b",Renamed\n",raw)
+        self.assertIn(key("NEW GROUP"),grouped(raw)[1])
+        spec=parse_command('"New" kanalını "https://example.invalid/foreign" adresiyle "YABANCI ARŞİVİ" kategorisine ekle',checksum(raw))
+        with self.assertRaises(ValueError):
+            prepare_transaction(raw,spec,self.secret,archives)

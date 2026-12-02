@@ -23,6 +23,12 @@ def prepare_transaction(raw, spec, secret, archives, candidates=None):
         raise ValueError("Stale owner request")
     blocked = authenticated_blocks(archives.get("deleted"),archives.get("dedup"),secret)
     action = spec["action"]
+    from channel_command_engine import grouped, key, resolve_selectors
+    foreign = key("YABANCI ARŞİVİ")
+    if action == "add" and key(spec["target"]) == foreign:
+        raise ValueError("Foreign archive is manual move/reorder/remove/delete only")
+    if action == "edit" and any(g == foreign for g,_,_ in resolve_selectors(grouped(raw)[1],spec)):
+        raise ValueError("Foreign archive metadata edits are out of scope")
     updated = dict(archives)
     if action in ("move","copy","reorder","recount","archive"):
         result, parts, manifest, _, _ = proposal(raw,spec)
