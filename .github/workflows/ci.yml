@@ -80,7 +80,7 @@ jobs:
       - name: Package A integrated offline physical proposal regressions
         if: steps.move_scope.outputs.eligible != 'true'
         run: |
-          PYTHONPATH=v2:. python -m unittest -v v2.test_package_a_transaction v2.test_owner_physical_pr
+          PYTHONPATH=v2:. python -m unittest -v v2.test_package_a_transaction v2.test_paket56_final v2.test_owner_physical_pr
           PYTHONPATH=v2:. python -m v2.block4_final_acceptance
       - name: Encrypted archive lossless materialization tests
         if: steps.move_scope.outputs.eligible != 'true'
