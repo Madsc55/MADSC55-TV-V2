@@ -18,7 +18,8 @@ from v2.stage1_metadata_refresh import fetch, directory_index, directory_match, 
 from v2.stage2_unified_runner import publisher_identity
 from v2.block3_turkic_admission import ORIGINS, allowed, verified
 from v2.clear_stream_policy import manifest_status
-from v2.shared_url_safe_probe import bounded_get, SafeFetchError
+from shared_url_safe_probe import bounded_get, SafeFetchError, owner_iptv_scope
+from v2.shared_url_safe_probe import SafeFetchError as PackageSafeFetchError
 from v2.turkish_hls_safe_segments import parse_hls_media_playlist
 from v2.foreign_archive_apply import materialize
 from v2.owner_physical_pr import verify_payloads
@@ -50,7 +51,7 @@ def error_code(exc):
         return "TIMEOUT"
     if isinstance(exc, ssl.SSLError):
         return "TLS_ERROR"
-    if isinstance(exc, SafeFetchError):
+    if isinstance(exc, (SafeFetchError, PackageSafeFetchError)):
         code=str(exc)
         return code if re.fullmatch(r"[A-Z][A-Z0-9_]{0,63}",code) else "SAFE_FETCH_ERROR"
     if isinstance(exc, ValueError):
@@ -67,7 +68,7 @@ def retry_public_read(read, *args):
     for attempt in range(2):
         try:
             return read(*args)
-        except (SafeFetchError, ValueError, OSError, TimeoutError, http.client.HTTPException) as exc:
+        except (SafeFetchError,PackageSafeFetchError, ValueError, OSError, TimeoutError, http.client.HTTPException) as exc:
             if attempt or error_code(exc) not in {"TIMEOUT","CONNECTION_OR_IO_ERROR","FETCH_FAILED","HTTP_PROTOCOL_ERROR"}:
                 raise
 
@@ -88,34 +89,37 @@ def collect(raw, index, blocked, decoder):
                        publisher_url_confirmed=False)
             if not allowed(row,blocked):
                 continue
-            phase="initial_manifest"
-            initial=retry_public_read(bounded_get,row["url"],65536,12)
-            if manifest_status(initial)!="CLEAR":
-                counts["not_clear_or_unknown"]+=1
-                continue
-            phase="initial_hls_policy"
-            parse_hls_media_playlist(initial,row["url"])
-            phase="av_decode"
-            result=review(row,decoder,set())
-            for rnd in result["rounds"]:
-                for e in rnd["evidence"]:
-                    status=str(e.get("status","UNKNOWN"))
-                    if not re.fullmatch(r"[A-Z][A-Z0-9_]{0,63}",status):
-                        status="UNKNOWN"
-                    counts["av_status_"+status]+=1
-            phase="final_manifest"
-            final=retry_public_read(bounded_get,row["url"],65536,12)
-            if manifest_status(final)!="CLEAR" or any("ENCRYPT" in str(e.get("status","")) or "DRM" in str(e.get("status","")) for rnd in result["rounds"] for e in rnd["evidence"]):
-                counts["not_clear_or_unknown"]+=1
-                continue
-            phase="final_hls_policy"
-            parse_hls_media_playlist(final,row["url"])
-            result.update(row,encryption_status="CLEAR",encryption_evidence_verified=True,encryption_url_sha256=row["url_sha256"])
-            if verified(result,blocked):
-                observations.append(result)
-            else:
-                counts["av_unverified"]+=1
-        except (SafeFetchError,ValueError,OSError,TimeoutError,http.client.HTTPException,subprocess.TimeoutExpired) as exc:
+            claims=index[1].get(row["url"],set())
+            same_feed={url for url, other in index[1].items() if other==claims and len(claims)==1}
+            with owner_iptv_scope(row["url"],blocked,same_feed):
+                phase="initial_manifest"
+                initial,initial_url=retry_public_read(lambda url,limit,timeout: bounded_get(url,limit,timeout,return_final=True),row["url"],65536,12)
+                if manifest_status(initial)!="CLEAR":
+                    counts["not_clear_or_unknown"]+=1
+                    continue
+                phase="initial_hls_policy"
+                parse_hls_media_playlist(initial,initial_url)
+                phase="av_decode"
+                result=review(row,decoder,set())
+                for rnd in result["rounds"]:
+                    for e in rnd["evidence"]:
+                        status=str(e.get("status","UNKNOWN"))
+                        if not re.fullmatch(r"[A-Z][A-Z0-9_]{0,63}",status):
+                            status="UNKNOWN"
+                        counts["av_status_"+status]+=1
+                phase="final_manifest"
+                final,final_url=retry_public_read(lambda url,limit,timeout: bounded_get(url,limit,timeout,return_final=True),row["url"],65536,12)
+                if manifest_status(final)!="CLEAR" or any("ENCRYPT" in str(e.get("status","")) or "DRM" in str(e.get("status","")) for rnd in result["rounds"] for e in rnd["evidence"]):
+                    counts["not_clear_or_unknown"]+=1
+                    continue
+                phase="final_hls_policy"
+                parse_hls_media_playlist(final,final_url)
+                result.update(row,encryption_status="CLEAR",encryption_evidence_verified=True,encryption_url_sha256=row["url_sha256"])
+                if verified(result,blocked):
+                    observations.append(result)
+                else:
+                    counts["av_unverified"]+=1
+        except (SafeFetchError,PackageSafeFetchError,ValueError,OSError,TimeoutError,http.client.HTTPException,subprocess.TimeoutExpired) as exc:
             counts[phase+"_"+error_code(exc)]+=1
     return observations,dict(counts)
 
