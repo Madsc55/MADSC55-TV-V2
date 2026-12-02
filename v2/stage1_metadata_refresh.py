@@ -220,6 +220,19 @@ def xmltv_name_matches(root, labels_by_id, now):
             if len(reverse[source_id])==1 and source_id in fresh}
 
 
+def xmltv_variant_hints(root, labels_by_id, now):
+    """Report channel-level guide evidence without asserting SD/HD identity."""
+    base_labels = defaultdict(set)
+    for cid, labels in labels_by_id.items():
+        base_labels[cid.split("@", 1)[0]].update(labels)
+    matched = xmltv_name_matches(root, base_labels, now)
+    # Exact standard IDs are also valid channel-level hints.
+    _, exact = collect_feed(root, set(base_labels), now)
+    for cid, programmes in exact.items():
+        matched[cid] = (cid, programmes)
+    return {cid: matched[cid.split("@", 1)[0]]
+            for cid in labels_by_id if "@" in cid and cid.split("@", 1)[0] in matched}
+
 def directory_index(channels, streams, logos):
     """Feed-specific, exact URL joins; conflicting or unknown mappings fail closed."""
     by_id = defaultdict(list)
@@ -593,12 +606,16 @@ def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=
     declarations = Counter()
     active = {}
     alias_evidence = {}
+    variant_hints = {}
     labels_by_id = defaultdict(set)
     for _, m in scoped:
         labels_by_id[m[0]].update(m[2])
     def record_aliases(root, url, payload):
         if not match_display_names:
             return
+        for cid, (source_id, progs) in xmltv_variant_hints(root, labels_by_id, now).items():
+            variant_hints.setdefault(cid, []).append({"source_url":url,"xmltv_channel_id":source_id,
+                "feed_sha256":digest(payload),"programmes":len(progs),"status":"CHANNEL_LEVEL_ONLY_VARIANT_UNVERIFIED"})
         for cid, (source_id, progs) in xmltv_name_matches(root, labels_by_id, now).items():
             alias_evidence.setdefault(cid, []).append((url, source_id, progs, digest(payload)))
     for url in FEEDS if wanted else ():
@@ -650,6 +667,8 @@ def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=
                               "feed_sha256":sha,"programmes":len(progs),
                               "status":"CURRENT_XMLTV_NAME_MATCH_PUBLISHER_PENDING"}
     for candidate in id_candidates:
+        if candidate["candidate_tvg_id"] in variant_hints:
+            candidate["channel_level_xmltv_hints"] = variant_hints[candidate["candidate_tvg_id"]]
         match = matched_names.get(candidate["candidate_tvg_id"])
         if match:
             candidate["xmltv_match"] = match
@@ -707,6 +726,7 @@ def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=
               "scope_candidates":len(scoped),"scope_excluded":len(rows)-len(scoped),
               "missing_tvg_id":sum(not r["tvg_id"] for r,_ in scoped),
               "unverified_tvg_id_candidates":len(id_candidates),
+              "channel_level_xmltv_hint_candidates":sum("channel_level_xmltv_hints" in x for x in id_candidates),
               "current_xmltv_name_matched_candidates":sum("xmltv_match" in x for x in id_candidates),
               "current_xmltv_name_matched_programmes":sum(x["programmes"] for x in matched_names.values()),
               "missing_logo":sum(not r["logo"] for r,_ in scoped),

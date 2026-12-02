@@ -202,6 +202,17 @@ class Stage1MetadataTests(unittest.TestCase):
         self.assertEqual(count,1)
         self.assertEqual(guide.find("programme").get("channel"),"TV.tr")
 
+    def test_variant_channel_level_hint_is_not_variant_acceptance(self):
+        from v2.stage1_metadata_refresh import xmltv_variant_hints, xmltv_name_matches
+        labels={"TV.tr@SD":{"TV"},"TV.tr@HD":{"TV"}}
+        root=feed_xml(self.xml)
+        hints=xmltv_variant_hints(root,labels,self.now)
+        self.assertEqual(set(hints),set(labels))
+        self.assertEqual(hints["TV.tr@SD"][0],"TV.tr")
+        self.assertEqual(len(hints["TV.tr@HD"][1]),1)
+        self.assertFalse(xmltv_name_matches(root,labels,self.now))
+        self.assertFalse(xmltv_variant_hints(root,labels,datetime(2026,11,30,tzinfo=timezone.utc)))
+
 if __name__ == "__main__":
     unittest.main()
 
