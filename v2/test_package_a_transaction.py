@@ -40,3 +40,20 @@ class PackageATransactionTests(unittest.TestCase):
             prepare_transaction(self.raw,self.spec(self.raw,"admit"),self.secret,{},[candidate()])
         with self.assertRaises(ValueError):
             prepare_transaction(self.raw,self.spec(b"stale","admit"),self.secret,self.archives,[candidate()])
+
+    def test_owner_range_reorder_and_removal(self):
+        from block2_owner_integration import parse_command
+        from channel_command_engine import grouped,key,record_name
+        raw=self.raw
+        spec=parse_command('"A" kategorisinin 2. sırasındaki kanalı 1. sıraya taşı',checksum(raw))
+        moved,_,_,archives=prepare_transaction(raw,spec,self.secret,self.archives)
+        self.assertEqual([record_name(r) for r in grouped(moved)[1][key("A")]],["Two","One"])
+        spec=parse_command('"A" kategorisinin 1. sırasından 1. sırasına kadar olan kanalları "ANA ARŞİV" kategorisinin başına taşı',checksum(moved))
+        moved,_,_,archives=prepare_transaction(moved,spec,self.secret,archives)
+        self.assertEqual([record_name(r) for r in grouped(moved)[1][key("ANA ARŞİV")]],["Two","Archive"])
+        spec=parse_command('"YEDEKLER" kategorisinin 1. sırasındaki kanalı "ANA ARŞİV" kategorisine kaldır',checksum(moved))
+        self.assertEqual(spec["action"],"archive")
+        with self.assertRaises(ValueError):
+            prepare_transaction(moved,spec,self.secret,archives) # empty protected category
+        with self.assertRaises(ValueError):
+            parse_command("hepsini sil",checksum(moved))
