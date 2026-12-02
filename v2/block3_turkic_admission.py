@@ -1,5 +1,6 @@
 """Turkic-only admission proposals; no live publication or network calls."""
 from collections import Counter
+from v2.clear_stream_policy import encrypted, clear_verified
 from urllib.parse import urlsplit
 from v2.discovery_metadata_queue import positive_av
 from v2.dedup_archive import quality
@@ -16,6 +17,8 @@ QUERIES=("Türk TV","Türkiye canlı TV","KKTC TV","Azərbaycan TV","Türkmenist
 def allowed(row,blocked):
     if blocked is None:
         raise ValueError("Authenticated exclusion index required")
+    if encrypted(row):
+        return False
     address=row.get("url")
     if not isinstance(address,str) or address!=address.strip() or any(ord(c)<32 for c in address):
         return False
@@ -30,7 +33,7 @@ def allowed(row,blocked):
         row.get("identity_evidence_verified") is True)
 
 def verified(row,blocked):
-    return allowed(row,blocked) and row.get("url_sha256")==checksum(row["url"].encode()) and row["url_sha256"] in positive_av([row])
+    return clear_verified(row) and allowed(row,blocked) and row.get("url_sha256")==checksum(row["url"].encode()) and row["url_sha256"] in positive_av([row])
 
 def admit(raw,candidates,blocked,expected_sha256):
     if checksum(raw)!=expected_sha256 or blocked is None:
