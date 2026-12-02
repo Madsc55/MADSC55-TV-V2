@@ -43,6 +43,11 @@ def prepare_transaction(raw, spec, secret, archives, candidates=None):
     elif action == "quality":
         result,parts,manifest = promote(raw,candidates,blocked,checksum(raw))
     elif action == "admit":
+        from v2.clear_stream_policy import reject_encrypted_candidates, encrypted
+        candidates=list(candidates or ())
+        if any(encrypted(row) for row in candidates):
+            updated["deleted"]=reject_encrypted_candidates(candidates,updated["deleted"],secret)
+            blocked=authenticated_blocks(updated["deleted"],updated["dedup"],secret)
         result,parts,manifest,_ = admit(raw,filter_discovery(candidates,blocked),blocked,checksum(raw))
     else:
         raise ValueError("Unsupported owner action")
