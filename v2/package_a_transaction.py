@@ -33,6 +33,90 @@ def mandatory_category_blocks(locked_inventory):
     return set(hashes) | {checksum(row["url"].encode()) for row in quarantine}
 
 
+MANUAL_ACTIONS = frozenset(("move","copy","reorder","recount","archive","add","edit",
+                            "hide_category","restore_category","delete","category_reorder"))
+
+def verified_target(row, blocked):
+    from v2.block3_turkic_admission import verified, ORIGINS
+    return (row.get("origin") in ORIGINS and row.get("origin_review_verified") is True
+            and verified(row, blocked))
+
+def optional_owner_blocks(archives, secret):
+    """Only supplied current ledgers are read; absent legacy archives are not searched."""
+    blocks = set()
+    for name, reader in (("deleted",exclusion_index),("dedup",dead_exclusions)):
+        value = archives.get(name)
+        if value is not None:
+            blocks.update(reader(value,secret))
+    return blocks
+
+def protected_group(label):
+    import unicodedata
+    label = unicodedata.normalize("NFKD",label.translate(str.maketrans({"ı":"i","İ":"I"})))
+    label = "".join(c for c in label if not unicodedata.combining(c)).upper()
+    return any(token in label for token in ("YABANCI","FOREIGN","SIFRELI","ENCRYPTED","DRM",
+                                              "YASAKLI","BLOCKED","DELETED","DEDUP","ANA ARSIV"))
+
+def protected_snapshot(raw, evidence):
+    """Record bytes and category-relative positions of all noneligible occurrences."""
+    from channel_command_engine import key, record_url
+    from playlist_parts_manager import category
+    positions = Counter()
+    snapshot = []
+    for record in split_records(raw)[1]:
+        group = category(record)
+        ident = key(group)
+        positions[ident] += 1
+        if protected_group(group) or checksum(record_url(record).encode()) not in evidence:
+            snapshot.append((ident,positions[ident],record))
+    return snapshot
+
+def owner_preflight(raw, spec, blocked, observations):
+    from channel_command_engine import grouped, lookup_category, record_url, resolve_selectors
+    from playlist_parts_manager import category
+    evidence = {row["url_sha256"] for row in (observations or ()) if verified_target(row,blocked)}
+    _, buckets, labels = grouped(raw)
+    action = spec["action"]
+    def require_record(record):
+        if protected_group(category(record)) or checksum(record_url(record).encode()) not in evidence:
+            raise ValueError("Protected or unverified owner channel")
+    def require_url(url):
+        if checksum(url.encode()) not in evidence:
+            raise ValueError("New URL lacks verified clear target evidence")
+    if action in ("move","copy","reorder","archive","edit"):
+        for _,_,record in resolve_selectors(buckets,spec):
+            require_record(record)
+    if action in ("move","copy","archive","add") and protected_group(spec["target"]):
+        raise ValueError("Protected destination")
+    if action == "add":
+        require_url(spec["url"])
+    if action == "edit" and "url" in spec["changes"]:
+        require_url(spec["changes"]["url"])
+    if action in ("hide_category","restore_category") and protected_group(spec["category"]):
+        raise ValueError("Protected category")
+    if action == "hide_category":
+        for record in buckets[lookup_category(spec["category"],buckets)]:
+            require_record(record)
+    if action == "delete":
+        rows = split_records(raw)[1]
+        if "positions" not in spec:
+            selected = resolve_selectors(buckets,spec)
+            occurrences = {(g,p) for g,p,_ in selected}
+            from channel_command_engine import key
+            positions = Counter()
+            spec = dict(spec,positions=[])
+            for i,record in enumerate(rows,1):
+                g = key(category(record))
+                positions[g] += 1
+                if (g,positions[g]) in occurrences:
+                    spec["positions"].append(i)
+        positions = spec.get("positions")
+        if not isinstance(positions,list) or not positions or any(type(p) is not int or not 1<=p<=len(rows) for p in positions):
+            raise ValueError("Invalid deletion occurrences")
+        for p in positions:
+            require_record(rows[p-1])
+    return spec,evidence
+
 def scoped_category_order(raw, spec, blocked, observations, locked_inventory):
     """Reorder only verified active clear target records; preserve all others at exact positions."""
     from channel_command_engine import grouped, lookup_category, record_url, parts_for
@@ -43,7 +127,7 @@ def scoped_category_order(raw, spec, blocked, observations, locked_inventory):
     order = [lookup_category(n, buckets) for n in spec["order"]]
     if Counter(order) != Counter(buckets.keys()):
         raise ValueError("Category conservation failure")
-    evidence = {row["url_sha256"] for row in (observations or ()) if verified(row, blocked)}
+    evidence = {row["url_sha256"] for row in (observations or ()) if verified_target(row, blocked)}
     before = [(g, record) for g, records in buckets.items() for record in records]
     after = [(g, record) for g in order for record in buckets[g]]
     for old, new in zip(before, after):
@@ -61,8 +145,14 @@ def prepare_transaction(raw, spec, secret, archives, candidates=None, *, locked_
     require_owner(spec)
     if spec.get("expected_sha256") != checksum(raw):
         raise ValueError("Stale owner request")
-    blocked = authenticated_blocks(archives.get("deleted"),archives.get("dedup"),secret)
+    archives = dict(archives or {})
     action = spec["action"]
+    manual = action in MANUAL_ACTIONS
+    if manual:
+        blocked = mandatory_category_blocks(locked_inventory) | optional_owner_blocks(archives,secret)
+        spec,evidence = owner_preflight(raw,spec,blocked,candidates)
+    else:
+        blocked = authenticated_blocks(archives.get("deleted"),archives.get("dedup"),secret)
     from channel_command_engine import grouped, key, resolve_selectors
     foreign = key("YABANCI ARŞİVİ")
     if action == "add" and key(spec["target"]) == foreign:
@@ -79,7 +169,7 @@ def prepare_transaction(raw, spec, secret, archives, candidates=None, *, locked_
     elif action in ("hide_category","restore_category"):
         result,parts,manifest,updated["categories"] = transform(raw,spec,secret,archives.get("categories"))
     elif action == "delete":
-        result,parts,manifest,updated["deleted"] = archive_selection(raw,spec,secret,archives["deleted"])
+        result,parts,manifest,updated["deleted"] = archive_selection(raw,spec,secret,archives.get("deleted"))
     elif action == "dedup":
         result,parts,manifest,updated["dedup"] = prepare(raw,spec,candidates,secret,archives["dedup"])
     elif action == "quality":
@@ -102,7 +192,12 @@ def prepare_transaction(raw, spec, secret, archives, candidates=None, *, locked_
         raise ValueError("Part digest mismatch")
     if bytes.fromhex(manifest["header_hex"])+b"".join(parts[e["file"]] for e in entries)!=result:
         raise ValueError("Physical reconstruction mismatch")
-    authenticated_blocks(updated["deleted"],updated["dedup"],secret)
+    if manual:
+        if protected_snapshot(raw,evidence) != protected_snapshot(result,evidence):
+            raise ValueError("Owner command would change a protected record or its category position")
+        optional_owner_blocks(updated,secret)
+    else:
+        authenticated_blocks(updated["deleted"],updated["dedup"],secret)
     return result,parts,manifest,updated
 
 def materialize_transaction(raw,spec,secret,archives,output,candidates=None, *, locked_inventory=None):

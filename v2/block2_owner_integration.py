@@ -71,6 +71,13 @@ def parse_command(text, expected_sha256):
             order = re.findall(r'"([^"\n]+)"', m.group(1))
             return dict(authority="OWNER_DIRECT_COMMAND", request=text,
                         expected_sha256=expected_sha256, order=order, action="category_reorder")
+        m = re.fullmatch(r'"([^"\n]+)" kategorisinin (\d+)\. sırasındaki kanalı sil', text)
+        if m:
+            source,ordinal = m.groups()
+            if int(ordinal)<1:
+                raise ValueError("Invalid ordinal")
+            return dict(authority="OWNER_DIRECT_COMMAND",request=text,expected_sha256=expected_sha256,
+                        source=source,channels=[{"position":int(ordinal)}],action="delete",reason="OWNER_DELETED")
         raise ValueError("Unsupported or ambiguous owner command")
     name, target, where, verb = m.groups()
     spec = dict(authority="OWNER_DIRECT_COMMAND", request=text,

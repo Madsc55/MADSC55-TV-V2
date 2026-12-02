@@ -15,10 +15,14 @@ class PackageATransactionTests(unittest.TestCase):
         self.archives={"deleted":encrypt(b'{"schema":1,"entries":{}}',self.secret),
                        "dedup":encrypt(json.dumps({"schema":SCHEMA,"entries":{}}).encode(),self.secret)}
         self.raw='#EXTM3U\n#EXTINF:-1 group-title="A (2)",One\nhttps://example.invalid/1\n#EXTINF:-1 group-title="A (2)",Two\nhttps://example.invalid/2\n#EXTINF:-1 group-title="YEDEKLER (1)",Backup\nhttps://example.invalid/3\n#EXTINF:-1 group-title="ANA ARŞİV (1)",Archive\nhttps://example.invalid/4\n'.encode()
+    def owner(self, raw, spec, archives):
+        urls = ["https://example.invalid/"+x for x in ("1","2","3","4","foreign","new")]
+        with patch("package_a_transaction.mandatory_category_blocks",return_value=set()):
+            return prepare_transaction(raw,spec,self.secret,archives,[candidate(u) for u in urls])
     def spec(self,raw,action,**kw):
         return dict(authority="OWNER_DIRECT_COMMAND",request="explicit fixture operation",expected_sha256=checksum(raw),action=action,**kw)
     def test_physical_admission_and_archive_exclusion(self):
-        raw,_,_,archives=prepare_transaction(self.raw,self.spec(self.raw,"delete",positions=[1],reason="OWNER_DELETED"),self.secret,self.archives)
+        raw,_,_,archives=self.owner(self.raw,self.spec(self.raw,"delete",positions=[1],reason="OWNER_DELETED"),self.archives)
         blocked=candidate("https://example.invalid/1")
         self.assertIn(blocked["url_sha256"],authenticated_blocks(archives["deleted"],archives["dedup"],self.secret))
         with tempfile.TemporaryDirectory() as tmp:
@@ -30,9 +34,9 @@ class PackageATransactionTests(unittest.TestCase):
             self.assertEqual(report["records_after"],report["records_before"]+1)
             self.assertFalse(report["published"])
     def test_metadata_and_category_roundtrip(self):
-        raw,_,_,a=prepare_transaction(self.raw,self.spec(self.raw,"edit",channels=["One"],changes={"name":"New","tvg-id":"fixture.id"}),self.secret,self.archives)
-        hidden,_,_,a=prepare_transaction(raw,self.spec(raw,"hide_category",category="A"),self.secret,a)
-        restored,_,_,a=prepare_transaction(hidden,self.spec(hidden,"restore_category",category="A"),self.secret,a)
+        raw,_,_,a=self.owner(self.raw,self.spec(self.raw,"edit",channels=["One"],changes={"name":"New","tvg-id":"fixture.id"}),self.archives)
+        hidden,_,_,a=self.owner(raw,self.spec(raw,"hide_category",category="A"),a)
+        restored,_,_,a=self.owner(hidden,self.spec(hidden,"restore_category",category="A"),a)
         self.assertIn(b'tvg-id="fixture.id"',restored)
         self.assertNotIn(b",New\n",hidden)
     def test_fail_closed(self):
@@ -46,15 +50,15 @@ class PackageATransactionTests(unittest.TestCase):
         from channel_command_engine import grouped,key,record_name
         raw=self.raw
         spec=parse_command('"A" kategorisinin 2. sırasındaki kanalı 1. sıraya taşı',checksum(raw))
-        moved,_,_,archives=prepare_transaction(raw,spec,self.secret,self.archives)
+        moved,_,_,archives=self.owner(raw,spec,self.archives)
         self.assertEqual([record_name(r) for r in grouped(moved)[1][key("A")]],["Two","One"])
         spec=parse_command('"A" kategorisinin 1. sırasından 1. sırasına kadar olan kanalları "ANA ARŞİV" kategorisinin başına taşı',checksum(moved))
-        moved,_,_,archives=prepare_transaction(moved,spec,self.secret,archives)
-        self.assertEqual([record_name(r) for r in grouped(moved)[1][key("ANA ARŞİV")]],["Two","Archive"])
+        with self.assertRaises(ValueError):
+            self.owner(moved,spec,archives)
         spec=parse_command('"YEDEKLER" kategorisinin 1. sırasındaki kanalı "ANA ARŞİV" kategorisine kaldır',checksum(moved))
         self.assertEqual(spec["action"],"archive")
         with self.assertRaises(ValueError):
-            prepare_transaction(moved,spec,self.secret,archives) # empty protected category
+            self.owner(moved,spec,archives) # protected destination
         with self.assertRaises(ValueError):
             parse_command("hepsini sil",checksum(moved))
 
@@ -67,12 +71,12 @@ class PackageATransactionTests(unittest.TestCase):
                         '"NEW GROUP" kategorisini gizle',
                         '"NEW GROUP" kategorisini geri yükle'):
             spec=parse_command(command,checksum(raw))
-            raw,_,_,archives=prepare_transaction(raw,spec,self.secret,locals().get("archives",self.archives))
+            raw,_,_,archives=self.owner(raw,spec,locals().get("archives",self.archives))
         self.assertIn(b",Renamed\n",raw)
         self.assertIn(key("NEW GROUP"),grouped(raw)[1])
         spec=parse_command('"New" kanalını "https://example.invalid/foreign" adresiyle "YABANCI ARŞİVİ" kategorisine ekle',checksum(raw))
         with self.assertRaises(ValueError):
-            prepare_transaction(raw,spec,self.secret,archives)
+            self.owner(raw,spec,archives)
 
     def test_explicit_turkish_category_order(self):
         from block2_owner_integration import parse_command
@@ -106,3 +110,24 @@ class PackageATransactionTests(unittest.TestCase):
         with patch("package_a_transaction.mandatory_category_blocks", return_value={evidence[0]["url_sha256"]}):
             with self.assertRaises(ValueError):
                 prepare_transaction(raw, spec, self.secret, self.archives, evidence)
+
+    def test_owner_scope_and_exact_delete_without_legacy_archives(self):
+        from block2_owner_integration import parse_command
+        from block2_archive_proposal import exclusion_index
+        from playlist_parts_manager import split_records
+        raw=self.raw
+        spec=parse_command('"A" kategorisinin 1. sırasındaki kanalı sil',checksum(raw))
+        good=[candidate("https://example.invalid/"+x) for x in ("1","2","3","4")]
+        with patch("package_a_transaction.mandatory_category_blocks",return_value=set()):
+            with self.assertRaises(ValueError):
+                prepare_transaction(raw,spec,self.secret,{},good[1:])
+            for bad in (dict(good[0],origin="US"),dict(good[0],encryption_status="ENCRYPTED"),dict(good[0],encryption_evidence_verified=False)):
+                with self.assertRaises(ValueError):
+                    prepare_transaction(raw,spec,self.secret,{},[bad]+good[1:])
+            result,parts,manifest,updated=prepare_transaction(raw,spec,self.secret,{},good)
+            self.assertEqual(len(split_records(result)[1]),3)
+            self.assertIn(good[0]["url_sha256"],exclusion_index(updated["deleted"],self.secret))
+            self.assertEqual(split_records(result)[1][-1],split_records(raw)[1][-1])
+        with patch("package_a_transaction.mandatory_category_blocks",return_value={good[0]["url_sha256"]}):
+            with self.assertRaises(ValueError):
+                prepare_transaction(raw,spec,self.secret,{},good)

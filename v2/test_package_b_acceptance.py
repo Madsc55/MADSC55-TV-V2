@@ -47,7 +47,7 @@ class PackageBAcceptanceTests(unittest.TestCase):
         from package_a_transaction import prepare_transaction
         fixture=PackageATransactionTests()
         fixture.setUp()
-        raw,_,_,archives=prepare_transaction(fixture.raw,fixture.spec(fixture.raw,"delete",positions=[1],reason="OWNER_DELETED"),fixture.secret,fixture.archives)
+        raw,_,_,archives=fixture.owner(fixture.raw,fixture.spec(fixture.raw,"delete",positions=[1],reason="OWNER_DELETED"),fixture.archives)
         raw+= '#EXTINF:-1 group-title="YABANCI ARŞİVİ (1)",Foreign\nhttps://example.invalid/foreign\n'.encode()
         good=candidate()
         blocked=candidate("https://example.invalid/1")
