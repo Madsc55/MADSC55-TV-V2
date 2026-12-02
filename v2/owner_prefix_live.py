@@ -2,6 +2,10 @@
 No broad stream scan, deletion, metadata lookup, or automated repository write.
 """
 import argparse
+import re
+import ssl
+import subprocess
+import http.client
 import json
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -40,37 +44,79 @@ def candidates(raw, index, blocked):
             continue
         yield dict(row,url_sha256=sha,provider="official_tv",origin=origin)
 
+def error_code(exc):
+    # Never include arbitrary exception text (it may contain a private URL).
+    if isinstance(exc, (TimeoutError, subprocess.TimeoutExpired)):
+        return "TIMEOUT"
+    if isinstance(exc, ssl.SSLError):
+        return "TLS_ERROR"
+    if isinstance(exc, SafeFetchError):
+        code=str(exc)
+        return code if re.fullmatch(r"[A-Z][A-Z0-9_]{0,63}",code) else "SAFE_FETCH_ERROR"
+    if isinstance(exc, ValueError):
+        code=str(exc)
+        return code if re.fullmatch(r"[A-Z][A-Z0-9_]{0,63}",code) else "VALIDATION_REJECTED"
+    if isinstance(exc, http.client.HTTPException):
+        return "HTTP_PROTOCOL_ERROR"
+    if isinstance(exc, OSError):
+        return "CONNECTION_OR_IO_ERROR"
+    return "UNKNOWN_ERROR"
+
+def retry_public_read(read, *args):
+    # Retry only transient transport failures; never retry policy blocks.
+    for attempt in range(2):
+        try:
+            return read(*args)
+        except (SafeFetchError, ValueError, OSError, TimeoutError, http.client.HTTPException) as exc:
+            if attempt or error_code(exc) not in {"TIMEOUT","CONNECTION_OR_IO_ERROR","FETCH_FAILED","HTTP_PROTOCOL_ERROR"}:
+                raise
+
+def retry_publisher_read(url, limit, timeout):
+    return retry_public_read(fetch,url,limit,max(timeout,12))
+
 def collect(raw, index, blocked, decoder):
     observations=[]
     counts=Counter()
     for row in candidates(raw,index,blocked):
         counts["catalogue_target"]+=1
+        phase="publisher"
         try:
-            proof=publisher_identity(row,index)
+            proof=publisher_identity(row,index,read=retry_publisher_read)
             if not proof.get("publisher_url_confirmed"):
                 counts["publisher_unconfirmed"]+=1
                 continue
             row.update(proof,origin_review_verified=True,identity_evidence_verified=True)
             if not allowed(row,blocked):
                 continue
-            initial=bounded_get(row["url"],65536,6)
+            phase="initial_manifest"
+            initial=retry_public_read(bounded_get,row["url"],65536,12)
             if manifest_status(initial)!="CLEAR":
                 counts["not_clear_or_unknown"]+=1
                 continue
+            phase="initial_hls_policy"
             parse_hls_media_playlist(initial,row["url"])
+            phase="av_decode"
             result=review(row,decoder,set())
-            final=bounded_get(row["url"],65536,6)
+            for rnd in result["rounds"]:
+                for e in rnd["evidence"]:
+                    status=str(e.get("status","UNKNOWN"))
+                    if not re.fullmatch(r"[A-Z][A-Z0-9_]{0,63}",status):
+                        status="UNKNOWN"
+                    counts["av_status_"+status]+=1
+            phase="final_manifest"
+            final=retry_public_read(bounded_get,row["url"],65536,12)
             if manifest_status(final)!="CLEAR" or any("ENCRYPT" in str(e.get("status","")) or "DRM" in str(e.get("status","")) for rnd in result["rounds"] for e in rnd["evidence"]):
                 counts["not_clear_or_unknown"]+=1
                 continue
+            phase="final_hls_policy"
             parse_hls_media_playlist(final,row["url"])
             result.update(row,encryption_status="CLEAR",encryption_evidence_verified=True,encryption_url_sha256=row["url_sha256"])
             if verified(result,blocked):
                 observations.append(result)
             else:
                 counts["av_unverified"]+=1
-        except (SafeFetchError,ValueError,OSError,TimeoutError):
-            counts["probe_or_identity_failure"]+=1
+        except (SafeFetchError,ValueError,OSError,TimeoutError,http.client.HTTPException,subprocess.TimeoutExpired) as exc:
+            counts[phase+"_"+error_code(exc)]+=1
     return observations,dict(counts)
 
 def proposal(raw, observations, blocked):
