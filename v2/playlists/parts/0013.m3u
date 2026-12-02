@@ -1,4 +1,40 @@
-#EXTINF:-1 tvg-name="Yalan" group-title="ANA ARŞİV (2)",YALAN
+#EXTINF:-1 tvg-name="Yalan" group-title="ANA ARŞİV (20)",YALAN
 http://45.159.95.10:8880/STORE/DIZI.SON.BOLUMLER/Yalan.SON.mkv
-#EXTINF:-1 tvg-name="Yalı Çapkını" group-title="ANA ARŞİV (2)",YALI ÇAPKINI
+#EXTINF:-1 tvg-name="Yalı Çapkını" group-title="ANA ARŞİV (20)",YALI ÇAPKINI
 http://45.159.95.10:8880/STORE/DIZI.SON.BOLUMLER/Yali.Capkini.SON.mkv
+#EXTINF:-1 tvg-name="NTV [TEST]" tvg-logo="" group-title="ANA ARŞİV (20)",NTV [TEST]
+https://tvsen5.aynaott.com/xV4jEKf3D9zc/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/gtZLzxq.png" group-title="ANA ARŞİV (20)",NTV (720P)
+https://protokolldns.xyz/ntv.l.i.v.e5547892023/index.m3u8
+#EXTINF:-1 tvg-name="NTV (1080p)" group-title="ANA ARŞİV (20)",NTV (1080p)
+https://strhlslb01.streamakaci.tv/str_ntv_ntv/str_ntv_ntv_multi/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/n6vITLu.png" group-title="ANA ARŞİV (20)",TURKMENİSTAN SPORT (406P) [NOT 24/7]
+https://alpha.tv.online.tm/hls/ch004.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/iBBpBx4.png" group-title="ANA ARŞİV (20)",TURKMENISTAN (406P)
+https://alpha.tv.online.tm/legacyhls/ch007.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/n6vITLu.png" group-title="ANA ARŞİV (20)",TURKMENISTAN SPORT (406P)
+https://alpha.tv.online.tm/legacyhls/ch004.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/iBBpBx4.png" group-title="ANA ARŞİV (20)",TURKMENİSTAN (406P) [NOT 24/7]
+https://alpha.tv.online.tm/hls/ch007.m3u8
+#EXTINF:-1 group-title="ANA ARŞİV (20)",AZ TV
+http://109.205.166.68/server124/aztv/index3.m3u8?e=1676581573&st=AzGSZjk1DpXY1SLc1m4OvA
+#EXTINF:-1 tvg-logo="http://epg.one/img/2266.png" group-title="ANA ARŞİV (20)",EURONEWS RUSSİAN TR
+http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/32069/index.m3u8
+#EXTINF:-1 tvg-id="CGTNDocumentary.tr" group-title="ANA ARŞİV (20)",CGTN Documentary
+https://mn-nl.mncdn.com/dogusdyg_drone/cgtn/playlist.m3u8
+#EXTINF:-1 tvg-id="HelwaTV.tr" group-title="ANA ARŞİV (20)",Helwa TV (1080p)
+https://raw.githubusercontent.com/ipstreet312/freeiptv/master/ressources/dzflix/helwa.m3u8
+#EXTINF:-1 tvg-id="Discovering China.tr" tvg-logo="https://i.ibb.co/xt5Kx7SN/Ekran-g-r-nt-s-2026-07-25-103937.jpg" group-title="ANA ARŞİV (20)", Discovering China
+https://amg01314-amg01314c8-distrotv-us-10218.playouts.now.amagi.tv/playlist/amg01314-cgtn-cgtndiscoveringchina-distrotvus/playlist.m3u8
+#EXTINF:-1 tvg-id="AlRafidainTV.tr@SD" tvg-logo="https://i.imgur.com/rjXDCN5.png" group-title="ANA ARŞİV (20)",Al Rafidain (720p) [Not 24/7]
+https://arrafidain.tvplayer.online/arrafidaintv/source/playlist.m3u8
+#EXTINF:-1 tvg-name="Alvin Channel TV (360p) [Not 24/7]" group-title="ANA ARŞİV (20)",Alvin Channel TV (360p) [Not 24/7]
+https://cdn10-alvinchannel.yayin.com.tr/alvinchannel/alvinchannel/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/sVc8cFt.png" group-title="ANA ARŞİV (20)",AUTO PLUS
+https://stream8.cinerama.uz/1036/tracks-v1a1/mono.m3u8
+#EXTINF:-1 tvg-logo="https://31.kz/noimage.png" group-title="ANA ARŞİV (20)",31 KANAL (576P)
+http://stream.mcquack.net/388/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/LwXNUhf.png" group-title="ANA ARŞİV (20)",NVK SAKHA (1080P) [NOT 24/7]
+https://live-saha.cdnvideo.ru/saha/saha/playlist.m3u8
+#EXTINF:-1 tvg-name="Ala-Too 24 (480p)" group-title="ANA ARŞİV (20)",Ala-Too 24 (480p)
+https://st2.mediabay.tv/KG_KTRK-Ala-too/playlist.m3u8
