@@ -13,7 +13,7 @@ import shutil
 import subprocess
 import time
 from urllib.parse import urljoin
-from shared_url_safe_probe import vetted_target, PinnedHTTP, PinnedHTTPS, SafeFetchError
+from shared_url_safe_probe import vetted_target, PinnedHTTP, PinnedHTTPS, SafeFetchError, _owner_scope
 from full_playlist_url_audit import write_json_atomic
 from yedekler_deep_review import load_scope, CURRENT_SHA, REVIEW, PLAYLIST, parse_manifest, local_frame, sha, yedekler_records
 
@@ -221,6 +221,18 @@ def inspect(url,exe,*,variant_index=0,timeout=8,seconds=20,profile=0,language_pr
             if language_probe and attempts[-1].get('video'):
                 attempts[-1]['language_review']=language_probe(data,fmt)
             return
+        if _owner_scope.get() is not None:
+            from v2.clear_stream_policy import manifest_status
+            state=manifest_status(data)
+            if state=="ENCRYPTED":
+                raise SafeFetchError("ENCRYPTED_HLS_UNSUPPORTED")
+            if state!="CLEAR":
+                # Validate master syntax again on the actual AV read.
+                from v2.owner_prefix_live import clear_hls_tree
+                clear_hls_tree(target, read=lambda address: (data,target) if address==target else get(address,65536))
+            else:
+                from v2.turkish_hls_safe_segments import parse_hls_media_playlist
+                parse_hls_media_playlist(data,target)
         lines,uris=parse_manifest(data)
         if any(x.startswith("#EXT-X-STREAM-INF:") for x in lines):
             # One advertised variant per attempt; no alternate credentials or DRM.
