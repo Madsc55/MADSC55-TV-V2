@@ -61,7 +61,7 @@ def vetted_target(url):
             raise SafeFetchError("INVALID_URL")
         port = parsed.port if parsed.port is not None else (443 if parsed.scheme == "https" else 80)
         _check_owner_target(url, parsed)
-        if port not in ALLOWED_PORTS and not (_owner_scope.get() is not None and (port in OWNER_IPTV_PORTS or 1024 <= port <= 65535) and (url == _owner_scope.get()[0] or url in _owner_scope.get()[2])):
+        if port not in ALLOWED_PORTS and not (_owner_scope.get() is not None and (port in OWNER_IPTV_PORTS or (1024 <= port <= 65535 and any((parsed.hostname, port) == (urlsplit(u).hostname, urlsplit(u).port) for u in (_owner_scope.get()[2] | {_owner_scope.get()[0]}))))):
             raise SafeFetchError("UNSUPPORTED_PORT")
         host = parsed.hostname
         if (host.lower() in ("localhost", "localhost.localdomain")
