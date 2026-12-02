@@ -74,3 +74,25 @@ class PackageBAcceptanceTests(unittest.TestCase):
         from v2.final_integration import prepare
         with self.assertRaises(ValueError):
             prepare(b"#EXTM3U\n","0"*64,{},None,{})
+
+    def test_permanent_clear_stream_policy(self):
+        from v2.clear_stream_policy import manifest_status
+        from v2.block3_turkic_admission import verified
+        from v2.block3_turkic_admission import PROVIDERS
+        from v2.final_integration import prepare
+        from v2.test_package_a_transaction import PackageATransactionTests
+        from package_a_transaction import authenticated_blocks
+        self.assertEqual(manifest_status(b'#EXTM3U\n#EXT-X-SESSION-KEY:METHOD=AES-128,URI="key"\n'),"ENCRYPTED")
+        self.assertEqual(manifest_status(b'<MPD><Period><ContentProtection/></Period></MPD>'),"ENCRYPTED")
+        self.assertEqual(manifest_status(b'#EXTM3U\n#EXTINF:4,\na.ts\n'),"CLEAR")
+        good=candidate()
+        self.assertFalse(verified(dict(good,encryption_status="UNKNOWN"),set()))
+        bad=dict(candidate("https://example.invalid/drm"),encrypted=True)
+        self.assertFalse(verified(bad,set()))
+        fixture=PackageATransactionTests()
+        fixture.setUp()
+        adapters={p:(lambda queries:[good,bad]) for p in PROVIDERS}
+        out,_,_,report=prepare(fixture.raw,checksum(fixture.raw),fixture.archives,fixture.secret,adapters)
+        self.assertNotIn(b"https://example.invalid/drm",out)
+        self.assertIn(bad["url_sha256"],authenticated_blocks(report["updated_deleted_archive"],fixture.archives["dedup"],fixture.secret))
+        self.assertFalse(report["published"])
