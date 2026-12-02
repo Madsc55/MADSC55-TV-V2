@@ -534,9 +534,21 @@ def scoped_match(row,index,names,feed_ids,healthy):
     channels=index[0].get(cid,[])
     if len(channels)!=1 or not target_directory_channel(channels[0]):
         return None
+    # No foreign-country metadata searches merely because a Turkish-language tag exists.
+    if not tag_set(channels[0].get("country")) & {"tr","az","tm","kz","uz","kg","cy"}:
+        return None
     return match
 
-def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=True, match_display_names=True):
+def metadata_scope(locked_inventory, observations):
+    """No network until current mandatory exclusions and verified clear target evidence exist."""
+    if locked_inventory is None:
+        return set()
+    from package_a_transaction import mandatory_category_blocks, verified_target
+    blocked=mandatory_category_blocks(locked_inventory)
+    return {row["url_sha256"] for row in observations if verified_target(row,blocked)}
+
+def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=True, match_display_names=True,
+        locked_inventory=None, verified_scope=()):
     raw = PLAYLIST.read_bytes()
     from v2.stage2_unified_runner import history_urls
     from v2.current_playlist_checkpoint import verify
@@ -546,8 +558,10 @@ def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=
     healthy=history_urls(history.read_bytes())
     from v2.discovery_metadata_queue import positive_av
     healthy.update(positive_av(fresh_av))
+    authorized=metadata_scope(locked_inventory,list(fresh_av)+list(verified_scope))
+    healthy.intersection_update(authorized)
     rows = playlist_rows(raw)
-    valid = [r for r in rows if not r.get("invalid") and active_metadata_group(r.get("group"))]
+    valid = [r for r in rows if not r.get("invalid") and active_metadata_group(r.get("group")) and digest(r["url"].encode()) in healthy]
     now = datetime.now(timezone.utc)
     sources = []
     candidates = []
@@ -556,15 +570,15 @@ def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=
     scoped=[]
     try:
         metadata = []
-        for name in ("channels","streams","logos"):
+        for name in ("channels","streams","logos") if valid else ():
             payload = fetch(API + name + ".json",25_000_000)
             obj = json.loads(payload)
             if not isinstance(obj,list):
                 raise ValueError("BAD_DIRECTORY")
             metadata.append(obj)
             sources.append({"source":API+name+".json","sha256":digest(payload),"status":"ok"})
-        index = directory_index(*metadata)
-        names = name_index(index)
+        index = directory_index(*metadata) if valid else ({},{},{})
+        names = name_index(index) if valid else {}
         # Bound feed-specific exclusion to a precomputed set rather than scanning per record.
         feed_ids={cid for claims in index[1].values() for cid,fid in claims if fid}
         for row in valid:
@@ -740,8 +754,12 @@ def main():
     parser.add_argument("--output",type=Path,required=True)
     parser.add_argument("--publisher-batches", type=int, choices=range(1, 11), default=1)
     parser.add_argument("--history",type=Path,required=True)
+    parser.add_argument("--locked",type=Path)
+    parser.add_argument("--verified-scope",type=Path)
     args = parser.parse_args()
-    run(args.output, args.publisher_batches,args.history,match_display_names=True)
+    observations=json.loads(args.verified_scope.read_text()) if args.verified_scope else []
+    run(args.output, args.publisher_batches,args.history,match_display_names=True,
+        locked_inventory=args.locked.read_bytes() if args.locked else None,verified_scope=observations)
 
 if __name__ == "__main__":
     main()

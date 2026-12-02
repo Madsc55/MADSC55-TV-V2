@@ -174,6 +174,8 @@ class Stage1MetadataTests(unittest.TestCase):
         foreign=directory_index([dict(channel,country="DE",languages=["deu"])],self.streams,self.logos)
         self.assertIsNone(scoped_match(self.row,foreign,name_index(foreign),set(),healthy))
         self.assertTrue(target_directory_channel({"country":"DE","languages":["tur"]}))
+        foreign_turkish=directory_index([dict(channel,country="DE",languages=["tur"])],self.streams,self.logos)
+        self.assertIsNone(scoped_match(self.row,foreign_turkish,name_index(foreign_turkish),set(),healthy))
         self.assertFalse(target_directory_channel({"country":"CY","languages":["ell"]}))
         self.assertTrue(target_directory_channel({"country":"CY","languages":["tur"]}))
         self.assertTrue(target_directory_channel({"country":"AZ"}))
@@ -202,10 +204,6 @@ class Stage1MetadataTests(unittest.TestCase):
         self.assertEqual(count,1)
         self.assertEqual(guide.find("programme").get("channel"),"TV.tr")
 
-if __name__ == "__main__":
-    unittest.main()
-
-
     def test_metadata_scope_blocks_archive_before_any_lookup(self):
         from unittest.mock import patch
         from v2.stage1_metadata_refresh import active_metadata_group, scoped_match
@@ -217,3 +215,19 @@ if __name__ == "__main__":
                 self.assertIsNone(scoped_match(dict(self.row,group=group),None,None,None,{digest(self.row["url"].encode())}))
         for group in ("⭐ FAVORİLER 2 (1)","🇹🇷 ULUSAL-HEPSİ (427)","📺 HABER (84)","🕌 DİNİ (22)","🎧 MÜZİK (46)"):
             self.assertTrue(active_metadata_group(group),group)
+
+    def test_clear_target_metadata_scope_exclusions(self):
+        from unittest.mock import patch
+        from v2.stage1_metadata_refresh import metadata_scope
+        from v2.test_block3_turkic_admission import candidate
+        good=candidate()
+        foreign=dict(candidate("https://example.invalid/foreign"),origin="DE",language="tur",speech_review_verified=True)
+        encrypted=dict(candidate("https://example.invalid/drm"),encryption_status="ENCRYPTED")
+        blocked=candidate("https://example.invalid/blocked")
+        unknown=dict(candidate("https://example.invalid/unknown"),encryption_evidence_verified=False)
+        self.assertEqual(metadata_scope(None,[good]),set())
+        with patch("package_a_transaction.mandatory_category_blocks",return_value={blocked["url_sha256"]}):
+            self.assertEqual(metadata_scope(b"fixture",[good,foreign,encrypted,blocked,unknown]),{good["url_sha256"]})
+
+if __name__ == "__main__":
+    unittest.main()
