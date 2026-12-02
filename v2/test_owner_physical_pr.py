@@ -1,0 +1,54 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+from v2.owner_physical_pr import build_proposal, verify_payloads, verify_live, git_blob, PLAYLIST, PARTS, AUTH, REPO
+from v2.playlist_parts_manager import checksum
+from v2.test_block3_turkic_admission import candidate
+
+class OwnerPhysicalPRTests(unittest.TestCase):
+    def test_physical_command_and_live_readback_contract(self):
+        raw=('#EXTM3U\n#EXTINF:-1 group-title="HABER (1)",One\nhttps://example.invalid/1\n'
+             '#EXTINF:-1 group-title="YABANCI ARŞİVİ (1)",Foreign\nhttps://example.invalid/2\n').encode()
+        # Explicit fixture metadata edit; no real foreign channel is probed.
+        evidence=[candidate("https://example.invalid/1")]
+        command='"HABER" kategorisinin 1. sırasındaki kanalın adını "New" olarak değiştir'
+        with tempfile.TemporaryDirectory() as tmp, patch("v2.owner_physical_pr.mandatory_category_blocks",return_value=set()), patch("v2.package_a_transaction.mandatory_category_blocks",return_value=set()):
+            out=Path(tmp)/"proposal"
+            files=build_proposal(raw,command,checksum(raw),b"fixture",evidence,{},"",out)
+            self.assertIn(b",New\n",files[PLAYLIST])
+            self.assertEqual(raw.splitlines()[-2:],files[PLAYLIST].splitlines()[-2:])
+            self.assertEqual((out/PLAYLIST).read_bytes(),files[PLAYLIST])
+            result=verify_payloads(files,checksum(raw))
+            from unittest.mock import Mock
+            c=Mock()
+            c.repo.return_value={"head":{"sha":"head","repo":{"full_name":REPO}},"base":{"ref":"main","sha":"base"},"user":{"login":"Madsc55"}}
+            c.commit.side_effect=lambda sha: {"tree":{"sha":sha+"tree"},"parents":[{"sha":"base"}] if sha=="head" else []}
+            blobs={git_blob(v):v for v in files.values()}
+            blobs[git_blob(raw)]=raw
+            c.tree.side_effect=lambda sha: {PLAYLIST:git_blob(raw)} if sha=="basetree" else {k:git_blob(v) for k,v in files.items()}
+            c.blob.side_effect=blobs.__getitem__
+            self.assertEqual(verify_live(c,1,"head","base",checksum(raw))["result_sha256"],result)
+            c.repo.return_value["head"]["sha"]="wrong"
+            with self.assertRaises(ValueError):
+                verify_live(c,1,"head","base",checksum(raw))
+            broken=dict(files)
+            part=next(p for p in files if p.endswith(".m3u"))
+            broken[part]+=b"corrupt"
+            with self.assertRaises(ValueError):
+                verify_payloads(broken,checksum(raw))
+
+    def test_missing_inventory_and_foreign_rejected_before_output(self):
+        raw=('#EXTM3U\n#EXTINF:-1 group-title="HABER (1)",One\nhttps://example.invalid/1\n'
+             '#EXTINF:-1 group-title="YABANCI ARŞİVİ (1)",Foreign\nhttps://example.invalid/2\n').encode()
+        with tempfile.TemporaryDirectory() as tmp:
+            out=Path(tmp)/"proposal"
+            command='"HABER" kategorisinin 1. sırasındaki kanalın adını "New" olarak değiştir'
+            with self.assertRaises(ValueError):
+                build_proposal(raw,command,checksum(raw),None,[],{},"",out)
+            self.assertFalse(out.exists())
+            with patch("v2.package_a_transaction.mandatory_category_blocks",return_value=set()):
+                with self.assertRaises(ValueError):
+                    build_proposal(raw,'"YABANCI ARŞİVİ" kategorisinin 1. sırasındaki kanalın adını "New" olarak değiştir',checksum(raw),b"fixture",[candidate("https://example.invalid/2")],{},"",out)
+            self.assertFalse(out.exists())
