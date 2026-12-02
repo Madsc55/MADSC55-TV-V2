@@ -16,7 +16,7 @@ from urllib.parse import urlsplit, urljoin
 MAX_MANIFEST = 256_000
 MAX_SAMPLE = 3_000_000
 ALLOWED_PORTS = {80, 443, 8000, 8080, 8443}
-OWNER_IPTV_PORTS = frozenset({8880, 25461})
+OWNER_IPTV_PORTS = frozenset({2082, 2086, 8880, 25461})
 _owner_scope = ContextVar("owner_iptv_scope", default=None)
 
 @contextmanager
@@ -59,9 +59,9 @@ def vetted_target(url):
                 or parsed.username is not None or parsed.password is not None
                 or parsed.fragment or "%" in parsed.netloc):
             raise SafeFetchError("INVALID_URL")
-        port = parsed.port or (443 if parsed.scheme == "https" else 80)
+        port = parsed.port if parsed.port is not None else (443 if parsed.scheme == "https" else 80)
         _check_owner_target(url, parsed)
-        if port not in ALLOWED_PORTS and not (_owner_scope.get() is not None and port in OWNER_IPTV_PORTS):
+        if port not in ALLOWED_PORTS and not (_owner_scope.get() is not None and (port in OWNER_IPTV_PORTS or 1024 <= port <= 65535) and (url == _owner_scope.get()[0] or url in _owner_scope.get()[2])):
             raise SafeFetchError("UNSUPPORTED_PORT")
         host = parsed.hostname
         if (host.lower() in ("localhost", "localhost.localdomain")
