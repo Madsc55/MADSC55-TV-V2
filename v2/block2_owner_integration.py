@@ -40,6 +40,32 @@ def parse_command(text, expected_sha256):
             return dict(authority="OWNER_DIRECT_COMMAND", request=text,
                         expected_sha256=expected_sha256, source=source,
                         channels=[{"position":int(ordinal)}], target=target, action="archive")
+        m = re.fullmatch(r'"([^"\n]+)" kategorisinin (\d+)\. sırasındaki kanalın (adını|URL adresini|logosunu|EPG kimliğini) "([^"\n]+)" olarak değiştir', text)
+        if m:
+            source, ordinal, field, value = m.groups()
+            if int(ordinal) < 1:
+                raise ValueError("Invalid ordinal")
+            field = {"adını":"name","URL adresini":"url","logosunu":"tvg-logo","EPG kimliğini":"tvg-id"}[field]
+            return dict(authority="OWNER_DIRECT_COMMAND", request=text,
+                        expected_sha256=expected_sha256, source=source,
+                        channels=[{"position":int(ordinal)}], changes={field:value}, action="edit")
+        m = re.fullmatch(r'"([^"\n]+)" kanalını "([^"\n]+)" adresiyle "([^"\n]+)" kategorisine ekle', text)
+        if m:
+            name, address, target = m.groups()
+            return dict(authority="OWNER_DIRECT_COMMAND", request=text,
+                        expected_sha256=expected_sha256, name=name, url=address, target=target, action="add")
+        m = re.fullmatch(r'"([^"\n]+)" kanalını "([^"\n]+)" adresiyle yeni "([^"\n]+)" kategorisine ekle', text)
+        if m:
+            name, address, target = m.groups()
+            return dict(authority="OWNER_DIRECT_COMMAND", request=text,
+                        expected_sha256=expected_sha256, name=name, url=address, target=target,
+                        create_category=True, action="add")
+        m = re.fullmatch(r'"([^"\n]+)" kategorisini (gizle|geri yükle)', text)
+        if m:
+            category, verb = m.groups()
+            return dict(authority="OWNER_DIRECT_COMMAND", request=text,
+                        expected_sha256=expected_sha256, category=category,
+                        action={"gizle":"hide_category","geri yükle":"restore_category"}[verb])
         raise ValueError("Unsupported or ambiguous owner command")
     name, target, where, verb = m.groups()
     spec = dict(authority="OWNER_DIRECT_COMMAND", request=text,
