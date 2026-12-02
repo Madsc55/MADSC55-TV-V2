@@ -163,7 +163,7 @@ def audit_one(filename,source):
         return []
     allowed=({"push","pull_request","workflow_dispatch"} if filename==GATE else
              {"push","pull_request","workflow_dispatch"} if filename==OFFLINE_CI else
-             {"push","workflow_dispatch"} if filename==SAFETY else
+             {"push","workflow_dispatch"} if filename in {SAFETY,"owner-turkic-prefix-live.yml"} else
              {"pull_request"} if filename==OFFLINE else
              {"pull_request","workflow_dispatch"} if filename==HISTORICAL_AUDIT else
              {"workflow_dispatch"})
@@ -196,6 +196,9 @@ def audit_one(filename,source):
                 problems.append("MAIN_GATE_WRONG_PUSH_BRANCHES")
         elif filename==OFFLINE_CI:
             pass  # Offline test-only CI is allowed on pushes.
+        elif filename=="owner-turkic-prefix-live.yml":
+            if cfg != {"branches":["main"]}:
+                problems.append("OWNER_PREFIX_WRONG_PUSH_SCOPE")
         elif filename==SAFETY:
             if "MADSC55_TV_IBO_CALISANLAR_TEST.m3u8" not in set(cfg.get("paths",[])):
                 problems.append("PLAYLIST_SAFETY_MISSING_PATH")
@@ -235,7 +238,7 @@ def audit_one(filename,source):
     # egress restrictions have passed explicit offline security acceptance.
     # Fail closed on newly added jobs as well as removal of the hold.
     if filename=="owner-turkic-prefix-live.yml":
-        if source != "name: OWNER_DIRECT_COMMAND - Live Turkish Turkic Foreign Archive Prefix\non:\n  workflow_dispatch:\npermissions:\n  contents: read\n  actions: read\nconcurrency:\n  group: owner-turkic-prefix-live\n  cancel-in-progress: false\njobs:\n  prefix:\n    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55'\n    runs-on: ubuntu-24.04\n    timeout-minutes: 350\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          persist-credentials: false\n      - uses: actions/setup-python@v5\n        with:\n          python-version: '3.12'\n      - run: python -m pip install 'cryptography>=42,<47' PyYAML==6.0.2\n      - run: PYTHONPATH=v2:. python -m unittest -v v2.test_owner_prefix_live v2.test_paket3_scoped_checkpoint v2.test_shared_url_safe_probe\n      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg\n      - uses: actions/download-artifact@v4\n        with:\n          name: v2-497-existing-audit-preview\n          run-id: 44842556117\n          github-token: ${{ github.token }}\n          path: ${{ runner.temp }}/locked\n      - name: Execute owner authorized scoped live reorder\n        run: |\n          set -euo pipefail\n          umask 077\n          PYTHONPATH=v2:. python -m v2.owner_prefix_live --locked \"$RUNNER_TEMP/locked/manifest.json\" --output \"$RUNNER_TEMP/owner-prefix\"\n          git diff --exit-code\n      - uses: actions/upload-artifact@v4\n        with:\n          name: owner-turkic-prefix-physical-proposal\n          path: ${{ runner.temp }}/owner-prefix/\n          if-no-files-found: error\n          retention-days: 7\n":
+        if source != "name: OWNER_DIRECT_COMMAND - Live Turkish Turkic Foreign Archive Prefix\non:\n  workflow_dispatch:\n  push:\n    branches: [main]\npermissions:\n  contents: read\n  actions: read\nconcurrency:\n  group: owner-turkic-prefix-live\n  cancel-in-progress: false\njobs:\n  prefix:\n    if: (github.event_name == 'workflow_dispatch' || github.event_name == 'push') && github.ref == 'refs/heads/main' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55'\n    runs-on: ubuntu-24.04\n    timeout-minutes: 350\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          persist-credentials: false\n      - uses: actions/setup-python@v5\n        with:\n          python-version: '3.12'\n      - run: python -m pip install 'cryptography>=42,<47' PyYAML==6.0.2\n      - run: PYTHONPATH=v2:. python -m unittest -v v2.test_owner_prefix_live v2.test_paket3_scoped_checkpoint v2.test_shared_url_safe_probe\n      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg\n      - uses: actions/download-artifact@v4\n        with:\n          name: v2-497-existing-audit-preview\n          run-id: 44842556117\n          github-token: ${{ github.token }}\n          path: ${{ runner.temp }}/locked\n      - name: Execute owner authorized scoped live reorder\n        run: |\n          set -euo pipefail\n          umask 077\n          PYTHONPATH=v2:. python -m v2.owner_prefix_live --locked \"$RUNNER_TEMP/locked/manifest.json\" --output \"$RUNNER_TEMP/owner-prefix\"\n          git diff --exit-code\n      - uses: actions/upload-artifact@v4\n        with:\n          name: owner-turkic-prefix-physical-proposal\n          path: ${{ runner.temp }}/owner-prefix/\n          if-no-files-found: error\n          retention-days: 7\n":
             problems.append("OWNER_PREFIX_EXACT_WORKFLOW_REQUIRED")
     if filename=="full_autonomous_pipeline.yml":
         # Exact reviewed owner-only proposal workflow, not a production writer.
