@@ -23,3 +23,32 @@ class TurkicAdmissionTests(unittest.TestCase):
         with self.assertRaises(ValueError): admit(self.raw,[row],None,checksum(self.raw))
     def test_quality_mixed_rejected(self):
         with self.assertRaises(ValueError): quality_order([candidate()],set())
+
+    def test_owner_dns_failure_does_not_abort_or_admit(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from v2 import owner_turkic_live as live
+        from v2.shared_url_safe_probe import SafeFetchError
+        urls = ["https://example.invalid/first.m3u8",
+                "https://example.invalid/second.m3u8"]
+        index = ({"TR1": [{"name": "First", "country": "TR"}],
+                  "TR2": [{"name": "Second", "country": "TR"}]},
+                 {urls[0]: {("TR1", "")}, urls[1]: {("TR2", "")}})
+        with tempfile.TemporaryDirectory() as tmp, \
+             patch.object(live, "fetch", return_value=b"[]"), \
+             patch.object(live, "directory_index", return_value=index), \
+             patch.object(live, "target_directory_channel", return_value=True), \
+             patch.object(live, "get_quality_decoder", return_value="ffmpeg"), \
+             patch.object(live, "publisher_identity", side_effect=[
+                 SafeFetchError("DNS_UNVERIFIED"), {}]) as identity, \
+             patch.object(live, "bounded_get") as probe:
+            receipt = live.run(self.raw, set(), Path(tmp) / "proposal")
+            self.assertEqual(identity.call_count, 2)
+            probe.assert_not_called()
+            self.assertEqual(receipt["safe_fetch_failures"], 1)
+            self.assertEqual(receipt["publisher_candidates_checked"], 2)
+            self.assertEqual(receipt["added"], 0)
+            self.assertEqual(receipt["base_sha256"], receipt["result_sha256"])
+            self.assertFalse(receipt["published"])
