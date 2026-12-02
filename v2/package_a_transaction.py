@@ -17,7 +17,47 @@ def authenticated_blocks(deleted, dedup, secret):
         raise ValueError("Both authenticated exclusion archives required")
     return exclusion_index(deleted,secret) | dead_exclusions(dedup,secret)
 
-def prepare_transaction(raw, spec, secret, archives, candidates=None):
+def mandatory_category_blocks(locked_inventory):
+    """Read only the existing exclusion identities; never probe or change them."""
+    from v2.full_autonomous_pipeline import HISTORICAL_MANIFEST_SHA256
+    import re
+    if not isinstance(locked_inventory, bytes) or checksum(locked_inventory) != HISTORICAL_MANIFEST_SHA256:
+        raise ValueError("Missing or invalid pinned 685 exclusion inventory")
+    queue = json.loads(locked_inventory)["retry_queue"]
+    hashes = [row["url_sha256"] for row in queue]
+    if len(hashes) != 685 or any(not isinstance(h, str) or not re.fullmatch(r"[a-f0-9]{64}", h) for h in hashes):
+        raise ValueError("Incomplete locked inventory")
+    quarantine = json.loads((Path(__file__).resolve().parent / "archives/test001_quarantined_48.json").read_text())["entries"]
+    if len(quarantine) != 48 or any(not isinstance(row.get("url"), str) or not row["url"] for row in quarantine):
+        raise ValueError("Incomplete quarantine")
+    return set(hashes) | {checksum(row["url"].encode()) for row in quarantine}
+
+
+def scoped_category_order(raw, spec, blocked, observations, locked_inventory):
+    """Reorder only verified active clear target records; preserve all others at exact positions."""
+    from channel_command_engine import grouped, lookup_category, record_url, parts_for
+    from v2.stage1_metadata_refresh import active_metadata_group
+    from v2.block3_turkic_admission import verified
+    blocked = blocked | mandatory_category_blocks(locked_inventory)
+    header, buckets, labels = grouped(raw)
+    order = [lookup_category(n, buckets) for n in spec["order"]]
+    if Counter(order) != Counter(buckets):
+        raise ValueError("Category conservation failure")
+    evidence = {row["url_sha256"] for row in (observations or ()) if verified(row, blocked)}
+    before = [(g, record) for g, records in buckets.items() for record in records]
+    after = [(g, record) for g in order for record in buckets[g]]
+    for old, new in zip(before, after):
+        if old == new:
+            continue
+        for g, record in (old, new):
+            if not active_metadata_group(labels[g]) or checksum(record_url(record).encode()) not in evidence:
+                raise ValueError("Category order would affect a protected or unverified record")
+    result = header + b"".join(record for _, record in after)
+    parts, manifest = parts_for(result, checksum(raw))
+    return result, parts, manifest
+
+
+def prepare_transaction(raw, spec, secret, archives, candidates=None, *, locked_inventory=None):
     require_owner(spec)
     if spec.get("expected_sha256") != checksum(raw):
         raise ValueError("Stale owner request")
@@ -32,7 +72,9 @@ def prepare_transaction(raw, spec, secret, archives, candidates=None):
     updated = dict(archives)
     if action in ("move","copy","reorder","recount","archive"):
         result, parts, manifest, _, _ = proposal(raw,spec)
-    elif action in ("add","edit","category_reorder"):
+    elif action == "category_reorder":
+        result, parts, manifest = scoped_category_order(raw,spec,blocked,candidates,locked_inventory)
+    elif action in ("add","edit"):
         result, parts, manifest = prepare_edit(raw,spec,blocked)
     elif action in ("hide_category","restore_category"):
         result,parts,manifest,updated["categories"] = transform(raw,spec,secret,archives.get("categories"))
@@ -63,8 +105,8 @@ def prepare_transaction(raw, spec, secret, archives, candidates=None):
     authenticated_blocks(updated["deleted"],updated["dedup"],secret)
     return result,parts,manifest,updated
 
-def materialize_transaction(raw,spec,secret,archives,output,candidates=None):
-    result,parts,manifest,updated=prepare_transaction(raw,spec,secret,archives,candidates)
+def materialize_transaction(raw,spec,secret,archives,output,candidates=None, *, locked_inventory=None):
+    result,parts,manifest,updated=prepare_transaction(raw,spec,secret,archives,candidates,locked_inventory=locked_inventory)
     from foreign_archive_apply import materialize
     output=Path(output)
     receipt={"operation":spec["action"],"base_sha256":checksum(raw),"result_sha256":checksum(result),
