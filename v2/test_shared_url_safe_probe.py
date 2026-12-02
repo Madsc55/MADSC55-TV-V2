@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Offline safety and PAT/PMT acceptance for bounded untrusted-IPTV sampling."""
 import json
+from hashlib import sha256
 import socket
 import unittest
 from unittest.mock import patch
 
 from shared_url_safe_probe import (
     SafeFetchError, bounded_get, vetted_target, sample_transport_stream,
-    program_table, inspect_url,
+    program_table, inspect_url, owner_iptv_scope,
 )
 from shared_url_live_review import review
 
@@ -87,6 +88,44 @@ class SampleSafetyTests(unittest.TestCase):
              patch("shared_url_safe_probe.PinnedHTTP", Conn):
             with self.assertRaisesRegex(SafeFetchError, "REDIRECT_BLOCKED"):
                 bounded_get("http://public.example/x")
+
+    def test_scoped_iptv_ports_and_protected_redirects(self):
+        root = "https://public.example:8880/live.m3u8"
+        blocked = "https://public.example:25461/blocked.m3u8"
+        with patch("shared_url_safe_probe.socket.getaddrinfo",
+                   return_value=[(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("8.8.8.8", 443))]):
+            with self.assertRaisesRegex(SafeFetchError, "UNSUPPORTED_PORT"):
+                vetted_target(root)
+            with owner_iptv_scope(root, {sha256(blocked.encode()).hexdigest()}, {root}):
+                self.assertEqual(vetted_target(root)[2], 8880)
+                self.assertEqual(vetted_target("https://public.example:25461/live.m3u8")[2], 25461)
+                with self.assertRaisesRegex(SafeFetchError, "PROTECTED_URL"):
+                    vetted_target(blocked)
+                with self.assertRaisesRegex(SafeFetchError, "UNVERIFIED_REDIRECT_ORIGIN"):
+                    vetted_target("https://other.example/live.m3u8")
+            with self.assertRaisesRegex(SafeFetchError, "UNSUPPORTED_PORT"):
+                vetted_target(root)
+
+    def test_scoped_redirect_returns_final_manifest_url(self):
+        from unittest.mock import Mock
+        root = "https://public.example/live.m3u8"
+        target = "https://public.example:8880/new/live.m3u8"
+        first, second = Mock(status=302), Mock(status=200)
+        first.getheader.return_value = target
+        second.getheader.return_value = "identity"
+        second.read.return_value = b"#EXTM3U"
+        connections = [Mock(), Mock()]
+        connections[0].getresponse.return_value = first
+        connections[1].getresponse.return_value = second
+        with patch("shared_url_safe_probe.socket.getaddrinfo",
+                   return_value=[(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("8.8.8.8", 443))]), \
+             patch("shared_url_safe_probe.PinnedHTTPS", side_effect=connections) as factory:
+            with owner_iptv_scope(root, set(), {root}):
+                self.assertEqual(bounded_get(root, return_final=True), (b"#EXTM3U", target))
+            self.assertEqual(factory.call_count, 2)
+            self.assertEqual(factory.call_args_list[1].args[1], 8880)
+            for conn in connections:
+                conn.close.assert_called_once()
 
     def test_hls_segments_resolve_relative_and_do_not_fetch_keys(self):
         master = "https://public.example/master.m3u8"
