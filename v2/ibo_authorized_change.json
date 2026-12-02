@@ -1,18 +1,11 @@
 {
-  "base_sha256": "a37f16d6aeca60b8575069eaa7aae1d7c3aa8a373f0452972615d47fb795fb1e",
-  "result_sha256": "557544617e37dae2d158f4e47b44f1651cea6c9e90fb35c1fc794ba44c7c4426",
-  "operation": "move",
-  "request": "Yabancı arşivde 16. sıradan 25. sıraya kadar olan bölümü ANA ARŞİV'e taşı.",
+  "base_sha256": "557544617e37dae2d158f4e47b44f1651cea6c9e90fb35c1fc794ba44c7c4426",
+  "result_sha256": "5fb8e0170a6dbd956cbd2086ca083ca61b9a42243916e3b031350d8c1cb1b078",
+  "operation": "reorder",
+  "request": "Aşama 2 madde 12: KANAL D2 (360P) kaydını YABANCI ARŞİVİ içinde GS TV (576P) yerine 4. sıraya taşı; GS TV kaydını silmeden POWERHD sonrasına al. Önceden ANA ARŞİV'e taşınan 8 kayıt yerinde kalacak.",
   "channels": [
-    "EURONEWS RUSSİAN TR",
-    "CGTN Documentary",
-    "Helwa TV (1080p)",
-    "Discovering China",
-    "Al Rafidain (720p) [Not 24/7]",
-    "Alvin Channel TV (360p) [Not 24/7]",
-    "AUTO PLUS",
-    "31 KANAL (576P)",
-    "NVK SAKHA (1080P) [NOT 24/7]",
-    "Ala-Too 24 (480p)"
+    "KANAL D2 (360P)",
+    "POWERHD (720P)",
+    "GS TV (576P)"
   ]
 }
