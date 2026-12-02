@@ -41,7 +41,7 @@ def scoped_category_order(raw, spec, blocked, observations, locked_inventory):
     blocked = blocked | mandatory_category_blocks(locked_inventory)
     header, buckets, labels = grouped(raw)
     order = [lookup_category(n, buckets) for n in spec["order"]]
-    if Counter(order) != Counter(buckets):
+    if Counter(order) != Counter(buckets.keys()):
         raise ValueError("Category conservation failure")
     evidence = {row["url_sha256"] for row in (observations or ()) if verified(row, blocked)}
     before = [(g, record) for g, records in buckets.items() for record in records]
