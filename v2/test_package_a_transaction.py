@@ -73,3 +73,25 @@ class PackageATransactionTests(unittest.TestCase):
         spec=parse_command('"New" kanalını "https://example.invalid/foreign" adresiyle "YABANCI ARŞİVİ" kategorisine ekle',checksum(raw))
         with self.assertRaises(ValueError):
             prepare_transaction(raw,spec,self.secret,archives)
+
+    def test_explicit_turkish_category_order(self):
+        from block2_owner_integration import parse_command
+        from channel_command_engine import grouped, key, record_url
+        from playlist_parts_manager import split_records
+        from collections import Counter
+        raw = self.raw
+        command = 'Kategorileri "ANA ARŞİV", "YEDEKLER", "A" sırasına göre düzenle'
+        spec = parse_command(command, checksum(raw))
+        result, parts, manifest, archives = prepare_transaction(raw, spec, self.secret, self.archives)
+        self.assertEqual(list(grouped(result)[1]), [key("ANA ARŞİV"), key("YEDEKLER"), key("A")])
+        self.assertEqual(Counter(map(record_url, split_records(raw)[1])),
+                         Counter(map(record_url, split_records(result)[1])))
+        self.assertEqual(archives, self.archives)
+        self.assertEqual(bytes.fromhex(manifest["header_hex"]) + b"".join(
+            parts[e["file"]] for e in manifest["entries"]), result)
+        for invalid in ('Kategorileri "A", "A", "YEDEKLER" sırasına göre düzenle',
+                        'Kategorileri "A", "YEDEKLER" sırasına göre düzenle'):
+            with self.assertRaises(ValueError):
+                prepare_transaction(raw, parse_command(invalid, checksum(raw)), self.secret, self.archives)
+        with self.assertRaises(ValueError):
+            prepare_transaction(result, spec, self.secret, self.archives)
