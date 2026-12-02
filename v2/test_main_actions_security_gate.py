@@ -280,6 +280,7 @@ class ExactMcTvPairRemovalTest(unittest.TestCase):
 
 class OwnerPrefixPushTest(unittest.TestCase):
     def test_exact_owner_main_push_only(self):
+        from main_actions_security_gate import ROOT, audit_one
         source=(ROOT/".github/workflows/owner-turkic-prefix-live.yml").read_text(encoding="utf-8")
         self.assertEqual(audit_one("owner-turkic-prefix-live.yml",source),[])
         for changed in (source.replace("branches: [main]","branches: ['**']"),
