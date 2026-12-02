@@ -8,7 +8,7 @@ import subprocess
 import http.client
 import json
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, urljoin
 from collections import Counter
 from v2.playlist_parts_manager import PLAYLIST, PARTS, MANIFEST, checksum, split_records, category
 from v2.channel_command_engine import key, record_url, record_name
@@ -18,7 +18,7 @@ from v2.stage1_metadata_refresh import fetch, directory_index, directory_match, 
 from v2.stage2_unified_runner import publisher_identity
 from v2.block3_turkic_admission import ORIGINS, allowed, verified
 from v2.clear_stream_policy import manifest_status
-from shared_url_safe_probe import bounded_get, SafeFetchError, owner_iptv_scope
+from shared_url_safe_probe import bounded_get, SafeFetchError, owner_iptv_scope, vetted_target
 from v2.shared_url_safe_probe import SafeFetchError as PackageSafeFetchError
 from v2.turkish_hls_safe_segments import parse_hls_media_playlist
 from v2.foreign_archive_apply import materialize
@@ -75,6 +75,52 @@ def retry_public_read(read, *args):
 def retry_publisher_read(url, limit, timeout):
     return retry_public_read(fetch,url,limit,max(timeout,12))
 
+def clear_hls_tree(url, read=None):
+    """Prove every advertised variant clear before admission; never fetch keys."""
+    read = read or (lambda u: retry_public_read(
+        lambda address,limit,timeout: bounded_get(address,limit,timeout,return_final=True),
+        u,65536,12))
+    visited=set()
+    def visit(address,depth):
+        if depth>2 or len(visited)>=16 or address in visited:
+            raise SafeFetchError("HLS_TREE_LIMIT")
+        visited.add(address)
+        data,final=read(address)
+        status=manifest_status(data)
+        if status=="ENCRYPTED":
+            raise SafeFetchError("ENCRYPTED_HLS_UNSUPPORTED")
+        if status=="CLEAR":
+            parse_hls_media_playlist(data,final)
+            return
+        try:
+            lines=[line.strip() for line in data.decode("utf-8-sig").splitlines() if line.strip()]
+        except UnicodeError:
+            raise SafeFetchError("UNKNOWN_HLS_FORMAT") from None
+        if not lines or lines[0]!="#EXTM3U":
+            raise SafeFetchError("UNKNOWN_HLS_FORMAT")
+        pending=False
+        variants=[]
+        for line in lines[1:]:
+            if pending:
+                if line.startswith("#"):
+                    raise SafeFetchError("INVALID_HLS_MASTER")
+                variants.append(urljoin(final,line))
+                pending=False
+            elif line.startswith("#EXT-X-STREAM-INF:"):
+                pending=True
+            elif line=="#EXT-X-INDEPENDENT-SEGMENTS" or re.fullmatch(r"#EXT-X-VERSION:[0-9]{1,2}",line):
+                continue
+            else:
+                raise SafeFetchError("UNSUPPORTED_HLS_MASTER_TAG")
+        if pending or not variants or len(variants)>8 or len(set(variants))!=len(variants):
+            raise SafeFetchError("INVALID_HLS_MASTER")
+        for variant in variants:
+            if urlsplit(final).scheme=="https" and urlsplit(variant).scheme!="https":
+                raise SafeFetchError("HTTPS_DOWNGRADE_BLOCKED")
+            visit(variant,depth+1)
+    visit(url,0)
+    return True
+
 def collect(raw, index, blocked, decoder):
     observations=[]
     counts=Counter()
@@ -93,12 +139,7 @@ def collect(raw, index, blocked, decoder):
             same_feed={url for url, other in index[1].items() if other==claims and len(claims)==1}
             with owner_iptv_scope(row["url"],blocked,same_feed):
                 phase="initial_manifest"
-                initial,initial_url=retry_public_read(lambda url,limit,timeout: bounded_get(url,limit,timeout,return_final=True),row["url"],65536,12)
-                if manifest_status(initial)!="CLEAR":
-                    counts["not_clear_or_unknown"]+=1
-                    continue
-                phase="initial_hls_policy"
-                parse_hls_media_playlist(initial,initial_url)
+                clear_hls_tree(row["url"])
                 phase="av_decode"
                 result=review(row,decoder,set())
                 for rnd in result["rounds"]:
@@ -108,12 +149,10 @@ def collect(raw, index, blocked, decoder):
                             status="UNKNOWN"
                         counts["av_status_"+status]+=1
                 phase="final_manifest"
-                final,final_url=retry_public_read(lambda url,limit,timeout: bounded_get(url,limit,timeout,return_final=True),row["url"],65536,12)
-                if manifest_status(final)!="CLEAR" or any("ENCRYPT" in str(e.get("status","")) or "DRM" in str(e.get("status","")) for rnd in result["rounds"] for e in rnd["evidence"]):
+                clear_hls_tree(row["url"])
+                if any("ENCRYPT" in str(e.get("status","")) or "DRM" in str(e.get("status","")) for rnd in result["rounds"] for e in rnd["evidence"]):
                     counts["not_clear_or_unknown"]+=1
                     continue
-                phase="final_hls_policy"
-                parse_hls_media_playlist(final,final_url)
                 result.update(row,encryption_status="CLEAR",encryption_evidence_verified=True,encryption_url_sha256=row["url_sha256"])
                 if verified(result,blocked):
                     observations.append(result)
