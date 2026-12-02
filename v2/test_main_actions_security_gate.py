@@ -90,11 +90,15 @@ class MainActionsGateTests(unittest.TestCase):
         self.assertIn("CI_PUBLISHER_FORBIDDEN",audit_one(OFFLINE_CI,
             source.replace("name: Offline CI", "name: Offline CI\n# V2_PLAYLIST_PUBLISH_TOKEN", 1)))
 
-    def test_stage2_publisher_exact_scope(self):
+    def test_stage2_publisher_retired(self):
         from main_actions_security_gate import ROOT, OFFLINE_CI
         source=(ROOT/".github/workflows/ci.yml").read_text(encoding="utf-8")
-        self.assertIn("STAGE2_PUBLISHER_SCOPE_CHANGED", audit_one(OFFLINE_CI, source+"\n# V2_PLAYLIST_PUBLISH_TOKEN\n"))
-        self.assertIn("STAGE2_PUBLISHER_SCOPE_CHANGED", audit_one(OFFLINE_CI, source.replace("HEAD:refs/heads/bot/stage2-pinned-wave", "HEAD:main")))
+        for job in ("foreign-archive-plan", "foreign-archive-audit", "foreign-archive-wave-review",
+                    "stage2-owner-publication", "stage2-pinned-wave-materialization",
+                    "encrypted-foreign-audit", "encrypted-archive-materialization"):
+            self.assertNotIn("\n  "+job+":",source)
+        self.assertNotIn("schedule:",source)
+        self.assertEqual(audit_one(OFFLINE_CI,source),[])
 
     def test_manual_readonly_allowed(self):
         self.assertEqual(audit_one("v2-world-discovery.yml",fixture()),[])
