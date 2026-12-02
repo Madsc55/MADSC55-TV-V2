@@ -2,14 +2,6 @@ name: Full Autonomous Discovery and Acceptance
 on:
   workflow_dispatch:
     inputs:
-      archive_artifact_id:
-        description: 'Authenticated DELETED_BROKEN_ARCHIVE and DEDUP_ARCHIVE artifact ID'
-        required: false
-        type: string
-      archive_artifact_sha256:
-        description: 'SHA-256 of exact archive artifact ZIP'
-        required: false
-        type: string
       max_candidates:
         description: 'Maximum new candidates per run (1–3)'
         default: '1'
@@ -43,69 +35,13 @@ jobs:
           run-id: 44842556117
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/locked
-      - name: Authenticate exact archive transport
-        env:
-          GH_TOKEN: ${{ github.token }}
-          ARCHIVE_ID: ${{ inputs.archive_artifact_id }}
-          ARCHIVE_SHA: ${{ inputs.archive_artifact_sha256 }}
-        run: |
-          set -euo pipefail
-          umask 077
-          if [[ -z "$ARCHIVE_ID" && -z "$ARCHIVE_SHA" ]]; then
-            gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100&name=authenticated-admission-archives" > "$RUNNER_TEMP/archive-index.json"
-            python - <<'PY'
-          import json, os, re
-          from pathlib import Path
-          root=Path(os.environ["RUNNER_TEMP"])
-          data=(root/"archive-index.json").read_text()
-          decoder=json.JSONDecoder()
-          items=[]
-          while data.strip():
-              page, end=decoder.raw_decode(data.lstrip())
-              data=data.lstrip()[end:]
-              items.extend(a for a in page["artifacts"] if a["name"]=="authenticated-admission-archives")
-          if not items:
-              raise ValueError("No authenticated admission archive artifact; refusing empty blacklist")
-          latest=max(items,key=lambda a:a["id"])
-          if latest["expired"] or not re.fullmatch(r"sha256:[a-f0-9]{64}",latest.get("digest") or ""):
-              raise ValueError("Latest archive unavailable or missing digest; refusing stale fallback")
-          run=latest.get("workflow_run") or {}
-          if run.get("head_branch")!="main" or run.get("head_repository_id")!=int(os.environ["GITHUB_REPOSITORY_ID"]):
-              raise ValueError("Untrusted archive origin")
-          (root/"archive-selection").write_text(str(latest["id"])+"\\n"+latest["digest"][7:]+"\n"+str(run["id"])+"\n")
-          PY
-            mapfile -t selection < "$RUNNER_TEMP/archive-selection"
-            ARCHIVE_ID="${selection[0]}"
-            ARCHIVE_SHA="${selection[1]}"
-            gh api "repos/$GITHUB_REPOSITORY/actions/runs/${selection[2]}" --jq '. | select(.conclusion=="success" and .actor.login=="Madsc55" and .head_branch=="main") | .id' | grep -Fx "${selection[2]}"
-          fi
-          [[ "$ARCHIVE_ID" =~ ^[0-9]+$ ]]
-          [[ "$ARCHIVE_SHA" =~ ^[a-f0-9]{64}$ ]]
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARCHIVE_ID/zip" > "$RUNNER_TEMP/archives.zip"
-          echo "$ARCHIVE_SHA  $RUNNER_TEMP/archives.zip" | sha256sum --check
-          python - <<'PY'
-          import os
-          from pathlib import Path
-          from zipfile import ZipFile
-          root=Path(os.environ["RUNNER_TEMP"])
-          out=root/"archives"
-          out.mkdir()
-          with ZipFile(root/"archives.zip") as z:
-              if sorted(z.namelist())!=["dedup.enc","deleted.enc"]:
-                  raise ValueError("Unexpected archive members")
-              for item in z.infolist():
-                  if item.file_size>64*1024*1024:
-                      raise ValueError("Archive exceeds limit")
-                  (out/item.filename).write_bytes(z.read(item))
-          PY
       - name: Discover and prepare verified additions to canonical YEDEKLER
         env:
-          V2_ARCHIVE_PASSPHRASE: ${{ secrets.V2_ARCHIVE_PASSPHRASE }}
           MAX_CANDIDATES: ${{ inputs.max_candidates }}
         run: |
           set -euo pipefail
           umask 077
-          PYTHONPATH=v2:. python -m v2.owner_turkic_live --archives "$RUNNER_TEMP/archives" --locked "$RUNNER_TEMP/locked/manifest.json" --output "$RUNNER_TEMP/proposal" --limit "$MAX_CANDIDATES"
+          PYTHONPATH=v2:. python -m v2.owner_turkic_live --locked "$RUNNER_TEMP/locked/manifest.json" --output "$RUNNER_TEMP/proposal" --limit "$MAX_CANDIDATES"
           git diff --exit-code
       - uses: actions/upload-artifact@v4
         with:
