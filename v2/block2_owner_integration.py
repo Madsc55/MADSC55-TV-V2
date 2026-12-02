@@ -66,6 +66,11 @@ def parse_command(text, expected_sha256):
             return dict(authority="OWNER_DIRECT_COMMAND", request=text,
                         expected_sha256=expected_sha256, category=category,
                         action={"gizle":"hide_category","geri yükle":"restore_category"}[verb])
+        m = re.fullmatch(r'Kategorileri ("[^"\n]+"(?:\s*,\s*"[^"\n]+")*) sırasına göre düzenle', text)
+        if m:
+            order = re.findall(r'"([^"\n]+)"', m.group(1))
+            return dict(authority="OWNER_DIRECT_COMMAND", request=text,
+                        expected_sha256=expected_sha256, order=order, action="category_reorder")
         raise ValueError("Unsupported or ambiguous owner command")
     name, target, where, verb = m.groups()
     spec = dict(authority="OWNER_DIRECT_COMMAND", request=text,
