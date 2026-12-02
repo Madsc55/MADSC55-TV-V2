@@ -73,3 +73,36 @@ class PackageATransactionTests(unittest.TestCase):
         spec=parse_command('"New" kanalını "https://example.invalid/foreign" adresiyle "YABANCI ARŞİVİ" kategorisine ekle',checksum(raw))
         with self.assertRaises(ValueError):
             prepare_transaction(raw,spec,self.secret,archives)
+
+    def test_explicit_turkish_category_order(self):
+        from block2_owner_integration import parse_command
+        from channel_command_engine import grouped, key
+        from playlist_parts_manager import split_records
+        raw = ('#EXTM3U\n#EXTINF:-1 group-title="HABER (1)",One\nhttps://example.invalid/1\n'
+               '#EXTINF:-1 group-title="SPOR (1)",Two\nhttps://example.invalid/2\n'
+               '#EXTINF:-1 group-title="YABANCI ARŞİVİ (1)",Foreign\nhttps://example.invalid/3\n').encode()
+        command = 'Kategorileri "SPOR", "HABER", "YABANCI ARŞİVİ" sırasına göre düzenle'
+        spec = parse_command(command, checksum(raw))
+        evidence = [candidate("https://example.invalid/1"), candidate("https://example.invalid/2")]
+        with self.assertRaises(ValueError):
+            prepare_transaction(raw, spec, self.secret, self.archives, evidence)
+        with patch("package_a_transaction.mandatory_category_blocks", return_value=set()):
+            result, parts, manifest, archives = prepare_transaction(raw, spec, self.secret, self.archives, evidence)
+            self.assertEqual(list(grouped(result)[1]), [key("SPOR"), key("HABER"), key("YABANCI ARŞİVİ")])
+            self.assertEqual(split_records(result)[1], [split_records(raw)[1][1], split_records(raw)[1][0], split_records(raw)[1][2]])
+            self.assertEqual(archives, self.archives)
+            self.assertEqual(bytes.fromhex(manifest["header_hex"]) + b"".join(
+                parts[e["file"]] for e in manifest["entries"]), result)
+            for invalid in ('Kategorileri "HABER", "HABER", "YABANCI ARŞİVİ" sırasına göre düzenle',
+                            'Kategorileri "HABER", "SPOR" sırasına göre düzenle',
+                            'Kategorileri "YABANCI ARŞİVİ", "SPOR", "HABER" sırasına göre düzenle'):
+                with self.assertRaises(ValueError):
+                    prepare_transaction(raw, parse_command(invalid, checksum(raw)), self.secret, self.archives, evidence)
+            for bad in (dict(evidence[0], origin="US"), dict(evidence[0], encryption_status="ENCRYPTED"), dict(evidence[0], encryption_evidence_verified=False)):
+                with self.assertRaises(ValueError):
+                    prepare_transaction(raw, spec, self.secret, self.archives, [bad, evidence[1]])
+            with self.assertRaises(ValueError):
+                prepare_transaction(result, spec, self.secret, self.archives, evidence)
+        with patch("package_a_transaction.mandatory_category_blocks", return_value={evidence[0]["url_sha256"]}):
+            with self.assertRaises(ValueError):
+                prepare_transaction(raw, spec, self.secret, self.archives, evidence)
