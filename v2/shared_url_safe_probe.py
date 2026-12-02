@@ -132,14 +132,17 @@ def sample_transport_stream(url, fetch=bounded_get):
     current = url
     for _ in range(3):
         chunk = fetch(current, MAX_SAMPLE)
+        from v2.clear_stream_policy import manifest_status
+        if manifest_status(chunk) == "ENCRYPTED":
+            raise SafeFetchError("ENCRYPTED_HLS_UNSUPPORTED")
         if not chunk.lstrip().startswith(b"#EXTM3U"):
             return chunk
         if len(chunk) > MAX_MANIFEST:
             raise SafeFetchError("HLS_MANIFEST_TOO_LARGE")
         text = chunk.decode("utf-8-sig", errors="replace")
         lines = [line.strip() for line in text.splitlines() if line.strip()]
-        if any(line.startswith("#EXT-X-KEY:") and "METHOD=NONE" not in line
-               for line in lines):
+        from v2.clear_stream_policy import manifest_status
+        if manifest_status(chunk) == "ENCRYPTED":
             raise SafeFetchError("ENCRYPTED_HLS_UNSUPPORTED")
         if any(line.startswith("#EXT-X-MAP:") for line in lines):
             raise SafeFetchError("FMP4_UNSUPPORTED")
