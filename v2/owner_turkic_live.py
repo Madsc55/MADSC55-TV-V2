@@ -1,5 +1,5 @@
 """Owner-triggered, bounded official catalogue discovery using existing admission.
-Only authenticated archive inputs; never test known/locked URLs; never publish main.
+Owner-authorized legacy archive independence; preserve mandatory 685/48 exclusions.
 """
 import argparse,json,hashlib
 from pathlib import Path
@@ -10,14 +10,18 @@ from v2.clear_stream_policy import manifest_status,reject_encrypted_candidates
 from v2.shared_url_safe_probe import bounded_get
 from v2.turkish_hls_safe_segments import parse_hls_media_playlist
 from v2.block3_turkic_admission import allowed,verified
-from package_a_transaction import authenticated_blocks,materialize_transaction
+from v2.block3_turkic_admission import admit
+from foreign_archive_apply import materialize
+from v2.clear_stream_policy import encrypted
 from channel_command_engine import record_url
 from playlist_parts_manager import PLAYLIST,split_records,checksum
 from nonforeign_fresh_full import review
 from yedekler_quality_review import get_quality_decoder
 
-def run(raw,archives,secret,locked,output,limit=1):
-    blocked=authenticated_blocks(archives["deleted"],archives["dedup"],secret)|set(locked)
+def run(raw,locked,output,limit=1):
+    if locked is None:
+        raise ValueError('Mandatory exclusions missing')
+    blocked=set(locked)
     known={record_url(r) for r in split_records(raw)[1]}
     channels=json.loads(fetch("https://iptv-org.github.io/api/channels.json",25000000))
     streams=json.loads(fetch("https://iptv-org.github.io/api/streams.json",25000000))
@@ -71,10 +75,12 @@ def run(raw,archives,secret,locked,output,limit=1):
                 rows.append(result)
         except (ValueError,OSError,TimeoutError):
             continue
-    spec=dict(authority="OWNER_DIRECT_COMMAND",request="Owner clear Turkish/Turkic discovery to existing YEDEKLER",action="admit",expected_sha256=checksum(raw))
-    receipt=materialize_transaction(raw,spec,secret,archives,output,rows)
-    receipt["attempted"]=tried
-    receipt["added"]=receipt["records_after"]-receipt["records_before"]
+    # Owner explicitly retired legacy archive dependency. Never admit encrypted rows.
+    rejected={r["url_sha256"] for r in rows if encrypted(r)}
+    proposed,parts,manifest,stats=admit(raw,rows,blocked|rejected,checksum(raw))
+    receipt=dict(operation="admit",request="Owner clear Turkish/Turkic discovery to existing YEDEKLER",base_sha256=checksum(raw),result_sha256=checksum(proposed),channels=[])
+    materialize(output,(proposed,receipt,parts,manifest))
+    receipt.update(attempted=tried,added=stats["added"],legacy_archive_required=False,mandatory_exclusions=len(blocked),encrypted_rejected=len(rejected),published=False)
     receipt["main_unchanged"]=True
     (output/"receipt.json").write_text(json.dumps(receipt,sort_keys=True))
     return receipt
@@ -82,12 +88,10 @@ def run(raw,archives,secret,locked,output,limit=1):
 def main():
     import os
     p=argparse.ArgumentParser()
-    p.add_argument("--archives",type=Path,required=True)
     p.add_argument("--locked",type=Path,required=True)
     p.add_argument("--output",type=Path,required=True)
     p.add_argument("--limit",type=int,default=1)
     a=p.parse_args()
-    secret=os.environ.pop("V2_ARCHIVE_PASSPHRASE","")
     raw=PLAYLIST.read_bytes()
     from v2.full_autonomous_pipeline import HISTORICAL_MANIFEST_SHA256
     locked_bytes=a.locked.read_bytes()
@@ -101,8 +105,7 @@ def main():
     if len(quarantine)!=48:
         raise ValueError("Incomplete quarantine")
     blocked.update(checksum(row["url"].encode()) for row in quarantine)
-    archives={n:(a.archives/(n+".enc")).read_bytes() for n in ("deleted","dedup")}
-    receipt=run(raw,archives,secret,blocked,a.output,min(3,max(1,a.limit)))
+    receipt=run(raw,blocked,a.output,min(3,max(1,a.limit)))
     if PLAYLIST.read_bytes()!=raw:
         raise ValueError("Canonical playlist changed")
     print(json.dumps(receipt,sort_keys=True))
