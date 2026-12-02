@@ -156,3 +156,15 @@ Kullanıcı isteği: Yapılan, kalan ve sonradan eklenen bütün işler kayıt a
 8. **60–63 Nihai kabul:** mevcut birleşik regresyonlar ve iki CI kapısının güncel head kanıtı, gerçek otomatik yayın/koruma/restore/idempotency zinciri ve DEVAM_NOTU.md/state.json final mutabakatı. 63/63 sadece gerçek kabul veya açıkça belirtilmiş kullanıcı kapsam kapanışı ile; fixture, skipped ve merge tek başına yeterli değil.
 
 Kalıcı devam noktası: **5. madde / Paket 1**. Her yeni çalışmada önce güncel main ve mevcut Actions kanıtını oku, bitmiş işleri tekrar yapma, eksiklerin kök nedenlerini düzelt. Yeni talepler yeni kalıcı maddelerle kayıt edilir. Her kabul için tarih, PR, commit, run/artifact, kapsam ve açık eksik kaydı ekle. Kullanıcıya ilerleme sayısını gerçek defterden bildir. Bu denetim yalnız dokümantasyon güncellemesidir; playlist, parts, arşiv ve çalışan workflow'lar değişmez.
+
+
+## 2 Aralık 2026 — Kullanıcı kapsam değişikliği (önceki yabancı arşiv planına üstün gelir)
+
+YABANCI ARŞİVİ şimdilik yalnız kullanıcının açık komutlarıyla yönetilir: taşıma, yer/sıra değiştirme, kategoriden kaldırma ve açıkça yetkilendirilmiş silme. Kaldırma ile kalıcı silme ayrı işlemlerdir; yetkisiz silme yok. Mevcut güvenlik, SHA, kayıt bütünlüğü ve arşiv koruması devam eder.
+
+- 5–14: otomatik yabancı arşiv tarama, TR/KKTC/AZ/Türkî/dil tespiti, AV/kalite incelemesi, #853 ve diğer otomatik önek sıralaması, 384 adayın otomatik yeniden incelemesi şimdilik kapsam dışı/ertelendi. Tamamlanmış olarak işaretlenmez. Kullanıcı yeniden yetki verene kadar yeni çalışma veya yayın koşusu başlatılmaz. Mevcut çalışan taramaya müdahale edilmez.
+- 15: yalnız yetkili manuel işlem sonrasında M3U8/parts ve kayıt bütünlüğü kontrolü kalır.
+- Yabancı arşiv için otomatik keşif/ekleme, logo/EPG ve otomatik kalite taşıması yapılmaz. 29–54 diğer yetkili hedef kategoriler için geçerlidir; yabancı arşiv hariç.
+- #886 kalıcı denetim main merge 0f42c5dd, CI 46848903018/46848902979 PASS. #887 main merge 1ec78138, CI 46849560840/46849560912 PASS; main yayın koşusu 46850045301 eski arşiv kimliği uyuşmazlığı nedeniyle başarısız, otomatik yayın kabulü yok. #894 bu otomatik yayın düzeltmesi kullanıcı kararıyla ertelendi; merge edilmez. #891 ve #893 yetkili manuel 8+10 kayıt taşıması main'de; #892 fast-track main'de. Bu önceki manuel taşımalara dokunulmaz.
+- 4/63 kullanıcı onaylı kapanış korunur; 10 madde (5–14) ertelendi, 49 diğer açık madde. Teknik kabul ile kapsam ertelemesi birbirinden ayrılır.
+- Yeni devam noktası: **15 (manuel bütünlük kontrolü), ardından 16–22 OWNER_DIRECT_COMMAND**; sonra 23–63 mevcut kapsamla sırayla. Eski tarihsel görev kayıtları silinmez. 685 SECURITY HOLD ve 48 yasaklı kayıt koruması aynen sürer.
