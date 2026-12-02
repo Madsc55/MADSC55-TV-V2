@@ -166,6 +166,16 @@ class MainActionsGateTests(unittest.TestCase):
         self.assertIn("WORKFLOW_HAS_WRITE_PERMISSION",
                       audit_one("full_autonomous_pipeline.yml", writer))
 
+    def test_owner_clear_discovery_exact_workflow(self):
+        from main_actions_security_gate import ROOT
+        source=(ROOT/".github/workflows/full_autonomous_pipeline.yml").read_text(encoding="utf-8")
+        self.assertEqual(audit_one("full_autonomous_pipeline.yml",source),[])
+        for changed in (source.replace("github.actor == 'Madsc55'","true"),
+                        source.replace("v2.owner_turkic_live","v2.full_autonomous_pipeline"),
+                        source.replace("contents: read","contents: write")):
+            self.assertNotEqual(changed,source)
+            self.assertIn("AUTONOMOUS_PIPELINE_SECURITY_HOLD_REQUIRED",audit_one("full_autonomous_pipeline.yml",changed))
+
     def test_685_retry_requires_explicit_security_hold(self):
         held = """name: YEDEKLER uncertain AV retry (SECURITY HOLD)
 on:
