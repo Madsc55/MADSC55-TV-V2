@@ -40,8 +40,7 @@ jobs:
               --head-repo "$HEAD_REPO" --author "$PR_AUTHOR" \
               --head-ref "$HEAD_REF" >> "$GITHUB_OUTPUT"
           fi
-      - name: Install full-suite offline dependencies
-        if: steps.move_scope.outputs.eligible != 'true'
+      - name: Install offline acceptance dependencies
         run: python -m pip install 'cryptography>=42,<47' PyYAML==6.0.2
       - name: Run full offline regression suite
         if: steps.move_scope.outputs.eligible != 'true'
@@ -85,6 +84,9 @@ jobs:
         run: |
           PYTHONPATH=v2:. python -m unittest -v v2.test_package_a_transaction
           PYTHONPATH=v2:. python -m v2.block4_final_acceptance
+      - name: Encrypted archive lossless materialization tests
+        if: steps.move_scope.outputs.eligible != 'true'
+        run: PYTHONPATH=v2:. python -m unittest -v v2.test_encrypted_archive_materialize
       - name: Package B final integrated offline regressions
         if: steps.move_scope.outputs.eligible != 'true'
         run: |
@@ -118,12 +120,15 @@ jobs:
           path: ${{ runner.temp }}/dedup-audit.json
           retention-days: 90
       - name: Run cross-block offline acceptance
+        if: steps.move_scope.outputs.eligible != 'true'
         run: |
           PYTHONPATH=v2:. python -m v2.block4_final_acceptance
           PYTHONPATH=v2:. python -m unittest -v v2.test_group3_acceptance v2.test_live_acceptance_repair v2.test_final_provider_resilience
       - name: Verify foreign archive offline batch and checkpoint
+        if: steps.move_scope.outputs.eligible != 'true'
         run: PYTHONPATH=v2:. python -m unittest v2.test_foreign_archive_batch v2.test_block2_hourly_checkpoint
       - name: Verify deep AV decision lock
+        if: steps.move_scope.outputs.eligible != 'true'
         run: PYTHONPATH=v2 python -m unittest v2.test_nonforeign_deep_av
       - name: Verify system FFmpeg quality fixtures before merge
         if: steps.move_scope.outputs.eligible != 'true'
@@ -1674,3 +1679,90 @@ jobs:
           path: ${{ runner.temp }}/stage2-pinned-proposal/stage2-receipt.json
           if-no-files-found: error
           retention-days: 90
+
+  encrypted-foreign-audit:
+    name: Foreign archive encryption evidence ${{ matrix.shard }}
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && contains(github.event.head_commit.message, '[encrypted-foreign-audit]')
+    needs: offline-tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check encryption detection without keys
+        run: |
+          PYTHONPATH=v2:. python - <<'PY'
+          from encrypted_foreign_audit import observe
+          assert observe("https://example.invalid/a",lambda *a: b'#EXTM3U\n#EXT-X-KEY:METHOD=AES-128,URI="key"\n') == "HLS_ENCRYPTION_DECLARED"
+          assert observe("https://example.invalid/a",lambda *a: b'#EXTM3U\n#EXT-X-KEY:METHOD=NONE\n') == "NO_HLS_ENCRYPTION_DECLARED"
+          PY
+      - name: Read-only encryption metadata check
+        run: PYTHONPATH=v2:. python v2/encrypted_foreign_audit.py --shard ${{ matrix.shard }} --output "$RUNNER_TEMP/encryption.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: encrypted-foreign-${{ matrix.shard }}
+          path: ${{ runner.temp }}/encryption.json
+          if-no-files-found: error
+          retention-days: 90
+
+  encrypted-archive-materialization:
+    name: Owner encrypted archive physical proposal
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && contains(github.event.head_commit.message, '[encrypted-archive-materialize]')
+    needs: offline-tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch only trusted PR 888 audit results
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          # Only accept the pinned audit run; never restart or cancel it.
+          run=46754563265
+          for attempt in $(seq 1 30); do
+            audit=$(gh run view "$run" --repo "$GITHUB_REPOSITORY" --json headSha,headBranch,event,status,conclusion)
+            jq -e '.headSha=="c6167ec41d923d3b9f758948844df4ca7f44e050" and .headBranch=="main" and .event=="push"' <<< "$audit" >/dev/null
+            if jq -e '.status=="completed"' <<< "$audit" >/dev/null; then
+              jq -e '.conclusion=="success"' <<< "$audit" >/dev/null || { echo "::error::Pinned encryption audit failed; no physical proposal allowed"; exit 1; }
+              break
+            fi
+            if [ "$attempt" -eq 30 ]; then
+              echo "::error::Pinned encryption audit still pending; rerun only materialization after audit succeeds"
+              exit 1
+            fi
+            sleep 30
+          done
+          gh run download "$run" --repo "$GITHUB_REPOSITORY" --pattern 'encrypted-foreign-*' --dir "$RUNNER_TEMP/encrypted-reports"
+      - name: Materialize lossless physical proposal
+        run: |
+          set -euo pipefail
+          PYTHONPATH=v2:. python -m unittest -v v2.test_encrypted_archive_materialize
+          PYTHONPATH=v2:. python v2/encrypted_archive_materialize.py --reports "$RUNNER_TEMP/encrypted-reports" --output "$RUNNER_TEMP/encrypted-proposal"
+          git diff --exit-code
+      - uses: actions/upload-artifact@v4
+        with:
+          name: encrypted-archive-physical-proposal
+          path: ${{ runner.temp }}/encrypted-proposal/
+          retention-days: 7
+          if-no-files-found: error

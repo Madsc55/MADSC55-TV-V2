@@ -1,21 +1,18 @@
 {
-  "operation": "reorder",
-  "base_sha256": "68fcad6bdcde53fffb25de32cefbecb7758986dfd3fd866b9928084012ba5d92",
-  "result_sha256": "d46e7a14d2af0c06759c6bdb95d8bb28b870f2ab08d22a05beb9b50fe8452cc7",
-  "request": "USER_AUTHORIZED_CHANGE_MANIFEST: owner requested catalog-name match and full quick AV from Actions 46512399712, excluding clear foreign identity/language; stable archive prefix only.",
+  "base_sha256": "a37f16d6aeca60b8575069eaa7aae1d7c3aa8a373f0452972615d47fb795fb1e",
+  "result_sha256": "557544617e37dae2d158f4e47b44f1651cea6c9e90fb35c1fc794ba44c7c4426",
+  "operation": "move",
+  "request": "Yabancı arşivde 16. sıradan 25. sıraya kadar olan bölümü ANA ARŞİV'e taşı.",
   "channels": [
-    "NTV [TEST]",
-    "NTV (720P)",
-    "NTV (1080p)",
-    "TURKMENİSTAN SPORT (406P) [NOT 24/7]",
-    "TURKMENISTAN (406P)",
-    "TURKMENISTAN SPORT (406P)",
-    "TURKMENİSTAN (406P) [NOT 24/7]",
-    "AZ TV",
-    "BBC FİRST TURKİYE",
-    "BBC FİRST TURKİYE",
-    "NR1 FASHION ONE",
-    "GS TV (576P)",
-    "POWERHD (720P)"
+    "EURONEWS RUSSİAN TR",
+    "CGTN Documentary",
+    "Helwa TV (1080p)",
+    "Discovering China",
+    "Al Rafidain (720p) [Not 24/7]",
+    "Alvin Channel TV (360p) [Not 24/7]",
+    "AUTO PLUS",
+    "31 KANAL (576P)",
+    "NVK SAKHA (1080P) [NOT 24/7]",
+    "Ala-Too 24 (480p)"
   ]
 }

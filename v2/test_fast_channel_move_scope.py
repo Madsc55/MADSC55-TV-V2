@@ -80,6 +80,20 @@ class FastMoveScopeTests(unittest.TestCase):
             "        run: python v2/test_playlist_invariants.py", gate)
         self.assertIn("Test channel move invariants and workflow security only", offline)
 
+    def test_historical_replays_require_full_path(self):
+        from playlist_parts_manager import ROOT
+        import yaml
+        for path, job, names in [
+            (".github/workflows/v2-main-production-safety-gate.yml", "production-lock",
+             ["Identify exact authorized 685 migration", "Build #497 preview from exact historical artifact (no scan, no playlist write)", "Generate SHA-bound 685 uncertain retry plan (offline; no network probes)"]),
+            (".github/workflows/ci.yml", "offline-tests",
+             ["Run cross-block offline acceptance", "Verify foreign archive offline batch and checkpoint", "Verify deep AV decision lock"]),
+        ]:
+            doc = yaml.safe_load((ROOT / path).read_text(encoding="utf-8"))
+            steps = {step.get("name"): step for step in doc["jobs"][job]["steps"]}
+            for name in names:
+                self.assertIn("steps.move_scope.outputs.eligible != 'true'", steps[name.split(" #", 1)[0].rstrip()]["if"] if name not in steps else steps[name]["if"])
+
     def test_one_move_passes_and_labels_are_consistent(self):
         self.assertTrue(safe_move_bytes(
             self.original, self.candidate, self.spec, self.parts))
