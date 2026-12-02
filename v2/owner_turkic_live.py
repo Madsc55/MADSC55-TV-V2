@@ -19,7 +19,7 @@ from playlist_parts_manager import PLAYLIST,split_records,checksum
 from nonforeign_fresh_full import review
 from yedekler_quality_review import get_quality_decoder
 
-def run(raw,locked,output,limit=1):
+def run(raw,locked,output,limit=1, *, six_sources=False):
     if locked is None:
         raise ValueError('Mandatory exclusions missing')
     blocked=set(locked)
@@ -34,7 +34,14 @@ def run(raw,locked,output,limit=1):
     tried=0
     publisher_checks=0
     failures=Counter()
-    for url,claims in index[1].items():
+    if six_sources:
+        from v2.paket4_sources import collect
+        candidates,provider_status=collect(index)
+    else:
+        candidates=[(u,["official_tv"]) for u in index[1]]
+        provider_status={"official_tv":{"status":"OBSERVED"}}
+    for url,providers in candidates:
+        claims=index[1][url]
         if tried>=limit or publisher_checks>=min(40,limit*12):
             break
         if url in known or checksum(url.encode()) in blocked or not urlsplit(url).path.lower().endswith(".m3u8"):
@@ -48,9 +55,9 @@ def run(raw,locked,output,limit=1):
         channel=entries[0]
         origin=str(channel.get("country","")).upper()
         # First live step deliberately restricted to corroborated target-country publishers.
-        if origin not in {"TR","AZ","TM","KZ","UZ","KG"}:
+        if origin not in {"TR","AZ","CY-NORTH","TM","KZ","UZ","KG"}:
             continue
-        row=dict(url=url,url_sha256=checksum(url.encode()),name=channel["name"],provider="official_tv",origin=origin)
+        row=dict(url=url,url_sha256=checksum(url.encode()),name=channel["name"],provider=next((p for p in providers if p!="official_tv"),"official_tv"),origin=origin,source_providers=providers)
         try:
             publisher_checks+=1
             if not publisher_identity(row,index).get("publisher_url_confirmed"):
@@ -93,6 +100,8 @@ def run(raw,locked,output,limit=1):
     receipt["main_unchanged"]=True
     receipt["publisher_checks"]=publisher_checks
     receipt["candidate_failures"]=dict(failures)
+    receipt["providers"]=provider_status
+    receipt["six_sources_observed"]=six_sources and all(x["status"]=="OBSERVED" for x in provider_status.values())
     receipt["status"]="PROPOSAL_READY" if stats["added"] else "NO_VERIFIED_ADDITIONS"
     (output/"receipt.json").write_text(json.dumps(receipt,sort_keys=True))
     return receipt
@@ -117,7 +126,7 @@ def main():
     if len(quarantine)!=48:
         raise ValueError("Incomplete quarantine")
     blocked.update(checksum(row["url"].encode()) for row in quarantine)
-    receipt=run(raw,blocked,a.output,min(3,max(1,a.limit)))
+    receipt=run(raw,blocked,a.output,min(3,max(1,a.limit)),six_sources=True)
     if PLAYLIST.read_bytes()!=raw:
         raise ValueError("Canonical playlist changed")
     print(json.dumps(receipt,sort_keys=True))

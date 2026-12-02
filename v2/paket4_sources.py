@@ -1,0 +1,104 @@
+"""Bounded six-source discovery hints. Only independently corroborated official
+clear streams enter the existing three-round AV admission. No YouTube extraction
+or access-control bypass; no foreign stream probes or automatic main writes.
+"""
+import json
+import re
+from collections import defaultdict
+from urllib.parse import quote, urlencode, urlsplit
+from v2.stage1_metadata_refresh import fetch, directory_match
+from v2.discover import entries
+from v2.federated_m3u_source_discovery import discover_provider
+from v2.youtube_discovery import search
+from v2.block3_turkic_admission import PROVIDERS
+from v2.shared_url_safe_probe import bounded_get
+
+QUERIES=("turkish tv m3u","azerbaijan tv m3u","kktc tv m3u","turkmenistan tv m3u","kazakhstan tv m3u","uzbekistan tv m3u","kyrgyzstan tv m3u")
+TARGET={"TR","AZ","CY-NORTH","TM","KZ","UZ","KG"}
+def get_json(url):
+    return json.loads(fetch(url,2_000_000,8))
+
+def feed_urls(url,host):
+    p=urlsplit(url)
+    if p.scheme!="https" or p.hostname!=host or p.username or p.password:
+        raise ValueError("Unapproved source host")
+    return {r["url"] for r in entries(fetch(url,2_000_000,8).decode("utf-8-sig"))}
+
+def github():
+    urls=set()
+    for query in QUERIES[:3]:
+        data=get_json("https://api.github.com/search/repositories?"+urlencode({"q":query,"per_page":3}))
+        for item in data["items"][:3]:
+            name=item.get("full_name","")
+            if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+",name) or item.get("private") or item.get("archived"):
+                continue
+            branch=quote(item.get("default_branch") or "main",safe="")
+            doc=get_json("https://api.github.com/repos/"+name+"/git/trees/"+branch+"?recursive=1")
+            paths=[x["path"] for x in doc["tree"] if x.get("type")=="blob" and re.search(r"(?i)\.(m3u8?|txt)$",x.get("path",""))]
+            for path in paths[:2]:
+                urls.update(feed_urls("https://raw.githubusercontent.com/"+name+"/"+branch+"/"+quote(path,safe="/"),"raw.githubusercontent.com"))
+    return urls
+
+def gist():
+    urls=set()
+    for item in get_json("https://api.github.com/gists/public?per_page=30"):
+        for name,f in item.get("files",{}).items():
+            if re.search(r"(?i)(turk|türk|azer|kktc|kazak|uzbek|kyrgyz|trt)",name+" "+str(item.get("description") or "")) and re.search(r"(?i)\.(m3u8?|txt)$",name):
+                urls.update(feed_urls(f["raw_url"],"gist.githubusercontent.com"))
+    return urls
+
+def federated(provider):
+    # Reuse provider search/retry circuit; pinned HTTPS reader for raw source text.
+    result=discover_provider(provider,queries=QUERIES[:3],fetch_text_fn=lambda u,h: fetch(u,2_000_000,8).decode("utf-8-sig"))
+    if result["status"]!="ok":
+        raise ValueError("Provider observation incomplete")
+    urls=set()
+    for source in result["sources"][:8]:
+        urls.update(feed_urls(source["url"],"gitlab.com" if provider=="gitlab" else "codeberg.org"))
+    return urls
+
+def youtube(index):
+    """Match public search hints to catalogue names, never import watch URLs."""
+    from v2.stage1_metadata_refresh import normalized_label
+    hints=set()
+    for q in ("TRT resmi canlı yayın","Azərbaycan rəsmi canlı yayım","KKTC BRT resmi canlı yayın"):
+        rows,error=search(q)
+        if error:
+            raise ValueError("YouTube search incomplete")
+        for row in rows:
+            hints.add(normalized_label(row.get("channel","")))
+    urls=set()
+    for url,claims in index[1].items():
+        if len(claims)!=1:
+            continue
+        cid,_=next(iter(claims))
+        channels=index[0].get(cid,[])
+        if len(channels)==1 and channels[0].get("country") in TARGET and normalized_label(channels[0].get("name","")) in hints:
+            urls.add(url)
+    return urls
+
+def collect(index, adapters=None):
+    adapters=adapters or {"github":github,"gist":gist,"gitlab":lambda:federated("gitlab"),"codeberg":lambda:federated("codeberg"),"youtube":lambda:youtube(index),"official_tv":lambda:set(index[1])}
+    if set(adapters)!=PROVIDERS:
+        raise ValueError("Six providers required")
+    sources=defaultdict(set)
+    status={}
+    for name in sorted(adapters):
+        try:
+            urls=adapters[name]()
+            count=0
+            for url in urls:
+                if url not in index[1] or len(index[1][url])!=1:
+                    continue
+                cid,_=next(iter(index[1][url]))
+                channels=index[0].get(cid,[])
+                if len(channels)!=1 or channels[0].get("country") not in TARGET or channels[0].get("is_nsfw") or channels[0].get("closed"):
+                    continue
+                sources[url].add(name)
+                count+=1
+            status[name]={"status":"OBSERVED","target_hints":count}
+        except Exception as exc:
+            status[name]={"status":"INCOMPLETE","error":type(exc).__name__}
+    # Round-robin priority to candidates discovered via non-catalogue providers.
+    ordered=sorted(sources,key=lambda u:(len(sources[u]-{"official_tv"})==0,-len(sources[u]),u))
+    return [(u,sorted(sources[u])) for u in ordered],status
