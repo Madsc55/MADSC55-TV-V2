@@ -24,7 +24,7 @@ def prepare_transaction(raw, spec, secret, archives, candidates=None):
     blocked = authenticated_blocks(archives.get("deleted"),archives.get("dedup"),secret)
     action = spec["action"]
     updated = dict(archives)
-    if action in ("move","copy","reorder","recount"):
+    if action in ("move","copy","reorder","recount","archive"):
         result, parts, manifest, _, _ = proposal(raw,spec)
     elif action in ("add","edit","category_reorder"):
         result, parts, manifest = prepare_edit(raw,spec,blocked)

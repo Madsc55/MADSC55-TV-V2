@@ -10,6 +10,36 @@ def parse_command(text, expected_sha256):
     text = text.strip()
     m = re.fullmatch(r'"([^"\n]+)" kanalını "([^"\n]+)" kategorisinin (başına|sonuna) (taşı|kopyala)', text)
     if not m:
+        # Exact category-relative ordinal commands; never infer a channel by name.
+        m = re.fullmatch(r'"([^"\n]+)" kategorisinin (\d+)\. sırasından (\d+)\. sırasına kadar olan kanalları "([^"\n]+)" kategorisinin (başına|sonuna) (taşı|kopyala)', text)
+        if m:
+            source, first, last, target, where, verb = m.groups()
+            first, last = int(first), int(last)
+            if first < 1 or last < first or last-first+1 > 2500:
+                raise ValueError("Invalid owner range")
+            spec = dict(authority="OWNER_DIRECT_COMMAND", request=text,
+                        expected_sha256=expected_sha256, source=source,
+                        range={"start":first,"end":last}, target=target,
+                        action={"taşı":"move","kopyala":"copy"}[verb])
+            if where == "başına":
+                spec["position"] = 1
+            return spec
+        m = re.fullmatch(r'"([^"\n]+)" kategorisinin (\d+)\. sırasındaki kanalı (\d+)\. sıraya taşı', text)
+        if m:
+            source, ordinal, target = m.groups()
+            if min(int(ordinal),int(target)) < 1:
+                raise ValueError("Invalid ordinal")
+            return dict(authority="OWNER_DIRECT_COMMAND", request=text,
+                        expected_sha256=expected_sha256, source=source,
+                        channels=[{"position":int(ordinal)}], position=int(target), action="reorder")
+        m = re.fullmatch(r'"([^"\n]+)" kategorisinin (\d+)\. sırasındaki kanalı "([^"\n]+)" kategorisine kaldır', text)
+        if m:
+            source, ordinal, target = m.groups()
+            if int(ordinal) < 1:
+                raise ValueError("Invalid ordinal")
+            return dict(authority="OWNER_DIRECT_COMMAND", request=text,
+                        expected_sha256=expected_sha256, source=source,
+                        channels=[{"position":int(ordinal)}], target=target, action="archive")
         raise ValueError("Unsupported or ambiguous owner command")
     name, target, where, verb = m.groups()
     spec = dict(authority="OWNER_DIRECT_COMMAND", request=text,
