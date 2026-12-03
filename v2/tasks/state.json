@@ -1387,8 +1387,7 @@
     "live_scan": false,
     "playlist_modified": false,
     "security_hold_685_unchanged": true
-  }
-,
+  },
   "final_infrastructure_packages_20261125": {
     "scope": "ANA SİSTEM ALTYAPISI VE GÜVENLİK TESTLERİ TAMAMLANDI — yalnız final PR iki CI kontrolü PASS olduğunda geçerli",
     "package1": {
@@ -1424,5 +1423,69 @@
     "backups_after": 1519,
     "total_records": 18330,
     "report": "reports/YEDEKLER_KURTARMA_OZETI.md"
+  },
+  "owner_four_package_execution_20261203": {
+    "version": 1,
+    "source": "2026-12-03 inventory, section 9; owner instruction",
+    "current_package": "A",
+    "phase": "evidence_check",
+    "packages": {
+      "A": {
+        "items": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          9
+        ],
+        "status": "in_progress",
+        "scope": "Six metadata-only sources; append eligible Turkish/Turkic candidates to canonical YEDEKLER; dedup, exclusions, owner physical commands and authorized subset of 384 checkpoint without archive changes."
+      },
+      "B": {
+        "items": [
+          6,
+          7,
+          8
+        ],
+        "status": "pending",
+        "scope": "Active Turkish/Turkic logo, 25 candidate tvg-id mappings, XMLTV and hourly metadata-only checks."
+      },
+      "C": {
+        "items": [
+          14,
+          15
+        ],
+        "status": "pending",
+        "scope": "Issue 693 evidence-based formatting repair in authorized scope only; canonical playlist and parts integrity. Do not assume cause or alter protected archives."
+      },
+      "D": {
+        "items": [
+          10,
+          11,
+          12,
+          13,
+          16,
+          17
+        ],
+        "status": "pending",
+        "scope": "Authorized safe live AV/language/quality and labels, preserve alternatives, synchronize records and close 905 only on proof."
+      }
+    },
+    "rules": [
+      "Single canonical playlist and parts; no second playlist",
+      "Never touch MASTER_TODO.md, old encrypted archive research, YABANCI ARŞİVİ or ANA ARŞİV records; no unauthorized deletion; preserve 48 banned and 685 SECURITY HOLD",
+      "No live stream requests, FFmpeg or HLS tests in A/B/C; existing scans untouched",
+      "One implementation PR per package; same head Offline CI and Production Security Gate success before merge; verify actual main physical result and record evidence in all three task files before advancing; no owner reapproval required for authorized scope",
+      "If evidence or safe scope missing, remain in current package, record blocker; no fabricated completion; no bypass of security gates. Existing deleted archive index only if available, no old archive search. Unknown media stays provisional."
+    ],
+    "evidence": {
+      "pr925": "fcd9512ac80be5e32a4cfa806417e9a5b6f8abcb",
+      "main_offline_ci": 47128666319,
+      "main_security_gate": 47128666286,
+      "physical_publication_verified": false,
+      "existing_foreign_run": 47128666071,
+      "existing_foreign_run_status": "pending at inspection; do not start or interfere"
+    }
   }
 }
