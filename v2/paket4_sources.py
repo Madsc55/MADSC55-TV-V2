@@ -6,7 +6,7 @@ import json
 import re
 from collections import defaultdict, Counter
 import os
-from urllib.parse import quote, urlencode, urlsplit
+from urllib.parse import quote, urlencode, urlsplit, urljoin
 from v2.stage1_metadata_refresh import fetch, directory_match, PublisherPage, normalized_label, public_asset
 from v2.discover import entries
 from v2.federated_m3u_source_discovery import discover_provider
@@ -195,20 +195,36 @@ def official_tv(index):
         attempted += 1
         conn = None
         try:
-            scheme, host, port, ip, path = vetted_target(site)
-            if scheme != "https" or port != 443:
-                raise ValueError("Unsafe publisher transport")
-            conn = PinnedHTTPS(host, port, ip, 6)
-            conn.request("GET", path, headers={"Accept":"text/html, application/xhtml+xml",
-                         "Accept-Encoding":"identity","User-Agent":"MADSC55-TV-V2-Metadata/1.0"})
-            res = conn.getresponse()
+            current = site
+            for hop in range(4):
+                if current in index[1] or not public_asset(current) or re.search(r"(?i)\.(m3u8?|mpd|ts|mp4|mkv|aac|mp3)(?:$|/)", urlsplit(current).path):
+                    raise ValueError("Unsafe publisher redirect")
+                scheme, host, port, ip, path = vetted_target(current)
+                if scheme != "https" or port != 443:
+                    raise ValueError("Unsafe publisher transport")
+                conn = PinnedHTTPS(host, port, ip, 6)
+                conn.request("GET", path, headers={"Accept":"text/html, application/xhtml+xml",
+                             "Accept-Encoding":"identity","User-Agent":"MADSC55-TV-V2-Metadata/1.0"})
+                res = conn.getresponse()
+                if res.status not in (301,302,303,307,308):
+                    break
+                location = res.getheader("Location")
+                conn.close()
+                conn = None
+                if not location or hop == 3:
+                    raise ValueError("PUBLISHER_REDIRECT_LIMIT")
+                next_url = urljoin(current, location)
+                # Only the original publisher host or its www alias.
+                if (urlsplit(next_url).hostname or "").removeprefix("www.") != (urlsplit(site).hostname or "").removeprefix("www."):
+                    raise ValueError("PUBLISHER_CROSS_HOST_REDIRECT")
+                current = next_url
             kind = res.getheader("Content-Type","").split(";",1)[0].strip().lower()
             if res.status != 200 or kind not in ("text/html","application/xhtml+xml") or res.getheader("Content-Encoding","identity").lower() != "identity":
                 raise ValueError("API_HTTP_" + str(res.status) if res.status != 200 else "PUBLISHER_HTML_UNAVAILABLE")
             data = res.read(2_000_001)
             if not data or len(data) > 2_000_000:
                 raise ValueError("Publisher HTML size")
-            page = PublisherPage(site)
+            page = PublisherPage(current)
             page.feed(data.decode("utf-8", errors="strict"))
             observed = {normalized_label(v) for v in page.labels}
             for url, labels in candidates:
