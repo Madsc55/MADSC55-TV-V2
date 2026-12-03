@@ -67,9 +67,11 @@ def prepare_metadata_discovery(raw, locked_inventory, *, index=None, adapters=No
     from v2.clear_stream_policy import encrypted
     from channel_command_engine import grouped, parts_for, set_label
     blocked = mandatory_category_blocks(locked_inventory) | optional_owner_blocks(archives or {}, secret)
+    encrypted_urls = set()
     if index is None:
         channels, streams = (json.loads(fetch("https://iptv-org.github.io/api/"+n+".json",25000000))
                              for n in ("channels","streams"))
+        encrypted_urls = {s.get('url') for s in streams if isinstance(s, dict) and encrypted(s)}
         index = directory_index(channels, streams, [])
     candidates, status = collect(index, adapters)
     header, buckets, labels = grouped(raw)
@@ -79,12 +81,13 @@ def prepare_metadata_discovery(raw, locked_inventory, *, index=None, adapters=No
     before = Counter(record_url(r) for r in split_records(raw)[1])
     known = set(before)
     added = []
+    evidence = []
     for url, providers in candidates:
         cid, _ = next(iter(index[1][url]))
         channel = index[0][cid][0]
         row = dict(url=url, provider=providers[0], origin=channel.get("country"),
                    origin_review_verified=True, identity_evidence_verified=True)
-        if url in known or row["origin"] not in ORIGINS or encrypted(channel) or not allowed(row,blocked):
+        if url in known or url in encrypted_urls or row["origin"] not in ORIGINS or encrypted(channel) or not allowed(row,blocked):
             continue
         name = field(channel["name"])
         if "," in name:
@@ -92,6 +95,7 @@ def prepare_metadata_discovery(raw, locked_inventory, *, index=None, adapters=No
         buckets[target].append(f'#EXTINF:-1 group-title="{labels[target]}" x-av-status="UNVERIFIED",{name}\n{url}\n'.encode())
         known.add(url)
         added.append(url)
+        evidence.append(dict(name=name, origin=row['origin'], provider=row['provider'], url_sha256=checksum(url.encode())))
     result = raw
     if added:
         # Preserve every other category byte for byte and in original order.
@@ -108,6 +112,8 @@ def prepare_metadata_discovery(raw, locked_inventory, *, index=None, adapters=No
             if i == last:
                 records.extend(set_label(r, label) for r in buckets[target][-len(added):])
         result = header + b"".join(records)
+        for entry, record in zip(evidence, buckets[target][-len(added):]):
+            entry['record_sha256'] = checksum(set_label(record, label))
     def protected(data):
         return [r for r in split_records(data)[1] if protected_group(category(r))]
     if protected(raw)!=protected(result):
@@ -116,7 +122,9 @@ def prepare_metadata_discovery(raw, locked_inventory, *, index=None, adapters=No
         raise ValueError("URL conservation failure")
     parts,manifest=parts_for(result,checksum(raw))
     return result,parts,manifest,dict(providers=status,added=len(added),deleted=0,
-                                     live_tests=0,live_accepted=False,published=False)
+                                     live_tests=0,live_accepted=False,published=False,
+                                     base_sha256=checksum(raw),result_sha256=checksum(result),
+                                     candidate_evidence=evidence)
 
 def main():
     import argparse,json,os
@@ -135,9 +143,15 @@ def main():
                 (("deleted", a.deleted_index), ("dedup", a.dedup_index)) if path is not None}
     result,parts,manifest,report=prepare_metadata_discovery(
         raw,a.locked.read_bytes(),archives=archives,secret=os.environ.get("V2_ARCHIVE_PASSPHRASE"))
-    receipt=dict(operation="add",request="OWNER_DIRECT_COMMAND: provisional metadata-only Turkish/Turkic YEDEKLER admission",base_sha256=checksum(raw),result_sha256=checksum(result),channels=[])
+    run_id = os.environ.get("GITHUB_RUN_ID", "0")
+    receipt=dict(operation="add",request="OWNER_DIRECT_COMMAND: provisional metadata-only Turkish/Turkic YEDEKLER admission run "+run_id,base_sha256=checksum(raw),result_sha256=checksum(result),channels=[e["name"] for e in report["candidate_evidence"]])
+    report["run_id"] = run_id
     materialize(a.output,(result,receipt,parts,manifest))
     (a.output/"receipt.json").write_text(json.dumps(report,sort_keys=True))
+    # Only the appended records, not another playlist, are exported for connector review.
+    hashes = {e["record_sha256"] for e in report["candidate_evidence"]}
+    delta = [r.hex() for r in split_records(result)[1] if checksum(r) in hashes]
+    (a.output/"delta.json").write_text(json.dumps({"authorization":receipt,"records_hex":delta},sort_keys=True))
     print(json.dumps(report,sort_keys=True))
 
 if __name__=="__main__":

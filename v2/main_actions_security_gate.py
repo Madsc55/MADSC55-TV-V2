@@ -649,6 +649,88 @@ def safe_category_reorder(original, candidate):
         return False
 
 
+def safe_provisional_metadata_append(original, candidate, proof, locked_inventory, quarantine, spec):
+    """Only trusted metadata-derived exact YEDEKLER suffix additions, no media claims."""
+    from channel_command_engine import key, record_url, record_name, set_label
+    from playlist_parts_manager import category
+    from urllib.parse import urlsplit
+    try:
+        if hashlib.sha256(locked_inventory).hexdigest() != "b001bf48f07437e9ae67ed9f73b12ea9cfcab653523973435cf3b1cee3c31fcc":
+            return False
+        locked = json.loads(locked_inventory)["retry_queue"]
+        banned = json.loads(quarantine)["entries"]
+        if len(locked) != 685 or len(banned) != 48:
+            return False
+        blocked = {r["url_sha256"] for r in locked} | {hashlib.sha256(r["url"].encode()).hexdigest() for r in banned}
+        if any(not re.fullmatch(r"[a-f0-9]{64}", v) for v in blocked):
+            return False
+        n = len(candidate) - len(original)
+        if not 0 < n <= 2500 or proof["added"] != n or proof["deleted"] != 0 or proof["live_tests"] != 0 or proof["live_accepted"] is not False or proof["published"] is not False:
+            return False
+        if proof["base_sha256"] != spec["base_sha256"] or proof["result_sha256"] != spec["result_sha256"]:
+            return False
+        rows = proof["candidate_evidence"]
+        if len(rows) != n or spec["channels"] != [row["name"] for row in rows]:
+            return False
+        target = key("YEDEKLER")
+        pos = [i for i,r in enumerate(original) if key(category(r)) == target]
+        if not pos or pos != list(range(pos[0],pos[-1]+1)):
+            return False
+        last = pos[-1]+1
+        additions = candidate[last:last+n]
+        label = re.sub(r"\s*\(\d+\)\s*$","",category(original[pos[0]])).strip() + " (" + str(len(pos)+n) + ")"
+        expected = [set_label(r,label) if key(category(r)) == target else r for r in original]
+        if candidate != expected[:last] + additions + expected[last:]:
+            return False
+        seen = {record_url(r) for r in original}
+        origins = {"TR","AZ","CY-NORTH","TM","KZ","UZ","KG"}
+        providers = {"github","gist","gitlab","codeberg","youtube","official_tv"}
+        for row, record in zip(rows,additions):
+            url = record_url(record)
+            p = urlsplit(url)
+            digest = hashlib.sha256(url.encode()).hexdigest()
+            if (url in seen or digest in blocked or p.scheme not in ("http","https") or not p.hostname or p.username or p.password
+                    or any(ord(ch)<32 for ch in url) or row["origin"] not in origins or row["provider"] not in providers
+                    or row["url_sha256"] != digest or row["record_sha256"] != hashlib.sha256(record).hexdigest()
+                    or row["name"] != record_name(record)
+                    or category(record) != label or len(record.splitlines()) != 2
+                    or record.splitlines()[0] != ('#EXTINF:-1 group-title="'+label+'" x-av-status="UNVERIFIED",'+row["name"]).encode()):
+                return False
+            seen.add(url)
+        return True
+    except (OSError,ValueError,TypeError,KeyError,IndexError,AttributeError):
+        return False
+
+
+def trusted_package_a_append(root, original, candidate, spec):
+    """Read the exact receipt from a completed main-only CI run, never PR data."""
+    import subprocess
+    import tempfile
+    match = re.fullmatch(r"OWNER_DIRECT_COMMAND: provisional metadata-only Turkish/Turkic YEDEKLER admission run ([1-9][0-9]{0,19})",spec["request"])
+    if not match:
+        return False
+    run_id = match.group(1)
+    repo = "Madsc55/MADSC55-TV-V2"
+    try:
+        run = json.loads(subprocess.check_output(["gh","api","repos/"+repo+"/actions/runs/"+run_id],cwd=root,timeout=30))
+        if (run["event"] != "push" or run["head_branch"] != "main" or run["conclusion"] != "success"
+                or run["path"].split("@")[0] != ".github/workflows/ci.yml" or run["repository"]["full_name"] != repo):
+            return False
+        if subprocess.run(["git","merge-base","--is-ancestor",run["head_sha"],"origin/main"],cwd=root,timeout=30).returncode:
+            return False
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp)
+            subprocess.check_call(["gh","run","download",run_id,"--repo",repo,"--name","package-a-metadata-receipt","--dir",str(path/"proof")],cwd=root,timeout=60)
+            subprocess.check_call(["gh","run","download","44842556117","--repo",repo,"--name","v2-497-existing-audit-preview","--dir",str(path/"locked")],cwd=root,timeout=60)
+            proof = json.loads((path/"proof/receipt.json").read_text())
+            if proof["run_id"] != run_id:
+                return False
+            quarantine = subprocess.check_output(["git","show","origin/main:v2/archives/test001_quarantined_48.json"],cwd=root,timeout=30)
+            return safe_provisional_metadata_append(original,candidate,proof,(path/"locked/manifest.json").read_bytes(),quarantine,spec)
+    except (OSError,ValueError,TypeError,KeyError,subprocess.SubprocessError):
+        return False
+
+
 def audit(root=ROOT):
     root=Path(root)
     folder=root/".github/workflows"
@@ -917,7 +999,8 @@ def audit(root=ROOT):
                             all(x.startswith(b"#EXTINF:") and
                                 any(line.startswith((b"http://",b"https://")) for line in x.splitlines()[1:])
                                 for x in r1) and
-                            ((spec["operation"] in {"move","category"} and safe_channel_move(r0, r1)) or
+                            ((spec["operation"]=="add" and trusted_package_a_append(root,r0,r1,spec)) or
+                             (spec["operation"] in {"move","category"} and safe_channel_move(r0, r1)) or
                              (spec["operation"]=="move" and spec["channels"]==["SOZCU TV 1080P FHD"] and spec["base_sha256"]=="5c63569e27487e282c05a83366156963fee7ac83b826deab524f8f4303131eec" and spec["result_sha256"]=="c173c590f8bd1fd76f5dd3fea507d4602402777e1e329cea49d67463550eaef2" and safe_exact_sozcu_dual_move(r0, r1)) or
                              (spec["operation"]=="copy" and safe_favorite_copy(r0, r1)) or
                              (spec["operation"]=="reorder" and safe_category_reorder(r0, r1)) or
