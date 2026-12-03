@@ -1,7 +1,7 @@
 {
   "version": 1,
   "header_hex": "234558544d33550a",
-  "source_sha256": "a37f16d6aeca60b8575069eaa7aae1d7c3aa8a373f0452972615d47fb795fb1e",
+  "source_sha256": "557544617e37dae2d158f4e47b44f1651cea6c9e90fb35c1fc794ba44c7c4426",
   "total_records": 18330,
   "entries": [
     {
@@ -98,7 +98,7 @@
       "file": "0015.m3u",
       "group": "YABANCI ARŞİVİ (15922)",
       "records": 2547,
-      "sha256": "a4a7f10e74d563ac856c849591bca4518df4d3431727236c7c651513afd6e3d5"
+      "sha256": "c4f518f703ca614fcbea329d03c6a01c8411bcba2b7791f9bac3fe3dcfdecf35"
     },
     {
       "file": "0016.m3u",
