@@ -291,5 +291,36 @@ class OwnerPrefixPushTest(unittest.TestCase):
             self.assertTrue(audit_one("owner-turkic-prefix-live.yml",changed))
 
 
+class ProvisionalMetadataAppendTests(unittest.TestCase):
+    def test_exact_append_and_exclusions(self):
+        import hashlib, json
+        from unittest.mock import patch
+        from main_actions_security_gate import safe_provisional_metadata_append
+        sha = lambda data: hashlib.sha256(data).hexdigest()
+        old = b'#EXTINF:-1 group-title="YEDEKLER (1)",Old\nhttps://example.invalid/old\n'
+        other = b'#EXTINF:-1 group-title="ANA ARSIV (1)",Archive\nhttps://example.invalid/archive\n'
+        extra = b'#EXTINF:-1 group-title="YEDEKLER (2)" x-av-status="UNVERIFIED",New\nhttps://example.invalid/new\n'
+        candidate = [old.replace(b"(1)",b"(2)"),extra,other]
+        locked = json.dumps({"retry_queue":[{"url_sha256":sha(str(i).encode())} for i in range(685)]}).encode()
+        quarantine = json.dumps({"entries":[{"url":"https://example.invalid/blocked/"+str(i)} for i in range(48)]}).encode()
+        proof = dict(added=1,deleted=0,live_tests=0,live_accepted=False,published=False,base_sha256="base",result_sha256="result",candidate_evidence=[dict(name="New",origin="TR",provider="github",url_sha256=sha(b"https://example.invalid/new"),record_sha256=sha(extra))])
+        spec = dict(base_sha256="base",result_sha256="result",channels=["New"])
+        self.assertFalse(safe_provisional_metadata_append([old,other],candidate,proof,locked,quarantine,spec))
+        real_sha = hashlib.sha256
+        def pinned(data=b""):
+            if data == locked:
+                from unittest.mock import Mock
+                return Mock(hexdigest=lambda:"b001bf48f07437e9ae67ed9f73b12ea9cfcab653523973435cf3b1cee3c31fcc")
+            return real_sha(data)
+        with patch("main_actions_security_gate.hashlib.sha256",side_effect=pinned):
+            self.assertTrue(safe_provisional_metadata_append([old,other],candidate,proof,locked,quarantine,spec))
+            self.assertFalse(safe_provisional_metadata_append([old,other],candidate[::-1],proof,locked,quarantine,spec))
+            self.assertFalse(safe_provisional_metadata_append([old,other],candidate[:-1],proof,locked,quarantine,spec))
+            bad = json.dumps({"entries":[{"url":"https://example.invalid/new"}]+[{"url":"https://example.invalid/blocked/"+str(i)} for i in range(47)]}).encode()
+            self.assertFalse(safe_provisional_metadata_append([old,other],candidate,proof,locked,bad,spec))
+            proof["candidate_evidence"][0]["origin"]="US"
+            self.assertFalse(safe_provisional_metadata_append([old,other],candidate,proof,locked,quarantine,spec))
+
+
 if __name__=="__main__":
     unittest.main()
