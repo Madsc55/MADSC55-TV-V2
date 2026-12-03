@@ -4,7 +4,8 @@ or access-control bypass; no foreign stream probes or automatic main writes.
 """
 import json
 import re
-from collections import defaultdict
+from collections import defaultdict, Counter
+import os
 from urllib.parse import quote, urlencode, urlsplit
 from v2.stage1_metadata_refresh import fetch, directory_match, PublisherPage, normalized_label, public_asset
 from v2.discover import entries
@@ -29,11 +30,17 @@ def get_json(url):
         raise ValueError("Unapproved metadata transport")
     conn = PinnedHTTPS(host, port, ip, 8)
     try:
-        conn.request("GET", path, headers={"Accept": "application/vnd.github+json",
-                     "Accept-Encoding": "identity", "User-Agent": "MADSC55-TV-V2-Metadata/1.0"})
+        headers = {"Accept": "application/vnd.github+json",
+                   "Accept-Encoding": "identity", "User-Agent": "MADSC55-TV-V2-Metadata/1.0"}
+        token = os.environ.get("PACKAGE_A_GITHUB_READ_TOKEN")
+        if token:
+            headers["Authorization"] = "Bearer " + token
+        conn.request("GET", path, headers=headers)
         res = conn.getresponse()
-        if res.status != 200 or res.getheader("Content-Encoding", "identity").lower() != "identity":
-            raise ValueError("Metadata API unavailable")
+        if res.status != 200:
+            raise ValueError("API_HTTP_" + str(res.status))
+        if res.getheader("Content-Encoding", "identity").lower() != "identity":
+            raise ValueError("API_ENCODING_UNSUPPORTED")
         length = res.getheader("Content-Length")
         if length is not None and (not length.isdecimal() or int(length) > 2_000_000):
             raise ValueError("Metadata response too large")
@@ -50,38 +57,89 @@ def feed_urls(url,host):
         raise ValueError("Unapproved source host")
     return {r["url"] for r in entries(fetch(url,2_000_000,8).decode("utf-8-sig"))}
 
+def error_reason(exc):
+    # Never disclose raw URL, token or upstream response body in receipts.
+    value = str(exc)
+    if isinstance(exc, ValueError) and re.fullmatch(r"(?:API_HTTP_[0-9]{3}|API_ENCODING_UNSUPPORTED|ASSET_[A-Z0-9_]+|[A-Z_]{3,48})", value):
+        return value
+    return type(exc).__name__
+
+
+def observation(urls, failures, attempted):
+    return urls, {"status": "INCOMPLETE" if failures or not attempted else "OBSERVED",
+                  "requests_attempted": attempted, "errors": dict(failures)}
+
+
 def github():
-    urls=set()
-    for query in QUERIES[:3]:
-        data=get_json("https://api.github.com/search/repositories?"+urlencode({"q":query,"per_page":3}))
-        for item in data["items"][:3]:
-            name=item.get("full_name","")
+    urls, failures, attempted = set(), Counter(), 0
+    for query in QUERIES:
+        attempted += 1
+        try:
+            data = get_json("https://api.github.com/search/repositories?" + urlencode({"q":query,"per_page":3}))
+            items = data["items"][:3]
+        except Exception as exc:
+            failures["search:" + error_reason(exc)] += 1
+            if error_reason(exc) in ("API_HTTP_403", "API_HTTP_429"):
+                break
+            continue
+        for item in items:
+            name = item.get("full_name", "")
             if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+",name) or item.get("private") or item.get("archived"):
                 continue
-            branch=quote(item.get("default_branch") or "main",safe="")
-            doc=get_json("https://api.github.com/repos/"+name+"/git/trees/"+branch+"?recursive=1")
-            paths=[x["path"] for x in doc["tree"] if x.get("type")=="blob" and re.search(r"(?i)\.(m3u8?|txt)$",x.get("path",""))]
+            branch = quote(item.get("default_branch") or "main",safe="")
+            attempted += 1
+            try:
+                doc = get_json("https://api.github.com/repos/"+name+"/git/trees/"+branch+"?recursive=1")
+                paths = [x["path"] for x in doc["tree"] if x.get("type")=="blob" and re.search(r"(?i)\.(m3u8?|txt)$",x.get("path",""))]
+                if doc.get("truncated"):
+                    failures["tree:TRUNCATED"] += 1
+            except Exception as exc:
+                failures["tree:" + error_reason(exc)] += 1
+                continue
             for path in paths[:2]:
-                urls.update(feed_urls("https://raw.githubusercontent.com/"+name+"/"+branch+"/"+quote(path,safe="/"),"raw.githubusercontent.com"))
-    return urls
+                attempted += 1
+                try:
+                    urls.update(feed_urls("https://raw.githubusercontent.com/"+name+"/"+branch+"/"+quote(path,safe="/"),"raw.githubusercontent.com"))
+                except Exception as exc:
+                    failures["feed:" + error_reason(exc)] += 1
+    return observation(urls, failures, attempted)
+
 
 def gist():
-    urls=set()
-    for item in get_json("https://api.github.com/gists/public?per_page=30"):
+    urls, failures, attempted = set(), Counter(), 1
+    try:
+        items = get_json("https://api.github.com/gists/public?per_page=30")
+    except Exception as exc:
+        failures["list:" + error_reason(exc)] += 1
+        return observation(urls, failures, attempted)
+    for item in items:
         for name,f in item.get("files",{}).items():
             if re.search(r"(?i)(turk|türk|azer|kktc|kazak|uzbek|kyrgyz|trt)",name+" "+str(item.get("description") or "")) and re.search(r"(?i)\.(m3u8?|txt)$",name):
-                urls.update(feed_urls(f["raw_url"],"gist.githubusercontent.com"))
-    return urls
+                attempted += 1
+                try:
+                    urls.update(feed_urls(f["raw_url"],"gist.githubusercontent.com"))
+                except Exception as exc:
+                    failures["feed:" + error_reason(exc)] += 1
+    return observation(urls, failures, attempted)
+
 
 def federated(provider):
-    # Reuse provider search/retry circuit; pinned HTTPS reader for raw source text.
-    result=discover_provider(provider,queries=QUERIES[:3],fetch_text_fn=lambda u,h: fetch(u,2_000_000,8).decode("utf-8-sig"))
-    if result["status"]!="ok":
-        raise ValueError("Provider observation incomplete")
-    urls=set()
+    urls, failures = set(), Counter()
+    result = discover_provider(provider,queries=QUERIES,fetch_text_fn=lambda u,h: fetch(u,2_000_000,8).decode("utf-8-sig"))
+    for entry in result["query_results"]:
+        if entry["status"] == "error":
+            failures["query:" + re.sub(r"[^A-Za-z0-9_]", "", str(entry.get("reason","UNKNOWN")))[:60]] += 1
+    for entry in result["errors"]:
+        failures["source:" + re.sub(r"[^A-Za-z0-9_]", "", str(entry.get("error","UNKNOWN")))[:60]] += 1
+    if result["status"] != "ok" and not failures:
+        failures["PROVIDER_INCOMPLETE"] += 1
     for source in result["sources"][:8]:
-        urls.update(feed_urls(source["url"],"gitlab.com" if provider=="gitlab" else "codeberg.org"))
-    return urls
+        try:
+            urls.update(feed_urls(source["url"],"gitlab.com" if provider=="gitlab" else "codeberg.org"))
+        except Exception as exc:
+            failures["feed:" + error_reason(exc)] += 1
+    return observation(urls, failures, result["queries_checked"] + min(8,len(result["sources"])))
+
 
 def youtube(index):
     """Match public search hints to catalogue names, never import watch URLs."""
@@ -123,6 +181,7 @@ def official_tv(index):
     confirmed = set()
     attempted = 0
     failed = 0
+    failures = Counter()
     for site, candidates in sorted(pages.items())[:200]:
         attempted += 1
         conn = None
@@ -136,7 +195,7 @@ def official_tv(index):
             res = conn.getresponse()
             kind = res.getheader("Content-Type","").split(";",1)[0].strip().lower()
             if res.status != 200 or kind not in ("text/html","application/xhtml+xml") or res.getheader("Content-Encoding","identity").lower() != "identity":
-                raise ValueError("Publisher HTML unavailable")
+                raise ValueError("API_HTTP_" + str(res.status) if res.status != 200 else "PUBLISHER_HTML_UNAVAILABLE")
             data = res.read(2_000_001)
             if not data or len(data) > 2_000_000:
                 raise ValueError("Publisher HTML size")
@@ -146,13 +205,14 @@ def official_tv(index):
             for url, labels in candidates:
                 if url in page.streams and observed.intersection(normalized_label(v) for v in labels):
                     confirmed.add(url)
-        except Exception:
+        except Exception as exc:
             failed += 1
+            failures[error_reason(exc)] += 1
         finally:
             if conn is not None:
                 conn.close()
     return confirmed, {"status":"OBSERVED" if attempted and not failed and len(pages) <= 200 else "INCOMPLETE",
-                       "pages_attempted":attempted,"pages_failed":failed,"pages_deferred":max(0,len(pages)-200)}
+                       "pages_attempted":attempted,"pages_failed":failed,"errors":dict(failures),"pages_deferred":max(0,len(pages)-200)}
 
 
 def collect(index, adapters=None):
