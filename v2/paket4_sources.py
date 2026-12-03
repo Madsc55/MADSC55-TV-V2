@@ -33,7 +33,9 @@ def get_json(url):
         headers = {"Accept": "application/vnd.github+json",
                    "Accept-Encoding": "identity", "User-Agent": "MADSC55-TV-V2-Metadata/1.0"}
         token = os.environ.get("PACKAGE_A_GITHUB_READ_TOKEN")
-        if token:
+        # Repository-scoped Actions tokens do not grant Gist permissions.
+        # Public Gist listing must use the documented unauthenticated endpoint.
+        if token and p.path != "/gists/public":
             headers["Authorization"] = "Bearer " + token
         conn.request("GET", path, headers=headers)
         res = conn.getresponse()
@@ -145,10 +147,17 @@ def youtube(index):
     """Match public search hints to catalogue names, never import watch URLs."""
     from v2.stage1_metadata_refresh import normalized_label
     hints=set()
-    for q in ("TRT resmi canlı yayın","Azərbaycan rəsmi canlı yayım","KKTC BRT resmi canlı yayın"):
-        rows,error=search(q)
+    failures=Counter()
+    queries=("TRT resmi canlı yayın","Azərbaycan rəsmi canlı yayım","KKTC BRT resmi canlı yayın","Türkmenistan resmi TV","Қазақстан ресми телеарна","O‘zbekiston rasmiy telekanal","Кыргызстан расмий телеканал")
+    for q in queries:
+        try:
+            rows,error=search(q)
+        except Exception as exc:
+            failures[error_reason(exc)]+=1
+            continue
         if error:
-            raise ValueError("YouTube search incomplete")
+            failures["SEARCH_INCOMPLETE"]+=1
+            continue
         for row in rows:
             hints.add(normalized_label(row.get("channel","")))
     urls=set()
@@ -159,7 +168,7 @@ def youtube(index):
         channels=index[0].get(cid,[])
         if len(channels)==1 and channels[0].get("country") in TARGET and normalized_label(channels[0].get("name","")) in hints:
             urls.add(url)
-    return urls
+    return observation(urls,failures,len(queries))
 
 def official_tv(index):
     """Observe bounded publisher HTML only; never request a candidate stream."""
