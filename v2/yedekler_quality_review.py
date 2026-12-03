@@ -100,7 +100,7 @@ def safe_sample(url,limit=MAX_BYTES,*,root=False, connection_factory=None, timeo
         con=factory(host,port,ip,min(timeout,remaining))
         try:
             con.request("GET",path,headers={"Accept-Encoding":"identity",
-                "User-Agent":f"MADSC55-TV-V2-QualityAudit/1.0 (profile {profile})"})
+                "User-Agent":("Mozilla/5.0 (compatible; MADSC55-TV-V2/1.0)" if _owner_scope.get() is not None else f"MADSC55-TV-V2-QualityAudit/1.0 (profile {profile})")})
             response=con.getresponse()
             if response.status in (301,302,303,307,308):
                 dest=response.getheader("Location")
@@ -231,8 +231,8 @@ def inspect(url,exe,*,variant_index=0,timeout=8,seconds=20,profile=0,language_pr
                 from v2.owner_prefix_live import clear_hls_tree
                 clear_hls_tree(target, read=lambda address: (data,target) if address==target else get(address,65536))
             else:
-                from v2.turkish_hls_safe_segments import parse_hls_media_playlist
-                parse_hls_media_playlist(data,target)
+                from v2.owner_prefix_live import parse_owner_clear_media
+                parse_owner_clear_media(data,target)
         lines,uris=parse_manifest(data)
         if any(x.startswith("#EXT-X-STREAM-INF:") for x in lines):
             # One advertised variant per attempt; no alternate credentials or DRM.
