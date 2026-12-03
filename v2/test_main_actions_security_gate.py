@@ -279,15 +279,17 @@ class ExactMcTvPairRemovalTest(unittest.TestCase):
 
 
 class OwnerPrefixPushTest(unittest.TestCase):
-    def test_exact_owner_main_push_only(self):
+    def test_exact_owner_prefix_suspended(self):
         from main_actions_security_gate import ROOT, audit_one
         source=(ROOT/".github/workflows/owner-turkic-prefix-live.yml").read_text(encoding="utf-8")
         self.assertEqual(audit_one("owner-turkic-prefix-live.yml",source),[])
-        for changed in (source.replace("branches: [main]","branches: ['**']"),
+        for changed in (source.replace("  workflow_dispatch:", "  workflow_dispatch:\n  push:\n    branches: [main]"),
                         source.replace("contents: read","contents: write"),
-                        source.replace("github.actor == 'Madsc55'","true"),
+                        source.replace("${{ false }}","true"),
                         source.replace("  workflow_dispatch:","  schedule:\n    - cron: '0 * * * *'\n  workflow_dispatch:")):
+            self.assertNotEqual(source, changed)
             self.assertTrue(audit_one("owner-turkic-prefix-live.yml",changed))
+
 
 if __name__=="__main__":
     unittest.main()

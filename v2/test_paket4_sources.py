@@ -18,3 +18,68 @@ class SixSourceTests(unittest.TestCase):
         rows,status=collect(index,adapters)
         self.assertEqual(status["gist"]["status"],"INCOMPLETE")
         self.assertNotIn("gist",rows[0][1])
+
+
+    def test_metadata_admission_uses_existing_exclusions_and_preserves_other_groups(self):
+        from unittest.mock import patch
+        from v2.final_integration import prepare_metadata_discovery
+        from playlist_parts_manager import checksum, split_records, category
+        from channel_command_engine import key, record_url
+        raw = ('#EXTM3U\n#EXTINF:-1 group-title="YEDEKLER (1)",Old\nhttps://example.invalid/old\n'
+               '#EXTINF:-1 group-title="ANA ARŞİV (1)",Archive\nhttps://example.invalid/archive\n'
+               '#EXTINF:-1 group-title="YABANCI ARŞİVİ (1)",Foreign\nhttps://example.invalid/foreign\n').encode()
+        good = "https://example.invalid/good"
+        deleted = "https://example.invalid/deleted"
+        blocked = "https://example.invalid/blocked"
+        urls = [good, deleted, blocked]
+        index = directory_index([dict(id="A.tr",country="TR",name="A")],
+                                [dict(channel="A.tr",url=u) for u in urls], [])
+        adapters = {p:lambda:set(urls) for p in PROVIDERS}
+        with patch("v2.package_a_transaction.mandatory_category_blocks",return_value={checksum(blocked.encode())}), patch("v2.package_a_transaction.optional_owner_blocks",return_value={checksum(deleted.encode())}) as ledger:
+            out, parts, manifest, report = prepare_metadata_discovery(
+                raw,b"fixture",index=index,adapters=adapters,archives={"deleted":b"fixture"},secret="fixture")
+            ledger.assert_called_once_with({"deleted":b"fixture"},"fixture")
+            self.assertEqual(report["added"],1)
+            self.assertEqual(report["live_tests"],0)
+            self.assertFalse(report["published"])
+            old = split_records(raw)[1]
+            new = split_records(out)[1]
+            self.assertEqual([r for r in new if key(category(r)) != "yedekler"],old[1:])
+            self.assertEqual([record_url(r) for r in new if key(category(r)) == "yedekler"],
+                             ["https://example.invalid/old",good])
+            self.assertEqual(bytes.fromhex(manifest["header_hex"])+b"".join(parts[e["file"]] for e in manifest["entries"]),out)
+            again,_,_,report = prepare_metadata_discovery(out,b"fixture",index=index,adapters=adapters)
+            self.assertEqual(again,out)
+            self.assertEqual(report["added"],0)
+
+    def test_query_metadata_reader_restricts_host_and_endpoint(self):
+        from unittest.mock import patch, MagicMock
+        from v2.paket4_sources import get_json
+        with patch("v2.paket4_sources.vetted_target",return_value=("https","api.github.com",443,"8.8.8.8","/search/repositories?q=turkish")) as target, patch("v2.paket4_sources.PinnedHTTPS") as https:
+            response = https.return_value.getresponse.return_value
+            response.status = 200
+            response.getheader.side_effect = lambda name,default=None: default
+            response.read.return_value = b'{"items":[]}'
+            self.assertEqual(get_json("https://api.github.com/search/repositories?q=turkish"),{"items":[]})
+            https.return_value.request.assert_called_once()
+            for url in ("https://example.invalid/search/repositories?q=turkish","https://api.github.com/user","https://api.github.com:8443/gists/public"):
+                with self.assertRaises(ValueError):
+                    get_json(url)
+            self.assertEqual(target.call_count,1)
+
+    def test_official_source_does_not_read_candidate_stream(self):
+        from unittest.mock import patch
+        from v2.paket4_sources import official_tv
+        stream = "https://example.invalid/live.m3u8"
+        site = "https://example.invalid/"
+        index = directory_index([dict(id="A.tr",country="TR",name="A",website=site)],
+                                [dict(channel="A.tr",url=stream)],[])
+        with patch("v2.paket4_sources.vetted_target",return_value=("https","example.invalid",443,"8.8.8.8","/")) as target, patch("v2.paket4_sources.PinnedHTTPS") as https:
+            res = https.return_value.getresponse.return_value
+            res.status = 200
+            res.getheader.side_effect = lambda name,default=None: "text/html" if name == "Content-Type" else default
+            res.read.return_value = b'<title>A</title><video src="/live.m3u8"></video>'
+            urls, details = official_tv(index)
+            self.assertEqual(urls,{stream})
+            self.assertEqual(details["status"],"OBSERVED")
+            target.assert_called_once_with(site)

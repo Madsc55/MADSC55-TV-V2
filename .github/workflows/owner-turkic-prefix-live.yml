@@ -1,8 +1,6 @@
 name: OWNER_DIRECT_COMMAND - Live Turkish Turkic Foreign Archive Prefix
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
 permissions:
   contents: read
   actions: read
@@ -11,7 +9,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   prefix:
-    if: (github.event_name == 'workflow_dispatch' || github.event_name == 'push') && github.ref == 'refs/heads/main' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55'
+    # Owner scope 2026-12-03: foreign archive is excluded; preserve existing runs.
+    # Future reactivation requires separate explicit owner authorization.
+    if: ${{ false }}
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     steps:
