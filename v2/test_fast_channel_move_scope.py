@@ -73,6 +73,8 @@ class FastMoveScopeTests(unittest.TestCase):
         self.assertIn("grep -Fxq tur", section)
         self.assertIn(
             "      - name: Fail closed on changes to production trigger/write policy\n"
+            "        env:\n"
+            "          GH_TOKEN: ${{ github.token }}\n"
             "        run: PYTHONPATH=v2 python v2/main_actions_security_gate.py",
             gate)
         self.assertIn(
