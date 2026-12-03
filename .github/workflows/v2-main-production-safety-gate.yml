@@ -272,6 +272,8 @@ jobs:
           if-no-files-found: error
           retention-days: 90
       - name: Fail closed on changes to production trigger/write policy
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: PYTHONPATH=v2 python v2/main_actions_security_gate.py
       - name: Preserve original IBO category and backup invariants
         run: python v2/test_playlist_invariants.py
