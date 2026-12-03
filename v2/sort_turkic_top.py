@@ -31,7 +31,7 @@ def eligible(record, blocked):
         return set(re.split(r"[,;|\s]+",norm(attr(label))))-{""}
     # The common archive group itself contains Turkish characters: never
     # use that shared container label as evidence of channel nationality.
-    extra_group=re.sub(r"(?i)yabanc[ıi]\s+ar[şs][iİı]v[iİı](?:\s*\(\d+\))?","",attr("group-title"))
+    extra_group="" if key(attr("group-title"))==key("YABANCI ARŞİVİ") else attr("group-title")
     labels=" ".join([original,attr("tvg-name"),attr("tvg-id"),extra_group])
     normalized=norm(labels)
     if DENY.search(normalized) or re.search(r"(?:#kodiprop|#extvlcopt).*?(?:license|key-system|decryption|drm)",norm(text)) or name.startswith("gs tv"):
@@ -40,14 +40,12 @@ def eligible(record, blocked):
     language=tags("tvg-language")
     if country and not country<=COUNTRIES or language and not language<=LANGUAGES:
         return False
-    if FOREIGN_TAG.search(normalized):
+    if FOREIGN_TAG.search(normalized) and not re.fullmatch(r"trt\s*avaz(?:\s*\([^)]*\))?",name):
         return False
-    # International brands and generic names require a regional tag or script.
+    # Owner-requested broad name matching; these are candidates, not verified streams.
     explicit=bool(country or language or TARGET.search(normalized) or TURKISH_CHARS.search(labels))
     if explicit:
         return True
-    if re.match(r"^(?:atv|star|now|fox|ntv|dmax|tlc|cartoon network|disney channel|space tv|real tv|be in|bein|show|360)(?:\s|$|\()",name):
-        return False
     return bool(NAMES.fullmatch(name))
 def prepare(raw,blocked):
     header,records=split_records(raw)
