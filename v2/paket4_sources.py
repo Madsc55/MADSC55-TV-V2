@@ -117,7 +117,7 @@ def official_tv(index):
         if not match:
             continue
         _, site, labels, _ = match
-        if site in index[1] or not public_asset(site) or re.search(r"(?i)\\.(m3u8?|mpd|ts|mp4|mkv|aac|mp3)(?:$|/)", urlsplit(site).path):
+        if site in index[1] or not public_asset(site) or re.search(r"(?i)\.(m3u8?|mpd|ts|mp4|mkv|aac|mp3)(?:$|/)", urlsplit(site).path):
             continue
         pages[site].append((url, labels))
     confirmed = set()
