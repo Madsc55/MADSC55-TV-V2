@@ -166,7 +166,7 @@ def main():
     if sha(raw)!=sha(committed):
         raise ValueError("Playlist checkpoint changed")
     report=analyze(raw)
-    if report["total_records"]!=18330:
+    if report["total_records"]!=18332:
         raise ValueError("Unexpected record count")
     atomic_write(a.output,json.dumps(report,ensure_ascii=False,indent=2).encode())
     if PLAYLIST.read_bytes()!=raw:
