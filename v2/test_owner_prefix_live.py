@@ -49,5 +49,23 @@ class TestClearMaster(unittest.TestCase):
             clear_hls_tree(root,read)
         self.assertEqual(read.call_count,2)
 
+class TestOwnerMediaCompatibility(unittest.TestCase):
+    def test_relative_root_and_parent_segments(self):
+        from v2.owner_prefix_live import parse_owner_clear_media
+        base="https://example.org/live/channel/index.m3u8"
+        media=b"#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXTINF:6,\n../seg1.ts\n#EXT-X-DISCONTINUITY\n#EXTINF:6,\n/live/seg2?token=x\n"
+        self.assertEqual(parse_owner_clear_media(media,base),(
+            "https://example.org/live/seg1.ts","https://example.org/live/seg2?token=x"))
+    def test_encryption_and_cross_origin_remain_rejected(self):
+        from v2.owner_prefix_live import parse_owner_clear_media, SafeFetchError
+        base="https://example.org/live/index.m3u8"
+        for media in (
+            b'#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXT-X-KEY:METHOD=AES-128,URI="key"\n#EXTINF:6,\nseg.ts\n',
+            b"#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXTINF:6,\n//other.example/seg.ts\n",
+            b"#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXTINF:6,\nhttp://example.org/seg.ts\n",
+        ):
+            with self.assertRaises(SafeFetchError):
+                parse_owner_clear_media(media,base)
+
 if __name__=="__main__":
     unittest.main()
