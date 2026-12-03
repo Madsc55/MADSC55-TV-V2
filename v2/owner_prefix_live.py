@@ -75,6 +75,73 @@ def retry_public_read(read, *args):
 def retry_publisher_read(url, limit, timeout):
     return retry_public_read(fetch,url,limit,max(timeout,12))
 
+def parse_owner_clear_media(data, url):
+    """Owner-only HLS compatibility; the separate locked capture policy is unchanged."""
+    from decimal import Decimal, InvalidOperation
+    if manifest_status(data)!="CLEAR" or len(data)>65536:
+        raise SafeFetchError("HLS_NOT_CLEAR")
+    try:
+        text=data.decode("utf-8-sig")
+    except UnicodeError:
+        raise SafeFetchError("INVALID_HLS_TEXT") from None
+    if any(ord(ch)<32 and ch not in "\r\n" for ch in text) or "\x7f" in text:
+        raise SafeFetchError("INVALID_HLS_TEXT")
+    lines=[line.strip() for line in text.splitlines() if line.strip()]
+    if not lines or lines[0]!="#EXTM3U":
+        raise SafeFetchError("INVALID_HLS_HEADER")
+    origin=urlsplit(url)
+    segments=[]
+    pending=False
+    target=False
+    end=False
+    duration=Decimal(0)
+    for line in lines[1:]:
+        if end:
+            raise SafeFetchError("INVALID_HLS_END")
+        if pending:
+            if line.startswith("#") or len(line)>4096 or any(ord(ch)<=32 or ch=="\\" for ch in line):
+                raise SafeFetchError("INVALID_HLS_SEGMENT")
+            ref=urlsplit(line)
+            if ref.fragment or ref.username is not None or ref.password is not None or not ref.path:
+                raise SafeFetchError("INVALID_HLS_SEGMENT")
+            dest=urljoin(url,line)
+            p=urlsplit(dest)
+            if (p.scheme,p.hostname,p.port or (443 if p.scheme=="https" else 80)) != (origin.scheme,origin.hostname,origin.port or (443 if origin.scheme=="https" else 80)):
+                raise SafeFetchError("UNVERIFIED_SEGMENT_ORIGIN")
+            if "%" in ref.path or any(x in line.lower() for x in ("%0a","%0d","%00")):
+                raise SafeFetchError("INVALID_HLS_SEGMENT")
+            segments.append(dest)
+            if len(segments)>256:
+                raise SafeFetchError("HLS_SEGMENT_LIMIT")
+            pending=False
+        elif line.startswith("#EXTINF:"):
+            try:
+                value=Decimal(line[8:].split(",",1)[0])
+            except InvalidOperation:
+                raise SafeFetchError("INVALID_HLS_DURATION") from None
+            if "," not in line or not value.is_finite() or not 0<value<=120:
+                raise SafeFetchError("INVALID_HLS_DURATION")
+            duration+=value
+            if duration>14400:
+                raise SafeFetchError("HLS_DURATION_LIMIT")
+            pending=True
+        elif re.fullmatch(r"#EXT-X-TARGETDURATION:[0-9]{1,3}",line):
+            if target or not 1<=int(line.split(":")[1])<=120:
+                raise SafeFetchError("INVALID_HLS_TARGET_DURATION")
+            target=True
+        elif line=="#EXT-X-ENDLIST":
+            end=True
+        elif (line in {"#EXT-X-INDEPENDENT-SEGMENTS","#EXT-X-DISCONTINUITY","#EXT-X-GAP","#EXT-X-KEY:METHOD=NONE"}
+              or re.fullmatch(r"#EXT-X-(?:VERSION|MEDIA-SEQUENCE|DISCONTINUITY-SEQUENCE):[0-9]{1,15}",line)
+              or re.fullmatch(r"#EXT-X-PLAYLIST-TYPE:(?:VOD|EVENT)",line)
+              or re.fullmatch(r"#EXT-X-PROGRAM-DATE-TIME:[0-9TtZz:+.\-]{10,40}",line)):
+            continue
+        else:
+            raise SafeFetchError("UNSUPPORTED_HLS_MEDIA_TAG")
+    if pending or not target or not segments:
+        raise SafeFetchError("INCOMPLETE_HLS_MEDIA")
+    return tuple(segments)
+
 def clear_hls_tree(url, read=None):
     """Prove every advertised variant clear before admission; never fetch keys."""
     read = read or (lambda u: retry_public_read(
@@ -90,7 +157,7 @@ def clear_hls_tree(url, read=None):
         if status=="ENCRYPTED":
             raise SafeFetchError("ENCRYPTED_HLS_UNSUPPORTED")
         if status=="CLEAR":
-            parse_hls_media_playlist(data,final)
+            parse_owner_clear_media(data,final)
             return
         try:
             lines=[line.strip() for line in data.decode("utf-8-sig").splitlines() if line.strip()]
