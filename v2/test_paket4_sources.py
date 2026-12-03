@@ -83,3 +83,29 @@ class SixSourceTests(unittest.TestCase):
             self.assertEqual(urls,{stream})
             self.assertEqual(details["status"],"OBSERVED")
             target.assert_called_once_with(site)
+
+    def test_partial_github_feed_failure_preserves_success(self):
+        from unittest.mock import patch
+        from v2.paket4_sources import github
+        def api(url):
+            if "/search/repositories?" in url:
+                return {"items":[{"full_name":"a/b"}]}
+            return {"tree":[{"type":"blob","path":"one.m3u"},{"type":"blob","path":"two.m3u"}]}
+        def feed(url, host):
+            if url.endswith("two.m3u"):
+                raise ValueError("ASSET_HTTP_404")
+            return {"https://example.invalid/good"}
+        with patch("v2.paket4_sources.get_json",side_effect=api), patch("v2.paket4_sources.feed_urls",side_effect=feed):
+            urls, report = github()
+        self.assertEqual(urls, {"https://example.invalid/good"})
+        self.assertEqual(report["status"], "INCOMPLETE")
+        self.assertGreater(report["errors"]["feed:ASSET_HTTP_404"], 0)
+
+    def test_github_rate_limit_is_classified_and_bounded(self):
+        from unittest.mock import patch
+        from v2.paket4_sources import github
+        with patch("v2.paket4_sources.get_json",side_effect=ValueError("API_HTTP_429")) as api:
+            urls, report = github()
+        self.assertFalse(urls)
+        self.assertEqual(report["errors"], {"search:API_HTTP_429":1})
+        api.assert_called_once()
