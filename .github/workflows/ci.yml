@@ -1506,3 +1506,41 @@ jobs:
           git commit -m "build: exact Package A provisional physical append"
           gh auth setup-git
           git push origin HEAD:refs/heads/bot/package-a-physical-47163255077
+
+  owner-copy-pinned-187:
+    name: Owner copy pinned 187 prefix
+    needs: offline-tests
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && contains(github.event.head_commit.message, '[owner-copy-pinned-187]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install PyYAML==6.0.2
+      - name: Copy pinned prefix to YEDEKLER on isolated proposal
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          git fetch origin main
+          test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
+          gh run download 44842556117 --repo "$GITHUB_REPOSITORY" --name v2-497-existing-audit-preview --dir "$RUNNER_TEMP/locked"
+          PYTHONPATH=v2:. python v2/owner_copy_pinned_187.py "$RUNNER_TEMP/locked/manifest.json"
+          python v2/test_playlist_invariants.py
+          PYTHONPATH=v2:. python v2/main_actions_security_gate.py
+          git add -- MADSC55_TV_IBO_CALISANLAR_TEST.m3u8 v2/playlists/parts/ v2/ibo_authorized_change.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "build: exact owner pinned prefix copy"
+          gh auth setup-git
+          git push origin HEAD:refs/heads/bot/owner-copy-pinned-187
