@@ -50,7 +50,6 @@ def prepare(raw, expected_sha, archives, secret, adapters, quality_groups=(), me
 def prepare_owner(raw, command, secret, archives, observations, locked_inventory):
     """Reuse the existing authorized command engine without running media tests."""
     from v2.block2_owner_integration import parse_command
-    from v2.package_a_transaction import materialize_transaction
     spec = parse_command(command, checksum(raw))
     return prepare_transaction(raw, spec, secret, archives, observations,
                                locked_inventory=locked_inventory)
@@ -135,7 +134,7 @@ def main():
     archives = {name: path.read_bytes() for name, path in
                 (("deleted", a.deleted_index), ("dedup", a.dedup_index)) if path is not None}
     result,parts,manifest,report=prepare_metadata_discovery(
-        raw,a.locked.read_bytes(),archives=archives,secret=os.environ.get("V2_ARCHIVE_KEY"))
+        raw,a.locked.read_bytes(),archives=archives,secret=os.environ.get("V2_ARCHIVE_PASSPHRASE"))
     receipt=dict(operation="add",request="OWNER_DIRECT_COMMAND: provisional metadata-only Turkish/Turkic YEDEKLER admission",base_sha256=checksum(raw),result_sha256=checksum(result),channels=[])
     materialize(a.output,(result,receipt,parts,manifest))
     (a.output/"receipt.json").write_text(json.dumps(report,sort_keys=True))
