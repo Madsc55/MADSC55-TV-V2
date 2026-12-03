@@ -6,7 +6,7 @@ import json
 import re
 from collections import defaultdict
 from urllib.parse import quote, urlencode, urlsplit
-from v2.stage1_metadata_refresh import fetch, directory_match
+from v2.stage1_metadata_refresh import fetch, directory_match, PublisherPage, normalized_label, public_asset
 from v2.discover import entries
 from v2.federated_m3u_source_discovery import discover_provider
 from v2.youtube_discovery import search
@@ -103,15 +103,68 @@ def youtube(index):
             urls.add(url)
     return urls
 
+def official_tv(index):
+    """Observe bounded publisher HTML only; never request a candidate stream."""
+    pages = defaultdict(list)
+    for url, claims in index[1].items():
+        if len(claims) != 1:
+            continue
+        cid, _ = next(iter(claims))
+        rows = index[0].get(cid, [])
+        if len(rows) != 1 or rows[0].get("country") not in TARGET or rows[0].get("closed") or rows[0].get("is_nsfw"):
+            continue
+        match = directory_match({"url":url,"tvg_id":""}, index)
+        if not match:
+            continue
+        _, site, labels, _ = match
+        if site in index[1] or not public_asset(site) or re.search(r"(?i)\\.(m3u8?|mpd|ts|mp4|mkv|aac|mp3)(?:$|/)", urlsplit(site).path):
+            continue
+        pages[site].append((url, labels))
+    confirmed = set()
+    attempted = 0
+    failed = 0
+    for site, candidates in sorted(pages.items())[:200]:
+        attempted += 1
+        conn = None
+        try:
+            scheme, host, port, ip, path = vetted_target(site)
+            if scheme != "https" or port != 443:
+                raise ValueError("Unsafe publisher transport")
+            conn = PinnedHTTPS(host, port, ip, 6)
+            conn.request("GET", path, headers={"Accept":"text/html, application/xhtml+xml",
+                         "Accept-Encoding":"identity","User-Agent":"MADSC55-TV-V2-Metadata/1.0"})
+            res = conn.getresponse()
+            kind = res.getheader("Content-Type","").split(";",1)[0].strip().lower()
+            if res.status != 200 or kind not in ("text/html","application/xhtml+xml") or res.getheader("Content-Encoding","identity").lower() != "identity":
+                raise ValueError("Publisher HTML unavailable")
+            data = res.read(2_000_001)
+            if not data or len(data) > 2_000_000:
+                raise ValueError("Publisher HTML size")
+            page = PublisherPage(site)
+            page.feed(data.decode("utf-8", errors="strict"))
+            observed = {normalized_label(v) for v in page.labels}
+            for url, labels in candidates:
+                if url in page.streams and observed.intersection(normalized_label(v) for v in labels):
+                    confirmed.add(url)
+        except Exception:
+            failed += 1
+        finally:
+            if conn is not None:
+                conn.close()
+    return confirmed, {"status":"OBSERVED" if attempted and not failed and len(pages) <= 200 else "INCOMPLETE",
+                       "pages_attempted":attempted,"pages_failed":failed,"pages_deferred":max(0,len(pages)-200)}
+
+
 def collect(index, adapters=None):
-    adapters=adapters or {"github":github,"gist":gist,"gitlab":lambda:federated("gitlab"),"codeberg":lambda:federated("codeberg"),"youtube":lambda:youtube(index),"official_tv":lambda:set(index[1])}
+    adapters=adapters or {"github":github,"gist":gist,"gitlab":lambda:federated("gitlab"),"codeberg":lambda:federated("codeberg"),"youtube":lambda:youtube(index),"official_tv":lambda:official_tv(index)}
     if set(adapters)!=PROVIDERS:
         raise ValueError("Six providers required")
     sources=defaultdict(set)
     status={}
     for name in sorted(adapters):
         try:
-            urls=adapters[name]()
+            observation=adapters[name]()
+            urls, details = observation if isinstance(observation, tuple) else (observation, {"status":"OBSERVED"})
             count=0
             for url in urls:
                 if url not in index[1] or len(index[1][url])!=1:
@@ -122,7 +175,7 @@ def collect(index, adapters=None):
                     continue
                 sources[url].add(name)
                 count+=1
-            status[name]={"status":"OBSERVED","target_hints":count}
+            status[name]={**details,"target_hints":count}
         except Exception as exc:
             status[name]={"status":"INCOMPLETE","error":type(exc).__name__}
     # Round-robin priority to candidates discovered via non-catalogue providers.
