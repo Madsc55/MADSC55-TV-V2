@@ -1428,7 +1428,7 @@
     "version": 1,
     "source": "2026-12-03 inventory, section 9; owner instruction",
     "current_package": "A",
-    "phase": "evidence_check",
+    "phase": "metadata_ci_proposal",
     "packages": {
       "A": {
         "items": [
@@ -1477,7 +1477,8 @@
       "Never touch MASTER_TODO.md, old encrypted archive research, YABANCI ARŞİVİ or ANA ARŞİV records; no unauthorized deletion; preserve 48 banned and 685 SECURITY HOLD",
       "No live stream requests, FFmpeg or HLS tests in A/B/C; existing scans untouched",
       "One implementation PR per package; same head Offline CI and Production Security Gate success before merge; verify actual main physical result and record evidence in all three task files before advancing; no owner reapproval required for authorized scope",
-      "If evidence or safe scope missing, remain in current package, record blocker; no fabricated completion; no bypass of security gates. Existing deleted archive index only if available, no old archive search. Unknown media stays provisional."
+      "If evidence or safe scope missing, remain in current package, record blocker; no fabricated completion; no bypass of security gates. Existing deleted archive index only if available, no old archive search. Unknown media stays provisional.",
+      "Boş tur yasağı: Her çalıştırmada mevcut PR ve kanıtları denetle; düzeltilebilir eksik varsa aynı turda kodu yaz ve PR aç veya mevcut PR dalını düzelt; aynı head iki kapı PASS ise merge et. Testler sürüyorsa, gerçek yetki/güvenlik engeli varsa veya fiziksel kanıt henüz yoksa bunu kaydet; sırf turu doldurmak için mükerrer PR açma veya güvenlik kapısını atlama."
     ],
     "evidence": {
       "pr925": "fcd9512ac80be5e32a4cfa806417e9a5b6f8abcb",
@@ -1485,7 +1486,12 @@
       "main_security_gate": 47128666286,
       "physical_publication_verified": false,
       "existing_foreign_run": 47128666071,
-      "existing_foreign_run_status": "pending at inspection; do not start or interfere"
+      "existing_foreign_run_status": "pending at inspection; do not start or interfere",
+      "pr927_merge": "96f747685a510150993b4ead03f9e3c682bc25cc",
+      "pr927_main_ci": [
+        47146916177,
+        47146916164
+      ]
     }
   }
 }
