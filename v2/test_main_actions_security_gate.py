@@ -322,5 +322,33 @@ class ProvisionalMetadataAppendTests(unittest.TestCase):
             self.assertFalse(safe_provisional_metadata_append([old,other],candidate,proof,locked,quarantine,spec))
 
 
+class OwnerPinnedPrefixCopyTests(unittest.TestCase):
+    def test_copy_only_eligible_unique_records_and_preserve_sources(self):
+        import hashlib
+        from main_actions_security_gate import build_pinned_prefix_copy
+        def rec(group,name,url,attrs=""):
+            return ('#EXTINF:-1 group-title="'+group+'"'+attrs+','+name+'\n'+url+'\n').encode()
+        old=rec("YEDEKLER (1)","Old","https://example.invalid/old")
+        group="YABANCI ARŞİVİ (6)"
+        good=rec(group,"TRT 1","https://example.invalid/tv")
+        radio=rec(group,"TRT Radyo","https://example.invalid/radio")
+        locked=rec(group,"TRT Haber","https://example.invalid/blocked")
+        dup=rec(group,"TRT 2","https://example.invalid/old")
+        drm=rec(group,"TRT Spor","https://example.invalid/drm",' encrypted="true"')
+        same=rec(group,"TRT 1 HD","https://example.invalid/tv")
+        prefix=[good,radio,locked,dup,drm,same]
+        original=[old]+prefix
+        updated,names=build_pinned_prefix_copy(original,prefix,{hashlib.sha256(b"https://example.invalid/blocked").hexdigest()})
+        self.assertEqual(names,["TRT 1"])
+        self.assertEqual(updated[2:],prefix)
+        self.assertEqual(updated[1],good.replace(group.encode(),b"YEDEKLER (2)"))
+    def test_metadata_exclusions(self):
+        from owner_metadata_filter import excluded_metadata
+        self.assertTrue(excluded_metadata({"name":"Radyo 1"}))
+        self.assertTrue(excluded_metadata({"name":"A","categories":["radio"]}))
+        self.assertTrue(excluded_metadata({"name":"A","drm":True}))
+        self.assertFalse(excluded_metadata({"name":"TRT 1","categories":["general"]}))
+
+
 if __name__=="__main__":
     unittest.main()
