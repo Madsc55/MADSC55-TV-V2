@@ -55,19 +55,19 @@ def prepare_owner(raw, command, secret, archives, observations, locked_inventory
     return prepare_transaction(raw, spec, secret, archives, observations,
                                locked_inventory=locked_inventory)
 
-def prepare_metadata_discovery(raw, locked_inventory, *, index=None, adapters=None):
+def prepare_metadata_discovery(raw, locked_inventory, *, index=None, adapters=None, archives=None, secret=None):
     """Owner-approved provisional admission; no media requests or decoder.
     Unknown playback/encryption remains explicitly unverified, never AV accepted.
     """
     import json
-    from v2.package_a_transaction import mandatory_category_blocks, protected_group
+    from v2.package_a_transaction import mandatory_category_blocks, optional_owner_blocks, protected_group
     from v2.stage1_metadata_refresh import fetch, directory_index
     from v2.paket4_sources import collect
     from v2.block3_turkic_admission import ORIGINS, allowed
     from v2.block2_metadata_commands import field
     from v2.clear_stream_policy import encrypted
-    from channel_command_engine import grouped, parts_for, _retag_and_recount
-    blocked = mandatory_category_blocks(locked_inventory)
+    from channel_command_engine import grouped, parts_for, set_label
+    blocked = mandatory_category_blocks(locked_inventory) | optional_owner_blocks(archives or {}, secret)
     if index is None:
         channels, streams = (json.loads(fetch("https://iptv-org.github.io/api/"+n+".json",25000000))
                              for n in ("channels","streams"))
@@ -95,8 +95,20 @@ def prepare_metadata_discovery(raw, locked_inventory, *, index=None, adapters=No
         added.append(url)
     result = raw
     if added:
-        records,_ = _retag_and_recount(buckets,labels)
-        result = header+b"".join(records)
+        # Preserve every other category byte for byte and in original order.
+        original = split_records(raw)[1]
+        label = labels[target] + " (" + str(len(buckets[target])) + ")"
+        positions = [i for i, record in enumerate(original) if key(category(record)) == target]
+        if not positions:
+            raise ValueError("Missing backup records")
+        position_set = set(positions)
+        last = positions[-1]
+        records = []
+        for i, record in enumerate(original):
+            records.append(set_label(record, label) if i in position_set else record)
+            if i == last:
+                records.extend(set_label(r, label) for r in buckets[target][-len(added):])
+        result = header + b"".join(records)
     def protected(data):
         return [r for r in split_records(data)[1] if protected_group(category(r))]
     if protected(raw)!=protected(result):
@@ -108,16 +120,22 @@ def prepare_metadata_discovery(raw, locked_inventory, *, index=None, adapters=No
                                      live_tests=0,live_accepted=False,published=False)
 
 def main():
-    import argparse,json
+    import argparse,json,os
     from pathlib import Path
     from playlist_parts_manager import PLAYLIST
     from foreign_archive_apply import materialize
     p=argparse.ArgumentParser()
     p.add_argument("--locked",type=Path,required=True)
     p.add_argument("--output",type=Path,required=True)
+    p.add_argument("--deleted-index",type=Path)
+    p.add_argument("--dedup-index",type=Path)
     a=p.parse_args()
     raw=PLAYLIST.read_bytes()
-    result,parts,manifest,report=prepare_metadata_discovery(raw,a.locked.read_bytes())
+    # Read only explicitly supplied current ledgers, never search legacy archives.
+    archives = {name: path.read_bytes() for name, path in
+                (("deleted", a.deleted_index), ("dedup", a.dedup_index)) if path is not None}
+    result,parts,manifest,report=prepare_metadata_discovery(
+        raw,a.locked.read_bytes(),archives=archives,secret=os.environ.get("V2_ARCHIVE_KEY"))
     receipt=dict(operation="add",request="OWNER_DIRECT_COMMAND: provisional metadata-only Turkish/Turkic YEDEKLER admission",base_sha256=checksum(raw),result_sha256=checksum(result),channels=[])
     materialize(a.output,(result,receipt,parts,manifest))
     (a.output/"receipt.json").write_text(json.dumps(report,sort_keys=True))
