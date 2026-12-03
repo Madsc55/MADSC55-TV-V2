@@ -775,6 +775,7 @@ def pinned_prefix_copy(root, original, candidate, spec):
 
 
 def build_pinned_prefix_copy(original, prefix, blocked):
+    from owner_metadata_filter import excluded_record
     from channel_command_engine import key, record_url, record_name, set_label
     from playlist_parts_manager import category, checksum
     target, foreign = key("YEDEKLER"), key("YABANCI ARŞİVİ")
@@ -785,7 +786,7 @@ def build_pinned_prefix_copy(original, prefix, blocked):
     seen = {record_url(original[i]) for i in positions}
     selected = []
     for r in prefix:
-        if key(category(r)) != foreign or category_count_normalized(r) not in existing:
+        if key(category(r)) != foreign or category_count_normalized(r) not in existing or excluded_record(r):
             continue
         url = record_url(r)
         if url in seen or checksum(url.encode()) in blocked:
