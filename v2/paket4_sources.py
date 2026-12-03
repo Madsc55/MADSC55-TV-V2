@@ -11,12 +11,38 @@ from v2.discover import entries
 from v2.federated_m3u_source_discovery import discover_provider
 from v2.youtube_discovery import search
 from v2.block3_turkic_admission import PROVIDERS
-from v2.shared_url_safe_probe import bounded_get
+from v2.shared_url_safe_probe import vetted_target, PinnedHTTPS
 
 QUERIES=("turkish tv m3u","azerbaijan tv m3u","kktc tv m3u","turkmenistan tv m3u","kazakhstan tv m3u","uzbekistan tv m3u","kyrgyzstan tv m3u")
 TARGET={"TR","AZ","CY-NORTH","TM","KZ","UZ","KG"}
 def get_json(url):
-    return json.loads(fetch(url,2_000_000,8))
+    """Bounded query support only for the existing GitHub metadata API."""
+    p = urlsplit(url)
+    if (p.scheme != "https" or p.hostname != "api.github.com"
+            or p.username or p.password or p.fragment
+            or p.port not in (None, 443)
+            or not (p.path in ("/search/repositories", "/gists/public")
+                    or re.fullmatch(r"/repos/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/git/trees/[^/]+", p.path))):
+        raise ValueError("Unapproved metadata endpoint")
+    scheme, host, port, ip, path = vetted_target(url)
+    if scheme != "https" or host != "api.github.com" or port != 443:
+        raise ValueError("Unapproved metadata transport")
+    conn = PinnedHTTPS(host, port, ip, 8)
+    try:
+        conn.request("GET", path, headers={"Accept": "application/vnd.github+json",
+                     "Accept-Encoding": "identity", "User-Agent": "MADSC55-TV-V2-Metadata/1.0"})
+        res = conn.getresponse()
+        if res.status != 200 or res.getheader("Content-Encoding", "identity").lower() != "identity":
+            raise ValueError("Metadata API unavailable")
+        length = res.getheader("Content-Length")
+        if length is not None and (not length.isdecimal() or int(length) > 2_000_000):
+            raise ValueError("Metadata response too large")
+        data = res.read(2_000_001)
+        if not data or len(data) > 2_000_000 or (length is not None and len(data) != int(length)):
+            raise ValueError("Incomplete metadata response")
+        return json.loads(data)
+    finally:
+        conn.close()
 
 def feed_urls(url,host):
     p=urlsplit(url)
