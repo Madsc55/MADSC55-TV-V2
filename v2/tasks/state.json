@@ -1428,7 +1428,7 @@
     "version": 1,
     "source": "2026-12-03 inventory, section 9; owner instruction",
     "current_package": "A",
-    "phase": "metadata_ci_proposal",
+    "phase": "partial_physical_verified_provider_recovery",
     "packages": {
       "A": {
         "items": [
@@ -1484,13 +1484,36 @@
       "pr925": "fcd9512ac80be5e32a4cfa806417e9a5b6f8abcb",
       "main_offline_ci": 47128666319,
       "main_security_gate": 47128666286,
-      "physical_publication_verified": false,
+      "physical_publication_verified": true,
       "existing_foreign_run": 47128666071,
       "existing_foreign_run_status": "pending at inspection; do not start or interfere",
       "pr927_merge": "96f747685a510150993b4ead03f9e3c682bc25cc",
       "pr927_main_ci": [
         47146916177,
         47146916164
+      ],
+      "physical_publication_scope": "two provisional metadata-only channels; not full Package A acceptance",
+      "pr932_merge": "59e14057ce950410ee2a4802a2daf05a7b9b612e",
+      "pr932_ci": [
+        47175194514,
+        47175194838
+      ],
+      "main_ci": [
+        47175879508,
+        47175879537,
+        47175879454,
+        47175879521
+      ],
+      "receipt": 47163255077,
+      "added": 2,
+      "deleted": 0,
+      "canonical_count": 18332,
+      "parts_count": 22,
+      "blockers": [
+        "Gist HTTP 403",
+        "Codeberg rate limited",
+        "official TV 74/193 failed pages",
+        "actual authorized 384 subset evidence pending"
       ]
     }
   }
