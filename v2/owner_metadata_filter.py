@@ -1,0 +1,41 @@
+"""Metadata-only exclusion predicates; never request a stream."""
+import re
+import unicodedata
+
+def normalized(value):
+    text = unicodedata.normalize("NFKD", str(value or "").casefold().replace("ı","i"))
+    return "".join(c for c in text if not unicodedata.combining(c))
+
+RADIO = re.compile(r"(?<![a-z0-9])(?:radio|radyo|radiyo|radiya|radiosu|radiolari|fm|audio.only|ses.yayini)(?![a-z0-9])")
+ENCRYPTED = re.compile(r"(?<![a-z0-9])(?:encrypted|scrambled|sifreli|drm|widevine|playready|clearkey|biss)(?![a-z0-9])")
+NON_TV_TYPES = {"radio","audio","audio_only","audio-only","radyo","non_tv","non-tv"}
+
+def excluded_metadata(row):
+    if any(row.get(k) is True for k in ("encrypted","drm","drm_protected","is_radio","radio","audio_only")):
+        return True
+    if normalized(row.get("encryption_status")) in {"encrypted","drm","hls_encryption_declared"}:
+        return True
+    if normalized(row.get("classification")) in {"encrypted_hls_unsupported","drm_protected","radio","audio_only","non_tv"}:
+        return True
+    if any(normalized(row.get(k)) in NON_TV_TYPES for k in ("type","media_type","tvg_type")):
+        return True
+    categories = row.get("categories") or []
+    if isinstance(categories,str):
+        categories = re.split(r"[,;|]",categories)
+    if any(normalized(v).strip() in NON_TV_TYPES for v in categories):
+        return True
+    label = normalized(" ".join(str(row.get(k) or "") for k in ("name","tvg_name","tvg_id")))
+    return bool(RADIO.search(label) or ENCRYPTED.search(label))
+
+def excluded_record(record):
+    text = record.decode("utf-8")
+    head = text.splitlines()[0]
+    def attr(name):
+        match = re.search(r'(?<![\w-])'+re.escape(name)+r'="([^"]*)"',head,re.I)
+        return match.group(1) if match else ""
+    if any(normalized(attr(k)) in {"1","true","yes"} for k in ("radio","tvg-radio","encrypted","drm")):
+        return True
+    if re.search(r"(?im)^#(?:kodiprop|extvlcopt):.*(?:license|key-system|decryption|drm)",text):
+        return True
+    return excluded_metadata({"name":head.rsplit(",",1)[-1],"tvg_name":attr("tvg-name"),"tvg_id":attr("tvg-id"),
+                              "type":attr("tvg-type"),"media_type":attr("media-type")})
