@@ -1,6 +1,8 @@
 """Offline owner-authorized prefix proposal; no stream access or deletion."""
 import argparse, json, re, unicodedata
-from collections import Counter
+from collections import Counter, defaultdict
+from v2.stage1_metadata_refresh import fetch
+from v2.block3_turkic_admission import ORIGINS
 from pathlib import Path
 from v2.playlist_parts_manager import PLAYLIST, PARTS, MANIFEST, checksum, split_records, category
 from v2.channel_command_engine import key, record_url, record_name, parts_for
@@ -17,7 +19,24 @@ TURKISH_CHARS=re.compile(r"[ğüşıİöçĞÜŞÖÇ]")
 DENY=re.compile(r"\b(?:encrypted|drm|sifreli|scrambled|blocked|yasakli|widevine|playready|clearkey|biss|arabi|arabic|russian|hungarian|macarca|rusca|world)\b",re.I)
 def norm(s):
     return "".join(c for c in unicodedata.normalize("NFKD",s.casefold().replace("ı","i")) if not unicodedata.combining(c))
-def eligible(record, blocked):
+def alias(s):
+    s=norm(s)
+    s=re.sub(r"\s*(?:\((?:[0-9]{3,4}[pi]|hd|sd|fhd|uhd|4k)\)|\[(?:not 24/7|geo-blocked)\]|(?:\s+)(?:[0-9]{3,4}[pi]|hd|sd|fhd|uhd|4k))\s*$","",s)
+    return re.sub(r"[^a-z0-9]+","",s)
+def catalogue(channels, streams):
+    ids, names, urls=defaultdict(set),defaultdict(set),defaultdict(set)
+    for row in channels:
+        cid=row.get("id")
+        if not cid: continue
+        origin=row.get("country") or "UNKNOWN"
+        ids[cid.casefold()].add(origin)
+        for label in [row.get("name"),*(row.get("alt_names") or [])]:
+            if isinstance(label,str) and alias(label): names[alias(label)].add(origin)
+    for row in streams:
+        if row.get("url"):
+            urls[row["url"]].update(ids.get(str(row.get("channel")).casefold(),{"UNKNOWN"}))
+    return ids,names,urls
+def eligible(record, blocked, directory=None):
     if checksum(record_url(record).encode()) in blocked:
         return False
     original=record_name(record)
@@ -29,30 +48,42 @@ def eligible(record, blocked):
         return m[1] if m else ""
     def tags(label):
         return set(re.split(r"[,;|\s]+",norm(attr(label))))-{""}
-    # The common archive group itself contains Turkish characters: never
-    # use that shared container label as evidence of channel nationality.
-    extra_group="" if key(attr("group-title"))==key("YABANCI ARŞİVİ") else attr("group-title")
-    labels=" ".join([original,attr("tvg-name"),attr("tvg-id"),extra_group])
+    labels=" ".join([original,attr("tvg-name"),attr("tvg-id")])
     normalized=norm(labels)
-    if DENY.search(normalized) or re.search(r"(?:#kodiprop|#extvlcopt).*?(?:license|key-system|decryption|drm)",norm(text)) or name.startswith("gs tv"):
+    if DENY.search(normalized) or re.search(r"(?:#kodiprop|#extvlcopt).*?(?:license|key-system|decryption|drm)",norm(text)) or name.startswith("gs tv") or "kimligi dogrulanmadi" in normalized:
         return False
     country=tags("tvg-country")
     language=tags("tvg-language")
     if country and not country<=COUNTRIES or language and not language<=LANGUAGES:
         return False
-    if FOREIGN_TAG.search(normalized) and not re.fullmatch(r"trt\s*avaz(?:\s*\([^)]*\))?",name):
+    if FOREIGN_TAG.search(normalized) or re.search(r"\b(?:brazil|maldives|greece|italy|india|china|ukraine|denmark|czech republic|hungary|spain|portugal|canada|australia|indonesia|pakistan|thailand|vietnam|philippines|malaysia|bangladesh|georgia|armenia)\b",normalized):
         return False
-    # Owner-requested broad name matching; these are candidates, not verified streams.
-    explicit=bool(country or language or TARGET.search(normalized) or TURKISH_CHARS.search(labels))
-    if explicit:
+    if directory is not None:
+        ids,names,urls=directory
+        exact=urls.get(record_url(record),set())
+        identity=ids.get(attr("tvg-id").split("@",1)[0].casefold(),set())
+        if exact and not exact<=ORIGINS or identity and not identity<=ORIGINS:
+            return False
+        if exact or identity:
+            return True
+        matches=names.get(alias(original),set()) | names.get(alias(attr("tvg-name")),set())
+        if matches and matches<=ORIGINS:
+            return True
+        if matches and not matches&ORIGINS:
+            return False
+    if country or language or TARGET.search(normalized):
         return True
-    return bool(NAMES.fullmatch(name))
-def prepare(raw,blocked):
+    # Dotted capital I is used in foreign archive transliteration and is not
+    # nationality evidence. Ambiguous global brands require catalogue/region.
+    if re.match(r"^(?:atv|star|now|fox|ntv|dmax|tlc|cartoon network|disney channel|space tv|real tv|be in|bein|show|360)(?:\s|$|\()",name):
+        return False
+    return bool(NAMES.fullmatch(name) or re.search(r"\b(?:turk|turkiye|azerbaycan|kibris|turkmen|kazak|kirgiz|ozbek)\w*\b",normalized))
+def prepare(raw,blocked,directory=None):
     header,records=split_records(raw)
     idx=[i for i,r in enumerate(records) if key(category(r))==key("YABANCI ARŞİVİ")]
     if not idx or idx!=list(range(idx[0],idx[-1]+1)):
         raise ValueError("Noncontiguous foreign archive")
-    selected=[i for i in idx if eligible(records[i],blocked)]
+    selected=[i for i in idx if eligible(records[i],blocked,directory)]
     chosen=set(selected)
     tail=[i for i in idx if i not in chosen]
     result=header+b"".join(records[:idx[0]]+[records[i] for i in selected+tail]+records[idx[-1]+1:])
@@ -71,7 +102,8 @@ def main():
     old=json.loads(MANIFEST.read_text())
     payloads=[(PARTS/e["file"]).read_bytes() for e in old["entries"]]
     if any(checksum(b)!=e["sha256"] for b,e in zip(payloads,old["entries"])) or bytes.fromhex(old["header_hex"])+b"".join(payloads)!=raw: raise ValueError("Canonical parts mismatch")
-    proposal=prepare(raw,mandatory_category_blocks(a.locked.read_bytes()))
+    directory=catalogue(*(json.loads(fetch("https://iptv-org.github.io/api/"+n+".json",25_000_000)) for n in ("channels","streams")))
+    proposal=prepare(raw,mandatory_category_blocks(a.locked.read_bytes()),directory)
     materialize(a.output,proposal)
     verify_payloads({str(f.relative_to(a.output)):f.read_bytes() for f in a.output.rglob("*") if f.is_file()},checksum(raw))
     print(json.dumps(dict(selected=len(proposal[1]["channels"]),physical_change=raw!=proposal[0],published=False,live_tests=0,deleted=0)))
