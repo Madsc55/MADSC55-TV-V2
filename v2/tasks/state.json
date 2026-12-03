@@ -1428,7 +1428,7 @@
     "version": 1,
     "source": "2026-12-03 inventory, section 9; owner instruction",
     "current_package": "A",
-    "phase": "owner_copy_pinned_prefix_pending",
+    "phase": "physical_copy_verified_provider_recovery",
     "packages": {
       "A": {
         "items": [
@@ -1508,7 +1508,7 @@
       "receipt": 47163255077,
       "added": 2,
       "deleted": 0,
-      "canonical_count": 18332,
+      "canonical_count": 18519,
       "parts_count": 22,
       "blockers": [
         "Gist HTTP 403",
@@ -1516,7 +1516,18 @@
         "official TV 74/193 failed pages",
         "actual authorized 384 subset evidence pending"
       ],
-      "owner_copy_pr": 934
+      "owner_copy_pr": 934,
+      "owner_copy_physical_pr": 935,
+      "owner_copy_merge": "f76033e52148d39d8b2a55eea2daafd040a12825",
+      "owner_copy_main_ci": [
+        47210863756,
+        47210863727,
+        47210863709,
+        47210863866
+      ],
+      "owner_copy_added": 187,
+      "owner_copy_deleted": 0,
+      "owner_copy_live_tests": 0
     },
     "permanent_owner_rules_20261203": [
       "Mevcut engelleme listeleri ve koruma kayıtları sessizce uygulanır; kullanıcı mesajlarında sayıları veya koruma adlarını tekrarlama.",
