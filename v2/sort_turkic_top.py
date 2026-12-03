@@ -8,28 +8,45 @@ from v2.package_a_transaction import mandatory_category_blocks
 from v2.foreign_archive_apply import materialize
 from v2.owner_physical_pr import verify_payloads
 
-COUNTRIES=set("tr tur turkey turkiye cy kktc nc az aze azerbaijan azerbaycan kz kaz kazakhstan kazakistan kg kgz kyrgyzstan kirgizistan uz uzb uzbekistan ozbekistan tm tkm turkmenistan".split())
-LANGUAGES=set("tr tur turkish turkce az aze azerbaijani azerice kaz kazakh kazakca kir kyrgyz kirgizca uzb uzbek ozbekce tuk turkmen turkmence".split())
-NAMES=re.compile(r"^(?:trt(?:\s+(?:1|2|3|4|haber|spor|cocuk|muzik|belgesel|turk|avaz|kurdi))?|atv turkiye|kanal d2?|show tv|star tv|now tv|tv8(?:\.5)?|a haber|a spor|haber turk|haberturk|cnn turk|ntv|beyaz tv|teve2|360 tv|ulusal kanal|halk tv|sozcu tv|tele1|kanal 7|benguturk|bengü türk|aztv|idman tv|medeniyyet tv|ictimai tv|xazar tv|xezer tv|kibris tv|brt[12]?|bayrak tv)(?:\s*\([^)]*\)|\s+(?:hd|sd|fhd|uhd|[0-9]{3,4}p))*$",re.I)
+COUNTRIES=set("turk turkish tr tur turkey turkiye cy kktc nc az aze azerbaijan azerbaycan kz kaz kazakhstan kazakistan kg kgz kyrgyzstan kirgizistan uz uzb uzbekistan ozbekistan tm tkm turkmenistan".split())
+LANGUAGES=set("turk turkic tr tur turkish turkce az aze azerbaijani azerice kaz kazakh kazakca kir kyrgyz kirgizca uzb uzbek ozbekce tuk turkmen turkmence".split())
+NAMES=re.compile(r"^(?:trt(?:\s*(?:1|2|3|4|haber|spor|cocuk|muzik|belgesel|turk|avaz|kurdi|diyanet|eBA|world))?|atv(?:\s*(?:turkiye|avrupa))?|kanal\s*(?:d2?|7|a|b|24|26|32|33|35|42|43|55|56|58|60|68|70|73|76|80|99)|show(?:\s*tv|\s*max|\s*turk)?|star(?:\s*tv)?|now(?:\s*tv)?|fox(?:\s*tv)?|tv\s*8(?:\.5)?|a\s*(?:haber|spor|para|news|2)|haber\s*turk|cnn\s*turk|ntv(?:\s*spor)?|beyaz\s*tv|teve2|360(?:\s*tv)?|ulusal\s*kanal|halk\s*tv|sozcu(?:\s*tv)?|szc\s*tv|tele\s*1|beng[uü]\s*turk|ulke(?:\s*tv)?|24(?:\s*tv)|tgrt(?:\s*haber|\s*belgesel|\s*eu)?|be\s*in\s*(?:sports?|sport|movies|series|gurme|iz|box\s*office)(?:\s*[\w ]+)?|s\s*sport(?:\s*[12]|\s*plus)?|exxen(?:\s*spor)?|tivibu(?:\s*spor)?(?:\s*[0-9]+)?|dmax|tlc|minika\s*(?:cocuk|go)?|cartoon\s*network|disney\s*channel|diyanet\s*tv|semerkand\s*tv|dost\s*tv|mesaj\s*tv|meltem\s*tv|tv\s*net|tv\s*100|ekol\s*tv|flash\s*(?:tv|haber)|ak[it]t?\s*tv|cem\s*tv|cemre\s*tv|kral\s*(?:tv|pop)|power\s*turk|dream\s*turk|number\s*one\s*turk|t[aá]ytv|tay\s*tv|sportstv|fb\s*tv|bjk\s*tv|az\s*tv|idman(?:\s*tv)?|medeniyyet(?:\s*tv)?|ictimai(?:\s*tv)?|xazar\s*tv|xezer\s*tv|arb(?:\s*(?:24|gunes|tv))?|cbc\s*sport|atv\s*az|real\s*tv|space\s*tv|dalga\s*tv|dunya\s*tv|kibris\s*tv|brt\s*[12k]?|bayrak(?:\s*tv)?|genc\s*tv|ada\s*tv|sim\s*tv|kanal\s*t|kibris\s*genc\s*tv|qazaqstan|kazakh\s*tv|balapan|khabar(?:\s*24)?|qazsport|uzbekistan(?:\s*24)?|uzreport|yoshlar|sevimli|milliy\s*tv|mahalla|bolajon|sport\s*uz|alatoo\s*24|ktrk|ut rk|turkmenistan|altyn\s*asyr|yaslyk|miras|turkmen\s*owazy|ashgabat)(?:\s*\([^)]*\)|\s+(?:hd|sd|fhd|uhd|4k|[0-9]{3,4}p))*$",re.I)
+TARGET=re.compile(r"(?<![a-z0-9])(?:tr|tur|turk|turkey|turkiye|turkish|turkce|az|aze|azerbaijan|azerbaycan|kktc|kibris|turkic|kz|kg|uz|tm)(?![a-z0-9])")
+FOREIGN_TAG=re.compile(r"(?<![a-z0-9])(?:fr|de|us|uk|gb|ru|hu|in|ir|iq|sa|eg|pk|gr|it|es|pt|pl|nl|be|se|no|dk|fi|ro|bg|rs|hr|ua|cn|jp|kr|br|mx|ca|au|france|germany|english|french|german|russia)(?![a-z0-9])")
+TURKISH_CHARS=re.compile(r"[ğüşıİöçĞÜŞÖÇ]")
 DENY=re.compile(r"\b(?:encrypted|drm|sifreli|scrambled|blocked|yasakli|widevine|playready|clearkey|biss|arabi|arabic|russian|hungarian|macarca|rusca|world)\b",re.I)
 def norm(s):
     return "".join(c for c in unicodedata.normalize("NFKD",s.casefold().replace("ı","i")) if not unicodedata.combining(c))
 def eligible(record, blocked):
     if checksum(record_url(record).encode()) in blocked:
         return False
-    name=norm(record_name(record))
-    text=norm(record.decode("utf-8"))
-    if DENY.search(text) or re.search(r"(?:#kodiprop|#extvlcopt).*?(?:license|key-system|decryption|drm)",text) or name.startswith("gs tv"):
-        return False
+    original=record_name(record)
+    name=norm(original)
+    text=record.decode("utf-8")
     head=text.splitlines()[0]
-    def tags(attr):
-        match=re.search(r'\b'+attr+r'="([^"]*)"',head)
-        return set(re.split(r"[,;|\s]+",match[1]))-{""} if match else set()
+    def attr(label):
+        m=re.search(r'\b'+label+r'="([^"]*)"',head,re.I)
+        return m[1] if m else ""
+    def tags(label):
+        return set(re.split(r"[,;|\s]+",norm(attr(label))))-{""}
+    # The common archive group itself contains Turkish characters: never
+    # use that shared container label as evidence of channel nationality.
+    extra_group="" if key(attr("group-title"))==key("YABANCI ARŞİVİ") else attr("group-title")
+    labels=" ".join([original,attr("tvg-name"),attr("tvg-id"),extra_group])
+    normalized=norm(labels)
+    if DENY.search(normalized) or re.search(r"(?:#kodiprop|#extvlcopt).*?(?:license|key-system|decryption|drm)",norm(text)) or name.startswith("gs tv"):
+        return False
     country=tags("tvg-country")
     language=tags("tvg-language")
     if country and not country<=COUNTRIES or language and not language<=LANGUAGES:
         return False
-    return bool(country or language or NAMES.fullmatch(name))
+    if FOREIGN_TAG.search(normalized) and not re.fullmatch(r"trt\s*avaz(?:\s*\([^)]*\))?",name):
+        return False
+    # Owner-requested broad name matching; these are candidates, not verified streams.
+    explicit=bool(country or language or TARGET.search(normalized) or TURKISH_CHARS.search(labels))
+    if explicit:
+        return True
+    return bool(NAMES.fullmatch(name))
 def prepare(raw,blocked):
     header,records=split_records(raw)
     idx=[i for i,r in enumerate(records) if key(category(r))==key("YABANCI ARŞİVİ")]
