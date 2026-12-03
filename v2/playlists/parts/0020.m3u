@@ -1,3 +1,17 @@
+#EXTINF:-1 tvg-name="Star Movies (1080p)" group-title="YABANCI ARŞİVİ (15922)",Star Movies (1080p)
+http://103.151.60.162:2122/play/a02k/index.m3u8?hls
+#EXTINF:-1 tvg-name="Star Movies Select (1080p)" group-title="YABANCI ARŞİVİ (15922)",Star Movies Select (1080p)
+http://103.151.60.162:2122/play/a02l/index.m3u8?hls
+#EXTINF:-1 tvg-name="Star Plus Televizija (1080p)" group-title="YABANCI ARŞİVİ (15922)",Star Plus Televizija (1080p)
+https://live.muzickatv.mk/live/StarMusic2.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/ZT0u7AK.png" group-title="YABANCI ARŞİVİ (15922)",STAR PRAVAH HD (720P)
+https://da86m1sqpm3o0.cloudfront.net/28072023/smil:starpravah.smil/chunklist_b1928000.m3u8
+#EXTINF:-1 tvg-name="Star Sports 1 (576p)" group-title="YABANCI ARŞİVİ (15922)",Star Sports 1 (576p)
+http://103.151.60.162:2122/play/a01a/index.m3u8?hls
+#EXTINF:-1 tvg-name="Star Sports 2 (576p)" group-title="YABANCI ARŞİVİ (15922)",Star Sports 2 (576p)
+http://103.151.60.162:2122/play/a00v/index.m3u8?hls
+#EXTINF:-1 tvg-name="Star Sports 2 Telugu (576p)" group-title="YABANCI ARŞİVİ (15922)",Star Sports 2 Telugu (576p)
+https://real-vk.proxy.nellaiiptv.com/SDMEDIA/index.m3u8
 #EXTINF:-1 tvg-name="Star Sports 3 (576p)" group-title="YABANCI ARŞİVİ (15922)",Star Sports 3 (576p)
 http://103.151.60.162:2122/play/a029/index.m3u8?hls
 #EXTINF:-1 tvg-name="Star Sports Select 1 (1080p)" group-title="YABANCI ARŞİVİ (15922)",Star Sports Select 1 (1080p)
@@ -1814,8 +1828,6 @@ https://mumt07.tangotv.in/zHjX9OFlTHANTHIONE/index.m3u8
 https://cdn.pishow.tv/ott/live/1612/master.m3u8
 #EXTINF:-1 tvg-logo="https://dtil.tmsimg.com/assets/s144000_ld_h15_aa.png?lock=720x540" group-title="YABANCI ARŞİVİ (15922)",THANTHI TV (720P)
 https://streams.tangotv.in/THANTHITV/ORIGIN/index.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/u02FSgI.png" group-title="YABANCI ARŞİVİ (15922)",THAQALAYN TV
-http://62.60.207.173:8080/hls/thaqalayn/index.m3u8
 #EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/69c3c6c912e978ee49277dc7/colorLogoPNG_1779185580246.png" group-title="YABANCI ARŞİVİ (15922)",THAT'S 60S
 https://jmp2.uk/plu-69c3c6c912e978ee49277dc7.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/j2q53JQ.png" group-title="YABANCI ARŞİVİ (15922)",THAT'S 70S (720P)
@@ -4994,5 +5006,3 @@ http://23.237.104.106:8080/USA_VH1/index.m3u8
 http://193.254.245.162/VH1/index.m3u8
 #EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/66abefe5d2d50d00082c7d12/colorLogoPNG.png" group-title="YABANCI ARŞİVİ (15922)",VH1 QUEENS OF REALITY
 https://jmp2.uk/plu-66abefe5d2d50d00082c7d12.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/vGgh3cs.png" group-title="YABANCI ARŞİVİ (15922)",VH1+ BACK TO 90'S – PLUTO TV
-https://service-stitcher.clusters.pluto.tv/v1/stitch/embed/hls/channel/6552085aab05240008b05f6c/master.m3u8?deviceId=channel&deviceModel=web&deviceVersion=1.0&appVersion=1.0&deviceType=rokuChannel&deviceMake=rokuChannel&deviceDNT=1&advertisingId=channel&embedPartner=rokuChannel&appName=rokuchannel&is_lat=1&bmodel=bm1&content=channel&platform=web&tags=ROKU_CONTENT_TAGS&coppa=false&content_type=livefeed&rdid=channel&genre=ROKU_ADS_CONTENT_GENRE&content_rating=ROKU_ADS_CONTENT_RATING&studio_id=viacom&channel_id=channel

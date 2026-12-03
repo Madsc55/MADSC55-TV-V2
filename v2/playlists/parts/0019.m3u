@@ -1,3 +1,13 @@
+#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/68dfa3e2cc3c6cd904052c41/colorLogoPNG_1761838923264.png" group-title="YABANCI ARŞİVİ (15922)",PLUTO TV HANDBOLL HIGHLIGHTS
+https://jmp2.uk/plu-68dfa3e2cc3c6cd904052c41.m3u8
+#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/686faf533ffa5e0c912688e7/colorLogoPNG_1762169254016.png" group-title="YABANCI ARŞİVİ (15922)",PLUTO TV HANDBOLL LIVE
+https://jmp2.uk/plu-686faf533ffa5e0c912688e7.m3u8
+#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/68c01afa3efb41cd9759dafb/colorLogoPNG_1770018342774.png" group-title="YABANCI ARŞİVİ (15922)",PLUTO TV HARLEQUIN
+https://jmp2.uk/plu-68c01bed508ba507f0d0dd60.m3u8
+#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/68c01afa3efb41cd9759dafb/colorLogoPNG_1770018342774.png" group-title="YABANCI ARŞİVİ (15922)",PLUTO TV HARLEQUIN DK
+https://jmp2.uk/plu-68c01afa3efb41cd9759dafb.m3u8
+#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/68c01afa3efb41cd9759dafb/colorLogoPNG_1770018342774.png" group-title="YABANCI ARŞİVİ (15922)",PLUTO TV HARLEQUIN NO
+https://jmp2.uk/plu-68c01b9a6bdcf3b9a64febcc.m3u8
 #EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/611e771e2f5f180007002224/colorLogoPNG.png" group-title="YABANCI ARŞİVİ (15922)",PLUTO TV HISTOIRE (720P)
 https://jmp2.uk/plu-611e771e2f5f180007002224.m3u8
 #EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/61cd7b49543066000713b620/colorLogoPNG.png" group-title="YABANCI ARŞİVİ (15922)",PLUTO TV HISTORIA (GERMANY) (720P)
@@ -4990,17 +5000,3 @@ https://da86m1sqpm3o0.cloudfront.net/28072023/smil:maamovies.smil/chunklist_b262
 http://92.36.202.5:10001/play/a01o
 #EXTINF:-1 tvg-name="Star Movies" group-title="YABANCI ARŞİVİ (15922)",Star Movies
 http://znty.dyndns.org:5010/hls/foxm.m3u8
-#EXTINF:-1 tvg-name="Star Movies (1080p)" group-title="YABANCI ARŞİVİ (15922)",Star Movies (1080p)
-http://103.151.60.162:2122/play/a02k/index.m3u8?hls
-#EXTINF:-1 tvg-name="Star Movies Select (1080p)" group-title="YABANCI ARŞİVİ (15922)",Star Movies Select (1080p)
-http://103.151.60.162:2122/play/a02l/index.m3u8?hls
-#EXTINF:-1 tvg-name="Star Plus Televizija (1080p)" group-title="YABANCI ARŞİVİ (15922)",Star Plus Televizija (1080p)
-https://live.muzickatv.mk/live/StarMusic2.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/ZT0u7AK.png" group-title="YABANCI ARŞİVİ (15922)",STAR PRAVAH HD (720P)
-https://da86m1sqpm3o0.cloudfront.net/28072023/smil:starpravah.smil/chunklist_b1928000.m3u8
-#EXTINF:-1 tvg-name="Star Sports 1 (576p)" group-title="YABANCI ARŞİVİ (15922)",Star Sports 1 (576p)
-http://103.151.60.162:2122/play/a01a/index.m3u8?hls
-#EXTINF:-1 tvg-name="Star Sports 2 (576p)" group-title="YABANCI ARŞİVİ (15922)",Star Sports 2 (576p)
-http://103.151.60.162:2122/play/a00v/index.m3u8?hls
-#EXTINF:-1 tvg-name="Star Sports 2 Telugu (576p)" group-title="YABANCI ARŞİVİ (15922)",Star Sports 2 Telugu (576p)
-https://real-vk.proxy.nellaiiptv.com/SDMEDIA/index.m3u8
