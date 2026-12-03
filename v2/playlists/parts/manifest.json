@@ -1,7 +1,7 @@
 {
   "version": 1,
   "header_hex": "234558544d33550a",
-  "source_sha256": "557544617e37dae2d158f4e47b44f1651cea6c9e90fb35c1fc794ba44c7c4426",
+  "source_sha256": "10e6389a8b5356b8da3b8170d5af558cdf24fb69dc552f0b3cf74ea9268fc777",
   "total_records": 18330,
   "entries": [
     {
@@ -97,44 +97,44 @@
     {
       "file": "0015.m3u",
       "group": "YABANCI ARŞİVİ (15922)",
-      "records": 2547,
-      "sha256": "c4f518f703ca614fcbea329d03c6a01c8411bcba2b7791f9bac3fe3dcfdecf35"
+      "records": 2558,
+      "sha256": "d3020ac247176d0ce26a087d454cfa8c6e0c8243a0c864980b6d159d5a66e395"
     },
     {
       "file": "0016.m3u",
       "group": "YABANCI ARŞİVİ (15922)",
-      "records": 2486,
-      "sha256": "99c87287e4b60a5d8cf97a70dad14e22c1d0b4e62030f4035487f7222800547f"
+      "records": 2480,
+      "sha256": "7ed993c6e8532c48c6c258d169c148891d456b4db2c8ae5a059e6dda08d514c5"
     },
     {
       "file": "0017.m3u",
       "group": "YABANCI ARŞİVİ (15922)",
-      "records": 2480,
-      "sha256": "c61c07f96ca03be009f03e7c9ae2e74317a9b19306fcb3a5b78ecdaf9ca5b5ce"
+      "records": 2472,
+      "sha256": "326dce8033f7b7842720bfea930e5a859776b9fb3ba24a720123bdd03766f7d5"
     },
     {
       "file": "0018.m3u",
       "group": "YABANCI ARŞİVİ (15922)",
-      "records": 2465,
-      "sha256": "f3897bd78f3b659c5ff656221287e00c6c20423faa2bcad588170320283d84ef"
+      "records": 2470,
+      "sha256": "2704f617728815fdd91345efcc93a6b43f40bd186ce1234ef05057280087be3a"
     },
     {
       "file": "0019.m3u",
       "group": "YABANCI ARŞİVİ (15922)",
-      "records": 2503,
-      "sha256": "bd903d9dec7f67f0fc6b54ab20751579a23a99b8d1791209d83b5a536a3317c7"
+      "records": 2496,
+      "sha256": "7af1d43f4d66f96640a1cf7c42dd448d80d7ddf5b85be3cde981eb2661be578b"
     },
     {
       "file": "0020.m3u",
       "group": "YABANCI ARŞİVİ (15922)",
-      "records": 2499,
-      "sha256": "bf52a5f5024890c38946b1550af47f3ae64e82e6ec24656f3112dd135dba916f"
+      "records": 2508,
+      "sha256": "dd23141a7cabc409bae26ec0cb490c259b75237638a77b67ea21c41ea9f6e5da"
     },
     {
       "file": "0021.m3u",
       "group": "YABANCI ARŞİVİ (15922)",
-      "records": 942,
-      "sha256": "9672d279a2f0a965369c60bd877a4c1cc0e40e2dccf1fe51f4aef75fbf2fcbba"
+      "records": 938,
+      "sha256": "a9aa37ff27333ecbe2dde2da4e8e161d84d8edefa2bc38f3135f31812b66e78b"
     }
   ]
 }

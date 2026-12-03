@@ -1,3 +1,29 @@
+#EXTINF:-1 tvg-name="Vevo Pop (1080p)" group-title="YABANCI ARŞİVİ (15922)",Vevo Pop (1080p)
+https://d2n5ee9u100agb.cloudfront.net/Vevo_Pop.m3u8
+#EXTINF:-1 tvg-logo="https://i.ibb.co/brFBnw8/vevopop.png" group-title="YABANCI ARŞİVİ (15922)",VEVO POP FAST
+https://amg00056-amg00056c9-rakuten-fr-3243.playouts.now.amagi.tv/ts-eu-w1-n2/playlist/amg00056-vevotvfast-vevopopfr-rakutenfr/playlist.m3u8?ads_amagi_channel=920
+#EXTINF:-1 tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/USBC3900009K5_20260421T141834SQUARE.png" group-title="YABANCI ARŞİVİ (15922)",VEVO R&B
+https://jmp2.uk/stvp-USBC3900009K5
+#EXTINF:-1 tvg-name="Vevo R&B (1080p)" group-title="YABANCI ARŞİVİ (15922)",Vevo R&B (1080p)
+https://d1hf773q57zx9s.cloudfront.net/Vevo_R_B.m3u8
+#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/64dab5fe35425100080e2991/colorLogoPNG.png" group-title="YABANCI ARŞİVİ (15922)",VEVO REGIONAL MEXICANO
+https://jmp2.uk/plu-64dab5fe35425100080e2991.m3u8
+#EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ESBD230000289_20250513T005434SQUARE.png" group-title="YABANCI ARŞİVİ (15922)",VEVO RETRO
+https://jmp2.uk/stvp-ESBD230000289
+#EXTINF:-1 tvg-name="Vevo Retro Rock (1080p)" group-title="YABANCI ARŞİVİ (15922)",Vevo Retro Rock (1080p)
+https://d2hdqrshyzxswl.cloudfront.net/Vevo_Retro_Rock.m3u8
+#EXTINF:-1 tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/USBD3000145P_20260421T141843SQUARE.png" group-title="YABANCI ARŞİVİ (15922)",VEVO ROCK
+https://jmp2.uk/stvp-USBD3000145P
+#EXTINF:-1 tvg-name="Vevo True School Hip-Hop" group-title="YABANCI ARŞİVİ (15922)",Vevo True School Hip-Hop
+https://jmp2.uk/plu-61d4c2817a823d00070ba53e.m3u8
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/VH1_logonew.svg/960px-VH1_logonew.svg.png" group-title="YABANCI ARŞİVİ (15922)",VH1 (1080P)
+http://23.237.104.106:8080/USA_VH1/index.m3u8
+#EXTINF:-1 tvg-name="VH1 (360p)" group-title="YABANCI ARŞİVİ (15922)",VH1 (360p)
+http://193.254.245.162/VH1/index.m3u8
+#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/66abefe5d2d50d00082c7d12/colorLogoPNG.png" group-title="YABANCI ARŞİVİ (15922)",VH1 QUEENS OF REALITY
+https://jmp2.uk/plu-66abefe5d2d50d00082c7d12.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/vGgh3cs.png" group-title="YABANCI ARŞİVİ (15922)",VH1+ BACK TO 90'S – PLUTO TV
+https://service-stitcher.clusters.pluto.tv/v1/stitch/embed/hls/channel/6552085aab05240008b05f6c/master.m3u8?deviceId=channel&deviceModel=web&deviceVersion=1.0&appVersion=1.0&deviceType=rokuChannel&deviceMake=rokuChannel&deviceDNT=1&advertisingId=channel&embedPartner=rokuChannel&appName=rokuchannel&is_lat=1&bmodel=bm1&content=channel&platform=web&tags=ROKU_CONTENT_TAGS&coppa=false&content_type=livefeed&rdid=channel&genre=ROKU_ADS_CONTENT_GENRE&content_rating=ROKU_ADS_CONTENT_RATING&studio_id=viacom&channel_id=channel
 #EXTINF:-1 tvg-logo="https://i.imgur.com/fpQBKP2.png" group-title="YABANCI ARŞİVİ (15922)",VH1+ CANZONI ITALIANE – PLUTO TV
 https://service-stitcher.clusters.pluto.tv/v1/stitch/embed/hls/channel/63724270c7c2360007b170e8/master.m3u8?deviceId=channel&deviceModel=web&deviceVersion=1.0&appVersion=1.0&deviceType=rokuChannel&deviceMake=rokuChannel&deviceDNT=1&advertisingId=channel&embedPartner=rokuChannel&appName=rokuchannel&is_lat=1&bmodel=bm1&content=channel&platform=web&tags=ROKU_CONTENT_TAGS&coppa=false&content_type=livefeed&rdid=channel&genre=ROKU_ADS_CONTENT_GENRE&content_rating=ROKU_ADS_CONTENT_RATING&studio_id=viacom&channel_id=channel
 #EXTINF:-1 tvg-logo="https://i.imgur.com/Z4t6fdU.png" group-title="YABANCI ARŞİVİ (15922)",VH1+ GIRL POWER! – PLUTO TV
@@ -1536,8 +1562,6 @@ https://5fc584f3f19c9.streamlock.net/genteopa/videogenteopa/playlist.m3u8
 https://5f1af61612fb5.streamlock.net/genteopa/videogenteopa_720p/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/KRakHAq.png" group-title="YABANCI ARŞİVİ (15922)",¡VIVA LATINO! (1080P)
 http://stream.mcquack.net/285/index.m3u8
-#EXTINF:-1 tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/US270000298_20260421T142000SQUARE.png" group-title="YABANCI ARŞİVİ (15922)",¿QUÉ CULPA TIENE FATMAGÜL?
-https://jmp2.uk/stvp-US270000298
 #EXTINF:-1 tvg-logo="https://media.drt.vn/upload/files/image/LOGO_DRT_HD_2023-2.png" group-title="YABANCI ARŞİVİ (15922)",ĐẮK LẮK
 https://cdn.drt.vn/live/285a27750861b964c27af22091662a74f2f/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://www.tvmustra.hu/logok/csatikon/tv4.gif" group-title="YABANCI ARŞİVİ (15922)",TV4
@@ -1606,26 +1630,10 @@ http://go.bkpcp.top/mg/bjws
 http://92.60.238.10:1935/live/belleamie/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Belsat_%282022%29.svg/960px-Belsat_%282022%29.svg.png" group-title="YABANCI ARŞİVİ (15922)",BELSAT
 https://iptv.prosto.tv/ch171/index.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/yKzV7m7.png" group-title="YABANCI ARŞİVİ (15922)",BENDİCİON CHANNEL (1080P)
-https://s.emisoras.tv:8081/bendicionchannel/index.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/qnwJiji.png" group-title="YABANCI ARŞİVİ (15922)",BETTER HEALTH TV (480P)
 https://tgn.bozztv.com/betterlife/betterhealth/betterhealth/index.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/D8Vuw6I.png" group-title="YABANCI ARŞİVİ (15922)",BETTER LİFE NATURE CHANNEL (480P)
-https://tgn.bozztv.com/betterlife/betternature/betternature/index.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/OWI7Y0l.png" group-title="YABANCI ARŞİVİ (15922)",BETTER LİFE TV (720P)
-https://tgn.bozztv.com/betterlife/betterlife/betterlife/index.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/OV9hT93.png" group-title="YABANCI ARŞİVİ (15922)",BEVERLY HİLLBİLLİES
-https://jmp2.uk/plu-5f7796e470510900070d4e3d.m3u8
-#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/5f4d83e0a382c00007bc02e7/colorLogoPNG.png" group-title="YABANCI ARŞİVİ (15922)",BEVERLY HİLLS 90210
-https://jmp2.uk/plu-5f4d83e0a382c00007bc02e7.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/iTH9Z0j.png" group-title="YABANCI ARŞİVİ (15922)",BİLYONARYO NEWS CHANNEL (1080P)
-https://amg19223-amg19223c11-amgplt0352.playout.now3.amagi.tv/playlist/amg19223-amg19223c11-amgplt0352/playlist.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/kEETRln.png" group-title="YABANCI ARŞİVİ (15922)",BİNGE (720P)
-https://videostack1.cdnstream1.com:1936/binge-tv/binge-tv/playlist.m3u8
 #EXTINF:-1 tvg-name="Bingtuan Satellite TV (540p)" group-title="YABANCI ARŞİVİ (15922)",Bingtuan Satellite TV (540p)
 http://112.25.48.68/live/program/live/btws/1300000/mnf.m3u8
-#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/638e11951177840007fdd6b2/colorLogoPNG_1745597179027.png" group-title="YABANCI ARŞİVİ (15922)",BRİTİSH COMEDY
-https://jmp2.uk/plu-638e11951177840007fdd6b2.m3u8
 #EXTINF:-1 tvg-logo="https://d229kpbsb5jevy.cloudfront.net/yuppfast/content/common/channel/logos/brk-news.png" group-title="YABANCI ARŞİVİ (15922)",BRK NEWS (360P)
 https://d2gvyg6lvauoko.cloudfront.net/230226/brknews/playlist.m3u8?hdnts=st=1735898689~exp=1835898688~acl=*~hmac=f5fe24724fe05481e3841f9eb5ab8efdee0a3dd83645ae9dcf45703f525bab7b
 #EXTINF:-1 tvg-logo="https://d229kpbsb5jevy.cloudfront.net/yuppfast/content/common/channel/logos/brk-news.png" group-title="YABANCI ARŞİVİ (15922)",BRK NEWS (576P)
@@ -1634,8 +1642,6 @@ https://cdn.pishow.tv/ott/live/1037/master.m3u8
 https://mumbai-edge.smartplaytv.in/BRKNEWS/index.m3u8
 #EXTINF:-1 tvg-logo="https://d229kpbsb5jevy.cloudfront.net/yuppfast/content/common/channel/logos/brk-news.png" group-title="YABANCI ARŞİVİ (15922)",BRK NEWS (720P)
 https://mumt03.tangotv.in/Dsly5z3HBRKNEWS/index.m3u8
-#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/65cba73611ced700082123bc/colorLogoPNG.png" group-title="YABANCI ARŞİVİ (15922)",BROAD CİTY
-https://jmp2.uk/plu-65cba73611ced700082123bc.m3u8
 #EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/65cba73611ced700082123bc/colorLogoPNG.png" group-title="YABANCI ARŞİVİ (15922)",BROAD CITY
 https://jmp2.uk/plu-65cba7b1ec452d0008acbed8.m3u8
 #EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/65cba73611ced700082123bc/colorLogoPNG.png" group-title="YABANCI ARŞİVİ (15922)",BROAD CITY NO
@@ -1644,8 +1650,6 @@ https://jmp2.uk/plu-65cba778ec452d0008acbe86.m3u8
 https://jmp2.uk/plu-678029c654f43dad4b5c1ec0.m3u8
 #EXTINF:-1 tvg-name="BRTV Kaku Childrens Channel" group-title="YABANCI ARŞİVİ (15922)",BRTV Kaku Childrens Channel
 http://223.111.191.105/downflv.brtvcloud.com/kkkkasd/winfr.m3u8
-#EXTINF:-1 tvg-logo="https://i.ibb.co/QFmyjZN/unnamed-1.png" group-title="YABANCI ARŞİVİ (15922)",BRUNO MASİ TV (1080P)
-https://rds3.desdeparaguay.net/brunomasitv/brunomasitv/playlist.m3u8
 #EXTINF:-1 tvg-name="Bruzz (720p)" group-title="YABANCI ARŞİVİ (15922)",Bruzz (720p)
 https://hls-origin01-bruzz.cdn02.rambla.be/main/adliveorigin-bruzz/_definst_/V3n5YY.smil/playlist.m3u8
 #EXTINF:-1 tvg-name="BS Film (576p)" group-title="YABANCI ARŞİVİ (15922)",BS Film (576p)
@@ -1718,16 +1722,10 @@ http://213.91.179.28:8000/play/a05i
 https://server.dtvhd.com/memfs/cf0911cf-4ccc-47b1-8996-e5d705442b89.m3u8
 #EXTINF:-1 tvg-name="BTV Panama (720p)" group-title="YABANCI ARŞİVİ (15922)",BTV Panama (720p)
 https://stream.oursnetworktv.com/latin/btvpanama/playlist.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/6klhXxp.png" group-title="YABANCI ARŞİVİ (15922)",BUCOVİNA TV (576İ)
-https://www.bucovinatv.ro/proxy/video/playlist.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/CqqWtzo.png" group-title="YABANCI ARŞİVİ (15922)",BUDAPEST EUROPA TELEVİZİO (576P)
-https://cloudfront44.lexanetwork.com:1344/freerelay/bpetv.sdp/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/tsajuxi.png" group-title="YABANCI ARŞİVİ (15922)",BUENA TV (720P)
 https://59825a54e4454.streamlock.net:8443/papo351/papo351/playlist.m3u8
 #EXTINF:-1 tvg-name="Buendia TV [TEST]" tvg-logo="" group-title="YABANCI ARŞİVİ (15922)",Buendia TV [TEST]
 https://servilive.com:3508/stream/play.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/URKDlOZ.png" group-title="YABANCI ARŞİVİ (15922)",BUENİSİMA RADİO TV
-https://canal.mediaserver.com.co/live/buenisimatv.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/KqB7YdO.png" group-title="YABANCI ARŞİVİ (15922)",BUG-TV (1080P)
 http://46.53.200.153:7777/play/Bug_TV_HD/index.m3u8
 #EXTINF:-1 tvg-name="Buin Somos Todos (720p)" group-title="YABANCI ARŞİVİ (15922)",Buin Somos Todos (720p)
@@ -1746,18 +1744,12 @@ https://jmp2.uk/plu-6964b9b97d2afdec4f9390f6.m3u8
 https://jmp2.uk/plu-6964b982ca459f9b939da8e6.m3u8
 #EXTINF:-1 tvg-name="BUM Television (720p)" group-title="YABANCI ARŞİVİ (15922)",BUM Television (720p)
 https://movil.ejeserver.com/live/visiondorada.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/I0eGYI0.png" group-title="YABANCI ARŞİVİ (15922)",BUM TELEVİSİON (720P)
-https://video.ejeserver.com/live/visiondorada.m3u8
 #EXTINF:-1 tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/US2400013TO_20260929T044439SQUARE.png" group-title="YABANCI ARŞİVİ (15922)",BUSINESS INSIDER
 https://jmp2.uk/stvp-US2400013TO
-#EXTINF:-1 tvg-logo="https://i.imgur.com/vfAMWLJ.png" group-title="YABANCI ARŞİVİ (15922)",BUSİNESS ROCKSTARS (720P)
-https://stream-us-east-1.getpublica.com/playlist.m3u8?network_id=2220
 #EXTINF:-1 tvg-name="Busuioc TV (1080p)" group-title="YABANCI ARŞİVİ (15922)",Busuioc TV (1080p)
 https://tt.nfthost.net/static/streaming-playlists/hls/bb907ca9-5cb5-49dd-b276-d77721a9bc6d/master.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/Iv1Fe67.png" group-title="YABANCI ARŞİVİ (15922)",BUTV10 (720P)
 https://cdnapisec.kaltura.com/p/2184561/sp/218456100/playManifest/entryId/1_68qxw4eu/format/applehttp/a.m3u8
-#EXTINF:-1 tvg-logo="https://images.pluto.tv/channels/63c6a7544faf1c0007b496d7/colorLogoPNG.png" group-title="YABANCI ARŞİVİ (15922)",BUYİNG BLİND DENMARK
-https://jmp2.uk/plu-63c6a7544faf1c0007b496d7.m3u8
 #EXTINF:-1 tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/US400006304_20260310T031304SQUARE.png" group-title="YABANCI ARŞİVİ (15922)",BUZZFEED CELEB
 https://jmp2.uk/stvp-US400006304
 #EXTINF:-1 tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/US2600021HU_20251028T011043SQUARE.png" group-title="YABANCI ARŞİVİ (15922)",BUZZFEED TASTY
