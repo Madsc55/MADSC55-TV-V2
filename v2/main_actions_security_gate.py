@@ -54,6 +54,12 @@ def mapping(v):
     return v if isinstance(v,dict) else {}
 
 def audit_one(filename,source):
+    if filename == OFFLINE_CI and "\n  package-a-physical-proposal:" in source:
+        prefix, _, publisher = source.partition("\n  package-a-physical-proposal:")
+        expected = "  package-a-physical-proposal:\n    name: Package A exact physical proposal\n    needs: offline-tests\n    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && contains(github.event.head_commit.message, '[package-a-physical-proposal]')\n    runs-on: ubuntu-24.04\n    timeout-minutes: 15\n    permissions:\n      contents: write\n      actions: read\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          persist-credentials: false\n          fetch-depth: 0\n      - uses: actions/setup-python@v5\n        with:\n          python-version: '3.12'\n      - run: python -m pip install PyYAML==6.0.2\n      - name: Apply pinned main receipt to isolated proposal\n        env:\n          GH_TOKEN: ${{ github.token }}\n        run: |\n          set -euo pipefail\n          umask 077\n          git fetch origin main\n          test \"$(git rev-parse HEAD)\" = \"$(git rev-parse origin/main)\"\n          gh run download 47163255077 --repo \"$GITHUB_REPOSITORY\" --name package-a-metadata-receipt --dir \"$RUNNER_TEMP/package-a-delta\"\n          PYTHONPATH=v2:. python v2/package_a_physical_publish.py \"$RUNNER_TEMP/package-a-delta/delta.json\"\n          python v2/test_playlist_invariants.py\n          PYTHONPATH=v2:. python v2/main_actions_security_gate.py\n          git add -- MADSC55_TV_IBO_CALISANLAR_TEST.m3u8 v2/playlists/parts/ v2/ibo_authorized_change.json\n          git diff --cached --quiet && exit 1\n          git config user.name \"github-actions[bot]\"\n          git config user.email \"41898282+github-actions[bot]@users.noreply.github.com\"\n          git commit -m \"build: exact Package A provisional physical append\"\n          gh auth setup-git\n          git push origin HEAD:refs/heads/bot/package-a-physical-47163255077"
+        if ("  package-a-physical-proposal:" + publisher).rstrip() != expected:
+            return ["PACKAGE_A_PUBLISHER_SCOPE_CHANGED"]
+        source = prefix.rstrip() + "\n"
     # Only the exact owner-approved isolated Stage 2 publisher is exempt.
     if filename == OFFLINE_CI and "\n  stage2-owner-publication:" in source:
         prefix, sep, publisher = source.partition("\n  stage2-owner-publication:")
