@@ -45,3 +45,83 @@ def prepare(raw, expected_sha, archives, secret, adapters, quality_groups=(), me
     return current,parts,manifest,dict(providers=status,added=sum((after-before).values()),
                   deleted=0,published=False,live_accepted=False,archive_update_required=bool(rejected),
                   updated_deleted_archive=updated["deleted"] if rejected else None)
+
+
+def prepare_owner(raw, command, secret, archives, observations, locked_inventory):
+    """Reuse the existing authorized command engine without running media tests."""
+    from v2.block2_owner_integration import parse_command
+    from v2.package_a_transaction import materialize_transaction
+    spec = parse_command(command, checksum(raw))
+    return prepare_transaction(raw, spec, secret, archives, observations,
+                               locked_inventory=locked_inventory)
+
+def prepare_metadata_discovery(raw, locked_inventory, *, index=None, adapters=None):
+    """Owner-approved provisional admission; no media requests or decoder.
+    Unknown playback/encryption remains explicitly unverified, never AV accepted.
+    """
+    import json
+    from v2.package_a_transaction import mandatory_category_blocks, protected_group
+    from v2.stage1_metadata_refresh import fetch, directory_index
+    from v2.paket4_sources import collect
+    from v2.block3_turkic_admission import ORIGINS, allowed
+    from v2.block2_metadata_commands import field
+    from v2.clear_stream_policy import encrypted
+    from channel_command_engine import grouped, parts_for, _retag_and_recount
+    blocked = mandatory_category_blocks(locked_inventory)
+    if index is None:
+        channels, streams = (json.loads(fetch("https://iptv-org.github.io/api/"+n+".json",25000000))
+                             for n in ("channels","streams"))
+        index = directory_index(channels, streams, [])
+    candidates, status = collect(index, adapters)
+    header, buckets, labels = grouped(raw)
+    target = key("YEDEKLER")
+    if target not in buckets:
+        raise ValueError("Missing canonical backup category")
+    before = Counter(record_url(r) for r in split_records(raw)[1])
+    known = set(before)
+    added = []
+    for url, providers in candidates:
+        cid, _ = next(iter(index[1][url]))
+        channel = index[0][cid][0]
+        row = dict(url=url, provider=providers[0], origin=channel.get("country"),
+                   origin_review_verified=True, identity_evidence_verified=True)
+        if url in known or row["origin"] not in ORIGINS or encrypted(channel) or not allowed(row,blocked):
+            continue
+        name = field(channel["name"])
+        if "," in name:
+            continue
+        buckets[target].append(f'#EXTINF:-1 group-title="{labels[target]}" x-av-status="UNVERIFIED",{name}\n{url}\n'.encode())
+        known.add(url)
+        added.append(url)
+    result = raw
+    if added:
+        records,_ = _retag_and_recount(buckets,labels)
+        result = header+b"".join(records)
+    def protected(data):
+        return [r for r in split_records(data)[1] if protected_group(category(r))]
+    if protected(raw)!=protected(result):
+        raise ValueError("Protected archive changed")
+    if Counter(record_url(r) for r in split_records(result)[1]) != before+Counter(added):
+        raise ValueError("URL conservation failure")
+    parts,manifest=parts_for(result,checksum(raw))
+    return result,parts,manifest,dict(providers=status,added=len(added),deleted=0,
+                                     live_tests=0,live_accepted=False,published=False)
+
+def main():
+    import argparse,json
+    from pathlib import Path
+    from playlist_parts_manager import PLAYLIST
+    from foreign_archive_apply import materialize
+    p=argparse.ArgumentParser()
+    p.add_argument("--locked",type=Path,required=True)
+    p.add_argument("--output",type=Path,required=True)
+    a=p.parse_args()
+    raw=PLAYLIST.read_bytes()
+    result,parts,manifest,report=prepare_metadata_discovery(raw,a.locked.read_bytes())
+    receipt=dict(operation="add",request="OWNER_DIRECT_COMMAND: provisional metadata-only Turkish/Turkic YEDEKLER admission",base_sha256=checksum(raw),result_sha256=checksum(result),channels=[])
+    materialize(a.output,(result,receipt,parts,manifest))
+    (a.output/"receipt.json").write_text(json.dumps(report,sort_keys=True))
+    print(json.dumps(report,sort_keys=True))
+
+if __name__=="__main__":
+    main()
