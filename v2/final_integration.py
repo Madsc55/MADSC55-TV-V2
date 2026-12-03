@@ -62,6 +62,7 @@ def prepare_metadata_discovery(raw, locked_inventory, *, index=None, adapters=No
     from v2.package_a_transaction import mandatory_category_blocks, optional_owner_blocks, protected_group
     from v2.stage1_metadata_refresh import fetch, directory_index
     from v2.paket4_sources import collect
+    from v2.owner_metadata_filter import excluded_metadata
     from v2.block3_turkic_admission import ORIGINS, allowed
     from v2.block2_metadata_commands import field
     from v2.clear_stream_policy import encrypted
@@ -71,9 +72,9 @@ def prepare_metadata_discovery(raw, locked_inventory, *, index=None, adapters=No
     if index is None:
         channels, streams = (json.loads(fetch("https://iptv-org.github.io/api/"+n+".json",25000000))
                              for n in ("channels","streams"))
-        encrypted_urls = {s.get('url') for s in streams if isinstance(s, dict) and encrypted(s)}
+        encrypted_urls = {s.get('url') for s in streams if isinstance(s, dict) and excluded_metadata(s)}
         index = directory_index(channels, streams, [])
-    candidates, status = collect(index, adapters)
+    candidates, status = collect(index, adapters, blocked=blocked, excluded_urls=encrypted_urls)
     header, buckets, labels = grouped(raw)
     target = key("YEDEKLER")
     if target not in buckets:
@@ -87,7 +88,7 @@ def prepare_metadata_discovery(raw, locked_inventory, *, index=None, adapters=No
         channel = index[0][cid][0]
         row = dict(url=url, provider=providers[0], origin=channel.get("country"),
                    origin_review_verified=True, identity_evidence_verified=True)
-        if url in known or url in encrypted_urls or row["origin"] not in ORIGINS or encrypted(channel) or not allowed(row,blocked):
+        if url in known or url in encrypted_urls or row["origin"] not in ORIGINS or excluded_metadata(channel) or not allowed(row,blocked):
             continue
         name = field(channel["name"])
         if "," in name:

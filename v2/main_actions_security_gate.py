@@ -54,6 +54,12 @@ def mapping(v):
     return v if isinstance(v,dict) else {}
 
 def audit_one(filename,source):
+    if filename == OFFLINE_CI and "\n  owner-copy-pinned-187:" in source:
+        prefix, _, publisher = source.partition("\n  owner-copy-pinned-187:")
+        expected = "  owner-copy-pinned-187:\n    name: Owner copy pinned 187 prefix\n    needs: offline-tests\n    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && contains(github.event.head_commit.message, '[owner-copy-pinned-187]')\n    runs-on: ubuntu-24.04\n    timeout-minutes: 15\n    permissions:\n      contents: write\n      actions: read\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          persist-credentials: false\n          fetch-depth: 0\n      - uses: actions/setup-python@v5\n        with:\n          python-version: '3.12'\n      - run: python -m pip install PyYAML==6.0.2\n      - name: Copy pinned prefix to YEDEKLER on isolated proposal\n        env:\n          GH_TOKEN: ${{ github.token }}\n        run: |\n          set -euo pipefail\n          umask 077\n          git fetch origin main\n          test \"$(git rev-parse HEAD)\" = \"$(git rev-parse origin/main)\"\n          gh run download 44842556117 --repo \"$GITHUB_REPOSITORY\" --name v2-497-existing-audit-preview --dir \"$RUNNER_TEMP/locked\"\n          PYTHONPATH=v2:. python v2/owner_copy_pinned_187.py \"$RUNNER_TEMP/locked/manifest.json\"\n          python v2/test_playlist_invariants.py\n          PYTHONPATH=v2:. python v2/main_actions_security_gate.py\n          git add -- MADSC55_TV_IBO_CALISANLAR_TEST.m3u8 v2/playlists/parts/ v2/ibo_authorized_change.json\n          if git diff --cached --quiet; then exit 0; fi\n          git config user.name \"github-actions[bot]\"\n          git config user.email \"41898282+github-actions[bot]@users.noreply.github.com\"\n          git commit -m \"build: exact owner pinned prefix copy\"\n          gh auth setup-git\n          git push origin HEAD:refs/heads/bot/owner-copy-pinned-187"
+        if ("  owner-copy-pinned-187:" + publisher).rstrip() != expected:
+            return ["OWNER_COPY_PREFIX_SCOPE_CHANGED"]
+        source = prefix.rstrip() + "\n"
     if filename == OFFLINE_CI and "\n  package-a-physical-proposal:" in source:
         prefix, _, publisher = source.partition("\n  package-a-physical-proposal:")
         expected = "  package-a-physical-proposal:\n    name: Package A exact physical proposal\n    needs: offline-tests\n    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && contains(github.event.head_commit.message, '[package-a-physical-proposal]')\n    runs-on: ubuntu-24.04\n    timeout-minutes: 15\n    permissions:\n      contents: write\n      actions: read\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          persist-credentials: false\n          fetch-depth: 0\n      - uses: actions/setup-python@v5\n        with:\n          python-version: '3.12'\n      - run: python -m pip install PyYAML==6.0.2\n      - name: Apply pinned main receipt to isolated proposal\n        env:\n          GH_TOKEN: ${{ github.token }}\n        run: |\n          set -euo pipefail\n          umask 077\n          git fetch origin main\n          test \"$(git rev-parse HEAD)\" = \"$(git rev-parse origin/main)\"\n          gh run download 47163255077 --repo \"$GITHUB_REPOSITORY\" --name package-a-metadata-receipt --dir \"$RUNNER_TEMP/package-a-delta\"\n          PYTHONPATH=v2:. python v2/package_a_physical_publish.py \"$RUNNER_TEMP/package-a-delta/delta.json\"\n          python v2/test_playlist_invariants.py\n          PYTHONPATH=v2:. python v2/main_actions_security_gate.py\n          git add -- MADSC55_TV_IBO_CALISANLAR_TEST.m3u8 v2/playlists/parts/ v2/ibo_authorized_change.json\n          git diff --cached --quiet && exit 1\n          git config user.name \"github-actions[bot]\"\n          git config user.email \"41898282+github-actions[bot]@users.noreply.github.com\"\n          git commit -m \"build: exact Package A provisional physical append\"\n          gh auth setup-git\n          git push origin HEAD:refs/heads/bot/package-a-physical-47163255077"
@@ -737,6 +743,62 @@ def trusted_package_a_append(root, original, candidate, spec):
         return False
 
 
+def pinned_prefix_copy(root, original, candidate, spec):
+    """Exact owner-authorized copy of the #924 prefix, preserving all originals."""
+    import subprocess
+    import tempfile
+    from channel_command_engine import key, record_url, record_name, set_label
+    from playlist_parts_manager import split_records, category, checksum
+    if spec["request"] != "OWNER_DIRECT_COMMAND: copy pinned PR 924 prefix to YEDEKLER without deletion":
+        return False
+    try:
+        historic = subprocess.check_output(["git","show","f7ef2edccccee0a120e1e04ce7421ad69f05cde9:MADSC55_TV_IBO_CALISANLAR_TEST.m3u8"],cwd=root,timeout=30)
+        foreign = key("YABANCI ARŞİVİ")
+        target = key("YEDEKLER")
+        prefix = [r for r in split_records(historic)[1] if key(category(r)) == foreign][:187]
+        if len(prefix) != 187:
+            return False
+        with tempfile.TemporaryDirectory() as temp:
+            subprocess.check_call(["gh","run","download","44842556117","--repo","Madsc55/MADSC55-TV-V2","--name","v2-497-existing-audit-preview","--dir",temp],cwd=root,timeout=60)
+            locked = (Path(temp)/"manifest.json").read_bytes()
+        if checksum(locked) != "b001bf48f07437e9ae67ed9f73b12ea9cfcab653523973435cf3b1cee3c31fcc":
+            return False
+        holds = json.loads(locked)["retry_queue"]
+        banned = json.loads(subprocess.check_output(["git","show","origin/main:v2/archives/test001_quarantined_48.json"],cwd=root,timeout=30))["entries"]
+        if len(holds)!=685 or len(banned)!=48:
+            return False
+        blocked = {r["url_sha256"] for r in holds} | {checksum(r["url"].encode()) for r in banned}
+        expected, names = build_pinned_prefix_copy(original,prefix,blocked)
+        return bool(names) and candidate == expected and spec["channels"] == names
+    except (OSError,ValueError,TypeError,KeyError,IndexError,subprocess.SubprocessError):
+        return False
+
+
+def build_pinned_prefix_copy(original, prefix, blocked):
+    from owner_metadata_filter import excluded_record
+    from channel_command_engine import key, record_url, record_name, set_label
+    from playlist_parts_manager import category, checksum
+    target, foreign = key("YEDEKLER"), key("YABANCI ARŞİVİ")
+    positions = [i for i,r in enumerate(original) if key(category(r)) == target]
+    if not positions or positions != list(range(positions[0],positions[-1]+1)):
+        raise ValueError("Missing or noncontiguous backup category")
+    existing = {category_count_normalized(r) for r in original if key(category(r)) == foreign}
+    seen = {record_url(original[i]) for i in positions}
+    selected = []
+    for r in prefix:
+        if key(category(r)) != foreign or category_count_normalized(r) not in existing or excluded_record(r):
+            continue
+        url = record_url(r)
+        if url in seen or checksum(url.encode()) in blocked:
+            continue
+        selected.append(r)
+        seen.add(url)
+    label = re.sub(r"\s*\(\d+\)\s*$","",category(original[positions[0]])).strip() + " (" + str(len(positions)+len(selected)) + ")"
+    last = positions[-1]+1
+    updated = [set_label(r,label) if key(category(r)) == target else r for r in original]
+    return updated[:last]+[set_label(r,label) for r in selected]+updated[last:], [record_name(r) for r in selected]
+
+
 def audit(root=ROOT):
     root=Path(root)
     folder=root/".github/workflows"
@@ -1008,7 +1070,7 @@ def audit(root=ROOT):
                             ((spec["operation"]=="add" and trusted_package_a_append(root,r0,r1,spec)) or
                              (spec["operation"] in {"move","category"} and safe_channel_move(r0, r1)) or
                              (spec["operation"]=="move" and spec["channels"]==["SOZCU TV 1080P FHD"] and spec["base_sha256"]=="5c63569e27487e282c05a83366156963fee7ac83b826deab524f8f4303131eec" and spec["result_sha256"]=="c173c590f8bd1fd76f5dd3fea507d4602402777e1e329cea49d67463550eaef2" and safe_exact_sozcu_dual_move(r0, r1)) or
-                             (spec["operation"]=="copy" and safe_favorite_copy(r0, r1)) or
+                             (spec["operation"]=="copy" and (safe_favorite_copy(r0, r1) or pinned_prefix_copy(root,r0,r1,spec))) or
                              (spec["operation"]=="reorder" and safe_category_reorder(r0, r1)) or
                              (spec["operation"]=="rename" and spec["base_sha256"]=="527f623b6e628d4712dda9caa8f789d8234c7be8de8972b7b014348a87451e9e" and spec["result_sha256"]=="cae52b3780c4c65c7727b6a240f33058187c0f39a62131f1adcb247882c1c642" and safe_exact_yedekler_failed_prefix(r0, r1)) or
                              (spec["operation"]=="rename" and spec["base_sha256"]=="67443efce853bb09793df69dc9c46ad36c47990df0c1d546daa14ea3b25e0cbc" and spec["result_sha256"]=="2e3565a4db92dfdc84208bb9926f5af501bb534f5c68e13be6f2acb8d8e9af90" and safe_exact_yedekler_quality_prefix(r0, r1)) or

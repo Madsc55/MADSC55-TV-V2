@@ -1742,3 +1742,13 @@ Paket A: #927 main 96f747685a51; main CI 47146916177 ve 47146916164 PASS. Metada
 ### 2026-12-03 — Paket A fiziksel kısmi kabul
 
 #928 merge 5e96aeae; #932 merge 59e14057, PR CI 47175194514/47175194838 PASS. Main CI 47175879508/47175879537 PASS; canonical build 47175879454 and safety 47175879521 PASS: 18332 channels, 22 SHA-bound parts. Receipt 47163255077: CBC Sport and Xezer TV appended provisionally to YEDEKLER, 0 deletions, 0 live tests. Main authorization result SHA256 55973fdcd850e0736ac63efc30aa8c86e0267903a1d6b1d4403c289e7a304c19. Dedup audit 3136 groups, 0 proposals. GitHub/GitLab/YouTube observed; Gist HTTP 403, Codeberg rate limit, official TV 74/193 page failures. Six-source acceptance and actual authorized 384 subset evidence remain open; Paket A stays in progress, B/C/D pending. No archive research or live stream tests authorized.
+
+### 2026-12-03 — Kalıcı sahip kuralları (önceki çelişen talimatların yerine)
+
+1. Mevcut engelleme listeleri ve koruma kayıtları sessizce uygulanır; kullanıcı mesajlarında sayıları veya koruma adlarını tekrarlama.
+2. Altı kaynak keşfinde sadece Türk, KKTC, Azerbaycan ve Türkî TV adayları; açık yabancı, radyo, şifreli/DRM ve engelli kayıtları aday aşamasında ele. Metadata ile belirlenemeyen yayın durumu kesin kabul sayılmaz; canlı inceleme başlatma.
+3. Kurulum A→B→C ile sınırlıdır. D ve tüm otomatik canlı görüntü/ses/dil/kalite/FFmpeg/HLS incelemeleri askıda; ancak kurulum bitince sahibin açık ve kapsamı belirli yeni talimatıyla çalıştır. C bitince saatlik yürütme durur.
+4. Doğrudan OWNER kanal/kategori komutlarını tek mevcut playlist ve parts üzerinde, tekrar onay ve gereksiz ara iş akışı olmadan uygula. Yetki kapsamı, engelleme, bütünlük ve gerekli birleştirme kontrolleri korunur; medya testi yalnız açık talimatla.
+5. PR #924 sabit 187 adayından yalnız mevcut kaynakla birebir eşleşen, filtrelerden geçen ve YEDEKLER'de URL'si bulunmayan kayıtları sona kopyala; kaynak kayıtlarını değiştirme veya silme. PR #934 bu işlem için açıldı.
+
+Paket A açık; B/C sırada; D yalnız yeni açık sahip emriyle. PR #934 henüz fiziksel yayın kanıtı değildir.

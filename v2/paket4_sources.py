@@ -215,7 +215,11 @@ def official_tv(index):
                        "pages_attempted":attempted,"pages_failed":failed,"errors":dict(failures),"pages_deferred":max(0,len(pages)-200)}
 
 
-def collect(index, adapters=None):
+def collect(index, adapters=None, *, blocked=None, excluded_urls=None):
+    from v2.owner_metadata_filter import excluded_metadata
+    from hashlib import sha256
+    blocked = set(blocked or ())
+    excluded_urls = set(excluded_urls or ())
     adapters=adapters or {"github":github,"gist":gist,"gitlab":lambda:federated("gitlab"),"codeberg":lambda:federated("codeberg"),"youtube":lambda:youtube(index),"official_tv":lambda:official_tv(index)}
     if set(adapters)!=PROVIDERS:
         raise ValueError("Six providers required")
@@ -227,11 +231,11 @@ def collect(index, adapters=None):
             urls, details = observation if isinstance(observation, tuple) else (observation, {"status":"OBSERVED"})
             count=0
             for url in urls:
-                if url not in index[1] or len(index[1][url])!=1:
+                if url in excluded_urls or sha256(url.encode()).hexdigest() in blocked or url not in index[1] or len(index[1][url])!=1:
                     continue
                 cid,_=next(iter(index[1][url]))
                 channels=index[0].get(cid,[])
-                if len(channels)!=1 or channels[0].get("country") not in TARGET or channels[0].get("is_nsfw") or channels[0].get("closed"):
+                if len(channels)!=1 or channels[0].get("country") not in TARGET or channels[0].get("is_nsfw") or channels[0].get("closed") or excluded_metadata(channels[0]):
                     continue
                 sources[url].add(name)
                 count+=1

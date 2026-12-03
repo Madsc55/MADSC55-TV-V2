@@ -1428,7 +1428,7 @@
     "version": 1,
     "source": "2026-12-03 inventory, section 9; owner instruction",
     "current_package": "A",
-    "phase": "partial_physical_verified_provider_recovery",
+    "phase": "owner_copy_pinned_prefix_pending",
     "packages": {
       "A": {
         "items": [
@@ -1468,8 +1468,8 @@
           16,
           17
         ],
-        "status": "pending",
-        "scope": "Authorized safe live AV/language/quality and labels, preserve alternatives, synchronize records and close 905 only on proof."
+        "status": "awaiting_explicit_owner_command",
+        "scope": "No automatic execution; only after A/B/C complete and explicit scoped owner instruction."
       }
     },
     "rules": [
@@ -1478,7 +1478,8 @@
       "No live stream requests, FFmpeg or HLS tests in A/B/C; existing scans untouched",
       "One implementation PR per package; same head Offline CI and Production Security Gate success before merge; verify actual main physical result and record evidence in all three task files before advancing; no owner reapproval required for authorized scope",
       "If evidence or safe scope missing, remain in current package, record blocker; no fabricated completion; no bypass of security gates. Existing deleted archive index only if available, no old archive search. Unknown media stays provisional.",
-      "Boş tur yasağı: Her çalıştırmada mevcut PR ve kanıtları denetle; düzeltilebilir eksik varsa aynı turda kodu yaz ve PR aç veya mevcut PR dalını düzelt; aynı head iki kapı PASS ise merge et. Testler sürüyorsa, gerçek yetki/güvenlik engeli varsa veya fiziksel kanıt henüz yoksa bunu kaydet; sırf turu doldurmak için mükerrer PR açma veya güvenlik kapısını atlama."
+      "Boş tur yasağı: Her çalıştırmada mevcut PR ve kanıtları denetle; düzeltilebilir eksik varsa aynı turda kodu yaz ve PR aç veya mevcut PR dalını düzelt; aynı head iki kapı PASS ise merge et. Testler sürüyorsa, gerçek yetki/güvenlik engeli varsa veya fiziksel kanıt henüz yoksa bunu kaydet; sırf turu doldurmak için mükerrer PR açma veya güvenlik kapısını atlama.",
+      "2026-12-03 latest owner rules supersede automatic D execution and permit the specific pinned #924 prefix copy without modifying source records."
     ],
     "evidence": {
       "pr925": "fcd9512ac80be5e32a4cfa806417e9a5b6f8abcb",
@@ -1514,7 +1515,16 @@
         "Codeberg rate limited",
         "official TV 74/193 failed pages",
         "actual authorized 384 subset evidence pending"
-      ]
-    }
+      ],
+      "owner_copy_pr": 934
+    },
+    "permanent_owner_rules_20261203": [
+      "Mevcut engelleme listeleri ve koruma kayıtları sessizce uygulanır; kullanıcı mesajlarında sayıları veya koruma adlarını tekrarlama.",
+      "Altı kaynak keşfinde sadece Türk, KKTC, Azerbaycan ve Türkî TV adayları; açık yabancı, radyo, şifreli/DRM ve engelli kayıtları aday aşamasında ele. Metadata ile belirlenemeyen yayın durumu kesin kabul sayılmaz; canlı inceleme başlatma.",
+      "Kurulum A→B→C ile sınırlıdır. D ve tüm otomatik canlı görüntü/ses/dil/kalite/FFmpeg/HLS incelemeleri askıda; ancak kurulum bitince sahibin açık ve kapsamı belirli yeni talimatıyla çalıştır. C bitince saatlik yürütme durur.",
+      "Doğrudan OWNER kanal/kategori komutlarını tek mevcut playlist ve parts üzerinde, tekrar onay ve gereksiz ara iş akışı olmadan uygula. Yetki kapsamı, engelleme, bütünlük ve gerekli birleştirme kontrolleri korunur; medya testi yalnız açık talimatla.",
+      "PR #924 sabit 187 adayından yalnız mevcut kaynakla birebir eşleşen, filtrelerden geçen ve YEDEKLER'de URL'si bulunmayan kayıtları sona kopyala; kaynak kayıtlarını değiştirme veya silme. PR #934 bu işlem için açıldı."
+    ],
+    "stop_after": "C"
   }
 }
