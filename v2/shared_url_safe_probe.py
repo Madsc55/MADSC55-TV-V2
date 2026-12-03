@@ -131,7 +131,7 @@ def bounded_get(url, limit=MAX_SAMPLE, timeout=6, *, report_http_status=False, r
                 "GET", path,
                 headers={"Accept-Encoding": "identity",
                          "Range": f"bytes=0-{limit - 1}",
-                         "User-Agent": "MADSC55-TV-V2-IdentityAudit/1.0"}
+                         "User-Agent": ("Mozilla/5.0 (compatible; MADSC55-TV-V2/1.0)" if _owner_scope.get() is not None else "MADSC55-TV-V2-IdentityAudit/1.0")}
             )
             response = connection.getresponse()
             if response.status in (301, 302, 303, 307, 308):
