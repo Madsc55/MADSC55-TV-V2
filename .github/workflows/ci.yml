@@ -1453,6 +1453,7 @@ jobs:
           path: ${{ runner.temp }}/locked
       - name: Prepare metadata-only evidence with mandatory exclusions
         env:
+          PACKAGE_A_GITHUB_READ_TOKEN: ${{ github.token }}
           V2_ARCHIVE_PASSPHRASE: ${{ secrets.V2_ARCHIVE_PASSPHRASE }}
         run: |
           set -euo pipefail
