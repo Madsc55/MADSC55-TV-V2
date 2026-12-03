@@ -183,3 +183,19 @@ YABANCI ARŞİVİ şimdilik yalnız kullanıcının açık komutlarıyla yöneti
 
 Şifreli/DRM yayın kabulü, şifreli kanal arşiv kategorisi oluşturma/taşıma, yabancı yayın keşfi/tarama/otomatik sıralama iptal. Eski yabancı ve şifreli yayın workflow işleri kaldırılır; yeni otomatik yabancı arşiv koşusu başlatılmaz. Önceden çalışan koşulara müdahale edilmez. Mevcut playlist ve kategoriler bu politika PR'ında fiziksel olarak silinmez. Kullanıcı yetkili manuel taşıma/kaldırma/silme komutları mevcut kayıtlar için korunur.
 Yeni otomatik kabul yalnız Türkiye, KKTC, Azerbaycan, Türkî ülkeler ve bağımsız doğrulanmış Türkçe/Türkî yayın; gerçek üç AV turu ve URL hash bağlı şifresiz kanıt zorunlu. DRM/şifreli kanıt varsa DELETED_BROKEN_ARCHIVE şifreli kara listeye URL hash olarak eklenir; oynatılabilir kayıt veya kategori oluşturulmaz. Belirsiz şifre durumu kabul edilmez. Yeni entegrasyonun gerçek üretim arşivine kalıcı yayın ve tüm eski giriş yolları ayrı doğrulanır. Şifreli kayıt saklama güvenliği ile şifreli yayın birbirinden farklıdır; silinen/bozuk arşiv verisi şifreli korunmaya devam eder.
+
+
+## 3 Aralık 2026 — Sahip onaylı dört paketli kalıcı yürütme programı
+
+- Single canonical playlist and parts; no second playlist
+- Never touch MASTER_TODO.md, old encrypted archive research, YABANCI ARŞİVİ or ANA ARŞİV records; no unauthorized deletion; preserve 48 banned and 685 SECURITY HOLD
+- No live stream requests, FFmpeg or HLS tests in A/B/C; existing scans untouched
+- One implementation PR per package; same head Offline CI and Production Security Gate success before merge; verify actual main physical result and record evidence in all three task files before advancing; no owner reapproval required for authorized scope
+- If evidence or safe scope missing, remain in current package, record blocker; no fabricated completion; no bypass of security gates. Existing deleted archive index only if available, no old archive search. Unknown media stays provisional.
+
+- Paket A (1, 2, 3, 4, 5, 9): Six metadata-only sources; append eligible Turkish/Turkic candidates to canonical YEDEKLER; dedup, exclusions, owner physical commands and authorized subset of 384 checkpoint without archive changes. Durum: in_progress.
+- Paket B (6, 7, 8): Active Turkish/Turkic logo, 25 candidate tvg-id mappings, XMLTV and hourly metadata-only checks. Durum: pending.
+- Paket C (14, 15): Issue 693 evidence-based formatting repair in authorized scope only; canonical playlist and parts integrity. Do not assume cause or alter protected archives. Durum: pending.
+- Paket D (10, 11, 12, 13, 16, 17): Authorized safe live AV/language/quality and labels, preserve alternatives, synchronize records and close 905 only on proof. Durum: pending.
+
+Başlangıç: Paket A / evidence_check. #925 merge fcd9512ac80be5e32a4cfa806417e9a5b6f8abcb; main Offline CI 47128666319 ve Security Gate 47128666286 SUCCESS. Fiziksel YEDEKLER yayını kanıtlanmadı. 47128666071 mevcut yabancı arşiv koşusu sorguda pending; müdahale yok. Önceki görev numaraları ve statüleri korunur. Bu kayıt yürütme planıdır, tamamlanma kanıtı değildir.
