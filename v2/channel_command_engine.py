@@ -235,6 +235,31 @@ def operate(data, command, statuses=None):
         raise ValueError("Backup name formatting must be explicitly authorized under recount")
     header, buckets, labels = grouped(data)
     before = {labels[k]: len(v) for k, v in buckets.items()}
+    if "sort_alphabetical" in command:
+        if action != "reorder" or command["sort_alphabetical"] is not True:
+            raise ValueError("Invalid alphabetical reorder")
+        if key(command.get("source", "")) != key("YABANCI ARŞİVİ") or "channels" in command or "range" in command or "position" in command or "target" in command:
+            raise ValueError("Alphabetical reorder requires only the foreign archive source")
+        import unicodedata
+        def sort_key(record):
+            name = record_name(record).strip()
+            folded = "".join(c for c in unicodedata.normalize("NFKD", name.casefold()) if not unicodedata.combining(c))
+            folded = folded.lstrip()
+            first = next((c for c in folded if c.isalnum()), "")
+            rank = 2 if first.isdigit() else (0 if first and first.isalpha() else 1)
+            natural = tuple((1, int(x)) if x.isdecimal() else (0, x) for x in re.split(r"(\d+)", folded) if x)
+            return rank, natural
+        target_id = lookup_category(command["source"], buckets)
+        original = list(buckets[target_id])
+        buckets[target_id] = sorted(original, key=sort_key)
+        output = header + b"".join(record for records in buckets.values() for record in records)
+        if Counter(split_records(data)[1]) != Counter(split_records(output)[1]):
+            raise ValueError("Alphabetical reorder changed records")
+        return output, dict(statuses or {}), {
+            "action": action, "selected": [record_name(r) for r in original],
+            "before": before, "after": before, "before_total": sum(before.values()),
+            "after_total": sum(before.values()), "deleted": 0,
+        }
     selected = [] if action == "recount" else resolve_selectors(buckets, command)
     after_statuses = dict(statuses or {})
     if action == "mark":
