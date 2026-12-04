@@ -232,3 +232,11 @@ class SixSourceTests(unittest.TestCase):
         self.assertIn("git.sr.ht", SOURCE_GROUPS["code_platforms"])
         self.assertIn("pastebin.com", SOURCE_GROUPS["playlist_text"])
         self.assertIn("general_live_tv", PENDING_SOURCE_GROUPS)
+
+    def test_additional_public_source_inventory_pending(self):
+        from v2.paket4_sources import SOURCE_GROUPS, PENDING_SOURCE_GROUPS
+        self.assertIn("huggingface.co", SOURCE_GROUPS["additional_public_repositories"])
+        self.assertIn("archive.org", SOURCE_GROUPS["additional_public_repositories"])
+        self.assertIn("cdn.jsdelivr.net", SOURCE_GROUPS["authorized_cdn_mirrors"])
+        self.assertIn("UzunMuhalefet/Legal-IPTV", SOURCE_GROUPS["candidate_iptv_projects"])
+        self.assertIn("candidate_iptv_projects", PENDING_SOURCE_GROUPS)
