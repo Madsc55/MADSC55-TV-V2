@@ -328,3 +328,10 @@ Bölüm 1 A otomatik keşif kapsamı önceki yalnız TR kuralının yerine Türk
 - [ ] TR-58: Apply same radio/known encrypted/DRM exclusions, authenticated URL block and duplicate protection, uppercase provisional YEDEKLER append; preserve archives, existing scans and schedule. Verify real authorized metadata coverage before closing. Section 2 remains disabled.
 
 <!-- CI checkpoint: PR #968 retargeted to main; require both exact-head gates before merge. No operational change. -->
+
+
+### 2026-12-04 — Bölüm 1 A: metadata entegrasyonu, doğrulanmış CI kanıtları
+- #970 merged `b39127cec8351f5191eec9cff2dcc4810f3cc2f5`: TR/AZ fixed public list document adapter. PR Offline CI 47382864574, Production Security Gate 47382864572; main Offline CI 47383674035, Production Security Gate 47383674154: PASS.
+- #971 merged `bf8ed412b75eb28bc3e64cd3d57a7227268edf55`: seven fixed list documents (TR/AZ/TM/KZ/UZ/KG and Turkish language); PR Offline CI 47384703799, Production Security Gate 47384704112; main Offline CI 47385520194, Production Security Gate 47385520174: PASS.
+- #972 merged `89795087a71a2de13d564a6ab45d46b4a27a54ea`: exact feed language metadata join; PR Offline CI 47387710432, Production Security Gate 47387710387; main Offline CI 47388811074, Production Security Gate 47388811009: PASS.
+- TR-38/55/56/57/58 remain open: authorized live metadata access, feed schema evidence, remaining source adapters and actual acceptance not established by offline CI. CY-NORTH remains with existing providers. No media or playlist changes in these PRs; Section 2 remains disabled.
