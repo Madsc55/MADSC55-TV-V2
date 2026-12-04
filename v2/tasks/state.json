@@ -1,4 +1,35 @@
 {
+  "permanent_memory_constitution": {
+    "title": "DEĞİŞTİRİLEMEZ KALICI HAFIZA ANAYASASI",
+    "version": "2026-12-04",
+    "section2_enabled": false,
+    "sections": [
+      {
+        "heading": "Kilit hafıza ve yürütme",
+        "rule": "Her yeni sohbet ve her saatlik çalıştırma başlangıcında güncel main üzerindeki DEVAM_NOTU.md, v2/tasks/state.json ve v2/tasks/REMAINING_EXECUTION_ORDER.md okunur; açık PR ve kanıtlar doğrulanır. Bu anayasa önceki çelişen talimatlara üstün gelir; tamamlanan iş tekrarlanmaz, açık iş unutulmaz, iptal edilen kapsam kendiliğinden açılmaz. Yalnız sahibin açık yeni emri ile sürümlü PR ve kayıt üzerinden değişiklik yapılabilir. Bu kayıt teknik olarak değişmez değildir; değişiklikler izlenir. MASTER_TODO ve büyük playlist sohbet içine alınmaz; yetkili salt okunur not denetimi ayrı yürütülür."
+      },
+      {
+        "heading": "Kaynaklar ve arama",
+        "rule": "Dünya çapında, farklı dil ve ülkelerde, yetkili açık metadata: resmî TV siteleri, resmî YouTube canlı yayınları, genel canlı TV siteleri (.m3u8), onaylı arama API'leri; GitHub, Gist, GitLab (+snippets), Codeberg, Gitea/Forgejo (gitea.com, codefloe.com, notabug.org, git.disroot.org), Bitbucket, SourceForge, SourceHut (git.sr.ht), Hugging Face (huggingface.co), GitFlic (gitflic.ru), GitVerse (gitverse.ru), Framagit (framagit.org), GitGud (gitgud.io), Launchpad (launchpad.net), Pagure (pagure.io), Gitee (gitee.com), Internet Archive (archive.org), *.github.io, *.gitlab.io, *.codeberg.page, *.pages.dev, githubusercontent.com/raw.githubusercontent.com, cdn.jsdelivr.net, cdn.statically.io, pastebin.com, rentry.co, dpaste.org. IPTV/M3U/M3U8/TR/Türkiye güncel açık listeleri ve iptv-org/iptv (TR/AZ), Free-TV/IPTV, UzunMuhalefet/Legal-IPTV, SphinxRoot/IPTV aday projeleri. Kaynak yetkisi, güncellik, köken, tek aday snapshot, kaynak kaybı koruması, sorgu kapsamı, sınırlı retry/resume ve kota kuralları doğrulanır; erişim kısıtı atlatılmaz. Envanter kaydı çalışan adaptör kanıtı değildir."
+      },
+      {
+        "heading": "Kanal kapsamı ve diaspora",
+        "rule": "Türkiye, KKTC, Azerbaycan, Türkmenistan, Kazakistan, Özbekistan, Kırgızistan TV ve dünya çapında Türkçe yayın yapan diaspora TV. Almanya, Hollanda, Fransa, Belçika, Avusturya, İsviçre, İngiltere, ABD, Balkanlar (Bulgaristan, Yunanistan, Makedonya, Kosova), Rusya ve diğer ülkeler; EURO D, EURO STAR, SHOW TÜRK, ATV AVRUPA, KANAL 7 AVRUPA, TV8 INT, TRT TÜRK, TRT AVAZ, TGRT EU, YOL TV, CAN TV, ARTI TV, TÜRKSHOW, RUMELİ TV, BALKAN TÜRK ve Türkçe karakter/TR/TURK/TURKISH/TÜRKÇE/AVRUPA/EURO ipuçları özel aranır. Yabancı ülke tek başına ret nedeni değildir; benzersiz katalog kimliği ve Türkçe metadata ile geçici kabul, isim-only belirsizlik inceleme kuyruğu. Gerçek dil/AV kanıtı olmadan kesin kabul iddiası yok."
+      },
+      {
+        "heading": "Temel yayın ve OWNER kuralları",
+        "rule": "Tek ana playlist ve parts korunur. Yabancı dilde kapsam dışı TV, radyo, bilinen şifreli/DRM ve aynı URL mükerrerleri elenir; bilinmeyen şifre durumu kesin açık sayılmaz. Yetkili uygun yeni adaylar büyük harf, AV UNVERIFIED, YEDEKLER sonu. Farklı sağlam URL alternatifleri korunur. Koruma kayıtları sessiz uygulanır; yetkisiz silme yok. OWNER açık kanal/kategori komutları tekrar onay ve gereksiz ara iş akışı olmaksızın doğrudan uygulanır; zorunlu yetki, SHA, bütünlük ve CI/güvenlik kontrolleri atlanmaz. Mevcut arşivler ve çalışan taramalar korunur."
+      },
+      {
+        "heading": "Bölüm 1 saatlik sıra",
+        "rule": "A keşif ve kaynak erişimi (TR-37–58 dahil ilgili görevler), B isim/OWNER ve arşiv koruma bağlantıları, C aktif TR logo/tvg-id/XMLTV fiziksel güncelleme (25 aday, gerçek kaynak kanıtı, legacy EPG bağımlılığı), D #693 İBO cihaz görünümü, tek ayrıştırılamayan kayıt, canonical playlist/parts bütünlüğü, eski 34/63 kayıt mutabakatı ve nihai kanıt. Her saat güncel main, açık PR ve üç defter kontrolü; sahibin yeniden onayı olmadan yetkili somut düzeltme, aynı head Offline CI + Production Security Gate PASS ardından merge ve gerçek kanıt kaydı. Boş tur/mükerrer PR yok; test/gerçek engel açık kaydedilir. #905 yalnız gerçek nihai kabul ile kapanır. Bölüm 1 tamamen kanıtlanınca yalnız kurulum otomasyonunu beklemeye al ve '1. Bölüm tamamen bitti, 2. Bölüm (görüntü, ses, dil, altyazı ve çözünürlük/kalite kontrolü) için emrini bekliyorum' yaz."
+      },
+      {
+        "heading": "Bölüm 2 kilidi",
+        "rule": "Sahibin açık yeni emri olmadan başlamaz. Gerçek video/ses/dil/altyazı ASR/OCR/WebVTT, HLS/DASH/FFmpeg güvenli izolasyon, gerçek çözünürlük ve kalite/bitrate, büyük harf + ölçülmüş 1080P FHD/720P HD gibi etiket, en kaliteli yayının ana kategoriye taşınması ve sağlam alternatiflerin YEDEKLER'de korunması; gerektiğinde üç tur, bağımsız restore ve gerçek cihaz kabulü. Ölçülmemiş kalite uydurulmaz. Bölüm 1 yalnız metadata/offline test; ikinci bölüm kilidi korunur."
+      }
+    ]
+  },
   "schema": 1,
   "canonical_state": "state.json",
   "generated_at": "2026-11-13T18:12:39.883Z",
