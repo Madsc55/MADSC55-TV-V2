@@ -389,7 +389,7 @@ FREE_TV_TURKEY = "https://raw.githubusercontent.com/Free-TV/IPTV/master/lists/tu
 
 FREE_TV_MIRRORS = (
     "https://cdn.jsdelivr.net/gh/Free-TV/IPTV@master/lists/turkey.md",
-    "https://cdn.statically.io/gh/Free-TV/IPTV/master/lists/turkey.md",
+    "https://cdn.statically.io/gh/Free-TV/IPTV@master/lists/turkey.md",
 )
 
 
