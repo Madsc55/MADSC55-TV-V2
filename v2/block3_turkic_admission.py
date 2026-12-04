@@ -14,7 +14,7 @@ ORIGINS={"TR","CY-NORTH","AZ","TM","KZ","UZ","KG"}
 LANGUAGES={"tr","tur","az","aze","tk","tuk","kk","kaz","uz","uzb","ky","kir"}
 QUERIES=("Türk TV","Türkiye canlı TV","KKTC TV","Azərbaycan TV","Türkmenistan TV","Қазақстан TV","O‘zbekiston TV","Кыргызстан TV","Türkçe IPTV")
 
-def allowed(row,blocked):
+def allowed(row,blocked, *, allow_diaspora_metadata=False):
     if blocked is None:
         raise ValueError("Authenticated exclusion index required")
     if encrypted(row):
@@ -29,6 +29,7 @@ def allowed(row,blocked):
         return False
     return bool(valid and row.get("provider") in PROVIDERS and checksum(address.encode()) not in blocked and
         ((row.get("origin") in ORIGINS and row.get("origin_review_verified") is True) or
+         (allow_diaspora_metadata and row.get("diaspora_metadata_verified") is True and row.get("origin_review_verified") is True) or
          (row.get("language") in LANGUAGES and row.get("speech_review_verified") is True)) and
         row.get("identity_evidence_verified") is True)
 
