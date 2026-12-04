@@ -1,2 +1,6 @@
-#EXTINF:-1 tvg-id="af0zo9et4xguwsk" tvg-name="TRT 1 5" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/trt-1-tr.png" group-title="TÜRK ARŞİVİ (1)",TRT 1 5 720P HD
+#EXTINF:-1 tvg-id="af0zo9et4xguwsk" tvg-name="TRT 1 5" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/trt-1-tr.png" group-title="TÜRK ARŞİVİ (3)",TRT 1 5 720P HD
 http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/6883/index.m3u8
+#EXTINF:-1 tvg-name="Yalan" group-title="TÜRK ARŞİVİ (3)",YALAN
+http://45.159.95.10:8880/STORE/DIZI.SON.BOLUMLER/Yalan.SON.mkv
+#EXTINF:-1 tvg-name="Yalı Çapkını" group-title="TÜRK ARŞİVİ (3)",YALI ÇAPKINI
+http://45.159.95.10:8880/STORE/DIZI.SON.BOLUMLER/Yali.Capkini.SON.mkv
