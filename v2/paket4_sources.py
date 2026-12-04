@@ -252,7 +252,17 @@ def official_tv(index):
                 # guess encodings or replace invalid bytes in identity evidence.
                 content_type = res.getheader("Content-Type", "")
                 charset = re.search(r'(?i)\bcharset\s*=\s*["\']?([a-z0-9_-]+)', content_type)
+                if charset is None:
+                    # HTML may declare its encoding in the document head rather
+                    # than the HTTP header. Inspect only the bounded initial bytes.
+                    for tag in re.findall(rb"(?is)<meta\b[^>]{0,512}>", data[:1024]):
+                        declared = re.search(rb"""(?i)\bcharset\s*=\s*["']?([a-z0-9_-]+)""", tag)
+                        if declared:
+                            charset = declared
+                            break
                 encoding = charset.group(1).lower() if charset else "utf-8"
+                if isinstance(encoding, bytes):
+                    encoding = encoding.decode("ascii")
                 if encoding not in {"utf-8", "utf8", "windows-1254", "iso-8859-9",
                                     "windows-1251", "windows-1252", "iso-8859-1"}:
                     raise ValueError("PUBLISHER_CHARSET_UNSUPPORTED")
