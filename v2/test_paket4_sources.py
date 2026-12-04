@@ -206,3 +206,16 @@ class SixSourceTests(unittest.TestCase):
             urls, details = official_tv(index)
             self.assertEqual(details["pages_failed"],0)
             self.assertEqual(urls,{stream})
+
+
+    def test_turkey_only_discovery_excludes_other_turkic_countries(self):
+        from v2.paket4_sources import TARGET, QUERIES
+        self.assertEqual(TARGET, {"TR"})
+        countries = ("TR", "AZ", "CY-NORTH", "TM", "KZ", "UZ", "KG", "US")
+        channels = [dict(id="C."+c,country=c,name="TV "+c) for c in countries]
+        streams = [dict(channel="C."+c,url="https://example.invalid/"+c) for c in countries]
+        index = directory_index(channels, streams, [])
+        adapters = {p:lambda:{r["url"] for r in streams} for p in PROVIDERS}
+        rows, _ = collect(index, adapters)
+        self.assertEqual(rows,[("https://example.invalid/TR",sorted(PROVIDERS))])
+        self.assertTrue(all(any(x in q.lower() for x in ("turkish","türkiye","trt")) for q in QUERIES))

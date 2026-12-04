@@ -88,7 +88,7 @@ def prepare_metadata_discovery(raw, locked_inventory, *, index=None, adapters=No
         channel = index[0][cid][0]
         row = dict(url=url, provider=providers[0], origin=channel.get("country"),
                    origin_review_verified=True, identity_evidence_verified=True)
-        if url in known or url in encrypted_urls or row["origin"] not in ORIGINS or excluded_metadata(channel) or not allowed(row,blocked):
+        if url in known or url in encrypted_urls or row["origin"] != "TR" or excluded_metadata(channel) or not allowed(row,blocked):
             continue
         name = field(channel["name"]).upper()
         # Catalogue labels are not measured resolution. Do not invent a quality suffix.

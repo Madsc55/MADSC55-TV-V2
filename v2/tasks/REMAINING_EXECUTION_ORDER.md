@@ -255,3 +255,6 @@ Bölüm 1 sırası: (1–9) altı kaynak erişimi, metadata filtreleri, saatlik 
 Logo ve EPG için yalnızca aktif kategorilerdeki, katalog ülkesi TR olarak doğrulanan TV kanalları işlenir. Yeni çıktı eksik logo ve tvg-id sayılarını, önerilen alan değişikliklerini ve gerçek programı olan kayıtları ayrı gösterir. [Kapsam ve testler](https://github.com/Madsc55/MADSC55-TV-V2/pull/958)
 
 Ana dosya ile 22 parçası birebir eşleşiyor. 16 kategoride toplam 18.519 kayıt var. Diğer IPTV uygulamasında BELGESEL 19, YEDEKLER 1.708 ve ANA ARŞİV 1 görünüyor. Sahip İBO'da aynı kategori sırasını bildirdi. Güncel İBO sayaç teyidi ve kalan Türk kanallarının Logo/EPG kabulü açık. Bölüm 2 sahibin açık emrini bekliyor. [İBO takibi](https://github.com/Madsc55/MADSC55-TV-V2/issues/693)
+
+### 4 Aralık 2026 — Son sahip emri: yalnız Türk TV kanalları
+Yeni otomatik keşif, geçici YEDEKLER kabulü ve aktif Logo/EPG işlemleri yalnız katalog ülkesi TR olarak doğrulanan TV kanallarıyla sınırlıdır. Türkî ülke ve diğer yabancı kanallar otomatik kapsam dışıdır. Mevcut kayıtlar ve arşivler değiştirilmez; canlı medya incelemesi ve Bölüm 2 kapalı kalır. Bu kural önceki geniş Türkî keşif kapsamının yerine geçer. Gerçek erişim ve fiziksel kabul ayrı doğrulanır.
