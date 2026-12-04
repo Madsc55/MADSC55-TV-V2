@@ -1,6 +1,6 @@
 {
-  "base_sha256": "0652c5c09865202cf0aca203b8fb058929a8667da49ea2104ad16ccfb5065162",
-  "result_sha256": "092c90bcd09ffbe8bda5c323bbeab81ee00e7c57a8d24efc4d62aba1b7e9cda0",
+  "base_sha256": "092c90bcd09ffbe8bda5c323bbeab81ee00e7c57a8d24efc4d62aba1b7e9cda0",
+  "result_sha256": "b7e46d2731d1ca851f9ac5cf8707d9af1246d2776b48751ca6e99a5d33dfdf19",
   "operation": "rename",
   "request": "OWNER_DIRECT_COMMAND: Mevcut aktif Türk/Türkî kanalların isimlerini BÜYÜK HARF kuralına uygun hale getir.",
   "channels": [
