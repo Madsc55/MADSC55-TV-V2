@@ -328,7 +328,14 @@ def official_tv(index):
 PUBLIC_LIST_DOCUMENTS = (
     "https://iptv-org.github.io/iptv/countries/tr.m3u",
     "https://iptv-org.github.io/iptv/countries/az.m3u",
+    "https://iptv-org.github.io/iptv/countries/tm.m3u",
+    "https://iptv-org.github.io/iptv/countries/kz.m3u",
+    "https://iptv-org.github.io/iptv/countries/uz.m3u",
+    "https://iptv-org.github.io/iptv/countries/kg.m3u",
+    "https://iptv-org.github.io/iptv/languages/tur.m3u",
 )
+# CY-NORTH has no assumed country-list path; catalogue and other providers
+# remain responsible until an authorized document is independently verified.
 METADATA_PROVIDERS = PROVIDERS | {"public_lists"}
 
 def public_lists(index):
