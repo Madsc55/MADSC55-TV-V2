@@ -1673,5 +1673,14 @@
     "section2_enabled": false,
     "missing_report": "v2/reports/pr391-logo-reconciliation_20261119.md",
     "hourly_stop_condition": "all Section 1 evidence accepted"
+  },
+  "owner_global_tr_web_discovery_20261204": {
+    "id": "TR-47",
+    "section": "1-A",
+    "status": "pending",
+    "source_geography": "worldwide",
+    "channel_country": "TR",
+    "task": "### 2026-12-04 — Sahip emri: dünya çapında Türk TV web keşfi\n- [ ] TR-47 (Bölüm 1 A): Add bounded general web search discovery for authorized public Turkish TV metadata worldwide, across countries, languages and domains, using approved search APIs and public publisher/index pages. No geographic restriction on source location; only independently identified catalogue country TR television candidates. Search for Turkish TV, Türkiye canlı TV, IPTV/M3U/M3U8 and equivalent multilingual terms. Track query coverage, provenance, source authorization, deduplication, throttling/resume, and incomplete coverage. Never claim exhaustive internet coverage; no access-control bypass, stream requests, radio, DRM or foreign-channel admission. Integrate with TR-37–44 and existing hourly metadata-only pipeline; preserve existing protections and Section 2 lock. Implementation and actual provider acceptance remain pending.",
+    "section2_enabled": false
   }
 }
