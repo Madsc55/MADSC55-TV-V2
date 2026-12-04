@@ -54,6 +54,12 @@ def mapping(v):
     return v if isinstance(v,dict) else {}
 
 def audit_one(filename,source):
+    if filename == OFFLINE_CI and "\n  package-b-physical-proposal:" in source:
+        prefix, _, suffix = source.partition("\n  package-b-physical-proposal:")
+        expected = "  package-b-physical-proposal:\n    name: Package B exact physical proposal\n    needs: offline-tests\n    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && contains(github.event.head_commit.message, '[package-b-physical-proposal]')\n    runs-on: ubuntu-24.04\n    timeout-minutes: 15\n    permissions:\n      contents: write\n      actions: read\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          persist-credentials: false\n          fetch-depth: 0\n      - uses: actions/setup-python@v5\n        with:\n          python-version: '3.12'\n      - run: python -m pip install PyYAML==6.0.2 'cryptography>=42,<47' Pillow\n      - name: Apply exact pinned metadata receipt\n        env:\n          GH_TOKEN: ${{ github.token }}\n        run: |\n          set -euo pipefail\n          umask 077\n          git fetch origin main\n          test \"$(git rev-parse HEAD)\" = \"$(git rev-parse origin/main)\"\n          PYTHONPATH=v2:. python -m v2.package_b_physical_publish\n          python v2/test_playlist_invariants.py\n          PYTHONPATH=v2:. python v2/main_actions_security_gate.py\n          git add -- MADSC55_TV_IBO_CALISANLAR_TEST.m3u8 v2/playlists/parts/ v2/ibo_authorized_change.json madsc-epg.xml\n          git diff --cached --quiet && exit 1\n          git config user.name \"github-actions[bot]\"\n          git config user.email \"41898282+github-actions[bot]@users.noreply.github.com\"\n          git commit -m \"build: exact Package B metadata proposal\"\n          gh auth setup-git\n          git push origin HEAD:refs/heads/bot/package-b-physical-47286982855"
+        if ("  package-b-physical-proposal:"+suffix).rstrip()!=expected:
+            return ["PACKAGE_B_PHYSICAL_SCOPE_CHANGED"]
+        source=prefix.rstrip()+"\n"
     if filename == OFFLINE_CI and "\n  package-b-active-metadata:" in source:
         prefix, _, suffix = source.partition("\n  package-b-active-metadata:")
         expected = "  package-b-active-metadata:\n    name: Package B active target metadata receipt\n    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Madsc55/MADSC55-TV-V2' && contains(github.event.head_commit.message, '[package-b-active-metadata]')\n    needs: offline-tests\n    runs-on: ubuntu-24.04\n    timeout-minutes: 45\n    permissions:\n      contents: read\n      actions: read\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          persist-credentials: false\n      - uses: actions/setup-python@v5\n        with:\n          python-version: '3.12'\n      - run: python -m pip install 'cryptography>=42,<47' PyYAML==6.0.2 Pillow\n      - uses: actions/download-artifact@v4\n        with:\n          name: v2-497-existing-audit-preview\n          run-id: 44842556117\n          github-token: ${{ github.token }}\n          path: ${{ runner.temp }}/locked\n      - run: PYTHONPATH=v2:. python -m v2.package_b_active_metadata --locked \"$RUNNER_TEMP/locked/manifest.json\" --output \"$RUNNER_TEMP/package-b\"\n      - uses: actions/upload-artifact@v4\n        with:\n          name: package-b-active-metadata-receipt\n          path: ${{ runner.temp }}/package-b/\n          if-no-files-found: error\n          retention-days: 7"
@@ -1060,7 +1066,7 @@ def audit(root=ROOT):
                     manifest=root/"v2/ibo_authorized_change.json"
                     try:
                         spec=json.loads(manifest.read_text(encoding="utf-8"))
-                        allowed={"reorder","copy","move","add","remove","rename","category"}
+                        allowed={"reorder","copy","move","add","remove","rename","category","metadata"}
                         valid=(isinstance(spec,dict) and
                             set(spec)=={"base_sha256","result_sha256","operation","request","channels"} and
                             spec["base_sha256"]==hashlib.sha256(base).hexdigest() and
@@ -1073,7 +1079,8 @@ def audit(root=ROOT):
                             all(x.startswith(b"#EXTINF:") and
                                 any(line.startswith((b"http://",b"https://")) for line in x.splitlines()[1:])
                                 for x in r1) and
-                            ((spec["operation"]=="add" and trusted_package_a_append(root,r0,r1,spec)) or
+                            ((spec["operation"]=="metadata" and __import__("v2.package_b_physical_publish",fromlist=["trusted"]).trusted(root,r0,r1,spec)) or
+                             (spec["operation"]=="add" and trusted_package_a_append(root,r0,r1,spec)) or
                              (spec["operation"] in {"move","category"} and safe_channel_move(r0, r1)) or
                              (spec["operation"]=="move" and spec["channels"]==["SOZCU TV 1080P FHD"] and spec["base_sha256"]=="5c63569e27487e282c05a83366156963fee7ac83b826deab524f8f4303131eec" and spec["result_sha256"]=="c173c590f8bd1fd76f5dd3fea507d4602402777e1e329cea49d67463550eaef2" and safe_exact_sozcu_dual_move(r0, r1)) or
                              (spec["operation"]=="copy" and (safe_favorite_copy(r0, r1) or pinned_prefix_copy(root,r0,r1,spec))) or
