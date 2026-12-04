@@ -192,54 +192,66 @@ def official_tv(index):
     confirmed = set()
     attempted = 0
     failed = 0
+    retries = 0
     failures = Counter()
     for site, candidates in sorted(pages.items())[:200]:
         attempted += 1
-        conn = None
-        try:
-            current = site
-            for hop in range(4):
-                if current in index[1] or not public_asset(current) or re.search(r"(?i)\.(m3u8?|mpd|ts|mp4|mkv|aac|mp3)(?:$|/)", urlsplit(current).path):
-                    raise ValueError("Unsafe publisher redirect")
-                scheme, host, port, ip, path = vetted_target(current)
-                if scheme != "https" or port != 443:
-                    raise ValueError("Unsafe publisher transport")
-                conn = PinnedHTTPS(host, port, ip, 6)
-                conn.request("GET", path, headers={"Accept":"text/html, application/xhtml+xml",
-                             "Accept-Encoding":"identity","User-Agent":"MADSC55-TV-V2-Metadata/1.0"})
-                res = conn.getresponse()
-                if res.status not in (301,302,303,307,308):
-                    break
-                location = res.getheader("Location")
-                conn.close()
-                conn = None
-                if not location or hop == 3:
-                    raise ValueError("PUBLISHER_REDIRECT_LIMIT")
-                next_url = urljoin(current, location)
-                # Only the original publisher host or its www alias.
-                if (urlsplit(next_url).hostname or "").removeprefix("www.") != (urlsplit(site).hostname or "").removeprefix("www."):
-                    raise ValueError("PUBLISHER_CROSS_HOST_REDIRECT")
-                current = next_url
-            kind = res.getheader("Content-Type","").split(";",1)[0].strip().lower()
-            if res.status != 200 or kind not in ("text/html","application/xhtml+xml") or res.getheader("Content-Encoding","identity").lower() != "identity":
-                raise ValueError("API_HTTP_" + str(res.status) if res.status != 200 else "PUBLISHER_HTML_UNAVAILABLE")
-            data = res.read(2_000_001)
-            if not data or len(data) > 2_000_000:
-                raise ValueError("Publisher HTML size")
-            page = PublisherPage(current)
-            page.feed(data.decode("utf-8", errors="strict"))
-            observed = {normalized_label(v) for v in page.labels}
-            for url, labels in candidates:
-                if url in page.streams and observed.intersection(normalized_label(v) for v in labels):
-                    confirmed.add(url)
-        except Exception as exc:
-            failed += 1
-            failures[error_reason(exc)] += 1
-        finally:
-            if conn is not None:
-                conn.close()
+        for attempt in range(2):
+            conn = None
+            try:
+                current = site
+                for hop in range(4):
+                    if current in index[1] or not public_asset(current) or re.search(r"(?i)\.(m3u8?|mpd|ts|mp4|mkv|aac|mp3)(?:$|/)", urlsplit(current).path):
+                        raise ValueError("Unsafe publisher redirect")
+                    scheme, host, port, ip, path = vetted_target(current)
+                    if scheme != "https" or port != 443:
+                        raise ValueError("Unsafe publisher transport")
+                    conn = PinnedHTTPS(host, port, ip, 6)
+                    conn.request("GET", path, headers={"Accept":"text/html, application/xhtml+xml",
+                                 "Accept-Encoding":"identity","User-Agent":"MADSC55-TV-V2-Metadata/1.0"})
+                    res = conn.getresponse()
+                    if res.status not in (301,302,303,307,308):
+                        break
+                    location = res.getheader("Location")
+                    conn.close()
+                    conn = None
+                    if not location or hop == 3:
+                        raise ValueError("PUBLISHER_REDIRECT_LIMIT")
+                    next_url = urljoin(current, location)
+                    # Only the original publisher host or its www alias.
+                    if (urlsplit(next_url).hostname or "").removeprefix("www.") != (urlsplit(site).hostname or "").removeprefix("www."):
+                        raise ValueError("PUBLISHER_CROSS_HOST_REDIRECT")
+                    current = next_url
+                kind = res.getheader("Content-Type","").split(";",1)[0].strip().lower()
+                if res.status != 200 or kind not in ("text/html","application/xhtml+xml") or res.getheader("Content-Encoding","identity").lower() != "identity":
+                    raise ValueError("API_HTTP_" + str(res.status) if res.status != 200 else "PUBLISHER_HTML_UNAVAILABLE")
+                data = res.read(2_000_001)
+                if not data or len(data) > 2_000_000:
+                    raise ValueError("Publisher HTML size")
+                page = PublisherPage(current)
+                page.feed(data.decode("utf-8", errors="strict"))
+                observed = {normalized_label(v) for v in page.labels}
+                for url, labels in candidates:
+                    if url in page.streams and observed.intersection(normalized_label(v) for v in labels):
+                        confirmed.add(url)
+                break
+            except Exception as exc:
+                reason = error_reason(exc)
+                # Retry only temporary transport or upstream gateway failures.
+                # Never retry forbidden hosts, TLS verification, 403 or rate limits.
+                if attempt == 0 and reason in {"TimeoutError", "ConnectionResetError",
+                                              "API_HTTP_502", "API_HTTP_503", "API_HTTP_504",
+                                              "API_HTTP_521"}:
+                    retries += 1
+                    continue
+                failed += 1
+                failures[reason] += 1
+                break
+            finally:
+                if conn is not None:
+                    conn.close()
     return confirmed, {"status":"OBSERVED" if attempted and not failed and len(pages) <= 200 else "INCOMPLETE",
-                       "pages_attempted":attempted,"pages_failed":failed,"errors":dict(failures),"pages_deferred":max(0,len(pages)-200)}
+                       "pages_attempted":attempted,"pages_failed":failed,"transient_retries":retries,"errors":dict(failures),"pages_deferred":max(0,len(pages)-200)}
 
 
 def collect(index, adapters=None, *, blocked=None, excluded_urls=None):
