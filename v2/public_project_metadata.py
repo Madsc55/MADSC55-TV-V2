@@ -80,7 +80,11 @@ def search_projects(read=None):
                 if row.get("private") or row.get("gated") or row.get("visibility", "public") != "public":
                     continue
                 ids.add(identifier)
-            report.update(status="OBSERVED", public_projects=sorted(ids), count=len(ids))
+            # A full page may hide further results; do not claim complete coverage.
+            report.update(status="INCOMPLETE" if len(rows) == 10 else "OBSERVED",
+                          public_projects=sorted(ids), count=len(ids),
+                          rows_returned=len(rows), page_limit=10,
+                          potentially_truncated=len(rows) == 10)
             if name == "archive_org":
                 items = archive_item_metadata(sorted(ids), read)
                 report["item_manifests"] = items
