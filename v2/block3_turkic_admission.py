@@ -27,7 +27,7 @@ def allowed(row,blocked, *, allow_diaspora_metadata=False):
         valid=p.scheme in ("http","https") and p.hostname and not p.username and not p.password
     except ValueError:
         return False
-    return bool(valid and (row.get("provider") in PROVIDERS or (allow_diaspora_metadata and row.get("provider") == "public_lists")) and checksum(address.encode()) not in blocked and
+    return bool(valid and (row.get("provider") in PROVIDERS or (allow_diaspora_metadata and row.get("provider") in {"public_lists", "free_tv"})) and checksum(address.encode()) not in blocked and
         ((row.get("origin") in ORIGINS and row.get("origin_review_verified") is True) or
          (allow_diaspora_metadata and row.get("diaspora_metadata_verified") is True and row.get("origin_review_verified") is True) or
          (row.get("language") in LANGUAGES and row.get("speech_review_verified") is True)) and
