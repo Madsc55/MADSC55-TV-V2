@@ -1,0 +1,8 @@
+{
+  "authority": "OWNER_DIRECT_COMMAND",
+  "request": "OWNER_DIRECT_COMMAND: YABANCI ARŞİVİ tüm kanalları A-Z alfabetik sırala, rakamla başlayanlar en sonda küçükten büyüğe",
+  "expected_git_blob_sha": "5d30dfd927f6d73a6db3818f71bdb65a039b8d9c",
+  "action": "reorder",
+  "source": "YABANCI ARŞİVİ",
+  "sort_alphabetical": true
+}
