@@ -1454,6 +1454,7 @@ jobs:
       - name: Prepare metadata-only evidence with mandatory exclusions
         env:
           PACKAGE_A_GITHUB_READ_TOKEN: ${{ github.token }}
+          PACKAGE_A_GIST_READ_TOKEN: ${{ secrets.PACKAGE_A_GIST_READ_TOKEN }}
           V2_ARCHIVE_PASSPHRASE: ${{ secrets.V2_ARCHIVE_PASSPHRASE }}
         run: |
           set -euo pipefail
