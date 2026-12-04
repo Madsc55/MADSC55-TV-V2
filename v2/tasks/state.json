@@ -1655,5 +1655,23 @@
     "section2_enabled": false,
     "scope": "TR only; authorized public metadata; no archive changes; no stream tests",
     "hourly_schedule_unchanged": true
+  },
+  "owner_cross_audit_20261204": {
+    "status": "partial_audit_pending",
+    "section1_order": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "items": [
+      "TR-43 (A): Verify all authorized TR discovery adapters preserve a single candidate snapshot, source-loss guard, per-source coverage, bounded Retry-After/resume and durable provenance; do not treat incomplete queries as successful.",
+      "TR-44 (A): Reconcile authorized TR public source inventory from v2/reports/DEVIR_2026-11-01.md and task21-evidence-handoff; check public official YouTube live metadata and sustainable authorized URLs without sign-in/geo bypass or stream requests.",
+      "TR-45 (C): Verify active TR logo identity using publisher branding and trusted catalog ID mapping; preserve uncertain fields; verify legacy EPG dependency before any migration (no legacy repository deletion).",
+      "TR-46 (D): Reconcile #693 current owner count confirmation against current canonical SHA; keep device playback acceptance separate; reconcile final source coverage and evidence ledger."
+    ],
+    "section2_enabled": false,
+    "missing_report": "v2/reports/pr391-logo-reconciliation_20261119.md",
+    "hourly_stop_condition": "all Section 1 evidence accepted"
   }
 }
