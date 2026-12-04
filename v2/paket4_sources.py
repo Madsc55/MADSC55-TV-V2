@@ -145,7 +145,16 @@ def feed_urls(url,host):
     p=urlsplit(url)
     if p.scheme!="https" or p.hostname!=host or p.username or p.password:
         raise ValueError("Unapproved source host")
-    return {r["url"] for r in entries(fetch(url,2_000_000,8).decode("utf-8-sig"))}
+    return filtered_list_urls(fetch(url,2_000_000,8).decode("utf-8-sig"))
+
+def filtered_list_urls(text):
+    """Metadata list only; reject media manifests and excluded per-record flags."""
+    from v2.owner_metadata_filter import excluded_record
+    if not text.lstrip().startswith("#EXTM3U") or re.search(r"(?im)^#EXT-X-", text):
+        raise ValueError("NOT_CHANNEL_LIST")
+    return {row["url"] for block in re.split(r"(?m)(?=^#EXTINF:)", text)[1:]
+            if not excluded_record(block.encode())
+            for row in entries("#EXTM3U\n" + block)}
 
 def error_reason(exc):
     # Never disclose raw URL, token or upstream response body in receipts.
@@ -166,7 +175,11 @@ def github():
         attempted += 1
         try:
             data = get_json("https://api.github.com/search/repositories?" + urlencode({"q":query,"per_page":3}))
+            if not isinstance(data, dict) or not isinstance(data.get("items"), list):
+                raise ValueError("INVALID_SEARCH_RESPONSE")
             items = data["items"][:3]
+            if data.get("incomplete_results") or data.get("total_count", 0) > len(items):
+                failures["search:INCOMPLETE_COVERAGE"] += 1
         except Exception as exc:
             failures["search:" + error_reason(exc)] += 1
             if error_reason(exc) in ("API_HTTP_403", "API_HTTP_429", "API_RATE_LIMITED"):
@@ -185,6 +198,8 @@ def github():
                     failures["tree:TRUNCATED"] += 1
             except Exception as exc:
                 failures["tree:" + error_reason(exc)] += 1
+                if error_reason(exc) in ("API_HTTP_403", "API_HTTP_429", "API_RATE_LIMITED"):
+                    return observation(urls, failures, attempted)
                 continue
             for path in paths[:2]:
                 attempted += 1
@@ -202,7 +217,15 @@ def gist():
     except Exception as exc:
         failures["list:" + error_reason(exc)] += 1
         return observation(urls, failures, attempted)
-    for item in items:
+    if not isinstance(items, list):
+        failures["list:INVALID_SEARCH_RESPONSE"] += 1
+        return observation(urls, failures, attempted)
+    if len(items) >= 30:
+        failures["list:INCOMPLETE_COVERAGE"] += 1
+    for item in items[:30]:
+        if not isinstance(item, dict) or not isinstance(item.get("files", {}), dict):
+            failures["list:INVALID_GIST_ROW"] += 1
+            continue
         for name,f in item.get("files",{}).items():
             if re.search(r"(?i)(turk|türk|trt|türkiye|azer|azər|kktc|kazak|қазақ|uzbek|o‘zbek|kyrgyz|кыргыз|(?:^|[^a-z0-9])tr(?:[^a-z0-9]|$))",name+" "+str(item.get("description") or "")) and re.search(r"(?i)\.(m3u8?|txt)$",name):
                 attempted += 1
@@ -225,7 +248,7 @@ def federated(provider):
             raise ValueError("Unapproved source host")
         content = fetch(url, 2_000_000, 8).decode("utf-8-sig")
         if len(parsed_feeds) < 160:
-            parsed_feeds[url] = {r["url"] for r in entries(content)}
+            parsed_feeds[url] = filtered_list_urls(content)
         return content
     result = discover_provider(provider,queries=QUERIES,fetch_text_fn=read_feed)
     for entry in result["query_results"]:
@@ -237,6 +260,8 @@ def federated(provider):
         failures["RATE_LIMITED"] += 1
     if result["status"] != "ok" and not failures:
         failures["PROVIDER_INCOMPLETE"] += 1
+    if len(result["sources"]) > 8:
+        failures["SOURCE_COVERAGE_DEFERRED"] += 1
     for source in ([] if result.get("rate_limited") else result["sources"][:8]):
         try:
             urls.update(parsed_feeds[source["url"]])
@@ -275,12 +300,13 @@ def youtube(index):
 def official_tv(index):
     """Observe bounded publisher HTML only; never request a candidate stream."""
     pages = defaultdict(list)
+    from v2.owner_metadata_filter import excluded_metadata
     for url, claims in index[1].items():
         if len(claims) != 1:
             continue
         cid, _ = next(iter(claims))
         rows = index[0].get(cid, [])
-        if len(rows) != 1 or not target_channel(rows[0]) or rows[0].get("closed") or rows[0].get("is_nsfw"):
+        if len(rows) != 1 or not target_channel(rows[0]) or rows[0].get("closed") or rows[0].get("is_nsfw") or excluded_metadata(rows[0]):
             continue
         match = directory_match({"url":url,"tvg_id":""}, index)
         if not match:
