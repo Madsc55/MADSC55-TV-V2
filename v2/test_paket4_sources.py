@@ -109,3 +109,28 @@ class SixSourceTests(unittest.TestCase):
         self.assertFalse(urls)
         self.assertEqual(report["errors"], {"search:API_HTTP_429":1})
         api.assert_called_once()
+
+
+    def test_publisher_retry_only_transient(self):
+        from unittest.mock import patch
+        from v2.paket4_sources import official_tv
+        stream = "https://example.invalid/live.m3u8"
+        site = "https://example.invalid/"
+        index = directory_index([dict(id="A.tr",country="TR",name="A",website=site)],
+                                [dict(channel="A.tr",url=stream)],[])
+        for first, expected_calls, expected_failed in ((503, 2, 0), (403, 1, 1), (429, 1, 1)):
+            with self.subTest(first=first), patch("v2.paket4_sources.vetted_target",return_value=("https","example.invalid",443,"8.8.8.8","/")), patch("v2.paket4_sources.PinnedHTTPS") as https:
+                res = https.return_value.getresponse.return_value
+                from unittest.mock import MagicMock
+                failed_response = MagicMock()
+                failed_response.status = first
+                failed_response.getheader.side_effect = lambda name,default=None: default
+                res.status = 200
+                https.return_value.getresponse.side_effect = [failed_response, res]
+                res.getheader.side_effect = lambda name,default=None: "text/html" if name == "Content-Type" else default
+                res.read.return_value = b'<title>A</title><video src="/live.m3u8"></video>'
+                urls, details = official_tv(index)
+                self.assertEqual(https.call_count,expected_calls)
+                self.assertEqual(details["pages_failed"],expected_failed)
+                self.assertEqual(details["transient_retries"],expected_calls-1)
+                self.assertEqual(urls, {stream} if not expected_failed else set())
