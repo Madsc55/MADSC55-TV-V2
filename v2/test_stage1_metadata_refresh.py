@@ -26,15 +26,23 @@ class Stage1MetadataTests(unittest.TestCase):
         guide_url="https://guide.example/guide.xml"
         for page,expected in [(b"<title>TV</title>",False),(self.page,True)]:
             def read(url,*args):
+                if url == "https://guide.example/failed.xml":
+                    raise ValueError("ASSET_HTTP_404")
                 if url==guide_url:
                     return self.xml
                 self.assertEqual(url,"https://tv.example/")
                 return page
             with patch("v2.package_b_active_metadata.mandatory_category_blocks",return_value=set()):
-                result,_,_,_,receipt=prepare(raw,b"fixture",index,[guide_url],self.now,read=read)
+                result,_,_,_,receipt=prepare(raw,b"fixture",index,[guide_url, "https://guide.example/failed.xml"],self.now,read=read)
             self.assertEqual(b'tvg-id="TV.tr"' in result,expected)
             self.assertEqual(bool(receipt["patches"]),expected)
             self.assertFalse(receipt["published"])
+            self.assertEqual(receipt["coverage"], {
+                "missing_logo_before": 1, "missing_tvg_id_before": 1,
+                "logo_patches": 0, "tvg_id_patches": int(expected),
+                "guide_channel_ids": int(expected), "records_with_programmes": int(expected),
+            })
+            self.assertEqual(receipt["sources"][-1]["error"], "ASSET_HTTP_404")
 
     def test_publisher_batches_cover_following_pages_without_replay(self):
         from v2.stage1_metadata_refresh import publisher_batches
@@ -44,6 +52,25 @@ class Stage1MetadataTests(unittest.TestCase):
         self.assertEqual([item for batch in batches for item in batch], list(groups))
         self.assertEqual(list(publisher_batches(groups, 1)), [list(range(200))])
         self.assertEqual(list(publisher_batches([], 10)), [])
+
+    def test_foreign_or_archived_channel_gets_no_package_b_lookup(self):
+        from unittest.mock import Mock, patch
+        from v2.package_b_active_metadata import prepare
+        for country, group in [("AZ", "HABER (1)"), ("KZ", "ULUSAL-HEPSİ (1)"),
+                               ("TR", "YABANCI ARŞİVİ (1)")]:
+            with self.subTest(country=country, group=group):
+                raw = (f'#EXTM3U\n#EXTINF:-1 group-title="{group}",TV\n'
+                       'https://tv.example/live.m3u8\n').encode()
+                index = directory_index([dict(self.channels[0], country=country)],
+                                        self.streams, self.logos)
+                read = Mock(side_effect=AssertionError("unexpected metadata request"))
+                with patch("v2.package_b_active_metadata.mandatory_category_blocks", return_value=set()):
+                    result, _, _, _, receipt = prepare(raw, b"fixture", index,
+                                                      ["https://guide.example/guide.xml"], self.now, read)
+                read.assert_not_called()
+                self.assertEqual(result, raw)
+                self.assertEqual(receipt["scope"], 0)
+                self.assertEqual(receipt["patches"], [])
 
     def test_fresh_not_stale(self):
         claimed, fresh = collect_feed(feed_xml(self.xml),{"TV.tr"},self.now)
@@ -198,6 +225,8 @@ class Stage1MetadataTests(unittest.TestCase):
         self.assertFalse(target_directory_channel({"country":"CY","languages":["ell"]}))
         self.assertTrue(target_directory_channel({"country":"CY","languages":["tur"]}))
         self.assertTrue(target_directory_channel({"country":"AZ"}))
+        az = directory_index([dict(channel, country="AZ")], self.streams, self.logos)
+        self.assertIsNone(scoped_match(self.row, az, name_index(az), set(), healthy))
 
     def test_xmltv_name_join_current_unique_and_publisher_guard(self):
         from v2.stage1_metadata_refresh import xmltv_name_matches

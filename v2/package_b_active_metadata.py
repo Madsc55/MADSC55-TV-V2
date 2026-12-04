@@ -2,6 +2,7 @@
 Prepare exact missing-field patches and a fresh XMLTV guide for review.
 """
 import json
+import re
 from pathlib import Path
 from datetime import datetime, timezone
 from collections import defaultdict
@@ -11,9 +12,7 @@ from v2.owner_metadata_filter import excluded_record, excluded_metadata
 from v2.package_a_transaction import mandatory_category_blocks
 from v2.block2_metadata_commands import edit_record
 from v2.channel_command_engine import parts_for
-from v2.playlist_parts_manager import split_records, checksum, category
-
-TARGET={"TR","CY-NORTH","AZ","TM","KZ","UZ","KG"}
+from v2.playlist_parts_manager import split_records, checksum
 
 def prepare(raw, locked, index, feeds, now, read=m.fetch, decode=m.image_decode):
     blocked=mandatory_category_blocks(locked)
@@ -29,7 +28,7 @@ def prepare(raw, locked, index, feeds, now, read=m.fetch, decode=m.image_decode)
         if not match:
             continue
         channel=index[0][match[0].split("@",1)[0]][0]
-        if channel.get("country") not in TARGET or excluded_metadata(channel):
+        if not m.turkish_metadata_channel(channel) or excluded_metadata(channel):
             continue
         scoped.append((row,match))
     labels=defaultdict(set)
@@ -47,7 +46,11 @@ def prepare(raw, locked, index, feeds, now, read=m.fetch, decode=m.image_decode)
                 active.setdefault(cid,(url,programmes))
             sources.append({"source":url,"status":"ok","sha256":checksum(payload)})
         except Exception as exc:
-            sources.append({"source":url,"status":"failed","error":type(exc).__name__})
+            error = str(exc)
+            # Only expose codes from the metadata reader, never remote response text.
+            if not re.fullmatch(r"ASSET_HTTP_[1-5][0-9]{2}|ASSET_(?:ENCODING_UNSUPPORTED|LENGTH_LIMIT|BODY_LIMIT)|XMLTV_SIZE_OR_DTD|NOT_XMLTV", error):
+                error = type(exc).__name__
+            sources.append({"source":url,"status":"failed","error":error})
     updated=list(records)
     patches=[]
     guide_rows=[]
@@ -78,7 +81,16 @@ def prepare(raw, locked, index, feeds, now, read=m.fetch, decode=m.image_decode)
     result=header+b"".join(updated)
     guide,_,_,programmes=m.build_guide(active,guide_rows,[])
     parts,manifest=parts_for(result,checksum(raw))
-    return result,parts,manifest,guide,{"base_sha256":checksum(raw),"result_sha256":checksum(result),"scope":len(scoped),"patches":patches,"programmes":programmes,"sources":sources,"live_tests":0,"published":False}
+    guide_ids = {channel.get("id") for channel in guide.findall("channel")}
+    coverage = {
+        "missing_logo_before": sum(not row["logo"] for row, _ in scoped),
+        "missing_tvg_id_before": sum(not row["tvg_id"] for row, _ in scoped),
+        "logo_patches": sum("tvg-logo" in patch["changes"] for patch in patches),
+        "tvg_id_patches": sum("tvg-id" in patch["changes"] for patch in patches),
+        "guide_channel_ids": len(guide_ids),
+        "records_with_programmes": sum(row["tvg_id"] in guide_ids for row in guide_rows),
+    }
+    return result,parts,manifest,guide,{"base_sha256":checksum(raw),"result_sha256":checksum(result),"scope":len(scoped),"patches":patches,"coverage":coverage,"programmes":programmes,"sources":sources,"live_tests":0,"published":False}
 
 def main():
     import argparse

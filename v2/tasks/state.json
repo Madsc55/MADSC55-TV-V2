@@ -1582,7 +1582,7 @@
     "ibo693_acceptance": false,
     "section2_enabled": false,
     "hourly_schedule_changed": false,
-    "next": "Verify the EPG refresh after merge and obtain current IBO device evidence; resolve outstanding provider access before Section 1 closeout.",
+    "next": "Measure active TR-only Logo/EPG coverage, apply verified fields and reconcile current IBO device counts with the canonical playlist. Provider exceptions remain open.",
     "pr956": {
       "merged": true,
       "sha": "3514cb682c48f71866a279e8c8cb3478001b336e",
@@ -1601,12 +1601,43 @@
       "expired_slots_removed": 6,
       "future_slots_added": 6,
       "epg_source_access": "7 of 8 observed",
-      "epg_physical_status": "proposed_by_this_PR"
+      "epg_physical_status": "verified_on_main",
+      "guide_sha256": "76a8a53e45ee3a5dc38f67ba7307d028dc424a199f32fb73bc89258192d51432",
+      "merged_pr": 957,
+      "verified_main_commit": "286381f7f2039cd80b5d3d9ad5845354ff8f736a",
+      "main_checks": [
+        47360577448,
+        47360577338
+      ],
+      "guide_channel_ids": [
+        "TV4.tr@SD"
+      ],
+      "active_playlist_positions": [
+        24,
+        180
+      ]
     },
     "playlist_part_integrity": {
       "verified": true,
       "records": 18519,
       "parts": 22
+    },
+    "metadata_scope": "Active TV stations identified by directory country TR. Archive and backup categories excluded.",
+    "ibo_file_evidence": {
+      "playlist_sha256": "092c90bcd09ffbe8bda5c323bbeab81ee00e7c57a8d24efc4d62aba1b7e9cda0",
+      "parts_match_canonical": true,
+      "part_count": 22,
+      "record_count": 18519,
+      "category_count": 16,
+      "counts": {
+        "BELGESEL": 19,
+        "YEDEKLER": 1708,
+        "ANA ARŞİV": 1
+      },
+      "other_iptv_app_counts_match": true,
+      "owner_reports_same_category_order_in_ibo": true,
+      "current_ibo_counts_confirmed": false,
+      "issue": "https://github.com/Madsc55/MADSC55-TV-V2/issues/693"
     }
   }
 }

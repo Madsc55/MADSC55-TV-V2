@@ -506,6 +506,10 @@ def target_directory_channel(c):
     # Cyprus alone does not establish Northern Cyprus / Turkish broadcasting.
     return bool((countries & (TARGET_COUNTRIES-{"cy"})) or (languages & TARGET_LANGUAGES))
 
+def turkish_metadata_channel(channel):
+    """The owner limits playlist logos and EPG to Turkish stations."""
+    return tag_set(channel.get("country")) == {"tr"}
+
 # Explicit active categories from the canonical parts manifest. Unknown and
 # hidden categories fail closed; never look up archived or backup records.
 ACTIVE_METADATA_GROUPS = frozenset({
@@ -532,10 +536,7 @@ def scoped_match(row,index,names,feed_ids,healthy):
         return None
     cid=match[0].split("@",1)[0]
     channels=index[0].get(cid,[])
-    if len(channels)!=1 or not target_directory_channel(channels[0]):
-        return None
-    # No foreign-country metadata searches merely because a Turkish-language tag exists.
-    if not tag_set(channels[0].get("country")) & {"tr","az","tm","kz","uz","kg","cy"}:
+    if len(channels)!=1 or not turkish_metadata_channel(channels[0]):
         return None
     return match
 
