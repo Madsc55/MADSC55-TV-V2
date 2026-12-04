@@ -7,6 +7,10 @@ import re
 import yaml
 
 ROOT=Path(__file__).resolve().parents[1]
+# Direct script invocation must resolve the repository package as well.
+import sys
+if str(ROOT) not in sys.path:
+    sys.path.insert(0,str(ROOT))
 WORKFLOWS=ROOT/".github/workflows"
 EXPECTED_BLOB="165c726cd9211f9f51c31f1c718e0911bab79e1b"
 ORIGINAL_FILES=frozenset("""
