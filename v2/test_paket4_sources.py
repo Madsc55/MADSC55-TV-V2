@@ -248,3 +248,20 @@ class SixSourceTests(unittest.TestCase):
         self.assertFalse(target_channel(dict(country="DE", name="EURO D", languages=["deu"])))
         self.assertFalse(target_channel(dict(country="US", name="Turkish News", languages=[])))
         self.assertFalse(target_channel(dict(country="BG", languages=["bul"])))
+
+    def test_fixed_public_list_documents_metadata_only(self):
+        from unittest.mock import patch
+        from v2.paket4_sources import public_lists, PUBLIC_LIST_DOCUMENTS
+        stream = "https://example.invalid/live.m3u8"
+        radio = "https://example.invalid/radio.m3u8"
+        raw = ("#EXTM3U\n#EXTINF:-1,TV\n" + stream + "\n#EXTINF:-1,Radio FM\n" + radio + "\n").encode()
+        with patch("v2.paket4_sources.fetch", return_value=raw) as reader:
+            urls, report = public_lists(({}, {}, {}))
+        self.assertEqual(urls, {stream})
+        self.assertEqual(report["status"], "OBSERVED")
+        self.assertEqual([x.args[0] for x in reader.call_args_list], list(PUBLIC_LIST_DOCUMENTS))
+        self.assertEqual(len(report["documents"]), 2)
+        with patch("v2.paket4_sources.fetch", return_value=b"#EXTM3U\n#EXT-X-VERSION:3\n"):
+            urls, report = public_lists(({}, {}, {}))
+        self.assertFalse(urls)
+        self.assertEqual(report["status"], "INCOMPLETE")
