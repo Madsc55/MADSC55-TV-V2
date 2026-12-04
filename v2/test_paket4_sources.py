@@ -338,9 +338,10 @@ class SixSourceTests(unittest.TestCase):
             {"data": []}, {"ok": False, "data": []}, {"data": []},
             [{"id": "example/tr"}, {"id": "restricted", "gated": True}],
             {"entries": []}, {"response": {"docs": [{"identifier": "public-item"}]}},
+            {"metadata": {"identifier": "public-item"}, "files": [{"name": "tr.m3u"}, {"name": "clip.mp4"}]},
         ])
         hints, receipt = search_projects(reader)
-        self.assertEqual(reader.call_count, len(SEARCHES))
+        self.assertEqual(reader.call_count, len(SEARCHES) + 1)
         self.assertFalse(hints)
         self.assertEqual(receipt["status"], "INCOMPLETE")
         sources = receipt["platforms"]
@@ -349,6 +350,18 @@ class SixSourceTests(unittest.TestCase):
         self.assertEqual(sources["disroot"]["status"], "INCOMPLETE")
         self.assertEqual(sources["huggingface"]["public_projects"], ["example/tr"])
         self.assertEqual(sources["archive_org"]["public_projects"], ["public-item"])
+        item = sources["archive_org"]["item_manifests"][0]
+        self.assertEqual(item["public_playlist_files"], 1)
+        self.assertFalse(item["uploader_license_stated"])
+
+    def test_archive_manifest_stops_on_quota_and_validates_identifier(self):
+        from unittest.mock import Mock
+        from urllib.error import HTTPError
+        from v2.public_project_metadata import archive_item_metadata
+        reader = Mock(side_effect=HTTPError("", 429, "", {}, None))
+        results = archive_item_metadata(["../other", "first", "next"], reader)
+        self.assertEqual([r["error"] for r in results], ["INVALID_IDENTIFIER", "HTTP_429"])
+        reader.assert_called_once_with("https://archive.org/metadata/first")
 
     def test_exact_feed_language_overrides_origin_for_every_provider(self):
         from v2.paket4_sources import target_stream

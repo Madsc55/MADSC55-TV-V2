@@ -1,4 +1,6 @@
 """Section 1 discovery of public source projects. Project identifiers are review evidence."""
+import re
+from urllib.parse import quote
 from http.client import HTTPException
 from urllib.error import HTTPError
 
@@ -16,6 +18,39 @@ SEARCHES = {
     "launchpad": ("https://api.launchpad.net/1.0/projects?ws.op=search&text=turkish%20iptv&ws.size=10", ("entries",), "name"),
     "archive_org": ("https://archive.org/advancedsearch.php?q=title%3A%28turkish%20iptv%29&fl%5B%5D=identifier&rows=10&output=json", ("response", "docs"), "identifier"),
 }
+
+
+def archive_item_metadata(identifiers, read):
+    """Inspect public item manifests only. Uploader metadata is not broadcast permission."""
+    items = []
+    for identifier in identifiers:
+        item = {"id": identifier, "status": "INCOMPLETE"}
+        items.append(item)
+        if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,255}", identifier):
+            item["error"] = "INVALID_IDENTIFIER"
+            continue
+        endpoint = "https://archive.org/metadata/" + quote(identifier, safe="")
+        try:
+            manifest = read(endpoint)
+            metadata = manifest["metadata"]
+            files = manifest["files"]
+            if metadata["identifier"] != identifier or not isinstance(files, list):
+                raise ValueError("Invalid item manifest")
+            if manifest.get("is_dark") or metadata.get("access-restricted-item") in (True, "true"):
+                item["status"] = "RESTRICTED"
+                continue
+            playlists = sum(isinstance(f, dict) and isinstance(f.get("name"), str)
+                            and not f.get("private") and f["name"].lower().endswith((".m3u", ".m3u8"))
+                            for f in files)
+            item.update(status="OBSERVED", public_playlist_files=playlists,
+                        uploader_license_stated=bool(metadata.get("licenseurl")))
+        except HTTPError as exc:
+            item["error"] = "HTTP_" + str(exc.code)
+            if exc.code in (403, 429):
+                break
+        except (HTTPException, OSError, ValueError, KeyError, TypeError) as exc:
+            item["error"] = type(exc).__name__
+    return items
 
 
 def search_projects(read=None):
@@ -40,6 +75,12 @@ def search_projects(read=None):
                     continue
                 ids.add(identifier)
             report.update(status="OBSERVED", public_projects=sorted(ids), count=len(ids))
+            if name == "archive_org":
+                items = archive_item_metadata(sorted(ids), read)
+                report["item_manifests"] = items
+                report["item_manifests_deferred"] = len(ids) - len(items)
+                if len(items) != len(ids) or any(item["status"] != "OBSERVED" for item in items):
+                    report["status"] = "INCOMPLETE"
         except HTTPError as exc:
             report["error"] = "HTTP_" + str(exc.code)
         except (HTTPException, OSError, ValueError, KeyError, TypeError) as exc:
