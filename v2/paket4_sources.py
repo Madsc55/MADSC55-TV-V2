@@ -34,19 +34,25 @@ PENDING_SOURCE_GROUPS = ("additional_code_platforms", "playlist_text", "general_
 
 DIASPORA_NAMES = {"euro d", "euro star", "show türk", "atv avrupa", "kanal 7 avrupa", "tv8 int", "trt türk", "trt avaz", "tgrt eu", "yol tv", "can tv", "arti tv", "artı tv", "türkshow", "rumeli tv", "balkan türk"}
 
+TURKISH_LANGUAGES = {"tr", "tur", "turkish", "türkçe"}
+TARGET_LANGUAGES = TURKISH_LANGUAGES | {"az", "aze", "tk", "tuk", "kk", "kaz", "uz", "uzb", "ky", "kir"}
+
+
+def only_target_languages(value, allowed):
+    if isinstance(value, str):
+        value = re.split(r"[,;|\s]+", value.strip())
+    return isinstance(value, (list, tuple, set)) and bool(value) and all(
+        isinstance(code, str) and code.casefold().strip() in allowed for code in value
+    )
+
+
 def target_channel(row):
-    """Catalogue origin or corroborated Turkish-language metadata; never speech proof."""
-    if row.get("country") in TARGET:
-        return True
-    languages = row.get("languages") or row.get("language") or []
-    if isinstance(languages, str):
-        languages = re.split(r"[,;| ]+", languages)
-    if not isinstance(languages, (list, tuple, set)):
-        languages = []
-    if any(isinstance(v, str) and v.casefold() in {"tr", "tur", "turkish", "türkçe"} for v in languages):
-        return True
-    # A name alone is a discovery hint, not independent language evidence.
-    return False
+    """Use stated languages before the catalogue's country-only fallback."""
+    languages = row.get("languages") or row.get("language")
+    target_origin = row.get("country") in TARGET
+    if languages:
+        return only_target_languages(languages, TARGET_LANGUAGES if target_origin else TURKISH_LANGUAGES)
+    return target_origin
 
 
 def diaspora_hint(channel):
@@ -83,7 +89,10 @@ def target_stream(channel, url, feed_metadata=None):
     feed = (feed_metadata or {}).get(url, {})
     if excluded_metadata(feed):
         return False
-    return target_channel(channel) or target_channel({"languages": feed.get("languages")})
+    languages = feed.get("languages") or feed.get("language")
+    if languages:
+        return target_channel({"country": channel.get("country"), "languages": languages})
+    return target_channel(channel)
 
 def get_json(url):
     """Bounded query support only for the existing GitHub metadata API."""
@@ -437,9 +446,7 @@ def free_tv_turkey(index, feed_metadata):
         # The Turkey table includes services broadcasting in other languages.
         feed = (feed_metadata or {}).get(url, {})
         languages = feed.get("languages")
-        if (isinstance(languages, list) and languages
-                and all(target_channel({"languages": [language]}) for language in languages)
-                and not excluded_metadata(feed)):
+        if only_target_languages(languages, TURKISH_LANGUAGES) and not excluded_metadata(feed):
             urls.add(url)
     digest = sha256(raw).hexdigest()
     mirrors = free_tv_mirror_receipts(digest, index[1]) if active_rows else []
