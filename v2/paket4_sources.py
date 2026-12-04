@@ -48,6 +48,31 @@ def target_channel(row):
     # A name alone is a discovery hint, not independent language evidence.
     return False
 
+
+def feed_language_index(index, feeds):
+    """Join language evidence only to the exact unique catalogue feed URL.
+    Never transfer Turkish language from one feed to its sibling feeds."""
+    by_feed = defaultdict(list)
+    for row in feeds:
+        if isinstance(row, dict) and isinstance(row.get("channel"), str) and isinstance(row.get("id"), str):
+            by_feed[(row["channel"], row["id"])].append(row)
+    result = {}
+    for url, claims in index[1].items():
+        if len(claims) != 1:
+            continue
+        cid, fid = next(iter(claims))
+        rows = by_feed.get((cid, fid), [])
+        if fid and len(rows) == 1:
+            result[url] = rows[0]
+    return result
+
+def target_stream(channel, url, feed_metadata=None):
+    from v2.owner_metadata_filter import excluded_metadata
+    feed = (feed_metadata or {}).get(url, {})
+    if excluded_metadata(feed):
+        return False
+    return target_channel(channel) or target_channel({"languages": feed.get("languages")})
+
 def get_json(url):
     """Bounded query support only for the existing GitHub metadata API."""
     p = urlsplit(url)
@@ -372,7 +397,7 @@ def public_lists(index):
         details["status"] = "INCOMPLETE"
     return urls, details
 
-def collect(index, adapters=None, *, blocked=None, excluded_urls=None):
+def collect(index, adapters=None, *, blocked=None, excluded_urls=None, feed_metadata=None):
     from v2.owner_metadata_filter import excluded_metadata
     from hashlib import sha256
     blocked = set(blocked or ())
@@ -392,7 +417,7 @@ def collect(index, adapters=None, *, blocked=None, excluded_urls=None):
                     continue
                 cid,_=next(iter(index[1][url]))
                 channels=index[0].get(cid,[])
-                if len(channels)!=1 or not target_channel(channels[0]) or channels[0].get("is_nsfw") or channels[0].get("closed") or excluded_metadata(channels[0]):
+                if len(channels)!=1 or not target_stream(channels[0], url, feed_metadata) or channels[0].get("is_nsfw") or channels[0].get("closed") or excluded_metadata(channels[0]):
                     continue
                 sources[url].add(name)
                 count+=1
