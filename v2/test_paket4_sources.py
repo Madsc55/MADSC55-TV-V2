@@ -371,6 +371,21 @@ class SixSourceTests(unittest.TestCase):
         self.assertEqual(item["public_playlist_files"], 1)
         self.assertFalse(item["uploader_license_stated"])
 
+    def test_full_public_project_page_is_incomplete_coverage(self):
+        from unittest.mock import patch, Mock
+        from v2.public_project_metadata import search_projects
+        rows = [{"id": f"public/project-{i}"} for i in range(10)]
+        reader = Mock(return_value=rows)
+        with patch("v2.public_project_metadata.SEARCHES",
+                   {"example": ("https://example.invalid/search", (), "id")}):
+            hints, receipt = search_projects(reader)
+        self.assertFalse(hints)
+        self.assertEqual(receipt["status"], "INCOMPLETE")
+        source = receipt["platforms"]["example"]
+        self.assertEqual(source["count"], 10)
+        self.assertTrue(source["potentially_truncated"])
+        reader.assert_called_once()
+
     def test_archive_manifest_invalid_metadata_isolated(self):
         from unittest.mock import Mock
         from v2.public_project_metadata import archive_item_metadata
