@@ -1746,5 +1746,16 @@
     "section": "1-A",
     "evidence": "\n\n### 2026-12-04 — Bölüm 1 A: metadata entegrasyonu, doğrulanmış CI kanıtları\n- #970 merged `b39127cec8351f5191eec9cff2dcc4810f3cc2f5`: TR/AZ fixed public list document adapter. PR Offline CI 47382864574, Production Security Gate 47382864572; main Offline CI 47383674035, Production Security Gate 47383674154: PASS.\n- #971 merged `bf8ed412b75eb28bc3e64cd3d57a7227268edf55`: seven fixed list documents (TR/AZ/TM/KZ/UZ/KG and Turkish language); PR Offline CI 47384703799, Production Security Gate 47384704112; main Offline CI 47385520194, Production Security Gate 47385520174: PASS.\n- #972 merged `89795087a71a2de13d564a6ab45d46b4a27a54ea`: exact feed language metadata join; PR Offline CI 47387710432, Production Security Gate 47387710387; main Offline CI 47388811074, Production Security Gate 47388811009: PASS.\n- TR-38/55/56/57/58 remain open: authorized live metadata access, feed schema evidence, remaining source adapters and actual acceptance not established by offline CI. CY-NORTH remains with existing providers. No media or playlist changes in these PRs; Section 2 remains disabled.\n",
     "section2_enabled": false
+  },
+  "free_tv_metadata_evidence_975": {
+    "pr": "https://github.com/Madsc55/MADSC55-TV-V2/pull/975",
+    "table_blob": "0d82b9af90d38668c0c8ed7bfcea8a8a3f1e3c29",
+    "streams_blob": "67ae5d770eacc9c25488bb25cc51679f386138c2",
+    "feeds_csv_blob": "77d2055e347c2fd8716df7bf809d5b806d44c609",
+    "active_rows": 16,
+    "exact_stream_urls": 13,
+    "turkish_only_feed_matches": 10,
+    "published_channels": 0,
+    "tests_passed": 21
   }
 }
