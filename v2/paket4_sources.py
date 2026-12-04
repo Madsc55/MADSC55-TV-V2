@@ -323,14 +323,56 @@ def official_tv(index):
                        "pages_attempted":attempted,"pages_failed":failed,"transient_retries":retries,"errors":dict(failures),"pages_deferred":max(0,len(pages)-200)}
 
 
+
+# Fixed public catalogue list documents, not arbitrary discovered stream URLs.
+PUBLIC_LIST_DOCUMENTS = (
+    "https://iptv-org.github.io/iptv/countries/tr.m3u",
+    "https://iptv-org.github.io/iptv/countries/az.m3u",
+)
+METADATA_PROVIDERS = PROVIDERS | {"public_lists"}
+
+def public_lists(index):
+    from hashlib import sha256
+    from v2.owner_metadata_filter import excluded_record
+    urls, failures, attempted, documents = set(), Counter(), 0, []
+    for source in PUBLIC_LIST_DOCUMENTS:
+        if source in index[1]:
+            failures["SOURCE_IS_STREAM"] += 1
+            continue
+        attempted += 1
+        try:
+            raw = fetch(source, 2_000_000, 8)
+            text = raw.decode("utf-8-sig")
+            if not text.lstrip().startswith("#EXTM3U") or re.search(r"(?im)^#EXT-X-", text):
+                raise ValueError("NOT_CHANNEL_LIST")
+            # A document can carry per-entry radio/DRM flags absent from the catalogue.
+            accepted = set()
+            for block in re.split(r"(?m)(?=^#EXTINF:)", text)[1:]:
+                if excluded_record(block.encode()):
+                    continue
+                accepted.update(row["url"] for row in entries("#EXTM3U\n" + block))
+            urls.update(accepted)
+            documents.append({"source": source, "sha256": sha256(raw).hexdigest(),
+                              "candidate_count": len(accepted)})
+        except Exception as exc:
+            failures[error_reason(exc)] += 1
+            if error_reason(exc) in {"ASSET_HTTP_429", "ASSET_HTTP_403"}:
+                break
+    _, details = observation(urls, failures, attempted)
+    details["documents"] = documents
+    details["documents_configured"] = len(PUBLIC_LIST_DOCUMENTS)
+    if attempted != len(PUBLIC_LIST_DOCUMENTS):
+        details["status"] = "INCOMPLETE"
+    return urls, details
+
 def collect(index, adapters=None, *, blocked=None, excluded_urls=None):
     from v2.owner_metadata_filter import excluded_metadata
     from hashlib import sha256
     blocked = set(blocked or ())
     excluded_urls = set(excluded_urls or ())
-    adapters=adapters or {"github":github,"gist":gist,"gitlab":lambda:federated("gitlab"),"codeberg":lambda:federated("codeberg"),"youtube":lambda:youtube(index),"official_tv":lambda:official_tv(index)}
-    if set(adapters)!=PROVIDERS:
-        raise ValueError("Six providers required")
+    adapters=adapters or {"github":github,"gist":gist,"gitlab":lambda:federated("gitlab"),"codeberg":lambda:federated("codeberg"),"youtube":lambda:youtube(index),"official_tv":lambda:official_tv(index),"public_lists":lambda:public_lists(index)}
+    if set(adapters) not in (PROVIDERS, METADATA_PROVIDERS):
+        raise ValueError("Required metadata providers missing")
     sources=defaultdict(set)
     status={}
     for name in sorted(adapters):
