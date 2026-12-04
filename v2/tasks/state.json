@@ -1682,5 +1682,20 @@
     "channel_country": "TR",
     "task": "### 2026-12-04 — Sahip emri: dünya çapında Türk TV web keşfi\n- [ ] TR-47 (Bölüm 1 A): Add bounded general web search discovery for authorized public Turkish TV metadata worldwide, across countries, languages and domains, using approved search APIs and public publisher/index pages. No geographic restriction on source location; only independently identified catalogue country TR television candidates. Search for Turkish TV, Türkiye canlı TV, IPTV/M3U/M3U8 and equivalent multilingual terms. Track query coverage, provenance, source authorization, deduplication, throttling/resume, and incomplete coverage. Never claim exhaustive internet coverage; no access-control bypass, stream requests, radio, DRM or foreign-channel admission. Integrate with TR-37–44 and existing hourly metadata-only pipeline; preserve existing protections and Section 2 lock. Implementation and actual provider acceptance remain pending.",
     "section2_enabled": false
+  },
+  "owner_expanded_turkic_sources_20261204": {
+    "status": "pending",
+    "section": "1-A",
+    "origins": [
+      "TR",
+      "CY-NORTH",
+      "AZ",
+      "TM",
+      "KZ",
+      "UZ",
+      "KG"
+    ],
+    "task": "### 2026-12-04 — Son sahip emri: dünya çapında Türk/Türkî kaynak grupları\nBölüm 1 A otomatik keşif kapsamı önceki yalnız TR kuralının yerine Türkiye, KKTC (CY-NORTH), Azerbaycan, Türkmenistan, Kazakistan, Özbekistan, Kırgızistan katalog TV kimlikleridir. Yabancı/radyo/şifreli/DRM/mükerrer URL hariç; yalnız izinli açık yayın metadata, büyük harf, geçici YEDEKLER sonu, AV doğrulanmamış etiketi. Logo/EPG kapsamı önceki aktif TR kuralında kalır. Çalışan tarama ve arşivlere dokunma. Bölüm 2 kapalı.\n- [ ] TR-48: official broadcaster websites and official public YouTube live metadata for target origins.\n- [ ] TR-49: GitHub, Gist, GitLab/snippets, Codeberg, Gitea/Forgejo (gitea.com, codefloe.com, notabug.org, git.disroot.org), Bitbucket, SourceForge, SourceHut (git.sr.ht), static *.github.io, *.gitlab.io, *.codeberg.page, *.pages.dev.\n- [ ] TR-50: authorized public IPTV/M3U/M3U8/TR/Türkiye lists, community repositories, pastebin.com, rentry.co, dpaste.org and equivalent public text boards.\n- [ ] TR-51: worldwide general live-TV websites and approved search APIs; authorized public metadata only, no stream fetching or access-control bypass.\n- [ ] TR-52: connect each adapter to hourly Section 1 A; per-source coverage, provenance, independent catalogue identity, exclusions, bounded retry/resume, uppercase provisional append, same-head CI and actual acceptance. Existing six adapters retained; additional adapter implementation and live provider metadata evidence are pending. No claim of complete internet coverage.",
+    "section2_enabled": false
   }
 }
