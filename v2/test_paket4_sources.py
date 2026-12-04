@@ -360,6 +360,26 @@ class SixSourceTests(unittest.TestCase):
         self.assertFalse(target_stream({"country": "DE"}, url, {url: {"languages": ["deu", "tur"]}}))
         self.assertTrue(target_stream(channel, url, {url: {"languages": ["tur"]}}))
 
+    def test_conflicting_feed_rows_cannot_fall_back_to_target_country(self):
+        from v2.paket4_sources import feed_language_index
+
+        channel = {"id": "Example.tr", "name": "Example", "country": "TR"}
+        first = "https://example.invalid/first"
+        second = "https://example.invalid/second"
+        streams = [
+            {"channel": channel["id"], "feed": feed, "url": url}
+            for feed, url in [("A", first), ("B", second)]
+        ]
+        index = directory_index([channel], streams, [])
+        feeds = [
+            {"channel": channel["id"], "id": feed, "languages": [language]}
+            for feed, language in [("A", "tur"), ("A", "eng"), ("B", "tur")]
+        ]
+        adapters = {provider: lambda: {first, second} for provider in PROVIDERS}
+        for records in (feeds, list(reversed(feeds))):
+            rows, _ = collect(index, adapters, feed_metadata=feed_language_index(index, records))
+            self.assertEqual(rows, [(second, sorted(PROVIDERS))])
+
     def test_exact_feed_language_does_not_leak_to_siblings(self):
         from v2.paket4_sources import feed_language_index, target_stream
         channel = dict(id="Example.de", country="DE", name="Example")

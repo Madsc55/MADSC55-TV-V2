@@ -82,12 +82,15 @@ def feed_language_index(index, feeds):
         rows = by_feed.get((cid, fid), [])
         if fid and len(rows) == 1:
             result[url] = rows[0]
+        elif fid and len(rows) > 1:
+            # Keep conflicting claims distinct from a missing feed entry.
+            result[url] = {"ambiguous_catalogue_feed": True}
     return result
 
 def target_stream(channel, url, feed_metadata=None):
     from v2.owner_metadata_filter import excluded_metadata
     feed = (feed_metadata or {}).get(url, {})
-    if excluded_metadata(feed):
+    if feed.get("ambiguous_catalogue_feed") or excluded_metadata(feed):
         return False
     languages = feed.get("languages") or feed.get("language")
     if languages:
