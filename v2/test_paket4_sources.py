@@ -281,6 +281,24 @@ class SixSourceTests(unittest.TestCase):
         self.assertEqual(receipt["documents_configured"], 7)
         self.assertEqual(len(receipt["documents"]), 6)
 
+    def test_free_tv_requires_active_exact_turkish_feed(self):
+        from unittest.mock import patch
+        from v2.paket4_sources import FREE_TV_TURKEY, free_tv_turkey
+        first, second = "https://example.invalid/a", "https://example.invalid/b"
+        table = ("| # | Channel | Link | Logo | EPG id |\n"
+                 f"| 1 | TV | [>]({first}) | | One.tr |\n"
+                 f"| 2 | TV World | [>]({second}) | | Two.tr |\n")
+        index = ({}, {first: {("One.tr", "A")}, second: {("Two.tr", "B")}}, {})
+        feeds = {first: {"languages": ["tur"]}, second: {"languages": ["eng"]}}
+        with patch("v2.paket4_sources.fetch", return_value=table.encode()) as read:
+            urls, receipt = free_tv_turkey(index, feeds)
+            read.assert_called_once_with(FREE_TV_TURKEY, 500_000, 8)
+        self.assertEqual(urls, {first})
+        self.assertEqual(receipt["active_rows"], 2)
+        for altered in (table.replace("One.tr", "Wrong.tr"), table.replace("[>]", "[x]")):
+            with patch("v2.paket4_sources.fetch", return_value=altered.encode()):
+                self.assertFalse(free_tv_turkey(index, feeds)[0])
+
     def test_exact_feed_language_does_not_leak_to_siblings(self):
         from v2.paket4_sources import feed_language_index, target_stream
         channel = dict(id="Example.de", country="DE", name="Example")
