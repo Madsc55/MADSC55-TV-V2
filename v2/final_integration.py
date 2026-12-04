@@ -90,7 +90,8 @@ def prepare_metadata_discovery(raw, locked_inventory, *, index=None, adapters=No
                    origin_review_verified=True, identity_evidence_verified=True)
         if url in known or url in encrypted_urls or row["origin"] not in ORIGINS or excluded_metadata(channel) or not allowed(row,blocked):
             continue
-        name = field(channel["name"])
+        name = field(channel["name"]).upper()
+        # Catalogue labels are not measured resolution. Do not invent a quality suffix.
         if "," in name:
             continue
         buckets[target].append(f'#EXTINF:-1 group-title="{labels[target]}" x-av-status="UNVERIFIED",{name}\n{url}\n'.encode())
