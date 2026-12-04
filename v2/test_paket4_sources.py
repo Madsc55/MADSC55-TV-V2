@@ -350,6 +350,16 @@ class SixSourceTests(unittest.TestCase):
         self.assertEqual(sources["huggingface"]["public_projects"], ["example/tr"])
         self.assertEqual(sources["archive_org"]["public_projects"], ["public-item"])
 
+    def test_exact_feed_language_overrides_origin_for_every_provider(self):
+        from v2.paket4_sources import target_stream
+        channel = {"country": "TR", "languages": ["tur"]}
+        url = "https://example.invalid/a"
+        for languages in (["eng"], ["ara", "tur"], [None]):
+            self.assertFalse(target_stream(channel, url, {url: {"languages": languages}}))
+        self.assertTrue(target_stream({"country": "AZ"}, url, {url: {"languages": ["aze"]}}))
+        self.assertFalse(target_stream({"country": "DE"}, url, {url: {"languages": ["deu", "tur"]}}))
+        self.assertTrue(target_stream(channel, url, {url: {"languages": ["tur"]}}))
+
     def test_exact_feed_language_does_not_leak_to_siblings(self):
         from v2.paket4_sources import feed_language_index, target_stream
         channel = dict(id="Example.de", country="DE", name="Example")
