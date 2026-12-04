@@ -1,10 +1,25 @@
 {
-  "base_sha256": "587e4310715c47d96061d8d9ff3dbffc53e89c2bdb221d39c2713298666b9659",
-  "result_sha256": "ede63223f3926c93cb463ed321828c26ec958b4a1dc7bf8711192e94f4b69857",
+  "base_sha256": "ede63223f3926c93cb463ed321828c26ec958b4a1dc7bf8711192e94f4b69857",
+  "result_sha256": "0652c5c09865202cf0aca203b8fb058929a8667da49ea2104ad16ccfb5065162",
   "operation": "move",
-  "request": "OWNER_DIRECT_COMMAND: ANA ARŞİV 1 ve 2. sıradaki kanalları TÜRK ARŞİVİ sonuna taşı",
+  "request": "OWNER_DIRECT_COMMAND: ANA ARŞİV mevcut 4. sıradaki kanal kalsın, diğer 17 kanalı YABANCI ARŞİVİ sonuna taşı",
   "channels": [
-    "YALAN",
-    "YALI ÇAPKINI"
+    "NTV [TEST]",
+    "NTV (720P)",
+    "NTV (1080p)",
+    "TURKMENISTAN (406P)",
+    "TURKMENISTAN SPORT (406P)",
+    "TURKMENİSTAN (406P) [NOT 24/7]",
+    "AZ TV",
+    "EURONEWS RUSSİAN TR",
+    "CGTN Documentary",
+    "Helwa TV (1080p)",
+    "Discovering China",
+    "Al Rafidain (720p) [Not 24/7]",
+    "Alvin Channel TV (360p) [Not 24/7]",
+    "AUTO PLUS",
+    "31 KANAL (576P)",
+    "NVK SAKHA (1080P) [NOT 24/7]",
+    "Ala-Too 24 (480p)"
   ]
 }

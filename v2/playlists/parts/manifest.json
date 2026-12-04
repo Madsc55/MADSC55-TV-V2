@@ -1,7 +1,7 @@
 {
   "version": 1,
   "header_hex": "234558544d33550a",
-  "source_sha256": "587e4310715c47d96061d8d9ff3dbffc53e89c2bdb221d39c2713298666b9659",
+  "source_sha256": "ede63223f3926c93cb463ed321828c26ec958b4a1dc7bf8711192e94f4b69857",
   "total_records": 18519,
   "entries": [
     {
@@ -85,8 +85,8 @@
     {
       "file": "0013.m3u",
       "group": "ANA ARŞİV",
-      "records": 18,
-      "sha256": "5b7b28767653d19663e8a845be5964117d3cfc1b3cf5db9f192efd696d4ba4c2"
+      "records": 1,
+      "sha256": "48020f86a56ead6224be015956b540cdc283cd31f737be7f715278f7e0c69c64"
     },
     {
       "file": "0014.m3u",
@@ -96,45 +96,45 @@
     },
     {
       "file": "0015.m3u",
-      "group": "YABANCI ARŞİVİ (15922)",
+      "group": "YABANCI ARŞİVİ (15939)",
       "records": 2558,
-      "sha256": "4f2c46401ce904168b841aeeec5b05f290b0841a9661be3aaf82aeaec1ab4b5b"
+      "sha256": "718dd8fbe6ae7c1c129c291fbe30ce2b63d1a6609a7c9b89aea541a7859edb55"
     },
     {
       "file": "0016.m3u",
-      "group": "YABANCI ARŞİVİ (15922)",
+      "group": "YABANCI ARŞİVİ (15939)",
       "records": 2488,
-      "sha256": "5c9c22ca6a891ae317de163f0948bde79682ad1ce915b5aa2d5dcec52f2cf579"
+      "sha256": "ff83785d5822c9c4d92b9e704dd8694480cfad6641dda347c2ec4740f9aaa8cb"
     },
     {
       "file": "0017.m3u",
-      "group": "YABANCI ARŞİVİ (15922)",
+      "group": "YABANCI ARŞİVİ (15939)",
       "records": 2468,
-      "sha256": "fb8bca65d4ed8618c583789673b41687ff4bf0c1c0f00b5a4ca32ba98a033cde"
+      "sha256": "58054b3c2c9e4dce92931d20056bdd2c4dd9f9961a1a879072cda2c86b7b8d4e"
     },
     {
       "file": "0018.m3u",
-      "group": "YABANCI ARŞİVİ (15922)",
+      "group": "YABANCI ARŞİVİ (15939)",
       "records": 2465,
-      "sha256": "ef734e3f3579a79a92ef0fdacd79d9a1092e1d0dc62a08e4cf820c2d7c5f0b3f"
+      "sha256": "9abcdcc9b3a5e020420332d949a9a0c4283987c1092aa83a611f37d9a326d16f"
     },
     {
       "file": "0019.m3u",
-      "group": "YABANCI ARŞİVİ (15922)",
+      "group": "YABANCI ARŞİVİ (15939)",
       "records": 2501,
-      "sha256": "b1c0364ba42e406b757915cd59110d8b3de180e5633063a7bbaae58d8617e056"
+      "sha256": "982cdd222116584a8fc2546880b0b1169e8f559f4359e9f77c3b900bd49067ef"
     },
     {
       "file": "0020.m3u",
-      "group": "YABANCI ARŞİVİ (15922)",
+      "group": "YABANCI ARŞİVİ (15939)",
       "records": 2504,
-      "sha256": "8f0402769d15b8c4bc9f5e0d6fc273394a0f97572bc0ec52f84d33cf94d2a347"
+      "sha256": "f976ad11001d2e08f4defe12684408029b8ce5217beb737c08669ae33d1e7995"
     },
     {
       "file": "0021.m3u",
-      "group": "YABANCI ARŞİVİ (15922)",
-      "records": 938,
-      "sha256": "2619885ecd688c12ca6dea97b64adddc057dc2638470eda6b6afbf55f4593270"
+      "group": "YABANCI ARŞİVİ (15939)",
+      "records": 955,
+      "sha256": "158b46270122016847704d7b3294a78477d7e477bde40806afe5a5f1a76021b8"
     }
   ]
 }
