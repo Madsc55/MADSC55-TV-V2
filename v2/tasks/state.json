@@ -1427,8 +1427,8 @@
   "owner_four_package_execution_20261203": {
     "version": 1,
     "source": "2026-12-03 inventory, section 9; owner instruction",
-    "current_package": "A",
-    "phase": "physical_copy_verified_provider_recovery",
+    "current_package": "B",
+    "phase": "active_metadata_receipt_preparation",
     "packages": {
       "A": {
         "items": [
@@ -1439,7 +1439,7 @@
           5,
           9
         ],
-        "status": "in_progress",
+        "status": "integration_implemented_external_availability_pending",
         "scope": "External six-source metadata discovery, canonical YEDEKLER append and owner commands only. Foreign archive search, copy, move and 384 archive checkpoint removed by owner; no further archive processing."
       },
       "B": {
@@ -1448,7 +1448,7 @@
           7,
           8
         ],
-        "status": "pending",
+        "status": "in_progress",
         "scope": "Active Turkish/Turkic logo, 25 candidate tvg-id mappings, XMLTV and hourly metadata-only checks."
       },
       "C": {
@@ -1480,7 +1480,8 @@
       "If evidence or safe scope missing, remain in current package, record blocker; no fabricated completion; no bypass of security gates. Existing deleted archive index only if available, no old archive search. Unknown media stays provisional.",
       "Boş tur yasağı: Her çalıştırmada mevcut PR ve kanıtları denetle; düzeltilebilir eksik varsa aynı turda kodu yaz ve PR aç veya mevcut PR dalını düzelt; aynı head iki kapı PASS ise merge et. Testler sürüyorsa, gerçek yetki/güvenlik engeli varsa veya fiziksel kanıt henüz yoksa bunu kaydet; sırf turu doldurmak için mükerrer PR açma veya güvenlik kapısını atlama.",
       "2026-12-03 latest owner rules supersede automatic D execution and permit the specific pinned #924 prefix copy without modifying source records.",
-      "Latest owner instruction: leave foreign archive records unchanged; no further search, selection, copy, move or checkpoint work in that archive."
+      "Latest owner instruction: leave foreign archive records unchanged; no further search, selection, copy, move or checkpoint work in that archive.",
+      "New work starts from current main, not stale PR branches; fix already active current PRs rather than duplicate. Advance to C on verified B physical result."
     ],
     "evidence": {
       "pr925": "fcd9512ac80be5e32a4cfa806417e9a5b6f8abcb",
@@ -1512,9 +1513,9 @@
       "canonical_count": 18519,
       "parts_count": 22,
       "blockers": [
-        "Gist HTTP 403",
+        "Gist intermittently HTTP 403",
         "Codeberg rate limited",
-        "official TV 74/193 failed pages"
+        "official TV 55/193 failed pages"
       ],
       "owner_copy_pr": 934,
       "owner_copy_physical_pr": 935,
@@ -1527,7 +1528,8 @@
       ],
       "owner_copy_added": 187,
       "owner_copy_deleted": 0,
-      "owner_copy_live_tests": 0
+      "owner_copy_live_tests": 0,
+      "package_a_latest_metadata_run": 47220224190
     },
     "permanent_owner_rules_20261203": [
       "Mevcut engelleme listeleri ve koruma kayıtları sessizce uygulanır; kullanıcı mesajlarında sayıları veya koruma adlarını tekrarlama.",
