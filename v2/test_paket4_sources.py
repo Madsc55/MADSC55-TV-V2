@@ -280,3 +280,20 @@ class SixSourceTests(unittest.TestCase):
         self.assertEqual(receipt["status"], "INCOMPLETE")
         self.assertEqual(receipt["documents_configured"], 7)
         self.assertEqual(len(receipt["documents"]), 6)
+
+    def test_exact_feed_language_does_not_leak_to_siblings(self):
+        from v2.paket4_sources import feed_language_index, target_stream
+        channel = dict(id="Example.de", country="DE", name="Example")
+        a, b = "https://example.invalid/a", "https://example.invalid/b"
+        index = directory_index([channel], [dict(channel=channel["id"], feed="A", url=a),
+                                            dict(channel=channel["id"], feed="B", url=b)], [])
+        feeds = [dict(channel=channel["id"], id="A", languages=["tur"]),
+                 dict(channel=channel["id"], id="B", languages=["deu"])]
+        evidence = feed_language_index(index, feeds)
+        self.assertTrue(target_stream(channel, a, evidence))
+        self.assertFalse(target_stream(channel, b, evidence))
+        adapters = {p: lambda: {a,b} for p in PROVIDERS}
+        rows, _ = collect(index, adapters, feed_metadata=evidence)
+        self.assertEqual([url for url, _ in rows], [a])
+        self.assertFalse(target_stream(channel, a, feed_language_index(index, feeds+[feeds[0]])))
+        self.assertFalse(target_stream(channel, a, {a: dict(languages=["tur"], drm=True)}))
