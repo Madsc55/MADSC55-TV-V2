@@ -61,7 +61,7 @@ def prepare_metadata_discovery(raw, locked_inventory, *, index=None, adapters=No
     import json
     from v2.package_a_transaction import mandatory_category_blocks, optional_owner_blocks, protected_group
     from v2.stage1_metadata_refresh import fetch, directory_index
-    from v2.paket4_sources import collect, target_channel
+    from v2.paket4_sources import collect, target_stream, feed_language_index
     from v2.owner_metadata_filter import excluded_metadata
     from v2.block3_turkic_admission import ORIGINS, allowed
     from v2.block2_metadata_commands import field
@@ -69,12 +69,21 @@ def prepare_metadata_discovery(raw, locked_inventory, *, index=None, adapters=No
     from channel_command_engine import grouped, parts_for, set_label
     blocked = mandatory_category_blocks(locked_inventory) | optional_owner_blocks(archives or {}, secret)
     encrypted_urls = set()
+    feed_metadata, feed_status = {}, {"status": "NOT_REQUESTED"}
     if index is None:
         channels, streams = (json.loads(fetch("https://iptv-org.github.io/api/"+n+".json",25000000))
                              for n in ("channels","streams"))
         encrypted_urls = {s.get('url') for s in streams if isinstance(s, dict) and excluded_metadata(s)}
         index = directory_index(channels, streams, [])
-    candidates, status = collect(index, adapters, blocked=blocked, excluded_urls=encrypted_urls)
+        try:
+            feeds = json.loads(fetch("https://iptv-org.github.io/api/feeds.json", 25000000))
+            if not isinstance(feeds, list):
+                raise ValueError("Invalid feed catalogue")
+            feed_metadata = feed_language_index(index, feeds)
+            feed_status = {"status": "OBSERVED", "matched_urls": len(feed_metadata)}
+        except Exception as exc:
+            feed_status = {"status": "INCOMPLETE", "error": type(exc).__name__}
+    candidates, status = collect(index, adapters, blocked=blocked, excluded_urls=encrypted_urls, feed_metadata=feed_metadata)
     header, buckets, labels = grouped(raw)
     target = key("YEDEKLER")
     if target not in buckets:
@@ -88,8 +97,8 @@ def prepare_metadata_discovery(raw, locked_inventory, *, index=None, adapters=No
         channel = index[0][cid][0]
         row = dict(url=url, provider=providers[0], origin=channel.get("country"),
                    origin_review_verified=True, identity_evidence_verified=True,
-                   diaspora_metadata_verified=target_channel(channel) and channel.get("country") not in ORIGINS)
-        if url in known or url in encrypted_urls or not target_channel(channel) or excluded_metadata(channel) or not allowed(row,blocked, allow_diaspora_metadata=True):
+                   diaspora_metadata_verified=target_stream(channel, url, feed_metadata) and channel.get("country") not in ORIGINS)
+        if url in known or url in encrypted_urls or not target_stream(channel, url, feed_metadata) or excluded_metadata(channel) or not allowed(row,blocked, allow_diaspora_metadata=True):
             continue
         name = field(channel["name"]).upper()
         # Catalogue labels are not measured resolution. Do not invent a quality suffix.
@@ -124,7 +133,7 @@ def prepare_metadata_discovery(raw, locked_inventory, *, index=None, adapters=No
     if Counter(record_url(r) for r in split_records(result)[1]) != before+Counter(added):
         raise ValueError("URL conservation failure")
     parts,manifest=parts_for(result,checksum(raw))
-    return result,parts,manifest,dict(providers=status,added=len(added),deleted=0,
+    return result,parts,manifest,dict(providers=status,feed_language_catalogue=feed_status,added=len(added),deleted=0,
                                      live_tests=0,live_accepted=False,published=False,
                                      base_sha256=checksum(raw),result_sha256=checksum(result),
                                      candidate_evidence=evidence)
