@@ -219,3 +219,10 @@ class SixSourceTests(unittest.TestCase):
         rows, _ = collect(index, adapters)
         self.assertEqual(rows,[("https://example.invalid/TR",sorted(PROVIDERS))])
         self.assertTrue(all(any(x in q.lower() for x in ("turkish","türkiye","trt")) for q in QUERIES))
+
+    def test_expanded_tr_playlist_search_terms(self):
+        from v2.paket4_sources import QUERIES
+        joined = " ".join(QUERIES).lower()
+        for term in ("iptv", "m3u8", "türkiye", "playlist", "live tv"):
+            self.assertIn(term, joined)
+        self.assertTrue(all(any(x in q.lower() for x in ("turkish", "türkiye", "trt")) for q in QUERIES))
