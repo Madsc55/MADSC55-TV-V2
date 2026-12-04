@@ -237,3 +237,6 @@ Bölüm 1 sırası: (1–9) altı kaynak erişimi, metadata filtreleri, saatlik 
 
 ### 2026-12-04 — Bölüm 1 kaynak erişimi devamı
 #947 main `351291b42a1f044fb360f64682d0afdc559697a9`, main CI 47319131767/47319131973 PASS. Metadata job 144994362764 SKIPPED because squash commit omitted required marker; no live provider acceptance. This checkpoint requests a fresh metadata-only receipt via existing reviewed trigger. No playlist edits or AV tests.
+
+### 2026-12-04 — Güncel altı kaynak kanıtı
+#948 main 0a524cd57cc0abfd932c838ebc5051b610dc382f. Main CI 47320060045 and security 47320059879 PASS; metadata job 144997479048 SUCCESS. GitHub 133 hints, YouTube 6, Gist and GitLab observed (0 hints), Codeberg rate limited, official TV 55/193 failed. Added 0, deleted 0, live tests 0. No physical append needed; full source acceptance remains open. Next: bounded official publisher diagnostics and Codeberg retry without weakening transport checks.
