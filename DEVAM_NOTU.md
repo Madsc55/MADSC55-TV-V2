@@ -1761,3 +1761,6 @@ YABANCI ARŞİVİ içindeki Türk/Türkî arama, tespit, kopyalama, taşıma ve 
 
 ### 2026-12-04 — Paket B başlangıcı
 Paket A entegrasyonları kuruldu; dış sağlayıcı erişim eksikleri açık kaydedildi (son metadata koşusu 47220224190). Güncel main üzerinden yalnız aktif Türk/Türkî TV kayıtları için eksik logo, tvg-id ve güncel XMLTV kanıtı hazırlanacak. Pasif/arşiv kapsamı dışarıda. Fiziksel uygulama kanıtı olmadan B kapatılmaz. Yeni işler güncel main üzerinden açılır; eski PR dalları kullanılmaz, mevcut güncel PR mükerrer açılmaz. B kabulü sonrası C; D kapalı.
+
+### 2026-12-04 — Paket B yayın kanıtı / Paket C
+PR #940 main 85088ded548bbf3d407c07a591fb318e4b2f9977; dört main kontrolü PASS (47294837606, 47294837705, 47294837682, 47294837723). İki metadata kaydı, 61 program, sıfır silme. Tam metadata kapsamı ve saatlik yayınlama henüz kanıtlanmadı. #693 için cihaz görünürlük kanıtı gerekli; mevcut playlist ve arşivler değiştirilmeyecek, AV testi yok. D kapalı.
