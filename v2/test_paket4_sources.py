@@ -134,3 +134,21 @@ class SixSourceTests(unittest.TestCase):
                 self.assertEqual(details["pages_failed"],expected_failed)
                 self.assertEqual(details["transient_retries"],expected_calls-1)
                 self.assertEqual(urls, {stream} if not expected_failed else set())
+
+
+    def test_federated_feed_reused_without_extra_request(self):
+        from unittest.mock import patch
+        from v2.paket4_sources import federated
+        feed = "https://codeberg.org/a/b/raw/branch/main/tv.m3u"
+        stream = "https://example.invalid/live.m3u8"
+        for limited in (False, True):
+            def discover(provider, queries, fetch_text_fn):
+                fetch_text_fn(feed, "codeberg.org")
+                return dict(query_results=[], errors=[], rate_limited=limited,
+                            status="error" if limited else "ok",
+                            sources=[{"url":feed}], queries_checked=1)
+            with self.subTest(limited=limited), patch("v2.paket4_sources.discover_provider",side_effect=discover), patch("v2.paket4_sources.fetch",return_value=("#EXTM3U\n#EXTINF:-1,A\n"+stream+"\n").encode()) as fetch:
+                urls, report = federated("codeberg")
+                fetch.assert_called_once()
+                self.assertEqual(urls, set() if limited else {stream})
+                self.assertEqual(report["status"], "INCOMPLETE" if limited else "OBSERVED")
