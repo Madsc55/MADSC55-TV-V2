@@ -518,8 +518,9 @@ def collect(index, adapters=None, *, blocked=None, excluded_urls=None, feed_meta
     from hashlib import sha256
     blocked = set(blocked or ())
     excluded_urls = set(excluded_urls or ())
-    adapters=adapters or {"github":github,"gist":gist,"gitlab":lambda:federated("gitlab"),"codeberg":lambda:federated("codeberg"),"youtube":lambda:youtube(index),"official_tv":lambda:official_tv(index),"public_lists":lambda:public_lists(index),"free_tv":lambda:free_tv_turkey(index, feed_metadata),"uzunmuhalefet":lambda:uzunmuhalefet_receipt(index)}
-    if set(adapters) not in (PROVIDERS, METADATA_PROVIDERS, METADATA_PROVIDERS | {"free_tv"}, METADATA_PROVIDERS | {"free_tv", "uzunmuhalefet"}):
+    from v2.public_project_metadata import search_projects
+    adapters=adapters or {"github":github,"gist":gist,"gitlab":lambda:federated("gitlab"),"codeberg":lambda:federated("codeberg"),"youtube":lambda:youtube(index),"official_tv":lambda:official_tv(index),"public_lists":lambda:public_lists(index),"free_tv":lambda:free_tv_turkey(index, feed_metadata),"uzunmuhalefet":lambda:uzunmuhalefet_receipt(index),"public_projects":search_projects}
+    if set(adapters) not in (PROVIDERS, METADATA_PROVIDERS, METADATA_PROVIDERS | {"free_tv"}, METADATA_PROVIDERS | {"free_tv", "uzunmuhalefet"}, METADATA_PROVIDERS | {"free_tv", "uzunmuhalefet", "public_projects"}):
         raise ValueError("Required metadata providers missing")
     sources=defaultdict(set)
     status={}
