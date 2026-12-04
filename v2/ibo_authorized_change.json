@@ -1,11 +1,9 @@
 {
-  "base_sha256": "092c90bcd09ffbe8bda5c323bbeab81ee00e7c57a8d24efc4d62aba1b7e9cda0",
-  "result_sha256": "b7e46d2731d1ca851f9ac5cf8707d9af1246d2776b48751ca6e99a5d33dfdf19",
-  "operation": "rename",
-  "request": "OWNER_DIRECT_COMMAND: 2026-12-04 six active Turkish channel display names uppercase only",
+  "base_sha256": "b7e46d2731d1ca851f9ac5cf8707d9af1246d2776b48751ca6e99a5d33dfdf19",
+  "result_sha256": "981ce3ff2c70e9c8f419ef046524f9e2fa9b46fdef7ff1d7dca8f19fbd0da7a4",
+  "operation": "move",
+  "request": "SDM TV tekil kaydını YEDEKLER sonuna taşıma; iki kategori sayacını güncelle.",
   "channels": [
-    "ARAS TV (576P) [NOT 24/7]",
-    "HABER61 TV (720P) [NOT 24/7]",
-    "TV DEN (576P) [NOT 24/7]"
+    "SDM TV"
   ]
 }
