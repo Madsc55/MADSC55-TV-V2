@@ -23,8 +23,13 @@ SOURCE_GROUPS = {
     "playlist_text": ("IPTV", "M3U", "M3U8", "TR", "Türkiye", "pastebin.com", "rentry.co", "dpaste.org"),
     "general_live_tv": ("worldwide authorized public live-TV sites",),
 }
+SOURCE_GROUPS.update({
+    "additional_public_repositories": ("huggingface.co", "gitflic.ru", "gitverse.ru", "framagit.org", "gitgud.io", "launchpad.net", "pagure.io", "gitee.com", "archive.org"),
+    "authorized_cdn_mirrors": ("githubusercontent.com", "raw.githubusercontent.com", "cdn.jsdelivr.net", "cdn.statically.io"),
+    "candidate_iptv_projects": ("iptv-org/iptv:tr.m3u", "iptv-org/iptv:az.m3u", "Free-TV/IPTV", "UzunMuhalefet/Legal-IPTV", "SphinxRoot/IPTV"),
+})
 # Inventory is not evidence that an adapter is implemented or accessible.
-PENDING_SOURCE_GROUPS = ("additional_code_platforms", "playlist_text", "general_live_tv", "worldwide_web_search")
+PENDING_SOURCE_GROUPS = ("additional_code_platforms", "playlist_text", "general_live_tv", "worldwide_web_search", "additional_public_repositories", "authorized_cdn_mirrors", "candidate_iptv_projects")
 
 def get_json(url):
     """Bounded query support only for the existing GitHub metadata API."""
