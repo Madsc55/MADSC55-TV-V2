@@ -240,3 +240,11 @@ class SixSourceTests(unittest.TestCase):
         self.assertIn("cdn.jsdelivr.net", SOURCE_GROUPS["authorized_cdn_mirrors"])
         self.assertIn("UzunMuhalefet/Legal-IPTV", SOURCE_GROUPS["candidate_iptv_projects"])
         self.assertIn("candidate_iptv_projects", PENDING_SOURCE_GROUPS)
+
+    def test_diaspora_language_metadata_not_country_or_name_alone(self):
+        from v2.paket4_sources import target_channel
+        self.assertTrue(target_channel(dict(country="DE", languages=["tur"], name="EURO D")))
+        self.assertTrue(target_channel(dict(country="NL", language="tr")))
+        self.assertFalse(target_channel(dict(country="DE", name="EURO D", languages=["deu"])))
+        self.assertFalse(target_channel(dict(country="US", name="Turkish News", languages=[])))
+        self.assertFalse(target_channel(dict(country="BG", languages=["bul"])))
