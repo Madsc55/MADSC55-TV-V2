@@ -371,6 +371,18 @@ class SixSourceTests(unittest.TestCase):
         self.assertEqual(item["public_playlist_files"], 1)
         self.assertFalse(item["uploader_license_stated"])
 
+    def test_archive_manifest_invalid_metadata_isolated(self):
+        from unittest.mock import Mock
+        from v2.public_project_metadata import archive_item_metadata
+        reader = Mock(side_effect=[
+            {"metadata": [], "files": []},
+            {"metadata": {"identifier": "next"}, "files": []},
+        ])
+        rows = archive_item_metadata(["first", "next"], reader)
+        self.assertEqual(rows[0]["status"], "INCOMPLETE")
+        self.assertEqual(rows[0]["error"], "ValueError")
+        self.assertEqual(rows[1]["status"], "OBSERVED")
+
     def test_archive_manifest_stops_on_quota_and_validates_identifier(self):
         from unittest.mock import Mock
         from urllib.error import HTTPError
