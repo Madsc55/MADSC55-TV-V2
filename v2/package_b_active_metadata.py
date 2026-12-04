@@ -54,10 +54,8 @@ def prepare(raw, locked, index, feeds, now, read=m.fetch, decode=m.image_decode)
     for row,match in scoped:
         cid=match[0]
         changes={}
-        # Exact unique stream URL + target catalogue + fresh unambiguous guide.
-        if not row["tvg_id"] and cid in active:
-            changes["tvg-id"]=cid
-        if not row["logo"] and match[3] and match[1] not in index[1]:
+        # Missing fields require independent publisher evidence, not catalogue alone.
+        if ((not row["tvg_id"] and cid in active) or (not row["logo"] and match[3])) and match[1] not in index[1]:
             # Publisher and image requests only; never request a stream URL.
             def asset_read(url,limit,timeout):
                 if url in index[1] or url==row["url"]:
@@ -65,6 +63,8 @@ def prepare(raw, locked, index, feeds, now, read=m.fetch, decode=m.image_decode)
                 return read(url,limit,timeout)
             try:
                 proposal=m.confirm(row,match,active,read=asset_read,decode_logo=decode)
+                if proposal.get("changes",{}).get("tvg_id")==cid:
+                    changes["tvg-id"]=cid
                 if proposal.get("changes",{}).get("logo"):
                     changes["tvg-logo"]=proposal["changes"]["logo"]
             except Exception:
