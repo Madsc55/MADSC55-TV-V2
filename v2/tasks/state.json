@@ -1558,8 +1558,11 @@
       ],
       "provider_run": 47355637984,
       "provider_job": 145120132576,
-      "provider_status": "completed_with_partial_provider_access",
-      "provider_evidence": "https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/47355637984/job/145120132576"
+      "provider_status": "completed_with_incomplete_access",
+      "provider_open": [
+        "Codeberg rate limited",
+        "official TV 55 of 193 pages failed"
+      ]
     },
     "pr955": {
       "merged": true,
@@ -1579,31 +1582,45 @@
     "ibo693_acceptance": false,
     "section2_enabled": false,
     "hourly_schedule_changed": false,
-    "next": "Measure TR-only Logo/EPG coverage, apply verified fields and reconcile current IBO device counts with the canonical playlist.",
+    "next": "Measure active TR-only Logo/EPG coverage, apply verified fields and reconcile current IBO device counts with the canonical playlist. Provider exceptions remain open.",
     "pr956": {
-      "merge_commit": "3514cb682c48f71866a279e8c8cb3478001b336e",
-      "offline_ci": 47358000094,
-      "production_security_gate": 47357999847,
-      "metadata_job": "https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/47358000094/job/145129971612",
-      "receipt": "https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/47358000094/artifacts/15851124302",
-      "active_rows_examined_before_country_scope_change": 141,
-      "sources_ok": 7,
-      "sources_total": 8,
-      "programmes": 61,
-      "playlist_patches": 0
+      "merged": true,
+      "sha": "3514cb682c48f71866a279e8c8cb3478001b336e",
+      "main_checks": [
+        47358000094,
+        47357999847
+      ]
     },
-    "current_guide": {
-      "file": "madsc-epg.xml",
-      "sha256": "76a8a53e45ee3a5dc38f67ba7307d028dc424a199f32fb73bc89258192d51432",
-      "receipt": "https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/47358000094/artifacts/15851124302",
-      "channel_ids": [
+    "current_metadata": {
+      "run": 47358000094,
+      "job": 145129971612,
+      "artifact": 15851124302,
+      "reviewed_records": 141,
+      "playlist_patches": 0,
+      "programmes": 61,
+      "expired_slots_removed": 6,
+      "future_slots_added": 6,
+      "epg_source_access": "7 of 8 observed",
+      "epg_physical_status": "verified_on_main",
+      "guide_sha256": "76a8a53e45ee3a5dc38f67ba7307d028dc424a199f32fb73bc89258192d51432",
+      "merged_pr": 957,
+      "verified_main_commit": "286381f7f2039cd80b5d3d9ad5845354ff8f736a",
+      "main_checks": [
+        47360577448,
+        47360577338
+      ],
+      "guide_channel_ids": [
         "TV4.tr@SD"
       ],
       "active_playlist_positions": [
         24,
         180
-      ],
-      "programmes": 61
+      ]
+    },
+    "playlist_part_integrity": {
+      "verified": true,
+      "records": 18519,
+      "parts": 22
     },
     "metadata_scope": "Active TV stations identified by directory country TR. Archive and backup categories excluded.",
     "ibo_file_evidence": {
