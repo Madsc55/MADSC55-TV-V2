@@ -297,3 +297,22 @@ class SixSourceTests(unittest.TestCase):
         self.assertEqual([url for url, _ in rows], [a])
         self.assertFalse(target_stream(channel, a, feed_language_index(index, feeds+[feeds[0]])))
         self.assertFalse(target_stream(channel, a, {a: dict(languages=["tur"], drm=True)}))
+
+    def test_diaspora_name_hint_review_not_admission(self):
+        from hashlib import sha256
+        from v2.paket4_sources import diaspora_hint
+        channels = [dict(id="D.de", country="DE", name="EURO D"),
+                    dict(id="N.de", country="DE", name="Foreign News"),
+                    dict(id="R.de", country="DE", name="Türk Radio")]
+        streams = [dict(channel=row["id"], url="https://example.invalid/"+row["id"]) for row in channels]
+        index = directory_index(channels, streams, [])
+        adapters = {p:lambda:{row["url"] for row in streams} for p in PROVIDERS}
+        rows, status = collect(index, adapters)
+        self.assertEqual(rows, [])
+        self.assertTrue(diaspora_hint(channels[0]))
+        expected = sha256(streams[0]["url"].encode()).hexdigest()
+        for receipt in status.values():
+            self.assertEqual(receipt["diaspora_review_count"], 1)
+            self.assertEqual(receipt["diaspora_review_url_sha256"], [expected])
+        _, blocked_status = collect(index, adapters, blocked={expected})
+        self.assertTrue(all(v["diaspora_review_count"] == 0 for v in blocked_status.values()))
