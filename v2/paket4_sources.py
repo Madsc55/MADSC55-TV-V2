@@ -14,7 +14,7 @@ from v2.youtube_discovery import search
 from v2.block3_turkic_admission import PROVIDERS
 from v2.shared_url_safe_probe import vetted_target, PinnedHTTPS
 
-QUERIES=("turkish tv m3u","Türkiye TV m3u","TRT canlı yayın m3u","Türkiye IPTV M3U8","Türkiye TR IPTV playlist","turkish live TV m3u8","KKTC TV m3u","Azərbaycan TV m3u","Türkmenistan TV m3u","Қазақстан TV m3u","O‘zbekiston TV m3u","Кыргызстан TV m3u")
+QUERIES=("turkish tv m3u","Türkiye TV m3u","TRT canlı yayın m3u","Türkiye IPTV M3U8","Türkiye TR IPTV playlist","turkish live TV m3u8","KKTC TV m3u","Azərbaycan TV m3u","Türkmenistan TV m3u","Қазақстан TV m3u","O‘zbekiston TV m3u","Кыргызстан TV m3u","Turkish diaspora TV M3U","Türkçe Avrupa TV IPTV","EURO D EURO STAR SHOW TÜRK ATV AVRUPA TV")
 TARGET={"TR","CY-NORTH","AZ","TM","KZ","UZ","KG"}
 SOURCE_GROUPS = {
     "official_tv": ("official broadcaster pages",),
@@ -30,6 +30,23 @@ SOURCE_GROUPS.update({
 })
 # Inventory is not evidence that an adapter is implemented or accessible.
 PENDING_SOURCE_GROUPS = ("additional_code_platforms", "playlist_text", "general_live_tv", "worldwide_web_search", "additional_public_repositories", "authorized_cdn_mirrors", "candidate_iptv_projects")
+
+
+DIASPORA_NAMES = {"euro d", "euro star", "show türk", "atv avrupa", "kanal 7 avrupa", "tv8 int", "trt türk", "trt avaz", "tgrt eu", "yol tv", "can tv", "arti tv", "artı tv", "türkshow", "rumeli tv", "balkan türk"}
+
+def target_channel(row):
+    """Catalogue origin or corroborated Turkish-language metadata; never speech proof."""
+    if row.get("country") in TARGET:
+        return True
+    languages = row.get("languages") or row.get("language") or []
+    if isinstance(languages, str):
+        languages = re.split(r"[,;| ]+", languages)
+    if not isinstance(languages, (list, tuple, set)):
+        languages = []
+    if any(isinstance(v, str) and v.casefold() in {"tr", "tur", "turkish", "türkçe"} for v in languages):
+        return True
+    # A name alone is a discovery hint, not independent language evidence.
+    return False
 
 def get_json(url):
     """Bounded query support only for the existing GitHub metadata API."""
@@ -202,7 +219,7 @@ def youtube(index):
             continue
         cid,_=next(iter(claims))
         channels=index[0].get(cid,[])
-        if len(channels)==1 and channels[0].get("country") in TARGET and normalized_label(channels[0].get("name","")) in hints:
+        if len(channels)==1 and target_channel(channels[0]) and normalized_label(channels[0].get("name","")) in hints:
             urls.add(url)
     return observation(urls,failures,len(queries))
 
@@ -214,7 +231,7 @@ def official_tv(index):
             continue
         cid, _ = next(iter(claims))
         rows = index[0].get(cid, [])
-        if len(rows) != 1 or rows[0].get("country") not in TARGET or rows[0].get("closed") or rows[0].get("is_nsfw"):
+        if len(rows) != 1 or not target_channel(rows[0]) or rows[0].get("closed") or rows[0].get("is_nsfw"):
             continue
         match = directory_match({"url":url,"tvg_id":""}, index)
         if not match:
@@ -326,7 +343,7 @@ def collect(index, adapters=None, *, blocked=None, excluded_urls=None):
                     continue
                 cid,_=next(iter(index[1][url]))
                 channels=index[0].get(cid,[])
-                if len(channels)!=1 or channels[0].get("country") not in TARGET or channels[0].get("is_nsfw") or channels[0].get("closed") or excluded_metadata(channels[0]):
+                if len(channels)!=1 or not target_channel(channels[0]) or channels[0].get("is_nsfw") or channels[0].get("closed") or excluded_metadata(channels[0]):
                     continue
                 sources[url].add(name)
                 count+=1
