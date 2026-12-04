@@ -1868,3 +1868,7 @@ Bölüm 1 A otomatik keşif kapsamı önceki yalnız TR kuralının yerine Türk
 - [#982](https://github.com/Madsc55/MADSC55-TV-V2/pull/982) merge `db4a0fafdf47c352f4384c903573ec6b0f832b98`: güvenli sağlayıcı hata kodları korunur, hassas exception ayrıntıları rapora alınmaz. PR CI 47419436352/47419436310 PASS; main CI 47420006504/47420006643 PASS.
 - [#983](https://github.com/Madsc55/MADSC55-TV-V2/pull/983) merge `38b985adfc279f8a6b37a878556c76dcbd1a23e7`: açık proje ve Archive.org metadata şema doğrulaması, hatalı manifest izolasyonu regresyonu. PR CI 47420805079/47420805118 PASS; main güvenlik 47421109789 PASS, Offline CI 47421109791 son sorguda devam ediyor.
 - TR-38/55–58 gerçek üretim erişimi, kaynak yetkisi ve aday kabulü açık; offline CI bunların kanıtı değildir. Bölüm 2 kapalı; playlist ve otomasyon değişmedi.
+
+
+### 2026-12-04 — Bölüm 1 aktif Türk kanal adları
+Altı mevcut aktif kayıt (ARAS TV, HABER61 TV, TV DEN; her biri iki kategoride) yalnız görünen adları büyük harf olacak şekilde düzeltildi. URL, tvg-id, logo, kategori ve kayıt sırası korunur. Aktif kategori parçalarında birden fazla veya eksik HTTP(S) URL içeren kayıt tespit edilmedi; tüm playlistte daha önce raporlanan ayrıştırılamayan tek kaydın konumu henüz doğrulanmadı, bu görev açık. Ana playlist 18.519 kayıt ve 22 parça ile SHA-256 doğrulandı; yeni ana dosya SHA-256 b7e46d2731d1ca851f9ac5cf8707d9af1246d2776b48751ca6e99a5d33dfdf19. Logo/tvg-id kaynak doğrulaması ayrı açık iş. Bölüm 2 kapalı, otomasyon değişmedi.
