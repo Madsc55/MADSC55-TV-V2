@@ -558,7 +558,7 @@ def collect(index, adapters=None, *, blocked=None, excluded_urls=None, feed_meta
                           "diaspora_review_url_sha256":sorted(review)[:200],
                           "diaspora_review_deferred":max(0,len(review)-200)}
         except Exception as exc:
-            status[name]={"status":"INCOMPLETE","error":type(exc).__name__}
+            status[name]={"status":"INCOMPLETE","error":error_reason(exc)}
     # Round-robin priority to candidates discovered via non-catalogue providers.
     ordered=sorted(sources,key=lambda u:(len(sources[u]-{"official_tv"})==0,-len(sources[u]),u))
     return [(u,sorted(sources[u])) for u in ordered],status
