@@ -328,6 +328,28 @@ class SixSourceTests(unittest.TestCase):
         with patch("v2.paket4_sources.fetch", return_value=b"#EXTM3U\n#EXT-X-ENDLIST"):
             self.assertEqual(uzunmuhalefet_receipt(({}, {}, {}))[1]["error"], "NOT_CHANNEL_LIST")
 
+    def test_public_project_search_is_bounded_and_isolates_failures(self):
+        from unittest.mock import Mock
+        from urllib.error import HTTPError
+        from v2.public_project_metadata import search_projects, SEARCHES
+        reader = Mock(side_effect=[
+            [{"path_with_namespace": "one/public"}, {"path_with_namespace": "one/internal", "visibility": "internal"}],
+            HTTPError("", 403, "", {}, None),
+            {"data": []}, {"ok": False, "data": []}, {"data": []},
+            [{"id": "example/tr"}, {"id": "restricted", "gated": True}],
+            {"entries": []}, {"response": {"docs": [{"identifier": "public-item"}]}},
+        ])
+        hints, receipt = search_projects(reader)
+        self.assertEqual(reader.call_count, len(SEARCHES))
+        self.assertFalse(hints)
+        self.assertEqual(receipt["status"], "INCOMPLETE")
+        sources = receipt["platforms"]
+        self.assertEqual(sources["framagit"]["public_projects"], ["one/public"])
+        self.assertEqual(sources["gitgud"]["error"], "HTTP_403")
+        self.assertEqual(sources["disroot"]["status"], "INCOMPLETE")
+        self.assertEqual(sources["huggingface"]["public_projects"], ["example/tr"])
+        self.assertEqual(sources["archive_org"]["public_projects"], ["public-item"])
+
     def test_exact_feed_language_does_not_leak_to_siblings(self):
         from v2.paket4_sources import feed_language_index, target_stream
         channel = dict(id="Example.de", country="DE", name="Example")
