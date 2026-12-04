@@ -32,8 +32,12 @@ def archive_item_metadata(identifiers, read):
         endpoint = "https://archive.org/metadata/" + quote(identifier, safe="")
         try:
             manifest = read(endpoint)
+            if not isinstance(manifest, dict):
+                raise ValueError("Invalid item manifest")
             metadata = manifest["metadata"]
             files = manifest["files"]
+            if not isinstance(metadata, dict):
+                raise ValueError("Invalid item metadata")
             if metadata["identifier"] != identifier or not isinstance(files, list):
                 raise ValueError("Invalid item manifest")
             if manifest.get("is_dark") or metadata.get("access-restricted-item") in (True, "true"):
@@ -68,6 +72,8 @@ def search_projects(read=None):
                 raise ValueError("Invalid search results")
             ids = set()
             for row in rows:
+                if not isinstance(row, dict):
+                    raise ValueError("Invalid project row")
                 identifier = row[id_key]
                 if not isinstance(identifier, str) or not identifier.strip() or len(identifier) > 256:
                     raise ValueError("Invalid project identifier")
