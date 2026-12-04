@@ -49,6 +49,18 @@ def target_channel(row):
     return False
 
 
+def diaspora_hint(channel):
+    """Names are discovery hints only, never proof of language."""
+    names = [channel.get("name")] + list(channel.get("alt_names") or [])
+    for name in names:
+        if not isinstance(name, str):
+            continue
+        label = " ".join(name.casefold().split())
+        if label in DIASPORA_NAMES or re.search(r"(?<!\w)(?:tr|turk|turkish|türk|türkçe|avrupa|euro)(?!\w)", label) or re.search(r"[ğüşıöçİ]", name):
+            return True
+    return False
+
+
 def feed_language_index(index, feeds):
     """Join language evidence only to the exact unique catalogue feed URL.
     Never transfer Turkish language from one feed to its sibling feeds."""
@@ -412,16 +424,24 @@ def collect(index, adapters=None, *, blocked=None, excluded_urls=None, feed_meta
             observation=adapters[name]()
             urls, details = observation if isinstance(observation, tuple) else (observation, {"status":"OBSERVED"})
             count=0
+            review=set()
             for url in urls:
                 if url in excluded_urls or sha256(url.encode()).hexdigest() in blocked or url not in index[1] or len(index[1][url])!=1:
                     continue
                 cid,_=next(iter(index[1][url]))
                 channels=index[0].get(cid,[])
-                if len(channels)!=1 or not target_stream(channels[0], url, feed_metadata) or channels[0].get("is_nsfw") or channels[0].get("closed") or excluded_metadata(channels[0]):
+                if len(channels)!=1 or channels[0].get("is_nsfw") or channels[0].get("closed") or excluded_metadata(channels[0]) or excluded_metadata((feed_metadata or {}).get(url, {})):
+                    continue
+                if not target_stream(channels[0], url, feed_metadata):
+                    if diaspora_hint(channels[0]):
+                        review.add(sha256(url.encode()).hexdigest())
                     continue
                 sources[url].add(name)
                 count+=1
-            status[name]={**details,"target_hints":count}
+            status[name]={**details,"target_hints":count,
+                          "diaspora_review_count":len(review),
+                          "diaspora_review_url_sha256":sorted(review)[:200],
+                          "diaspora_review_deferred":max(0,len(review)-200)}
         except Exception as exc:
             status[name]={"status":"INCOMPLETE","error":type(exc).__name__}
     # Round-robin priority to candidates discovered via non-catalogue providers.
