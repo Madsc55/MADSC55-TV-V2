@@ -248,7 +248,15 @@ def official_tv(index):
                 if not data or len(data) > 2_000_000:
                     raise ValueError("Publisher HTML size")
                 page = PublisherPage(current)
-                page.feed(data.decode("utf-8", errors="strict"))
+                # Honor an explicitly declared, bounded HTML charset; do not
+                # guess encodings or replace invalid bytes in identity evidence.
+                content_type = res.getheader("Content-Type", "")
+                charset = re.search(r'(?i)\bcharset\s*=\s*["\']?([a-z0-9_-]+)', content_type)
+                encoding = charset.group(1).lower() if charset else "utf-8"
+                if encoding not in {"utf-8", "utf8", "windows-1254", "iso-8859-9",
+                                    "windows-1251", "windows-1252", "iso-8859-1"}:
+                    raise ValueError("PUBLISHER_CHARSET_UNSUPPORTED")
+                page.feed(data.decode(encoding, errors="strict"))
                 observed = {normalized_label(v) for v in page.labels}
                 for url, labels in candidates:
                     if url in page.streams and observed.intersection(normalized_label(v) for v in labels):

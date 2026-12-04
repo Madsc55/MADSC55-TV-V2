@@ -171,3 +171,21 @@ class SixSourceTests(unittest.TestCase):
                     get_json(url)
                 self.assertEqual(error_reason(caught.exception), reason)
                 https.return_value.request.assert_called_once()
+
+
+    def test_publisher_declared_charset(self):
+        from unittest.mock import patch
+        from v2.paket4_sources import official_tv
+        stream = "https://example.invalid/live.m3u8"
+        site = "https://example.invalid/"
+        index = directory_index([dict(id="A.tr",country="TR",name="Türk",website=site)],
+                                [dict(channel="A.tr",url=stream)],[])
+        for encoding, accepted in (("windows-1254", True), ("utf-16", False)):
+            with self.subTest(encoding=encoding), patch("v2.paket4_sources.vetted_target",return_value=("https","example.invalid",443,"8.8.8.8","/")), patch("v2.paket4_sources.PinnedHTTPS") as https:
+                res = https.return_value.getresponse.return_value
+                res.status = 200
+                res.getheader.side_effect = lambda name,default=None: "text/html; charset="+encoding if name == "Content-Type" else default
+                res.read.return_value = '<title>Türk</title><video src="/live.m3u8"></video>'.encode(encoding)
+                urls, details = official_tv(index)
+                self.assertEqual(details["pages_failed"], 0 if accepted else 1)
+                self.assertEqual(urls, {stream} if accepted else set())
