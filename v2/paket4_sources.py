@@ -14,8 +14,18 @@ from v2.youtube_discovery import search
 from v2.block3_turkic_admission import PROVIDERS
 from v2.shared_url_safe_probe import vetted_target, PinnedHTTPS
 
-QUERIES=("turkish tv m3u","Türkiye TV m3u","TRT canlı yayın m3u","Türkiye IPTV M3U8","Türkiye TR IPTV playlist","turkish live TV m3u8")
-TARGET={"TR"}
+QUERIES=("turkish tv m3u","Türkiye TV m3u","TRT canlı yayın m3u","Türkiye IPTV M3U8","Türkiye TR IPTV playlist","turkish live TV m3u8","KKTC TV m3u","Azərbaycan TV m3u","Türkmenistan TV m3u","Қазақстан TV m3u","O‘zbekiston TV m3u","Кыргызстан TV m3u")
+TARGET={"TR","CY-NORTH","AZ","TM","KZ","UZ","KG"}
+SOURCE_GROUPS = {
+    "official_tv": ("official broadcaster pages",),
+    "youtube": ("official public live channels",),
+    "code_platforms": ("github.com", "gist.github.com", "gitlab.com", "gitlab.com snippets", "codeberg.org", "gitea.com", "codefloe.com", "notabug.org", "git.disroot.org", "bitbucket.org", "sourceforge.net", "git.sr.ht", "*.github.io", "*.gitlab.io", "*.codeberg.page", "*.pages.dev"),
+    "playlist_text": ("IPTV", "M3U", "M3U8", "TR", "Türkiye", "pastebin.com", "rentry.co", "dpaste.org"),
+    "general_live_tv": ("worldwide authorized public live-TV sites",),
+}
+# Inventory is not evidence that an adapter is implemented or accessible.
+PENDING_SOURCE_GROUPS = ("additional_code_platforms", "playlist_text", "general_live_tv", "worldwide_web_search")
+
 def get_json(url):
     """Bounded query support only for the existing GitHub metadata API."""
     p = urlsplit(url)
@@ -123,7 +133,7 @@ def gist():
         return observation(urls, failures, attempted)
     for item in items:
         for name,f in item.get("files",{}).items():
-            if re.search(r"(?i)(turk|türk|trt|türkiye|(?:^|[^a-z0-9])tr(?:[^a-z0-9]|$))",name+" "+str(item.get("description") or "")) and re.search(r"(?i)\.(m3u8?|txt)$",name):
+            if re.search(r"(?i)(turk|türk|trt|türkiye|azer|azər|kktc|kazak|қазақ|uzbek|o‘zbek|kyrgyz|кыргыз|(?:^|[^a-z0-9])tr(?:[^a-z0-9]|$))",name+" "+str(item.get("description") or "")) and re.search(r"(?i)\.(m3u8?|txt)$",name):
                 attempted += 1
                 try:
                     urls.update(feed_urls(f["raw_url"],"gist.githubusercontent.com"))
@@ -169,7 +179,7 @@ def youtube(index):
     from v2.stage1_metadata_refresh import normalized_label
     hints=set()
     failures=Counter()
-    queries=("TRT resmi canlı yayın","Türkiye resmi TV canlı yayın")
+    queries=("TRT resmi canlı yayın","Türkiye resmi TV canlı yayın","KKTC resmi canlı TV","Azərbaycan rəsmi canlı TV","Türkmenistan TV","Қазақстан TV","O‘zbekiston TV","Кыргызстан TV")
     for q in queries:
         try:
             rows,error=search(q)
