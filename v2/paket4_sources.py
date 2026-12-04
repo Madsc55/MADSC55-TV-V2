@@ -375,6 +375,52 @@ PUBLIC_LIST_DOCUMENTS = (
 # remain responsible until an authorized document is independently verified.
 METADATA_PROVIDERS = PROVIDERS | {"public_lists"}
 
+FREE_TV_TURKEY = "https://raw.githubusercontent.com/Free-TV/IPTV/master/lists/turkey.md"
+
+
+def free_tv_turkey(index, feed_metadata):
+    """Read the publisher's active table links without following them."""
+    from hashlib import sha256
+    from v2.owner_metadata_filter import excluded_metadata
+    if FREE_TV_TURKEY in index[1]:
+        raise ValueError("SOURCE_IS_STREAM")
+    raw = fetch(FREE_TV_TURKEY, 500_000, 8)
+    urls = set()
+    active_rows = 0
+    table = False
+    for line in raw.decode("utf-8-sig").splitlines():
+        if not line.startswith("|"):
+            table = False
+            continue
+        cells = [cell.strip() for cell in line.strip("|").split("|")]
+        if cells[:1] == ["#"]:
+            table = cells[:5] == ["#", "Channel", "Link", "Logo", "EPG id"]
+            continue
+        if not table or len(cells) < 3 or not cells[0].isdecimal():
+            continue
+        link = re.fullmatch(r"\[>\]\((https?://[^\s()]+)\)", cells[2])
+        if not link:
+            continue
+        active_rows += 1
+        url = link.group(1)
+        claims = index[1].get(url, ())
+        if len(claims) != 1 or excluded_metadata({"name": cells[1]}):
+            continue
+        cid, _ = next(iter(claims))
+        if len(cells) >= 5 and cells[4] and cells[4] != cid:
+            continue
+        # The Turkey table includes services broadcasting in other languages.
+        feed = (feed_metadata or {}).get(url, {})
+        languages = feed.get("languages")
+        if (isinstance(languages, list) and languages
+                and all(target_channel({"languages": [language]}) for language in languages)
+                and not excluded_metadata(feed)):
+            urls.add(url)
+    return urls, {"status": "OBSERVED" if active_rows else "INCOMPLETE",
+                  "source": FREE_TV_TURKEY, "sha256": sha256(raw).hexdigest(),
+                  "active_rows": active_rows, "requests_attempted": 1}
+
+
 def public_lists(index):
     from hashlib import sha256
     from v2.owner_metadata_filter import excluded_record
@@ -414,8 +460,8 @@ def collect(index, adapters=None, *, blocked=None, excluded_urls=None, feed_meta
     from hashlib import sha256
     blocked = set(blocked or ())
     excluded_urls = set(excluded_urls or ())
-    adapters=adapters or {"github":github,"gist":gist,"gitlab":lambda:federated("gitlab"),"codeberg":lambda:federated("codeberg"),"youtube":lambda:youtube(index),"official_tv":lambda:official_tv(index),"public_lists":lambda:public_lists(index)}
-    if set(adapters) not in (PROVIDERS, METADATA_PROVIDERS):
+    adapters=adapters or {"github":github,"gist":gist,"gitlab":lambda:federated("gitlab"),"codeberg":lambda:federated("codeberg"),"youtube":lambda:youtube(index),"official_tv":lambda:official_tv(index),"public_lists":lambda:public_lists(index),"free_tv":lambda:free_tv_turkey(index, feed_metadata)}
+    if set(adapters) not in (PROVIDERS, METADATA_PROVIDERS, METADATA_PROVIDERS | {"free_tv"}):
         raise ValueError("Required metadata providers missing")
     sources=defaultdict(set)
     status={}
