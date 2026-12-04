@@ -127,7 +127,19 @@ def gist():
 
 def federated(provider):
     urls, failures = set(), Counter()
-    result = discover_provider(provider,queries=QUERIES,fetch_text_fn=lambda u,h: fetch(u,2_000_000,8).decode("utf-8-sig"))
+    # Reuse the exact bounded response already parsed by discovery rather than
+    # requesting each accepted public feed a second time.
+    parsed_feeds = {}
+    def read_feed(url, host):
+        p = urlsplit(url)
+        expected = "gitlab.com" if provider == "gitlab" else "codeberg.org"
+        if host != expected or p.scheme != "https" or p.hostname != expected or p.username or p.password:
+            raise ValueError("Unapproved source host")
+        content = fetch(url, 2_000_000, 8).decode("utf-8-sig")
+        if len(parsed_feeds) < 160:
+            parsed_feeds[url] = {r["url"] for r in entries(content)}
+        return content
+    result = discover_provider(provider,queries=QUERIES,fetch_text_fn=read_feed)
     for entry in result["query_results"]:
         if entry["status"] == "error":
             failures["query:" + re.sub(r"[^A-Za-z0-9_]", "", str(entry.get("reason","UNKNOWN")))[:60]] += 1
@@ -139,10 +151,10 @@ def federated(provider):
         failures["PROVIDER_INCOMPLETE"] += 1
     for source in ([] if result.get("rate_limited") else result["sources"][:8]):
         try:
-            urls.update(feed_urls(source["url"],"gitlab.com" if provider=="gitlab" else "codeberg.org"))
+            urls.update(parsed_feeds[source["url"]])
         except Exception as exc:
             failures["feed:" + error_reason(exc)] += 1
-    return observation(urls, failures, result["queries_checked"] + (0 if result.get("rate_limited") else min(8,len(result["sources"]))))
+    return observation(urls, failures, result["queries_checked"] + len(parsed_feeds))
 
 
 def youtube(index):
