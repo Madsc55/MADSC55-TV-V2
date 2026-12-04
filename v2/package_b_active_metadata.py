@@ -5,7 +5,7 @@ import json
 import re
 from pathlib import Path
 from datetime import datetime, timezone
-from collections import defaultdict
+from collections import defaultdict, Counter
 import xml.etree.ElementTree as ET
 from v2 import stage1_metadata_refresh as m
 from v2.owner_metadata_filter import excluded_record, excluded_metadata
@@ -54,9 +54,11 @@ def prepare(raw, locked, index, feeds, now, read=m.fetch, decode=m.image_decode)
     updated=list(records)
     patches=[]
     guide_rows=[]
+    missing_id_reasons=Counter()
     for row,match in scoped:
         cid=match[0]
         changes={}
+        publisher_error=False
         # Missing fields require independent publisher evidence, not catalogue alone.
         if ((not row["tvg_id"] and cid in active) or (not row["logo"] and match[3])) and match[1] not in index[1]:
             # Publisher and image requests only; never request a stream URL.
@@ -70,8 +72,19 @@ def prepare(raw, locked, index, feeds, now, read=m.fetch, decode=m.image_decode)
                     changes["tvg-id"]=cid
                 if proposal.get("changes",{}).get("logo"):
                     changes["tvg-logo"]=proposal["changes"]["logo"]
-            except Exception:
-                pass
+            except Exception as exc:
+                if not row["tvg_id"] and cid in active:
+                    missing_id_reasons["publisher_lookup_error"] += 1
+                    publisher_error = True
+        if not row["tvg_id"]:
+            if changes.get("tvg-id") == cid:
+                missing_id_reasons["verified_patch"] += 1
+            elif cid not in active:
+                missing_id_reasons["no_current_exact_guide"] += 1
+            elif match[1] in index[1]:
+                missing_id_reasons["publisher_is_stream_url"] += 1
+            elif not publisher_error:
+                missing_id_reasons["publisher_identity_unverified"] += 1
         pos=row["position"]-1
         if changes:
             updated[pos]=edit_record(records[pos],changes)
@@ -90,7 +103,7 @@ def prepare(raw, locked, index, feeds, now, read=m.fetch, decode=m.image_decode)
         "guide_channel_ids": len(guide_ids),
         "records_with_programmes": sum(row["tvg_id"] in guide_ids for row in guide_rows),
     }
-    return result,parts,manifest,guide,{"base_sha256":checksum(raw),"result_sha256":checksum(result),"scope":len(scoped),"patches":patches,"coverage":coverage,"programmes":programmes,"sources":sources,"live_tests":0,"published":False}
+    return result,parts,manifest,guide,{"base_sha256":checksum(raw),"result_sha256":checksum(result),"scope":len(scoped),"patches":patches,"coverage":coverage,"missing_id_reasons":dict(missing_id_reasons),"programmes":programmes,"sources":sources,"live_tests":0,"published":False}
 
 def main():
     import argparse
