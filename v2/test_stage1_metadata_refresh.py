@@ -53,6 +53,37 @@ class Stage1MetadataTests(unittest.TestCase):
         self.assertEqual(list(publisher_batches(groups, 1)), [list(range(200))])
         self.assertEqual(list(publisher_batches([], 10)), [])
 
+    def test_operator_schedule_requires_existing_id_and_exact_source(self):
+        from unittest.mock import patch
+        from v2.package_b_active_metadata import prepare, TR3_GUIDE
+        cid = "ASTV.tr@SD"
+        stream = self.streams[0]["url"]
+        row = '#EXTINF:-1 group-title="HABER (2)" tvg-id="{}",AS TV\n' + stream + '\n'
+        raw = ("#EXTM3U\n" + row.format(cid) + row.format("")).encode()
+        index = directory_index([dict(self.channels[0], country="TR", id="ASTV.tr", name="AS TV")],
+                                [dict(self.streams[0], channel="ASTV.tr", feed="SD")], [])
+        xml = self.xml.replace(b'TV.tr', b'AS.TV.tr').replace(
+            b'<channel id="AS.TV.tr"/>', b'<channel id="AS.TV.tr"><display-name>AS TV</display-name></channel>')
+        ambiguous = xml.replace(b'</channel>', b'</channel><channel id="another"><display-name>AS TV</display-name></channel>')
+        for url, data, now, count in [
+            (TR3_GUIDE, xml, self.now, 1),
+            ("https://other.example/guide.xml", xml, self.now, 0),
+            (TR3_GUIDE, ambiguous, self.now, 0),
+            (TR3_GUIDE, xml.replace(b'>AS TV<', b'>Other<'), self.now, 0),
+            (TR3_GUIDE, xml, datetime(2026, 12, 1, tzinfo=timezone.utc), 0),
+        ]:
+            with self.subTest(url=url, count=count), patch(
+                "v2.package_b_active_metadata.mandatory_category_blocks", return_value=set()
+            ):
+                def read(source, *args):
+                    self.assertEqual(source, url)
+                    return data
+                result, _, _, guide, report = prepare(raw, b"fixture", index, [url], now, read)
+                self.assertEqual(result, raw)
+                self.assertEqual(report["patches"], [])
+                self.assertEqual(report["coverage"]["records_with_programmes"], count)
+                self.assertEqual([p.get("channel") for p in guide.findall("programme")], [cid] * count)
+
     def test_foreign_or_archived_channel_gets_no_package_b_lookup(self):
         from unittest.mock import Mock, patch
         from v2.package_b_active_metadata import prepare

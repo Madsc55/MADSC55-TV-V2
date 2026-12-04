@@ -1579,10 +1579,10 @@
       "deleted": 0
     },
     "current_physical_acceptance": false,
-    "ibo693_acceptance": false,
+    "ibo693_acceptance": true,
     "section2_enabled": false,
     "hourly_schedule_changed": false,
-    "next": "Measure active TR-only Logo/EPG coverage, apply verified fields and reconcile current IBO device counts with the canonical playlist. Provider exceptions remain open.",
+    "next": "Resolve outstanding TR EPG identities with independent publisher evidence and remaining provider access exceptions.",
     "pr956": {
       "merged": true,
       "sha": "3514cb682c48f71866a279e8c8cb3478001b336e",
@@ -1636,8 +1636,66 @@
       },
       "other_iptv_app_counts_match": true,
       "owner_reports_same_category_order_in_ibo": true,
-      "current_ibo_counts_confirmed": false,
-      "issue": "https://github.com/Madsc55/MADSC55-TV-V2/issues/693"
+      "current_ibo_counts_confirmed": true,
+      "issue": "https://github.com/Madsc55/MADSC55-TV-V2/issues/693",
+      "confirmation_source": "Owner confirmed that all three counters match the current playlist; no new IBO screenshot or import log.",
+      "observed_player_counts": {
+        "BELGESEL": 19,
+        "YEDEKLER": 1708,
+        "ANA ARŞİV": 1
+      },
+      "historical_root_cause": "unverified"
+    },
+    "turkish_epg_guide": {
+      "programme_counts": {
+        "ASTV.tr@SD": 32,
+        "DiyanetTV.tr@SD": 10,
+        "KanalV.tr@SD": 160,
+        "TRTEBA.tr@SD": 156,
+        "TV4.tr@SD": 60
+      },
+      "record_positions": {
+        "TV4.tr@SD": [
+          24,
+          180
+        ],
+        "ASTV.tr@SD": [
+          318,
+          782
+        ],
+        "DiyanetTV.tr@SD": [
+          343,
+          848
+        ],
+        "KanalV.tr@SD": [
+          387,
+          815
+        ],
+        "TRTEBA.tr@SD": [
+          448
+        ]
+      },
+      "programmes": 418,
+      "guide_sha256": "cb1fa25b66087c1b9ccb998bb1a83961f409f3e38d9fcb6ecf777c9c096596f1",
+      "feed_sha256": "d83d37e8a6b06ed577cbf7abe3984753a0853a82ef15a86a288211dc4654ae36",
+      "coverage": {
+        "missing_logo_before": 0,
+        "missing_tvg_id_before": 67,
+        "logo_patches": 0,
+        "tvg_id_patches": 0,
+        "guide_channel_ids": 5,
+        "records_with_programmes": 9
+      },
+      "verified_at_source": "2026-12-04T15:10:07Z",
+      "source_artifact": "https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/47361520169/artifacts/15854741844",
+      "source_artifact_sha256": "71b5cc81eb3d67f42694b38877dd7d108b1fb3ad4c43eb67df3414a6d840a008",
+      "directory_commit": "a5d4f4f4c6b9f9194a7d576bacbf5f2fefd9f453",
+      "guide_file": "madsc-epg.xml",
+      "reviewed_active_tr_records": 135,
+      "playlist_changed": false,
+      "live_tests": 0,
+      "unresolved_feed": "Open-EPG Turkey HTTP 302",
+      "metadata_job": "https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/47361520169/job/145140796153"
     }
   }
 }

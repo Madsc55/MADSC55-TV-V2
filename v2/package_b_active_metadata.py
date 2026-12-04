@@ -14,6 +14,30 @@ from v2.block2_metadata_commands import edit_record
 from v2.channel_command_engine import parts_for
 from v2.playlist_parts_manager import split_records, checksum
 
+TR3_GUIDE = "https://epgshare01.online/epgshare01/epg_ripper_TR3.xml.gz"
+# Reviewed against the Turkish operator's guide listing for each exact SD feed.
+# This map is only for scheduling an ID already present in an active playlist row.
+TR3_EXISTING_IDS = {
+    "ASTV.tr@SD": ("AS.TV.tr", "AS TV"),
+    "DiyanetTV.tr@SD": ("DİYANET.TV.tr", "DİYANET TV"),
+    "KanalV.tr@SD": ("KANAL.V.tr", "KANAL V"),
+    "TRTEBA.tr@SD": ("TRT.EBA.tr", "TRT EBA"),
+}
+
+def existing_tr3_schedules(root, existing_ids, now):
+    by_label = defaultdict(set)
+    for channel in root.findall("channel"):
+        for label in channel.findall("display-name"):
+            by_label[m.normalized_label(label.text)].add(channel.get("id"))
+    selected = {}
+    for cid in existing_ids & TR3_EXISTING_IDS.keys():
+        source_id, label = TR3_EXISTING_IDS[cid]
+        if by_label[m.normalized_label(label)] == {source_id}:
+            selected[cid] = source_id
+    _, fresh = m.collect_feed(root, set(selected.values()), now)
+    return {cid: (TR3_GUIDE, fresh[source_id]) for cid, source_id in selected.items()
+            if source_id in fresh}
+
 def prepare(raw, locked, index, feeds, now, read=m.fetch, decode=m.image_decode):
     blocked=mandatory_category_blocks(locked)
     header, records=split_records(raw)
@@ -35,6 +59,8 @@ def prepare(raw, locked, index, feeds, now, read=m.fetch, decode=m.image_decode)
     for row,match in scoped:
         labels[match[0]].update(match[2])
     active={}
+    existing_ids = {row["tvg_id"] for row, match in scoped if row["tvg_id"] == match[0]}
+    guide_only = {}
     sources=[]
     for url in feeds:
         if not labels:
@@ -44,6 +70,8 @@ def prepare(raw, locked, index, feeds, now, read=m.fetch, decode=m.image_decode)
             root=m.feed_xml(payload)
             for cid,(_,programmes) in m.xmltv_name_matches(root,labels,now).items():
                 active.setdefault(cid,(url,programmes))
+            if url == TR3_GUIDE:
+                guide_only = existing_tr3_schedules(root, existing_ids, now)
             sources.append({"source":url,"status":"ok","sha256":checksum(payload)})
         except Exception as exc:
             error = str(exc)
@@ -79,7 +107,8 @@ def prepare(raw, locked, index, feeds, now, read=m.fetch, decode=m.image_decode)
         if row["tvg_id"]==cid or changes.get("tvg-id")==cid:
             guide_rows.append(dict(row,tvg_id=cid))
     result=header+b"".join(updated)
-    guide,_,_,programmes=m.build_guide(active,guide_rows,[])
+    # Reviewed operator schedules must never participate in assigning a missing ID.
+    guide,_,_,programmes=m.build_guide({**guide_only, **active},guide_rows,[])
     parts,manifest=parts_for(result,checksum(raw))
     guide_ids = {channel.get("id") for channel in guide.findall("channel")}
     coverage = {
