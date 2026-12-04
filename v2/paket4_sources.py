@@ -14,7 +14,7 @@ from v2.youtube_discovery import search
 from v2.block3_turkic_admission import PROVIDERS
 from v2.shared_url_safe_probe import vetted_target, PinnedHTTPS
 
-QUERIES=("turkish tv m3u","Türkiye TV m3u","TRT canlı yayın m3u")
+QUERIES=("turkish tv m3u","Türkiye TV m3u","TRT canlı yayın m3u","Türkiye IPTV M3U8","Türkiye TR IPTV playlist","turkish live TV m3u8")
 TARGET={"TR"}
 def get_json(url):
     """Bounded query support only for the existing GitHub metadata API."""
@@ -123,7 +123,7 @@ def gist():
         return observation(urls, failures, attempted)
     for item in items:
         for name,f in item.get("files",{}).items():
-            if re.search(r"(?i)(turk|türk|azer|kktc|kazak|uzbek|kyrgyz|trt)",name+" "+str(item.get("description") or "")) and re.search(r"(?i)\.(m3u8?|txt)$",name):
+            if re.search(r"(?i)(turk|türk|trt|türkiye|(?:^|[^a-z0-9])tr(?:[^a-z0-9]|$))",name+" "+str(item.get("description") or "")) and re.search(r"(?i)\.(m3u8?|txt)$",name):
                 attempted += 1
                 try:
                     urls.update(feed_urls(f["raw_url"],"gist.githubusercontent.com"))
