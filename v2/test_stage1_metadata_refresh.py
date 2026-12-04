@@ -43,6 +43,9 @@ class Stage1MetadataTests(unittest.TestCase):
                 "guide_channel_ids": int(expected), "records_with_programmes": int(expected),
             })
             self.assertEqual(receipt["sources"][-1]["error"], "ASSET_HTTP_404")
+            self.assertEqual(receipt["missing_id_reasons"], {
+                "verified_patch" if expected else "publisher_identity_unverified": 1,
+            })
 
     def test_publisher_batches_cover_following_pages_without_replay(self):
         from v2.stage1_metadata_refresh import publisher_batches
