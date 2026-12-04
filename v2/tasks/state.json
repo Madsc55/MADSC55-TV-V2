@@ -1558,7 +1558,11 @@
       ],
       "provider_run": 47355637984,
       "provider_job": 145120132576,
-      "provider_status": "in_progress_at_inspection"
+      "provider_status": "completed_with_incomplete_access",
+      "provider_open": [
+        "Codeberg rate limited",
+        "official TV 55 of 193 pages failed"
+      ]
     },
     "pr955": {
       "merged": true,
@@ -1578,6 +1582,31 @@
     "ibo693_acceptance": false,
     "section2_enabled": false,
     "hourly_schedule_changed": false,
-    "next": "Refresh active metadata evidence and verify provider receipt; then exact physical publication and IBO integrity."
+    "next": "Verify the EPG refresh after merge and obtain current IBO device evidence; resolve outstanding provider access before Section 1 closeout.",
+    "pr956": {
+      "merged": true,
+      "sha": "3514cb682c48f71866a279e8c8cb3478001b336e",
+      "main_checks": [
+        47358000094,
+        47357999847
+      ]
+    },
+    "current_metadata": {
+      "run": 47358000094,
+      "job": 145129971612,
+      "artifact": 15851124302,
+      "reviewed_records": 141,
+      "playlist_patches": 0,
+      "programmes": 61,
+      "expired_slots_removed": 6,
+      "future_slots_added": 6,
+      "epg_source_access": "7 of 8 observed",
+      "epg_physical_status": "proposed_by_this_PR"
+    },
+    "playlist_part_integrity": {
+      "verified": true,
+      "records": 18519,
+      "parts": 22
+    }
   }
 }
