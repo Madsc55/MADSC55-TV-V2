@@ -260,8 +260,23 @@ class SixSourceTests(unittest.TestCase):
         self.assertEqual(urls, {stream})
         self.assertEqual(report["status"], "OBSERVED")
         self.assertEqual([x.args[0] for x in reader.call_args_list], list(PUBLIC_LIST_DOCUMENTS))
-        self.assertEqual(len(report["documents"]), 2)
+        self.assertEqual(len(report["documents"]), len(PUBLIC_LIST_DOCUMENTS))
         with patch("v2.paket4_sources.fetch", return_value=b"#EXTM3U\n#EXT-X-VERSION:3\n"):
             urls, report = public_lists(({}, {}, {}))
         self.assertFalse(urls)
         self.assertEqual(report["status"], "INCOMPLETE")
+
+    def test_fixed_target_list_coverage_and_partial_failure(self):
+        from unittest.mock import patch
+        from v2.paket4_sources import public_lists, PUBLIC_LIST_DOCUMENTS
+        self.assertEqual(len(PUBLIC_LIST_DOCUMENTS), 7)
+        self.assertTrue(any(x.endswith("/languages/tur.m3u") for x in PUBLIC_LIST_DOCUMENTS))
+        for country in ("tr", "az", "tm", "kz", "uz", "kg"):
+            self.assertTrue(any(x.endswith("/countries/" + country + ".m3u") for x in PUBLIC_LIST_DOCUMENTS))
+        raw = b"#EXTM3U\n#EXTINF:-1,TV\nhttps://example.invalid/live.m3u8\n"
+        with patch("v2.paket4_sources.fetch", side_effect=[raw, ValueError("ASSET_HTTP_404")] + [raw]*5):
+            urls, receipt = public_lists(({}, {}, {}))
+        self.assertEqual(urls, {"https://example.invalid/live.m3u8"})
+        self.assertEqual(receipt["status"], "INCOMPLETE")
+        self.assertEqual(receipt["documents_configured"], 7)
+        self.assertEqual(len(receipt["documents"]), 6)
