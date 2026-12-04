@@ -189,3 +189,20 @@ class SixSourceTests(unittest.TestCase):
                 urls, details = official_tv(index)
                 self.assertEqual(details["pages_failed"], 0 if accepted else 1)
                 self.assertEqual(urls, {stream} if accepted else set())
+
+
+    def test_publisher_html_meta_charset(self):
+        from unittest.mock import patch
+        from v2.paket4_sources import official_tv
+        stream = "https://example.invalid/live.m3u8"
+        site = "https://example.invalid/"
+        index = directory_index([dict(id="A.tr",country="TR",name="Türk",website=site)],
+                                [dict(channel="A.tr",url=stream)],[])
+        with patch("v2.paket4_sources.vetted_target",return_value=("https","example.invalid",443,"8.8.8.8","/")), patch("v2.paket4_sources.PinnedHTTPS") as https:
+            res = https.return_value.getresponse.return_value
+            res.status = 200
+            res.getheader.side_effect = lambda name,default=None: "text/html" if name == "Content-Type" else default
+            res.read.return_value = '<meta charset="windows-1254"><title>Türk</title><video src="/live.m3u8"></video>'.encode("windows-1254")
+            urls, details = official_tv(index)
+            self.assertEqual(details["pages_failed"],0)
+            self.assertEqual(urls,{stream})
