@@ -283,7 +283,7 @@ class SixSourceTests(unittest.TestCase):
 
     def test_free_tv_requires_active_exact_turkish_feed(self):
         from unittest.mock import patch
-        from v2.paket4_sources import FREE_TV_TURKEY, free_tv_turkey
+        from v2.paket4_sources import FREE_TV_TURKEY, FREE_TV_MIRRORS, free_tv_turkey
         first, second = "https://example.invalid/a", "https://example.invalid/b"
         table = ("| # | Channel | Link | Logo | EPG id |\n"
                  f"| 1 | TV | [>]({first}) | | One.tr |\n"
@@ -292,12 +292,41 @@ class SixSourceTests(unittest.TestCase):
         feeds = {first: {"languages": ["tur"]}, second: {"languages": ["ara", "tur"]}}
         with patch("v2.paket4_sources.fetch", return_value=table.encode()) as read:
             urls, receipt = free_tv_turkey(index, feeds)
-            read.assert_called_once_with(FREE_TV_TURKEY, 500_000, 8)
+            self.assertEqual([call.args[0] for call in read.call_args_list], [FREE_TV_TURKEY, *FREE_TV_MIRRORS])
+            self.assertEqual([row["status"] for row in receipt["mirrors"]], ["MATCH", "MATCH"])
         self.assertEqual(urls, {first})
         self.assertEqual(receipt["active_rows"], 2)
         for altered in (table.replace("One.tr", "Wrong.tr"), table.replace("[>]", "[x]")):
             with patch("v2.paket4_sources.fetch", return_value=altered.encode()):
                 self.assertFalse(free_tv_turkey(index, feeds)[0])
+
+    def test_free_tv_mirror_evidence_is_independent(self):
+        from unittest.mock import patch
+        from hashlib import sha256
+        from v2.paket4_sources import FREE_TV_MIRRORS, free_tv_mirror_receipts
+        digest = sha256(b"canonical").hexdigest()
+        with patch("v2.paket4_sources.fetch", side_effect=[b"stale", ValueError("ASSET_HTTP_403")]):
+            rows = free_tv_mirror_receipts(digest, {})
+        self.assertEqual([r["status"] for r in rows], ["DIFFERENT", "INCOMPLETE"])
+        self.assertEqual(rows[1]["error"], "ASSET_HTTP_403")
+        with patch("v2.paket4_sources.fetch") as reader:
+            rows = free_tv_mirror_receipts(digest, set(FREE_TV_MIRRORS))
+            reader.assert_not_called()
+        self.assertTrue(all(not r["requested"] for r in rows))
+
+    def test_uzunmuhalefet_read_only_metadata(self):
+        from unittest.mock import patch
+        from v2.paket4_sources import UZUNMUHALEFET_LIST, uzunmuhalefet_receipt
+        url = "https://example.invalid/a"
+        data = ("#EXTM3U\n#EXTINF:-1,TV\n" + url + "\n").encode()
+        with patch("v2.paket4_sources.fetch", return_value=data) as reader:
+            hints, receipt = uzunmuhalefet_receipt(({}, {url: {("TV.tr", "SD")}}, {}))
+            reader.assert_called_once_with(UZUNMUHALEFET_LIST, 2_000_000, 8)
+        self.assertFalse(hints)
+        self.assertEqual(receipt["unique_catalogue_urls"], 1)
+        self.assertEqual(receipt["status"], "OBSERVED")
+        with patch("v2.paket4_sources.fetch", return_value=b"#EXTM3U\n#EXT-X-ENDLIST"):
+            self.assertEqual(uzunmuhalefet_receipt(({}, {}, {}))[1]["error"], "NOT_CHANNEL_LIST")
 
     def test_exact_feed_language_does_not_leak_to_siblings(self):
         from v2.paket4_sources import feed_language_index, target_stream

@@ -378,6 +378,31 @@ METADATA_PROVIDERS = PROVIDERS | {"public_lists"}
 FREE_TV_TURKEY = "https://raw.githubusercontent.com/Free-TV/IPTV/master/lists/turkey.md"
 
 
+FREE_TV_MIRRORS = (
+    "https://cdn.jsdelivr.net/gh/Free-TV/IPTV@master/lists/turkey.md",
+    "https://cdn.statically.io/gh/Free-TV/IPTV/master/lists/turkey.md",
+)
+
+
+def free_tv_mirror_receipts(source_digest, stream_index):
+    """Compare mirrors to this run's canonical document without consuming mirror links."""
+    from hashlib import sha256
+    reports = []
+    for source in FREE_TV_MIRRORS:
+        report = {"source": source, "requested": False}
+        if source in stream_index:
+            report["status"] = "SOURCE_IS_STREAM"
+        else:
+            report["requested"] = True
+            try:
+                digest = sha256(fetch(source, 500_000, 8)).hexdigest()
+                report.update(sha256=digest, status="MATCH" if digest == source_digest else "DIFFERENT")
+            except Exception as exc:
+                report.update(status="INCOMPLETE", error=error_reason(exc))
+        reports.append(report)
+    return reports
+
+
 def free_tv_turkey(index, feed_metadata):
     """Read the publisher's active table links without following them."""
     from hashlib import sha256
@@ -416,9 +441,42 @@ def free_tv_turkey(index, feed_metadata):
                 and all(target_channel({"languages": [language]}) for language in languages)
                 and not excluded_metadata(feed)):
             urls.add(url)
+    digest = sha256(raw).hexdigest()
+    mirrors = free_tv_mirror_receipts(digest, index[1]) if active_rows else []
     return urls, {"status": "OBSERVED" if active_rows else "INCOMPLETE",
-                  "source": FREE_TV_TURKEY, "sha256": sha256(raw).hexdigest(),
-                  "active_rows": active_rows, "requests_attempted": 1}
+                  "source": FREE_TV_TURKEY, "sha256": digest, "mirrors": mirrors,
+                  "active_rows": active_rows,
+                  "requests_attempted": 1 + sum(row["requested"] for row in mirrors)}
+
+
+UZUNMUHALEFET_LIST = "https://streams.uzunmuhalefet.com/lists/tr.m3u"
+
+
+def uzunmuhalefet_receipt(index):
+    """Observe the credited metadata document. Publication rights remain under review."""
+    from hashlib import sha256
+    from v2.owner_metadata_filter import excluded_record
+    source = UZUNMUHALEFET_LIST
+    report = {"source": source, "attribution": "UzunMuhalefet/Legal-IPTV",
+              "publication_review": "PENDING", "status": "INCOMPLETE", "requests_attempted": 0}
+    if source in index[1]:
+        return set(), {**report, "error": "SOURCE_IS_STREAM"}
+    try:
+        report["requests_attempted"] = 1
+        raw = fetch(source, 2_000_000, 8)
+        text = raw.decode("utf-8-sig")
+        if not text.lstrip().startswith("#EXTM3U") or re.search(r"(?im)^#EXT-X-", text):
+            raise ValueError("NOT_CHANNEL_LIST")
+        records = re.split(r"(?m)(?=^#EXTINF:)", text)[1:]
+        if not records:
+            raise ValueError("EMPTY_CHANNEL_LIST")
+        urls = {row["url"] for block in records if not excluded_record(block.encode())
+                for row in entries("#EXTM3U\n" + block)}
+        report.update(status="OBSERVED", sha256=sha256(raw).hexdigest(),
+                      rows=len(records), unique_catalogue_urls=sum(len(index[1].get(url, ())) == 1 for url in urls))
+    except Exception as exc:
+        report["error"] = error_reason(exc)
+    return set(), report
 
 
 def public_lists(index):
@@ -460,8 +518,8 @@ def collect(index, adapters=None, *, blocked=None, excluded_urls=None, feed_meta
     from hashlib import sha256
     blocked = set(blocked or ())
     excluded_urls = set(excluded_urls or ())
-    adapters=adapters or {"github":github,"gist":gist,"gitlab":lambda:federated("gitlab"),"codeberg":lambda:federated("codeberg"),"youtube":lambda:youtube(index),"official_tv":lambda:official_tv(index),"public_lists":lambda:public_lists(index),"free_tv":lambda:free_tv_turkey(index, feed_metadata)}
-    if set(adapters) not in (PROVIDERS, METADATA_PROVIDERS, METADATA_PROVIDERS | {"free_tv"}):
+    adapters=adapters or {"github":github,"gist":gist,"gitlab":lambda:federated("gitlab"),"codeberg":lambda:federated("codeberg"),"youtube":lambda:youtube(index),"official_tv":lambda:official_tv(index),"public_lists":lambda:public_lists(index),"free_tv":lambda:free_tv_turkey(index, feed_metadata),"uzunmuhalefet":lambda:uzunmuhalefet_receipt(index)}
+    if set(adapters) not in (PROVIDERS, METADATA_PROVIDERS, METADATA_PROVIDERS | {"free_tv"}, METADATA_PROVIDERS | {"free_tv", "uzunmuhalefet"}):
         raise ValueError("Required metadata providers missing")
     sources=defaultdict(set)
     status={}
