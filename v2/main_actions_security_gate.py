@@ -1136,6 +1136,16 @@ def audit(root=ROOT):
                         valid=False
                     if not valid:
                         errors["PLAYLIST"]=["USER_AUTHORIZED_CHANGE_MANIFEST_REQUIRED"]
+                        if isinstance(locals().get("spec"), dict) and spec.get("operation") == "rename":
+                            errors["PLAYLIST_RENAME_DIAGNOSTIC"] = {
+                                "base_sha256": hashlib.sha256(base).hexdigest(),
+                                "result_sha256": hashlib.sha256(b).hexdigest(),
+                                "header_equal": h0 == h1,
+                                "record_count_equal": len(r0) == len(r1),
+                                "all_records_have_http_url": all(x.startswith(b"#EXTINF:") and any(line.startswith((b"http://", b"https://")) for line in x.splitlines()[1:]) for x in r1),
+                                "exact_active_uppercase": safe_exact_active_uppercase(r0, r1),
+                                "changed_records": sum(x != y for x, y in zip(r0, r1)),
+                            }
 
 
     return {"schema":1,"status":"MAIN_WORKFLOW_FILE_LOCK_PASS" if not errors
