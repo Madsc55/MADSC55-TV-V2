@@ -1,7 +1,7 @@
 {
   "version": 1,
   "header_hex": "234558544d33550a",
-  "source_sha256": "322b3310701845b87a1cc279e3c0b3e23d271e095a982f5fafc4c53f67ff9621",
+  "source_sha256": "587e4310715c47d96061d8d9ff3dbffc53e89c2bdb221d39c2713298666b9659",
   "total_records": 18519,
   "entries": [
     {
@@ -85,14 +85,14 @@
     {
       "file": "0013.m3u",
       "group": "ANA ARŞİV",
-      "records": 20,
-      "sha256": "74132591611a55dca18d02845d3181ccbe11b72cc7e727f65917039cef5faf69"
+      "records": 18,
+      "sha256": "5b7b28767653d19663e8a845be5964117d3cfc1b3cf5db9f192efd696d4ba4c2"
     },
     {
       "file": "0014.m3u",
-      "group": "TÜRK ARŞİVİ (1)",
-      "records": 1,
-      "sha256": "ced1d3d36980af3269aee51e5cc38cfc8606714c6e309bbaeb7caa38f02bb7d2"
+      "group": "TÜRK ARŞİVİ (3)",
+      "records": 3,
+      "sha256": "e82c9826e231663372f9f75b76ef431f012e161215bcfe97fa4b65f7eeee20b3"
     },
     {
       "file": "0015.m3u",

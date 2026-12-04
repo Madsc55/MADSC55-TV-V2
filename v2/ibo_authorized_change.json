@@ -1,10 +1,10 @@
 {
-  "base_sha256": "322b3310701845b87a1cc279e3c0b3e23d271e095a982f5fafc4c53f67ff9621",
-  "result_sha256": "587e4310715c47d96061d8d9ff3dbffc53e89c2bdb221d39c2713298666b9659",
-  "operation": "metadata",
-  "request": "OWNER_DIRECT_COMMAND: active Package B metadata receipt 47286982855",
+  "base_sha256": "587e4310715c47d96061d8d9ff3dbffc53e89c2bdb221d39c2713298666b9659",
+  "result_sha256": "ede63223f3926c93cb463ed321828c26ec958b4a1dc7bf8711192e94f4b69857",
+  "operation": "move",
+  "request": "OWNER_DIRECT_COMMAND: ANA ARŞİV 1 ve 2. sıradaki kanalları TÜRK ARŞİVİ sonuna taşı",
   "channels": [
-    "24",
-    "180"
+    "YALAN",
+    "YALI ÇAPKINI"
   ]
 }
