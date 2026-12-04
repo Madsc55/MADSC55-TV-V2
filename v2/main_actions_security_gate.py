@@ -513,6 +513,28 @@ def safe_exact_yedekler_red_run(original, candidate):
     return count == 1562 and changed == 1048
 
 
+def safe_exact_active_uppercase(original, candidate):
+    """Only six explicitly reviewed display-name changes; all other bytes fixed."""
+    if len(original) != len(candidate):
+        return False
+    names = {b"Aras TV (576p) [Not 24/7]", b"Haber61 TV (720p) [Not 24/7]", b"TV Den (576p) [Not 24/7]"}
+    ids = {b"ArasTV.tr@SD", b"Haber61TV.tr@SD", b"TVDen.tr@SD"}
+    groups = ('🇹🇷 ULUSAL-HEPSİ (427)'.encode(), '📍 YEREL (72)'.encode())
+    seen = set()
+    for before, after in zip(original, candidate):
+        if before == after:
+            continue
+        head, sep, tail = before.partition(b"\n")
+        meta, comma, name = head.rpartition(b",")
+        matches = [(i, g) for i in ids for g in groups if b'tvg-id="'+i+b'"' in meta and b'group-title="'+g+b'"' in meta]
+        if len(matches) != 1 or matches[0] in seen or name not in names or not comma:
+            return False
+        if after != meta + comma + name.upper() + sep + tail:
+            return False
+        seen.add(matches[0])
+    return len(seen) == 6
+
+
 def safe_backup_display_rename(original, candidate):
     """Only deterministic YEDEKLER display-name edits; every other byte stable."""
     try:
@@ -1093,6 +1115,7 @@ def audit(root=ROOT):
                              (spec["operation"]=="rename" and spec["base_sha256"]=="67443efce853bb09793df69dc9c46ad36c47990df0c1d546daa14ea3b25e0cbc" and spec["result_sha256"]=="2e3565a4db92dfdc84208bb9926f5af501bb534f5c68e13be6f2acb8d8e9af90" and safe_exact_yedekler_quality_prefix(r0, r1)) or
                              (spec["operation"]=="rename" and spec["base_sha256"]=="265f368758e75c5b18bc1b936a9792fef36528ba486288ddb35e4e7e23775ecf" and spec["result_sha256"]=="67af0c018122420976376772d8d22683c95c8a8e344d0da1148feaec0d488723" and safe_exact_yedekler_red_run(r0, r1)) or
                              (spec["operation"]=="rename" and spec["base_sha256"]=="67af0c018122420976376772d8d22683c95c8a8e344d0da1148feaec0d488723" and spec["result_sha256"]=="265f368758e75c5b18bc1b936a9792fef36528ba486288ddb35e4e7e23775ecf" and safe_exact_yedekler_red_run(r1, r0)) or
+                             (spec["operation"]=="rename" and spec["base_sha256"]=="092c90bcd09ffbe8bda5c323bbeab81ee00e7c57a8d24efc4d62aba1b7e9cda0" and spec["result_sha256"]=="b7e46d2731d1ca851f9ac5cf8707d9af1246d2776b48751ca6e99a5d33dfdf19" and spec["channels"]==["ARAS TV (576P) [NOT 24/7]", "HABER61 TV (720P) [NOT 24/7]", "TV DEN (576P) [NOT 24/7]"] and safe_exact_active_uppercase(r0, r1)) or
                              (spec["operation"]=="rename" and safe_backup_display_rename(r0, r1)) or
                              (spec["operation"]=="rename" and spec["base_sha256"]=="0271e2cdddd09fcf06c5af33fcf0a17282b85eabfa1e0f9b42528213554f3e42" and spec["result_sha256"]=="579f18135e66dbb74cc340fc6665e6a4d48c21a9de454ac9f98691613488ac55" and safe_exact_turk_archive_uppercase(r0, r1)) or
                              (spec["operation"]=="rename" and spec["channels"]==["ערוץ 13"] and spec["base_sha256"]=="8f9ac2757e8c14c6ebbdd8a9fb39eb6dc3328196950ec48f9739905d47f7399e" and spec["result_sha256"]=="f973fd58558920a1a2fba76bde7ebf1be2a690c1115aa8cc03999595c0d6417f" and safe_exact_ana_566_move_uppercase(r0, r1)) or
@@ -1113,6 +1136,16 @@ def audit(root=ROOT):
                         valid=False
                     if not valid:
                         errors["PLAYLIST"]=["USER_AUTHORIZED_CHANGE_MANIFEST_REQUIRED"]
+                        if isinstance(locals().get("spec"), dict) and spec.get("operation") == "rename":
+                            errors["PLAYLIST_RENAME_DIAGNOSTIC"] = {
+                                "base_sha256": hashlib.sha256(base).hexdigest(),
+                                "result_sha256": hashlib.sha256(b).hexdigest(),
+                                "header_equal": h0 == h1,
+                                "record_count_equal": len(r0) == len(r1),
+                                "all_records_have_http_url": all(x.startswith(b"#EXTINF:") and any(line.startswith((b"http://", b"https://")) for line in x.splitlines()[1:]) for x in r1),
+                                "exact_active_uppercase": safe_exact_active_uppercase(r0, r1),
+                                "changed_records": sum(x != y for x, y in zip(r0, r1)),
+                            }
 
 
     return {"schema":1,"status":"MAIN_WORKFLOW_FILE_LOCK_PASS" if not errors
