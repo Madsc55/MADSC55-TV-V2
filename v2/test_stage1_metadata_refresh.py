@@ -17,6 +17,25 @@ class Stage1MetadataTests(unittest.TestCase):
         self.logos = [{"channel":"TV.tr","in_use":True,"url":"https://tv.example/logo.png"}]
         self.xml = b'<tv><channel id="TV.tr"/><programme channel="TV.tr" start="20261128110000 +0000" stop="20261128130000 +0000"><title>News</title></programme></tv>'
         self.page = b'<title>TV</title><video src="/live.m3u8"></video><img src="/logo.png" alt="TV">'
+    def test_package_b_requires_publisher_for_new_guide_id(self):
+        from unittest.mock import patch
+        from v2.package_b_active_metadata import prepare
+        raw=b'#EXTM3U\n#EXTINF:-1 group-title="HABER (1)" tvg-id="",TV\nhttps://tv.example/live.m3u8\n'
+        channels=[dict(self.channels[0],country="TR")]
+        index=directory_index(channels,self.streams,[])
+        guide_url="https://guide.example/guide.xml"
+        for page,expected in [(b"<title>TV</title>",False),(self.page,True)]:
+            def read(url,*args):
+                if url==guide_url:
+                    return self.xml
+                self.assertEqual(url,"https://tv.example/")
+                return page
+            with patch("v2.package_b_active_metadata.mandatory_category_blocks",return_value=set()):
+                result,_,_,_,receipt=prepare(raw,b"fixture",index,[guide_url],self.now,read=read)
+            self.assertEqual(b'tvg-id="TV.tr"' in result,expected)
+            self.assertEqual(bool(receipt["patches"]),expected)
+            self.assertFalse(receipt["published"])
+
     def test_publisher_batches_cover_following_pages_without_replay(self):
         from v2.stage1_metadata_refresh import publisher_batches
         groups = range(1636)
