@@ -14,6 +14,52 @@ from v2.block2_metadata_commands import edit_record
 from v2.channel_command_engine import parts_for
 from v2.playlist_parts_manager import split_records, checksum
 
+TR3_GUIDE = "https://epgshare01.online/epgshare01/epg_ripper_TR3.xml.gz"
+TR3_EXISTING_IDS = {
+    "ASTV.tr@SD": ("AS.TV.tr", "AS TV"),
+    "DiyanetTV.tr@SD": ("DİYANET.TV.tr", "DİYANET TV"),
+    "KanalV.tr@SD": ("KANAL.V.tr", "KANAL V"),
+    "TRTEBA.tr@SD": ("TRT.EBA.tr", "TRT EBA"),
+}
+
+def existing_tr3_schedules(root, existing_ids, now):
+    """Reviewed operator aliases apply only to already assigned exact feed IDs."""
+    by_label = defaultdict(set)
+    for channel in root.findall("channel"):
+        for label in channel.findall("display-name"):
+            if label.text:
+                by_label[m.normalized_label(label.text)].add(channel.get("id"))
+    selected = {}
+    for cid in existing_ids & TR3_EXISTING_IDS.keys():
+        source_id, label = TR3_EXISTING_IDS[cid]
+        if by_label[m.normalized_label(label)] == {source_id}:
+            selected[cid] = source_id
+    _, fresh = m.collect_feed(root, set(selected.values()), now)
+    return {cid: (TR3_GUIDE, fresh[source_id]) for cid, source_id in selected.items()
+            if source_id in fresh}
+
+def verify_metadata_transaction(raw, result, parts, manifest, patches):
+    """Verify exact record conservation before staging the canonical transaction."""
+    old_header, old = split_records(raw)
+    new_header, new = split_records(result)
+    if old_header != new_header or len(old) != len(new):
+        raise ValueError("IBO_RECORD_CONSERVATION")
+    by_pos = {p["position"]: p for p in patches}
+    if len(by_pos) != len(patches) or any(not 1 <= pos <= len(old) for pos in by_pos):
+        raise ValueError("IBO_INVALID_PATCH_POSITION")
+    for pos, (before, after) in enumerate(zip(old, new), 1):
+        patch = by_pos.get(pos)
+        if patch is None:
+            if before != after:
+                raise ValueError("IBO_UNRELATED_RECORD_CHANGED")
+            continue
+        if checksum(before) != patch["record_sha256"] or not set(patch["changes"]) <= {"tvg-id", "tvg-logo"}:
+            raise ValueError("IBO_INVALID_METADATA_PATCH")
+        if edit_record(before, patch["changes"]) != after:
+            raise ValueError("IBO_RECORD_FORMAT_CHANGED")
+    if bytes.fromhex(manifest["header_hex"]) + b"".join(parts[e["file"]] for e in manifest["entries"]) != result:
+        raise ValueError("IBO_PARTS_MISMATCH")
+
 def prepare(raw, locked, index, feeds, now, read=m.fetch, decode=m.image_decode):
     blocked=mandatory_category_blocks(locked)
     header, records=split_records(raw)
@@ -35,6 +81,8 @@ def prepare(raw, locked, index, feeds, now, read=m.fetch, decode=m.image_decode)
     for row,match in scoped:
         labels[match[0]].update(match[2])
     active={}
+    existing_ids = {row['tvg_id'] for row, match in scoped if row['tvg_id'] == match[0]}
+    guide_only = {}
     sources=[]
     for url in feeds:
         if not labels:
@@ -44,6 +92,8 @@ def prepare(raw, locked, index, feeds, now, read=m.fetch, decode=m.image_decode)
             root=m.feed_xml(payload)
             for cid,(_,programmes) in m.xmltv_name_matches(root,labels,now).items():
                 active.setdefault(cid,(url,programmes))
+            if url == TR3_GUIDE:
+                guide_only = existing_tr3_schedules(root, existing_ids, now)
             sources.append({"source":url,"status":"ok","sha256":checksum(payload)})
         except Exception as exc:
             error = str(exc)
@@ -92,8 +142,9 @@ def prepare(raw, locked, index, feeds, now, read=m.fetch, decode=m.image_decode)
         if row["tvg_id"]==cid or changes.get("tvg-id")==cid:
             guide_rows.append(dict(row,tvg_id=cid))
     result=header+b"".join(updated)
-    guide,_,_,programmes=m.build_guide(active,guide_rows,[])
+    guide,_,_,programmes=m.build_guide({**guide_only, **active},guide_rows,[])
     parts,manifest=parts_for(result,checksum(raw))
+    verify_metadata_transaction(raw,result,parts,manifest,patches)
     guide_ids = {channel.get("id") for channel in guide.findall("channel")}
     coverage = {
         "missing_logo_before": sum(not row["logo"] for row, _ in scoped),
@@ -118,6 +169,10 @@ def main():
     (args.output/"receipt.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
     if report["programmes"]:
         ET.ElementTree(guide).write(args.output/"madsc-epg.xml",encoding="utf-8",xml_declaration=True)
+    # Stage only the exact existing canonical name and its parts, never a second playlist.
+    if report["patches"]:
+        from foreign_archive_apply import materialize
+        materialize(args.output / "canonical-transaction", (result, report, parts, manifest))
     print(json.dumps({k:v for k,v in report.items() if k!="patches"},ensure_ascii=False))
     if m.PLAYLIST.read_bytes()!=raw:
         raise ValueError("Canonical playlist changed during metadata preparation")
