@@ -230,3 +230,7 @@ YABANCI ARŞİVİ içindeki Türk/Türkî arama, tespit, kopyalama, taşıma ve 
 
 ### 2026-12-04 — Paket B başlangıcı
 Paket A entegrasyonları kuruldu; dış sağlayıcı erişim eksikleri açık kaydedildi (son metadata koşusu 47220224190). Güncel main üzerinden yalnız aktif Türk/Türkî TV kayıtları için eksik logo, tvg-id ve güncel XMLTV kanıtı hazırlanacak. Pasif/arşiv kapsamı dışarıda. Fiziksel uygulama kanıtı olmadan B kapatılmaz. Yeni işler güncel main üzerinden açılır; eski PR dalları kullanılmaz, mevcut güncel PR mükerrer açılmaz. B kabulü sonrası C; D kapalı.
+
+
+### 2026-12-04 — Nihai sahip emri: iki bölüm
+Bölüm 1 sırası: (1–9) altı kaynak erişimi, metadata filtreleri, saatlik fiziksel YEDEKLER ekleme, büyük harf ve ölçülmüş kalite etiketi altyapısı; (10–18) gerçek OWNER işlemleri ve aktif hedef logo/tvg-id/XMLTV fiziksel güncelleme; (19–21,34–36) #693 biçim, tek ayrıştırılamayan kayıt, canonical parts bütünlüğü, saatlik otomasyon ve eski 34/63 görev teknik mutabakatı. Eski kayıtların kanıtsız kapanışları açık kalır, iptal edilmiş arşiv kapsamı geri açılmaz. Bölüm 2 (22–33 ve canlı kabul gerektiren eski maddeler) yalnız yeni açık sahip emriyle. Ölçülmemiş çözünürlük etiketi uydurulmaz. Bölüm 1 gerçek kabulünden sonra saatlik kurulum durdurulur; #905 ancak gerçek kanıtla kapatılır. Her adım güncel main temelli gerçek uygulama PR'ı, aynı head iki kapı PASS, merge ve fiziksel kabul gerektirir. İlk değişiklik yeni metadata adaylarının büyük harf normalizasyonudur; kaynak erişimi ve diğer kabul maddeleri henüz açık.
