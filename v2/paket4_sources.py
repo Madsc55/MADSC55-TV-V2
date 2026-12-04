@@ -32,10 +32,10 @@ def get_json(url):
     try:
         headers = {"Accept": "application/vnd.github+json",
                    "Accept-Encoding": "identity", "User-Agent": "MADSC55-TV-V2-Metadata/1.0"}
-        token = os.environ.get("PACKAGE_A_GITHUB_READ_TOKEN")
+        token = os.environ.get("PACKAGE_A_GIST_READ_TOKEN") if p.path == "/gists/public" else os.environ.get("PACKAGE_A_GITHUB_READ_TOKEN")
         # Repository-scoped Actions tokens do not grant Gist permissions.
-        # Public Gist listing must use the documented unauthenticated endpoint.
-        if token and p.path != "/gists/public":
+        # Use a separately provisioned Gist credential if available; otherwise public access.
+        if token:
             headers["Authorization"] = "Bearer " + token
         conn.request("GET", path, headers=headers)
         res = conn.getresponse()
@@ -133,14 +133,16 @@ def federated(provider):
             failures["query:" + re.sub(r"[^A-Za-z0-9_]", "", str(entry.get("reason","UNKNOWN")))[:60]] += 1
     for entry in result["errors"]:
         failures["source:" + re.sub(r"[^A-Za-z0-9_]", "", str(entry.get("error","UNKNOWN")))[:60]] += 1
+    if result.get("rate_limited"):
+        failures["RATE_LIMITED"] += 1
     if result["status"] != "ok" and not failures:
         failures["PROVIDER_INCOMPLETE"] += 1
-    for source in result["sources"][:8]:
+    for source in ([] if result.get("rate_limited") else result["sources"][:8]):
         try:
             urls.update(feed_urls(source["url"],"gitlab.com" if provider=="gitlab" else "codeberg.org"))
         except Exception as exc:
             failures["feed:" + error_reason(exc)] += 1
-    return observation(urls, failures, result["queries_checked"] + min(8,len(result["sources"])))
+    return observation(urls, failures, result["queries_checked"] + (0 if result.get("rate_limited") else min(8,len(result["sources"]))))
 
 
 def youtube(index):
