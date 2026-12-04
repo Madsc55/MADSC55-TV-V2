@@ -4,6 +4,23 @@ from v2.stage1_metadata_refresh import directory_index
 from v2.block3_turkic_admission import PROVIDERS
 
 class SixSourceTests(unittest.TestCase):
+    def test_collect_preserves_safe_provider_error_without_leaking_details(self):
+        def throttled():
+            raise ValueError("ASSET_HTTP_429")
+
+        def sensitive():
+            raise ValueError("unexpected https://example.invalid/private?token=secret")
+
+        adapters = {provider: lambda: set() for provider in PROVIDERS}
+        adapters["github"] = throttled
+        adapters["gist"] = sensitive
+        rows, receipts = collect(({}, {}, {}), adapters)
+        self.assertEqual(rows, [])
+        self.assertEqual(receipts["github"]["error"], "ASSET_HTTP_429")
+        self.assertEqual(receipts["gist"]["error"], "ValueError")
+        self.assertEqual(receipts["github"]["status"], "INCOMPLETE")
+        self.assertEqual(receipts["youtube"]["status"], "OBSERVED")
+
     def test_six_sources_exact_target_only_and_failure(self):
         good="https://example.invalid/clear.m3u8"
         foreign="https://example.invalid/foreign.m3u8"
