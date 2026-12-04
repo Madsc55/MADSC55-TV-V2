@@ -14,8 +14,8 @@ from v2.youtube_discovery import search
 from v2.block3_turkic_admission import PROVIDERS
 from v2.shared_url_safe_probe import vetted_target, PinnedHTTPS
 
-QUERIES=("turkish tv m3u","azerbaijan tv m3u","kktc tv m3u","turkmenistan tv m3u","kazakhstan tv m3u","uzbekistan tv m3u","kyrgyzstan tv m3u")
-TARGET={"TR","AZ","CY-NORTH","TM","KZ","UZ","KG"}
+QUERIES=("turkish tv m3u","Türkiye TV m3u","TRT canlı yayın m3u")
+TARGET={"TR"}
 def get_json(url):
     """Bounded query support only for the existing GitHub metadata API."""
     p = urlsplit(url)
@@ -169,7 +169,7 @@ def youtube(index):
     from v2.stage1_metadata_refresh import normalized_label
     hints=set()
     failures=Counter()
-    queries=("TRT resmi canlı yayın","Azərbaycan rəsmi canlı yayım","KKTC BRT resmi canlı yayın","Türkmenistan resmi TV","Қазақстан ресми телеарна","O‘zbekiston rasmiy telekanal","Кыргызстан расмий телеканал")
+    queries=("TRT resmi canlı yayın","Türkiye resmi TV canlı yayın")
     for q in queries:
         try:
             rows,error=search(q)
