@@ -104,7 +104,7 @@ http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ
 https://hnpsechtsc.turknet.ercdn.net/xpnvudnlsv/cnbc-e/cnbc-e.m3u8
 #EXTINF:-1 tvg-id="" tvg-name="TV4" tvg-logo="https://i.postimg.cc/FKkHW8KK/tv4.png" group-title="🇹🇷 ULUSAL-HEPSİ (427)",TV4 1080P FHD
 https://turkmedya-live.ercdn.net/tv4/tv4_1080p.m3u8
-#EXTINF:-1 tvg-id="" tvg-name="TV4 2" tvg-logo="https://i.postimg.cc/FKkHW8KK/tv4.png" group-title="🇹🇷 ULUSAL-HEPSİ (427)",TV4 2 720P HD
+#EXTINF:-1 tvg-id="TV4.tr@SD" tvg-name="TV4 2" tvg-logo="https://i.postimg.cc/FKkHW8KK/tv4.png" group-title="🇹🇷 ULUSAL-HEPSİ (427)",TV4 2 720P HD
 https://turkmedya-live.ercdn.net/tv4/tv4.m3u8
 #EXTINF:-1 tvg-id="4nu4fjjhm0y6wqm" tvg-name="BLOOMBERG HT" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/bloomberg-ht-tr.png" group-title="🇹🇷 ULUSAL-HEPSİ (427)",BLOOMBERG HT 1080P FHD
 https://tv.ensonhaber.com/bloomberght/bloomberght_1080p.m3u8

@@ -7,10 +7,68 @@ from pathlib import Path
 from datetime import datetime, timezone
 from v2.stage1_metadata_refresh import active_metadata_group, attr, feed_xml, collect_feed, public_asset
 from v2.owner_metadata_filter import excluded_record
-from v2.package_a_transaction import mandatory_category_blocks
-from v2.block2_metadata_commands import edit_record
 from v2.channel_command_engine import parts_for, record_url
 from v2.playlist_parts_manager import PLAYLIST, PARTS, split_records, category, checksum
+
+from urllib.parse import urlsplit
+
+def mandatory_category_blocks(locked_inventory):
+    """Read only the existing exclusion identities; never probe or change them."""
+    HISTORICAL_MANIFEST_SHA256 = "b001bf48f07437e9ae67ed9f73b12ea9cfcab653523973435cf3b1cee3c31fcc"
+    import re
+    if not isinstance(locked_inventory, bytes) or checksum(locked_inventory) != HISTORICAL_MANIFEST_SHA256:
+        raise ValueError("Missing or invalid pinned 685 exclusion inventory")
+    queue = json.loads(locked_inventory)["retry_queue"]
+    hashes = [row["url_sha256"] for row in queue]
+    if len(hashes) != 685 or any(not isinstance(h, str) or not re.fullmatch(r"[a-f0-9]{64}", h) for h in hashes):
+        raise ValueError("Incomplete locked inventory")
+    quarantine = json.loads((Path(__file__).resolve().parent / "archives/test001_quarantined_48.json").read_text())["entries"]
+    if len(quarantine) != 48 or any(not isinstance(row.get("url"), str) or not row["url"] for row in quarantine):
+        raise ValueError("Incomplete quarantine")
+    return set(hashes) | {checksum(row["url"].encode()) for row in quarantine}
+
+def field(value):
+    if not isinstance(value,str) or not value.strip() or any(ord(c)<32 or c in '"' for c in value):
+        raise ValueError("Invalid metadata field")
+    return value
+
+def url(value):
+    field(value)
+    p=urlsplit(value)
+    if p.scheme not in ("http","https") or not p.hostname or p.username or p.password:
+        raise ValueError("Invalid URL")
+    return value
+
+def edit_record(record, changes):
+    head, sep, body=record.partition(b"\n")
+    if not sep or b"," not in head:
+        raise ValueError("Invalid record")
+    meta,_,name=head.rpartition(b",")
+    if set(changes)-{"name","url","tvg-logo","tvg-id"}:
+        raise ValueError("Unsupported edit")
+    for attr in ("tvg-logo","tvg-id"):
+        if attr in changes:
+            value=field(changes[attr]).encode()
+            pattern=re.compile(rb'(?<![\w-])'+attr.encode()+rb'="[^"]*"')
+            matches=list(pattern.finditer(meta))
+            if len(matches)>1:
+                raise ValueError("Ambiguous attribute")
+            replacement=attr.encode()+b'="'+value+b'"'
+            meta=pattern.sub(lambda _:replacement,meta) if matches else meta+b" "+replacement
+    if "name" in changes:
+        name=field(changes["name"]).encode()
+        if b"," in name:
+            raise ValueError("Ambiguous display name")
+    if "url" in changes:
+        old=record_url(record).encode()
+        lines=body.splitlines(keepends=True)
+        indices=[i for i,line in enumerate(lines) if line.strip()==old]
+        if len(indices)!=1:
+            raise ValueError("Ambiguous URL")
+        i=indices[0]
+        lines[i]=url(changes["url"]).encode()+ (b"\r\n" if lines[i].endswith(b"\r\n") else b"\n")
+        body=b"".join(lines)
+    return meta+b","+name+sep+body
 
 RUN="47286982855"
 BASE="322b3310701845b87a1cc279e3c0b3e23d271e095a982f5fafc4c53f67ff9621"

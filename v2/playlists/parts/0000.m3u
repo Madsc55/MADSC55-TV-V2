@@ -44,7 +44,7 @@ https://livetv.radyotvonline.net/kanal7live/ulketv/chunklist.m3u8
 http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/6934/index.m3u8
 #EXTINF:-1 tvg-id="" tvg-name="TV4" tvg-logo="https://i.postimg.cc/FKkHW8KK/tv4.png" group-title="⭐ FAVORİLER (65)",TV4 1080P FHD
 https://turkmedya-live.ercdn.net/tv4/tv4_1080p.m3u8
-#EXTINF:-1 tvg-id="" tvg-name="TV4 2" tvg-logo="https://i.postimg.cc/FKkHW8KK/tv4.png" group-title="⭐ FAVORİLER (65)",TV4 2 720P HD
+#EXTINF:-1 tvg-id="TV4.tr@SD" tvg-name="TV4 2" tvg-logo="https://i.postimg.cc/FKkHW8KK/tv4.png" group-title="⭐ FAVORİLER (65)",TV4 2 720P HD
 https://turkmedya-live.ercdn.net/tv4/tv4.m3u8
 #EXTINF:-1 tvg-id="nyz5s8p798n9cqg" tvg-name="NTV" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/ntv-tr.png" group-title="⭐ FAVORİLER (65)",NTV 1080P FHD
 https://dogus.daioncdn.net/ntv/ntv.m3u8?app=ntv_web
