@@ -1639,5 +1639,21 @@
       "current_ibo_counts_confirmed": false,
       "issue": "https://github.com/Madsc55/MADSC55-TV-V2/issues/693"
     }
+  },
+  "owner_addendum_20261204_tr_discovery": {
+    "status": "pending",
+    "section": 1,
+    "insert_at": "existing discovery step; preserve ongoing work",
+    "items": [
+      "TR-37: General live-TV websites: discover authorized public Turkish TV M3U8 URL metadata without requesting streams or bypassing restrictions.",
+      "TR-38: Public IPTV/M3U/M3U8/TR/Türkiye Turkish playlist websites and repositories: automatic metadata discovery, provenance, TR-only identity, dedup and existing exclusions.",
+      "TR-39: Integrate both sources into existing hourly Section 1 discovery, bounded retry and provisional YEDEKLER publication; no live media tests.",
+      "TR-40: Resolve Codeberg throttling, official TV 55/193 page failures, intermittent Gist access; verify provider acceptance.",
+      "TR-41: Complete active TR-only logo/tvg-id/XMLTV physical acceptance, unresolved mappings and hourly metadata refresh.",
+      "TR-42: Reconcile #693 current device evidence, single unparseable record, authorized owner transaction and ledger/final integrity acceptance; preserve protected archives."
+    ],
+    "section2_enabled": false,
+    "scope": "TR only; authorized public metadata; no archive changes; no stream tests",
+    "hourly_schedule_unchanged": true
   }
 }
