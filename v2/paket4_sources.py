@@ -411,7 +411,10 @@ def free_tv_turkey(index, feed_metadata):
             continue
         # The Turkey table includes services broadcasting in other languages.
         feed = (feed_metadata or {}).get(url, {})
-        if target_channel({"languages": feed.get("languages")}) and not excluded_metadata(feed):
+        languages = feed.get("languages")
+        if (isinstance(languages, list) and languages
+                and all(target_channel({"languages": [language]}) for language in languages)
+                and not excluded_metadata(feed)):
             urls.add(url)
     return urls, {"status": "OBSERVED" if active_rows else "INCOMPLETE",
                   "source": FREE_TV_TURKEY, "sha256": sha256(raw).hexdigest(),
