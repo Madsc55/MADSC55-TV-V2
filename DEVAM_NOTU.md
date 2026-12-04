@@ -1761,3 +1761,7 @@ YABANCI ARŞİVİ içindeki Türk/Türkî arama, tespit, kopyalama, taşıma ve 
 
 ### 2026-12-04 — Paket B başlangıcı
 Paket A entegrasyonları kuruldu; dış sağlayıcı erişim eksikleri açık kaydedildi (son metadata koşusu 47220224190). Güncel main üzerinden yalnız aktif Türk/Türkî TV kayıtları için eksik logo, tvg-id ve güncel XMLTV kanıtı hazırlanacak. Pasif/arşiv kapsamı dışarıda. Fiziksel uygulama kanıtı olmadan B kapatılmaz. Yeni işler güncel main üzerinden açılır; eski PR dalları kullanılmaz, mevcut güncel PR mükerrer açılmaz. B kabulü sonrası C; D kapalı.
+
+
+### 2026-12-04 — Bölüm 1 doğrulama ara kaydı
+#941 merge d7ae7b07775d48264c89621035e0aa79bfbd71a4, PR CI 47301920694/47301920625 PASS. #954 merge 44706bb276095d6037c23ac5ebe966be56c58f70, PR CI 47354727505/47354727506 PASS, main security 47355637962 PASS; main metadata job 145120132576 in progress at inspection. #955 merge 77044387bd8ed1c0f9e0c5c1655d06e3f199594e, PR CI 47356088619/47356088614 PASS: missing EPG IDs require independent publisher evidence. Historical #940 physical receipt: two metadata records, 61 programmes, zero deletions; not full current acceptance. Refresh active metadata receipt on reviewed main using [package-b-active-metadata]. No new playlist, archive changes or live media checks. Section 1 remains OPEN: provider access, current physical logo/EPG, #693 and final integrity/ledger reconciliation not fully verified. Section 2 remains disabled pending explicit owner order. Hourly schedule unchanged.

@@ -1540,5 +1540,44 @@
     ],
     "stop_after": "C",
     "foreign_archive_work": "cancelled_by_owner_20261203"
+  },
+  "section1_evidence_20261204": {
+    "status": "in_progress",
+    "pr941": {
+      "merged": true,
+      "checks": [
+        47301920694,
+        47301920625
+      ]
+    },
+    "pr954": {
+      "merged": true,
+      "checks": [
+        47354727505,
+        47354727506
+      ],
+      "provider_run": 47355637984,
+      "provider_job": 145120132576,
+      "provider_status": "in_progress_at_inspection"
+    },
+    "pr955": {
+      "merged": true,
+      "checks": [
+        47356088619,
+        47356088614
+      ],
+      "scope": "independent publisher evidence for new EPG IDs"
+    },
+    "prior_physical": {
+      "pr": 940,
+      "records": 2,
+      "programmes": 61,
+      "deleted": 0
+    },
+    "current_physical_acceptance": false,
+    "ibo693_acceptance": false,
+    "section2_enabled": false,
+    "hourly_schedule_changed": false,
+    "next": "Refresh active metadata evidence and verify provider receipt; then exact physical publication and IBO integrity."
   }
 }
