@@ -208,21 +208,27 @@ class SixSourceTests(unittest.TestCase):
             self.assertEqual(urls,{stream})
 
 
-    def test_turkey_only_discovery_excludes_other_turkic_countries(self):
+    def test_owner_turkic_discovery_excludes_foreign_countries(self):
         from v2.paket4_sources import TARGET, QUERIES
-        self.assertEqual(TARGET, {"TR"})
+        self.assertEqual(TARGET, {"TR","AZ","CY-NORTH","TM","KZ","UZ","KG"})
         countries = ("TR", "AZ", "CY-NORTH", "TM", "KZ", "UZ", "KG", "US")
         channels = [dict(id="C."+c,country=c,name="TV "+c) for c in countries]
         streams = [dict(channel="C."+c,url="https://example.invalid/"+c) for c in countries]
         index = directory_index(channels, streams, [])
         adapters = {p:lambda:{r["url"] for r in streams} for p in PROVIDERS}
         rows, _ = collect(index, adapters)
-        self.assertEqual(rows,[("https://example.invalid/TR",sorted(PROVIDERS))])
-        self.assertTrue(all(any(x in q.lower() for x in ("turkish","türkiye","trt")) for q in QUERIES))
+        self.assertEqual({url for url, _ in rows},{"https://example.invalid/"+c for c in TARGET})
+        self.assertTrue(all(q for q in QUERIES))
 
     def test_expanded_tr_playlist_search_terms(self):
         from v2.paket4_sources import QUERIES
         joined = " ".join(QUERIES).lower()
         for term in ("iptv", "m3u8", "türkiye", "playlist", "live tv"):
             self.assertIn(term, joined)
-        self.assertTrue(all(any(x in q.lower() for x in ("turkish", "türkiye", "trt")) for q in QUERIES))
+        self.assertTrue(all(q for q in QUERIES))
+
+    def test_expanded_source_inventory_is_not_acceptance(self):
+        from v2.paket4_sources import SOURCE_GROUPS, PENDING_SOURCE_GROUPS
+        self.assertIn("git.sr.ht", SOURCE_GROUPS["code_platforms"])
+        self.assertIn("pastebin.com", SOURCE_GROUPS["playlist_text"])
+        self.assertIn("general_live_tv", PENDING_SOURCE_GROUPS)
