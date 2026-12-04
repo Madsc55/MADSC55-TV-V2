@@ -1427,8 +1427,8 @@
   "owner_four_package_execution_20261203": {
     "version": 1,
     "source": "2026-12-03 inventory, section 9; owner instruction",
-    "current_package": "B",
-    "phase": "active_metadata_receipt_preparation",
+    "current_package": "C",
+    "phase": "device_visibility_evidence_pending",
     "packages": {
       "A": {
         "items": [
@@ -1448,7 +1448,7 @@
           7,
           8
         ],
-        "status": "in_progress",
+        "status": "physical_partial_metadata_published",
         "scope": "Active Turkish/Turkic logo, 25 candidate tvg-id mappings, XMLTV and hourly metadata-only checks."
       },
       "C": {
@@ -1456,7 +1456,7 @@
           14,
           15
         ],
-        "status": "pending",
+        "status": "in_progress",
         "scope": "Issue 693 evidence-based formatting repair in authorized scope only; canonical playlist and parts integrity. Do not assume cause or alter protected archives."
       },
       "D": {
@@ -1529,7 +1529,22 @@
       "owner_copy_added": 187,
       "owner_copy_deleted": 0,
       "owner_copy_live_tests": 0,
-      "package_a_latest_metadata_run": 47220224190
+      "package_a_latest_metadata_run": 47220224190,
+      "package_b": {
+        "pr": 940,
+        "merge": "85088ded548bbf3d407c07a591fb318e4b2f9977",
+        "main_ci": [
+          47294837606,
+          47294837705,
+          47294837682,
+          47294837723
+        ],
+        "receipt_run": 47286982855,
+        "changed_records": 2,
+        "programmes": 61,
+        "deleted": 0,
+        "remaining": "Unresolved metadata coverage and recurring publication not fully verified"
+      }
     },
     "permanent_owner_rules_20261203": [
       "Mevcut engelleme listeleri ve koruma kayıtları sessizce uygulanır; kullanıcı mesajlarında sayıları veya koruma adlarını tekrarlama.",
