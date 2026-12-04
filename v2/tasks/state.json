@@ -1558,7 +1558,8 @@
       ],
       "provider_run": 47355637984,
       "provider_job": 145120132576,
-      "provider_status": "in_progress_at_inspection"
+      "provider_status": "completed_with_partial_provider_access",
+      "provider_evidence": "https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/47355637984/job/145120132576"
     },
     "pr955": {
       "merged": true,
@@ -1578,6 +1579,48 @@
     "ibo693_acceptance": false,
     "section2_enabled": false,
     "hourly_schedule_changed": false,
-    "next": "Refresh active metadata evidence and verify provider receipt; then exact physical publication and IBO integrity."
+    "next": "Measure TR-only Logo/EPG coverage, apply verified fields and reconcile current IBO device counts with the canonical playlist.",
+    "pr956": {
+      "merge_commit": "3514cb682c48f71866a279e8c8cb3478001b336e",
+      "offline_ci": 47358000094,
+      "production_security_gate": 47357999847,
+      "metadata_job": "https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/47358000094/job/145129971612",
+      "receipt": "https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/47358000094/artifacts/15851124302",
+      "active_rows_examined_before_country_scope_change": 141,
+      "sources_ok": 7,
+      "sources_total": 8,
+      "programmes": 61,
+      "playlist_patches": 0
+    },
+    "current_guide": {
+      "file": "madsc-epg.xml",
+      "sha256": "76a8a53e45ee3a5dc38f67ba7307d028dc424a199f32fb73bc89258192d51432",
+      "receipt": "https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/47358000094/artifacts/15851124302",
+      "channel_ids": [
+        "TV4.tr@SD"
+      ],
+      "active_playlist_positions": [
+        24,
+        180
+      ],
+      "programmes": 61
+    },
+    "metadata_scope": "Active TV stations identified by directory country TR. Archive and backup categories excluded.",
+    "ibo_file_evidence": {
+      "playlist_sha256": "092c90bcd09ffbe8bda5c323bbeab81ee00e7c57a8d24efc4d62aba1b7e9cda0",
+      "parts_match_canonical": true,
+      "part_count": 22,
+      "record_count": 18519,
+      "category_count": 16,
+      "counts": {
+        "BELGESEL": 19,
+        "YEDEKLER": 1708,
+        "ANA ARŞİV": 1
+      },
+      "other_iptv_app_counts_match": true,
+      "owner_reports_same_category_order_in_ibo": true,
+      "current_ibo_counts_confirmed": false,
+      "issue": "https://github.com/Madsc55/MADSC55-TV-V2/issues/693"
+    }
   }
 }
