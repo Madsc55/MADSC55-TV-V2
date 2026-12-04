@@ -40,6 +40,13 @@ def get_json(url):
         conn.request("GET", path, headers=headers)
         res = conn.getresponse()
         if res.status != 200:
+            if res.status in (403, 429):
+                remaining = res.getheader("X-RateLimit-Remaining")
+                retry_after = res.getheader("Retry-After")
+                if res.status == 429 or remaining == "0" or retry_after:
+                    raise ValueError("API_RATE_LIMITED")
+                if p.path == "/gists/public":
+                    raise ValueError("GIST_AUTH_FORBIDDEN" if token else "GIST_PUBLIC_FORBIDDEN")
             raise ValueError("API_HTTP_" + str(res.status))
         if res.getheader("Content-Encoding", "identity").lower() != "identity":
             raise ValueError("API_ENCODING_UNSUPPORTED")
@@ -81,7 +88,7 @@ def github():
             items = data["items"][:3]
         except Exception as exc:
             failures["search:" + error_reason(exc)] += 1
-            if error_reason(exc) in ("API_HTTP_403", "API_HTTP_429"):
+            if error_reason(exc) in ("API_HTTP_403", "API_HTTP_429", "API_RATE_LIMITED"):
                 break
             continue
         for item in items:

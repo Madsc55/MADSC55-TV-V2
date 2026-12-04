@@ -152,3 +152,22 @@ class SixSourceTests(unittest.TestCase):
                 fetch.assert_called_once()
                 self.assertEqual(urls, set() if limited else {stream})
                 self.assertEqual(report["status"], "INCOMPLETE" if limited else "OBSERVED")
+
+
+    def test_gist_distinguishes_throttling_and_authorization(self):
+        from unittest.mock import patch
+        from v2.paket4_sources import get_json, error_reason
+        url = "https://api.github.com/gists/public"
+        for code, remaining, token, reason in (
+                (403, "0", "", "API_RATE_LIMITED"),
+                (429, None, "test", "API_RATE_LIMITED"),
+                (403, "12", "", "GIST_PUBLIC_FORBIDDEN"),
+                (403, "12", "test", "GIST_AUTH_FORBIDDEN")):
+            with self.subTest(reason=reason), patch.dict("os.environ", {"PACKAGE_A_GIST_READ_TOKEN":token}), patch("v2.paket4_sources.vetted_target",return_value=("https","api.github.com",443,"8.8.8.8","/gists/public")), patch("v2.paket4_sources.PinnedHTTPS") as https:
+                response = https.return_value.getresponse.return_value
+                response.status = code
+                response.getheader.side_effect = lambda name,default=None: remaining if name == "X-RateLimit-Remaining" else default
+                with self.assertRaises(ValueError) as caught:
+                    get_json(url)
+                self.assertEqual(error_reason(caught.exception), reason)
+                https.return_value.request.assert_called_once()
