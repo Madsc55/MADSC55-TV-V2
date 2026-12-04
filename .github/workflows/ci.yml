@@ -1575,3 +1575,40 @@ jobs:
           path: ${{ runner.temp }}/package-b/
           if-no-files-found: error
           retention-days: 7
+
+  package-b-physical-proposal:
+    name: Package B exact physical proposal
+    needs: offline-tests
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && contains(github.event.head_commit.message, '[package-b-physical-proposal]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install PyYAML==6.0.2 'cryptography>=42,<47' Pillow
+      - name: Apply exact pinned metadata receipt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          git fetch origin main
+          test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
+          PYTHONPATH=v2:. python -m v2.package_b_physical_publish
+          python v2/test_playlist_invariants.py
+          PYTHONPATH=v2:. python v2/main_actions_security_gate.py
+          git add -- MADSC55_TV_IBO_CALISANLAR_TEST.m3u8 v2/playlists/parts/ v2/ibo_authorized_change.json madsc-epg.xml
+          git diff --cached --quiet && exit 1
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "build: exact Package B metadata proposal"
+          gh auth setup-git
+          git push origin HEAD:refs/heads/bot/package-b-physical-47286982855
