@@ -289,7 +289,7 @@ class SixSourceTests(unittest.TestCase):
                  f"| 1 | TV | [>]({first}) | | One.tr |\n"
                  f"| 2 | TV World | [>]({second}) | | Two.tr |\n")
         index = ({}, {first: {("One.tr", "A")}, second: {("Two.tr", "B")}}, {})
-        feeds = {first: {"languages": ["tur"]}, second: {"languages": ["eng"]}}
+        feeds = {first: {"languages": ["tur"]}, second: {"languages": ["ara", "tur"]}}
         with patch("v2.paket4_sources.fetch", return_value=table.encode()) as read:
             urls, receipt = free_tv_turkey(index, feeds)
             read.assert_called_once_with(FREE_TV_TURKEY, 500_000, 8)
