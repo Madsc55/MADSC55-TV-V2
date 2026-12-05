@@ -24,7 +24,7 @@ from urllib.parse import urljoin, urlsplit
 from v2.playlist_parts_manager import split_records, category
 from v2.channel_command_engine import record_url
 from v2.package2_evidence import assets, https_asset
-from v2.shared_url_safe_probe import vetted_target, PinnedHTTPS
+from v2.shared_url_safe_probe import vetted_target, PinnedHTTPS, SafeFetchError
 from v2.build_epg import programme_in_window
 from v2.epg_integrity import parse_xmltv_time
 
@@ -228,6 +228,16 @@ def xmltv_name_matches(root, labels_by_id, now):
             if len(reverse[source_id])==1 and source_id in fresh}
 
 
+def xmltv_channel_level_hints(root, labels_by_id, now):
+    """Find current station guides without establishing a particular feed variant."""
+    base_labels = defaultdict(set)
+    for channel_id, labels in labels_by_id.items():
+        base_id, separator, _ = channel_id.partition("@")
+        if separator:
+            base_labels[base_id].update(labels)
+    return xmltv_name_matches(root, base_labels, now)
+
+
 def directory_index(channels, streams, logos):
     """Feed-specific, exact URL joins; conflicting or unknown mappings fail closed."""
     by_id = defaultdict(list)
@@ -363,13 +373,36 @@ class PublisherPage(HTMLParser):
         if self.title and data.strip():
             self.labels.add(data.strip())
 
-def confirm(row, match, active, read=fetch, decode_logo=None):
+def metadata_failure_reason(error):
+    """Report known transport and parser codes without including response text."""
+    code = str(error)
+    if isinstance(error, SafeFetchError) and code in {
+        "DNS_UNVERIFIED", "PRIVATE_HOST", "PRIVATE_IP", "INVALID_URL", "UNSUPPORTED_PORT",
+    }:
+        return code
+    if isinstance(error, ValueError) and re.fullmatch(
+        r"ASSET_HTTP_[1-5][0-9]{2}|ASSET_(?:ENCODING_UNSUPPORTED|LENGTH_LIMIT|BODY_LIMIT)"
+        r"|UNSAFE_ASSET_(?:URL|TRANSPORT)|XMLTV_SIZE_OR_DTD|NOT_XMLTV",
+        code,
+    ):
+        return code
+    return type(error).__name__
+
+
+def confirm(row, match, active, read=fetch, decode_logo=None, *, diagnostics=None):
     """Never set verified flags on directory metadata alone."""
     expected, site, labels, logo_urls = match
     data = read(site, 2_000_000, 6)
     page = PublisherPage(site)
-    page.feed(data.decode("utf-8",errors="strict"))
-    if not {normalized_label(x) for x in labels}.intersection(normalized_label(x) for x in page.labels) or row["url"] not in page.streams:
+    page.feed(data.decode("utf-8", errors="strict"))
+    label_matches = bool({normalized_label(label) for label in labels}
+                         .intersection(normalized_label(label) for label in page.labels))
+    stream_matches = row["url"] in page.streams
+    if not label_matches or not stream_matches:
+        if diagnostics is not None:
+            missing = "LABEL_AND_STREAM" if not label_matches and not stream_matches else (
+                "STREAM" if label_matches else "LABEL")
+            diagnostics.append("PUBLISHER_" + missing + "_MISSING")
         return {}
     evidence = {"identity_evidence_verified":True,"observed_channel_id":expected}
     if not row["tvg_id"] and expected in active:
@@ -616,12 +649,14 @@ def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=
     declarations = Counter()
     active = {}
     alias_evidence = {}
+    channel_level_hints = set()
     labels_by_id = defaultdict(set)
     for _, m in scoped:
         labels_by_id[m[0]].update(m[2])
     def record_aliases(root, url, payload):
         if not match_display_names:
             return
+        channel_level_hints.update(xmltv_channel_level_hints(root, labels_by_id, now))
         for cid, (source_id, progs) in xmltv_name_matches(root, labels_by_id, now).items():
             alias_evidence.setdefault(cid, []).append((url, source_id, progs, digest(payload)))
     for url in FEEDS if wanted else ():
@@ -638,7 +673,7 @@ def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=
                             "current_programme_count":sum(programme_in_window(p,now,now+timedelta(seconds=1)) for p in root.findall("programme"))})
         except Exception as exc:
             sources.append({"source":url,"status":"failed","error":type(exc).__name__,
-                            "reason":str(exc) if isinstance(exc,ValueError) and re.fullmatch(r"ASSET_[A-Z_0-9]+|XMLTV_SIZE_OR_DTD|NOT_XMLTV",str(exc)) else type(exc).__name__})
+                            "reason":metadata_failure_reason(exc)})
     # Conflicting declarations across feeds are not silently merged.
     conflicting_ids = sum(declarations[cid] != 1 for cid in active)
     active = {cid:val for cid,val in active.items() if declarations[cid] == 1}
@@ -658,7 +693,8 @@ def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=
             remaining.difference_update(fresh)
             sources.append({"source":url,"status":"ok","sha256":digest(data),"fresh_matching_ids":len(fresh)})
         except Exception as exc:
-            sources.append({"source":url,"status":"failed","error":type(exc).__name__})
+            sources.append({"source":url,"status":"failed","error":type(exc).__name__,
+                            "reason":metadata_failure_reason(exc)})
     matched_names = {}
     for cid, observations in alias_evidence.items():
         if cid in active or declarations[cid] > 1:
@@ -673,6 +709,9 @@ def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=
                               "feed_sha256":sha,"programmes":len(progs),
                               "status":"CURRENT_XMLTV_NAME_MATCH_PUBLISHER_PENDING"}
     for candidate in id_candidates:
+        base_id, separator, _ = candidate["candidate_tvg_id"].partition("@")
+        if separator and base_id in channel_level_hints:
+            candidate["channel_level_xmltv_hint"] = True
         match = matched_names.get(candidate["candidate_tvg_id"])
         if match:
             candidate["xmltv_match"] = match
@@ -683,25 +722,30 @@ def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=
     for r,m in eligible:
         grouped[(r["url"],m[0],r["tvg_id"],r["logo"])].append((r,m))
     def check(group):
-        row,match = group[0]
+        row, match = group[0]
+        diagnostics = []
         try:
-            p = confirm(row,match,active,decode_logo=image_decode)
-            # Existing IDs also require independent publisher evidence before guide inclusion.
-            if not p:
-                existing_probe=dict(row,tvg_id="")
-                p=confirm(existing_probe,match,active,decode_logo=None)
-                if not p or not row["tvg_id"]:
-                    return []
-                p["changes"]={}
-            return [dict(p,position=r["position"],record_sha256=r["record_sha256"]) for r,_ in group]
-        except Exception:
-            return []
+            proposal = confirm(row, match, active, decode_logo=image_decode, diagnostics=diagnostics)
+            # Only an existing ID without an asset change needs the guide fallback.
+            if not proposal and row["tvg_id"] and match[0] in active and not diagnostics:
+                proposal = confirm(dict(row, tvg_id=""), match, active, diagnostics=diagnostics)
+                if proposal:
+                    proposal["changes"] = {}
+            if not proposal:
+                return [], diagnostics[-1] if diagnostics else "NO_VERIFIED_ASSET"
+            return [dict(proposal, position=r["position"], record_sha256=r["record_sha256"])
+                    for r, _ in group], "VERIFIED"
+        except Exception as exc:
+            return [], metadata_failure_reason(exc)
+
     proposals = []
+    publisher_diagnostics = Counter()
     checked = 0
     with ThreadPoolExecutor(max_workers=4) as pool:
         for batch in publisher_batches(grouped.values(), batch_count):
-            for verified in pool.map(check, batch):
+            for verified, reason in pool.map(check, batch):
                 proposals.extend(verified)
+                publisher_diagnostics[reason] += 1
             checked += len(batch)
             print(f"Publisher groups checked: {checked}/{len(grouped)}", flush=True)
     verified_positions={p["position"] for p in proposals}
@@ -730,10 +774,12 @@ def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=
               "scope_candidates":len(scoped),"scope_excluded":len(rows)-len(scoped),
               "missing_tvg_id":sum(not r["tvg_id"] for r,_ in scoped),
               "unverified_tvg_id_candidates":len(id_candidates),
+              "channel_level_xmltv_hint_candidates":sum(bool(x.get("channel_level_xmltv_hint")) for x in id_candidates),
               "current_xmltv_name_matched_candidates":sum("xmltv_match" in x for x in id_candidates),
               "current_xmltv_name_matched_programmes":sum(x["programmes"] for x in matched_names.values()),
               "missing_logo":sum(not r["logo"] for r,_ in scoped),
               "directory_exact_candidates":exact_count,"directory_name_country_candidates":name_count,
+              "publisher_verification_diagnostics":dict(publisher_diagnostics),
               "publisher_checks_selected":checked,"publisher_checks_pending":len(grouped)-checked,
               "existing_exact_current_epg_ids":existing,"proposed_new_epg_ids":new,
               "proposed_tvg_id_records":sum("tvg_id" in p["changes"] for p in proposals),
