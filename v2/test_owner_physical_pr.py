@@ -38,6 +38,13 @@ class OwnerPhysicalPRTests(unittest.TestCase):
             broken[part]+=b"corrupt"
             with self.assertRaises(ValueError):
                 verify_payloads(broken,checksum(raw))
+            broken = dict(files)
+            manifest_path = PARTS + "manifest.json"
+            mislabeled = json.loads(broken[manifest_path])
+            mislabeled["entries"][0]["group"] = "UNRELATED"
+            broken[manifest_path] = json.dumps(mislabeled).encode()
+            with self.assertRaisesRegex(ValueError, "Physical part category mismatch"):
+                verify_payloads(broken, checksum(raw))
 
     def test_missing_inventory_and_foreign_rejected_before_output(self):
         raw=('#EXTM3U\n#EXTINF:-1 group-title="HABER (1)",One\nhttps://example.invalid/1\n'

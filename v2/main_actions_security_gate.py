@@ -535,6 +535,27 @@ def safe_exact_active_uppercase(original, candidate):
     return len(seen) == 6
 
 
+def safe_exact_kanal7_turknet_logo(original, candidate):
+    """Allow one reviewed logo insertion while preserving every other byte."""
+    if len(original) != len(candidate):
+        return False
+    changes = [(old, new) for old, new in zip(original, candidate) if old != new]
+    if len(changes) != 1:
+        return False
+    old, new = changes[0]
+    old_head, newline, old_tail = old.partition(b"\n")
+    new_head, _, _ = new.partition(b"\n")
+    name = ",09.KANAL 7 TÜRKNET".encode()
+    logo = b' tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/kanal-7-tr.png"'
+    return (
+        old_head.endswith(name)
+        and b"tvg-logo=" not in old_head
+        and logo in new_head
+        and new_head.replace(logo, b"", 1) == old_head
+        and new == new_head + newline + old_tail
+    )
+
+
 def safe_backup_display_rename(original, candidate):
     """Only deterministic YEDEKLER display-name edits; every other byte stable."""
     try:
@@ -1106,6 +1127,11 @@ def audit(root=ROOT):
                                 any(line.startswith((b"http://",b"https://")) for line in x.splitlines()[1:])
                                 for x in r1) and
                             ((spec["operation"]=="metadata" and __import__("v2.package_b_physical_publish",fromlist=["trusted"]).trusted(root,r0,r1,spec)) or
+                             (spec["operation"]=="metadata" and spec["channels"]==["09.KANAL 7 TÜRKNET"] and
+                              spec["request"]=="OWNER: PR #1000, 09.KANAL 7 TÜRKNET için aynı TurkNet yayın dizinindeki mevcut KANAL 7 logosunu ekle." and
+                              spec["base_sha256"]=="981ce3ff2c70e9c8f419ef046524f9e2fa9b46fdef7ff1d7dca8f19fbd0da7a4" and
+                              spec["result_sha256"]=="57007db45e96c7d9e33e483e8d169ee54914fdd780b85cc473c59b9d8e844984" and
+                              safe_exact_kanal7_turknet_logo(r0, r1)) or
                              (spec["operation"]=="add" and trusted_package_a_append(root,r0,r1,spec)) or
                              (spec["operation"] in {"move","category"} and safe_channel_move(r0, r1)) or
                              (spec["operation"]=="move" and spec["channels"]==["SOZCU TV 1080P FHD"] and spec["base_sha256"]=="5c63569e27487e282c05a83366156963fee7ac83b826deab524f8f4303131eec" and spec["result_sha256"]=="c173c590f8bd1fd76f5dd3fea507d4602402777e1e329cea49d67463550eaef2" and safe_exact_sozcu_dual_move(r0, r1)) or

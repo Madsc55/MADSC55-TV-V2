@@ -48,22 +48,46 @@ class Stage1MetadataTests(unittest.TestCase):
             })
 
     def test_missing_guide_records_exact_pending_identity_without_urls(self):
-        from unittest.mock import patch
+        from unittest.mock import Mock, patch
+        from v2.shared_url_safe_probe import SafeFetchError
         from v2.package_b_active_metadata import prepare
         from v2.playlist_parts_manager import checksum, split_records
         raw = (b'#EXTM3U\n#EXTINF:-1 group-title="HABER (1)",TV\n'
                b'https://tv.example/live.m3u8\n')
         index = directory_index([dict(self.channels[0], country="TR")], self.streams, self.logos)
         with patch("v2.package_b_active_metadata.mandatory_category_blocks", return_value=set()):
-            result, _, _, _, receipt = prepare(raw, b"fixture", index, [], self.now)
+            result, _, _, _, receipt = prepare(raw, b"fixture", index, [], self.now,
+                                               read=Mock(side_effect=SafeFetchError("DNS_UNVERIFIED")))
         self.assertEqual(result, raw)
         self.assertEqual(receipt["missing_id_reasons"], {"no_current_exact_guide": 1})
         self.assertEqual(receipt["missing_id_candidates"], [{
             "position": 1, "record_sha256": checksum(split_records(raw)[1][0]),
             "channel_id": "TV.tr", "status": "no_current_exact_guide",
+            "publisher_diagnostic": "DNS_UNVERIFIED",
         }])
         self.assertEqual(receipt["patches"], [])
         self.assertFalse(receipt["published"])
+
+    def test_variant_diagnostic_cannot_accept_a_different_feed(self):
+        from v2.stage1_metadata_refresh import xmltv_channel_level_hints, xmltv_name_matches
+        labels = {"TV.tr@SD": {"TV"}}
+        root = feed_xml(self.xml.replace(b'TV.tr"', b'TV.tr@HD"')
+                        .replace(b'<channel id="TV.tr@HD"/>',
+                                 b'<channel id="TV.tr@HD"><display-name>TV HD</display-name></channel>'))
+        self.assertIn("TV.tr", xmltv_channel_level_hints(root, labels, self.now))
+        self.assertEqual(xmltv_name_matches(root, labels, self.now), {})
+
+    def test_publisher_reason_does_not_expose_exception_text(self):
+        from v2.stage1_metadata_refresh import metadata_failure_reason
+        from v2.shared_url_safe_probe import SafeFetchError
+        self.assertEqual(metadata_failure_reason(SafeFetchError("DNS_UNVERIFIED")), "DNS_UNVERIFIED")
+        self.assertEqual(metadata_failure_reason(ValueError("ASSET_HTTP_403")), "ASSET_HTTP_403")
+        self.assertEqual(metadata_failure_reason(ValueError("https://example.invalid/?secret=1")), "ValueError")
+        match = directory_match(self.row, directory_index(self.channels, self.streams, self.logos))
+        diagnostics = []
+        self.assertEqual(confirm(self.row, match, {}, lambda *args: b"<title>TV</title>",
+                                 diagnostics=diagnostics), {})
+        self.assertEqual(diagnostics, ["PUBLISHER_STREAM_MISSING"])
 
     def test_publisher_batches_cover_following_pages_without_replay(self):
         from v2.stage1_metadata_refresh import publisher_batches

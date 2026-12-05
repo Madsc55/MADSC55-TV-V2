@@ -17,6 +17,8 @@ class GistDiscoveryTests(unittest.TestCase):
                 return [{
                     "id": "gist-1",
                     "files": {
+                        "malformed.m3u": {"raw_url": "https://[bad"},
+                        "wrong-port.m3u": {"raw_url": "https://gist.githubusercontent.com:444/raw/test.m3u"},
                         "turkiye.m3u": {
                             "raw_url": "https://gist.githubusercontent.com/gist-1/raw/turkiye.m3u"
                         }

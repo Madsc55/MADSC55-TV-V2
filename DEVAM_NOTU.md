@@ -29,6 +29,29 @@ Sahibin açık yeni emri olmadan başlamaz. Gerçek video/ses/dil/altyazı ASR/O
 
 ---
 
+## 5 Aralık 2026 — Maddeler 7, 18 ve 25: sağlayıcı kota davranışı
+
+Gist API kota yanıtında aynı GitHub API’sine depo araması ertelenir. Ayrı ham dosya sunucusunun hatası veya kota işareti taşımayan 403 bu ertelemeyi başlatmaz. Hatalı Gist URL’si aynı sayfadaki diğer kayıtları kesmez. GitLab ve Codeberg raporu sorgu sayıları ile nedenleri gösterir. Salt okunur uç denetiminde GitHub kota, Codeberg sürüm ve sabit GitLab proje uçları HTTP 200 döndürdü. Bu kapsam arama ve saatlik üretim kabulü sağlamaz. 79 odak testi ve toplu test geçti. Yeni kanal araması yapılmadı; 55/193 yayıncı sayfası kapsamı açık.
+
+## 5 Aralık 2026 — Bölüm 1: sağlayıcı ve TVG-ID tanı paketi
+
+#864, #869, #872 ve #903 güncel main ile karşılaştırıldı. OWNER keşfindeki güvenli DNS hata yalıtımı mevcut. Eksik Stage 1 ve Package B tanıları aynı pakette işlendi: ana/yedek XMLTV sağlayıcı hataları, yayıncı sayfasında etiket/URL kanıtı reddi ve SD/HD varyantı doğrulanmamış kanal düzeyi rehber ipuçları. Ham hata yanıtı veya yayın adresi tanı çıktısına eklenmez. Yayıncı ve varyant kabul kuralları korunur. 59 odak testi ve yerel toplu test geçti. Kesintisiz rehber üretimi, TVG-ID fiziksel kabulü, sağlayıcı erişimi ve #905 açıktır.
+
+## 5 Aralık 2026 — Maddeler 38–40: beş mevcut XMLTV kanalının süre denetimi
+
+2026-12-05T20:41:15+00:00 denetiminde TV4, AS TV, Diyanet TV, Kanal V ve TRT EBA kimlikleri ana İBO listesinde birebir doğrulandı. Dört kayıtlı kaynak salt okunur kontrol edildi. TR3 bu beş kanal için ana rehberdeki son program saatini aşan doğrulanmış yayın sunmadı. Rehberden bitmiş 182 program kaldırıldı ve süresi dolmamış 237 program korundu. Yeni rehber SHA-256 `78467327074d64b314305a49e5c626ba5835e92dcdb76eab32f38c49db1d023c`. Ana playlist ve parçalar değişmedi. Yeni TVG-ID ataması, kesintisiz rehber kapsamı ve saatlik üretim kabulü açık.
+
+Tarihsel [25 TVG-ID adayının Actions çıktısı](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/46637456321/artifacts/15481717711) yeniden okundu. Çıktıda 25 katalog ipucu, sıfır program ve sıfır doğrulanmış atama var. 25 yayın adresinin özeti güncel listede bulundu. 17 adayın kayıt özeti birebir aynı, sekiz adayın tam kayıt özeti farklı. Dört kayıtlı rehberin hiçbirinde bu aday kimliklerine birebir bağlı geçerli güncel program yok. 36–37 açık.
+
+## 5 Aralık 2026 — Madde 35: Kanal 7 TÜRKNET logo düzeltmesi
+
+OWNER onayıyla #1000 önerisindeki 535. kayıt için yalnız logo alanı eklendi. Seçilen PNG aynı akış sunucusundaki dört mevcut kayıt tarafından da kullanılıyor. 18.519 kayıt, 22 parça, sıra ve yayın adresleri korundu. Güvenlik denetimi yalnız tam önceki/sonraki SHA-256 ve tek kayıt değişikliğini kabul eder. Bu işlem 35. maddenin yalnız Kanal 7 TÜRKNET kaydını kapsar. İBO cihaz görünümü ve diğer logo kayıtlarının kabulü açıktır.
+
+## 5 Aralık 2026 — OWNER fiziksel parça geri okuma kontrolü
+
+- Bölüm 1, 32–34 ve 42 için OWNER önerisinin geri okuması parça kategorisini, boyut sınırını ve başlık bulunmadığını da doğrular. Aynı baytlar için yanlış kategori taşıyan manifest reddedilir. Yerel Makefile, gruplu CI regresyonları ve çapraz blok paketi geçti. Ana liste, parts ve workflow dosyaları değişmedi. Üretim işlemi veya yeni keşif çalıştırılmadı.
+- Drive klasöründeki karar arşivi makbuzu ZIP bayt eşitliğini doğruluyor. Harici kopyada şifre çözme yapılmadığı makbuzda kayıtlı. Yeni Türk/yetkili Fernet kasasının bağımsız restore kabulü açık. Tarihsel #13 başarı kanıtı: Actions 43117212383, job 130915187450.
+
 ## 27 Kasım 2026 — Paket 3 · YEDEKLER’den ana kategorilere 43 taşıma
 
 YEDEKLER 1.562’den 1.519’a indi. Taşınan 43 kayıt ve üç açılış süresi [taşıma raporunda](reports/YEDEKLER_KURTARMA_OZETI.md). Ana liste toplamı 18.330.
@@ -2026,4 +2049,5 @@ OWNER KALICI KURAL: Her yetkili fiziksel ana playlist güncellemesinde (Türk/T�
 Madde 35: KANAL 7 TURKNET logosu
 
 TOPLU TEK SEFERDE BİTİRME: Her :52 turunda kanıtlı ve uygulanabilir TÜM hazır Bölüm 1 maddelerini aynı çalıştırmada topluca uygula; logo, büyük harf, yetkili kanal ekleme, EPG ve defter güncellemeleri dahil. Her fiziksel işlemde mevcut şemaya uygun gerçek önceki/sonraki SHA-256 manifestini aynı commit içinde üret; farklı işlem türleri gerekiyorsa aynı PR içinde ayrı geçerli işlem commitleri kullan, mevcut gate koşullarını koru. Aynı head iki zorunlu test PASS olmadan merge etme. Main sonucunu doğrula. 45/45 gerçek kabulde dur ve '1. Bölüm tamamen bitti, 2. Bölüm (46–60) için emrini bekliyorum' yaz. Bölüm 2 kapalı.
-35. Madde: KANAL 7 TURKNET logosu
+
+- PR #1000: KANAL 7 TÜRKNET logo işlemi güncel main üzerinde mevcut; eski dal güncel main ile eşitlenerek tekrar uygulanması önlendi. PR kabulü yeni CI sonucuna bağlıdır.
