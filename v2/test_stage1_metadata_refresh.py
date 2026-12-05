@@ -177,6 +177,18 @@ class Stage1MetadataTests(unittest.TestCase):
         self.assertIsNone(guide_only_acceptance(self.row,match,active,bad,self.now))
         self.assertIsNone(guide_only_acceptance(self.row,match,{"TV.tr":("https://unknown.example/epg",fresh["TV.tr"])},evidence,self.now))
 
+    def test_guide_deduplicates_equivalent_timezone_intervals(self):
+        root = feed_xml(self.xml)
+        original = root.find("programme")
+        equivalent = ET.fromstring(ET.tostring(original))
+        equivalent.set("start", "20261128140000 +0300")
+        equivalent.set("stop", "20261128160000 +0300")
+        guide, _, _, count = build_guide(
+            {"TV.tr": ("fixture", [original, equivalent])},
+            [{"tvg_id": "TV.tr"}], [])
+        self.assertEqual(count, 1)
+        self.assertEqual(len(guide.findall("programme")), 1)
+
     def test_xml_entity_rejected(self):
         with self.assertRaises(ValueError):
             feed_xml(b'<!DOCTYPE tv SYSTEM "file:///etc/passwd"><tv/>')

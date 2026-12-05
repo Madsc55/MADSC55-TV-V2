@@ -479,7 +479,7 @@ def build_guide(active, rows, proposals, guide_only=()):
     seen = set()
     for cid in ids:
         for p in active[cid][1]:
-            key = (cid,p.get("start"),p.get("stop"),p.findtext("title"))
+            key = (cid,parse_xmltv_time(p.get("start")),parse_xmltv_time(p.get("stop")),p.findtext("title"))
             if key in seen:
                 continue
             seen.add(key)
