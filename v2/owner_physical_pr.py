@@ -12,7 +12,7 @@ import subprocess
 import tempfile
 import uuid
 
-from v2.playlist_parts_manager import checksum, split_records
+from v2.playlist_parts_manager import MAX_BYTES, category, checksum, logical, split_records
 from v2.block2_owner_integration import parse_command
 from v2.package_a_transaction import prepare_transaction, MANUAL_ACTIONS, protected_snapshot, verified_target, mandatory_category_blocks, optional_owner_blocks
 from v2.channel_command_engine import record_name
@@ -144,9 +144,15 @@ def verify_payloads(payloads,expected_sha):
         any(not PART.fullmatch(n) for n in names) or
         set(names)!={p for p in payloads if PART.fullmatch(p)}):
         raise ValueError("Invalid physical manifest")
-    if any(checksum(payloads[n])!=e["sha256"] or len(split_records(payloads[n])[1])!=e["records"]
-           for n,e in zip(names,entries)):
-        raise ValueError("Physical part mismatch")
+    for name, entry in zip(names, entries):
+        data = payloads[name]
+        if len(data) > MAX_BYTES or checksum(data) != entry["sha256"]:
+            raise ValueError("Physical part mismatch")
+        header, records = split_records(data)
+        if header or len(records) != entry["records"]:
+            raise ValueError("Physical part mismatch")
+        if any(logical(category(record)) != entry["group"] for record in records):
+            raise ValueError("Physical part category mismatch")
     if (bytes.fromhex(manifest["header_hex"])+b"".join(payloads[n] for n in names)!=result or
         len(split_records(result)[1])!=manifest["total_records"]):
         raise ValueError("Physical playlist reconstruction failed")

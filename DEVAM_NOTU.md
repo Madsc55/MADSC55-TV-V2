@@ -29,6 +29,11 @@ Sahibin açık yeni emri olmadan başlamaz. Gerçek video/ses/dil/altyazı ASR/O
 
 ---
 
+## 5 Aralık 2026 — OWNER fiziksel parça geri okuma kontrolü
+
+- Bölüm 1, 32–34 ve 42 için OWNER önerisinin geri okuması parça kategorisini, boyut sınırını ve başlık bulunmadığını da doğrular. Aynı baytlar için yanlış kategori taşıyan manifest reddedilir. Yerel Makefile, gruplu CI regresyonları ve çapraz blok paketi geçti. Ana liste, parts ve workflow dosyaları değişmedi. Üretim işlemi veya yeni keşif çalıştırılmadı.
+- Drive klasöründeki karar arşivi makbuzu ZIP bayt eşitliğini doğruluyor. Harici kopyada şifre çözme yapılmadığı makbuzda kayıtlı. Yeni Türk/yetkili Fernet kasasının bağımsız restore kabulü açık. Tarihsel #13 başarı kanıtı: Actions 43117212383, job 130915187450.
+
 ## 27 Kasım 2026 — Paket 3 · YEDEKLER’den ana kategorilere 43 taşıma
 
 YEDEKLER 1.562’den 1.519’a indi. Taşınan 43 kayıt ve üç açılış süresi [taşıma raporunda](reports/YEDEKLER_KURTARMA_OZETI.md). Ana liste toplamı 18.330.
