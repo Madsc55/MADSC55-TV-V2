@@ -73,6 +73,20 @@ class IboImportVisibilityTests(unittest.TestCase):
         self.assertEqual(group["malformed_records"], 1)
         self.assertEqual(group["repeated_urls_inside_category"], 0)
 
+    def test_partial_device_counts_do_not_certify_full_inventory(self):
+        data = (b"#EXTM3U\n" + row("YEDEKLER (1)", "A", "https://example.org/a") +
+                row("BELGESEL (1)", "B", "https://example.org/b"))
+        observation = {"playlist_sha256": hashlib.sha256(data).hexdigest(),
+                       "counts": {"YEDEKLER": 1}}
+        result = compare_observation(data, observation)["device_observation"]
+        self.assertTrue(result["counts_match"])
+        self.assertFalse(result["full_inventory_counts_match"])
+        self.assertEqual(result["unreported_categories"], ["belgesel"])
+        observation["counts"]["BELGESEL"] = 1
+        result = compare_observation(data, observation)["device_observation"]
+        self.assertTrue(result["full_inventory_counts_match"])
+        self.assertFalse(result["device_playback_certified"])
+
     def test_unknown_observed_category_does_not_pass_comparison(self):
         data = b"#EXTM3U\n" + row("YEDEKLER (1)", "A", "https://example.org/a")
         observation = {"playlist_sha256": hashlib.sha256(data).hexdigest(),
