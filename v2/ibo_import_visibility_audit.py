@@ -139,6 +139,19 @@ def audit(data: bytes, observed=None) -> dict:
     }
 
 
+def load_observation(text: str) -> dict:
+    """Reject duplicate keys before JSON decoding can silently replace evidence."""
+    def unique_object(pairs):
+        result = {}
+        for name, value in pairs:
+            if name in result:
+                raise ValueError(f"duplicate observation JSON key: {name!r}")
+            result[name] = value
+        return result
+
+    return json.loads(text, object_pairs_hook=unique_object)
+
+
 def compare_observation(data: bytes, observation: dict) -> dict:
     """Compare category counts only against the exact observed canonical revision."""
     if not isinstance(observation, dict) or set(observation) != {"playlist_sha256", "counts"}:
@@ -154,11 +167,33 @@ def compare_observation(data: bytes, observation: dict) -> dict:
         raise ValueError("ambiguous observed category names")
     if any(type(n) is not int or n < 0 for n in counts.values()):
         raise ValueError("invalid observed category count")
-    observed_matches = hashlib.sha256(data).hexdigest() == expected
+    canonical_sha256 = hashlib.sha256(data).hexdigest()
+    observed_matches = canonical_sha256 == expected
     result = audit(data, counts if observed_matches else None)
     unmatched = sorted(set(keys) - result["categories"].keys()) if observed_matches else []
     missing = sorted(result["categories"].keys() - set(keys)) if observed_matches else []
+    mismatches = {
+        group["label"]: {
+            "file_records": group["file_records"],
+            "reported_in_player": group["reported_in_player"],
+            "difference": group["unaccounted_player_records"],
+        }
+        for group in result["categories"].values()
+        if group["unaccounted_player_records"] not in (None, 0)
+    }
+    status = (
+        "STALE_PLAYLIST_SHA256" if not observed_matches else
+        "UNKNOWN_CATEGORY" if unmatched else
+        "COUNT_MISMATCH" if mismatches else
+        "PARTIAL_CATEGORY_MATCH" if missing else
+        "MALFORMED_PLAYLIST" if result["malformed_records"] else
+        "FULL_INVENTORY_COUNT_MATCH"
+    )
     result["device_observation"] = {
+        "status": status,
+        "observed_playlist_sha256": expected,
+        "canonical_playlist_sha256": canonical_sha256,
+        "count_mismatches": mismatches,
         "compared_to_this_file": observed_matches,
         "unknown_categories": unmatched,
         "unreported_categories": missing,
@@ -190,7 +225,7 @@ def main():
     observed = json.loads(args.observed_json)
     if args.issue_693:
         observed = NOV23_PLAYER_COUNTS if digest == NOV23_PLAYLIST_SHA256 else {}
-    result = (compare_observation(before, json.loads(args.observation_file.read_text(encoding="utf-8")))
+    result = (compare_observation(before, load_observation(args.observation_file.read_text(encoding="utf-8")))
               if args.observation_file else audit(before, observed))
     if args.issue_693:
         result["issue_693"] = {
