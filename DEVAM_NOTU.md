@@ -2051,3 +2051,7 @@ Madde 35: KANAL 7 TURKNET logosu
 TOPLU TEK SEFERDE BİTİRME: Her :52 turunda kanıtlı ve uygulanabilir TÜM hazır Bölüm 1 maddelerini aynı çalıştırmada topluca uygula; logo, büyük harf, yetkili kanal ekleme, EPG ve defter güncellemeleri dahil. Her fiziksel işlemde mevcut şemaya uygun gerçek önceki/sonraki SHA-256 manifestini aynı commit içinde üret; farklı işlem türleri gerekiyorsa aynı PR içinde ayrı geçerli işlem commitleri kullan, mevcut gate koşullarını koru. Aynı head iki zorunlu test PASS olmadan merge etme. Main sonucunu doğrula. 45/45 gerçek kabulde dur ve '1. Bölüm tamamen bitti, 2. Bölüm (46–60) için emrini bekliyorum' yaz. Bölüm 2 kapalı.
 
 - PR #1000: KANAL 7 TÜRKNET logo işlemi güncel main üzerinde mevcut; eski dal güncel main ile eşitlenerek tekrar uygulanması önlendi. PR kabulü yeni CI sonucuna bağlıdır.
+
+
+## OWNER — 2026-12-05 kapsam değişikliği
+KANAL 7 TÜRKNET logo işi #1000 ile zaten main üzerinde tamamlandı (f494c697; CI 47571276608 ve 47571276613 PASS). Tekrar işlem yapılmayacak. Tarihsel 25 TVG-ID adayının fiziksel ataması OWNER emriyle kapsam dışıdır; mevcut değerler korunacak, bu adaylar için yeniden arama veya düzeltme yapılmayacak. Bu idari kapsam muafiyetidir, doğrulanmış eşleşme değildir. Diğer kalan Bölüm 1 işleri, özellikle 37–41 ve kaynak/OWNER işleri, devam eder; genel TVG-ID çalışması bu 25 adayın yeniden açılmasını gerektirmez. Bölüm 2 kapalı.
