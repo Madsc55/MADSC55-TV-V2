@@ -29,6 +29,10 @@ Sahibin açık yeni emri olmadan başlamaz. Gerçek video/ses/dil/altyazı ASR/O
 
 ---
 
+## 5 Aralık 2026 — Bölüm 1: sağlayıcı ve TVG-ID tanı paketi
+
+#864, #869, #872 ve #903 güncel main ile karşılaştırıldı. OWNER keşfindeki güvenli DNS hata yalıtımı mevcut. Eksik Stage 1 ve Package B tanıları aynı pakette işlendi: ana/yedek XMLTV sağlayıcı hataları, yayıncı sayfasında etiket/URL kanıtı reddi ve SD/HD varyantı doğrulanmamış kanal düzeyi rehber ipuçları. Ham hata yanıtı veya yayın adresi tanı çıktısına eklenmez. Yayıncı ve varyant kabul kuralları korunur. 59 odak testi ve yerel toplu test geçti. Kesintisiz rehber üretimi, TVG-ID fiziksel kabulü, sağlayıcı erişimi ve #905 açıktır.
+
 ## 5 Aralık 2026 — Maddeler 38–40: beş mevcut XMLTV kanalının süre denetimi
 
 2026-12-05T20:41:15+00:00 denetiminde TV4, AS TV, Diyanet TV, Kanal V ve TRT EBA kimlikleri ana İBO listesinde birebir doğrulandı. Dört kayıtlı kaynak salt okunur kontrol edildi. TR3 bu beş kanal için ana rehberdeki son program saatini aşan doğrulanmış yayın sunmadı. Rehberden bitmiş 182 program kaldırıldı ve süresi dolmamış 237 program korundu. Yeni rehber SHA-256 `78467327074d64b314305a49e5c626ba5835e92dcdb76eab32f38c49db1d023c`. Ana playlist ve parçalar değişmedi. Yeni TVG-ID ataması, kesintisiz rehber kapsamı ve saatlik üretim kabulü açık.

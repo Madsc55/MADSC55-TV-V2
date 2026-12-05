@@ -2,7 +2,6 @@
 Prepare exact missing-field patches and a fresh XMLTV guide for review.
 """
 import json
-import re
 from pathlib import Path
 from datetime import datetime, timezone
 from collections import defaultdict, Counter
@@ -81,6 +80,7 @@ def prepare(raw, locked, index, feeds, now, read=m.fetch, decode=m.image_decode)
     for row,match in scoped:
         labels[match[0]].update(match[2])
     active={}
+    channel_level_hints=set()
     existing_ids = {row['tvg_id'] for row, match in scoped if row['tvg_id'] == match[0]}
     guide_only = {}
     sources=[]
@@ -90,17 +90,14 @@ def prepare(raw, locked, index, feeds, now, read=m.fetch, decode=m.image_decode)
         try:
             payload=read(url,30_000_000,20)
             root=m.feed_xml(payload)
+            channel_level_hints.update(m.xmltv_channel_level_hints(root,labels,now))
             for cid,(_,programmes) in m.xmltv_name_matches(root,labels,now).items():
                 active.setdefault(cid,(url,programmes))
             if url == TR3_GUIDE:
                 guide_only = existing_tr3_schedules(root, existing_ids, now)
             sources.append({"source":url,"status":"ok","sha256":checksum(payload)})
         except Exception as exc:
-            error = str(exc)
-            # Only expose codes from the metadata reader, never remote response text.
-            if not re.fullmatch(r"ASSET_HTTP_[1-5][0-9]{2}|ASSET_(?:ENCODING_UNSUPPORTED|LENGTH_LIMIT|BODY_LIMIT)|XMLTV_SIZE_OR_DTD|NOT_XMLTV", error):
-                error = type(exc).__name__
-            sources.append({"source":url,"status":"failed","error":error})
+            sources.append({"source":url,"status":"failed","error":m.metadata_failure_reason(exc)})
     updated=list(records)
     patches=[]
     guide_rows=[]
@@ -110,6 +107,7 @@ def prepare(raw, locked, index, feeds, now, read=m.fetch, decode=m.image_decode)
         cid=match[0]
         changes={}
         publisher_error=False
+        publisher_diagnostics=[]
         # Missing fields require independent publisher evidence, not catalogue alone.
         if ((not row["tvg_id"] and cid in active) or (not row["logo"] and match[3])) and match[1] not in index[1]:
             # Publisher and image requests only; never request a stream URL.
@@ -118,13 +116,15 @@ def prepare(raw, locked, index, feeds, now, read=m.fetch, decode=m.image_decode)
                     raise ValueError("Media request forbidden")
                 return read(url,limit,timeout)
             try:
-                proposal=m.confirm(row,match,active,read=asset_read,decode_logo=decode)
+                proposal=m.confirm(row,match,active,read=asset_read,decode_logo=decode,
+                                   diagnostics=publisher_diagnostics)
                 if proposal.get("changes",{}).get("tvg_id")==cid:
                     changes["tvg-id"]=cid
                 if proposal.get("changes",{}).get("logo"):
                     changes["tvg-logo"]=proposal["changes"]["logo"]
-            except Exception:
+            except Exception as exc:
                 publisher_error = True
+                publisher_diagnostics.append(m.metadata_failure_reason(exc))
         if not row["tvg_id"]:
             if changes.get("tvg-id") == cid:
                 reason = "verified_patch"
@@ -144,6 +144,9 @@ def prepare(raw, locked, index, feeds, now, read=m.fetch, decode=m.image_decode)
                 "record_sha256": checksum(records[row["position"] - 1]),
                 "channel_id": cid,
                 "status": reason,
+                **({"publisher_diagnostic": publisher_diagnostics[-1]} if publisher_diagnostics else {}),
+                **({"channel_level_xmltv_hint": True}
+                   if "@" in cid and cid.partition("@")[0] in channel_level_hints else {}),
             })
         pos=row["position"]-1
         if changes:
