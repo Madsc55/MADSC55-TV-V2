@@ -47,6 +47,28 @@ class Stage1MetadataTests(unittest.TestCase):
                 "verified_patch" if expected else "publisher_identity_unverified": 1,
             })
 
+    def test_logo_only_skips_epg_and_preserves_id(self):
+        from unittest.mock import patch
+        from v2.package_b_active_metadata import prepare
+        raw = (b'#EXTM3U\n#EXTINF:-1 group-title="HABER (1)" tvg-id="",TV\n'
+               b'https://tv.example/live.m3u8\n')
+        index = directory_index([dict(self.channels[0], country="TR")],
+                                self.streams, self.logos)
+        def read(url, *args):
+            if url == "https://tv.example/":
+                return self.page
+            self.assertEqual(url, "https://tv.example/logo.png")
+            return b"fixture image"
+        with patch("v2.package_b_active_metadata.mandatory_category_blocks", return_value=set()):
+            result, _, _, guide, receipt = prepare(
+                raw, b"fixture", index, ["https://guide.example/guide.xml"],
+                self.now, read=read, decode=lambda data: None, logo_only=True)
+        self.assertIn(b'tvg-logo="https://tv.example/logo.png"', result)
+        self.assertIn(b'tvg-id=""', result)
+        self.assertEqual(receipt["missing_id_candidates"], [])
+        self.assertEqual(receipt["sources"], [])
+        self.assertEqual(guide.findall("programme"), [])
+
     def test_missing_guide_records_exact_pending_identity_without_urls(self):
         from unittest.mock import Mock, patch
         from v2.shared_url_safe_probe import SafeFetchError
