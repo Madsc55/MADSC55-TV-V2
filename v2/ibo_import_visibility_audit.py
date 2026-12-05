@@ -28,7 +28,10 @@ def audit(data: bytes, observed=None) -> dict:
     for name, count in observed.items():
         if not isinstance(name, str) or type(count) is not int or count < 0:
             raise ValueError("reported player count must be a nonnegative integer")
-        normalized[key(name)] = count
+        ident = key(name)
+        if not ident or ident in normalized:
+            raise ValueError("ambiguous observed category names")
+        normalized[ident] = count
 
     header, records = split_records(data)
     by_group = {}
@@ -53,10 +56,13 @@ def audit(data: bytes, observed=None) -> dict:
             "entries": 0,
             "parseable_entries": 0,
             "declared_counts": set(),
+            "undeclared_entries": 0,
         })
         info["entries"] += 1
         if declared is not None:
             info["declared_counts"].add(declared)
+        else:
+            info["undeclared_entries"] += 1
         try:
             header_text = record.splitlines()[0].decode("utf-8")
             name = record_name(record)
@@ -111,7 +117,7 @@ def audit(data: bytes, observed=None) -> dict:
             "malformed_records": count - info["parseable_entries"],
             "repeated_urls_inside_category": info["parseable_entries"] - len(urls_by_group[ident]),
             "declared_counts": counts,
-            "header_matches_records": counts == [count] if counts else None,
+            "header_matches_records": (counts == [count] and not info["undeclared_entries"]) if counts else None,
             "reported_in_player": shown,
             "unaccounted_player_records": count - shown if shown is not None else None,
             "metadata_repeated_tvg_name": collision_summary(metadata_by_group[ident], "tvg_name"),
