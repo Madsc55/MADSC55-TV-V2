@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stdout
 from unittest.mock import patch
-from ibo_import_visibility_audit import audit, compare_observation, main
+from ibo_import_visibility_audit import audit, compare_observation, load_observation, main
 
 
 def row(group, name, url):
@@ -51,6 +51,8 @@ class IboImportVisibilityTests(unittest.TestCase):
                        "counts": {"YEDEKLER": 1}}
         self.assertTrue(compare_observation(old, observation)["device_observation"]["counts_match"])
         result = compare_observation(new, observation)
+        self.assertEqual(result["device_observation"]["status"], "STALE_PLAYLIST_SHA256")
+        self.assertEqual(result["device_observation"]["count_mismatches"], {})
         self.assertFalse(result["device_observation"]["compared_to_this_file"])
         self.assertIsNone(result["device_observation"]["counts_match"])
         self.assertIsNone(result["categories"]["yedekler"]["reported_in_player"])
@@ -73,6 +75,25 @@ class IboImportVisibilityTests(unittest.TestCase):
         self.assertEqual(group["malformed_records"], 1)
         self.assertEqual(group["repeated_urls_inside_category"], 0)
 
+    def test_duplicate_json_keys_are_rejected_before_comparison(self):
+        for value in ('{"counts": {}, "counts": {}}',
+                      '{"counts": {"YEDEKLER": 1, "YEDEKLER": 2}}'):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "duplicate observation"):
+                load_observation(value)
+
+    def test_mismatch_reports_expected_and_observed_without_urls(self):
+        data = b"#EXTM3U\n" + row("YEDEKLER (1)", "A", "https://example.org/a")
+        sha = hashlib.sha256(data).hexdigest()
+        result = compare_observation(data, {"playlist_sha256": sha,
+                                           "counts": {"YEDEKLER": 0}})["device_observation"]
+        self.assertEqual(result["status"], "COUNT_MISMATCH")
+        self.assertEqual(result["observed_playlist_sha256"], sha)
+        self.assertEqual(result["canonical_playlist_sha256"], sha)
+        self.assertEqual(result["count_mismatches"], {
+            "YEDEKLER": {"file_records": 1, "reported_in_player": 0, "difference": 1},
+        })
+        self.assertNotIn("example.org", json.dumps(result))
+
     def test_audit_rejects_duplicate_normalized_observation_keys(self):
         data = b"#EXTM3U\n" + row("YEDEKLER (1)", "A", "https://example.org/a")
         with self.assertRaises(ValueError):
@@ -92,6 +113,7 @@ class IboImportVisibilityTests(unittest.TestCase):
         self.assertTrue(result["counts_match"])
         self.assertFalse(result["full_inventory_counts_match"])
         self.assertEqual(result["unreported_categories"], ["belgesel"])
+        self.assertEqual(result["status"], "PARTIAL_CATEGORY_MATCH")
         observation["counts"]["BELGESEL"] = 1
         result = compare_observation(data, observation)["device_observation"]
         self.assertTrue(result["full_inventory_counts_match"])

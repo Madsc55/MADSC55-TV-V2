@@ -514,3 +514,7 @@ KANAL 7 TÜRKNET logo işi #1000 ile zaten main üzerinde tamamlandı (f494c697;
 
 ## OWNER — EPG kapsam muafiyeti (2026-12-05)
 EPG/XMLTV ve EPG amaçlı TVG-ID işleri (37–40; 36 önceki muafiyet) OWNER emriyle kapsam dışıdır. Mevcut rehber ve kimlikler korunur; bu işler için yeni araştırma, düzeltme veya PR açılmaz. İdari kapsam kapanışı, teknik kabul değildir. #1008 kod düzeltmesi main üzerinde (1008c72c; CI 47573237246 ve 47573237179 PASS). İBO #693 (41) ve diğer kalan Bölüm 1 işleri devam eder; favori kimlik çakışması gibi EPG dışı İBO işleri muafiyet kapsamına girmez. Mevcut workflow ve playlist değiştirilmez; Bölüm 2 kapalı.
+
+
+## OWNER — Zorunlu logo ve keşif kapsamı (2026-12-05)
+35. madde zorunludur: yalnız yetkili Türk, KKTC, Azerbaycan, Türkî ve diaspora Türkçe TV kanallarının eksik, yanlış veya bozuk logoları doğrulanıp fiziksel ana playliste yazılır; yeni uygun kanallarda logo zorunludur. EPG/XMLTV ve EPG amaçlı TVG-ID işleri kapalı kalır. Yabancı dilde TV, radyo, şifreli/DRM yayın keşfi, eklenmesi ve logo işlemleri kapsam dışıdır. Yabancı arşiv değişmez. İBO #693 ve diğer kalan işler devam eder. Bölüm 2 kapalı.
