@@ -188,6 +188,22 @@ class Stage2Tests(unittest.TestCase):
         self.assertEqual(value["status"],"INCOMPLETE")
         self.assertEqual(value["failure_reasons"],{"HTTP_403":1})
 
+    def test_gist_api_throttle_defers_repository_requests(self):
+        from unittest.mock import patch
+        from v2.stage2_unified_runner import github_evidence
+        for error, API_limited in (
+            ({"gist_page": 1, "error": "RATE_LIMITED"}, True),
+            ({"gist": "fixture", "error": "RATE_LIMITED"}, False),
+        ):
+            with (self.subTest(error=error),
+                  patch("v2.github_source_discovery.discover_gists", return_value=([], [error], 0)),
+                  patch("v2.stage2_unified_runner.command", return_value={"status": "OBSERVED"}) as repo):
+                result = github_evidence("fixture")
+                self.assertEqual(repo.called, not API_limited)
+                self.assertEqual(result["status"], "INCOMPLETE")
+                if API_limited:
+                    self.assertEqual(result["repository_search"]["status"], "DEFERRED_PROVIDER_CIRCUIT_OPEN")
+
     def test_codeberg_fallback_requires_real_parsed_content(self):
         from unittest.mock import patch
         from v2.stage2_unified_runner import codeberg_raw_fallback

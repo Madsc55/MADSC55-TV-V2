@@ -29,6 +29,10 @@ Sahibin açık yeni emri olmadan başlamaz. Gerçek video/ses/dil/altyazı ASR/O
 
 ---
 
+## 5 Aralık 2026 — Maddeler 7, 18 ve 25: sağlayıcı kota davranışı
+
+Gist API kota yanıtında aynı GitHub API’sine depo araması ertelenir. Ayrı ham dosya sunucusunun hatası veya kota işareti taşımayan 403 bu ertelemeyi başlatmaz. Hatalı Gist URL’si aynı sayfadaki diğer kayıtları kesmez. GitLab ve Codeberg raporu sorgu sayıları ile nedenleri gösterir. Salt okunur uç denetiminde GitHub kota, Codeberg sürüm ve sabit GitLab proje uçları HTTP 200 döndürdü. Bu kapsam arama ve saatlik üretim kabulü sağlamaz. 79 odak testi ve toplu test geçti. Yeni kanal araması yapılmadı; 55/193 yayıncı sayfası kapsamı açık.
+
 ## 5 Aralık 2026 — Bölüm 1: sağlayıcı ve TVG-ID tanı paketi
 
 #864, #869, #872 ve #903 güncel main ile karşılaştırıldı. OWNER keşfindeki güvenli DNS hata yalıtımı mevcut. Eksik Stage 1 ve Package B tanıları aynı pakette işlendi: ana/yedek XMLTV sağlayıcı hataları, yayıncı sayfasında etiket/URL kanıtı reddi ve SD/HD varyantı doğrulanmamış kanal düzeyi rehber ipuçları. Ham hata yanıtı veya yayın adresi tanı çıktısına eklenmez. Yayıncı ve varyant kabul kuralları korunur. 59 odak testi ve yerel toplu test geçti. Kesintisiz rehber üretimi, TVG-ID fiziksel kabulü, sağlayıcı erişimi ve #905 açıktır.
