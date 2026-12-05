@@ -1,9 +1,31 @@
 {
-  "base_sha256": "b7e46d2731d1ca851f9ac5cf8707d9af1246d2776b48751ca6e99a5d33dfdf19",
-  "result_sha256": "981ce3ff2c70e9c8f419ef046524f9e2fa9b46fdef7ff1d7dca8f19fbd0da7a4",
-  "operation": "move",
-  "request": "SDM TV tekil kaydını YEDEKLER sonuna taşıma; iki kategori sayacını güncelle.",
+  "base_sha256": "981ce3ff2c70e9c8f419ef046524f9e2fa9b46fdef7ff1d7dca8f19fbd0da7a4",
+  "result_sha256": "e5a2d64d621e8d3d592739a22b2c14ff98336e4d7c245898c00fdda2f8937b0c",
+  "operation": "metadata",
+  "request": "OWNER_DIRECT_COMMAND: artifact 15481717711 explicit owner-approved exact URL-bound TVG-ID candidates, no media verification claim",
   "channels": [
-    "SDM TV"
+    "CNBC-E 1080P FHD",
+    "İLKE TV 1080P FHD",
+    "CNBC-E 1080P FHD",
+    "CNBC-E 1080P FHD",
+    "İLKE TV 1080P FHD",
+    "BENGÜTÜRK 1 720P HD",
+    "FLASH HABER TV",
+    "TRT GENÇ 1440P QHD",
+    "VAV TV 1080P FHD",
+    "TRT GENÇ 1440P QHD",
+    "CNBC-E 1080P FHD",
+    "BENGÜTÜRK 1 720P HD",
+    "FLASH HABER TV",
+    "İLKE TV 1080P FHD",
+    "TRT GENÇ 1440P QHD",
+    "TRT COCUK 1440P QHD",
+    "VAV TV 1080P FHD",
+    "BENGÜTÜRK 1 720P HD",
+    "CNBC-E 1080P FHD",
+    "FLASH HABER TV",
+    "İLKE TV 1080P FHD",
+    "TV4 2 720P HD",
+    "VAV TV 1080P FHD"
   ]
 }
