@@ -29,6 +29,12 @@ Sahibin açık yeni emri olmadan başlamaz. Gerçek video/ses/dil/altyazı ASR/O
 
 ---
 
+## 5 Aralık 2026 — Maddeler 38–40: beş mevcut XMLTV kanalının süre denetimi
+
+2026-12-05T20:41:15+00:00 denetiminde TV4, AS TV, Diyanet TV, Kanal V ve TRT EBA kimlikleri ana İBO listesinde birebir doğrulandı. Dört kayıtlı kaynak salt okunur kontrol edildi. TR3 bu beş kanal için ana rehberdeki son program saatini aşan doğrulanmış yayın sunmadı. Rehberden bitmiş 182 program kaldırıldı ve süresi dolmamış 237 program korundu. Yeni rehber SHA-256 `78467327074d64b314305a49e5c626ba5835e92dcdb76eab32f38c49db1d023c`. Ana playlist ve parçalar değişmedi. Yeni TVG-ID ataması, kesintisiz rehber kapsamı ve saatlik üretim kabulü açık.
+
+Tarihsel [25 TVG-ID adayının Actions çıktısı](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/46637456321/artifacts/15481717711) yeniden okundu. Çıktıda 25 katalog ipucu, sıfır program ve sıfır doğrulanmış atama var. 25 yayın adresinin özeti güncel listede bulundu. 17 adayın kayıt özeti birebir aynı, sekiz adayın tam kayıt özeti farklı. Dört kayıtlı rehberin hiçbirinde bu aday kimliklerine birebir bağlı geçerli güncel program yok. 36–37 açık.
+
 ## 5 Aralık 2026 — Madde 35: Kanal 7 TÜRKNET logo düzeltmesi
 
 OWNER onayıyla #1000 önerisindeki 535. kayıt için yalnız logo alanı eklendi. Seçilen PNG aynı akış sunucusundaki dört mevcut kayıt tarafından da kullanılıyor. 18.519 kayıt, 22 parça, sıra ve yayın adresleri korundu. Güvenlik denetimi yalnız tam önceki/sonraki SHA-256 ve tek kayıt değişikliğini kabul eder. Bu işlem 35. maddenin yalnız Kanal 7 TÜRKNET kaydını kapsar. İBO cihaz görünümü ve diğer logo kayıtlarının kabulü açıktır.
