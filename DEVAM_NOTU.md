@@ -2007,3 +2007,4 @@ PR #992: #991 dalındaki İBO sayaç karşılaştırması ve kayıt konumu denet
 
 
 2026-12-05 — OWNER #994: 23 yeni TVG-ID atamasının tamamı, Production Security Gate tarafından kabul edilmeyen işlem olarak geri alındı. Tek ana playlist, parçaları, manifest ve önceki yetkilendirme kaydı main tabanıyla birebir korundu. 25 adayın yeniden değerlendirilmesi (23 yeni, 2 mevcut) açık; logo/TVG-ID için gerçek yayıncı ve yayın kanıtı gereklidir. OWNER Bölüm 2 (46–60) için açık izin verdi. Yalnız aktif Türk/Türkî kanallar ve YEDEKLER, yabancı arşiv hariç. Gerçek görüntü/ses/dil/çözünürlük, yayıncı kimliği, kalite sıralaması ve İBO favori çakışması kabulü açık. Bu kayıt test PASS veya fiziksel metadata yayımı iddiası değildir.
+Paket 1 başlatıldı
