@@ -94,6 +94,16 @@ class IboImportVisibilityTests(unittest.TestCase):
         })
         self.assertNotIn("example.org", json.dumps(result))
 
+    def test_audit_rejects_duplicate_normalized_observation_keys(self):
+        data = b"#EXTM3U\n" + row("YEDEKLER (1)", "A", "https://example.org/a")
+        with self.assertRaises(ValueError):
+            audit(data, {"YEDEKLER": 1, "yedekler": 2})
+
+    def test_partial_category_suffix_is_not_header_match(self):
+        data = (b"#EXTM3U\n" + row("YEDEKLER (2)", "A", "https://example.org/a")
+                + row("YEDEKLER", "B", "https://example.org/b"))
+        self.assertFalse(audit(data)["categories"]["yedekler"]["header_matches_records"])
+
     def test_partial_device_counts_do_not_certify_full_inventory(self):
         data = (b"#EXTM3U\n" + row("YEDEKLER (1)", "A", "https://example.org/a") +
                 row("BELGESEL (1)", "B", "https://example.org/b"))
