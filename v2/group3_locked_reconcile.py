@@ -26,7 +26,7 @@ def reconcile(raw, plan):
 # Independently pinned historical artifact, not a caller-supplied digest.
 PLAN_ZIP_SHA="31a44e42cb1a7175d87bd3277e1f4a82c0f55d1e823707afc8448e1ab1d8d25c"
 
-def reconcile_artifact(raw, archive):
+def load_pinned_plan(archive):
     import io
     import zipfile
     if sha(archive)!=PLAN_ZIP_SHA:
@@ -42,8 +42,12 @@ def reconcile_artifact(raw, archive):
         raise ValueError("Historical plan digest mismatch")
     if plan.get("source_run_id")!=44640007709 or plan.get("source_artifact_id")!=14587983768:
         raise ValueError("Historical provenance mismatch")
+    return plan
+
+def reconcile_artifact(raw, archive):
+    plan=load_pinned_plan(archive)
     result=reconcile(raw,plan)
-    result["plan_sha256"]=expected
+    result["plan_sha256"]=plan["plan_sha256"]
     result["artifact_sha256"]=PLAN_ZIP_SHA
     result["scope"]="URL_OCCURRENCE_ONLY_LOCKS_PRESERVED"
     return result

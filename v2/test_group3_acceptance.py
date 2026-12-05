@@ -62,3 +62,43 @@ class Group3Tests(unittest.TestCase):
         connector.open_metadata_proposal.assert_not_called()
         connector.open_metadata_proposal.return_value={"base":"main","number":1,"head_sha":"head"}
         self.assertEqual(open_review(connector,proposal,"a")["status"],"PR_OPEN")
+
+
+    def test_safe_closeout_preserves_unknown_and_encrypts_missing(self):
+        from unittest.mock import patch
+        from v2.final_safe_closeout import closeout
+        from v2.secure_archive import decrypt
+        raw=b'#EXTM3U\n#EXTINF:-1 group-title="HABER" tvg-id="",Fixture\nhttps://example.org/a\n'
+        block=raw.split(b"\n",1)[1]
+        url=sha(b"https://example.org/a")
+        rows=[{"channel_sha256":sha(str(i).encode()),"url_sha256":url if i==0 else sha(str(i).encode()),"live_retry_authorized":False} for i in range(685)]
+        plan={"items":rows,"live_retry_authorized":False,"plan_sha256":"a"*64}
+        candidates={"playlist_sha256":sha(raw),"candidates":[{"position":1,"record_sha256":sha(block),"url_sha256":url}]}
+        proposals={"playlist_sha256":sha(raw),"proposals":[]}
+        secret="fixture-only-secret-123"
+        with patch("v2.final_safe_closeout.load_pinned_plan",return_value=plan):
+            report,sealed=closeout(raw,candidates,proposals,b"fixture",secret)
+            self.assertEqual(report["epg_preserved"][0]["status"],"EPG_YOK_KORUNDU")
+            self.assertEqual(report["missing_reference_count"],684)
+            self.assertFalse(report["playlist_modified"])
+            self.assertFalse(report["production_accepted"])
+            self.assertEqual(json.loads(decrypt(sealed,secret))["archive_namespace"],"DELETED_BROKEN_ARCHIVE")
+            with self.assertRaises(ValueError):
+                closeout(raw,dict(candidates,playlist_sha256="bad"),proposals,b"fixture",secret)
+
+    def test_full_review_connector_gate_sequence(self):
+        from unittest.mock import Mock
+        from v2.final_four_integrations import open_review,finish_review
+        c=Mock()
+        head="a"*40
+        c.open_metadata_proposal.return_value={"base":"main","number":1,"head_sha":head}
+        c.get_pr.return_value={"number":1,"base":"main","head_sha":head,"state":"open","draft":False,"mergeable":True}
+        c.get_runs.return_value=[{"name":n,"head_sha":head,"status":"completed","conclusion":"success"} for n in ("Offline CI","V2 Main Production Security Gate")]
+        p=open_review(c,{"base_sha256":"a","result_sha256":"b"},"a")
+        c.get_runs.return_value[1]["conclusion"]="failure"
+        self.assertEqual(finish_review(c,p["number"],p["head_sha"])["status"],"WAITING_FOR_GATES")
+        c.merge.assert_not_called()
+        c.get_runs.return_value[1]["conclusion"]="success"
+        c.merge.return_value={"merged":True,"sha":"b"*40}
+        self.assertEqual(finish_review(c,p["number"],p["head_sha"])["status"],"MERGED")
+        c.merge.assert_called_once_with(1,head)
