@@ -59,7 +59,7 @@ def verify_metadata_transaction(raw, result, parts, manifest, patches):
     if bytes.fromhex(manifest["header_hex"]) + b"".join(parts[e["file"]] for e in manifest["entries"]) != result:
         raise ValueError("IBO_PARTS_MISMATCH")
 
-def prepare(raw, locked, index, feeds, now, read=m.fetch, decode=m.image_decode):
+def prepare(raw, locked, index, feeds, now, read=m.fetch, decode=m.image_decode, *, logo_only=False):
     blocked=mandatory_category_blocks(locked)
     header, records=split_records(raw)
     scoped=[]
@@ -73,7 +73,7 @@ def prepare(raw, locked, index, feeds, now, read=m.fetch, decode=m.image_decode)
         if not match:
             continue
         channel=index[0][match[0].split("@",1)[0]][0]
-        if not m.turkish_metadata_channel(channel) or excluded_metadata(channel):
+        if not (m.target_directory_channel(channel) if logo_only else m.turkish_metadata_channel(channel)) or excluded_metadata(channel):
             continue
         scoped.append((row,match))
     labels=defaultdict(set)
@@ -84,7 +84,7 @@ def prepare(raw, locked, index, feeds, now, read=m.fetch, decode=m.image_decode)
     existing_ids = {row['tvg_id'] for row, match in scoped if row['tvg_id'] == match[0]}
     guide_only = {}
     sources=[]
-    for url in feeds:
+    for url in (() if logo_only else feeds):
         if not labels:
             break
         try:
@@ -125,7 +125,7 @@ def prepare(raw, locked, index, feeds, now, read=m.fetch, decode=m.image_decode)
             except Exception as exc:
                 publisher_error = True
                 publisher_diagnostics.append(m.metadata_failure_reason(exc))
-        if not row["tvg_id"]:
+        if not logo_only and not row["tvg_id"]:
             if changes.get("tvg-id") == cid:
                 reason = "verified_patch"
             elif cid not in active:
@@ -152,7 +152,7 @@ def prepare(raw, locked, index, feeds, now, read=m.fetch, decode=m.image_decode)
         if changes:
             updated[pos]=edit_record(records[pos],changes)
             patches.append({"position":pos+1,"record_sha256":checksum(records[pos]),"channel_id":cid,"changes":changes})
-        if row["tvg_id"]==cid or changes.get("tvg-id")==cid:
+        if not logo_only and (row["tvg_id"]==cid or changes.get("tvg-id")==cid):
             guide_rows.append(dict(row,tvg_id=cid))
     result=header+b"".join(updated)
     guide,_,_,programmes=m.build_guide({**guide_only, **active},guide_rows,[])
@@ -177,7 +177,7 @@ def main():
     args=parser.parse_args()
     raw=m.PLAYLIST.read_bytes()
     index=m.directory_index(*(json.loads(m.fetch(m.API+n+".json",25_000_000)) for n in ("channels","streams","logos")))
-    result,parts,manifest,guide,report=prepare(raw,args.locked.read_bytes(),index,m.FEEDS+m.BACKUP_FEEDS,datetime.now(timezone.utc))
+    result,parts,manifest,guide,report=prepare(raw,args.locked.read_bytes(),index,(),datetime.now(timezone.utc),logo_only=True)
     args.output.mkdir(parents=True,exist_ok=False)
     (args.output/"receipt.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
     if report["programmes"]:
