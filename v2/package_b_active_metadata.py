@@ -105,6 +105,7 @@ def prepare(raw, locked, index, feeds, now, read=m.fetch, decode=m.image_decode)
     patches=[]
     guide_rows=[]
     missing_id_reasons=Counter()
+    missing_id_candidates=[]
     for row,match in scoped:
         cid=match[0]
         changes={}
@@ -122,19 +123,28 @@ def prepare(raw, locked, index, feeds, now, read=m.fetch, decode=m.image_decode)
                     changes["tvg-id"]=cid
                 if proposal.get("changes",{}).get("logo"):
                     changes["tvg-logo"]=proposal["changes"]["logo"]
-            except Exception as exc:
-                if not row["tvg_id"] and cid in active:
-                    missing_id_reasons["publisher_lookup_error"] += 1
-                    publisher_error = True
+            except Exception:
+                publisher_error = True
         if not row["tvg_id"]:
             if changes.get("tvg-id") == cid:
-                missing_id_reasons["verified_patch"] += 1
+                reason = "verified_patch"
             elif cid not in active:
-                missing_id_reasons["no_current_exact_guide"] += 1
+                reason = "no_current_exact_guide"
             elif match[1] in index[1]:
-                missing_id_reasons["publisher_is_stream_url"] += 1
-            elif not publisher_error:
-                missing_id_reasons["publisher_identity_unverified"] += 1
+                reason = "publisher_is_stream_url"
+            elif publisher_error:
+                reason = "publisher_lookup_error"
+            else:
+                reason = "publisher_identity_unverified"
+            missing_id_reasons[reason] += 1
+            # This identifies the exact current entry for review; a pending
+            # catalogue candidate is never permission to write an EPG ID.
+            missing_id_candidates.append({
+                "position": row["position"],
+                "record_sha256": checksum(records[row["position"] - 1]),
+                "channel_id": cid,
+                "status": reason,
+            })
         pos=row["position"]-1
         if changes:
             updated[pos]=edit_record(records[pos],changes)
@@ -154,7 +164,7 @@ def prepare(raw, locked, index, feeds, now, read=m.fetch, decode=m.image_decode)
         "guide_channel_ids": len(guide_ids),
         "records_with_programmes": sum(row["tvg_id"] in guide_ids for row in guide_rows),
     }
-    return result,parts,manifest,guide,{"base_sha256":checksum(raw),"result_sha256":checksum(result),"scope":len(scoped),"patches":patches,"coverage":coverage,"missing_id_reasons":dict(missing_id_reasons),"programmes":programmes,"sources":sources,"live_tests":0,"published":False}
+    return result,parts,manifest,guide,{"base_sha256":checksum(raw),"result_sha256":checksum(result),"scope":len(scoped),"patches":patches,"coverage":coverage,"missing_id_reasons":dict(missing_id_reasons),"missing_id_candidates":missing_id_candidates,"programmes":programmes,"sources":sources,"live_tests":0,"published":False}
 
 def main():
     import argparse
@@ -173,7 +183,7 @@ def main():
     if report["patches"]:
         from foreign_archive_apply import materialize
         materialize(args.output / "canonical-transaction", (result, report, parts, manifest))
-    print(json.dumps({k:v for k,v in report.items() if k!="patches"},ensure_ascii=False))
+    print(json.dumps({k:v for k,v in report.items() if k not in {"patches","missing_id_candidates"}},ensure_ascii=False))
     if m.PLAYLIST.read_bytes()!=raw:
         raise ValueError("Canonical playlist changed during metadata preparation")
 
