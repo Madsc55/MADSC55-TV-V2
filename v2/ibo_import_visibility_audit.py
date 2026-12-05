@@ -157,11 +157,17 @@ def compare_observation(data: bytes, observation: dict) -> dict:
     observed_matches = hashlib.sha256(data).hexdigest() == expected
     result = audit(data, counts if observed_matches else None)
     unmatched = sorted(set(keys) - result["categories"].keys()) if observed_matches else []
+    missing = sorted(result["categories"].keys() - set(keys)) if observed_matches else []
     result["device_observation"] = {
         "compared_to_this_file": observed_matches,
         "unknown_categories": unmatched,
+        "unreported_categories": missing,
+        "all_categories_reported": not missing and not unmatched if observed_matches else None,
         "counts_match": (not unmatched and all(
             group["unaccounted_player_records"] in (None, 0)
+            for group in result["categories"].values())) if observed_matches else None,
+        "full_inventory_counts_match": (not missing and not unmatched and not result["malformed_records"] and all(
+            group["unaccounted_player_records"] == 0
             for group in result["categories"].values())) if observed_matches else None,
         "device_playback_certified": False,
     }
