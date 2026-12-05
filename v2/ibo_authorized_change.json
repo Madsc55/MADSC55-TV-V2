@@ -1,9 +1,9 @@
 {
-  "base_sha256": "b7e46d2731d1ca851f9ac5cf8707d9af1246d2776b48751ca6e99a5d33dfdf19",
-  "result_sha256": "981ce3ff2c70e9c8f419ef046524f9e2fa9b46fdef7ff1d7dca8f19fbd0da7a4",
-  "operation": "move",
-  "request": "SDM TV tekil kaydını YEDEKLER sonuna taşıma; iki kategori sayacını güncelle.",
+  "base_sha256": "981ce3ff2c70e9c8f419ef046524f9e2fa9b46fdef7ff1d7dca8f19fbd0da7a4",
+  "result_sha256": "57007db45e96c7d9e33e483e8d169ee54914fdd780b85cc473c59b9d8e844984",
+  "operation": "metadata",
+  "request": "OWNER: PR #1000, 09.KANAL 7 TÜRKNET için aynı TurkNet yayın dizinindeki mevcut KANAL 7 logosunu ekle.",
   "channels": [
-    "SDM TV"
+    "09.KANAL 7 TÜRKNET"
   ]
 }

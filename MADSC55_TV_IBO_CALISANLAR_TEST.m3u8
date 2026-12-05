@@ -1067,7 +1067,7 @@ https://live.euromediacenter.com/brukselturk/tracks-v1a1/mono.m3u8
 http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/6780/index.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/BxpdvsG.png" group-title="🇹🇷 ULUSAL-HEPSİ (427)",SOZCU TV 1080P FHD
 https://raw.githubusercontent.com/yaskar661-lgtm/stream/refs/heads/main/filbox/szchd.m3u8
-#EXTINF:-1 group-title="🇹🇷 ULUSAL-HEPSİ (427)",09.KANAL 7 TÜRKNET
+#EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/kanal-7-tr.png" group-title="🇹🇷 ULUSAL-HEPSİ (427)",09.KANAL 7 TÜRKNET
 https://yurhnwtpys.turknet.ercdn.net/cvmbjbpmdx/kanal7/kanal7.m3u8
 #EXTINF:-1 tvg-logo="https://i.ibb.co/n1SCYqN/atv.png" group-title="🇹🇷 ULUSAL-HEPSİ (427)",ATV (BACKUP)
 https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv_720p.m3u8
