@@ -47,6 +47,24 @@ class Stage1MetadataTests(unittest.TestCase):
                 "verified_patch" if expected else "publisher_identity_unverified": 1,
             })
 
+    def test_missing_guide_records_exact_pending_identity_without_urls(self):
+        from unittest.mock import patch
+        from v2.package_b_active_metadata import prepare
+        from v2.playlist_parts_manager import checksum, split_records
+        raw = (b'#EXTM3U\n#EXTINF:-1 group-title="HABER (1)",TV\n'
+               b'https://tv.example/live.m3u8\n')
+        index = directory_index([dict(self.channels[0], country="TR")], self.streams, self.logos)
+        with patch("v2.package_b_active_metadata.mandatory_category_blocks", return_value=set()):
+            result, _, _, _, receipt = prepare(raw, b"fixture", index, [], self.now)
+        self.assertEqual(result, raw)
+        self.assertEqual(receipt["missing_id_reasons"], {"no_current_exact_guide": 1})
+        self.assertEqual(receipt["missing_id_candidates"], [{
+            "position": 1, "record_sha256": checksum(split_records(raw)[1][0]),
+            "channel_id": "TV.tr", "status": "no_current_exact_guide",
+        }])
+        self.assertEqual(receipt["patches"], [])
+        self.assertFalse(receipt["published"])
+
     def test_publisher_batches_cover_following_pages_without_replay(self):
         from v2.stage1_metadata_refresh import publisher_batches
         groups = range(1636)
