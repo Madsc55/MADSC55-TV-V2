@@ -29,6 +29,10 @@ Sahibin açık yeni emri olmadan başlamaz. Gerçek video/ses/dil/altyazı ASR/O
 
 ---
 
+## 5 Aralık 2026 — Madde 35: Kanal 7 TÜRKNET logo düzeltmesi
+
+OWNER onayıyla #1000 önerisindeki 535. kayıt için yalnız logo alanı eklendi. Seçilen PNG aynı akış sunucusundaki dört mevcut kayıt tarafından da kullanılıyor. 18.519 kayıt, 22 parça, sıra ve yayın adresleri korundu. Güvenlik denetimi yalnız tam önceki/sonraki SHA-256 ve tek kayıt değişikliğini kabul eder. Bu işlem 35. maddenin yalnız Kanal 7 TÜRKNET kaydını kapsar. İBO cihaz görünümü ve diğer logo kayıtlarının kabulü açıktır.
+
 ## 5 Aralık 2026 — OWNER fiziksel parça geri okuma kontrolü
 
 - Bölüm 1, 32–34 ve 42 için OWNER önerisinin geri okuması parça kategorisini, boyut sınırını ve başlık bulunmadığını da doğrular. Aynı baytlar için yanlış kategori taşıyan manifest reddedilir. Yerel Makefile, gruplu CI regresyonları ve çapraz blok paketi geçti. Ana liste, parts ve workflow dosyaları değişmedi. Üretim işlemi veya yeni keşif çalıştırılmadı.

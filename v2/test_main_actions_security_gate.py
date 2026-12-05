@@ -10,6 +10,19 @@ def fixture(events="  workflow_dispatch:\n", perms="  contents: read\n",
     return "name: test\non:\n"+events+"permissions:\n"+perms+"jobs:\n  verify:\n"+job
 
 class MainActionsGateTests(unittest.TestCase):
+    def test_exact_kanal7_logo_preserves_every_other_byte(self):
+        from main_actions_security_gate import safe_exact_kanal7_turknet_logo
+
+        old = '#EXTINF:-1 group-title="ULUSAL",09.KANAL 7 TÜRKNET\nhttps://example.invalid/stream\n'.encode()
+        logo = b' tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/kanal-7-tr.png"'
+        new = old.replace(b",09.", logo + b",09.")
+        other = b'#EXTINF:-1,Other\nhttps://example.invalid/other\n'
+        self.assertTrue(safe_exact_kanal7_turknet_logo([old, other], [new, other]))
+        self.assertFalse(safe_exact_kanal7_turknet_logo([old, other], [other, new]))
+        self.assertFalse(safe_exact_kanal7_turknet_logo([old], [new.replace(b"/stream", b"/changed")]))
+        self.assertFalse(safe_exact_kanal7_turknet_logo([old], [new.replace(b"kanal-7-tr.png", b"alternate.png")]))
+        self.assertFalse(safe_exact_kanal7_turknet_logo([old], [new.replace(b"09.", b"10.")]))
+
     def test_production_gate_uses_dynamic_owner_archive_counts(self):
         from main_actions_security_gate import ROOT, GATE
         workflow = (ROOT / ".github/workflows" / GATE).read_text(encoding="utf-8")
