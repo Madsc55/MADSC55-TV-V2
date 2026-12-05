@@ -19,7 +19,7 @@ import urllib.error
 from v2.playlist_parts_manager import PLAYLIST, ROOT
 from v2.discovery_34_live_contract import probe_queries
 from v2.federated_m3u_source_discovery import discover_provider
-from v2.official_sites_discovery import select_official_sites
+from v2.official_sites_discovery import discover_target_sites
 from v2.stage1_metadata_refresh import fetch
 from v2.nonforeign_fresh_full import inventory, review
 from v2.yedekler_quality_review import get_quality_decoder
@@ -178,8 +178,7 @@ def sources(candidate_sink=None):
                 "candidate_count":out["B01"].get("counts",{}).get("new_candidate_urls_not_in_main_unverified",0)}
     out["B06"]=guard(youtube_live)
     def directory():
-        doc=json.loads(fetch("https://iptv-org.github.io/api/channels.json",25_000_000))
-        rows=[r for r in select_official_sites(doc,worldwide=True) if r["country"] in ("TR","AZ","TM","KZ","UZ","KG") or re.search(r"(?i)türkçe|turkish|kktc|trnc",r["name"])]
+        rows=discover_target_sites(read=fetch)
         return result("DIRECTORY_ONLY",worldwide=len(rows),
                       country_counts=dict(Counter(r["country"] for r in rows)))
     out["B07"]=guard(directory)

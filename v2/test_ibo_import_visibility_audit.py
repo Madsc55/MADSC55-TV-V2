@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stdout
 from unittest.mock import patch
-from ibo_import_visibility_audit import audit, main
+from ibo_import_visibility_audit import audit, compare_observation, main
 
 
 def row(group, name, url):
@@ -42,6 +42,59 @@ class IboImportVisibilityTests(unittest.TestCase):
                         self.assertEqual(result["issue_693"]["compared_to_this_file"],
                                          expected is not None)
                         self.assertEqual(path.read_bytes(), payload)
+
+    def test_sha_bound_counts_cannot_be_reused_after_channel_move(self):
+        old = b"#EXTM3U\n" + row("YEDEKLER (1)", "A", "https://example.org/a")
+        new = (b"#EXTM3U\n" + row("YEDEKLER (2)", "A", "https://example.org/a") +
+               row("YEDEKLER (2)", "B", "https://example.org/b"))
+        observation = {"playlist_sha256": hashlib.sha256(old).hexdigest(),
+                       "counts": {"YEDEKLER": 1}}
+        self.assertTrue(compare_observation(old, observation)["device_observation"]["counts_match"])
+        result = compare_observation(new, observation)
+        self.assertFalse(result["device_observation"]["compared_to_this_file"])
+        self.assertIsNone(result["device_observation"]["counts_match"])
+        self.assertIsNone(result["categories"]["yedekler"]["reported_in_player"])
+        observation["playlist_sha256"] = hashlib.sha256(new).hexdigest()
+        self.assertFalse(compare_observation(new, observation)["device_observation"]["counts_match"])
+
+    def test_malformed_record_is_counted_and_isolated_by_hash(self):
+        good = row("YEDEKLER (2)", "A", "https://example.org/a")
+        bad = row("YEDEKLER (2)", "B", "https://example.org/b").replace(b",B", b",\xff")
+        data = b"#EXTM3U\n" + good + bad
+        result = audit(data)
+        self.assertEqual(result["malformed_records"], [{
+            "position": 2, "record_sha256": hashlib.sha256(bad).hexdigest(),
+            "error": "INVALID_CHANNEL_RECORD",
+        }])
+        group = result["categories"]["yedekler"]
+        self.assertEqual(group["file_records"], 2)
+        self.assertTrue(group["header_matches_records"])
+        self.assertEqual(group["parseable_records"], 1)
+        self.assertEqual(group["malformed_records"], 1)
+        self.assertEqual(group["repeated_urls_inside_category"], 0)
+
+    def test_partial_device_counts_do_not_certify_full_inventory(self):
+        data = (b"#EXTM3U\n" + row("YEDEKLER (1)", "A", "https://example.org/a") +
+                row("BELGESEL (1)", "B", "https://example.org/b"))
+        observation = {"playlist_sha256": hashlib.sha256(data).hexdigest(),
+                       "counts": {"YEDEKLER": 1}}
+        result = compare_observation(data, observation)["device_observation"]
+        self.assertTrue(result["counts_match"])
+        self.assertFalse(result["full_inventory_counts_match"])
+        self.assertEqual(result["unreported_categories"], ["belgesel"])
+        observation["counts"]["BELGESEL"] = 1
+        result = compare_observation(data, observation)["device_observation"]
+        self.assertTrue(result["full_inventory_counts_match"])
+        self.assertFalse(result["device_playback_certified"])
+
+    def test_unknown_observed_category_does_not_pass_comparison(self):
+        data = b"#EXTM3U\n" + row("YEDEKLER (1)", "A", "https://example.org/a")
+        observation = {"playlist_sha256": hashlib.sha256(data).hexdigest(),
+                       "counts": {"MISSING": 0}}
+        result = compare_observation(data, observation)["device_observation"]
+        self.assertEqual(result["unknown_categories"], ["missing"])
+        self.assertFalse(result["counts_match"])
+
 
     def test_reports_player_mismatch_without_removing_any_record(self):
         data = (b"#EXTM3U\n"

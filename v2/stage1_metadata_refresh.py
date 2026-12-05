@@ -156,6 +156,11 @@ def guide_key(value):
     return "".join(c for c in value if c.isalnum())
 
 
+QUALITY_CLASSES = {"sd": {"sd", "360p", "480p", "576p"},
+                   "hd": {"hd", "720p"}, "fhd": {"fhd", "1080p"},
+                   "uhd": {"uhd", "2160p"}}
+
+
 def xmltv_name_matches(root, labels_by_id, now):
     """Unique guide aliases only; keep distinct feed variants and publisher gate."""
     if now.tzinfo is None or now.utcoffset() is None:
@@ -198,12 +203,15 @@ def xmltv_name_matches(root, labels_by_id, now):
             # guide shared by variants of the same catalogue station.
             explicit=set()
             neutral=set()
+            requested = variant.casefold()
+            compatible = next((values for values in QUALITY_CLASSES.values()
+                               if requested in values), {requested})
             for source_id in hits:
                 values=[source_id,*[n.text or "" for n in by_id[source_id][0].findall("display-name")]]
                 tags=set()
                 for value in values:
                     tags.update(re.findall(r"(?:^|[\s.@(_-])(sd|hd|fhd|uhd|360p|480p|576p|720p|1080p|2160p)(?=$|[\s.)_\]-])",value.casefold()))
-                if variant.casefold() in tags:
+                if tags and tags <= compatible and requested in tags:
                     explicit.add(source_id)
                 elif not tags:
                     neutral.add(source_id)

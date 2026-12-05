@@ -17,6 +17,7 @@ from channel_command_engine import key, record_url, record_name
 SUFFIX = re.compile(r"\s*\((\d+)\)\s*$")
 NOV23_PLAYLIST_SHA256 = "d351f89feb642ce2f3088d914218898ec7b284415ee1b2d1fed3b883421b019f"
 NOV23_PLAYER_COUNTS = {"BELGESEL": 18, "YEDEKLER": 1104, "ANA ARŞİV": 15606}
+SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 
 
 def audit(data: bytes, observed=None) -> dict:
@@ -39,31 +40,43 @@ def audit(data: bytes, observed=None) -> dict:
         try:
             label = category(record)
             ident = key(label)
-            url = record_url(record)
-        except (ValueError, UnicodeError) as exc:
-            malformed.append({"position": index, "error": str(exc).split(":")[0]})
+            if not ident:
+                raise ValueError("Empty group-title")
+        except (ValueError, UnicodeError):
+            malformed.append({"position": index, "record_sha256": hashlib.sha256(record).hexdigest(),
+                              "error": "INVALID_CATEGORY"})
             continue
         suffix = SUFFIX.search(label)
         declared = int(suffix.group(1)) if suffix else None
         info = by_group.setdefault(ident, {
             "label": SUFFIX.sub("", label).strip(),
             "entries": 0,
+            "parseable_entries": 0,
             "declared_counts": set(),
         })
         info["entries"] += 1
         if declared is not None:
             info["declared_counts"].add(declared)
+        try:
+            header_text = record.splitlines()[0].decode("utf-8")
+            name = record_name(record)
+            if not name:
+                raise ValueError("Empty display name")
+            url = record_url(record)
+        except (ValueError, UnicodeError):
+            malformed.append({"position": index, "record_sha256": hashlib.sha256(record).hexdigest(),
+                              "error": "INVALID_CHANNEL_RECORD"})
+            continue
+        info["parseable_entries"] += 1
         urls_by_group[ident].add(url)
         global_urls[url].append(ident)
-        # Header metadata is a *possible* importer-identity hint, not proof
-        # that IBO Player merges or excludes this record.
-        header_text = record.splitlines()[0].decode("utf-8")
+        # Repeated metadata is a hypothesis, not proof of device behavior.
         def attr(name):
             match = re.search(r'(?<![a-z-])' + re.escape(name) +
                               r'="([^"]*)"', header_text, re.I)
             return match.group(1).strip() if match else ""
         metadata_by_group[ident].append({
-            "name": record_name(record),
+            "name": name,
             "tvg_name": attr("tvg-name"),
             "tvg_id": attr("tvg-id"),
             "tvg_logo": attr("tvg-logo"),
@@ -94,7 +107,9 @@ def audit(data: bytes, observed=None) -> dict:
             "label": info["label"],
             "file_records": count,
             "distinct_urls_inside_category": len(urls_by_group[ident]),
-            "repeated_urls_inside_category": count - len(urls_by_group[ident]),
+            "parseable_records": info["parseable_entries"],
+            "malformed_records": count - info["parseable_entries"],
+            "repeated_urls_inside_category": info["parseable_entries"] - len(urls_by_group[ident]),
             "declared_counts": counts,
             "header_matches_records": counts == [count] if counts else None,
             "reported_in_player": shown,
@@ -124,6 +139,41 @@ def audit(data: bytes, observed=None) -> dict:
     }
 
 
+def compare_observation(data: bytes, observation: dict) -> dict:
+    """Compare category counts only against the exact observed canonical revision."""
+    if not isinstance(observation, dict) or set(observation) != {"playlist_sha256", "counts"}:
+        raise ValueError("observation requires playlist_sha256 and counts")
+    expected = observation["playlist_sha256"]
+    counts = observation["counts"]
+    if not isinstance(expected, str) or not SHA256.fullmatch(expected):
+        raise ValueError("invalid observed playlist SHA-256")
+    if not isinstance(counts, dict) or not counts or any(not isinstance(name, str) for name in counts):
+        raise ValueError("observation requires named category counts")
+    keys = [key(name) for name in counts]
+    if not all(keys) or len(keys) != len(set(keys)):
+        raise ValueError("ambiguous observed category names")
+    if any(type(n) is not int or n < 0 for n in counts.values()):
+        raise ValueError("invalid observed category count")
+    observed_matches = hashlib.sha256(data).hexdigest() == expected
+    result = audit(data, counts if observed_matches else None)
+    unmatched = sorted(set(keys) - result["categories"].keys()) if observed_matches else []
+    missing = sorted(result["categories"].keys() - set(keys)) if observed_matches else []
+    result["device_observation"] = {
+        "compared_to_this_file": observed_matches,
+        "unknown_categories": unmatched,
+        "unreported_categories": missing,
+        "all_categories_reported": not missing and not unmatched if observed_matches else None,
+        "counts_match": (not unmatched and all(
+            group["unaccounted_player_records"] in (None, 0)
+            for group in result["categories"].values())) if observed_matches else None,
+        "full_inventory_counts_match": (not missing and not unmatched and not result["malformed_records"] and all(
+            group["unaccounted_player_records"] == 0
+            for group in result["categories"].values())) if observed_matches else None,
+        "device_playback_certified": False,
+    }
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--playlist", type=Path, default=PLAYLIST)
@@ -132,13 +182,16 @@ def main():
                              help="Player counts observed for the supplied playlist")
     observation.add_argument("--issue-693", action="store_true",
                              help="Use the November 23 player counts only for that day's repository playlist")
+    observation.add_argument("--observation-file", type=Path,
+                             help="JSON with playlist_sha256 and device category counts")
     args = parser.parse_args()
     before = args.playlist.read_bytes()
     digest = hashlib.sha256(before).hexdigest()
     observed = json.loads(args.observed_json)
     if args.issue_693:
         observed = NOV23_PLAYER_COUNTS if digest == NOV23_PLAYLIST_SHA256 else {}
-    result = audit(before, observed)
+    result = (compare_observation(before, json.loads(args.observation_file.read_text(encoding="utf-8")))
+              if args.observation_file else audit(before, observed))
     if args.issue_693:
         result["issue_693"] = {
             "observation_date": "2026-11-23",

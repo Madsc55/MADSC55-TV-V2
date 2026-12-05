@@ -22,5 +22,20 @@ class OfficialSiteScopeTests(unittest.TestCase):
         self.assertEqual({row["country"] for row in rows}, {"TR", "AZ", "US"})
         self.assertEqual(len(rows), 3)
 
+    def test_feed_language_scope_and_exclusions(self):
+        from official_sites_discovery import target_sites
+        def station(cid, country, **kwargs):
+            return dict(id=cid, country=country, website="https://example.org", **kwargs)
+        channels = [station("diaspora", "DE"), station("foreign", "TR"), station("north", "CY"),
+                    station("east", "KZ"), station("radio", "TR", is_radio=True),
+                    station("ambiguous", "GB"), station("hint", "DE", name="EURO TURK")]
+        feeds = [dict(channel="diaspora", id="HD", languages=["tur"]),
+                 dict(channel="foreign", id="HD", languages=["ara"]),
+                 dict(channel="north", id="SD", languages=["tur"]),
+                 dict(channel="ambiguous", id="SD", languages=["tur"]),
+                 dict(channel="ambiguous", id="SD", languages=["eng"])]
+        self.assertEqual({row["channel_id"] for row in target_sites(channels, feeds)},
+                         {"diaspora", "north", "east"})
+
 if __name__ == "__main__":
     unittest.main()

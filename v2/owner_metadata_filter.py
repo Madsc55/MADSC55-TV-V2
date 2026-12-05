@@ -2,6 +2,29 @@
 import re
 import unicodedata
 
+TARGET={"TR","CY-NORTH","AZ","TM","KZ","UZ","KG"}
+TURKISH_LANGUAGES = {"tr", "tur", "turkish", "türkçe"}
+TARGET_LANGUAGES = TURKISH_LANGUAGES | {"az", "aze", "tk", "tuk", "kk", "kaz", "uz", "uzb", "ky", "kir"}
+
+
+def only_target_languages(value, allowed):
+    if isinstance(value, str):
+        value = re.split(r"[,;|\s]+", value.strip())
+    return isinstance(value, (list, tuple, set)) and bool(value) and all(
+        isinstance(code, str) and code.casefold().strip() in allowed for code in value
+    )
+
+
+def target_channel(row):
+    """Use stated languages before the catalogue's country-only fallback."""
+    languages = row.get("languages") or row.get("language")
+    target_origin = row.get("country") in TARGET
+    if languages:
+        return only_target_languages(languages, TARGET_LANGUAGES if target_origin else TURKISH_LANGUAGES)
+    return target_origin
+
+
+
 def normalized(value):
     text = unicodedata.normalize("NFKD", str(value or "").casefold().replace("ı","i"))
     return "".join(c for c in text if not unicodedata.combining(c))

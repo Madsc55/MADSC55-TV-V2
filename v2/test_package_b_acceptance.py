@@ -23,6 +23,9 @@ class PackageBAcceptanceTests(unittest.TestCase):
             self.assertIn(b'tvg-id="TV.tr"',(out/"MADSC55_TV_IBO_CALISANLAR_TEST.m3u8").read_bytes())
             self.assertEqual((out/"epg.xml").read_bytes(),guide)
             self.assertFalse(receipt["published"])
+        missing_schedule = b'<tv><channel id="TV.tr"/></tv>'
+        with self.assertRaisesRegex(ValueError, "no programme"):
+            prepare_metadata(raw,[p],[row],set(),missing_schedule)
         hidden=raw.replace(b"HABER",b"YEDEKLER")
         q=dict(p,record_sha256=checksum(split_records(hidden)[1][0]))
         with self.assertRaises(ValueError):

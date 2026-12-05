@@ -15,7 +15,7 @@ from v2.block3_turkic_admission import PROVIDERS
 from v2.shared_url_safe_probe import vetted_target, PinnedHTTPS
 
 QUERIES=("turkish tv m3u","Türkiye TV m3u","TRT canlı yayın m3u","Türkiye IPTV M3U8","Türkiye TR IPTV playlist","turkish live TV m3u8","KKTC TV m3u","Azərbaycan TV m3u","Türkmenistan TV m3u","Қазақстан TV m3u","O‘zbekiston TV m3u","Кыргызстан TV m3u","Turkish diaspora TV M3U","Türkçe Avrupa TV IPTV","EURO D EURO STAR SHOW TÜRK ATV AVRUPA TV")
-TARGET={"TR","CY-NORTH","AZ","TM","KZ","UZ","KG"}
+from v2.owner_metadata_filter import TARGET, TURKISH_LANGUAGES, only_target_languages, target_channel
 SOURCE_GROUPS = {
     "official_tv": ("official broadcaster pages",),
     "youtube": ("official public live channels",),
@@ -33,27 +33,6 @@ PENDING_SOURCE_GROUPS = ("additional_code_platforms", "playlist_text", "general_
 
 
 DIASPORA_NAMES = {"euro d", "euro star", "show türk", "atv avrupa", "kanal 7 avrupa", "tv8 int", "trt türk", "trt avaz", "tgrt eu", "yol tv", "can tv", "arti tv", "artı tv", "türkshow", "rumeli tv", "balkan türk"}
-
-TURKISH_LANGUAGES = {"tr", "tur", "turkish", "türkçe"}
-TARGET_LANGUAGES = TURKISH_LANGUAGES | {"az", "aze", "tk", "tuk", "kk", "kaz", "uz", "uzb", "ky", "kir"}
-
-
-def only_target_languages(value, allowed):
-    if isinstance(value, str):
-        value = re.split(r"[,;|\s]+", value.strip())
-    return isinstance(value, (list, tuple, set)) and bool(value) and all(
-        isinstance(code, str) and code.casefold().strip() in allowed for code in value
-    )
-
-
-def target_channel(row):
-    """Use stated languages before the catalogue's country-only fallback."""
-    languages = row.get("languages") or row.get("language")
-    target_origin = row.get("country") in TARGET
-    if languages:
-        return only_target_languages(languages, TARGET_LANGUAGES if target_origin else TURKISH_LANGUAGES)
-    return target_origin
-
 
 def diaspora_hint(channel):
     """Names are discovery hints only, never proof of language."""
