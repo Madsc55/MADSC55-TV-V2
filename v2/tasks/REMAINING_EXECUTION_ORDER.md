@@ -485,3 +485,5 @@ Bu program önceki 210 maddelik ayrıntılı çalışma ve kabul kontrol listesi
 ÇALIŞMA EMRİ: Mevcut saatlik otomasyon bu sıraya göre ilerlesin. Birinci bölümdeki bütün eksikleri tamamlasın. İkinci bölüm kapalı kalsın.
 
 PR #992: #991 dalındaki İBO sayaç karşılaştırması ve kayıt konumu denetimi regresyonlarıyla aktarıldı. Yeni tvg-id atamaları verilen XMLTV rehberinde ilgili kimliğe bağlı, geçerli zaman aralığı olan program gerektiriyor. Fiziksel logo/tvg-id yayımı ve güncel cihaz doğrulaması açık.
+
+2026-12-05 — #992, 35–37. Ana playlistin ilk 12 kategori parçasındaki 868 kayıtta 257 boş tvg-id ve bir boş logo bulundu (09.KANAL 7 TÜRKNET). İncelenen Free-TV katalog kesitinde boş kimliklerden yalnız TRT COCUK 1440P QHD tam URL ile eşleşti; katalog feed etiketi SD. Bu sınırlı kesit, tarihsel 25 adayın listesi değildir. Yayıncı ve rehber doğrulaması açık. XMLTV ad eşleştirmesinde aynı kaynak kanalın çelişkili SD/HD etiketleri artık aday üretmez. İlgili 19 test geçti. Playliste yazılan logo/kimlik: 0.

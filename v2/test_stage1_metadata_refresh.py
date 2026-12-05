@@ -94,6 +94,10 @@ class Stage1MetadataTests(unittest.TestCase):
         root=feed_xml(raw)
         self.assertEqual(xmltv_name_matches(root,{"TV.tr@HD":{"TV"}},self.now)["TV.tr@HD"][0],"provider-7")
         self.assertFalse(xmltv_name_matches(root,{"TV.tr@SD":{"TV"}},self.now))
+        mixed=feed_xml(raw.replace(b'</display-name>', b'</display-name><display-name>TV (SD)</display-name>'))
+        self.assertFalse(xmltv_name_matches(mixed,{"TV.tr@HD":{"TV"},"TV.tr@SD":{"TV"}},self.now))
+        compatible=feed_xml(raw.replace(b'TV (HD)',b'TV HD 720p'))
+        self.assertIn("TV.tr@HD",xmltv_name_matches(compatible,{"TV.tr@HD":{"TV"}},self.now))
         self.assertFalse(xmltv_name_matches(feed_xml(raw.replace(b'TV (HD)',b'TV')),{"TV.tr@HD":{"TV"}},self.now))
     
     def test_turkish_guide_normalization_and_utc_offsets(self):
