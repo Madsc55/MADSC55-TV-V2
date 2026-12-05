@@ -219,13 +219,8 @@ def run_readonly_source_adapters(limit):
     except Exception as exc:
         results["youtube"] = {"status": "error", "error_type": type(exc).__name__}
     try:
-        from v2.official_sites_discovery import select_official_sites, URL
-        req = urllib.request.Request(URL, headers={"User-Agent": "MADSC55-Readonly/1"})
-        with urllib.request.urlopen(req, timeout=35) as response:
-            raw = response.read(30_000_001)
-        if len(raw) > 30_000_000:
-            raise ValueError("Official directory exceeds size limit")
-        sites = select_official_sites(json.loads(raw))
+        from v2.official_sites_discovery import discover_target_sites
+        sites = discover_target_sites()
         results["official_sites"] = {"status": "directory_only", "count": len(sites),
                                     "channels": sites[:limit], "stream_urls_verified": 0}
     except Exception as exc:
