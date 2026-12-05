@@ -1,20 +1,20 @@
 {
   "version": 1,
   "header_hex": "234558544d33550a",
-  "source_sha256": "e5a2d64d621e8d3d592739a22b2c14ff98336e4d7c245898c00fdda2f8937b0c",
+  "source_sha256": "981ce3ff2c70e9c8f419ef046524f9e2fa9b46fdef7ff1d7dca8f19fbd0da7a4",
   "total_records": 18519,
   "entries": [
     {
       "file": "0000.m3u",
       "group": "⭐ FAVORİLER (65)",
       "records": 65,
-      "sha256": "8637fad270e868e8d1bf570c206476fdf94886ca8ee5a527bb1c39f8ecfb99b0"
+      "sha256": "ad147efa3ce14f2d6f6dd6f0ce9cfe49978cf64acbb92252e2e464f33d57faf4"
     },
     {
       "file": "0001.m3u",
       "group": "⭐ FAVORİLER 1 (60)",
       "records": 60,
-      "sha256": "0cafe97c18c732fc840053e2fa2c2b50b5a39ef3df24f1d5445a29376fc7c334"
+      "sha256": "a9c6ad361ebb62a556f58ca2800d2a9a5a5c5292c461609d4df2954d7d47108e"
     },
     {
       "file": "0002.m3u",
@@ -26,19 +26,19 @@
       "file": "0003.m3u",
       "group": "🇹🇷 ULUSAL-HEPSİ (427)",
       "records": 427,
-      "sha256": "feb9d4b2dca6251946bdf1c24073b92fb4689c9f12eb3ac1b9b0ce62fa058699"
+      "sha256": "c4bb4fc475bd98e77c130ef1bda64efc20742ad677a8a77f32dc72ad80842430"
     },
     {
       "file": "0004.m3u",
       "group": "🎬 SİNEMA (12)",
       "records": 12,
-      "sha256": "2533b794224f5b15603b1cb813aef39d8667fe1a62e7d52917884e2eb50eed0b"
+      "sha256": "a0272ad8a28df9a66f56c671f1d273a0a087e2624fb03d468b186e6e8d27b52a"
     },
     {
       "file": "0005.m3u",
       "group": "📺 HABER (84)",
       "records": 84,
-      "sha256": "16406bbe9be8295a09e461fd2f953516d21cd9ba63e2252e0368dd071a3394e5"
+      "sha256": "9eef52b32faa1d86957482ec44133c7e0ecc00e77bf888daa94fc19e36cdd576"
     },
     {
       "file": "0006.m3u",
@@ -56,7 +56,7 @@
       "file": "0008.m3u",
       "group": "🧸 ÇOCUK (31)",
       "records": 31,
-      "sha256": "75125c552ec8786df141d579fa971e1835ba49bfbced8a72ac92084d393f113e"
+      "sha256": "00cf81fdb32f9d7f2e78bdb5c16e7eb1bfd7075d107e487483be9046e23cc3cb"
     },
     {
       "file": "0009.m3u",
@@ -74,13 +74,13 @@
       "file": "0011.m3u",
       "group": "🕌 DİNİ (22)",
       "records": 22,
-      "sha256": "9e19d0aa90b439af67d3f05327205c000e6e4570fa3278f0813653c58efcf99b"
+      "sha256": "a3be4635ce488e29bf482e27bc549051f71d2559b185310d2511ed61f99a4cf4"
     },
     {
       "file": "0012.m3u",
       "group": "YEDEKLER",
       "records": 1709,
-      "sha256": "4b79e1c0285cf084a90db61c6bd6723b520d4a6d5e2e147602ae0ca5124edc4c"
+      "sha256": "2b27c4cabf68aec8d69c0339c884d9250b3791a7474c9436301f0c7279ea2495"
     },
     {
       "file": "0013.m3u",
