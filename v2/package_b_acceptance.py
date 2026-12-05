@@ -34,6 +34,9 @@ def prepare_metadata(raw,proposals,observations,blocked,guide):
     allowed={attr(r.splitlines()[0].decode(),"tvg-id") for r in rows if active_metadata_group(category(r)) and checksum(record_url(r).encode()) in healthy}
     if root.tag!="tv" or not ids or len(ids)!=len(set(ids)) or any(not x or x not in allowed for x in ids):
         raise ValueError("Out-of-scope guide")
+    updated_ids = {op["fields"]["tvg-id"]["new"] for op in patch["operations"]
+                   if "tvg-id" in op["fields"]}
+    scheduled_ids = set()
     for p in root.findall("programme"):
         if p.get("channel") not in ids:
             raise ValueError("Unbound programme")
@@ -44,6 +47,9 @@ def prepare_metadata(raw,proposals,observations,blocked,guide):
             raise ValueError("Invalid programme time") from exc
         if start>=stop:
             raise ValueError("Invalid programme interval")
+        scheduled_ids.add(p.get("channel"))
+    if updated_ids - scheduled_ids:
+        raise ValueError("Updated tvg-id has no programme in the supplied guide")
     parts,manifest=parts_for(result,checksum(raw))
     if bytes.fromhex(manifest["header_hex"])+b"".join(parts[e["file"]] for e in manifest["entries"])!=result:
         raise ValueError("Parts mismatch")
