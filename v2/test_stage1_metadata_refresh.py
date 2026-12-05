@@ -47,6 +47,28 @@ class Stage1MetadataTests(unittest.TestCase):
                 "verified_patch" if expected else "publisher_identity_unverified": 1,
             })
 
+    def test_logo_only_rejects_foreign_language_radio_and_encryption_before_lookup(self):
+        from unittest.mock import Mock, patch
+        from v2.package_b_active_metadata import prepare
+        raw = (b'#EXTM3U\n#EXTINF:-1 group-title="HABER (1)",TV\n'
+               b'https://tv.example/live.m3u8\n')
+        for metadata in (
+            {"country": "TR", "languages": ["eng"]},
+            {"country": "DE", "languages": ["tur", "deu"]},
+            {"country": "TR", "type": "radio"},
+            {"country": "TR", "encrypted": True},
+        ):
+            with self.subTest(metadata=metadata):
+                index = directory_index([dict(self.channels[0], **metadata)],
+                                        self.streams, self.logos)
+                read = Mock(side_effect=AssertionError("unexpected lookup"))
+                with patch("v2.package_b_active_metadata.mandatory_category_blocks", return_value=set()):
+                    result, _, _, _, receipt = prepare(
+                        raw, b"fixture", index, [], self.now, read=read, logo_only=True)
+                read.assert_not_called()
+                self.assertEqual(result, raw)
+                self.assertEqual(receipt["scope"], 0)
+
     def test_logo_only_skips_epg_and_preserves_id(self):
         from unittest.mock import patch
         from v2.package_b_active_metadata import prepare
