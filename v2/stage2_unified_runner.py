@@ -62,6 +62,8 @@ def gist_first():
     return result("OBSERVED" if checked and not errors else "INCOMPLETE",
                   gists_checked=checked, gist_sources_found=len(found),
                   gist_errors=len(errors),
+                  github_api_rate_limited=any(e.get("error") == "RATE_LIMITED" and "gist_page" in e
+                                             for e in errors),
                   failure_reasons=dict(Counter(e.get("error", "UNKNOWN") for e in errors)))
 
 def youtube_live(search=None, verify=None):
@@ -119,6 +121,10 @@ def github_evidence(token):
     os.environ["GITHUB_TOKEN"]=token
     try:
         evidence=guard(gist_first)
+        if evidence.get("github_api_rate_limited"):
+            evidence["repository_search"] = result("DEFERRED_PROVIDER_CIRCUIT_OPEN")
+            evidence["repository_fallback_observed"] = False
+            return evidence
         repo=guard(lambda:command("github_source_discovery.py","v2/reports/github-source-discovery.json",360,("--skip-gists",)))
         evidence["repository_search"]=repo
         evidence["repository_fallback_observed"]=repo.get("counts",{}).get("sources_found",0)>0
@@ -166,7 +172,11 @@ def sources(candidate_sink=None):
             
             return result("OBSERVED" if d["status"]=="ok" else "INCOMPLETE",
                           projects=d["projects_discovered"],sources=d["sources_found"],
-                          rate_limited=bool(d.get("rate_limited")))
+                          rate_limited=bool(d.get("rate_limited")),
+                          queries_checked=d.get("queries_checked",0), queries_skipped=d.get("queries_skipped",0),
+                          failure_reasons=dict(Counter(
+                              [row["reason"] for row in d.get("query_results",[]) if row["status"]!="ok"]
+                              + [row["error"] for row in d.get("errors",[])])))
         out[task]=guard(federated)
         if provider=="codeberg":
             if not out[task].get("rate_limited"):

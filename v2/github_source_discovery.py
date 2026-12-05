@@ -58,10 +58,17 @@ def discover_gists(api_fn=api, fetch_fn=fetch, configured_urls=None):
                     if not isinstance(item, dict):
                         continue
                     raw = item.get("raw_url")
-                    parsed = urllib.parse.urlsplit(raw) if isinstance(raw, str) else None
-                    if (parsed is None or parsed.scheme != "https"
-                            or parsed.hostname != "gist.githubusercontent.com"
-                            or parsed.username or parsed.password or raw in seen):
+                    if not isinstance(raw, str) or raw in seen or "\\" in raw:
+                        continue
+                    try:
+                        parsed = urllib.parse.urlsplit(raw)
+                        valid = (parsed.scheme == "https"
+                                 and parsed.hostname == "gist.githubusercontent.com"
+                                 and parsed.port in (None, 443)
+                                 and parsed.username is None and parsed.password is None)
+                    except ValueError:
+                        continue
+                    if not valid:
                         continue
                     seen.add(raw)
                     try:
