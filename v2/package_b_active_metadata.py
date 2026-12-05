@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from collections import defaultdict, Counter
 import xml.etree.ElementTree as ET
 from v2 import stage1_metadata_refresh as m
-from v2.owner_metadata_filter import excluded_record, excluded_metadata
+from v2.owner_metadata_filter import excluded_record, excluded_metadata, target_channel
 from v2.package_a_transaction import mandatory_category_blocks
 from v2.block2_metadata_commands import edit_record
 from v2.channel_command_engine import parts_for
@@ -73,7 +73,7 @@ def prepare(raw, locked, index, feeds, now, read=m.fetch, decode=m.image_decode,
         if not match:
             continue
         channel=index[0][match[0].split("@",1)[0]][0]
-        if not (m.target_directory_channel(channel) if logo_only else m.turkish_metadata_channel(channel)) or excluded_metadata(channel):
+        if not (target_channel(channel) if logo_only else m.turkish_metadata_channel(channel)) or excluded_metadata(channel):
             continue
         scoped.append((row,match))
     labels=defaultdict(set)
