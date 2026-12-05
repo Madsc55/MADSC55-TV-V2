@@ -357,3 +357,129 @@ Bölüm 1 A otomatik keşif kapsamı önceki yalnız TR kuralının yerine Türk
 
 ### 2026-12-04 — Son sahip emri: tek toplu Bölüm 1 PR
 Mikro-PR yasak. #985 iki kapı PASS ile main'e `2a1477e7f64443e8a4e965dcbdcf490c03b39a95` olarak birleştirildi. Kalan tüm Bölüm 1 teknik değişiklikleri tek çalışma dalında birleştir: TR-37–58 yetkili kaynak erişimi ve metadata, OWNER/arşiv koruma bağlantıları, aktif TR logo/tvg-id/XMLTV fiziksel eşleştirme, #693 İBO biçim/sayaç ve canonical playlist/parts bütünlüğü, görev mutabakatı. Aynı PR'da kod ve regresyonları tamamla; iki exact-head kapı PASS olmadan merge etme. Merge sonrası gerçek metadata keşfi ve yetkili fiziksel logo/EPG yayımını doğrula. Bölüm 2 kapalı, tek ana playlist ve mevcut taramalar korunur. Bu başlangıç kaydı teknik tamamlanma kanıtı değildir; toplu PR hazır olana dek draft kalır.
+
+
+## 2026-12-05 — Son OWNER emri: 60 maddelik yürütme planı
+Bu plan önceki çelişen iş sıralarına üstündür; güvenlik kuralları ve tarihsel kanıtlar korunur. #991 GitHub API ile kapatıldı; bu yalnız kilitli PR engelinin kaldırılmasıdır, kalan kod/playlist ve kabul işleri açık. Workflow değişikliği yasak. 1–45 sırasıyla yürütülür; 46–60 açık OWNER emrine kadar kilitli. Tek toplu PR üzerinde ilerle.
+
+# MADSC55 TV V2 — KALAN BÜTÜN İŞLER
+
+5 Aralık 2026 — Kalıcı çalışma programı
+
+## 1. BÖLÜM — SİSTEM KURULUMU
+
+### A — Otomasyon ve sistem
+
+1. PR #991 kilitlenme sorununu gider.
+2. Workflow dosyalarını değiştirme görevini iptal et.
+3. Mevcut saatlik otomasyonu kullan.
+4. Başarısız testlerin nedenlerini bul ve düzelt.
+5. Kalan teknik eksikleri tek toplu PR altında tamamla.
+6. Offline CI, Production Security Gate, merge ve fiziksel yayın zincirini doğrula.
+
+### B — Arama kaynakları
+
+7. GitHub, Gist, GitLab, Snippets ve Codeberg kaynaklarının erişim eksiklerini gider.
+8. Resmî YouTube canlı yayın kaynaklarını tamamla.
+9. Resmî TV sitelerindeki 55/193 erişim sorununu gider.
+10. Genel canlı TV sitelerini, IPTV, M3U ve M3U8 liste sitelerini sisteme bağla.
+11. Dünya çapındaki izinli internet arama motorlarını ve arama API'lerini entegre et.
+12. Gitea, Forgejo, Codefloe, NotABug, Disroot, Bitbucket, SourceForge ve SourceHut kaynaklarını tamamla.
+13. Hugging Face, GitFlic, GitVerse, Framagit, GitGud, Launchpad, Pagure, Gitee ve Internet Archive kaynaklarını tamamla.
+14. GitHub Pages, GitLab Pages, Codeberg Pages ve Cloudflare Pages kaynaklarını tamamla.
+15. Pastebin, Rentry ve Dpaste kaynaklarını tamamla.
+16. Raw GitHub, GitHubusercontent, jsDelivr ve Statically CDN kaynaklarını tamamla.
+17. IPTV-ORG, Free-TV/IPTV, UzunMuhalefet/Legal-IPTV ve SphinxRoot/IPTV kaynaklarını doğrula.
+18. Bütün yeni kaynakların gerçek metadata erişimini doğrula ve mevcut saatlik keşif sistemine bağla.
+
+### C — Türk ve Türkî kanal keşfi
+
+19. Türkiye, KKTC, Azerbaycan, Türkmenistan, Kazakistan, Özbekistan ve Kırgızistan TV kanallarının keşfini tamamla.
+20. Dünya çapında Türkçe yayın yapan diaspora TV kanallarını bul.
+21. Almanya, Hollanda, Fransa, Belçika, Avusturya, İsviçre, İngiltere, ABD, Balkanlar, Rusya ve diğer ülkelerdeki Türkçe yayın kaynaklarını araştır.
+22. EURO D, EURO STAR, SHOW TÜRK, ATV AVRUPA, KANAL 7 AVRUPA, TV8 INT, TRT TÜRK, TRT AVAZ, TGRT EU, YOL TV, CAN TV, ARTI TV, TÜRKSHOW, RUMELİ TV ve BALKAN TÜRK gibi kanalların kaynak kapsamını tamamla.
+23. Yabancı isim taşıyan Türkçe TV kanallarının kimlik tespitini ve belirsiz aday inceleme sistemini tamamla.
+
+### D — Otomatik kanal ekleme
+
+24. Kaynak yetkisi, kanal kimliği, kaynak güncelliği, mükerrer kayıt, URL ve kapsam filtrelerini tamamla.
+25. Kaynak kaybı koruması, kontrollü yeniden deneme, kaldığı yerden devam etme ve tek aday havuzu sistemlerini doğrula.
+26. Yabancı dildeki yayınları, radyo, şifreli ve DRM yayınlarını keşif aşamasında ele.
+27. Uygun yeni kanalları BÜYÜK HARF isimleriyle, görüntü ve ses doğrulaması bekliyor işaretiyle YEDEKLER kategorisinin sonuna fiziksel olarak ekle.
+28. Saatlik otomatik keşif ve kanal ekleme sisteminin gerçek üretim kabulünü tamamla.
+
+### E — İsimlendirme ve OWNER komutları
+
+29. Yetkili kapsamdaki kanal isimlerini BÜYÜK HARF yap, gereksiz karakterleri ve biçim hatalarını düzelt.
+30. Çözünürlük etiketleme altyapısını tamamla. Ölçülmemiş kalite etiketi verme.
+31. M3U, EXTINF ve ayrıştırılamayan tek kanal kaydını düzelt.
+32. OWNER kanal ekleme, silme, taşıma, kopyalama, isim, URL, logo, EPG ve sıra değiştirme komutlarının fiziksel kabulünü tamamla.
+33. Kategori oluşturma, gizleme, sıralama, geri yükleme ve sıra aralığıyla işlem yapma komutlarını tamamla.
+34. OWNER hızlı komutlarının gereksiz onay almadan tek ana playliste fiziksel uygulanmasını ve İBO Player görünürlüğünü doğrula.
+
+### F — Logo, TVG-ID ve EPG
+
+35. Aktif Türk TV kanallarının eksik ve yanlış logolarını düzelt. Doğru logoları ana playliste fiziksel yaz.
+36. Bekleyen 25 tvg-id eşleşmesini doğrula ve uygun olanları fiziksel olarak ana playliste yaz.
+37. Eksik ve yanlış tvg-id değerlerini, SD/HD kimlik uyuşmazlıklarını düzelt.
+38. Aktif Türk TV kanallarının güncel XMLTV program rehberlerini tamamla.
+39. EPG kaynak erişimi, saat dilimi, program zaman aralıkları ve eski EPG bağımlılığı sorunlarını gider.
+40. Süresi geçmiş programların temizlenmesini, yeni programların eklenmesini ve saatlik logo/EPG güncellemelerini doğrula.
+
+### G — İBO Player ve sistem bütünlüğü
+
+41. İBO Player #693 kanal görünürlüğü, önbellek, filtreleme, eksik kanal, kimlik çakışması ve kategori sayısı sorunlarını çöz. Gerçek cihaz kanıtıyla doğrula.
+42. Tek ana playlist ile parts dosyalarının fiziksel bütünlüğünü doğrula.
+43. Eski 34 görev, 63 maddelik görev defteri, yeni TR-37–58 görevleri ve eksik tarihsel raporları uzlaştır. Bitmiş işleri tekrarlama.
+44. Kalan bütün birinci bölüm işlerini tamamla. Testleri geçir, main dalına merge et, fiziksel sonucu doğrula ve üç kalıcı görev defterine kanıtları yaz.
+45. Birinci bölüm tamamen bitince kurulum otomasyonunu beklemeye al ve kullanıcıya ikinci bölüm için emir beklediğini bildir.
+
+## 2. BÖLÜM — GERÇEK YAYIN KONTROLLERİ
+
+KULLANICININ AÇIK EMRİ GELMEDEN BAŞLATILMAYACAK.
+
+46. Yetkili kapsamdaki Türk ve Türkî TV kanallarını ve YEDEKLER kategorisindeki uygun kanalları ayrı ayrı gerçek yayın testinden geçir.
+47. Gerçek görüntü, ses, görüntü-ses uyumu, siyah ekran, donma, kesinti, açılış süresi ve yayın kararlılığını kontrol et.
+48. HLS, DASH ve FFmpeg analizlerini tamamla. Gerektiğinde üç ayrı doğrulama turu gerçekleştir.
+49. Yanlış kanal yayını, yalnız görüntü, yalnız ses, radyo, TV dışı, şifreli ve DRM yayınlarını tespit et.
+50. Gerçek Türkçe ve Türkî yayın dillerini, çoklu ses dillerini, ASR, OCR, Türkçe altyazı ve WebVTT kontrollerini tamamla.
+51. Gerçek çözünürlük, bitrate, kare hızı, görüntü ve ses kalitesini ölç.
+52. Kanal isimlerine ölçülen gerçek çözünürlük etiketlerini ekle: 4K UHD, 1080P FHD, 720P HD, 576P SD, 480P SD ve diğer gerçek çözünürlükler.
+53. Aynı kanalın bütün farklı yayın alternatiflerini bağımsız test et. En kaliteli ve kararlı yayını ilgili ana kategoriye taşı, diğer çalışan alternatifleri YEDEKLER'de koru.
+54. Birebir aynı kanal ve akışa ait mükerrer URL kayıtlarını tekilleştir. Ortak URL veya sunucu kullanan farklı kanalları bağımsız değerlendir. Toplu engelleme yapma.
+55. Ana kanalın tvg-id değerini koru. YEDEKLER'deki alternatiflere benzersiz tvg-id ver. İBO Player favori çakışmalarını gider.
+56. Yayın kalitesi sorunlu, yalnız görüntü, yalnız ses, radyo, TV dışı ve ek inceleme gereken kanallara uygun işaretleri koy.
+57. Ek inceleme gereken kayıtları sonuçlandır. Çalışmadığı kesinleşen yetkili kayıtları tek tek DELETED_BROKEN_ARCHIVE içine al. Silme nedenlerini ve kanıtlarını sakla.
+58. Gerçek görüntü, ses ve özgün kaynak satırı kanıtlarını tamamla. Bağımsız S3 yedekleme ve geri yükleme kabulünü gerçekleştir.
+59. Saatlik yayın sağlık kontrolü, otomatik kalite yönetimi, kesinti sonrası devam ve İBO Player gerçek cihaz oynatma kabulünü tamamla.
+60. Nihai regresyon testlerini, fiziksel playlist bütünlüğünü, görev kayıtlarını ve #905 nihai sistem kabulünü tamamla.
+
+## DEĞİŞMEZ ÇALIŞMA KURALLARI
+
+- Yalnız MADSC55-TV-V2 üzerinde çalış.
+- Tek ana playlist kullanılacak. İkinci playlist oluşturulmayacak.
+- YABANCI ARŞİVİ'ne dokunulmayacak.
+- Yabancı kanallar otomatik işlem kapsamına alınmayacak.
+- Mevcut koruma kuralları sessizce uygulanacak.
+- Workflow dosyalarına dokunulmayacak.
+- Çalışan taramalara müdahale edilmeyecek.
+- Boş tur yapılmayacak.
+- Bitmiş işler tekrar yapılmayacak.
+- İptal edilen işler yeniden başlatılmayacak.
+- Mikro ve mükerrer PR açılmayacak.
+- Düzeltilebilir eksikler aynı çalışma turunda giderilecek.
+- Yetkili işlemlerde tekrar kullanıcı onayı beklenmeyecek.
+- İki zorunlu test kapısı PASS olmadan merge yapılmayacak.
+- Fiziksel uygulama kanıtı olmadan iş tamamlandı denmeyecek.
+- Gerçek dışı test ve tamamlanma raporu verilmeyecek.
+- Her turda güncel main ve üç kalıcı görev defteri kontrol edilecek.
+- Yeni eklenen görevler kalıcı çalışma programına kaydedilecek.
+- Birinci bölüm tamamlanmadan ikinci bölüm başlatılmayacak.
+
+TOPLAM: 60 ANA GÖREV
+1. Bölüm: 45 ana görev.
+2. Bölüm: 15 ana görev.
+
+Bu program önceki 210 maddelik ayrıntılı çalışma ve kabul kontrol listesinin birleştirilmiş sürümüdür. Tarihsel dosyalarda henüz doğrulanmamış eksikler tespit edilirse programa eklenecektir.
+
+ÇALIŞMA EMRİ: Mevcut saatlik otomasyon bu sıraya göre ilerlesin. Birinci bölümdeki bütün eksikleri tamamlasın. İkinci bölüm kapalı kalsın.
