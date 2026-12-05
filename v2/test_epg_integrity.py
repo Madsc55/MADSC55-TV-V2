@@ -137,6 +137,26 @@ class XMLTVIntegrityTests(unittest.TestCase):
         self.assertEqual(result["current_titled_unique_programme_intervals"], 1)
         self.assertEqual(result["current_matched_programme_channel_ids"], 1)
 
+    def test_programme_changeover_counts_only_the_incoming_programme(self):
+        import datetime
+        now = datetime.datetime(2026, 12, 5, 12, tzinfo=datetime.timezone.utc)
+        xml = (
+            b'<tv><channel id="x"/>'
+            b'<programme channel="x" start="20261205140000 +0300" stop="20261205150000 +0300">'
+            b'<title>Previous</title></programme>'
+            b'<programme channel="x" start="20261205120000 +0000" stop="20261205130000 +0000">'
+            b'<title>Current</title></programme></tv>'
+        )
+        with (patch("epg_integrity.urllib.request.build_opener") as opener,
+              patch.object(epg_integrity.datetime, "datetime", wraps=datetime.datetime) as clock):
+            clock.now.return_value = now
+            opener.return_value.open.return_value = io.BytesIO(xml)
+            result = epg_integrity.inspect("https://example.org/epg.xml", {"x"})
+        self.assertEqual(result["status"], "XMLTV_VALID")
+        self.assertEqual(result["current_programme_intervals"], 1)
+        self.assertEqual(result["current_titled_unique_programme_intervals"], 1)
+        self.assertEqual(result["expired_programme_intervals"], 1)
+
     def test_expired_programmes_are_not_current_evidence(self):
         xml = (b'<tv><channel id="x"/>'
                b'<programme channel="x" start="20261113000000 +0000" stop="20261113010000 +0000">'
