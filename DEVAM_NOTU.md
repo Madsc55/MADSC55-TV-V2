@@ -1885,9 +1885,9 @@ Bu plan önceki çelişen iş sıralarına üstündür; güvenlik kuralları ve 
 
 ### A — Otomasyon ve sistem
 
-1. PR #991 kilitlenme sorununu gider.
-2. Workflow dosyalarını değiştirme görevini iptal et.
-3. Mevcut saatlik otomasyonu kullan.
+1. ✅ PR #991 kilitlenme sorununu gider.
+2. ✅ Workflow dosyalarını değiştirme görevini iptal et.
+3. ✅ Mevcut saatlik otomasyonu kullan.
 4. Başarısız testlerin nedenlerini bul ve düzelt.
 5. Kalan teknik eksikleri tek toplu PR altında tamamla.
 6. Offline CI, Production Security Gate, merge ve fiziksel yayın zincirini doğrula.
@@ -1927,7 +1927,7 @@ Bu plan önceki çelişen iş sıralarına üstündür; güvenlik kuralları ve 
 
 29. Yetkili kapsamdaki kanal isimlerini BÜYÜK HARF yap, gereksiz karakterleri ve biçim hatalarını düzelt.
 30. Çözünürlük etiketleme altyapısını tamamla. Ölçülmemiş kalite etiketi verme.
-31. M3U, EXTINF ve ayrıştırılamayan tek kanal kaydını düzelt.
+31. ✅ M3U, EXTINF ve ayrıştırılamayan tek kanal kaydını düzelt.
 32. OWNER kanal ekleme, silme, taşıma, kopyalama, isim, URL, logo, EPG ve sıra değiştirme komutlarının fiziksel kabulünü tamamla.
 33. Kategori oluşturma, gizleme, sıralama, geri yükleme ve sıra aralığıyla işlem yapma komutlarını tamamla.
 34. OWNER hızlı komutlarının gereksiz onay almadan tek ana playliste fiziksel uygulanmasını ve İBO Player görünürlüğünü doğrula.
@@ -1944,8 +1944,8 @@ Bu plan önceki çelişen iş sıralarına üstündür; güvenlik kuralları ve 
 ### G — İBO Player ve sistem bütünlüğü
 
 41. İBO Player #693 kanal görünürlüğü, önbellek, filtreleme, eksik kanal, kimlik çakışması ve kategori sayısı sorunlarını çöz. Gerçek cihaz kanıtıyla doğrula.
-42. Tek ana playlist ile parts dosyalarının fiziksel bütünlüğünü doğrula.
-43. Eski 34 görev, 63 maddelik görev defteri, yeni TR-37–58 görevleri ve eksik tarihsel raporları uzlaştır. Bitmiş işleri tekrarlama.
+42. ✅ Tek ana playlist ile parts dosyalarının fiziksel bütünlüğünü doğrula.
+43. ✅ Eski 34 görev, 63 maddelik görev defteri, yeni TR-37–58 görevleri ve eksik tarihsel raporları uzlaştır. Bitmiş işleri tekrarlama.
 44. Kalan bütün birinci bölüm işlerini tamamla. Testleri geçir, main dalına merge et, fiziksel sonucu doğrula ve üç kalıcı görev defterine kanıtları yaz.
 45. Birinci bölüm tamamen bitince kurulum otomasyonunu beklemeye al ve kullanıcıya ikinci bölüm için emir beklediğini bildir.
 
@@ -2008,3 +2008,14 @@ PR #992: #991 dalındaki İBO sayaç karşılaştırması ve kayıt konumu denet
 
 2026-12-05 — OWNER #994: 23 yeni TVG-ID atamasının tamamı, Production Security Gate tarafından kabul edilmeyen işlem olarak geri alındı. Tek ana playlist, parçaları, manifest ve önceki yetkilendirme kaydı main tabanıyla birebir korundu. 25 adayın yeniden değerlendirilmesi (23 yeni, 2 mevcut) açık; logo/TVG-ID için gerçek yayıncı ve yayın kanıtı gereklidir. OWNER Bölüm 2 (46–60) için açık izin verdi. Yalnız aktif Türk/Türkî kanallar ve YEDEKLER, yabancı arşiv hariç. Gerçek görüntü/ses/dil/çözünürlük, yayıncı kimliği, kalite sıralaması ve İBO favori çakışması kabulü açık. Bu kayıt test PASS veya fiziksel metadata yayımı iddiası değildir.
 Paket 1 başlatıldı
+
+## 2026-12-05 — Bölüm 1: defter mutabakatı (43)
+
+- ✅ 1–3, 31 ve 42: #992 kanıtı, doğrulanan taban `cbf737c32d771e62795abdc9a1d22c9935e77b7e`. ✅ 43: tarihsel kayıtlar ve güncel açık işler aşağıdaki eşleştirmeyle ayrıldı.
+- 29 açık: #989 yalnız altı fiziksel ad düzeltmesi; tüm yetkili kapsamın biçim temizliğini kanıtlamaz.
+- Eski 1/7–10/24–26/34; 63’lük 29–36; TR-37–40/43–44/47–58 → Bölüm 1 B–D (8–28). #995 yalnız kaynak grup tanımları; erişim, köken ve fiziksel üretim kabulü açık.
+- Eski 14/22/27; 63’lük 15–28; TR-42/58 → 32–34 ve 42. Doğrulanan playlist bütünlüğü işlem kapsamı, arşiv geri yüklemesi veya cihaz kabulü yerine geçmez.
+- Eski 10/19; 63’lük 49–54; TR-41/45 → 35–40. #988 rehber yayımı, #993 aday kanıtı, #994 geri alınan 23 atama ve önceden dolu 2 aday ayrı kaydedildi. Fiziksel Kanal 7 logosu ve TVG-ID yayımı bu uzlaştırmada yapılmadı.
+- Eski 3–6/28–33; 63’lük 57–59; TR-42/46 → 31, 41–42. #992 ve güncel taban: 18.519 kayıt, sıfır ayrıştırma hatası, 22 parça birebir. Eski İBO sayımları değişen playlist için yeni cihaz kanıtı değildir.
+- MASTER_TODO ve v2/reports altındaki kaynak devir, task21, issue497 ve 1000/2000 paket kanıtları tarihsel olarak korunur. 34/34 eski kapanış (14 teknik/kapsam, 20 kısmi/idari) ve 4/63 onaylı tarihsel kapanış güncel teknik kabule taşınmaz. Eksik/erişilemeyen tarihsel kanıtlar ilgili açık maddelerde izlenir.
+- Eski 12/13/15–21/28–33; 63’lük 37–48/55–56 → tarihsel kanıt ve kalan canlı/restore kontrolleri ayrı. Bölüm 2 (46–60) açık yeni emir gelene kadar kapalı; #994 içindeki izin notu güncel kilidi değiştirmez.

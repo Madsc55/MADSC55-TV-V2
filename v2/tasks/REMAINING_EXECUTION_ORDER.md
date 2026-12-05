@@ -370,9 +370,9 @@ Bu plan önceki çelişen iş sıralarına üstündür; güvenlik kuralları ve 
 
 ### A — Otomasyon ve sistem
 
-1. PR #991 kilitlenme sorununu gider.
-2. Workflow dosyalarını değiştirme görevini iptal et.
-3. Mevcut saatlik otomasyonu kullan.
+1. ✅ PR #991 kilitlenme sorununu gider.
+2. ✅ Workflow dosyalarını değiştirme görevini iptal et.
+3. ✅ Mevcut saatlik otomasyonu kullan.
 4. Başarısız testlerin nedenlerini bul ve düzelt.
 5. Kalan teknik eksikleri tek toplu PR altında tamamla.
 6. Offline CI, Production Security Gate, merge ve fiziksel yayın zincirini doğrula.
@@ -412,7 +412,7 @@ Bu plan önceki çelişen iş sıralarına üstündür; güvenlik kuralları ve 
 
 29. Yetkili kapsamdaki kanal isimlerini BÜYÜK HARF yap, gereksiz karakterleri ve biçim hatalarını düzelt.
 30. Çözünürlük etiketleme altyapısını tamamla. Ölçülmemiş kalite etiketi verme.
-31. M3U, EXTINF ve ayrıştırılamayan tek kanal kaydını düzelt.
+31. ✅ M3U, EXTINF ve ayrıştırılamayan tek kanal kaydını düzelt.
 32. OWNER kanal ekleme, silme, taşıma, kopyalama, isim, URL, logo, EPG ve sıra değiştirme komutlarının fiziksel kabulünü tamamla.
 33. Kategori oluşturma, gizleme, sıralama, geri yükleme ve sıra aralığıyla işlem yapma komutlarını tamamla.
 34. OWNER hızlı komutlarının gereksiz onay almadan tek ana playliste fiziksel uygulanmasını ve İBO Player görünürlüğünü doğrula.
@@ -429,8 +429,8 @@ Bu plan önceki çelişen iş sıralarına üstündür; güvenlik kuralları ve 
 ### G — İBO Player ve sistem bütünlüğü
 
 41. İBO Player #693 kanal görünürlüğü, önbellek, filtreleme, eksik kanal, kimlik çakışması ve kategori sayısı sorunlarını çöz. Gerçek cihaz kanıtıyla doğrula.
-42. Tek ana playlist ile parts dosyalarının fiziksel bütünlüğünü doğrula.
-43. Eski 34 görev, 63 maddelik görev defteri, yeni TR-37–58 görevleri ve eksik tarihsel raporları uzlaştır. Bitmiş işleri tekrarlama.
+42. ✅ Tek ana playlist ile parts dosyalarının fiziksel bütünlüğünü doğrula.
+43. ✅ Eski 34 görev, 63 maddelik görev defteri, yeni TR-37–58 görevleri ve eksik tarihsel raporları uzlaştır. Bitmiş işleri tekrarlama.
 44. Kalan bütün birinci bölüm işlerini tamamla. Testleri geçir, main dalına merge et, fiziksel sonucu doğrula ve üç kalıcı görev defterine kanıtları yaz.
 45. Birinci bölüm tamamen bitince kurulum otomasyonunu beklemeye al ve kullanıcıya ikinci bölüm için emir beklediğini bildir.
 
@@ -489,3 +489,14 @@ PR #992: #991 dalındaki İBO sayaç karşılaştırması ve kayıt konumu denet
 2026-12-05 — #992, 35–37. Ana playlistin ilk 12 kategori parçasındaki 868 kayıtta 257 boş tvg-id ve bir boş logo bulundu (09.KANAL 7 TÜRKNET). İncelenen Free-TV katalog kesitinde boş kimliklerden yalnız TRT COCUK 1440P QHD tam URL ile eşleşti; katalog feed etiketi SD. Bu sınırlı kesit, tarihsel 25 adayın listesi değildir. Yayıncı ve rehber doğrulaması açık. XMLTV ad eşleştirmesinde aynı kaynak kanalın çelişkili SD/HD etiketleri artık aday üretmez. İlgili 19 test geçti. Playliste yazılan logo/kimlik: 0.
 
 2026-12-05 — #992 toplu Bölüm 1 doğrulaması. #991 kapalı, workflow değişikliği görevden çıkarıldı ve saatlik görev #992 / 1–45 sırasına bağlı (1–3). Ana dosya SHA-256 981ce3ff2c70e9c8f419ef046524f9e2fa9b46fdef7ff1d7dca8f19fbd0da7a4: 18.519 kayıt, 0 bozuk kayıt ve 22 parça birebir doğrulandı (31, 42). Resmî site dizini iki gerçek API yanıtıyla 298 katalog sitesi döndürdü. Bu sayı sitelerin tek tek erişilebilirliğini göstermez. Kaynak katalog Git blobları: channels.csv dee06378874f977f2a2a1842b80c995758caceaa ve feeds.csv 9546ba3a03ff06a04480c3d4e680d9c1cd7dc6dd. YouTube sorguları hedef ülkeler ve diasporaya uyarlandı, açık radyo ve şifreli adaylar elendi. 35 odak testi geçti. Fiziksel metadata hazırlığında DNS_UNVERIFIED; yeni logo/tvg-id yayımı ve güncel İBO cihaz gözlemi açık.
+
+## 2026-12-05 — Bölüm 1: defter mutabakatı (43)
+
+- ✅ 1–3, 31 ve 42: #992 kanıtı, doğrulanan taban `cbf737c32d771e62795abdc9a1d22c9935e77b7e`. ✅ 43: tarihsel kayıtlar ve güncel açık işler aşağıdaki eşleştirmeyle ayrıldı.
+- 29 açık: #989 yalnız altı fiziksel ad düzeltmesi; tüm yetkili kapsamın biçim temizliğini kanıtlamaz.
+- Eski 1/7–10/24–26/34; 63’lük 29–36; TR-37–40/43–44/47–58 → Bölüm 1 B–D (8–28). #995 yalnız kaynak grup tanımları; erişim, köken ve fiziksel üretim kabulü açık.
+- Eski 14/22/27; 63’lük 15–28; TR-42/58 → 32–34 ve 42. Doğrulanan playlist bütünlüğü işlem kapsamı, arşiv geri yüklemesi veya cihaz kabulü yerine geçmez.
+- Eski 10/19; 63’lük 49–54; TR-41/45 → 35–40. #988 rehber yayımı, #993 aday kanıtı, #994 geri alınan 23 atama ve önceden dolu 2 aday ayrı kaydedildi. Fiziksel Kanal 7 logosu ve TVG-ID yayımı bu uzlaştırmada yapılmadı.
+- Eski 3–6/28–33; 63’lük 57–59; TR-42/46 → 31, 41–42. #992 ve güncel taban: 18.519 kayıt, sıfır ayrıştırma hatası, 22 parça birebir. Eski İBO sayımları değişen playlist için yeni cihaz kanıtı değildir.
+- MASTER_TODO ve v2/reports altındaki kaynak devir, task21, issue497 ve 1000/2000 paket kanıtları tarihsel olarak korunur. 34/34 eski kapanış (14 teknik/kapsam, 20 kısmi/idari) ve 4/63 onaylı tarihsel kapanış güncel teknik kabule taşınmaz. Eksik/erişilemeyen tarihsel kanıtlar ilgili açık maddelerde izlenir.
+- Eski 12/13/15–21/28–33; 63’lük 37–48/55–56 → tarihsel kanıt ve kalan canlı/restore kontrolleri ayrı. Bölüm 2 (46–60) açık yeni emir gelene kadar kapalı; #994 içindeki izin notu güncel kilidi değiştirmez.
