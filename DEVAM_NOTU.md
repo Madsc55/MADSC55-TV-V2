@@ -1998,3 +1998,5 @@ TOPLAM: 60 ANA GÖREV
 Bu program önceki 210 maddelik ayrıntılı çalışma ve kabul kontrol listesinin birleştirilmiş sürümüdür. Tarihsel dosyalarda henüz doğrulanmamış eksikler tespit edilirse programa eklenecektir.
 
 ÇALIŞMA EMRİ: Mevcut saatlik otomasyon bu sıraya göre ilerlesin. Birinci bölümdeki bütün eksikleri tamamlasın. İkinci bölüm kapalı kalsın.
+
+PR #992: #991 dalındaki İBO sayaç karşılaştırması ve kayıt konumu denetimi regresyonlarıyla aktarıldı. Yeni tvg-id atamaları verilen XMLTV rehberinde ilgili kimliğe bağlı, geçerli zaman aralığı olan program gerektiriyor. Fiziksel logo/tvg-id yayımı ve güncel cihaz doğrulaması açık.

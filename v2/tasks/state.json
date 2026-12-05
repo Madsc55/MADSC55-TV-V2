@@ -2151,5 +2151,9 @@
       "pr991": "closed via GitHub API; remaining implementation pending"
     },
     "workflow_changes_allowed": false
+  },
+  "section1_pr992_metadata_ibo": {
+    "status": "partial",
+    "implementation": "PR #992: #991 dalındaki İBO sayaç karşılaştırması ve kayıt konumu denetimi regresyonlarıyla aktarıldı. Yeni tvg-id atamaları verilen XMLTV rehberinde ilgili kimliğe bağlı, geçerli zaman aralığı olan program gerektiriyor. Fiziksel logo/tvg-id yayımı ve güncel cihaz doğrulaması açık."
   }
 }
