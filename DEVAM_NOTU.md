@@ -1874,3 +1874,7 @@ Bölüm 1 A otomatik keşif kapsamı önceki yalnız TR kuralının yerine Türk
 Altı mevcut aktif kayıt (ARAS TV, HABER61 TV, TV DEN; her biri iki kategoride) yalnız görünen adları büyük harf olacak şekilde düzeltildi. URL, tvg-id, logo, kategori ve kayıt sırası korunur. Aktif kategori parçalarında birden fazla veya eksik HTTP(S) URL içeren kayıt tespit edilmedi; tüm playlistte daha önce raporlanan ayrıştırılamayan tek kaydın konumu henüz doğrulanmadı, bu görev açık. Ana playlist 18.519 kayıt ve 22 parça ile SHA-256 doğrulandı; yeni ana dosya SHA-256 b7e46d2731d1ca851f9ac5cf8707d9af1246d2776b48751ca6e99a5d33dfdf19. Logo/tvg-id kaynak doğrulaması ayrı açık iş. Bölüm 2 kapalı, otomasyon değişmedi.
 
 Zincir düzeltmesi başlatıldı
+
+
+### 2026-12-05 — PR #991: #693 ve kanonik kayıt kanıtı
+Aygıt sayaçları yalnız aynı SHA-256 için karşılaştırılır. Bozuk kayıt tespitinde tek konum ve kayıt hash'i raporlanır; gerçek kategori toplamından kayıt düşürülmez ve URL açığa çıkmaz. #990 sonrası kanonik SHA-256 `981ce3ff2c70e9c8f419ef046524f9e2fa9b46fdef7ff1d7dca8f19fbd0da7a4`: 18.519 kayıt, 22 kayıpsız parça, 0 ayrıştırma hatası. Dosya sayaçları BELGESEL 19, YEDEKLER 1.709, ANA ARŞİV 1. Önceki 1.708 gözlemi SDM TV taşıması sonrası sürüme aktarılmaz. 48 odak test ve kanonik bütünlük testi geçti. Fiziksel değişiklik yok; kalan kaynak erişimi, kesin kimliği doğrulanmamış logo/tvg-id, güncel İBO cihaz görünümü ve Bölüm 1 final kabulü açık. Bölüm 2 ve saatlik düzen değişmedi.
