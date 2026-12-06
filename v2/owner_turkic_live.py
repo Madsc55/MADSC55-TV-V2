@@ -4,8 +4,9 @@ Owner-authorized legacy archive independence; preserve mandatory 685/48 exclusio
 import argparse,json,hashlib
 from pathlib import Path
 from urllib.parse import urlsplit
-from v2.stage1_metadata_refresh import fetch,directory_index,target_directory_channel,directory_match
+from v2.stage1_metadata_refresh import fetch,directory_index
 from v2.stage2_unified_runner import publisher_identity
+from v2.owner_metadata_filter import TARGET, eligible_catalogue_channel, target_channel
 from v2.clear_stream_policy import manifest_status,reject_encrypted_candidates
 from v2.shared_url_safe_probe import bounded_get, SafeFetchError
 from collections import Counter
@@ -36,26 +37,21 @@ def run(raw,locked,output,limit=1, *, six_sources=False):
     failures=Counter()
     if six_sources:
         from v2.paket4_sources import collect
-        candidates,provider_status=collect(index)
+        candidates,provider_status=collect(index, blocked=blocked, excluded_urls=known)
     else:
         candidates=[(u,["official_tv"]) for u in index[1]]
         provider_status={"official_tv":{"status":"OBSERVED"}}
     for url,providers in candidates:
-        claims=index[1][url]
         if tried>=limit or publisher_checks>=min(40,limit*12):
             break
+        channel = eligible_catalogue_channel(index, url)
+        if channel is None or not target_channel(channel):
+            continue
         if url in known or checksum(url.encode()) in blocked or not urlsplit(url).path.lower().endswith(".m3u8"):
             continue
-        if len(claims)!=1:
-            continue
-        cid,_=next(iter(claims))
-        entries=index[0].get(cid,[])
-        if len(entries)!=1 or not target_directory_channel(entries[0]):
-            continue
-        channel=entries[0]
-        origin=str(channel.get("country","")).upper()
-        # First live step deliberately restricted to corroborated target-country publishers.
-        if origin not in {"TR","AZ","CY-NORTH","TM","KZ","UZ","KG"}:
+        origin = channel.get("country")
+        # This live path remains restricted to target-country publishers.
+        if origin not in TARGET:
             continue
         row=dict(url=url,url_sha256=checksum(url.encode()),name=channel["name"],provider=next((p for p in providers if p!="official_tv"),"official_tv"),origin=origin,source_providers=providers)
         try:

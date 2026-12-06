@@ -407,5 +407,20 @@ class Stage1MetadataTests(unittest.TestCase):
         with patch("package_a_transaction.mandatory_category_blocks",return_value={blocked["url_sha256"]}):
             self.assertEqual(metadata_scope(b"fixture",[good,foreign,encrypted,blocked,unknown]),{good["url_sha256"]})
 
+class PublisherAliasTypingTests(unittest.TestCase):
+    def test_exact_url_retains_valid_names_despite_malformed_aliases(self):
+        from v2.stage1_metadata_refresh import directory_index, directory_match
+        url = "https://example.invalid/live.m3u8"
+        site = "https://example.invalid/publisher"
+        for aliases, expected in ((7, {"Fixture TV"}), ("Other TV", {"Fixture TV", "Other TV"})):
+            with self.subTest(aliases=aliases):
+                index = directory_index(
+                    [dict(id="Fixture.tr", name="Fixture TV", alt_names=aliases, website=site)],
+                    [dict(channel="Fixture.tr", url=url)], [],
+                )
+                match = directory_match({"url": url, "tvg_id": ""}, index)
+                self.assertEqual(match[:3], ("Fixture.tr", site, expected))
+
+
 if __name__ == "__main__":
     unittest.main()
