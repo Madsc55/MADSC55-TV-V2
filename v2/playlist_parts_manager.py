@@ -84,8 +84,9 @@ def write_parts():
     MANIFEST.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return build()
 
-def build():
-    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+def verified_parts(parts_dir):
+    """Validate and reconstruct canonical parts without writing any files."""
+    manifest = json.loads((parts_dir / "manifest.json").read_text(encoding="utf-8"))
     entries = manifest["entries"]
     if not entries or len(set(e["file"] for e in entries)) != len(entries):
         raise ValueError("Invalid manifest")
@@ -94,7 +95,7 @@ def build():
         filename = entry["file"]
         if not re.fullmatch(r"[0-9]{4}\.m3u", filename):
             raise ValueError("Unsafe part path")
-        data = (PARTS / filename).read_bytes()
+        data = (parts_dir / filename).read_bytes()
         if checksum(data) != entry["sha256"]:
             raise ValueError("Part checksum mismatch: " + filename)
         _, records = split_records(data) if data.startswith(b"#EXTINF:") else (None, None)
@@ -103,7 +104,7 @@ def build():
         if any(logical(category(r)) != entry["group"] for r in records):
             raise ValueError("Part category mismatch: " + filename)
         parts.append(data)
-    if set(p.name for p in PARTS.glob("*.m3u")) != set(e["file"] for e in entries):
+    if set(p.name for p in parts_dir.glob("*.m3u")) != set(e["file"] for e in entries):
         raise ValueError("Unexpected/missing part files")
     data = bytes.fromhex(manifest["header_hex"]) + b"".join(parts)
     _, records = split_records(data)
@@ -124,6 +125,11 @@ def build():
         raise ValueError("ANA ARŞİV must follow YEDEKLER")
     if sum(1 for g in groups if g == "ANA ARŞİV") != count:
         raise ValueError("ANA ARŞİV inventory mismatch")
+    return data, manifest
+
+
+def build():
+    data, _ = verified_parts(PARTS)
     PLAYLIST.write_bytes(data)
     return data
 
