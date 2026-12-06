@@ -300,12 +300,21 @@ def operate(data, command, statuses=None):
                 raise ValueError("Copy is restricted to existing FAVORİLER categories")
             target_records = buckets[target_id]
             insert = []
+            seen_urls = set()
             for group, _, record in selected:
                 url = record_url(record)
+                if url in seen_urls:
+                    raise ValueError("Copy selects more than one record with the same stream URL")
+                seen_urls.add(url)
                 existing = [i for i, r in enumerate(target_records) if record_url(r) == url]
                 if len(existing) > 1:
                     raise ValueError("Duplicate target favorite URL")
                 if existing:
+                    current = target_records[existing[0]]
+                    # URL equality alone cannot identify the intended channel.
+                    # Ignore only the category label, not IDs, metadata or name.
+                    if set_label(current, "") != set_label(record, ""):
+                        raise ValueError("Favorite URL belongs to a different record; copy not applied")
                     insert.append(target_records.pop(existing[0]))
                 else:
                     insert.append(set_label(record, labels[target_id]))
