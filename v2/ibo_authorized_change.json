@@ -1,9 +1,9 @@
 {
-  "base_sha256": "b6953e247596b4d52292822dcd7fb0ef93938e8f83c6681a0085c2df19050434",
+  "base_sha256": "70b21bdc6b64301633af85227e04ce491acb17d8c29ade4660173e5b79f91d6c",
   "channels": [
     "09.KANAL 7 TÜRKNET"
   ],
-  "operation": "move",
-  "request": "OWNER: TÜRK ARŞİVİ’nin 1. sırasındaki 09.KANAL 7 TÜRKNET kaydını YEDEKLER’e geri taşı.",
-  "result_sha256": "70b21bdc6b64301633af85227e04ce491acb17d8c29ade4660173e5b79f91d6c"
+  "operation": "rename",
+  "request": "OWNER: YEDEKLER’deki 09.KANAL 7 TÜRKNET kaydının yalnızca görünen adını KANAL 7 yap.",
+  "result_sha256": "15496807e710b4df4311d934a572ae28fceb42e7af6f72cf046adaf312c21276"
 }

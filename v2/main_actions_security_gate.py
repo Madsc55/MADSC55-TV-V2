@@ -556,6 +556,28 @@ def safe_exact_kanal7_turknet_logo(original, candidate):
     )
 
 
+def safe_exact_kanal7_turknet_name(original, candidate):
+    """Only the existing YEDEKLER display suffix can change; all else is byte-stable."""
+    from playlist_parts_manager import category, logical
+    if len(original) != len(candidate):
+        return False
+    changes = [(old, new) for old, new in zip(original, candidate) if old != new]
+    if len(changes) != 1:
+        return False
+    old, new = changes[0]
+    try:
+        if logical(category(old)) != "YEDEKLER":
+            return False
+        head, sep, body = old.partition(b"\n")
+        meta, comma, display = head.rpartition(b",")
+        suffix = b"\r" if head.endswith(b"\r") else b""
+        if not comma or display != "09.KANAL 7 TÜRKNET".encode() + suffix:
+            return False
+        return new == meta + comma + b"KANAL 7" + suffix + sep + body
+    except (ValueError, UnicodeError):
+        return False
+
+
 def safe_backup_display_rename(original, candidate):
     """Only deterministic YEDEKLER display-name edits; every other byte stable."""
     try:
@@ -1143,6 +1165,12 @@ def audit(root=ROOT):
                              (spec["operation"]=="rename" and spec["base_sha256"]=="265f368758e75c5b18bc1b936a9792fef36528ba486288ddb35e4e7e23775ecf" and spec["result_sha256"]=="67af0c018122420976376772d8d22683c95c8a8e344d0da1148feaec0d488723" and safe_exact_yedekler_red_run(r0, r1)) or
                              (spec["operation"]=="rename" and spec["base_sha256"]=="67af0c018122420976376772d8d22683c95c8a8e344d0da1148feaec0d488723" and spec["result_sha256"]=="265f368758e75c5b18bc1b936a9792fef36528ba486288ddb35e4e7e23775ecf" and safe_exact_yedekler_red_run(r1, r0)) or
                              (spec["operation"]=="rename" and spec["base_sha256"]=="092c90bcd09ffbe8bda5c323bbeab81ee00e7c57a8d24efc4d62aba1b7e9cda0" and spec["result_sha256"]=="b7e46d2731d1ca851f9ac5cf8707d9af1246d2776b48751ca6e99a5d33dfdf19" and spec["channels"]==["ARAS TV (576P) [NOT 24/7]", "HABER61 TV (720P) [NOT 24/7]", "TV DEN (576P) [NOT 24/7]"] and safe_exact_active_uppercase(r0, r1)) or
+                             # Exact, one-time owner-authorized YEDEKLER display rename.
+                             (spec["operation"]=="rename" and spec["channels"]==["09.KANAL 7 TÜRKNET"] and
+                              spec["request"]=="OWNER: YEDEKLER’deki 09.KANAL 7 TÜRKNET kaydının yalnızca görünen adını KANAL 7 yap." and
+                              spec["base_sha256"]=="70b21bdc6b64301633af85227e04ce491acb17d8c29ade4660173e5b79f91d6c" and
+                              spec["result_sha256"]=="15496807e710b4df4311d934a572ae28fceb42e7af6f72cf046adaf312c21276" and
+                              safe_exact_kanal7_turknet_name(r0, r1)) or
                              (spec["operation"]=="rename" and safe_backup_display_rename(r0, r1)) or
                              (spec["operation"]=="rename" and spec["base_sha256"]=="0271e2cdddd09fcf06c5af33fcf0a17282b85eabfa1e0f9b42528213554f3e42" and spec["result_sha256"]=="579f18135e66dbb74cc340fc6665e6a4d48c21a9de454ac9f98691613488ac55" and safe_exact_turk_archive_uppercase(r0, r1)) or
                              (spec["operation"]=="rename" and spec["channels"]==["ערוץ 13"] and spec["base_sha256"]=="8f9ac2757e8c14c6ebbdd8a9fb39eb6dc3328196950ec48f9739905d47f7399e" and spec["result_sha256"]=="f973fd58558920a1a2fba76bde7ebf1be2a690c1115aa8cc03999595c0d6417f" and safe_exact_ana_566_move_uppercase(r0, r1)) or
