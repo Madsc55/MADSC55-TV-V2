@@ -12,7 +12,7 @@ import subprocess
 import uuid
 
 from v2.playlist_parts_manager import MAX_BYTES, category, checksum, logical, split_records
-from v2.block2_owner_integration import parse_command
+from v2.block2_owner_integration import bind_category_swap, parse_command
 from v2.package_a_transaction import prepare_transaction, MANUAL_ACTIONS, protected_snapshot, verified_target, mandatory_category_blocks, optional_owner_blocks
 from v2.channel_command_engine import record_name
 
@@ -92,7 +92,7 @@ def load_base(client, expected_sha):
 def build_proposal(raw,command,expected_sha,locked,observations,archives,secret,output):
     if checksum(raw)!=expected_sha:
         raise ValueError("Stale explicit owner command")
-    spec=parse_command(command,expected_sha)
+    spec=bind_category_swap(raw,parse_command(command,expected_sha))
     if spec["action"] not in MANUAL_ACTIONS:
         raise ValueError("Not a manual owner command")
     if spec["action"] == "add":
