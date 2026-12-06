@@ -5,6 +5,7 @@ import datetime as dt
 import json
 import pathlib
 import re
+import sys
 
 SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 REQUIRED_UI_CHECKS = (
@@ -29,11 +30,10 @@ def _nonempty(value):
     return isinstance(value, str) and bool(value.strip())
 
 
-def validate_report(report):
-    """Return a validation summary; this function can never grant production PASS."""
-    if not isinstance(report, dict) or set(report) != TOP_LEVEL_KEYS:
+def _session_header(report, fields, schema):
+    if not isinstance(report, dict) or set(report) != fields:
         raise ValueError("device report has missing or unexpected top-level fields")
-    if type(report["schema_version"]) is not int or report["schema_version"] != 1:
+    if type(report["schema_version"]) is not int or report["schema_version"] != schema:
         raise ValueError("unsupported device evidence schema")
     for key in ("session_id", "device_model", "player_app_version"):
         if not _nonempty(report[key]):
@@ -50,6 +50,11 @@ def validate_report(report):
         raise ValueError("device evidence must reference the canonical main playlist")
     if not isinstance(report["playlist_sha256"], str) or SHA256.fullmatch(report["playlist_sha256"]) is None:
         raise ValueError("invalid playlist SHA-256")
+
+
+def validate_report(report):
+    """Return a validation summary; this function can never grant production PASS."""
+    _session_header(report, TOP_LEVEL_KEYS, 1)
     ui = report["ui_checks"]
     if not isinstance(ui, dict) or set(ui) != set(REQUIRED_UI_CHECKS):
         raise ValueError("incomplete UI/category/EPG checks")
@@ -101,11 +106,63 @@ def validate_report(report):
     }
 
 
+CATEGORY_UI_CHECKS = {"playlist_loaded", "categories_visible", "yedekler_visible"}
+CATEGORY_REPORT_KEYS = (TOP_LEVEL_KEYS - {"channel_results"}) | {"category_counts"}
+
+
+def _count_audit():
+    # Keep both the historical direct script entry point and package mode
+    # working without requiring an externally provided PYTHONPATH.
+    here = pathlib.Path(__file__).resolve().parent
+    for directory in (here.parent, here):
+        if str(directory) not in sys.path:
+            sys.path.insert(0, str(directory))
+    from v2 import ibo_import_visibility_audit
+    return ibo_import_visibility_audit
+
+
+def validate_category_report(report, playlist_bytes):
+    """Validate a Section 1 count readback without AV, EPG or favorite changes."""
+    _session_header(report, CATEGORY_REPORT_KEYS, 2)
+    ui = report["ui_checks"]
+    if (not isinstance(ui, dict) or set(ui) != CATEGORY_UI_CHECKS
+            or any(type(value) is not bool for value in ui.values())):
+        raise ValueError("category readback requires explicit playlist and category UI checks")
+    errors, refs = report["errors"], report["evidence_refs"]
+    if not isinstance(errors, list) or any(not _nonempty(error) for error in errors):
+        raise ValueError("errors must be a list of non-empty descriptions")
+    if not isinstance(refs, list) or not refs or any(not _nonempty(ref) for ref in refs):
+        raise ValueError("session evidence references are required")
+    counts = _count_audit().compare_observation(playlist_bytes, {
+        "playlist_sha256": report["playlist_sha256"], "counts": report["category_counts"],
+    })["device_observation"]
+    status = "CATEGORY_COUNTS_MATCH_REQUIRES_HUMAN_REVIEW"
+    if counts["full_inventory_counts_match"] is not True:
+        status = counts["status"]
+    elif errors or not all(ui.values()):
+        status = "CATEGORY_READBACK_RECORDED_WITH_FAILURES"
+    return {
+        "status": status, "scope": "SECTION1_CATEGORY_COUNTS_ONLY",
+        "category_observation": counts, "ui_checks_passed": sum(ui.values()),
+        "errors_recorded": len(errors), "production_accepted": False,
+        "device_payload_digest_verified": False, "device_playback_certified": False,
+        "epg_tested": False, "favorites_interaction_tested": False,
+        "player_cache_cause_verified": False,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--report", type=pathlib.Path, required=True)
+    parser.add_argument("--current-playlist", type=pathlib.Path,
+                        help="Canonical local bytes for schema 2 category-only evidence")
     args = parser.parse_args()
-    result = validate_report(json.loads(args.report.read_text(encoding="utf-8")))
+    text = args.report.read_text(encoding="utf-8")
+    if args.current_playlist:
+        report = _count_audit().load_observation(text)
+        result = validate_category_report(report, args.current_playlist.read_bytes())
+    else:
+        result = validate_report(json.loads(text))
     print(json.dumps(result, ensure_ascii=False, sort_keys=True))
 
 
