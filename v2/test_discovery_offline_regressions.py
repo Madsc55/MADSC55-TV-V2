@@ -176,6 +176,41 @@ class DiscoveryOfflineRegression(unittest.TestCase):
         self.assertEqual(result[0]["url_sha256"],hashlib.sha256(u.encode()).hexdigest())
         self.assertNotIn("url",result[0])
 
+    def test_shared_url_keeps_conflicting_claims_out_of_the_new_candidate_pool(self):
+        url = "https://example.invalid/live?token=fixture-only"
+        wanted = playlist(("sample.tr", "TR", "TRT Haber", url))
+        other = playlist(("sample.gb", "World", "Different service", url))
+        scopes = {"local": "TR", "external": "world"}
+        for sources in ([("local", wanted), ("external", other)],
+                        [("external", other), ("local", wanted)]):
+            pool, claims = module.candidate_pool(sources, "#EXTM3U\n", scopes)
+            self.assertEqual(pool, [])
+            self.assertEqual({row["name"] for row in claims}, {"TRT Haber", "Different service"})
+            self.assertEqual(discover(sources, "#EXTM3U\n", scopes), [])
+            review = module.summarize_shared_urls(claims)
+            self.assertEqual(review["cross_channel_url_collision_count"], 1)
+            self.assertNotIn("fixture-only", json.dumps(review))
+
+    def test_url_normalization_merges_provenance_without_erasing_distinct_queries(self):
+        a = playlist(("same.tr", "TR", "Same", "https://EXAMPLE.invalid/one?program=1"))
+        b = playlist(("same.tr", "TR", "Same", "https://example.invalid/one?program=1"))
+        c = playlist(("same.tr", "TR", "Same", "https://example.invalid/one?program=2"))
+        scopes = {name: "TR" for name in ("a", "b", "c")}
+        rows = discover([("a", a), ("b", b), ("c", c)], "#EXTM3U\n", scopes)
+        self.assertEqual([row["source_ids"] for row in rows], [["a", "b"], ["c"]])
+        self.assertEqual(len(discover([("a", a), ("c", c)], b, scopes)), 1)
+
+    def test_radio_group_and_competing_vlc_programs_are_not_admitted(self):
+        url = "https://example.invalid/shared"
+        tv = playlist(("same.tr", "TR", "Same", url))
+        radio = playlist(("same.tr", "RADYO", "Same", url))
+        scopes = {"one": "TR", "two": "TR"}
+        self.assertEqual(discover([("one", radio)], "#EXTM3U\n", scopes), [])
+        self.assertEqual(discover([("one", tv), ("two", radio)], "#EXTM3U\n", scopes), [])
+        first = tv.replace(url, "#EXTVLCOPT:program=1\n" + url)
+        second = tv.replace(url, "#EXTVLCOPT:program=2\n" + url)
+        self.assertEqual(discover([("one", first), ("two", second)], "#EXTM3U\n", scopes), [])
+
     def test_live_stream_exclusion(self):
         u="https://example.invalid/live.m3u8"
         data=playlist(("tr.example","TR","TRT Haber",u))
