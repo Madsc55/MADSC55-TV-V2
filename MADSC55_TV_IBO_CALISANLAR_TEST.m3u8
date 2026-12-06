@@ -2447,19 +2447,19 @@ http://85.132.53.162:1935/live/eltv/chunklist.m3u8
 http://stream.tvcdn.net/cocuk-egitim/minika-go.m3u8
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1364)",KOMEDI-AZ-TV
 https://v2.catcast.tv/content/50370/index.m3u8?token=373f94c90ae8540eb69a1fa766f0b925
-#EXTINF:-1 tvg-name="Aqjaiyq (576p)" group-title="🗂️ YEDEKLER (1364)",Aqjaiyq (576p)
+#EXTINF:-1 tvg-name="Aqjaiyq (576p)" group-title="🗂️ YEDEKLER (1364)" tvg-logo="https://aqjaiyqtv.kz/assets/images/aqjaiyqtvbig.png",Aqjaiyq (576p)
 https://stream.kaztrk.kz/regional/oraltv/index.m3u8
-#EXTINF:-1 tvg-name="Aqtobe (576p)" group-title="🗂️ YEDEKLER (1364)",Aqtobe (576p)
+#EXTINF:-1 tvg-name="Aqtobe (576p)" group-title="🗂️ YEDEKLER (1364)" tvg-logo="https://aqtobetv.kz/assets/images/aqtobetvbig.png",Aqtobe (576p)
 https://stream.kaztrk.kz/regional/aktobetv/index.m3u8
-#EXTINF:-1 tvg-name="Atyray (720p)" group-title="🗂️ YEDEKLER (1364)",Atyray (720p)
+#EXTINF:-1 tvg-name="Atyray (720p)" group-title="🗂️ YEDEKLER (1364)" tvg-logo="https://atyrautv.kz/assets/images/atyrautvbig.png",Atyray (720p)
 https://stream.kaztrk.kz/regional/atyrautv/index.m3u8
 #EXTINF:-1 tvg-name="Balapan International (1080p)" group-title="🗂️ YEDEKLER (1364)",Balapan International (1080p)
 https://live-3.otcnet.ru/Balapan/index.m3u8
 #EXTINF:-1 tvg-name="ElTR (480p)" group-title="🗂️ YEDEKLER (1364)",ElTR (480p)
 http://gohoski.fvds.ru:3000/mediabay/162/index.m3u8
-#EXTINF:-1 tvg-name="Ertis (1080p)" group-title="🗂️ YEDEKLER (1364)",Ertis (1080p)
+#EXTINF:-1 tvg-name="Ertis (1080p)" group-title="🗂️ YEDEKLER (1364)" tvg-logo="https://ertistv.kz/assets/images/ertistvbig.png",Ertis (1080p)
 https://stream.kaztrk.kz/regional/pavlodartv/index.m3u8
-#EXTINF:-1 tvg-name="Kokshe (720p)" group-title="🗂️ YEDEKLER (1364)",Kokshe (720p)
+#EXTINF:-1 tvg-name="Kokshe (720p)" group-title="🗂️ YEDEKLER (1364)" tvg-logo="https://kokshetv.kz/assets/images/kokshetvbig.png",Kokshe (720p)
 https://stream.kaztrk.kz/regional/kokshetautv/index.m3u8
 #EXTINF:-1 tvg-name="Mangystay (540p)" group-title="🗂️ YEDEKLER (1364)",Mangystay (540p)
 https://stream.kaztrk.kz/regional/mangystautv/index.m3u8
@@ -2469,11 +2469,11 @@ https://qazaqstantv-stream.qazcdn.com/international/international/playlist.m3u8
 http://stream.mcquack.net/72/index.m3u8
 #EXTINF:-1 tvg-name="Qonaev Media" group-title="🗂️ YEDEKLER (1364)",Qonaev Media
 https://s.qonaevtv.kz/live/qonaev/playlist.m3u8
-#EXTINF:-1 tvg-name="Qostanai (576p)" group-title="🗂️ YEDEKLER (1364)",Qostanai (576p)
+#EXTINF:-1 tvg-name="Qostanai (576p)" group-title="🗂️ YEDEKLER (1364)" tvg-logo="https://qostanaitv.kz/assets/images/qostanaitvbig.png",Qostanai (576p)
 https://stream.kaztrk.kz/regional/kostanaytv/index.m3u8
-#EXTINF:-1 tvg-name="Qyzyljar (720p)" group-title="🗂️ YEDEKLER (1364)",Qyzyljar (720p)
+#EXTINF:-1 tvg-name="Qyzyljar (720p)" group-title="🗂️ YEDEKLER (1364)" tvg-logo="https://qyzyljartv.kz/assets/images/qyzyljartvbig.png",Qyzyljar (720p)
 https://stream.kaztrk.kz/regional/petropavltv/index.m3u8
-#EXTINF:-1 tvg-name="Saryarqa (720p)" group-title="🗂️ YEDEKLER (1364)",Saryarqa (720p)
+#EXTINF:-1 tvg-name="Saryarqa (720p)" group-title="🗂️ YEDEKLER (1364)" tvg-logo="https://saryarqatv.kz/assets/images/saryarqatvbig.png",Saryarqa (720p)
 https://stream.kaztrk.kz/regional/karagandytv/index.m3u8
 #EXTINF:-1 tvg-name="Turan TV (576p)" group-title="🗂️ YEDEKLER (1364)",Turan TV (576p)
 https://fs.uplink.kz/turan_tv/mono.m3u8?token=onlinetv
@@ -2483,7 +2483,7 @@ http://212.2.225.30:1935/live/site.stream/playlist.m3u8
 https://ulytau.tv/hls/master.m3u8
 #EXTINF:-1 tvg-name="Osh Pirim (1080p)" group-title="🗂️ YEDEKLER (1364)",Osh Pirim (1080p)
 http://gohoski.fvds.ru:3000/mediabay/697/playlist.m3u8
-#EXTINF:-1 tvg-name="Qyzylorda (720p)" group-title="🗂️ YEDEKLER (1364)",Qyzylorda (720p)
+#EXTINF:-1 tvg-name="Qyzylorda (720p)" group-title="🗂️ YEDEKLER (1364)" tvg-logo="https://qyzylordatv.kz/assets/images/qyzylordatvbig.png",Qyzylorda (720p)
 https://stream.kaztrk.kz/regional/kyzylordatv/index.m3u8
 #EXTINF:-1 tvg-name="24KZ (576p) [TEST]" tvg-logo="" group-title="🗂️ YEDEKLER (1364)",24KZ (576p) [TEST]
 https://fs.uplink.kz/24KZ/mono.m3u8?token=onlinetv
@@ -2505,7 +2505,7 @@ https://fs.uplink.kz/perviy_kanal_evrasia/mono.m3u8?token=onlinetv
 https://streams.adapto.kz/hls/live/muzzone/main_stream.m3u8
 #EXTINF:-1 tvg-name="Next TV (1080p)" group-title="🗂️ YEDEKLER (1364)",Next TV (1080p)
 http://gohoski.fvds.ru:3000/mediabay/601/playlist.m3u8
-#EXTINF:-1 tvg-name="Ontustik (360p)" group-title="🗂️ YEDEKLER (1364)",Ontustik (360p)
+#EXTINF:-1 tvg-name="Ontustik (360p)" group-title="🗂️ YEDEKLER (1364)" tvg-logo="https://ontustiktv.kz/assets/images/ontustiktvbig.png",Ontustik (360p)
 https://stream.kaztrk.kz/regional/shymkenttv/index.m3u8
 #EXTINF:-1 tvg-name="Silk Way Cinema (1080p)" group-title="🗂️ YEDEKLER (1364)",Silk Way Cinema (1080p)
 https://stream.qazcdn.net/ex6r514/silkwaycinema/index.m3u8
