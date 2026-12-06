@@ -103,6 +103,9 @@ def build_proposal(raw,command,expected_sha,locked,observations,archives,secret,
             raise ValueError("A public HTTPS logo is required for new channels")
     if spec["action"] == "edit" and "tvg-id" in spec["changes"]:
         raise ValueError("Owner EPG/TVG-ID changes are out of scope")
+    if spec["action"] in {"move", "archive"}:
+        from v2.owner_exact_move import require_unique_move
+        require_unique_move(raw, spec)
     result,parts,manifest,updated=prepare_transaction(raw,spec,secret,archives,observations,locked_inventory=locked)
     if result==raw:
         return None
