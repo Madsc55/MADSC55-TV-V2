@@ -4435,94 +4435,64 @@ https://live.artidijitalmedya.com/artidijital_tivi6/tivi6/chunks.m3u8
 https://ip44.radyotelekomtv.com:3958/stream/play.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/n6vITLu.png" group-title="ANA ARŞİV (1)",TURKMENİSTAN SPORT (406P) [NOT 24/7]
 https://alpha.tv.online.tm/hls/ch004.m3u8
-#EXTINF:-1 tvg-id="af0zo9et4xguwsk" tvg-name="TRT 1 5" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/trt-1-tr.png" group-title="TÜRK ARŞİVİ (363)",TRT 1 5 720P HD
-http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/6883/index.m3u8
-#EXTINF:-1 tvg-name="Yalan" group-title="TÜRK ARŞİVİ (363)",YALAN
-http://45.159.95.10:8880/STORE/DIZI.SON.BOLUMLER/Yalan.SON.mkv
-#EXTINF:-1 tvg-name="Yalı Çapkını" group-title="TÜRK ARŞİVİ (363)",YALI ÇAPKINI
-http://45.159.95.10:8880/STORE/DIZI.SON.BOLUMLER/Yali.Capkini.SON.mkv
-#EXTINF:-1 tvg-name="TR | Animal Planetⓧ SD" group-title="TÜRK ARŞİVİ (363)",TR | ANIMAL PLANETⓍ SD
-http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432152
-#EXTINF:-1 tvg-name="TR | beIN Gurmeⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | BEIN GURMEⓍ FHD
-http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432169
-#EXTINF:-1 tvg-name="TR | beIN Movies Actionⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | BEIN MOVIES ACTIONⓍ FHD
-http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432173
-#EXTINF:-1 tvg-name="TR | beIN Movies Premiere 2ⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | BEIN MOVIES PREMIERE 2Ⓧ FHD
-http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432175
-#EXTINF:-1 tvg-name="TR | beIN Series Comedyⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | BEIN SERIES COMEDYⓍ FHD
-http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432179
-#EXTINF:-1 tvg-name="TR | beIN Series Dramaⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | BEIN SERIES DRAMAⓍ FHD
-http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432180
-#EXTINF:-1 tvg-name="TR | beIN Series Sci-Fiⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | BEIN SERIES SCI-FIⓍ FHD
-http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432181
-#EXTINF:-1 tvg-name="TR | beIN Series Viceⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | BEIN SERIES VICEⓍ FHD
-http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432182
-#EXTINF:-1 tvg-name="TR | Da Vinci Learningⓧ HD" group-title="TÜRK ARŞİVİ (363)",TR | DA VINCI LEARNINGⓍ HD
-http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432228
-#EXTINF:-1 tvg-name="TR | Discovery Channelⓧ HD" group-title="TÜRK ARŞİVİ (363)",TR | DISCOVERY CHANNELⓍ HD
-http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432233
-#EXTINF:-1 tvg-name="TR | Discovery IDⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | DISCOVERY IDⓍ FHD
-http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432234
-#EXTINF:-1 tvg-name="TR | DiziSmart Maxⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | DIZISMART MAXⓍ FHD
-http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432240
-#EXTINF:-1 tvg-name="TR | DiziSmart Premiumⓧ HD" group-title="TÜRK ARŞİVİ (363)",TR | DIZISMART PREMIUMⓍ HD
-http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432242
-#EXTINF:-1 tvg-name="TR | DocuBoxⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | DOCUBOXⓍ FHD
-http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432246
-#EXTINF:-1 tvg-name="TR | ENO Animasyon 1ⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | ENO ANIMASYON 1Ⓧ FHD
-http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432268
-#EXTINF:-1 tvg-name="TR | ENO Animasyon 2ⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | ENO ANIMASYON 2Ⓧ FHD
-http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432269
-#EXTINF:-1 tvg-name="TR | ENO Vizyon 01ⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | ENO VIZYON 01Ⓧ FHD
-http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432286
-#EXTINF:-1 tvg-name="TR | ENO Vizyon 02ⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | ENO VIZYON 02Ⓧ FHD
-http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432287
-#EXTINF:-1 tvg-name="TR | ENO Vizyon 03ⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | ENO VIZYON 03Ⓧ FHD
-http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432288
-#EXTINF:-1 tvg-name="TR | Fashion Midnightⓧ HD" group-title="TÜRK ARŞİVİ (363)",TR | FASHION MIDNIGHTⓍ HD
-http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432307
-#EXTINF:-1 tvg-name="TR | Fashion TVⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | FASHION TVⓍ FHD
-http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432308
-#EXTINF:-1 tvg-name="TR | Love Natureⓧ HD" group-title="TÜRK ARŞİVİ (363)",TR | LOVE NATUREⓍ HD
-http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432398
-#EXTINF:-1 tvg-name="TR | Marvel Studios 1ⓧ HD" group-title="TÜRK ARŞİVİ (363)",TR | MARVEL STUDIOS 1Ⓧ HD
-http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432400
-#EXTINF:-1 tvg-name="TR | Max 007ⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | MAX 007Ⓧ FHD
-http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432403
-#EXTINF:-1 tvg-name="TR | Max Aksiyon 2ⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | MAX AKSIYON 2Ⓧ FHD
-http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432405
-#EXTINF:-1 tvg-name="TR | Max Animasyon 1ⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | MAX ANIMASYON 1Ⓧ FHD
-http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432407
-#EXTINF:-1 tvg-name="TR | Max Orjinalⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | MAX ORJINALⓍ FHD
-http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432410
-#EXTINF:-1 tvg-name="TR | Max Vizyon 2ⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | MAX VIZYON 2Ⓧ FHD
-http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432413
-#EXTINF:-1 tvg-name="TR | Max Vizyon 3ⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | MAX VIZYON 3Ⓧ FHD
-http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432414
-#EXTINF:-1 tvg-name="TR | Max Vizyonⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | MAX VIZYONⓍ FHD
-http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432416
-#EXTINF:-1 tvg-name="TR | MovieSmart Classicⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | MOVIESMART CLASSICⓍ FHD
-http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432426
-#EXTINF:-1 tvg-name="TR | MovieSmart Premiumⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | MOVIESMART PREMIUMⓍ FHD
-http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432428
-#EXTINF:-1 tvg-name="TR | S Sport PlusⓧFHD (Maçta aktif)" group-title="TÜRK ARŞİVİ (363)",TR | S SPORT PLUSⓍFHD (MAÇTA AKTIF)
-http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432464
-#EXTINF:-1 tvg-name="TR | Sinema TV 2ⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | SINEMA TV 2Ⓧ FHD
-http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432478
-#EXTINF:-1 tvg-name="TR | Sinema TV 1001ⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | SINEMA TV 1001Ⓧ FHD
-http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432476
-#EXTINF:-1 tvg-name="TR | Sinema TV Aileⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | SINEMA TV AILEⓍ FHD
-http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432480
-#EXTINF:-1 tvg-name="TR | Sinema TV Komedi 2ⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | SINEMA TV KOMEDI 2Ⓧ FHD
-https://tv.arectv11.sbs/live/sinemaaile2.m3u8
+#EXTINF:-1 tvg-name="BBC Earth Turkiye" group-title="TÜRK ARŞİVİ (363)",BBC EARTH TURKIYE
+https://nord.ayakkabiparti.lol/bbc/index.m3u8
+#EXTINF:-1 tvg-name="beIN Box Office 2 HD TR" group-title="TÜRK ARŞİVİ (363)",BEIN BOX OFFICE 2 HD TR
+http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432167
+#EXTINF:-1 tvg-id="3811" tvg-logo="http://epg.one/img/3811.png" group-title="TÜRK ARŞİVİ (363)",BEIN BOX OFFİCE 1 HD TR
+http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/6744/index.m3u8
+#EXTINF:-1 tvg-id="3812" tvg-logo="http://epg.one/img/3812.png" group-title="TÜRK ARŞİVİ (363)",BEIN BOX OFFİCE 2 HD TR
+http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/6745/index.m3u8
+#EXTINF:-1 tvg-id="3810" tvg-logo="http://epg.one/img/3810.png" group-title="TÜRK ARŞİVİ (363)",BEIN BOX OFFİCE 3 HD TR
+http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/6743/index.m3u8
+#EXTINF:-1 tvg-id="beINMoviesTurk.tr@SD" group-title="TÜRK ARŞİVİ (363)",BEIN MOVIES TURK
+https://nord.ayakkabiparti.lol/bsturk/index.m3u8
+#EXTINF:-1 tvg-name="Bein Movies Turk" group-title="TÜRK ARŞİVİ (363)",BEIN MOVIES TURK
+https://tv.prectv5.sbs/live/bsturk.m3u8
+#EXTINF:-1 tvg-id="3935" tvg-logo="http://epg.one/img/3935.png" group-title="TÜRK ARŞİVİ (363)",BEIN MOVİES PREMİERE HD TR
+http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/6880/index.m3u8
+#EXTINF:-1 tvg-id="3870" tvg-logo="http://epg.one/img/3870.png" group-title="TÜRK ARŞİVİ (363)",BEIN SERİES 2 HD TR
+http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/6814/index.m3u8
+#EXTINF:-1 tvg-name="BEIN 1 HD" group-title="TÜRK ARŞİVİ (363)",BEIN SPORTS 1 HD
+https://andro.evrenesoglu99.click/checklist/androstreamlivebs1.m3u8
+#EXTINF:-1 tvg-id="3873" tvg-logo="http://epg.one/img/3873.png" group-title="TÜRK ARŞİVİ (363)",BEIN SPORTS 1 HD TR
+http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/6781/index.m3u8
+#EXTINF:-1 tvg-name="BEIN 2 HD" group-title="TÜRK ARŞİVİ (363)",BEIN SPORTS 2 HD
+https://andro.evrenesoglu99.click/checklist/androstreamlivebs2.m3u8
+#EXTINF:-1 tvg-name="BEIN 3 HD" group-title="TÜRK ARŞİVİ (363)",BEIN SPORTS 3 HD
+https://andro.evrenesoglu99.click/checklist/androstreamlivebs3.m3u8
+#EXTINF:-1 tvg-id="3876" tvg-logo="http://epg.one/img/3876.png" group-title="TÜRK ARŞİVİ (363)",BEIN SPORTS 3 HD TR
+http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/6821/index.m3u8
+#EXTINF:-1 tvg-id="3880" tvg-logo="http://epg.one/img/3880.png" group-title="TÜRK ARŞİVİ (363)",BEIN SPORTS MAX 1 HD TR
+http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/6824/index.m3u8
+#EXTINF:-1 tvg-id="3860" tvg-logo="http://epg.one/img/3860.png" group-title="TÜRK ARŞİVİ (363)",DİZİSMART PREMİUM HD TR
+http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/6802/index.m3u8
+#EXTINF:-1 tvg-id="2666" tvg-logo="http://epg.one/img/2666.png" group-title="TÜRK ARŞİVİ (363)",POWER TURK HD TR
+http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/2298/index.m3u8
+#EXTINF:-1 tvg-id="3864" tvg-logo="http://epg.one/img/3864.png" group-title="TÜRK ARŞİVİ (363)",SİNEMA TV HD TR
+http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/6806/index.m3u8
+#EXTINF:-1 tvg-id="3872" tvg-logo="http://epg.one/img/3872.png" group-title="TÜRK ARŞİVİ (363)",TİVİBU SPOR 2 HD TR
+http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/6816/index.m3u8
 #EXTINF:-1 tvg-name="TR:360 TV HD" group-title="TÜRK ARŞİVİ (363)",TR:360 TV HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/d34204b7-8ccc-42b7-84c8-60446c440146.m3u
+#EXTINF:-1 tvg-name="TR:A2 HD" group-title="TÜRK ARŞİVİ (363)",TR:A2 HD
+http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/b20484c4-742b-4024-992c-0ecbdaad70ea.m3u
+#EXTINF:-1 tvg-name="TR:A2 UHD" group-title="TÜRK ARŞİVİ (363)",TR:A2 UHD
+http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/2b0a4153-c9c8-4715-a9e0-c3ef48e7e2eb.m3u
+#EXTINF:-1 tvg-name="TR:ADA TV (KIBRIS)" group-title="TÜRK ARŞİVİ (363)",TR:ADA TV (KIBRIS)
+http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/75312a5b-3a33-40bf-99ab-0885053b7398.m3u
 #EXTINF:-1 tvg-name="TR:A HABER HD" group-title="TÜRK ARŞİVİ (363)",TR:A HABER HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/ae0aa433-5a73-4cc3-966c-887e04616dc1.m3u
 #EXTINF:-1 tvg-name="TR:A HABER UHD" group-title="TÜRK ARŞİVİ (363)",TR:A HABER UHD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/f5235a87-e68d-4cc6-b557-dfc8f49e32e0.m3u
+#EXTINF:-1 tvg-name="TR:AKIT TV HD" group-title="TÜRK ARŞİVİ (363)",TR:AKIT TV HD
+http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/c15508e3-b002-4f79-80fb-2cd613a533a3.m3u
 #EXTINF:-1 tvg-name="TR:A NEWS UHD" group-title="TÜRK ARŞİVİ (363)",TR:A NEWS UHD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/82ef44f7-da06-46b6-9d87-0c89f4c24477.m3u
+#EXTINF:-1 tvg-name="TR | Animal Planetⓧ SD" group-title="TÜRK ARŞİVİ (363)",TR | ANIMAL PLANETⓍ SD
+http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432152
+#EXTINF:-1 tvg-name="TR:ANIMAUX HD" group-title="TÜRK ARŞİVİ (363)",TR:ANIMAUX HD
+http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/444dcc84-b195-42c6-85dc-07c43430553a.m3u
 #EXTINF:-1 tvg-name="TR:A PARA HD" group-title="TÜRK ARŞİVİ (363)",TR:A PARA HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/c8b63ad9-f292-42d7-ac86-6c14cc286b1f.m3u
 #EXTINF:-1 tvg-name="TR:A SPOR HD" group-title="TÜRK ARŞİVİ (363)",TR:A SPOR HD
@@ -4531,16 +4501,6 @@ http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/e0f41bab-2547-486b-8277-73b0de2
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/6ff6a2e9-372a-40fe-a4c8-20a0e91c8f91.m3u
 #EXTINF:-1 tvg-name="TR:A SPOR UHD" group-title="TÜRK ARŞİVİ (363)",TR:A SPOR UHD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/6a9f295e-2899-4aad-ac72-fd45d8848a10.m3u
-#EXTINF:-1 tvg-name="TR:A2 HD" group-title="TÜRK ARŞİVİ (363)",TR:A2 HD
-http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/b20484c4-742b-4024-992c-0ecbdaad70ea.m3u
-#EXTINF:-1 tvg-name="TR:A2 UHD" group-title="TÜRK ARŞİVİ (363)",TR:A2 UHD
-http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/2b0a4153-c9c8-4715-a9e0-c3ef48e7e2eb.m3u
-#EXTINF:-1 tvg-name="TR:ADA TV (KIBRIS)" group-title="TÜRK ARŞİVİ (363)",TR:ADA TV (KIBRIS)
-http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/75312a5b-3a33-40bf-99ab-0885053b7398.m3u
-#EXTINF:-1 tvg-name="TR:AKIT TV HD" group-title="TÜRK ARŞİVİ (363)",TR:AKIT TV HD
-http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/c15508e3-b002-4f79-80fb-2cd613a533a3.m3u
-#EXTINF:-1 tvg-name="TR:ANIMAUX HD" group-title="TÜRK ARŞİVİ (363)",TR:ANIMAUX HD
-http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/444dcc84-b195-42c6-85dc-07c43430553a.m3u
 #EXTINF:-1 tvg-name="TR:ATV HD" group-title="TÜRK ARŞİVİ (363)",TR:ATV HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/c71b4e75-87a1-4048-a388-2f7fc5e5c07b.m3u
 #EXTINF:-1 tvg-name="TR:ATV HQ" group-title="TÜRK ARŞİVİ (363)",TR:ATV HQ
@@ -4573,12 +4533,18 @@ http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/feadd582-d282-48d2-9510-b12e5c4
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/cf5b89a9-a7c5-466e-a797-98af4d0652f8.m3u
 #EXTINF:-1 tvg-name="TR:BEIN CONNECT 6 HD [MAC ZAMANI AKTIF]" group-title="TÜRK ARŞİVİ (363)",TR:BEIN CONNECT 6 HD [MAC ZAMANI AKTIF]
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/cc73873c-4a63-4e80-b024-9dbead506ee2.m3u
+#EXTINF:-1 tvg-name="TR | beIN Gurmeⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | BEIN GURMEⓍ FHD
+http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432169
 #EXTINF:-1 tvg-name="TR:BEIN GURME HD" group-title="TÜRK ARŞİVİ (363)",TR:BEIN GURME HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/414b934d-dd89-4fcd-9c46-09725c538289.m3u
 #EXTINF:-1 tvg-name="TR:BEIN IZ HD" group-title="TÜRK ARŞİVİ (363)",TR:BEIN IZ HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/61c69d50-64da-4743-98f1-67dae4e34354.m3u
+#EXTINF:-1 tvg-name="TR | beIN Movies Actionⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | BEIN MOVIES ACTIONⓍ FHD
+http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432173
 #EXTINF:-1 tvg-name="TR:BEIN MOVIES PREMIERE 1 HD" group-title="TÜRK ARŞİVİ (363)",TR:BEIN MOVIES PREMIERE 1 HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/a54e7db4-03c7-45b6-bf55-8c31f0b7a209.m3u
+#EXTINF:-1 tvg-name="TR | beIN Movies Premiere 2ⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | BEIN MOVIES PREMIERE 2Ⓧ FHD
+http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432175
 #EXTINF:-1 tvg-name="TR:BEIN MOVIES PREMIERE 2 HD" group-title="TÜRK ARŞİVİ (363)",TR:BEIN MOVIES PREMIERE 2 HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/240769ea-3656-4814-b292-c28372393ce9.m3u
 #EXTINF:-1 tvg-name="TR:BEIN MOVIES STARS HD" group-title="TÜRK ARŞİVİ (363)",TR:BEIN MOVIES STARS HD
@@ -4591,6 +4557,14 @@ http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/d03ac11a-7d5b-4319-a59e-f77f94e
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/61dc4033-b65e-481d-9373-2460d26be826.m3u
 #EXTINF:-1 tvg-name="TR:BEIN SERIES 4 HD" group-title="TÜRK ARŞİVİ (363)",TR:BEIN SERIES 4 HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/1179492c-59c1-4dbf-b1fa-ff4adf0b87d5.m3u
+#EXTINF:-1 tvg-name="TR | beIN Series Comedyⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | BEIN SERIES COMEDYⓍ FHD
+http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432179
+#EXTINF:-1 tvg-name="TR | beIN Series Dramaⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | BEIN SERIES DRAMAⓍ FHD
+http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432180
+#EXTINF:-1 tvg-name="TR | beIN Series Sci-Fiⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | BEIN SERIES SCI-FIⓍ FHD
+http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432181
+#EXTINF:-1 tvg-name="TR | beIN Series Viceⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | BEIN SERIES VICEⓍ FHD
+http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432182
 #EXTINF:-1 tvg-name="TR:BEINSPORTS 1 HD" group-title="TÜRK ARŞİVİ (363)",TR:BEINSPORTS 1 HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/053f89e1-3cc8-49e3-909a-e2b22d76edda.m3u
 #EXTINF:-1 tvg-name="TR:BEINSPORTS 1 HD (50FPS)" group-title="TÜRK ARŞİVİ (363)",TR:BEINSPORTS 1 HD (50FPS)
@@ -4617,10 +4591,10 @@ http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/d553d986-835e-4420-8bb1-c64d2b5
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/add2dcb7-f7cf-4e7a-af1b-f9d10901329f.m3u
 #EXTINF:-1 tvg-name="TR:BEINSPORTS 4 HD (YEDEK)" group-title="TÜRK ARŞİVİ (363)",TR:BEINSPORTS 4 HD (YEDEK)
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/b7565df3-1eca-40e3-b12e-6645978da359.m3u
-#EXTINF:-1 tvg-name="TR:BEINSPORTS 4 UHD" group-title="TÜRK ARŞİVİ (363)",TR:BEINSPORTS 4 UHD
-http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/04655157-7068-48c8-86b3-f5e8510c8720.m3u
 #EXTINF:-1 tvg-name="TR:BEINSPORTS 4K (MAC ZAMANI)" group-title="TÜRK ARŞİVİ (363)",TR:BEINSPORTS 4K (MAC ZAMANI)
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/553f6670-08c6-412f-b7c8-51ef5ec5a95d.m3u
+#EXTINF:-1 tvg-name="TR:BEINSPORTS 4 UHD" group-title="TÜRK ARŞİVİ (363)",TR:BEINSPORTS 4 UHD
+http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/04655157-7068-48c8-86b3-f5e8510c8720.m3u
 #EXTINF:-1 tvg-name="TR:BEINSPORTS 5 HD" group-title="TÜRK ARŞİVİ (363)",TR:BEINSPORTS 5 HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/11ed8b84-2fed-4094-8584-58c5908f6dbc.m3u
 #EXTINF:-1 tvg-name="TR:BEINSPORTS 5 HD (YEDEK)" group-title="TÜRK ARŞİVİ (363)",TR:BEINSPORTS 5 HD (YEDEK)
@@ -4653,10 +4627,10 @@ http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/0daa3089-981c-46b7-bc0c-3f3b671
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/5bd32f34-b4ca-4b4e-9764-8cbab34718a8.m3u
 #EXTINF:-1 tvg-name="TR:BRT 3 (KIBRIS)" group-title="TÜRK ARŞİVİ (363)",TR:BRT 3 (KIBRIS)
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/152128d4-c714-446d-a1bd-75c26afbf34a.m3u
-#EXTINF:-1 tvg-name="TR:CARTOON NETWORK HD" group-title="TÜRK ARŞİVİ (363)",TR:CARTOON NETWORK HD
-http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/5ec257a8-3b39-4722-8f43-a28c6832ebcf.m3u
 #EXTINF:-1 tvg-name="TR:CARTOONITO HD" group-title="TÜRK ARŞİVİ (363)",TR:CARTOONITO HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/a7a0dbbf-c6ee-4ed1-a4bb-f6d0b165c1dc.m3u
+#EXTINF:-1 tvg-name="TR:CARTOON NETWORK HD" group-title="TÜRK ARŞİVİ (363)",TR:CARTOON NETWORK HD
+http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/5ec257a8-3b39-4722-8f43-a28c6832ebcf.m3u
 #EXTINF:-1 tvg-name="TR:CHASSE & PECHE HD" group-title="TÜRK ARŞİVİ (363)",TR:CHASSE & PECHE HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/dea5fad5-14b2-4cce-9f87-ab113953c371.m3u
 #EXTINF:-1 tvg-name="TR:CIFTCI TV HD" group-title="TÜRK ARŞİVİ (363)",TR:CIFTCI TV HD
@@ -4689,16 +4663,26 @@ http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/58746adb-02b1-4e6e-a622-290066a
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/3dfdd8bc-788f-4836-8548-d6875ca15fed.m3u
 #EXTINF:-1 tvg-name="TR:DA VINCI KIDS HD" group-title="TÜRK ARŞİVİ (363)",TR:DA VINCI KIDS HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/07c7d57a-b3c3-43f7-840c-01718f949c07.m3u
+#EXTINF:-1 tvg-name="TR | Da Vinci Learningⓧ HD" group-title="TÜRK ARŞİVİ (363)",TR | DA VINCI LEARNINGⓍ HD
+http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432228
+#EXTINF:-1 tvg-name="TR | Discovery Channelⓧ HD" group-title="TÜRK ARŞİVİ (363)",TR | DISCOVERY CHANNELⓍ HD
+http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432233
 #EXTINF:-1 tvg-name="TR:DISCOVERY CHANNEL HD" group-title="TÜRK ARŞİVİ (363)",TR:DISCOVERY CHANNEL HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/cd2284b3-d910-4312-a8ee-d816963d6235.m3u
 #EXTINF:-1 tvg-name="TR:DISCOVERY CHANNEL UHD" group-title="TÜRK ARŞİVİ (363)",TR:DISCOVERY CHANNEL UHD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/db3008c7-02fb-41af-8b99-34e10d569f12.m3u
+#EXTINF:-1 tvg-name="TR | Discovery IDⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | DISCOVERY IDⓍ FHD
+http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432234
 #EXTINF:-1 tvg-name="TR:DISCOVERY ID HD" group-title="TÜRK ARŞİVİ (363)",TR:DISCOVERY ID HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/235a6131-82ae-4ab9-bdc0-ea5df67a48cd.m3u
 #EXTINF:-1 tvg-name="TR:DISNEY JUNIOR HD" group-title="TÜRK ARŞİVİ (363)",TR:DISNEY JUNIOR HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/498bcaf2-4659-47e3-8504-c0eb2d9f71fe.m3u
+#EXTINF:-1 tvg-name="TR | DiziSmart Maxⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | DIZISMART MAXⓍ FHD
+http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432240
 #EXTINF:-1 tvg-name="TR:DIZISMART MAX HD" group-title="TÜRK ARŞİVİ (363)",TR:DIZISMART MAX HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/b8e1e5f7-ea98-4d34-9ae8-571f1c2f740e.m3u
+#EXTINF:-1 tvg-name="TR | DiziSmart Premiumⓧ HD" group-title="TÜRK ARŞİVİ (363)",TR | DIZISMART PREMIUMⓍ HD
+http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432242
 #EXTINF:-1 tvg-name="TR:DIZISMART PREMIUM HD" group-title="TÜRK ARŞİVİ (363)",TR:DIZISMART PREMIUM HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/9e5c54cb-c3b6-45cd-bb3a-4fd057725bae.m3u
 #EXTINF:-1 tvg-name="TR:DIZISMART PREMIUM UHD" group-title="TÜRK ARŞİVİ (363)",TR:DIZISMART PREMIUM UHD
@@ -4707,6 +4691,8 @@ http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/4e61e9f1-b401-4a2e-9833-89bb42d
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/90390b89-6f14-41c5-9028-ad0334e47258.m3u
 #EXTINF:-1 tvg-name="TR:DMAX UHD" group-title="TÜRK ARŞİVİ (363)",TR:DMAX UHD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/4e36aa46-af94-4f9d-b043-efde4241a5dc.m3u
+#EXTINF:-1 tvg-name="TR | DocuBoxⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | DOCUBOXⓍ FHD
+http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432246
 #EXTINF:-1 tvg-name="TR:DOCU SCREEN HD" group-title="TÜRK ARŞİVİ (363)",TR:DOCU SCREEN HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/0ece051b-708b-4b7c-a8ab-2002b0256307.m3u
 #EXTINF:-1 tvg-name="TR:DOCU SCREEN HD" group-title="TÜRK ARŞİVİ (363)",TR:DOCU SCREEN HD
@@ -4725,6 +4711,16 @@ http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/50a490b1-89f8-4700-bf58-a969aaa
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/d70b9106-b43e-4821-be70-7ef8e1faf062.m3u
 #EXTINF:-1 tvg-name="TR:EKOTURK HD" group-title="TÜRK ARŞİVİ (363)",TR:EKOTURK HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/2d69a9ce-a25a-4042-ae0b-9789f6f7a8f6.m3u
+#EXTINF:-1 tvg-name="TR | ENO Animasyon 1ⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | ENO ANIMASYON 1Ⓧ FHD
+http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432268
+#EXTINF:-1 tvg-name="TR | ENO Animasyon 2ⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | ENO ANIMASYON 2Ⓧ FHD
+http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432269
+#EXTINF:-1 tvg-name="TR | ENO Vizyon 01ⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | ENO VIZYON 01Ⓧ FHD
+http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432286
+#EXTINF:-1 tvg-name="TR | ENO Vizyon 02ⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | ENO VIZYON 02Ⓧ FHD
+http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432287
+#EXTINF:-1 tvg-name="TR | ENO Vizyon 03ⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | ENO VIZYON 03Ⓧ FHD
+http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432288
 #EXTINF:-1 tvg-name="TR:EUROSPORT 1 HD" group-title="TÜRK ARŞİVİ (363)",TR:EUROSPORT 1 HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/cdc63c2d-8507-447e-82aa-f34def7b59c8.m3u
 #EXTINF:-1 tvg-name="TR:EUROSPORT 1 UHD" group-title="TÜRK ARŞİVİ (363)",TR:EUROSPORT 1 UHD
@@ -4755,8 +4751,12 @@ http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/174d456e-da0e-48b5-9f5f-a7bbd37
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/003024fa-e3b8-4053-9cec-0b8bedb7ce3c.m3u
 #EXTINF:-1 tvg-name="TR:EXXEN SPORT 8 UHD" group-title="TÜRK ARŞİVİ (363)",TR:EXXEN SPORT 8 UHD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/94427cd4-c198-494d-956c-d05b2f420350.m3u
+#EXTINF:-1 tvg-name="TR | Fashion Midnightⓧ HD" group-title="TÜRK ARŞİVİ (363)",TR | FASHION MIDNIGHTⓍ HD
+http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432307
 #EXTINF:-1 tvg-name="TR:FASHION ONE HD" group-title="TÜRK ARŞİVİ (363)",TR:FASHION ONE HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/5e36ee25-918c-407d-8f93-49d0c7e40411.m3u
+#EXTINF:-1 tvg-name="TR | Fashion TVⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | FASHION TVⓍ FHD
+http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432308
 #EXTINF:-1 tvg-name="TR:FASHION TV HD" group-title="TÜRK ARŞİVİ (363)",TR:FASHION TV HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/3d6d3894-3380-4106-9b10-f5db47566eb4.m3u
 #EXTINF:-1 tvg-name="TR:FB TV HD" group-title="TÜRK ARŞİVİ (363)",TR:FB TV HD
@@ -4815,16 +4815,26 @@ http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/13a1a172-b2ed-4e28-9b77-b94830b
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/5a41f081-d9fd-4f65-8cc6-2094d346cd7c.m3u
 #EXTINF:-1 tvg-name="TR:LIDER HABER HD" group-title="TÜRK ARŞİVİ (363)",TR:LIDER HABER HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/b919c64c-b70b-4ff2-bab9-ca2456e7f987.m3u
+#EXTINF:-1 tvg-name="TR | Love Natureⓧ HD" group-title="TÜRK ARŞİVİ (363)",TR | LOVE NATUREⓍ HD
+http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432398
 #EXTINF:-1 tvg-name="TR:LOVE NATURE HD" group-title="TÜRK ARŞİVİ (363)",TR:LOVE NATURE HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/e6c0d979-a624-4473-bb58-e2defbd7c907.m3u
+#EXTINF:-1 tvg-name="TR | Marvel Studios 1ⓧ HD" group-title="TÜRK ARŞİVİ (363)",TR | MARVEL STUDIOS 1Ⓧ HD
+http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432400
 #EXTINF:-1 tvg-name="TR:MAX 4K UHD" group-title="TÜRK ARŞİVİ (363)",TR:MAX 4K UHD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/e4d5625c-1ca4-4e07-9cb9-9e8438909f80.m3u
+#EXTINF:-1 tvg-name="TR | Max 007ⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | MAX 007Ⓧ FHD
+http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432403
 #EXTINF:-1 tvg-name="TR:MAX 007 HD" group-title="TÜRK ARŞİVİ (363)",TR:MAX 007 HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/11904e1b-4dd6-46ee-af59-d11683854be4.m3u
+#EXTINF:-1 tvg-name="TR | Max Aksiyon 2ⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | MAX AKSIYON 2Ⓧ FHD
+http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432405
 #EXTINF:-1 tvg-name="TR:MAX AKSIYON HD" group-title="TÜRK ARŞİVİ (363)",TR:MAX AKSIYON HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/21bd85b6-add5-4b83-ad60-0c02f4bdd1fa.m3u
 #EXTINF:-1 tvg-name="TR:MAX AKSYION 2 HD" group-title="TÜRK ARŞİVİ (363)",TR:MAX AKSYION 2 HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/a3bb38bb-95d3-47a4-8f14-7b339102d8b8.m3u
+#EXTINF:-1 tvg-name="TR | Max Animasyon 1ⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | MAX ANIMASYON 1Ⓧ FHD
+http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432407
 #EXTINF:-1 tvg-name="TR:MAX ANIMASYON 2 HD" group-title="TÜRK ARŞİVİ (363)",TR:MAX ANIMASYON 2 HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/9343aede-0a6b-40a2-b7eb-f47cef968a27.m3u
 #EXTINF:-1 tvg-name="TR:MAX ANIMASYON HD" group-title="TÜRK ARŞİVİ (363)",TR:MAX ANIMASYON HD
@@ -4833,18 +4843,26 @@ http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/bd7ee4e2-8ab3-402f-afdc-ed82e99
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/4abdc9c3-2189-47ae-8800-c4d6291ca526.m3u
 #EXTINF:-1 tvg-name="TR:MAX HD" group-title="TÜRK ARŞİVİ (363)",TR:MAX HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/2971d9d3-a39a-4b9d-993c-120c87337c1d.m3u
+#EXTINF:-1 tvg-name="TR | Max Orjinalⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | MAX ORJINALⓍ FHD
+http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432410
 #EXTINF:-1 tvg-name="TR:MAX PREMIER HD" group-title="TÜRK ARŞİVİ (363)",TR:MAX PREMIER HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/b147bc35-a702-4df6-ac2d-759e6f80ee7f.m3u
 #EXTINF:-1 tvg-name="TR:MAX STAR WARS HD" group-title="TÜRK ARŞİVİ (363)",TR:MAX STAR WARS HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/1ddee00e-a982-488c-81f1-5e5ff82c40a8.m3u
 #EXTINF:-1 tvg-name="TR:MAX TURK HD" group-title="TÜRK ARŞİVİ (363)",TR:MAX TURK HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/785b0214-1b42-44d4-a502-f25ba359d932.m3u
+#EXTINF:-1 tvg-name="TR | Max Vizyon 2ⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | MAX VIZYON 2Ⓧ FHD
+http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432413
 #EXTINF:-1 tvg-name="TR:MAX VIZYON 2 HD" group-title="TÜRK ARŞİVİ (363)",TR:MAX VIZYON 2 HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/9e8569fe-9452-4123-bc0c-9020bc6421ec.m3u
+#EXTINF:-1 tvg-name="TR | Max Vizyon 3ⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | MAX VIZYON 3Ⓧ FHD
+http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432414
 #EXTINF:-1 tvg-name="TR:MAX VIZYON 3 HD" group-title="TÜRK ARŞİVİ (363)",TR:MAX VIZYON 3 HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/beca41b2-45df-4466-b5d1-096eeb195fbf.m3u
 #EXTINF:-1 tvg-name="TR:MAX VIZYON 4 HD" group-title="TÜRK ARŞİVİ (363)",TR:MAX VIZYON 4 HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/8d097182-3bae-475b-afc8-973a620f017f.m3u
+#EXTINF:-1 tvg-name="TR | Max Vizyonⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | MAX VIZYONⓍ FHD
+http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432416
 #EXTINF:-1 tvg-name="TR:MAX VIZYON HD" group-title="TÜRK ARŞİVİ (363)",TR:MAX VIZYON HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/03d701b1-a0ab-4eb5-9fd9-d27f80e692ec.m3u
 #EXTINF:-1 tvg-name="TR:MAX WESTERN HD" group-title="TÜRK ARŞİVİ (363)",TR:MAX WESTERN HD
@@ -4855,10 +4873,14 @@ http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/48485734-0654-4b80-b067-311b435
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/6a0d3998-c4d4-4e44-b65b-bf9ac0ad7adb.m3u
 #EXTINF:-1 tvg-name="TR:MOOBUG KIDS HD" group-title="TÜRK ARŞİVİ (363)",TR:MOOBUG KIDS HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/b78f0b86-d399-4b65-8458-1f632d0637b7.m3u
+#EXTINF:-1 tvg-name="TR | MovieSmart Classicⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | MOVIESMART CLASSICⓍ FHD
+http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432426
 #EXTINF:-1 tvg-name="TR:MOVIESMART CLASSIC HD" group-title="TÜRK ARŞİVİ (363)",TR:MOVIESMART CLASSIC HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/427bc94d-b052-43c2-99d7-980e73ed4840.m3u
 #EXTINF:-1 tvg-name="TR:MOVIESMART CLASSIC UHD" group-title="TÜRK ARŞİVİ (363)",TR:MOVIESMART CLASSIC UHD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/374f34dc-73c5-432b-8e80-5d6781944611.m3u
+#EXTINF:-1 tvg-name="TR | MovieSmart Premiumⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | MOVIESMART PREMIUMⓍ FHD
+http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432428
 #EXTINF:-1 tvg-name="TR:MOVIESMART TURK HD" group-title="TÜRK ARŞİVİ (363)",TR:MOVIESMART TURK HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/42cb9bea-411e-491c-8cbf-7a37ddb48f9f.m3u
 #EXTINF:-1 tvg-name="TR:MOVIESMART TURK UHD" group-title="TÜRK ARŞİVİ (363)",TR:MOVIESMART TURK UHD
@@ -4875,10 +4897,10 @@ http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/e50821ba-9c39-40b1-b6b4-7657ff9
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/e75fffdb-1e33-4422-957d-5d6398b3da5a.m3u
 #EXTINF:-1 tvg-name="TR:NBA TV UHD" group-title="TÜRK ARŞİVİ (363)",TR:NBA TV UHD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/43318fc7-6304-4681-a79c-671eb9755b2b.m3u
-#EXTINF:-1 tvg-name="TR:NICK JR HD" group-title="TÜRK ARŞİVİ (363)",TR:NICK JR HD
-http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/5f644113-6998-4ac4-815c-76ac4d455fb4.m3u
 #EXTINF:-1 tvg-name="TR:NICKELODEON HD" group-title="TÜRK ARŞİVİ (363)",TR:NICKELODEON HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/1dca1aa4-e92c-482b-b2ac-a0d2357017b6.m3u
+#EXTINF:-1 tvg-name="TR:NICK JR HD" group-title="TÜRK ARŞİVİ (363)",TR:NICK JR HD
+http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/5f644113-6998-4ac4-815c-76ac4d455fb4.m3u
 #EXTINF:-1 tvg-name="TR:NICKTOONS HD" group-title="TÜRK ARŞİVİ (363)",TR:NICKTOONS HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/9b62cbde-03bd-4541-ac56-bdde7e26164f.m3u
 #EXTINF:-1 tvg-name="TR:NOW HD" group-title="TÜRK ARŞİVİ (363)",TR:NOW HD
@@ -4905,34 +4927,6 @@ http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/d1dc58d1-1b5c-4fa7-8ec5-3473a8c
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/e0c2980c-bc96-435c-a05a-e9006c831a0c.m3u
 #EXTINF:-1 tvg-name="TR:POWER TV LOVE HD" group-title="TÜRK ARŞİVİ (363)",TR:POWER TV LOVE HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/a381f5ba-137f-497b-9997-79e940ae0c47.m3u
-#EXTINF:-1 tvg-name="TR:S SPORT PLUS 1 UHD (MAC ZAMANI)" group-title="TÜRK ARŞİVİ (363)",TR:S SPORT PLUS 1 UHD (MAC ZAMANI)
-http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/7fb9da4c-48c1-48be-971c-41bcb3c8ba9f.m3u
-#EXTINF:-1 tvg-name="TR:S SPORT PLUS 2 UHD (MAC ZAMANI)" group-title="TÜRK ARŞİVİ (363)",TR:S SPORT PLUS 2 UHD (MAC ZAMANI)
-http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/50c9a0cc-4edb-4f52-a38f-5cfeffef8125.m3u
-#EXTINF:-1 tvg-name="TR:S SPORT PLUS 3 UHD (MAC ZAMANI)" group-title="TÜRK ARŞİVİ (363)",TR:S SPORT PLUS 3 UHD (MAC ZAMANI)
-http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/37dc607b-7cda-4f2f-86f3-422c95dda8b3.m3u
-#EXTINF:-1 tvg-name="TR:S SPORT PLUS 4 UHD (MAC ZAMANI)" group-title="TÜRK ARŞİVİ (363)",TR:S SPORT PLUS 4 UHD (MAC ZAMANI)
-http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/0887e6ac-b020-45e9-899a-b5e7fc58b3d1.m3u
-#EXTINF:-1 tvg-name="TR:S SPORT PLUS 5 UHD (MAC ZAMANI)" group-title="TÜRK ARŞİVİ (363)",TR:S SPORT PLUS 5 UHD (MAC ZAMANI)
-http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/2f72ec8e-9d04-492c-ae0a-2c841e6f4e3b.m3u
-#EXTINF:-1 tvg-name="TR:S SPORT PLUS 6 UHD (MAC ZAMANI)" group-title="TÜRK ARŞİVİ (363)",TR:S SPORT PLUS 6 UHD (MAC ZAMANI)
-http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/b1d6c1ae-a0b3-4fc4-857b-e01d403c7477.m3u
-#EXTINF:-1 tvg-name="TR:S SPORT PLUS 7 UHD (MAC ZAMANI)" group-title="TÜRK ARŞİVİ (363)",TR:S SPORT PLUS 7 UHD (MAC ZAMANI)
-http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/7e9119f8-6928-4bba-94fa-4b6bc91aac4f.m3u
-#EXTINF:-1 tvg-name="TR:S SPORT PLUS 8 UHD (MAC ZAMANI)" group-title="TÜRK ARŞİVİ (363)",TR:S SPORT PLUS 8 UHD (MAC ZAMANI)
-http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/5effc911-d7e0-441f-aa05-48322ee321b6.m3u
-#EXTINF:-1 tvg-name="TR:S SPORT PLUS 9 UHD (MAC ZAMANI)" group-title="TÜRK ARŞİVİ (363)",TR:S SPORT PLUS 9 UHD (MAC ZAMANI)
-http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/536c881a-4510-416f-989a-b43764cda777.m3u
-#EXTINF:-1 tvg-name="TR:S SPORT PLUS 10 UHD (MAC ZAMANI)" group-title="TÜRK ARŞİVİ (363)",TR:S SPORT PLUS 10 UHD (MAC ZAMANI)
-http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/5007306f-b802-45e6-a8d0-73bec4c68d62.m3u
-#EXTINF:-1 tvg-name="TR:S SPORTS 1 HD" group-title="TÜRK ARŞİVİ (363)",TR:S SPORTS 1 HD
-http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/0896e65d-ad90-48ff-a8f1-50a3865d784e.m3u
-#EXTINF:-1 tvg-name="TR:S SPORTS 1 UHD" group-title="TÜRK ARŞİVİ (363)",TR:S SPORTS 1 UHD
-http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/d4c26f5e-08aa-4852-8800-df2f500b3242.m3u
-#EXTINF:-1 tvg-name="TR:S SPORTS 2 HD" group-title="TÜRK ARŞİVİ (363)",TR:S SPORTS 2 HD
-http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/f0b5441a-2eca-4807-acfa-4dc23706f50c.m3u
-#EXTINF:-1 tvg-name="TR:S SPORTS 2 UHD" group-title="TÜRK ARŞİVİ (363)",TR:S SPORTS 2 UHD
-http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/bd3e5285-f4bc-4b01-8a6e-abcb1e4d30f9.m3u
 #EXTINF:-1 tvg-name="TR:SHOWMAX UHD" group-title="TÜRK ARŞİVİ (363)",TR:SHOWMAX UHD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/c90711b2-a02f-4165-8ee5-9ec59e802163.m3u
 #EXTINF:-1 tvg-name="TR:SIFIR TV HD" group-title="TÜRK ARŞİVİ (363)",TR:SIFIR TV HD
@@ -4963,12 +4957,18 @@ http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/a4c160b5-0c65-450e-99f3-8d40496
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/8bdd1f34-0816-4679-a312-1ec45990b72f.m3u
 #EXTINF:-1 tvg-name="TR:SINEMA KOMEDI UHD" group-title="TÜRK ARŞİVİ (363)",TR:SINEMA KOMEDI UHD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/b8b7176a-e659-4aa4-80d8-6220cb5a2ee6.m3u
+#EXTINF:-1 tvg-name="TR | Sinema TV 2ⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | SINEMA TV 2Ⓧ FHD
+http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432478
 #EXTINF:-1 tvg-name="TR:SINEMA TV 2 HD" group-title="TÜRK ARŞİVİ (363)",TR:SINEMA TV 2 HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/b7c7dca9-7f97-45f8-8551-40265f873c14.m3u
+#EXTINF:-1 tvg-name="TR | Sinema TV 1001ⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | SINEMA TV 1001Ⓧ FHD
+http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432476
 #EXTINF:-1 tvg-name="TR:SINEMA TV 1002 HD" group-title="TÜRK ARŞİVİ (363)",TR:SINEMA TV 1002 HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/9d3ab7ed-e8fb-4de1-8aa0-cdfa4d212ffa.m3u
 #EXTINF:-1 tvg-name="TR:SINEMA TV AILE 2 HD" group-title="TÜRK ARŞİVİ (363)",TR:SINEMA TV AILE 2 HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/51275382-4938-4a15-9a06-c7843293decf.m3u
+#EXTINF:-1 tvg-name="TR | Sinema TV Aileⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | SINEMA TV AILEⓍ FHD
+http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432480
 #EXTINF:-1 tvg-name="TR:SINEMA TV AILE HD" group-title="TÜRK ARŞİVİ (363)",TR:SINEMA TV AILE HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/0f2ec126-bb80-4b51-89c2-51ac06b996b6.m3u
 #EXTINF:-1 tvg-name="TR:SINEMA TV AKSIYON 2 HD" group-title="TÜRK ARŞİVİ (363)",TR:SINEMA TV AKSIYON 2 HD
@@ -4977,6 +4977,8 @@ http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/98cc7752-8ef1-4175-81e3-4e3d203
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/ccc9c93c-1817-4008-9363-d6f58ebeae5e.m3u
 #EXTINF:-1 tvg-name="TR:SINEMA TV HD" group-title="TÜRK ARŞİVİ (363)",TR:SINEMA TV HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/01ab29a4-310a-4cf3-8ce1-88312e2035e4.m3u
+#EXTINF:-1 tvg-name="TR | Sinema TV Komedi 2ⓧ FHD" group-title="TÜRK ARŞİVİ (363)",TR | SINEMA TV KOMEDI 2Ⓧ FHD
+https://tv.arectv11.sbs/live/sinemaaile2.m3u8
 #EXTINF:-1 tvg-name="TR:SINEMA TV KOMEDI 2 HD" group-title="TÜRK ARŞİVİ (363)",TR:SINEMA TV KOMEDI 2 HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/58558763-81ac-4b6b-b4a7-bf9f1f5f54b9.m3u
 #EXTINF:-1 tvg-name="TR:SINEMA TV KOMEDI HD" group-title="TÜRK ARŞİVİ (363)",TR:SINEMA TV KOMEDI HD
@@ -5005,6 +5007,38 @@ http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/2f1ffd52-59b7-40b1-8c37-1e0ff02
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/02214971-1788-4b4b-a7d0-98cd0fc10e13.m3u
 #EXTINF:-1 tvg-name="TR:SPORTS TV HD" group-title="TÜRK ARŞİVİ (363)",TR:SPORTS TV HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/a67c297b-8b19-46b8-9bc6-a8db9f7b6ca6.m3u
+#EXTINF:-1 tvg-name="TR:S SPORT PLUS 1 UHD (MAC ZAMANI)" group-title="TÜRK ARŞİVİ (363)",TR:S SPORT PLUS 1 UHD (MAC ZAMANI)
+http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/7fb9da4c-48c1-48be-971c-41bcb3c8ba9f.m3u
+#EXTINF:-1 tvg-name="TR:S SPORT PLUS 2 UHD (MAC ZAMANI)" group-title="TÜRK ARŞİVİ (363)",TR:S SPORT PLUS 2 UHD (MAC ZAMANI)
+http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/50c9a0cc-4edb-4f52-a38f-5cfeffef8125.m3u
+#EXTINF:-1 tvg-name="TR:S SPORT PLUS 3 UHD (MAC ZAMANI)" group-title="TÜRK ARŞİVİ (363)",TR:S SPORT PLUS 3 UHD (MAC ZAMANI)
+http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/37dc607b-7cda-4f2f-86f3-422c95dda8b3.m3u
+#EXTINF:-1 tvg-name="TR:S SPORT PLUS 4 UHD (MAC ZAMANI)" group-title="TÜRK ARŞİVİ (363)",TR:S SPORT PLUS 4 UHD (MAC ZAMANI)
+http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/0887e6ac-b020-45e9-899a-b5e7fc58b3d1.m3u
+#EXTINF:-1 tvg-name="TR:S SPORT PLUS 5 UHD (MAC ZAMANI)" group-title="TÜRK ARŞİVİ (363)",TR:S SPORT PLUS 5 UHD (MAC ZAMANI)
+http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/2f72ec8e-9d04-492c-ae0a-2c841e6f4e3b.m3u
+#EXTINF:-1 tvg-name="TR:S SPORT PLUS 6 UHD (MAC ZAMANI)" group-title="TÜRK ARŞİVİ (363)",TR:S SPORT PLUS 6 UHD (MAC ZAMANI)
+http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/b1d6c1ae-a0b3-4fc4-857b-e01d403c7477.m3u
+#EXTINF:-1 tvg-name="TR:S SPORT PLUS 7 UHD (MAC ZAMANI)" group-title="TÜRK ARŞİVİ (363)",TR:S SPORT PLUS 7 UHD (MAC ZAMANI)
+http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/7e9119f8-6928-4bba-94fa-4b6bc91aac4f.m3u
+#EXTINF:-1 tvg-name="TR:S SPORT PLUS 8 UHD (MAC ZAMANI)" group-title="TÜRK ARŞİVİ (363)",TR:S SPORT PLUS 8 UHD (MAC ZAMANI)
+http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/5effc911-d7e0-441f-aa05-48322ee321b6.m3u
+#EXTINF:-1 tvg-name="TR:S SPORT PLUS 9 UHD (MAC ZAMANI)" group-title="TÜRK ARŞİVİ (363)",TR:S SPORT PLUS 9 UHD (MAC ZAMANI)
+http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/536c881a-4510-416f-989a-b43764cda777.m3u
+#EXTINF:-1 tvg-name="TR:S SPORT PLUS 10 UHD (MAC ZAMANI)" group-title="TÜRK ARŞİVİ (363)",TR:S SPORT PLUS 10 UHD (MAC ZAMANI)
+http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/5007306f-b802-45e6-a8d0-73bec4c68d62.m3u
+#EXTINF:-1 tvg-name="TR | S Sport PlusⓧFHD (Maçta aktif)" group-title="TÜRK ARŞİVİ (363)",TR | S SPORT PLUSⓍFHD (MAÇTA AKTIF)
+http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432464
+#EXTINF:-1 tvg-name="TR:S SPORTS 1 HD" group-title="TÜRK ARŞİVİ (363)",TR:S SPORTS 1 HD
+http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/0896e65d-ad90-48ff-a8f1-50a3865d784e.m3u
+#EXTINF:-1 tvg-name="TR:S SPORTS 1 UHD" group-title="TÜRK ARŞİVİ (363)",TR:S SPORTS 1 UHD
+http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/d4c26f5e-08aa-4852-8800-df2f500b3242.m3u
+#EXTINF:-1 tvg-name="TR:S SPORTS 2 HD" group-title="TÜRK ARŞİVİ (363)",TR:S SPORTS 2 HD
+http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/f0b5441a-2eca-4807-acfa-4dc23706f50c.m3u
+#EXTINF:-1 tvg-name="TR:S SPORTS 2 UHD" group-title="TÜRK ARŞİVİ (363)",TR:S SPORTS 2 UHD
+http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/bd3e5285-f4bc-4b01-8a6e-abcb1e4d30f9.m3u
+#EXTINF:-1 tvg-id="af0zo9et4xguwsk" tvg-name="TRT 1 5" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/trt-1-tr.png" group-title="TÜRK ARŞİVİ (363)",TRT 1 5 720P HD
+http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/6883/index.m3u8
 #EXTINF:-1 tvg-name="TR:TABII SPOR 1 HD" group-title="TÜRK ARŞİVİ (363)",TR:TABII SPOR 1 HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/a047abe9-748d-48e9-bbbb-175161d39783.m3u
 #EXTINF:-1 tvg-name="TR:TABII SPOR 1 UHD" group-title="TÜRK ARŞİVİ (363)",TR:TABII SPOR 1 UHD
@@ -5087,14 +5121,14 @@ http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/b4cca88e-d96b-4576-8e1b-51530c3
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/2081f7ae-f4d3-421e-94e8-81f02269827f.m3u
 #EXTINF:-1 tvg-name="TR:TV 4 HD" group-title="TÜRK ARŞİVİ (363)",TR:TV 4 HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/0b625bc0-14cd-4638-a5d7-361c31c15529.m3u
+#EXTINF:-1 tvg-name="TR:TV 8.5 HD" group-title="TÜRK ARŞİVİ (363)",TR:TV 8.5 HD
+http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/7d6b0ed1-410e-4028-a7d7-bf65b4e63345.m3u
 #EXTINF:-1 tvg-name="TR:TV 8 HD" group-title="TÜRK ARŞİVİ (363)",TR:TV 8 HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/91683518-cc66-4ec5-9b96-895f5ca21fd6.m3u
 #EXTINF:-1 tvg-name="TR:TV 8 HQ" group-title="TÜRK ARŞİVİ (363)",TR:TV 8 HQ
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/4ca1fee9-2ade-4e5a-87ce-945253971ed3.m3u
 #EXTINF:-1 tvg-name="TR:TV 8 UHD" group-title="TÜRK ARŞİVİ (363)",TR:TV 8 UHD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/dc047476-1003-4dc5-82be-530b868af48a.m3u
-#EXTINF:-1 tvg-name="TR:TV 8.5 HD" group-title="TÜRK ARŞİVİ (363)",TR:TV 8.5 HD
-http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/7d6b0ed1-410e-4028-a7d7-bf65b4e63345.m3u
 #EXTINF:-1 tvg-name="TR:TV 100 HD" group-title="TÜRK ARŞİVİ (363)",TR:TV 100 HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/e40744b8-baea-402b-9a6c-e5e34dc81687.m3u
 #EXTINF:-1 tvg-name="TR:TV 100 UHD" group-title="TÜRK ARŞİVİ (363)",TR:TV 100 UHD
@@ -5123,44 +5157,10 @@ http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/997a9f90-a093-4e60-84dd-60d7fc8
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/350ad2eb-5ece-4271-bb79-97e11cbb604c.m3u
 #EXTINF:-1 tvg-name="TR:YABAN TV HD" group-title="TÜRK ARŞİVİ (363)",TR:YABAN TV HD
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/e112125c-9be4-4b93-8e60-5850d865bff1.m3u
-#EXTINF:-1 tvg-name="BBC Earth Turkiye" group-title="TÜRK ARŞİVİ (363)",BBC EARTH TURKIYE
-https://nord.ayakkabiparti.lol/bbc/index.m3u8
-#EXTINF:-1 tvg-name="beIN Box Office 2 HD TR" group-title="TÜRK ARŞİVİ (363)",BEIN BOX OFFICE 2 HD TR
-http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432167
-#EXTINF:-1 tvg-id="beINMoviesTurk.tr@SD" group-title="TÜRK ARŞİVİ (363)",BEIN MOVIES TURK
-https://nord.ayakkabiparti.lol/bsturk/index.m3u8
-#EXTINF:-1 tvg-name="Bein Movies Turk" group-title="TÜRK ARŞİVİ (363)",BEIN MOVIES TURK
-https://tv.prectv5.sbs/live/bsturk.m3u8
-#EXTINF:-1 tvg-name="BEIN 1 HD" group-title="TÜRK ARŞİVİ (363)",BEIN SPORTS 1 HD
-https://andro.evrenesoglu99.click/checklist/androstreamlivebs1.m3u8
-#EXTINF:-1 tvg-name="BEIN 2 HD" group-title="TÜRK ARŞİVİ (363)",BEIN SPORTS 2 HD
-https://andro.evrenesoglu99.click/checklist/androstreamlivebs2.m3u8
-#EXTINF:-1 tvg-name="BEIN 3 HD" group-title="TÜRK ARŞİVİ (363)",BEIN SPORTS 3 HD
-https://andro.evrenesoglu99.click/checklist/androstreamlivebs3.m3u8
-#EXTINF:-1 tvg-id="3810" tvg-logo="http://epg.one/img/3810.png" group-title="TÜRK ARŞİVİ (363)",BEIN BOX OFFİCE 3 HD TR
-http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/6743/index.m3u8
-#EXTINF:-1 tvg-id="3811" tvg-logo="http://epg.one/img/3811.png" group-title="TÜRK ARŞİVİ (363)",BEIN BOX OFFİCE 1 HD TR
-http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/6744/index.m3u8
-#EXTINF:-1 tvg-id="3812" tvg-logo="http://epg.one/img/3812.png" group-title="TÜRK ARŞİVİ (363)",BEIN BOX OFFİCE 2 HD TR
-http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/6745/index.m3u8
-#EXTINF:-1 tvg-id="3860" tvg-logo="http://epg.one/img/3860.png" group-title="TÜRK ARŞİVİ (363)",DİZİSMART PREMİUM HD TR
-http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/6802/index.m3u8
-#EXTINF:-1 tvg-id="3864" tvg-logo="http://epg.one/img/3864.png" group-title="TÜRK ARŞİVİ (363)",SİNEMA TV HD TR
-http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/6806/index.m3u8
-#EXTINF:-1 tvg-id="3870" tvg-logo="http://epg.one/img/3870.png" group-title="TÜRK ARŞİVİ (363)",BEIN SERİES 2 HD TR
-http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/6814/index.m3u8
-#EXTINF:-1 tvg-id="3935" tvg-logo="http://epg.one/img/3935.png" group-title="TÜRK ARŞİVİ (363)",BEIN MOVİES PREMİERE HD TR
-http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/6880/index.m3u8
-#EXTINF:-1 tvg-id="2666" tvg-logo="http://epg.one/img/2666.png" group-title="TÜRK ARŞİVİ (363)",POWER TURK HD TR
-http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/2298/index.m3u8
-#EXTINF:-1 tvg-id="3873" tvg-logo="http://epg.one/img/3873.png" group-title="TÜRK ARŞİVİ (363)",BEIN SPORTS 1 HD TR
-http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/6781/index.m3u8
-#EXTINF:-1 tvg-id="3872" tvg-logo="http://epg.one/img/3872.png" group-title="TÜRK ARŞİVİ (363)",TİVİBU SPOR 2 HD TR
-http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/6816/index.m3u8
-#EXTINF:-1 tvg-id="3876" tvg-logo="http://epg.one/img/3876.png" group-title="TÜRK ARŞİVİ (363)",BEIN SPORTS 3 HD TR
-http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/6821/index.m3u8
-#EXTINF:-1 tvg-id="3880" tvg-logo="http://epg.one/img/3880.png" group-title="TÜRK ARŞİVİ (363)",BEIN SPORTS MAX 1 HD TR
-http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/6824/index.m3u8
+#EXTINF:-1 tvg-name="Yalan" group-title="TÜRK ARŞİVİ (363)",YALAN
+http://45.159.95.10:8880/STORE/DIZI.SON.BOLUMLER/Yalan.SON.mkv
+#EXTINF:-1 tvg-name="Yalı Çapkını" group-title="TÜRK ARŞİVİ (363)",YALI ÇAPKINI
+http://45.159.95.10:8880/STORE/DIZI.SON.BOLUMLER/Yali.Capkini.SON.mkv
 #EXTINF:-1 tvg-logo="https://i.imgur.com/oBpcWEm.png" group-title="YABANCI ARŞİVİ (15938)",#RICCANZA – PLUTO TV
 https://service-stitcher.clusters.pluto.tv/v1/stitch/embed/hls/channel/626baa721c279b00072cbedd/master.m3u8?deviceId=channel&deviceModel=web&deviceVersion=1.0&appVersion=1.0&deviceType=rokuChannel&deviceMake=rokuChannel&deviceDNT=1&advertisingId=channel&embedPartner=rokuChannel&appName=rokuchannel&is_lat=1&bmodel=bm1&content=channel&platform=web&tags=ROKU_CONTENT_TAGS&coppa=false&content_type=livefeed&rdid=channel&genre=ROKU_ADS_CONTENT_GENRE&content_rating=ROKU_ADS_CONTENT_RATING&studio_id=viacom&channel_id=channel
 #EXTINF:-1 tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/GB800002OP_20260407T040228SQUARE.png" group-title="YABANCI ARŞİVİ (15938)",&TV

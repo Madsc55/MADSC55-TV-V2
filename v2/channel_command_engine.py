@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 import re
 import sys
+import unicodedata
 
 from playlist_parts_manager import (
     ROOT, PLAYLIST, PARTS, MANIFEST, MAX_BYTES, split_records, category, checksum, logical,
@@ -45,6 +46,39 @@ def record_name(record):
     if "," not in head:
         raise ValueError("Channel has no display name")
     return head.rsplit(",", 1)[1].strip()
+
+
+# This policy belongs only to the two owner-managed archives. A–Z sorting
+# never changes a title or stream and never applies to the foreign archive.
+MANAGED_ARCHIVES = frozenset(key(n) for n in ("ANA ARŞİV", "TÜRK ARŞİVİ"))
+_TURKISH_ORDER = {c: i for i, c in enumerate("abcçdefgğhıijklmnoöpqrsştuüvwxyz")}
+_ARCHIVE_DISPLAY = re.compile(rb'^(?:[^",]|"[^"]*")*,(.*)$')
+
+
+def archive_sort_key(record):
+    header = record.split(b"\n", 1)[0].rstrip(b"\r")
+    match = _ARCHIVE_DISPLAY.match(header)
+    if not match:
+        raise ValueError("Archive record has no display name")
+    title = unicodedata.normalize("NFC", match[1].decode("utf-8"))
+    title = title.translate(str.maketrans({"I": "ı", "İ": "i"})).casefold()
+    # Ignore punctuation/case and compare digit runs numerically. Stable
+    # sorting preserves relative position when two displayed keys are equal.
+    tokens = re.findall(r"\d+|[^\W\d_]", title)
+    return tuple((0, int(token)) if token.isdecimal() else
+                 (1, _TURKISH_ORDER[token]) if token in _TURKISH_ORDER else
+                 (2, token) for token in tokens)
+
+
+def sort_managed_archive_buckets(buckets, touched):
+    for group in MANAGED_ARCHIVES.intersection(touched, buckets):
+        buckets[group] = sorted(buckets[group], key=archive_sort_key)
+
+
+def alphabetize_managed_archives(data):
+    header, buckets, _ = grouped(data)
+    sort_managed_archive_buckets(buckets, buckets)
+    return header + b"".join(record for rows in buckets.values() for record in rows)
 
 
 def record_tvg_name(record):
@@ -282,6 +316,8 @@ def operate(data, command, statuses=None):
             if len(source_groups) != 1:
                 raise ValueError("Reordering requires exactly one source category")
             target_id = source_groups.pop()
+            if target_id in MANAGED_ARCHIVES:
+                raise ValueError("This archive keeps alphabetical order")
         else:
             target_id = lookup_category(target, buckets)
         if action in {"archive", "remove"} and target_id not in {
@@ -334,6 +370,8 @@ def operate(data, command, statuses=None):
         selected = [(backups_id, i, rec) for i, rec in enumerate(buckets[backups_id], 1)]
         buckets[backups_id] = [rename_backup_display(rec) for rec in buckets[backups_id]]
     changed_counts = {g for g, rows in buckets.items() if len(rows) != original_counts[g]}
+    if action in {"move", "archive", "remove"}:
+        sort_managed_archive_buckets(buckets, {target_id, *(g for g, _, _ in selected)})
     rebuilt, after = _retag_and_recount(
         buckets, labels, groups=None if action == "recount" else changed_counts)
     output = header + b"".join(rebuilt)
