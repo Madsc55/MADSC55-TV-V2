@@ -6,13 +6,15 @@ import json
 import re
 from collections import defaultdict, Counter
 import os
+import time
 from urllib.parse import quote, urlencode, urlsplit, urljoin
-from v2.stage1_metadata_refresh import fetch, directory_match, PublisherPage, normalized_label, public_asset
+from v2.stage1_metadata_refresh import fetch, directory_match, PublisherPage, normalized_label, public_asset, metadata_failure_reason
+from v2.discovery_provider_requests import _retry_after_seconds
 from v2.discover import entries
 from v2.federated_m3u_source_discovery import discover_provider
 from v2.youtube_discovery import search
 from v2.block3_turkic_admission import PROVIDERS
-from v2.shared_url_safe_probe import vetted_target, PinnedHTTPS
+from v2.shared_url_safe_probe import vetted_target, PinnedHTTPS, SafeFetchError
 
 QUERIES=("turkish tv m3u","Türkiye TV m3u","TRT canlı yayın m3u","Türkiye IPTV M3U8","Türkiye TR IPTV playlist","turkish live TV m3u8","KKTC TV m3u","Azərbaycan TV m3u","Türkmenistan TV m3u","Қазақстан TV m3u","O‘zbekiston TV m3u","Кыргызстан TV m3u","Turkish diaspora TV M3U","Türkçe Avrupa TV IPTV","EURO D EURO STAR SHOW TÜRK ATV AVRUPA TV")
 from v2.owner_metadata_filter import TARGET, TURKISH_LANGUAGES, only_target_languages, target_channel
@@ -299,7 +301,13 @@ def official_tv(index):
     failed = 0
     retries = 0
     failures = Counter()
+    cooldown = {}
+    cooldown_deferred = 0
     for site, candidates in sorted(pages.items())[:200]:
+        publisher = urlsplit(site).hostname.removeprefix("www.")
+        if cooldown.get(publisher, 0) > time.monotonic():
+            cooldown_deferred += 1
+            continue
         attempted += 1
         for attempt in range(2):
             conn = None
@@ -327,6 +335,16 @@ def official_tv(index):
                     if (urlsplit(next_url).hostname or "").removeprefix("www.") != (urlsplit(site).hostname or "").removeprefix("www."):
                         raise ValueError("PUBLISHER_CROSS_HOST_REDIRECT")
                     current = next_url
+                if res.status in (429, 503):
+                    delay = _retry_after_seconds(res.getheader("Retry-After"))
+                    if res.status == 429 or delay:
+                        # Keep this publisher idle and continue with other hosts.
+                        # Very long waits need only last until the end of this run.
+                        wait = max(1, delay if delay is not None else 60)
+                        cooldown[publisher] = time.monotonic() + min(wait, 86400)
+                        failed += 1
+                        failures["API_HTTP_" + str(res.status)] += 1
+                        break
                 kind = res.getheader("Content-Type","").split(";",1)[0].strip().lower()
                 if res.status != 200 or kind not in ("text/html","application/xhtml+xml") or res.getheader("Content-Encoding","identity").lower() != "identity":
                     raise ValueError("API_HTTP_" + str(res.status) if res.status != 200 else "PUBLISHER_HTML_UNAVAILABLE")
@@ -359,7 +377,7 @@ def official_tv(index):
                         confirmed.add(url)
                 break
             except Exception as exc:
-                reason = error_reason(exc)
+                reason = metadata_failure_reason(exc) if isinstance(exc, SafeFetchError) else error_reason(exc)
                 # Retry only temporary transport or upstream gateway failures.
                 # Never retry forbidden hosts, TLS verification, 403 or rate limits.
                 if attempt == 0 and reason in {"TimeoutError", "ConnectionResetError",
@@ -373,8 +391,11 @@ def official_tv(index):
             finally:
                 if conn is not None:
                     conn.close()
-    return confirmed, {"status":"OBSERVED" if attempted and not failed and len(pages) <= 200 else "INCOMPLETE",
-                       "pages_attempted":attempted,"pages_failed":failed,"transient_retries":retries,"errors":dict(failures),"pages_deferred":max(0,len(pages)-200)}
+    deferred = max(0, len(pages) - 200) + cooldown_deferred
+    return confirmed, {"status":"OBSERVED" if attempted and not failed and not deferred else "INCOMPLETE",
+                       "pages_attempted":attempted,"pages_failed":failed,"transient_retries":retries,
+                       "errors":dict(failures),"pages_deferred":deferred,
+                       "publisher_cooldown_deferred":cooldown_deferred}
 
 
 
