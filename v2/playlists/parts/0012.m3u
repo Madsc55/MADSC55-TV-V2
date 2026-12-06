@@ -482,9 +482,9 @@ https://603c568fccdf5.streamlock.net/live2/dhaweb2/playlist.m3u8
 https://live.artidijitalmedya.com/artidijital_dimtv/dimtv/playlist.m3u8
 #EXTINF:-1 tvg-id="DisneyJr.tr@SD" group-title="🗂️ YEDEKLER (1709)",DISNEY JR. (1080P) [GEO-BLOCKED]
 https://saran-live.ercdn.net/disneyjunior/index.m3u8
-#EXTINF:-1 group-title="🗂️ YEDEKLER (1709)",DIYANET TV
+#EXTINF:-1 group-title="🗂️ YEDEKLER (1709)" tvg-logo="https://www.diyanet.tv/Diyanet-Theme/images/logo.png",DIYANET TV
 http://eustr73.mediatriple.net/videoonlylive/mtikoimxnztxlive/broadcast_5e3bf95a47e07.smil/playlist.m3u8?checkedby:iptvcat.net
-#EXTINF:-1 group-title="🗂️ YEDEKLER (1709)",DIYANET TV
+#EXTINF:-1 group-title="🗂️ YEDEKLER (1709)" tvg-logo="https://www.diyanet.tv/Diyanet-Theme/images/logo.png",DIYANET TV
 https://eustr73.mediatriple.net/videoonlylive/mtikoimxnztxlive/broadcast_5e3bf95a47e07.smil/playlist.m3u8#all
 #EXTINF:-1 tvg-name="Diyanet TV" group-title="🗂️ YEDEKLER (1709)",❌ DIYANET TV
 https://eustr73.mediatriple.net/videoonlylive/mtikoimxnztxlive/broadcast_5e3bf95a47e07.smil/rz1dvIHz4QFoG_0.m3u8
@@ -522,7 +522,7 @@ https://mn-nl.mncdn.com/blutv_dmax_dvr/live_720p2000000/index.m3u8
 http://c3921155.edmonst.net/iptv/DVHP2VB5QXL7UC/2290/index.m3u8
 #EXTINF:-1 tvg-name="DMAX" group-title="🗂️ YEDEKLER (1709)" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/DMAX_-_Logo_2016.svg/500px-DMAX_-_Logo_2016.svg.png",DMAX
 https://dogus-live.daioncdn.net/dmax/dmax.m3u8
-#EXTINF:-1 tvg-name="DMAX" group-title="🗂️ YEDEKLER (1709)",DMAX
+#EXTINF:-1 tvg-name="DMAX" group-title="🗂️ YEDEKLER (1709)" tvg-logo="https://www.dmax.com.tr/img/logo.svg",DMAX
 https://dogus.daioncdn.net/dmax/dmax.m3u8?app=dmax_web&ce=3
 #EXTINF:-1 tvg-logo="https://i.ibb.co/WvCvVrrz/Ekran-g-r-nt-s-2026-07-25-103937.jpg" group-title="🗂️ YEDEKLER (1709)",🟠 DMAX
 http://dygvideo.dygdigital.com/live/hls/dmaxdai?m3u8
@@ -1648,7 +1648,7 @@ https://goldvod.org/live/hpgdiscoo/123456/108.m3u8
 https://goldvod.org/live/hpgdiscoo/123456/287.m3u8
 #EXTINF:-1 tvg-name="SÖZCÜ TV TEST 2" group-title="🗂️ YEDEKLER (1709)",SÖZCÜ TV TEST 2
 http://5.178.103.239:55/yt1/szctv.m3u8
-#EXTINF:-1 group-title="🗂️ YEDEKLER (1709)",SÖZCÜ TV YOUTUBE
+#EXTINF:-1 group-title="🗂️ YEDEKLER (1709)" tvg-logo="https://www.szctv.com.tr/lib/img/logo.png",SÖZCÜ TV YOUTUBE
 https://www.youtube.com/@Sozcutelevizyonu/live
 #EXTINF:-1 tvg-logo="https://spacetoon.com/logo.png" group-title="🗂️ YEDEKLER (1709)",SPACETOON TURKEY
 https://live-tr-next.spacetoongo.com/ST_TR_NEXT/hls/h7qefeiwfbjn1.m3u8#all
@@ -2768,7 +2768,7 @@ https://tv-trtspor1.medya.trt.com.tr/master_1440.m3u8
 https://tv-trtspor1.medya.trt.com.tr/master_720.m3u8
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1709)" tvg-logo="https://www.trt.net.tr/_nuxt/img/trt-spor-televizyon-kanali.0fcf904.png",TRT SPOR
 https://tv-trtspor1.live.trt.com.tr/master.m3u8
-#EXTINF:-1 tvg-id="TRTSpor.tr@SD" group-title="🗂️ YEDEKLER (1709)",TRT SPOR (720P)
+#EXTINF:-1 tvg-id="TRTSpor.tr@SD" group-title="🗂️ YEDEKLER (1709)" tvg-logo="https://www.trt.net.tr/_nuxt/img/trt-spor-televizyon-kanali.0fcf904.png",TRT SPOR (720P)
 https://corestream.siteyaptim.live/trt-spor/index.m3u8
 #EXTINF:-1 tvg-name="TRT SPOR YILDIZ" group-title="🗂️ YEDEKLER (1709)" tvg-logo="https://vectorseek.com/wp-content/uploads/2025/12/TRT-Spor-Yildiz-Logo-PNG-SVG-Vector.png",TRT SPOR YILDIZ
 http://c3921155.edmonst.net/iptv/DVHP2VB5QXL7UC/2145/index.m3u8
@@ -3048,7 +3048,7 @@ https://tv8-live.daioncdn.net/tv8/tv8_720p.m3u8
 https://ciner-live.daioncdn.net/showtv/showtv_1080p.m3u8
 #EXTINF:-1 tvg-name="SHOW TV" group-title="🗂️ YEDEKLER (1709)" tvg-logo="https://www.lyngsat.com/logo/tv/ss/show-tv-tr.svg",SHOW TV
 https://ciner-live.daioncdn.net/showtv/showtv_720p.m3u8
-#EXTINF:-1 tvg-name="Ictimai TV" group-title="🗂️ YEDEKLER (1709)",Ictimai TV
+#EXTINF:-1 tvg-name="Ictimai TV" group-title="🗂️ YEDEKLER (1709)" tvg-logo="https://itv.az/assets/favicon/apple-touch-icon.png",Ictimai TV
 https://live.itv.az/itv.m3u8
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1709)" tvg-logo="https://upload.wikimedia.org/wikipedia/en/9/97/X%C9%99z%C9%99r_TV_Logo.png",Xezer TV (720p)
 https://www.xezerxeber.az/stream/index.m3u8
@@ -3342,13 +3342,13 @@ https://53be5ef2d13aa.streamlock.net/cubesanewz-secure/smil:cubesanewz-secure-we
 http://unreal.eztv4you.xyz:25461/98392023/224vpw99f7/432168
 #EXTINF:-1 tvg-name="Bilim Ilim (480p)" group-title="🗂️ YEDEKLER (1709)",Bilim Ilim (480p)
 http://gohoski.fvds.ru:3000/mediabay/611/index.m3u8
-#EXTINF:-1 tvg-name="BIZ Cinema (720p) [TEST]" tvg-logo="" group-title="🗂️ YEDEKLER (1709)",BIZ Cinema (720p) [TEST]
+#EXTINF:-1 tvg-name="BIZ Cinema (720p) [TEST]" tvg-logo="https://biztv.uz/static/media/biz-cinema.286b83dc.png" group-title="🗂️ YEDEKLER (1709)",BIZ Cinema (720p) [TEST]
 https://fl.biztv.media/cinema_720_EMfSyXgoRdiIHgldXTZICucKTIeCKO/index.m3u8
 #EXTINF:-1 tvg-logo="https://www.lyngsat.com/logo/tv/bb/biz-music-uz.png" tvg-name="BIZ Music" group-title="🗂️ YEDEKLER (1709)",BIZ Music
 https://fl.biztv.media/music_480_FbLnBjkOoclIXBLHLbLTuwFOKaihFS/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-name="BIZ Music (720p) [TEST]" tvg-logo="" group-title="🗂️ YEDEKLER (1709)",BIZ Music (720p) [TEST]
 https://fl.biztv.media/music_720_QAKpGmVUjaPApCNjpsgBxrdqNihAkl/index.m3u8
-#EXTINF:-1 tvg-name="BIZ TV (720p) [TEST]" tvg-logo="" group-title="🗂️ YEDEKLER (1709)",BIZ TV (720p) [TEST]
+#EXTINF:-1 tvg-name="BIZ TV (720p) [TEST]" tvg-logo="https://biztv.uz/static/media/logo.5f993187.png" group-title="🗂️ YEDEKLER (1709)",BIZ TV (720p) [TEST]
 https://fl.biztv.media/biz_tv_720_uni8jhub4h8fub4idejswh8dh3j94finbu4nidj39inwsj92in3d/index.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/8vmfZb5.png" group-title="🗂️ YEDEKLER (1709)",ELSHARQ TV (1080P) [NOT 24/7]
 https://mn-nl.mncdn.com/elsharq_live/live/playlist.m3u8

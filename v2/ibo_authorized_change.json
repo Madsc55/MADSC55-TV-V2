@@ -1,16 +1,16 @@
 {
-  "base_sha256": "1ddcc3248feb5cd622d071413c806f01d39b99138db5e2cb2e81c3a90baeff2a",
-  "result_sha256": "22cb30fad20669441a4b9c885b2e4c8426bacc29be904f1e19d430227f954209",
+  "base_sha256": "22cb30fad20669441a4b9c885b2e4c8426bacc29be904f1e19d430227f954209",
+  "result_sha256": "66ea530b07d5fd7381dd25e3805f3745b9f28dcfb70dd94e830c6146c2efb2d9",
   "operation": "metadata",
-  "request": "OWNER_LOGO_FILL: YEDEKLER’de sekiz doğrulanmış Türk ve Türkî kaydın boş logo alanları.",
+  "request": "OWNER_LOGO_FILL: YEDEKLER’de üçüncü doğrulanmış boş logo grubu.",
   "channels": [
-    "BURSA AS TV (720P) [GEO-BLOCKED]",
-    "LALEGÜL TV (720P) [NOT 24/7]",
-    "LALEGÜL TV (720P) [NOT 24/7]",
-    "TV 8 (1080P) [NOT 24/7]",
-    "Jambyl (360p)",
-    "Sport+ Qazaqstan (1080p)",
-    "Cheksiz TV",
-    "Semei (1080p)"
+    "DIYANET TV",
+    "DIYANET TV",
+    "DMAX",
+    "SÖZCÜ TV YOUTUBE",
+    "TRT SPOR (720P)",
+    "Ictimai TV",
+    "BIZ Cinema (720p) [TEST]",
+    "BIZ TV (720p) [TEST]"
   ]
 }
