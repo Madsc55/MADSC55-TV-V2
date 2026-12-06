@@ -541,3 +541,7 @@ OWNER ad düzenleme ve sıralama artık ilgisiz kategori başlıklarını yenide
 ### Madde 29 — Güvenlik kararı ve saklanan yama
 
 18 kesin YEDEKLER adı düzeltmesi eb2345e’de hazırlanıp SHA-256 ve playlist bütünlüğü doğrulandı. Production Security Gate bu sınırlı isim güncellemesini reddetti. OWNER güvenlik koduna dokunulmamasını istedi; fiziksel yama ayrı saklama dalında kaldı, main’e alınmadı. 29. madde açık. Uygulanabilir OWNER kod düzeltmesi bu PR’da bağımsız yürütülür; cihaz ve üretim kabulü iddiası yok.
+
+### Bölüm 1 — Sıralı sistem kabulü
+
+Öncelik: 24–26 → 32–34 → 41 → 44–45. 29 ayrı engelde; güvenlik kodu, workflow ve ana liste değiştirilmez. 24–26: bozuk URL/ad, yabancı dil, radyo, DRM ve engelli kayıt uygun sağlam adayı durdurmuyor; kesinti sonrası şifreli kuyruk ve tekrarlı çalıştırma yerel senaryoda doğrulandı. 32–34: taşıma manifesti sayaç değişen diğer kanalları değil, yalnız seçilen kayıtları içerir; üretilen parça ve SHA-256 yerel olarak geri okundu. Üretim işlemi, dış erişim ve İBO cihaz kabulü yapılmadı; teknik/cihaz açıkları korunur. İkinci bölüm kapalı, yürütme manuel.

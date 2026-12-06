@@ -100,7 +100,10 @@ def prepare_metadata_discovery(raw, locked_inventory, *, index=None, adapters=No
                    diaspora_metadata_verified=target_stream(channel, url, feed_metadata) and channel.get("country") not in ORIGINS)
         if url in known or url in encrypted_urls or not target_stream(channel, url, feed_metadata) or excluded_metadata(channel) or not allowed(row,blocked, allow_diaspora_metadata=True):
             continue
-        name = field(channel["name"]).upper()
+        try:
+            name = field(channel.get("name")).upper()
+        except ValueError:
+            continue
         # Catalogue labels are not measured resolution. Do not invent a quality suffix.
         if "," in name:
             continue

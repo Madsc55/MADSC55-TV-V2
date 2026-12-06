@@ -105,15 +105,20 @@ def build_proposal(raw,command,expected_sha,locked,observations,archives,secret,
     # Existing gate authorization vocabulary; unsupported edits still require both gates.
     operation={"archive":"move","category_reorder":"reorder","recount":"category",
                "delete":"remove","hide_category":"remove","restore_category":"add","edit":"rename"}.get(spec["action"],spec["action"])
-    from collections import Counter
-    old=Counter(split_records(raw)[1]); new=Counter(split_records(result)[1])
-    selected=list(dict.fromkeys(record_name(r) for r in list((old-new).elements())+list((new-old).elements())))
-    if not selected:
-        from v2.channel_command_engine import grouped,resolve_selectors
-        if spec.get("channels") or spec.get("range"):
-            selected=[record_name(r) for _,_,r in resolve_selectors(grouped(raw)[1],spec)]
-        else:
-            selected=list(spec.get("order",[]))
+    from v2.channel_command_engine import grouped, resolve_selectors
+    if spec["action"] in {"move", "archive", "copy", "reorder"} and (
+            spec.get("channels") or spec.get("range")):
+        # Source/target count labels are incidental; bind the receipt only
+        # to exact selected occurrences, even if display names are repeated.
+        selected = [record_name(r) for _, _, r in resolve_selectors(grouped(raw)[1], spec)]
+    else:
+        from collections import Counter
+        old = Counter(split_records(raw)[1])
+        new = Counter(split_records(result)[1])
+        selected = list(dict.fromkeys(record_name(r) for r in
+                        list((old-new).elements()) + list((new-old).elements())))
+        if not selected:
+            selected = list(spec.get("order", []))
     if not selected or len(selected)>2500:
         raise ValueError("Missing or excessive authorization selectors")
     receipt=dict(operation=operation,request=command,channels=selected,base_sha256=expected_sha,result_sha256=checksum(result))

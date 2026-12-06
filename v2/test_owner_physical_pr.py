@@ -68,6 +68,24 @@ class OwnerPhysicalPRTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Physical part category mismatch"):
                 verify_payloads(broken, checksum(raw))
 
+    def test_move_receipt_lists_only_selected_occurrence_not_counter_updates(self):
+        raw = ('#EXTM3U\n#EXTINF:-1 group-title="HABER (2)",One\nhttps://example.invalid/1\n'
+               '#EXTINF:-1 group-title="HABER (2)",Two\nhttps://example.invalid/2\n'
+               '#EXTINF:-1 group-title="YEDEKLER (1)",Other\nhttps://example.invalid/3\n').encode()
+        evidence = [candidate(f"https://example.invalid/{i}") for i in range(1, 4)]
+        command = '"One" kanalını "YEDEKLER" kategorisinin başına taşı'
+        with (tempfile.TemporaryDirectory() as tmp,
+              patch("v2.owner_physical_pr.mandatory_category_blocks", return_value=set()),
+              patch("v2.package_a_transaction.mandatory_category_blocks", return_value=set())):
+            files = build_proposal(raw, command, checksum(raw), b"fixture", evidence, {}, "",
+                                   Path(tmp) / "proposal")
+            manifest = json.loads(files[AUTH])
+            self.assertEqual(manifest["channels"], ["One"])
+            self.assertEqual(manifest["operation"], "move")
+            self.assertIn(b'group-title="HABER (1)",Two', files[PLAYLIST])
+            self.assertIn(b'group-title="YEDEKLER (2)",Other', files[PLAYLIST])
+            self.assertEqual(verify_payloads(files, checksum(raw)), manifest["result_sha256"])
+
     def test_publish_rejects_unexpected_tree_before_creating_branch_or_pr(self):
         raw = b"fixture base playlist"
         payloads = {PLAYLIST: b"fixture proposed playlist"}
