@@ -10,6 +10,20 @@ def fixture(events="  workflow_dispatch:\n", perms="  contents: read\n",
     return "name: test\non:\n"+events+"permissions:\n"+perms+"jobs:\n  verify:\n"+job
 
 class MainActionsGateTests(unittest.TestCase):
+    def test_exact_kanal7_name_can_only_change_its_display_suffix(self):
+        from main_actions_security_gate import safe_exact_kanal7_turknet_name
+        other = b'#EXTINF:-1 group-title="HABER (1)",Other\nhttps://example.invalid/other\n'
+        old = '#EXTINF:-1 tvg-name="Kanal 7" group-title="YEDEKLER (1)",09.KANAL 7 TÜRKNET\nhttps://example.invalid/stream\n'.encode()
+        new = old.replace(",09.KANAL 7 TÜRKNET".encode(), b",KANAL 7")
+        self.assertTrue(safe_exact_kanal7_turknet_name([other, old], [other, new]))
+        for candidate in ([new, other], [other, new.replace(b"/stream", b"/changed")],
+                          [other, new.replace(b'tvg-name="Kanal 7"', b'tvg-name="KANAL 7"')],
+                          [other, new.replace(b",KANAL 7", b",KANAL 7 720P")],
+                          [other.replace(b",Other", b",Renamed"), new]):
+            self.assertFalse(safe_exact_kanal7_turknet_name([other, old], candidate))
+        self.assertFalse(safe_exact_kanal7_turknet_name([old.replace(b"YEDEKLER", b"HABER")],
+                                                     [new.replace(b"YEDEKLER", b"HABER")]))
+
     def test_exact_kanal7_logo_preserves_every_other_byte(self):
         from main_actions_security_gate import safe_exact_kanal7_turknet_logo
 
