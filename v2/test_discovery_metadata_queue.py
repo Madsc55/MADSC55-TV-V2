@@ -1,6 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 from v2.discovery_metadata_queue import queue_candidates, positive_av, sha, write_queue, read_queue
 
 class DiscoveryQueueTests(unittest.TestCase):
@@ -35,6 +36,36 @@ class DiscoveryQueueTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Invalid pending record"):
                 write_queue(path, [{"url": bad, "url_sha256": sha(bad), "status": "AV_UNVERIFIED"}], secret)
             self.assertFalse(path.exists())
+
+    def test_write_stops_consuming_at_row_limit(self):
+        consumed = []
+        def rows():
+            for i in range(10):
+                consumed.append(i)
+                address = f"https://example.com/{i}"
+                yield {"url": address, "url_sha256": sha(address), "status": "AV_UNVERIFIED"}
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "queue.enc"
+            with patch("v2.discovery_metadata_queue.MAX_QUEUE_ROWS", 2):
+                with self.assertRaisesRegex(ValueError, "Queue row limit"):
+                    write_queue(path, rows(), "fixture-only-long-passphrase")
+            self.assertEqual(consumed, [0, 1, 2])
+            self.assertFalse(path.exists())
+
+    def test_oversize_transport_is_rejected_before_zip_decode(self):
+        from v2.discovery_metadata_queue import restore_queue_file
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            archive = root / "queue.zip"
+            archive.write_bytes(b"x" * 17)
+            destination = root / "restored.enc"
+            with patch("v2.discovery_metadata_queue.MAX_QUEUE_ZIP_BYTES", 16), patch(
+                    "v2.discovery_metadata_queue.restore_queue_zip") as decode:
+                with self.assertRaisesRegex(ValueError, "exceeds maximum size"):
+                    restore_queue_file(archive, "a" * 64, destination, "fixture-only-long-passphrase")
+                decode.assert_not_called()
+            self.assertFalse(destination.exists())
 
     def test_metadata_requires_three_real_rounds(self):
         key=sha("https://example.com/a")
