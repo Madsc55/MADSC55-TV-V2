@@ -2,13 +2,21 @@
 """Offline fixtures for V2 discovery regressions. No network or playlist writes."""
 import hashlib
 import json
+import os
+import subprocess
 from pathlib import Path
 import sys
 import tempfile
 import unittest
 from unittest.mock import Mock, call, patch
-from discover import entries, discover, turkish_candidate
-from v2.source_metadata_checkpoint import MAX_AGE, audit, select_sources
+if __package__:
+    from . import discover as module, source_metadata_checkpoint as checkpoint_module
+else:
+    import discover as module
+    import source_metadata_checkpoint as checkpoint_module
+
+entries, discover, turkish_candidate = module.entries, module.discover, module.turkish_candidate
+MAX_AGE, audit, select_sources = checkpoint_module.MAX_AGE, checkpoint_module.audit, checkpoint_module.select_sources
 
 def playlist(*items):
     return "#EXTM3U\n" + "".join(
@@ -20,7 +28,6 @@ class DiscoveryOfflineRegression(unittest.TestCase):
     def test_offline_snapshot_and_comparison_fail_closed(self):
         import sys
         from unittest.mock import patch
-        import discover as module
         for flags in (["--offline", "--snapshot-output"], ["--offline", "--previous-report", "old.json"], ["--limit", "-1"]):
             with self.subTest(flags=flags), patch.object(sys, "argv", ["discover.py", *flags]):
                 with self.assertRaises(SystemExit) as raised:
@@ -29,7 +36,6 @@ class DiscoveryOfflineRegression(unittest.TestCase):
 
     def test_source_loss_audit_integration_contract(self):
         import inspect
-        import discover as module
         body = inspect.getsource(module.main)
         self.assertIn("--previous-report", body)
         self.assertIn("source_loss_audit", body)
@@ -37,7 +43,6 @@ class DiscoveryOfflineRegression(unittest.TestCase):
 
     def test_snapshot_gate_checks_source_loss_before_writing(self):
         import inspect
-        import discover as module
         body = inspect.getsource(module.main)
         gate = body.index('if args.snapshot_output and args.previous_report:')
         write = body.index('private.write_text(')
@@ -48,7 +53,6 @@ class DiscoveryOfflineRegression(unittest.TestCase):
         import socket
         from urllib.error import HTTPError, URLError
         from unittest.mock import patch
-        import discover as module
 
         url = "https://example.invalid/list.m3u"
         for error in (HTTPError(url, 403, "Forbidden", {}, None),
@@ -64,7 +68,6 @@ class DiscoveryOfflineRegression(unittest.TestCase):
     def test_transient_source_failure_honours_wait_and_preserves_rows(self):
         from urllib.error import HTTPError
         from unittest.mock import patch
-        import discover as module
 
         url = "https://example.invalid/list.m3u"
         data = playlist(("tr.fixture", "TR", "Fixture", "https://example.invalid/tv.m3u8"))
@@ -79,7 +82,6 @@ class DiscoveryOfflineRegression(unittest.TestCase):
 
     def test_transient_failure_has_bounded_attempts(self):
         from unittest.mock import patch, call
-        import discover as module
 
         with patch.object(module, "fetch", side_effect=TimeoutError) as request, patch.object(module.time, "sleep") as sleep:
             with self.assertRaises(TimeoutError):
@@ -88,7 +90,6 @@ class DiscoveryOfflineRegression(unittest.TestCase):
             self.assertEqual(sleep.call_args_list, [call(1), call(2)])
 
     def test_http_success_without_inventory_is_not_retried_or_counted(self):
-        import discover as module
 
         url = "https://example.invalid/list.m3u"
         for body in ("<html>Unavailable</html>", "#EXTM3U\n",
@@ -103,7 +104,6 @@ class DiscoveryOfflineRegression(unittest.TestCase):
                 sleep.assert_not_called()
 
     def test_source_error_and_recovery_keep_saved_baseline(self):
-        import discover as module
 
         url = "https://example.invalid/list.m3u"
         data = playlist(("example.tr", "TR", "Fixture", "https://example.invalid/live.m3u8"))
@@ -144,6 +144,19 @@ class DiscoveryOfflineRegression(unittest.TestCase):
         self.assertEqual(row["name"], 'News, Local tvg-id="fake"')
         self.assertEqual(row["group"], "TR")
         self.assertEqual(row["tvg_id"], "")
+
+    def test_manual_entrypoints_work_without_external_pythonpath(self):
+        env = dict(os.environ)
+        env.pop("PYTHONPATH", None)
+        root = Path(__file__).resolve().parents[1]
+        for args in (["v2/discover.py", "--help"], ["-m", "v2.discover", "--help"],
+                     ["v2/source_metadata_checkpoint.py", "--help"],
+                     ["-m", "v2.source_metadata_checkpoint", "--help"]):
+            with self.subTest(args=args):
+                run = subprocess.run([sys.executable, *args], env=env, cwd=root,
+                                     capture_output=True, text=True, timeout=15)
+                self.assertEqual(run.returncode, 0, run.stderr)
+                self.assertIn("usage:", run.stdout)
 
     def test_world_turkey_metadata(self):
         self.assertTrue(turkish_candidate({"name":"Turkey Live TV", "group":"World", "tvg_id":""}, "world"))
@@ -245,7 +258,7 @@ class SourceMetadataCheckpointTests(unittest.TestCase):
         read = Mock(side_effect=[CONTENT, ValueError("unavailable")])
         audit(SOURCES, self.path, reader=read, clock=lambda: 100)
         original = self.path.read_bytes()
-        with patch("v2.source_metadata_checkpoint.os.replace", side_effect=OSError):
+        with patch.object(checkpoint_module.os, "replace", side_effect=OSError):
             with self.assertRaises(OSError):
                 audit(SOURCES, self.path, reader=Mock(return_value=CONTENT), clock=lambda: 101)
         self.assertEqual(self.path.read_bytes(), original)
