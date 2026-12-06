@@ -1,4 +1,5 @@
 """Test source adapters with fixed non-TV fixtures; never search for channels."""
+import argparse
 import concurrent.futures
 import datetime as dt
 import json
@@ -25,6 +26,15 @@ FIXTURES = {
     "jsdelivr": ("https://cdn.jsdelivr.net/gh/github/gitignore@main/Global/macOS.gitignore", "text-marker", "", ".DS_Store"),
     "statically": ("https://cdn.statically.io/gh/github/gitignore/main/Global/macOS.gitignore", "text-marker", "", ".DS_Store"),
     "github-pages": ("https://pages.github.com/", "html-title", "", "GitHub Pages"),
+    "bitbucket": ("https://api.bitbucket.org/2.0/repositories/tutorials/tutorials.bitbucket.org", "identity", "full_name", "tutorials/tutorials.bitbucket.org"),
+    "internet-archive": ("https://archive.org/metadata/opensource", "archive-item", "identifier", "opensource"),
+    "gitlab-pages": ("https://pages.gitlab.io/plain-html/", "html-title", "", "Plain HTML site using GitLab Pages"),
+    "cloudflare-pages": ("https://submit.pages.dev/", "html-title", "", "Cloudflare Pages"),
+    "gitee": ("https://gitee.com/api/v5/repos/openharmony/docs", "identity", "full_name", "openharmony/docs"),
+    "framagit": ("https://framagit.org/api/v4/version", "version", "version", ""),
+    "dpaste": ("https://dpaste.org/api/", "html-title", "", "dpaste"),
+    "rentry": ("https://rentry.co/", "html-title", "", "Markdown Paste Service"),
+    "pastebin": ("https://pastebin.com/doc_api", "html-title", "", "Developers API"),
     "codeberg-pages": ("https://forgejo.codeberg.page/docs/v17.0/user/api/versions/", "html-title", "", "Forgejo"),
 }
 
@@ -39,7 +49,7 @@ def read_fixture(url):
 
 
 def response_matches(mode, key, expected, kind, body):
-    if mode in {"identity", "version", "gist-shape"}:
+    if mode in {"identity", "version", "gist-shape", "archive-item"}:
         if kind != "application/json" and not kind.endswith("+json"):
             return False
         doc = json.loads(body)
@@ -49,6 +59,9 @@ def response_matches(mode, key, expected, kind, body):
                             and isinstance(row.get("id"), str) for row in doc))
         if not isinstance(doc, dict):
             return False
+        if mode == "archive-item":
+            metadata = doc.get("metadata")
+            return isinstance(metadata, dict) and metadata.get(key) == expected
         if mode == "version":
             return isinstance(doc.get(key), str) and re.fullmatch(r"[vV]?\d+\.\d+[^\s]*", doc[key]) is not None
         return doc.get(key) == expected
@@ -78,9 +91,12 @@ def check_provider(name, read=read_fixture):
         return dict(result, status="READ_OR_DECODE_ERROR")
 
 
-def observe():
+def observe(providers=None):
+    names = tuple(FIXTURES) if providers is None else tuple(dict.fromkeys(providers))
+    if not names or any(name not in FIXTURES for name in names):
+        raise ValueError("Unregistered source setup fixture")
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
-        results = list(pool.map(check_provider, FIXTURES))
+        results = list(pool.map(check_provider, names))
     return {"schema": 1, "checked_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
             "scope": "NON_TV_PROVIDER_SETUP_ONLY", "results": results, "channel_search_ran": False,
             "stream_requested": False, "distribution_rights_checked": False,
@@ -88,6 +104,8 @@ def observe():
 
 
 if __name__ == "__main__":
-    report = observe()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--provider", action="append", choices=sorted(FIXTURES))
+    report = observe(parser.parse_args().provider)
     print(json.dumps(report, indent=2, ensure_ascii=False))
     raise SystemExit(0 if all(row["status"] == "SETUP_FIXTURE_OK" for row in report["results"]) else 2)

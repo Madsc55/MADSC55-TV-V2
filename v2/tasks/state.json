@@ -2478,5 +2478,19 @@
     "adapter_acceptance_complete": false,
     "channel_search_ran": false,
     "stream_requested": false
+  },
+  "source_platform_setup_expansion_20261206": {
+    "phase": "source_adapter_setup_and_verification",
+    "receipt": "v2/reports/non-tv-provider-setup-expansion-20261206.json",
+    "tested_non_tv_endpoints": 9,
+    "matched": 6,
+    "unconfirmed": {
+      "bitbucket": "HTTP_404",
+      "framagit": "HTTP_401",
+      "dpaste": "HTTP_403"
+    },
+    "adapter_acceptance_complete": false,
+    "channel_search_ran": false,
+    "stream_requested": false
   }
 }

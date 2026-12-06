@@ -59,7 +59,9 @@
     {
       "id": "bitbucket",
       "family": "repository",
-      "target": "bitbucket.org"
+      "target": "bitbucket.org",
+      "fixture_id": "bitbucket",
+      "fixture_scope": "PUBLIC_REPOSITORY_METADATA"
     },
     {
       "id": "sourceforge",
@@ -90,7 +92,9 @@
     {
       "id": "framagit",
       "family": "repository",
-      "target": "framagit.org"
+      "target": "framagit.org",
+      "fixture_id": "framagit",
+      "fixture_scope": "VERSION_ENDPOINT_ONLY"
     },
     {
       "id": "gitgud",
@@ -110,12 +114,16 @@
     {
       "id": "gitee",
       "family": "repository",
-      "target": "gitee.com"
+      "target": "gitee.com",
+      "fixture_id": "gitee",
+      "fixture_scope": "PUBLIC_REPOSITORY_METADATA"
     },
     {
       "id": "internet-archive",
       "family": "repository",
-      "target": "archive.org"
+      "target": "archive.org",
+      "fixture_id": "internet-archive",
+      "fixture_scope": "ITEM_METADATA_ONLY"
     },
     {
       "id": "github-pages",
@@ -127,7 +135,9 @@
     {
       "id": "gitlab-pages",
       "family": "pages",
-      "target": "*.gitlab.io"
+      "target": "*.gitlab.io",
+      "fixture_id": "gitlab-pages",
+      "fixture_scope": "NEUTRAL_PAGES_DEPLOYMENT"
     },
     {
       "id": "codeberg-pages",
@@ -138,22 +148,30 @@
     {
       "id": "cloudflare-pages",
       "family": "pages",
-      "target": "*.pages.dev"
+      "target": "*.pages.dev",
+      "fixture_id": "cloudflare-pages",
+      "fixture_scope": "NEUTRAL_PAGES_DEPLOYMENT"
     },
     {
       "id": "pastebin",
       "family": "paste",
-      "target": "pastebin.com"
+      "target": "pastebin.com",
+      "fixture_id": "pastebin",
+      "fixture_scope": "API_DOCUMENTATION_ONLY"
     },
     {
       "id": "rentry",
       "family": "paste",
-      "target": "rentry.co"
+      "target": "rentry.co",
+      "fixture_id": "rentry",
+      "fixture_scope": "HOMEPAGE_ONLY"
     },
     {
       "id": "dpaste",
       "family": "paste",
-      "target": "dpaste.org"
+      "target": "dpaste.org",
+      "fixture_id": "dpaste",
+      "fixture_scope": "API_DOCUMENTATION_ONLY"
     },
     {
       "id": "github-raw",
