@@ -29,6 +29,10 @@ Sahibin açık yeni emri olmadan başlamaz. Gerçek video/ses/dil/altyazı ASR/O
 
 ---
 
+## 6 Aralık 2026 — Madde 30: ölçülen çözünürlükten etiket üretimi
+
+Çevrimdışı etiket altyapısı tamamlandı. Doğrulanmış kimlik, çözümlenmiş görüntü ve ses ile ölçülen desteklenen genişlik/yükseklik çifti birlikte gereklidir. 4K UHD, 1440P QHD, 1080P FHD, 720P HD, 576P SD ve 480P SD desteklenir. Kanal adı veya bilinmeyen raster etiket oluşturmaz. 35 odak testi ve toplu test geçti. Canlı ölçüm ve fiziksel etiket yazımı yapılmadı; Bölüm 2 kapalı.
+
 ## 6 Aralık 2026 — Maddeler 32–34: OWNER önerisi ve GitHub geri okuması
 
 OWNER önerisinin ana liste, parçalar ve yetki manifesti diske yazılmadan önce doğrulanır. GitHub dalı açılmadan önce oluşturulan commit ile dosya ağacı hazırlanan öneriyle karşılaştırılır. PR geri okuması, şifreli arşivler dahil tüm öneri dosyalarını bayt düzeyinde kontrol eder; dosya modu farkını, fazladan dosyayı ve kaldırılması gereken parçanın kalmasını reddeder. 52 odak testi ve toplu test geçti. Üretim OWNER komutu veya İBO cihaz gözlemi yapılmadı; 32–34 fiziksel kabulü açık.

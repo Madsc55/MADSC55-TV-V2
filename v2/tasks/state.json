@@ -2353,6 +2353,14 @@
     "note": "2026-12-05 — #992, 35–37. Ana playlistin ilk 12 kategori parçasındaki 868 kayıtta 257 boş tvg-id ve bir boş logo bulundu (09.KANAL 7 TÜRKNET). İncelenen Free-TV katalog kesitinde boş kimliklerden yalnız TRT COCUK 1440P QHD tam URL ile eşleşti; katalog feed etiketi SD. Bu sınırlı kesit, tarihsel 25 adayın listesi değildir. Yayıncı ve rehber doğrulaması açık. XMLTV ad eşleştirmesinde aynı kaynak kanalın çelişkili SD/HD etiketleri artık aday üretmez. İlgili 19 test geçti. Playliste yazılan logo/kimlik: 0."
   },
   "owner_physical_manifest_rule": "OWNER KALICI KURAL: Her yetkili fiziksel ana playlist güncellemesinde (Türk/Türkî kanal ekleme, logo/EPG/TVG-ID, büyük harf ve OWNER işlemleri) aynı PR ve aynı commit içinde v2/ibo_authorized_change.json mevcut şemaya uygun gerçek base_sha256, result_sha256, operation, request ve channels ile üretilir. Güvenlik kodu ve workflow değişmez; aynı head Offline CI ve Production Security Gate PASS zorunludur. Manifest tek başına PASS garantisi değildir. Bölüm 2 kapalı.",
+  "section1_resolution_labeling_20261206": {
+    "task": 30,
+    "status": "offline_implementation_verified",
+    "focused_test_count": 35,
+    "live_measurements": false,
+    "playlist_written": false,
+    "section2_enabled": false
+  },
   "owner_manual_execution_20261206": {
     "automation_enabled": false,
     "epg_enabled": false,

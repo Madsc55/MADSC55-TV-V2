@@ -411,7 +411,7 @@ Bu plan önceki çelişen iş sıralarına üstündür; güvenlik kuralları ve 
 ### E — İsimlendirme ve OWNER komutları
 
 29. Yetkili kapsamdaki kanal isimlerini BÜYÜK HARF yap, gereksiz karakterleri ve biçim hatalarını düzelt.
-30. Çözünürlük etiketleme altyapısını tamamla. Ölçülmemiş kalite etiketi verme.
+30. ✅ Çevrimdışı çözünürlük etiketleme altyapısı tamamlandı. Ölçülmemiş kalite etiketi verilmez; canlı ölçüm ve fiziksel etiket yazımı Bölüm 2'de kalır.
 31. ✅ M3U, EXTINF ve ayrıştırılamayan tek kanal kaydını düzelt.
 32. OWNER kanal ekleme, silme, taşıma, kopyalama, isim, URL, logo, EPG ve sıra değiştirme komutlarının fiziksel kabulünü tamamla.
 33. Kategori oluşturma, gizleme, sıralama, geri yükleme ve sıra aralığıyla işlem yapma komutlarını tamamla.

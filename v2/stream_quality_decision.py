@@ -13,6 +13,25 @@ def positive_int(value):
     return value if type(value) is int and value > 0 else 0
 
 
+def measured_resolution_label(width, height):
+    """Recognize known measured rasters without guessing from a channel name."""
+    if type(width) is not int or type(height) is not int:
+        return None
+    return {
+        (3840, 2160): "4K UHD",
+        (2560, 1440): "1440P QHD",
+        (1920, 1080): "1080P FHD",
+        (1280, 720): "720P HD",
+        (720, 576): "576P SD",
+        (704, 576): "576P SD",
+        (768, 576): "576P SD",
+        (640, 480): "480P SD",
+        (704, 480): "480P SD",
+        (720, 480): "480P SD",
+        (854, 480): "480P SD",
+    }.get((width, height))
+
+
 def decide(rows):
     """Require verified decoded AV and independent observed identity.
     
@@ -41,6 +60,7 @@ def decide(rows):
         startup = float(startup) if type(startup) in (int,float) and math.isfinite(startup) and startup >= 0 else None
         result = {"startup_seconds": startup, "channel_id": row.get("channel_id"), "url_sha256": digest if valid_digest else None,
                   "height": height, "width": width, "video_bitrate": bitrate,
+                  "resolution_label": measured_resolution_label(width, height) if status == "ELIGIBLE" else None,
                   "status": status, "selected": False}
         decisions.append(result)
         if status == "ELIGIBLE":

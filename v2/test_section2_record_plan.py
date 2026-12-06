@@ -21,6 +21,8 @@ class Section2RecordTests(unittest.TestCase):
     def test_quality_and_ids(self):
         self.assertEqual(resolution(3840,2160),"4K UHD")
         self.assertIsNone(resolution(640,360))
+        self.assertEqual(resolution(720,480),"480P SD")
+        self.assertIsNone(resolution(480,720))
         occupied=set()
         self.assertNotEqual(backup_id(b"same",1,occupied),backup_id(b"same",2,occupied))
         self.assertEqual(len(occupied),2)
