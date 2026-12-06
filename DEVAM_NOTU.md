@@ -1966,7 +1966,7 @@ Bu plan önceki çelişen iş sıralarına üstündür; güvenlik kuralları ve 
 
 24. Kaynak yetkisi, kanal kimliği, kaynak güncelliği, mükerrer kayıt, URL ve kapsam filtrelerini tamamla.
 25. Kaynak kaybı koruması, kontrollü yeniden deneme, kaldığı yerden devam etme ve tek aday havuzu sistemlerini doğrula.
-26. Yabancı dildeki yayınları, radyo, şifreli ve DRM yayınlarını keşif aşamasında ele.
+26. ✅ Yabancı dildeki yayınları, radyo, şifreli ve DRM yayınlarını keşif aşamasında ele.
 27. Uygun yeni kanalları BÜYÜK HARF isimleriyle, görüntü ve ses doğrulaması bekliyor işaretiyle YEDEKLER kategorisinin sonuna fiziksel olarak ekle.
 28. Saatlik otomatik keşif ve kanal ekleme sisteminin gerçek üretim kabulünü tamamla.
 
@@ -2125,3 +2125,5 @@ OWNER ad düzenleme ve sıralama artık ilgisiz kategori başlıklarını yenide
 ### Madde 41 — İBO cihazında kategori sayaçları (6 Aralık 2026)
 
 Sahibin mobil oynatıcı kategori ekranlarında 16 kategorinin sayacı ve 18.519 toplam kayıt görüldü. Güncel main ana playlistinin SHA-256 `57007db45e96c7d9e33e483e8d169ee54914fdd780b85cc473c59b9d8e844984` değerine karşı tüm kategori sayıları karşılaştırıldı: fark yok. BELGESEL 19, YEDEKLER 1.709, ANA ARŞİV 1. Bu kanıt cihazda liste görünürlüğü ve sayımı doğrular; cihazın yüklediği dosyanın SHA-256 değeri, eski önbellek farkının nedeni, favori etkileşimi ve canlı oynatma kanıtı değildir. Gerçek oynatma çalıştırılmadı; 2. Bölüm kilitli. Fotoğraflar repoya eklenmedi.
+
+Madde 26, Bölüm 1 yazılım/çevrimdışı kapsamı: kaynak metadata alanında doğru/1/yes bayrakları aynı değerlendirilir; yanlış ülke/dil türü ve radyo/DRM girişleri geçerli adayı durdurmaz veya kabul edilmez. 73 odak testi geçti. Canlı kaynak erişimi, bilinmeyen DRM için gerçek medya denetimi ve fiziksel yayın kabulü Bölüm 2 kapsamındadır; başlatılmadı.

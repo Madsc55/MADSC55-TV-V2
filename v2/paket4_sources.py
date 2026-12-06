@@ -38,7 +38,12 @@ DIASPORA_NAMES = {"euro d", "euro star", "show türk", "atv avrupa", "kanal 7 av
 
 def diaspora_hint(channel):
     """Names are discovery hints only, never proof of language."""
-    names = [channel.get("name")] + list(channel.get("alt_names") or [])
+    alternates = channel.get("alt_names")
+    if isinstance(alternates, str):
+        alternates = (alternates,)
+    elif not isinstance(alternates, (list, tuple, set)):
+        alternates = ()
+    names = (channel.get("name"), *alternates)
     for name in names:
         if not isinstance(name, str):
             continue

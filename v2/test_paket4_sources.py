@@ -37,6 +37,25 @@ class SixSourceTests(unittest.TestCase):
         self.assertNotIn("gist",rows[0][1])
 
 
+    def test_malformed_country_and_text_flags_do_not_admit_or_stop_provider(self):
+        def url(label):
+            return "https://example.invalid/" + label
+        channels = [
+            dict(id="malformed", country=["TR"], alt_names=7, name="Invalid"),
+            dict(id="malformed-language", country="TR", languages=False, name="Invalid"),
+            dict(id="protected", country="TR", drm=" YES ", name="Protected"),
+            dict(id="radio", country="TR", is_radio=1, name="Music Station"),
+            dict(id="valid", country="TR", drm="false", name="Valid"),
+        ]
+        index = directory_index(channels,
+                                [dict(channel=row["id"], url=url(row["id"])) for row in channels], [])
+        adapters = {p: lambda: [] for p in PROVIDERS}
+        adapters["github"] = lambda: [url(row["id"]) for row in channels]
+        rows, status = collect(index, adapters)
+        self.assertEqual(rows, [(url("valid"), ["github"])])
+        self.assertEqual(status["github"]["status"], "OBSERVED")
+        self.assertEqual(status["github"]["target_hints"], 1)
+
     def test_metadata_admission_uses_existing_exclusions_and_preserves_other_groups(self):
         from unittest.mock import patch
         from v2.final_integration import prepare_metadata_discovery
