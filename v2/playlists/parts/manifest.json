@@ -44,9 +44,9 @@
     },
     {
       "file": "0007.m3u",
-      "group": "🌍 BELGESEL (13)",
-      "records": 13,
-      "sha256": "806213650f8b36d5aa41548dfcc4f1822a0c7d2e057349eb3314a29757ca5575"
+      "group": "🌍 BELGESEL (12)",
+      "records": 12,
+      "sha256": "47874ee7f62d541535cde74eb08f1f0f0f20a835b08e3344ab4279d22678ac69"
     },
     {
       "file": "0008.m3u",
@@ -86,9 +86,9 @@
     },
     {
       "file": "0014.m3u",
-      "group": "TÜRK ARŞİVİ (413)",
-      "records": 413,
-      "sha256": "d61cceab787c10b12fbefe5aaa9df1ac71b5b0ca387ed09a8632a581cabb080f"
+      "group": "TÜRK ARŞİVİ (414)",
+      "records": 414,
+      "sha256": "b03ca2c2dea9082ad885add15c61d7799384f1d909bf334360eb85b60ee6e221"
     },
     {
       "file": "0015.m3u",
@@ -134,7 +134,7 @@
     }
   ],
   "header_hex": "234558544d33550a",
-  "source_sha256": "7a47f7e9d075d2b98ff8bc06ac0e3780f42d0468e3b461f72a09cdf315681fa5",
+  "source_sha256": "755a5a9678def61fbd72b42c65156f72c4279985052b83134b253293a8c837fa",
   "total_records": 18517,
   "version": 1
 }

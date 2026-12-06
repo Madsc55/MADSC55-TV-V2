@@ -1,10 +1,9 @@
 {
-  "base_sha256": "7a47f7e9d075d2b98ff8bc06ac0e3780f42d0468e3b461f72a09cdf315681fa5",
+  "base_sha256": "755a5a9678def61fbd72b42c65156f72c4279985052b83134b253293a8c837fa",
   "channels": [
-    "YOL TV",
-    "BRÜKSEL TÜRK"
+    "TRT BELGESEL 1080P FHD"
   ],
   "operation": "move",
-  "request": "OWNER: TÜRK ARŞİVİ 415. sıradaki YOL TV ve 29. sıradaki BRÜKSEL TÜRK kayıtlarını YEDEKLER’e geri taşı; mevcut kopyaları silme ve YEDEKLER A–Z sırasını koru.",
-  "result_sha256": "755a5a9678def61fbd72b42c65156f72c4279985052b83134b253293a8c837fa"
+  "request": "OWNER: BELGESEL kategorisinin 12. sırasındaki TRT BELGESEL 1080P FHD kaydını A–Z sırasını koruyarak TÜRK ARŞİVİ’ne taşı.",
+  "result_sha256": "be18668c88529918e8a342f096c631d4981cebd15f6ae32bac49605e0b2702f3"
 }
