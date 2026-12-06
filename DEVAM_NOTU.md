@@ -29,6 +29,10 @@ Sahibin açık yeni emri olmadan başlamaz. Gerçek video/ses/dil/altyazı ASR/O
 
 ---
 
+## 6 Aralık 2026 — Madde 25: yayıncı bekleme süresi regresyonu
+
+Kayıtlı yayıncı sayfası bağdaştırıcısı HTTP 429 veya pozitif Retry-After içeren HTTP 503 yanıtında aynı yayıncıdaki sonraki sayfaları bekletir. Diğer yayıncıların işlenmesi sürer. Ertelenen sayfalar ayrı sayılır ve koşu eksik kalır. Regresyonlar iki durum için de istek sayısını ve diğer sunucudan gelen kanıtı doğrular. Bu paket depo içi test kapsamındadır. #1017 ile Bölüm 2'ye aktarılan dış kaynak erişimi ve canlı keşif başlatılmadı.
+
 ## 5 Aralık 2026 — Maddeler 7, 18 ve 25: sağlayıcı kota davranışı
 
 Gist API kota yanıtında aynı GitHub API’sine depo araması ertelenir. Ayrı ham dosya sunucusunun hatası veya kota işareti taşımayan 403 bu ertelemeyi başlatmaz. Hatalı Gist URL’si aynı sayfadaki diğer kayıtları kesmez. GitLab ve Codeberg raporu sorgu sayıları ile nedenleri gösterir. Salt okunur uç denetiminde GitHub kota, Codeberg sürüm ve sabit GitLab proje uçları HTTP 200 döndürdü. Bu kapsam arama ve saatlik üretim kabulü sağlamaz. 79 odak testi ve toplu test geçti. Yeni kanal araması yapılmadı; 55/193 yayıncı sayfası kapsamı açık.

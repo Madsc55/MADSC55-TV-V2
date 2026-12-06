@@ -153,6 +153,42 @@ class SixSourceTests(unittest.TestCase):
                 self.assertEqual(urls, {stream} if not expected_failed else set())
 
 
+    def test_publisher_retry_after_stops_same_host_without_blocking_others(self):
+        from unittest.mock import Mock, patch
+        from urllib.parse import urlsplit
+        from v2.paket4_sources import official_tv
+
+        index = directory_index(
+            [{"id": name + ".tr", "country": "TR", "name": name, "website": site}
+             for name, site in (("A", "https://a.example/a"), ("B", "https://a.example/b"),
+                                ("C", "https://b.example/"))],
+            [{"channel": name + ".tr", "url": "https://streams.example/" + name + ".m3u8"}
+             for name in ("A", "B", "C")], [],
+        )
+        def target(url):
+            parts = urlsplit(url)
+            return "https", parts.hostname, 443, "8.8.8.8", parts.path
+
+        for status in (429, 503):
+            first = Mock(status=status)
+            first.getheader.side_effect = lambda name, default=None: "300" if name == "Retry-After" else default
+            other = Mock(status=200)
+            other.getheader.side_effect = lambda name, default=None: "text/html" if name == "Content-Type" else default
+            other.read.return_value = b'<title>C</title><video src="https://streams.example/C.m3u8">'
+            with (self.subTest(status=status),
+                  patch("v2.paket4_sources.vetted_target", side_effect=target) as vetted,
+                  patch("v2.paket4_sources.PinnedHTTPS") as https):
+                https.return_value.getresponse.side_effect = [first, other]
+                urls, receipt = official_tv(index)
+                self.assertEqual([call.args[0] for call in vetted.call_args_list],
+                                 ["https://a.example/a", "https://b.example/"])
+                self.assertEqual(urls, {"https://streams.example/C.m3u8"})
+                self.assertEqual(receipt["errors"], {f"API_HTTP_{status}": 1})
+                self.assertEqual(receipt["pages_deferred"], 1)
+                self.assertEqual(receipt["publisher_cooldown_deferred"], 1)
+                self.assertEqual(receipt["transient_retries"], 0)
+                self.assertEqual(receipt["status"], "INCOMPLETE")
+
     def test_federated_feed_reused_without_extra_request(self):
         from unittest.mock import patch
         from v2.paket4_sources import federated
