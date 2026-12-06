@@ -1,20 +1,18 @@
 {
-  "base_sha256": "f4d754aba4dacde8aff89171f1a159767daea7940d33bab9cb9ff00983772b13",
-  "result_sha256": "9059354f2485301c7cf16e9309d3de52ba0c51fee6ce2b578ee902570054ca71",
+  "base_sha256": "9059354f2485301c7cf16e9309d3de52ba0c51fee6ce2b578ee902570054ca71",
+  "result_sha256": "d0db9a59a115379b0e598f276825c5bc3ac956a188ae53cb76e3594445ab0472",
   "operation": "metadata",
-  "request": "OWNER_LOGO_FILL: YEDEKLER’de 12 doğrulanmış orijinal logo.",
+  "request": "OWNER_LOGO_FILL: YEDEKLER’de 10 Kazakça kanalın orijinal logo alanları.",
   "channels": [
-    "24 TV",
-    "EURO D",
-    "EURO D",
-    "EUROSTAR",
-    "HT SPOR",
-    "SPORTS TV",
-    "SPORTS TV",
-    "SPORTS TV (720P) [GEO-BLOCKED]",
-    "TLC",
-    "TLC YENI YEDEK ADAY",
-    "TV DEN",
-    "TV4"
+    "Aqjaiyq (576p)",
+    "Aqtobe (576p)",
+    "Atyray (720p)",
+    "Ertis (1080p)",
+    "Kokshe (720p)",
+    "Qostanai (576p)",
+    "Qyzyljar (720p)",
+    "Saryarqa (720p)",
+    "Qyzylorda (720p)",
+    "Ontustik (360p)"
   ]
 }
