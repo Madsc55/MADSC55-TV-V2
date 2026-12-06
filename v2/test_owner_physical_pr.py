@@ -111,6 +111,36 @@ class OwnerPhysicalPRTests(unittest.TestCase):
             self.assertEqual(after[3], before[3])
             self.assertEqual(verify_payloads(files, checksum(raw)), receipt["result_sha256"])
 
+    def test_category_swap_materializes_with_protected_records_untouched(self):
+        from v2.playlist_parts_manager import split_records
+
+        raw = ('#EXTM3U\n#EXTINF:-1 group-title="HABER (1)",Haber\nhttps://example.invalid/news\n'
+               '#EXTINF:-1 group-title="SPOR (2)",Spor 1\nhttps://example.invalid/sport1\n'
+               '#EXTINF:-1 group-title="SPOR (2)",Spor 2\nhttps://example.invalid/sport2\n'
+               '#EXTINF:-1 group-title="YABANCI ARŞİVİ (1)",Foreign\nhttps://example.invalid/foreign\n').encode()
+        evidence = [candidate(f"https://example.invalid/{suffix}") for suffix in ("news", "sport1", "sport2")]
+        command = '"HABER" ve "SPOR" kategorilerinin yerini değiştir'
+        with (tempfile.TemporaryDirectory() as tmp,
+              patch("v2.owner_physical_pr.mandatory_category_blocks", return_value=set()),
+              patch("v2.package_a_transaction.mandatory_category_blocks", return_value=set())):
+            files = build_proposal(raw, command, checksum(raw), b"locked", evidence, {}, "",
+                                   Path(tmp) / "proposal")
+            header, old = split_records(raw)
+            self.assertEqual(files[PLAYLIST], header + b"".join([old[1], old[2], old[0], old[3]]))
+            receipt = json.loads(files[AUTH])
+            self.assertEqual((receipt["operation"], receipt["request"]), ("reorder", command))
+            self.assertEqual(receipt["channels"], ["SPOR", "HABER", "YABANCI ARŞİVİ"])
+            self.assertEqual(verify_payloads(files, checksum(raw)), receipt["result_sha256"])
+            for index, (text, rows) in enumerate((
+                ('"HABER" ve "YABANCI ARŞİVİ" kategorilerinin yerini değiştir', evidence),
+                (command, evidence[:-1]),
+            )):
+                with self.subTest(text=text, evidence=len(rows)):
+                    out = Path(tmp) / f"rejected-{index}"
+                    with self.assertRaisesRegex(ValueError, "protected or unverified"):
+                        build_proposal(raw, text, checksum(raw), b"locked", rows, {}, "", out)
+                    self.assertFalse(out.exists())
+
     def test_add_requires_logo_and_binds_exact_channel_in_both_categories(self):
         raw = (b'#EXTM3U\n#EXTINF:-1 group-title="HABER (1)",One\nhttps://example.invalid/1\n'
                b'#EXTINF:-1 group-title="YEDEKLER (1)",Existing\nhttps://example.invalid/2\n')

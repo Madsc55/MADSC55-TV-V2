@@ -1,7 +1,7 @@
 """Owner-authorized, SHA-bound command proposals. Never publish from a runner."""
 import re
 from collections import Counter
-from channel_command_engine import operate, parts_for, record_url, record_name
+from channel_command_engine import grouped, lookup_category, operate, parts_for, record_url, record_name
 from playlist_parts_manager import checksum, split_records
 from turkic_auto_pipeline import require_owner
 
@@ -82,6 +82,11 @@ def parse_command(text, expected_sha256):
             return dict(authority="OWNER_DIRECT_COMMAND", request=text,
                         expected_sha256=expected_sha256, category=category,
                         action={"gizle":"hide_category","geri yükle":"restore_category"}[verb])
+        m = re.fullmatch(r'"([^"\n]+)" ve "([^"\n]+)" kategorilerinin yerini değiştir', text)
+        if m:
+            return dict(authority="OWNER_DIRECT_COMMAND", request=text,
+                        expected_sha256=expected_sha256, action="category_reorder",
+                        swap=list(m.groups()))
         m = re.fullmatch(r'Kategorileri ("[^"\n]+"(?:\s*,\s*"[^"\n]+")*) sırasına göre düzenle', text)
         if m:
             order = re.findall(r'"([^"\n]+)"', m.group(1))
@@ -102,6 +107,27 @@ def parse_command(text, expected_sha256):
     if where == "başına":
         spec["position"] = 1
     return spec
+
+def bind_category_swap(raw, spec):
+    """Expand a pair to the full existing order on the exact requested revision."""
+    if "swap" not in spec:
+        return spec
+    require_owner(spec)
+    if spec.get("action") != "category_reorder" or spec.get("expected_sha256") != checksum(raw):
+        raise ValueError("Unbound category swap")
+    pair = spec["swap"]
+    if "order" in spec or not isinstance(pair, list) or len(pair) != 2:
+        raise ValueError("Select exactly two existing categories")
+    _, buckets, labels = grouped(raw)
+    left, right = (lookup_category(name, buckets) for name in pair)
+    if left == right:
+        raise ValueError("Select two distinct categories")
+    order = [labels[right if ident == left else left if ident == right else ident]
+             for ident in buckets]
+    bound = dict(spec, order=order)
+    del bound["swap"]
+    return bound
+
 
 def proposal(raw, spec, statuses=None):
     require_owner(spec)
