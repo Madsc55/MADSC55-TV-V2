@@ -1,0 +1,101 @@
+"""Read-only Section 1 closeout check for one repository checkout.
+
+Exit 0 means ready for manual review, 2 means prerequisites are still open.
+This check never closes tasks, publishes playlist bytes or runs live probes.
+"""
+import argparse
+import json
+from pathlib import Path
+import re
+
+from v2.ibo_import_visibility_audit import compare_observation, load_observation
+from v2.playlist_parts_manager import PLAYLIST, ROOT, checksum, verified_parts
+
+REQUIRED_STAGE1 = frozenset(range(1, 46))
+CLOSEOUT = {44, 45}
+SCOPE_ONLY = {
+    "owner_deferred_to_section2_not_technical",
+    "owner_scope_waiver_not_technical",
+    "owner_scope_change",
+}
+VALID_TASK_STATES = {"pending", "in_progress", "blocked", "completed"}
+DIGEST = re.compile(r"[a-f0-9]{64}")
+
+
+def task_status(plan):
+    tasks = plan["tasks"]
+    if not isinstance(tasks, list) or any(
+        not isinstance(row, dict) or type(row.get("id")) is not int or row["id"] < 1
+        for row in tasks
+    ):
+        raise ValueError("Invalid task entries")
+    ids = [row["id"] for row in tasks]
+    if len(set(ids)) != len(ids) or not REQUIRED_STAGE1.issubset(ids):
+        raise ValueError("Incomplete or duplicate first-section task ledger")
+    stage = {row["id"]: row for row in tasks if row["id"] in REQUIRED_STAGE1}
+    if any(row.get("status") not in VALID_TASK_STATES for row in stage.values()):
+        raise ValueError("Unknown first-section task status")
+    open_ids = sorted(number for number, row in stage.items() if row["status"] != "completed")
+    scopes = {
+        tag: sorted(number for number, row in stage.items() if row.get("acceptance") == tag
+                    and row["status"] == "completed")
+        for tag in sorted(SCOPE_ONLY)
+    }
+    return open_ids, scopes
+
+
+def check(root):
+    root = Path(root)
+    raw = (root / PLAYLIST.name).read_bytes()
+    digest = checksum(raw)
+    restored, manifest = verified_parts(root / "v2/playlists/parts")
+    if restored != raw:
+        raise ValueError("Canonical playlist differs from verified parts")
+    receipt = load_observation((root / "v2/ibo_authorized_change.json").read_text(encoding="utf-8"))
+    if (not isinstance(receipt, dict) or not isinstance(receipt.get("base_sha256"), str)
+            or DIGEST.fullmatch(receipt["base_sha256"]) is None or receipt.get("result_sha256") != digest):
+        raise ValueError("Physical change receipt does not bind this canonical playlist")
+
+    state = load_observation((root / "v2/tasks/state.json").read_text(encoding="utf-8"))
+    plan = state["owner_plan_20261205"]
+    open_ids, scopes = task_status(plan)
+    blockers = []
+    if any(number not in CLOSEOUT for number in open_ids):
+        blockers.append("SECTION1_TASKS_OPEN")
+    if plan.get("section2_enabled") is not False or plan.get("hourly_automation_enabled") is not False:
+        blockers.append("MANUAL_SCOPE_NOT_CONFIRMED")
+    observation = state.get("section1_ibo_device_counts_20261206")
+    audit = None
+    if isinstance(observation, dict):
+        audit = compare_observation(raw, {
+            "playlist_sha256": observation["canonical_playlist_sha256"],
+            "counts": observation["observed_categories"],
+        })
+    device = audit["device_observation"] if audit else {}
+    if device.get("full_inventory_counts_match") is not True:
+        blockers.append("CURRENT_DEVICE_COUNT_MATCH_NOT_CONFIRMED")
+    return {
+        "status": "BLOCKED" if blockers else "READY_FOR_MANUAL_REVIEW",
+        "blockers": blockers,
+        "open_task_ids": open_ids,
+        "administrative_scope_closures": scopes,
+        "playlist_sha256": digest,
+        "records": manifest["total_records"],
+        "parts": len(manifest["entries"]),
+        "device_count_status": device.get("status", "NO_OBSERVATION"),
+        "format_warnings": len(audit["format_findings"]) if audit else None,
+        "merged_checks_verified_by_this_tool": False,
+        "production_accepted_by_this_tool": False,
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=ROOT)
+    result = check(parser.parse_args().root)
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+    return 2 if result["blockers"] else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
