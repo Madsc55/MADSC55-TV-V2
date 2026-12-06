@@ -1,15 +1,9 @@
 {
-  "base_sha256": "aff50e93523b6d93230fbd7c054eb402d4e5f6dca2b30ddec95f2244072dad0b",
+  "base_sha256": "65e6d9052e4504a956772e83fb771d79578127bc1415fd5cc4c99ae152d947c2",
   "channels": [
-    "BEIN BOX OFFİCE 3 HD TR",
-    "BEIN BOX OFFİCE 1 HD TR",
-    "BEIN BOX OFFİCE 2 HD TR",
-    "DİZİSMART PREMİUM HD TR",
-    "SİNEMA TV HD TR",
-    "BEIN SERİES 2 HD TR",
-    "BEIN MOVİES PREMİERE HD TR"
+    "BEGEN TV"
   ],
   "operation": "move",
-  "request": "OWNER: SİNEMA kategorisindeki 6–12. sıradaki yedi kaydı (iki uç dahil), mevcut sıralarıyla TÜRK ARŞİVİ sonuna taşı.",
-  "result_sha256": "65e6d9052e4504a956772e83fb771d79578127bc1415fd5cc4c99ae152d947c2"
+  "request": "OWNER: TÜRK ARŞİVİ’nin 346. sırasındaki BEGEN TV kaydını YEDEKLER sonuna taşı.",
+  "result_sha256": "d424c8c4092fecdbf4349e95b7da5054ba5adf69c4a381a04fafc14c314fbd76"
 }
