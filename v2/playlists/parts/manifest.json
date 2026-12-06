@@ -80,7 +80,7 @@
       "file": "0012.m3u",
       "group": "YEDEKLER",
       "records": 1709,
-      "sha256": "2b27c4cabf68aec8d69c0339c884d9250b3791a7474c9436301f0c7279ea2495"
+      "sha256": "3a74f7bd4dc39d94769ceef1889a69c22678730cfada07301a031a91db895c1f"
     },
     {
       "file": "0013.m3u",
@@ -121,14 +121,14 @@
     {
       "file": "0019.m3u",
       "group": "YABANCI ARŞİVİ (15938)",
-      "records": 2499,
-      "sha256": "9982fc956d18205114b6454d22b5c30da2f93b213fa730a9555441c84a1ab760"
+      "records": 2500,
+      "sha256": "6e5fe0e0af345ee102c8e4e4ec2bfe18e3fd427a3595c05e8a7efc30c77fe2d8"
     },
     {
       "file": "0020.m3u",
       "group": "YABANCI ARŞİVİ (15938)",
-      "records": 2520,
-      "sha256": "46b9c64fa36c4107a0b2afe10ccc0c2cd5c56adcb55e61848dc5cdf7edf80a90"
+      "records": 2519,
+      "sha256": "d2c7620b3dd4f5fe3879e9c4194fa8ea5fd7617ac5e86e5b5878ff83fff98437"
     },
     {
       "file": "0021.m3u",
