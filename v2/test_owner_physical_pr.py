@@ -86,6 +86,73 @@ class OwnerPhysicalPRTests(unittest.TestCase):
             self.assertIn(b'group-title="YEDEKLER (2)",Other', files[PLAYLIST])
             self.assertEqual(verify_payloads(files, checksum(raw)), manifest["result_sha256"])
 
+
+    def test_add_requires_logo_and_binds_exact_channel_in_both_categories(self):
+        raw = (b'#EXTM3U\n#EXTINF:-1 group-title="HABER (1)",One\nhttps://example.invalid/1\n'
+               b'#EXTINF:-1 group-title="YEDEKLER (1)",Existing\nhttps://example.invalid/2\n')
+        address = "https://example.invalid/new"
+        logo = "https://images.example.invalid/new.png"
+        evidence = [candidate(url) for url in (address, "https://example.invalid/2")]
+        header = f'"New" kanalını "{address}" adresiyle '
+        with (tempfile.TemporaryDirectory() as tmp,
+              patch("v2.owner_physical_pr.mandatory_category_blocks", return_value=set()),
+              patch("v2.package_a_transaction.mandatory_category_blocks", return_value=set())):
+            for i, target in enumerate(('"YEDEKLER"', 'yeni "TÜRK TEST"')):
+                with self.subTest(target=target):
+                    command = header + f've "{logo}" logosuyla {target} kategorisine ekle'
+                    out = Path(tmp) / str(i)
+                    files = build_proposal(raw, command, checksum(raw), b"locked", evidence, {}, "", out)
+                    playlist = (out / PLAYLIST).read_bytes()
+                    self.assertIn(f'tvg-logo="{logo}",New\n{address}\n'.encode(), playlist)
+                    self.assertIn(raw.splitlines()[1], playlist)
+                    receipt = json.loads(files[AUTH])
+                    self.assertEqual((receipt["operation"], receipt["channels"]), ("add", ["New"]))
+                    self.assertEqual(verify_payloads(files, checksum(raw)), checksum(playlist))
+            bad = Path(tmp) / "missing"
+            for logo_clause in ("", 've "http://images.example.invalid/logo" logosuyla '):
+                command = header + logo_clause + '"YEDEKLER" kategorisine ekle'
+                with self.assertRaisesRegex(ValueError, "HTTPS logo"):
+                    build_proposal(raw, command, checksum(raw), b"locked", evidence, {}, "", bad)
+                self.assertFalse(bad.exists())
+
+    def test_delete_receipt_and_encrypted_archive_bind_only_the_selected_occurrence(self):
+        import base64
+        from v2.playlist_parts_manager import split_records
+        from v2.secure_archive import decrypt
+        raw = ('#EXTM3U\n#EXTINF:-1 group-title="HABER (2)",One\nhttps://example.invalid/1\n'
+               '#EXTINF:-1 group-title="HABER (2)",Two\nhttps://example.invalid/2\n'
+               '#EXTINF:-1 group-title="YABANCI ARŞİVİ",Foreign\nhttps://example.invalid/9\n').encode()
+        evidence = [candidate(f"https://example.invalid/{i}") for i in (1, 2)]
+        command = '"HABER" kategorisinin 1. sırasındaki kanalı sil'
+        secret = "fixture-only-secret-2026"
+        with (tempfile.TemporaryDirectory() as tmp,
+              patch("v2.owner_physical_pr.mandatory_category_blocks", return_value=set()),
+              patch("v2.package_a_transaction.mandatory_category_blocks", return_value=set())):
+            files = build_proposal(raw, command, checksum(raw), b"locked", evidence, {}, secret,
+                                   Path(tmp) / "deletion")
+            receipt = json.loads(files[AUTH])
+            self.assertEqual((receipt["operation"], receipt["channels"]), ("remove", ["One"]))
+            self.assertEqual(verify_payloads(files, checksum(raw)), receipt["result_sha256"])
+            records = split_records(files[PLAYLIST])[1]
+            self.assertIn(b'group-title="HABER (1)",Two', records[0])
+            self.assertEqual(records[1], split_records(raw)[1][-1])
+            archive = json.loads(decrypt(files[LEDGERS["deleted"]], secret))
+            [(archive_key, entry)] = archive["entries"].items()
+            self.assertEqual(archive_key, checksum(raw) + ":1")
+            original = split_records(raw)[1][0]
+            self.assertEqual(base64.b64decode(entry["record_b64"]), original)
+            self.assertEqual(entry["record_sha256"], checksum(original))
+
+    def test_physical_owner_command_does_not_change_epg_identity(self):
+        raw = (b'#EXTM3U\n#EXTINF:-1 group-title="HABER (1)" tvg-id="old",One\nhttps://example.invalid/1\n'
+               b'#EXTINF:-1 group-title="YEDEKLER (1)",Two\nhttps://example.invalid/2\n')
+        command = '"HABER" kategorisinin 1. sırasındaki kanalın EPG kimliğini "new" olarak değiştir'
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "proposal"
+            with self.assertRaisesRegex(ValueError, "EPG/TVG-ID"):
+                build_proposal(raw, command, checksum(raw), b"locked", [], {}, "", out)
+            self.assertFalse(out.exists())
+
     def test_publish_rejects_unexpected_tree_before_creating_branch_or_pr(self):
         raw = b"fixture base playlist"
         payloads = {PLAYLIST: b"fixture proposed playlist"}
