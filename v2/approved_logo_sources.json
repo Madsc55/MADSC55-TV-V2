@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "records": {
+    "4350620e22d4319e3862b94fa6b1c819a3bef3fd38a057b4d2eb91f343c9336f": {
+      "name": "SDM TV",
+      "country": "TR",
+      "languages": [
+        "tr"
+      ],
+      "url_sha256": "dbcd86097ccc6cce09627b1aa261c51a3b74c80b489abe2fa388a3c3dcf2c21f",
+      "publisher_page": "https://sdmtv.com.tr/",
+      "logo_url": "https://sdmtv.com.tr/logo.png",
+      "logo_sha256": "531de687dfb30b94cee2f321eebc5d4badf11e6fb883232e60b1368966a2defe",
+      "evidence": "OWNER_IDENTIFIED_EXISTING_RECORD_AND_PUBLISHER_LOGO"
+    }
+  }
+}

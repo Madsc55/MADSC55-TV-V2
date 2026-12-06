@@ -1126,7 +1126,8 @@ def audit(root=ROOT):
                             all(x.startswith(b"#EXTINF:") and
                                 any(line.startswith((b"http://",b"https://")) for line in x.splitlines()[1:])
                                 for x in r1) and
-                            ((spec["operation"]=="metadata" and __import__("v2.package_b_physical_publish",fromlist=["trusted"]).trusted(root,r0,r1,spec)) or
+                            ((spec["operation"]=="metadata" and __import__("v2.approved_logo_fill",fromlist=["trusted_logo_fill"]).trusted_logo_fill(root,r0,r1,spec)) or
+                             (spec["operation"]=="metadata" and __import__("v2.package_b_physical_publish",fromlist=["trusted"]).trusted(root,r0,r1,spec)) or
                              (spec["operation"]=="metadata" and spec["channels"]==["09.KANAL 7 TÜRKNET"] and
                               spec["request"]=="OWNER: PR #1000, 09.KANAL 7 TÜRKNET için aynı TurkNet yayın dizinindeki mevcut KANAL 7 logosunu ekle." and
                               spec["base_sha256"]=="981ce3ff2c70e9c8f419ef046524f9e2fa9b46fdef7ff1d7dca8f19fbd0da7a4" and
