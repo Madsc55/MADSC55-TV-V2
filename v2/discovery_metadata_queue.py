@@ -1,5 +1,6 @@
 """Authenticated, read-only discovery handoff. URLs never enter public reports."""
 import hashlib
+from itertools import islice
 import json
 import re
 from v2.owner_metadata_filter import valid_stream_url
@@ -7,6 +8,7 @@ from v2.secure_archive import encrypt, decrypt, atomic_write, _read_regular_boun
 
 MAX_QUEUE_BYTES = 64 * 1024 * 1024
 MAX_QUEUE_ROWS = 200000
+MAX_QUEUE_ZIP_BYTES = 65 * 1024 * 1024
 SHA256 = re.compile(r"[a-f0-9]{64}")
 
 def sha(url):
@@ -72,7 +74,7 @@ def decode_queue(cipher, secret):
 
 
 def write_queue(path, rows, secret):
-    doc = {"schema": 1, "pending": list(rows)}
+    doc = {"schema": 1, "pending": list(islice(rows, MAX_QUEUE_ROWS + 1))}
     validated_queue(doc)
     payload = json.dumps(doc, sort_keys=True).encode()
     cipher = encrypt(payload, secret)
@@ -101,7 +103,7 @@ def restore_queue_zip(blob, expected_digest, destination, secret):
     """Authenticate transport and encrypted contents before no-clobber publication."""
     import io
     from zipfile import ZipFile
-    if len(blob)>65*1024*1024 or hashlib.sha256(blob).hexdigest()!=expected_digest:
+    if len(blob) > MAX_QUEUE_ZIP_BYTES or hashlib.sha256(blob).hexdigest() != expected_digest:
         raise ValueError("Queue artifact digest mismatch")
     with ZipFile(io.BytesIO(blob)) as archive:
         if archive.namelist()!=["discovery-queue.enc"]:
@@ -109,10 +111,21 @@ def restore_queue_zip(blob, expected_digest, destination, secret):
         member=archive.getinfo("discovery-queue.enc")
         if member.file_size > MAX_QUEUE_BYTES:
             raise ValueError("Queue artifact size limit")
-        cipher=archive.read(member)
+        with archive.open(member) as stream:
+            cipher = stream.read(MAX_QUEUE_BYTES + 1)
+        if len(cipher) != member.file_size or len(cipher) > MAX_QUEUE_BYTES:
+            raise ValueError("Queue artifact size mismatch")
     rows = decode_queue(cipher, secret)
     atomic_write(destination,cipher)
     return len(rows)
+
+def restore_queue_file(source, expected_digest, destination, secret):
+    """Apply the transport size limit before loading a local queue artifact."""
+    if not isinstance(expected_digest, str) or not SHA256.fullmatch(expected_digest):
+        raise ValueError("Invalid queue artifact digest")
+    blob = _read_regular_bounded(source, MAX_QUEUE_ZIP_BYTES)
+    return restore_queue_zip(blob, expected_digest, destination, secret)
+
 
 def select_previous_artifact(runs, current_run, artifacts_for):
     """Use only earlier completed owner main push runs, including partial live failures."""
@@ -144,7 +157,7 @@ def main():
     p.add_argument("destination",type=Path)
     a=p.parse_args()
     secret=os.environ.pop("V2_ARCHIVE_PASSPHRASE","")
-    count=restore_queue_zip(a.archive.read_bytes(),a.digest,a.destination,secret)
+    count=restore_queue_file(a.archive,a.digest,a.destination,secret)
     print(json.dumps({"restored_pending":count}))
 
 if __name__=="__main__":
