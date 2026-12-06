@@ -2,8 +2,8 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
-from v2.owner_physical_pr import build_proposal, verify_payloads, verify_live, git_blob, PLAYLIST, PARTS, AUTH, REPO
+from unittest.mock import Mock, patch
+from v2.owner_physical_pr import build_proposal, verify_payloads, verify_live, git_blob, PLAYLIST, PARTS, AUTH, REPO, LEDGERS, proposed_tree, publish
 from v2.playlist_parts_manager import checksum
 from v2.test_block3_turkic_admission import candidate
 
@@ -21,18 +21,40 @@ class OwnerPhysicalPRTests(unittest.TestCase):
             self.assertEqual(raw.splitlines()[-2:],files[PLAYLIST].splitlines()[-2:])
             self.assertEqual((out/PLAYLIST).read_bytes(),files[PLAYLIST])
             result=verify_payloads(files,checksum(raw))
-            from unittest.mock import Mock
             c=Mock()
             c.repo.return_value={"head":{"sha":"head","repo":{"full_name":REPO}},"base":{"ref":"main","sha":"base"},"user":{"login":"Madsc55"}}
             c.commit.side_effect=lambda sha: {"tree":{"sha":sha+"tree"},"parents":[{"sha":"base"}] if sha=="head" else []}
-            blobs={git_blob(v):v for v in files.values()}
-            blobs[git_blob(raw)]=raw
-            c.tree.side_effect=lambda sha: {PLAYLIST:git_blob(raw)} if sha=="basetree" else {k:git_blob(v) for k,v in files.items()}
-            c.blob.side_effect=blobs.__getitem__
-            self.assertEqual(verify_live(c,1,"head","base",checksum(raw))["result_sha256"],result)
-            c.repo.return_value["head"]["sha"]="wrong"
-            with self.assertRaises(ValueError):
-                verify_live(c,1,"head","base",checksum(raw))
+            # Include an archive and an obsolete part in the expected tree transition.
+            archive = LEDGERS["categories"]
+            files[archive] = b"encrypted-fixture"
+            blobs = {git_blob(v): v for v in files.values()}
+            blobs[git_blob(raw)] = raw
+            base_tree = {PLAYLIST: (git_blob(raw), "100644"),
+                         PARTS + "0099.m3u": (git_blob(b"obsolete"), "100644")}
+            live_tree = proposed_tree(base_tree, files)
+            c.tree.side_effect = lambda sha: base_tree if sha == "basetree" else live_tree
+            c.blob.side_effect = blobs.__getitem__
+            self.assertEqual(verify_live(c, 1, "head", "base", checksum(raw), files)["result_sha256"], result)
+
+            for path, entry in (
+                (archive, None),
+                (archive, (git_blob(b"different"), "100644")),
+                (AUTH, (git_blob(b"changed receipt"), "100644")),
+                (PLAYLIST, (git_blob(files[PLAYLIST]), "120000")),
+                (PARTS + "0099.m3u", base_tree[PARTS + "0099.m3u"]),
+            ):
+                with self.subTest(path=path, entry=entry):
+                    live_tree = proposed_tree(base_tree, files)
+                    if entry is None:
+                        live_tree.pop(path)
+                    else:
+                        live_tree[path] = entry
+                    with self.assertRaisesRegex(ValueError, "Live tree differs"):
+                        verify_live(c, 1, "head", "base", checksum(raw), files)
+
+            c.repo.return_value["head"]["sha"] = "wrong"
+            with self.assertRaisesRegex(ValueError, "Live PR identity mismatch"):
+                verify_live(c, 1, "head", "base", checksum(raw), files)
             broken=dict(files)
             part=next(p for p in files if p.endswith(".m3u"))
             broken[part]+=b"corrupt"
@@ -45,6 +67,25 @@ class OwnerPhysicalPRTests(unittest.TestCase):
             broken[manifest_path] = json.dumps(mislabeled).encode()
             with self.assertRaisesRegex(ValueError, "Physical part category mismatch"):
                 verify_payloads(broken, checksum(raw))
+
+    def test_publish_rejects_unexpected_tree_before_creating_branch_or_pr(self):
+        raw = b"fixture base playlist"
+        payloads = {PLAYLIST: b"fixture proposed playlist"}
+        base_tree = {PLAYLIST: (git_blob(raw), "100644")}
+        client = Mock()
+        client.head.return_value = "base"
+        client.put_blob.side_effect = git_blob
+        client.repo.return_value = {"sha": "created-tree"}
+        client.tree.return_value = {
+            **proposed_tree(base_tree, payloads),
+            "unexpected": (git_blob(b"unexpected"), "100644"),
+        }
+        with (patch("v2.owner_physical_pr.load_base", return_value=("base", "tree", base_tree, raw)),
+              patch("v2.owner_physical_pr.build_proposal", return_value=payloads)):
+            with self.assertRaisesRegex(ValueError, "Created tree differs"):
+                publish(client, "fixture", checksum(raw), b"locked", [], "", Path("unused"))
+        self.assertEqual([call.args[:2] for call in client.repo.call_args_list],
+                         [("POST", "git/trees")])
 
     def test_missing_inventory_and_foreign_rejected_before_output(self):
         raw=('#EXTM3U\n#EXTINF:-1 group-title="HABER (1)",One\nhttps://example.invalid/1\n'

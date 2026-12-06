@@ -9,7 +9,6 @@ import os
 from pathlib import Path
 import re
 import subprocess
-import tempfile
 import uuid
 
 from v2.playlist_parts_manager import MAX_BYTES, category, checksum, logical, split_records
@@ -62,7 +61,8 @@ class GitHubOwner:
         doc=self.repo("GET","git/trees/"+sha+"?recursive=1")
         if doc.get("truncated"):
             raise ValueError("Incomplete Git tree")
-        return {x["path"]:x["sha"] for x in doc["tree"] if x["type"]=="blob"}
+        return {entry["path"]: (entry["sha"], entry["mode"])
+                for entry in doc["tree"] if entry["type"] != "tree"}
 
     def blob(self,sha):
         doc=self.repo("GET","git/blobs/"+sha)
@@ -84,7 +84,7 @@ def load_base(client, expected_sha):
     commit=client.commit(base)
     tree=commit["tree"]["sha"]
     paths=client.tree(tree)
-    raw=client.blob(paths[PLAYLIST])
+    raw=client.blob(paths[PLAYLIST][0])
     if checksum(raw)!=expected_sha:
         raise ValueError("Stale explicit owner command")
     return base,tree,paths,raw
@@ -122,6 +122,7 @@ def build_proposal(raw,command,expected_sha,locked,observations,archives,secret,
     for n,path in LEDGERS.items():
         if updated.get(n) is not None and updated[n]!=archives.get(n):
             payloads[path]=updated[n]
+    verify_payloads(payloads,expected_sha)
     output=Path(output)
     output.mkdir(parents=True,exist_ok=False)
     for path,data in payloads.items():
@@ -130,7 +131,6 @@ def build_proposal(raw,command,expected_sha,locked,observations,archives,secret,
         target.write_bytes(data)
         if target.read_bytes()!=data:
             raise ValueError("Physical write verification failed")
-    verify_payloads(payloads,expected_sha)
     return payloads
 
 def verify_payloads(payloads,expected_sha):
@@ -158,30 +158,40 @@ def verify_payloads(payloads,expected_sha):
         raise ValueError("Physical playlist reconstruction failed")
     return checksum(result)
 
-def verify_live(client,number,expected_head,expected_base,expected_sha):
-    """Real GitHub readback, not a mocked or skipped success."""
-    pr=client.repo("GET","pulls/"+str(number))
-    if (pr["head"]["sha"]!=expected_head or pr["head"]["repo"]["full_name"]!=REPO or
-        pr["base"]["ref"]!="main" or pr["base"]["sha"]!=expected_base or pr["user"]["login"]!="Madsc55"):
+def proposed_tree(base, payloads):
+    """Retain the base tree except replaced proposal files and obsolete parts."""
+    expected = {path: entry for path, entry in base.items()
+                if not PART.fullmatch(path) or path in payloads}
+    expected.update({path: (git_blob(data), "100644") for path, data in payloads.items()})
+    return expected
+
+
+def verify_live(client, number, expected_head, expected_base, expected_sha, payloads):
+    """Read back the exact prepared files, including archive bytes and modes."""
+    pr = client.repo("GET", "pulls/" + str(number))
+    if (pr["head"]["sha"] != expected_head or pr["head"]["repo"]["full_name"] != REPO
+            or pr["base"]["ref"] != "main" or pr["base"]["sha"] != expected_base
+            or pr["user"]["login"] != "Madsc55"):
         raise ValueError("Live PR identity mismatch")
-    commit=client.commit(expected_head)
-    if [p["sha"] for p in commit["parents"]]!=[expected_base]:
+    commit = client.commit(expected_head)
+    if [p["sha"] for p in commit["parents"]] != [expected_base]:
         raise ValueError("Proposal is not a single base-bound commit")
-    old=client.tree(client.commit(expected_base)["tree"]["sha"])
-    current=client.tree(commit["tree"]["sha"])
-    if checksum(client.blob(old[PLAYLIST]))!=expected_sha:
+    old = client.tree(client.commit(expected_base)["tree"]["sha"])
+    current = client.tree(commit["tree"]["sha"])
+    if checksum(client.blob(old[PLAYLIST][0])) != expected_sha:
         raise ValueError("Live base digest mismatch")
-    changed={p for p in set(old)|set(current) if old.get(p)!=current.get(p)}
-    allowed=lambda p: p in {PLAYLIST,AUTH,PARTS+"manifest.json",*LEDGERS.values()} or bool(PART.fullmatch(p))
-    if not changed or not all(allowed(p) for p in changed):
-        raise ValueError("Unexpected live PR files")
-    payloads={p:client.blob(s) for p,s in current.items() if p in (PLAYLIST,AUTH,PARTS+"manifest.json") or PART.fullmatch(p)}
-    result=verify_payloads(payloads,expected_sha)
-    return dict(status="LIVE_PR_VERIFIED",number=number,head_sha=expected_head,result_sha256=result)
+    if current != proposed_tree(old, payloads):
+        raise ValueError("Live tree differs from prepared proposal")
+    retrieved = {path: client.blob(current[path][0]) for path in payloads}
+    if retrieved != payloads:
+        raise ValueError("Live file bytes differ from prepared proposal")
+    result = verify_payloads(retrieved, expected_sha)
+    return dict(status="LIVE_PR_VERIFIED", number=number, head_sha=expected_head, result_sha256=result)
+
 
 def publish(client,command,expected_sha,locked,observations,secret,output):
     base,tree,paths,raw=load_base(client,expected_sha)
-    archives={n:client.blob(paths[p]) for n,p in LEDGERS.items() if p in paths}
+    archives={n:client.blob(paths[p][0]) for n,p in LEDGERS.items() if p in paths}
     payloads=build_proposal(raw,command,expected_sha,locked,observations,archives,secret,output)
     if payloads is None:
         return dict(status="NO_CHANGE")
@@ -189,13 +199,20 @@ def publish(client,command,expected_sha,locked,observations,secret,output):
         raise ValueError("Main advanced before publication")
     changes=[]
     for path,data in payloads.items():
-        if paths.get(path)!=git_blob(data):
+        if paths.get(path) != (git_blob(data), "100644"):
             changes.append(dict(path=path,mode="100644",type="blob",sha=client.put_blob(data)))
     changes.extend(dict(path=p,mode="100644",type="blob",sha=None)
                    for p in paths if PART.fullmatch(p) and p not in payloads)
     newtree=client.repo("POST","git/trees",dict(base_tree=tree,tree=changes))["sha"]
+    if client.tree(newtree) != proposed_tree(paths, payloads):
+        raise ValueError("Created tree differs from prepared proposal")
     head=client.repo("POST","git/commits",dict(message="Owner verified Turkish channel command",tree=newtree,parents=[base]))["sha"]
-    if not SHA.fullmatch(head) or client.head()!=base:
+    if not SHA.fullmatch(head):
+        raise ValueError("Invalid created commit identity")
+    created = client.commit(head)
+    if created["tree"]["sha"] != newtree or [p["sha"] for p in created["parents"]] != [base]:
+        raise ValueError("Created commit differs from prepared proposal")
+    if client.head()!=base:
         raise ValueError("Main advanced before branch creation")
     branch="command/ibo-owner-"+uuid.uuid4().hex
     client.repo("POST","git/refs",dict(ref="refs/heads/"+branch,sha=head))
@@ -203,7 +220,7 @@ def publish(client,command,expected_sha,locked,observations,secret,output):
         raise ValueError("Main advanced before PR creation")
     pr=client.repo("POST","pulls",dict(title="Owner verified Turkish channel command",head=branch,base="main",
         body="Explicit SHA-bound owner command. Both required CI gates must pass; no direct main write."))
-    report=verify_live(client,pr["number"],head,base,expected_sha)
+    report=verify_live(client,pr["number"],head,base,expected_sha,payloads)
     report["url"]=pr["html_url"]
     report["status"]="PR_OPEN_LIVE_VERIFIED"
     return report
