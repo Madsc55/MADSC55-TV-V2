@@ -2052,7 +2052,9 @@
       {
         "id": 30,
         "text": "Çözünürlük etiketleme altyapısını tamamla. Ölçülmemiş kalite etiketi verme.",
-        "status": "pending"
+        "status": "completed",
+        "acceptance": "stage1_offline_label_policy_only",
+        "evidence": "2026-12-06 — #1024: 30. madde Bölüm 1 kod kabulü. Kaynak çözünürlük etiketinden ölçülmemiş kalite sınıfı türetilmesi engellendi. PR head 76eaaa28306dc30ca7dc6163d364c7419683c6c6: Offline CI 47640380078 ve Production Security Gate 47640380048 PASS. Main 678f6f6625f42fadc7e011b9fb8d3dcdcdb315cd: Offline CI 47640539571 ve Production Security Gate 47640539548 PASS. Gerçek yayın ölçümü Bölüm 2 kapsamındadır; playlist değiştirilmedi. 29 ve 32–34, 41 fiziksel kabulü açık."
       },
       {
         "id": 31,
