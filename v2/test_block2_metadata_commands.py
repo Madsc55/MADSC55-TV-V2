@@ -11,6 +11,17 @@ class MetadataCommandTests(unittest.TestCase):
         self.assertIn(b",New\n",result)
         self.assertIn(b'tvg-id="new.id"',result)
         self.assertEqual(m["total_records"],2)
+    def test_name_edit_preserves_crlf_and_unrelated_labels(self):
+        raw = self.raw.replace(b"A (1)", b"A").replace(b"B (1)", b"B (99)")
+        raw = raw.replace(b"\n", b"\r\n")
+        spec = dict(self.base, expected_sha256=checksum(raw), action="edit",
+                    channels=["One"], changes={"name": "New"})
+        result, parts, manifest = prepare_edit(raw, spec, set())
+        self.assertEqual(result, raw.replace(b",One\r\n", b",New\r\n"))
+        self.assertEqual(manifest["source_sha256"], checksum(raw))
+        self.assertEqual(bytes.fromhex(manifest["header_hex"]) +
+                         b"".join(parts[e["file"]] for e in manifest["entries"]), result)
+
     def test_add_and_exclude(self):
         spec=dict(self.base,action="add",target="C",create_category=True,name="Three",url="https://example.invalid/3")
         _,_,m=prepare_edit(self.raw,spec,set())

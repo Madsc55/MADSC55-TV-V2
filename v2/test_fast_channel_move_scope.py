@@ -21,18 +21,19 @@ class FastMoveScopeTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.parts = self.root / "v2/playlists/parts"
         self.parts.mkdir(parents=True)
-        self.original = SAMPLE
-        command = {"action": "move", "expected_sha256": checksum(SAMPLE),
+        self.original, _, _ = operate(SAMPLE, {"action": "recount",
+            "expected_sha256": checksum(SAMPLE)})
+        command = {"action": "move", "expected_sha256": checksum(self.original),
                    "source": "YEDEKLER", "target": "YABANCI ARŞİVİ",
                    "range": {"start": 2, "end": 3}}
-        self.candidate, _, report = operate(SAMPLE, command)
-        payloads, manifest = parts_for(self.candidate, checksum(SAMPLE))
+        self.candidate, _, report = operate(self.original, command)
+        payloads, manifest = parts_for(self.candidate, checksum(self.original))
         for name, data in payloads.items():
             (self.parts / name).write_bytes(data)
         (self.parts / "manifest.json").write_text(
             json.dumps(manifest, ensure_ascii=False), encoding="utf-8"
         )
-        self.spec = {"base_sha256": checksum(SAMPLE),
+        self.spec = {"base_sha256": checksum(self.original),
                      "result_sha256": checksum(self.candidate), "operation": "move",
                      "request": "Move the requested two source channels to target archive",
                      "channels": report["selected"]}
@@ -100,6 +101,13 @@ class FastMoveScopeTests(unittest.TestCase):
         self.assertTrue(safe_move_bytes(
             self.original, self.candidate, self.spec, self.parts))
         self.assertEqual(len(self.spec["channels"]), 2)
+
+    def test_unrelated_stale_count_still_disqualifies_fast_path(self):
+        old = self.original.replace(b"HABER (2)", b"HABER (73)")
+        new = self.candidate.replace(b"HABER (2)", b"HABER (73)")
+        self.assertNotEqual(new, self.candidate)
+        spec = {**self.spec, "base_sha256": checksum(old), "result_sha256": checksum(new)}
+        self.assertFalse(safe_move_bytes(old, new, spec, self.parts))
 
     def test_denies_missing_record_or_modified_url(self):
         lost = self.candidate.replace(

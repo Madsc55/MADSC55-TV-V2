@@ -22,6 +22,8 @@ def edit_record(record, changes):
     head, sep, body=record.partition(b"\n")
     if not sep or b"," not in head:
         raise ValueError("Invalid record")
+    if head.endswith(b"\r"):
+        head, sep = head[:-1], b"\r" + sep
     meta,_,name=head.rpartition(b",")
     if set(changes)-{"name","url","tvg-logo","tvg-id"}:
         raise ValueError("Unsupported edit")
@@ -55,6 +57,7 @@ def prepare_edit(raw,spec,blocked):
         raise ValueError("Unbound owner request or missing exclusion index")
     header,buckets,labels=grouped(raw)
     action=spec.get("action")
+    recount_groups = set()
     if action=="edit":
         selected=resolve_selectors(buckets,spec)
         if len(selected)!=1:
@@ -83,6 +86,7 @@ def prepare_edit(raw,spec,blocked):
         if type(pos) is not int or not 1<=pos<=len(buckets[g])+1:
             raise ValueError("Invalid insertion position")
         buckets[g].insert(pos-1,record)
+        recount_groups.add(g)
     elif action=="category_reorder":
         order=[lookup_category(n,buckets) for n in spec["order"]]
         if Counter(order)!=Counter(buckets.keys()):
@@ -90,7 +94,7 @@ def prepare_edit(raw,spec,blocked):
         buckets=type(buckets)((g,buckets[g]) for g in order)
     else:
         raise ValueError("Unsupported owner edit")
-    records,_=_retag_and_recount(buckets,labels)
+    records,_=_retag_and_recount(buckets,labels,groups=recount_groups)
     result=header+b"".join(records)
     expected=len(split_records(raw)[1])+(action=="add")
     if len(records)!=expected:
