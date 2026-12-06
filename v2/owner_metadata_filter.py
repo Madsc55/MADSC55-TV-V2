@@ -18,8 +18,17 @@ def only_target_languages(value, allowed):
 
 def target_channel(row):
     """Use stated languages before the catalogue's country-only fallback."""
-    languages = row.get("languages") or row.get("language")
-    target_origin = row.get("country") in TARGET
+    if not isinstance(row, dict):
+        return False
+    country = row.get("country")
+    if country is not None and not isinstance(country, str):
+        return False
+    target_origin = isinstance(country, str) and country in TARGET
+    languages = row.get("languages")
+    if languages is None or languages == [] or languages == "":
+        languages = row.get("language")
+    if languages is not None and not isinstance(languages, (str, list, tuple, set)):
+        return False
     if languages:
         return only_target_languages(languages, TARGET_LANGUAGES if target_origin else TURKISH_LANGUAGES)
     return target_origin
@@ -49,8 +58,15 @@ RADIO = re.compile(r"(?<![a-z0-9])(?:radio|radyo|radiyo|radiya|radiosu|radiolari
 ENCRYPTED = re.compile(r"(?<![a-z0-9])(?:encrypted|scrambled|sifreli|drm|widevine|playready|clearkey|biss)(?![a-z0-9])")
 NON_TV_TYPES = {"radio","audio","audio_only","audio-only","radyo","non_tv","non-tv"}
 
+def flagged(value):
+    """Treat common metadata encodings of true alike, without truthy strings."""
+    return (value is True or (type(value) is int and value == 1) or
+            (isinstance(value, str) and value.strip().casefold() in {"1", "true", "yes"}))
+
 def excluded_metadata(row):
-    if any(row.get(k) is True for k in ("encrypted","drm","drm_protected","is_radio","radio","audio_only")):
+    if not isinstance(row, dict):
+        return True
+    if any(flagged(row.get(k)) for k in ("encrypted","drm","drm_protected","is_radio","radio","audio_only")):
         return True
     if normalized(row.get("encryption_status")) in {"encrypted","drm","hls_encryption_declared"}:
         return True
@@ -74,7 +90,7 @@ def excluded_record(record):
     def attr(name):
         match = re.search(r'(?<![\w-])'+re.escape(name)+r'="([^"]*)"',head,re.I)
         return match.group(1) if match else ""
-    if any(normalized(attr(k)) in {"1","true","yes"} for k in ("radio","tvg-radio","encrypted","drm")):
+    if any(flagged(attr(k)) for k in ("radio","tvg-radio","encrypted","drm")):
         return True
     if re.search(r"(?im)^#(?:kodiprop|extvlcopt):.*(?:license|key-system|decryption|drm)",text):
         return True
