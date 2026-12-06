@@ -69,6 +69,31 @@ class Stage1MetadataTests(unittest.TestCase):
                 self.assertEqual(result, raw)
                 self.assertEqual(receipt["scope"], 0)
 
+    def test_logo_only_corrects_existing_wrong_logo_with_publisher_proof(self):
+        from unittest.mock import patch
+        from v2.package_b_active_metadata import prepare
+        raw = (b'#EXTM3U\n#EXTINF:-1 group-title="HABER (1)" tvg-id="" '
+               b'tvg-logo="https://old.example/wrong.png",TV\n'
+               b'https://tv.example/live.m3u8\n')
+        index = directory_index([dict(self.channels[0], country="TR")],
+                                self.streams, self.logos)
+        for verified in (True, False):
+            def read(url, *args):
+                if url == "https://tv.example/":
+                    return self.page if verified else b"<title>TV</title>"
+                self.assertEqual(url, "https://tv.example/logo.png")
+                return b"fixture image"
+            with patch("v2.package_b_active_metadata.mandatory_category_blocks", return_value=set()):
+                result, _, _, _, receipt = prepare(
+                    raw, b"fixture", index, [], self.now, read=read,
+                    decode=lambda data: None, logo_only=True)
+            self.assertEqual(bool(receipt["patches"]), verified)
+            if verified:
+                self.assertIn(b'tvg-logo="https://tv.example/logo.png"', result)
+                self.assertIn(b'tvg-id=""', result)
+            else:
+                self.assertEqual(result, raw)
+
     def test_logo_only_skips_epg_and_preserves_id(self):
         from unittest.mock import patch
         from v2.package_b_active_metadata import prepare
