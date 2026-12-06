@@ -2020,8 +2020,9 @@
       {
         "id": 35,
         "text": "Aktif Türk TV kanallarının eksik ve yanlış logolarını düzelt. Doğru logoları ana playliste fiziksel yaz.",
-        "status": "pending",
-        "note": "## OWNER — Zorunlu logo ve keşif kapsamı (2026-12-05)\n35. madde zorunludur: yalnız yetkili Türk, KKTC, Azerbaycan, Türkî ve diaspora Türkçe TV kanallarının eksik, yanlış veya bozuk logoları doğrulanıp fiziksel ana playliste yazılır; yeni uygun kanallarda logo zorunludur. EPG/XMLTV ve EPG amaçlı TVG-ID işleri kapalı kalır. Yabancı dilde TV, radyo, şifreli/DRM yayın keşfi, eklenmesi ve logo işlemleri kapsam dışıdır. Yabancı arşiv değişmez. İBO #693 ve diğer kalan işler devam eder. Bölüm 2 kapalı.\n#1012/#1013 merged with both CI gates PASS; physical acceptance remains pending."
+        "status": "completed",
+        "note": "## OWNER — 2026-12-06 madde 35 kapsam kapanışı\n✅ Madde 35, OWNER tarafından belirlenen Bölüm 1 kapsamıyla tamamlandı. İncelenen main: 654770bd9add7b023ac9c8987651fffe34b6f258. Aktif 868 kaydın tamamında logo alanı dolu; bu sayım mevcut logoların tek tek erişilebilirliği veya doğruluğu anlamına gelmez. YEDEKLER'de 790 logosuz kayıt bulundu; aktif kayıtlarla birebir ad ve URL eşleşmesi olan tekil logo adayı bulunmadı. Yedi ortak katalog kimliği tek başına bağımsız yayıncı kimliği kanıtı değildir. Tahminle logo atanmadı. OWNER emriyle doğrulanamayan yedeklerin logo kabulü Bölüm 2'ye ertelendi; Bölüm 2 başlatılmadı. #1000 fiziksel logo kabulü korunur; #1012–1014 kod ve CI kabulü fiziksel logo doğrulaması değildir. Bu turda playlist/parts değişmedi; yeni SHA-256 manifesti gerekmedi, mevcut manifest korundu. Kapanış sınırlı kapsam ve OWNER ertelemesidir, bütün logoların teknik doğrulaması değildir.",
+        "acceptance": "owner_limited_scope_closeout_not_full_logo_verification"
       },
       {
         "id": 36,
@@ -2213,6 +2214,16 @@
         "foreign_radio_encrypted_excluded": true,
         "epg_enabled": false,
         "section2_enabled": false
+      },
+      "35_owner_scope_closeout_20261206": {
+        "main": "654770bd9add7b023ac9c8987651fffe34b6f258",
+        "active_records": 868,
+        "active_missing_logo": 0,
+        "backup_missing_logo": 790,
+        "exact_name_url_candidates": 0,
+        "shared_id_unverified": 7,
+        "physical_changes": 0,
+        "deferred_to_section2": true
       }
     },
     "workflow_changes_allowed": false,
