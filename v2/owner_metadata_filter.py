@@ -1,6 +1,7 @@
 """Metadata-only exclusion predicates; never request a stream."""
 import re
 import unicodedata
+from urllib.parse import urlsplit
 
 TARGET={"TR","CY-NORTH","AZ","TM","KZ","UZ","KG"}
 TURKISH_LANGUAGES = {"tr", "tur", "turkish", "türkçe"}
@@ -25,6 +26,21 @@ def target_channel(row):
 
 
 
+def valid_stream_url(value):
+    """Validate metadata syntax only; network access requires separate checks."""
+    if not isinstance(value, str) or not value or "\\" in value or any(
+        c.isspace() or ord(c) < 32 or ord(c) == 127 for c in value
+    ):
+        return False
+    try:
+        parts = urlsplit(value)
+        return bool(parts.scheme in ("http", "https") and parts.hostname
+                    and parts.username is None and parts.password is None
+                    and parts.port != 0)
+    except ValueError:
+        return False
+
+
 def normalized(value):
     text = unicodedata.normalize("NFKD", str(value or "").casefold().replace("ı","i"))
     return "".join(c for c in text if not unicodedata.combining(c))
@@ -45,6 +61,8 @@ def excluded_metadata(row):
     categories = row.get("categories") or []
     if isinstance(categories,str):
         categories = re.split(r"[,;|]",categories)
+    if not isinstance(categories, (list, tuple, set)):
+        return True
     if any(normalized(v).strip() in NON_TV_TYPES for v in categories):
         return True
     label = normalized(" ".join(str(row.get(k) or "") for k in ("name","tvg_name","tvg_id")))

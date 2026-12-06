@@ -38,8 +38,8 @@ def manifest_status(data):
 
 def encrypted(row):
     return (any(row.get(k) is True for k in ("encrypted","drm","drm_protected")) or
-            row.get("encryption_status") in {"ENCRYPTED","DRM","HLS_ENCRYPTION_DECLARED"} or
-            row.get("classification") in {"ENCRYPTED_HLS_UNSUPPORTED","DRM_PROTECTED"})
+            row.get("encryption_status") in ("ENCRYPTED","DRM","HLS_ENCRYPTION_DECLARED") or
+            row.get("classification") in ("ENCRYPTED_HLS_UNSUPPORTED","DRM_PROTECTED"))
 
 def clear_verified(row):
     return (not encrypted(row) and row.get("encryption_status")=="CLEAR" and
