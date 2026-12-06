@@ -1,12 +1,16 @@
 {
-  "base_sha256": "0bb95ac256c76d557fa8731546d7c69d5f7a923030996c2662524b2511fef475",
-  "result_sha256": "509fdf0270e2bef304eb182f81e822f54c94044f6ad598da2dbae0895075d986",
-  "operation": "move",
-  "request": "OWNER: Görselde tam görünen dört mevcut TÜRK ARŞİVİ kaydını, gösterilen sırayla YEDEKLER sonuna taşı.",
+  "base_sha256": "509fdf0270e2bef304eb182f81e822f54c94044f6ad598da2dbae0895075d986",
   "channels": [
-    "TR:YOL TV HD",
-    "TR: ATV HD",
-    "TR: CINE5",
-    "TR: TIVI6 HD"
-  ]
+    "BBC EARTH TURKIYE",
+    "BEGEN TV",
+    "BEIN BOX OFFICE 2 HD TR",
+    "BEIN MOVIES TURK",
+    "BEIN MOVIES TURK",
+    "BEIN SPORTS 1 HD",
+    "BEIN SPORTS 2 HD",
+    "BEIN SPORTS 3 HD"
+  ],
+  "operation": "move",
+  "request": "OWNER: YEDEKLER kategorisindeki 30–37. sıradaki sekiz kaydı (iki uç dahil), mevcut sıralarıyla TÜRK ARŞİVİ sonuna taşı.",
+  "result_sha256": "aff50e93523b6d93230fbd7c054eb402d4e5f6dca2b30ddec95f2244072dad0b"
 }
