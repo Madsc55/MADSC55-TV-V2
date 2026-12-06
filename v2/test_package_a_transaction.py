@@ -37,6 +37,7 @@ class PackageATransactionTests(unittest.TestCase):
         raw,_,_,a=self.owner(self.raw,self.spec(self.raw,"edit",channels=["One"],changes={"name":"New","tvg-id":"fixture.id"}),self.archives)
         hidden,_,_,a=self.owner(raw,self.spec(raw,"hide_category",category="A"),a)
         restored,_,_,a=self.owner(hidden,self.spec(hidden,"restore_category",category="A"),a)
+        self.assertEqual(restored, raw)
         self.assertIn(b'tvg-id="fixture.id"',restored)
         self.assertNotIn(b",New\n",hidden)
     def test_fail_closed(self):

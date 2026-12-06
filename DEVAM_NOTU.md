@@ -29,6 +29,10 @@ Sahibin açık yeni emri olmadan başlamaz. Gerçek video/ses/dil/altyazı ASR/O
 
 ---
 
+## 6 Aralık 2026 — Madde 33: OWNER kategori geri yüklemesinde sıra koruması
+
+Yeni şifreli kategori kayıtları gizleme anındaki sırayı ve sonraki kategori kimliğini saklar. Sonraki kategori mevcutsa geri yüklenen grup onun önüne döner. Aksi halde kayıtlı sıra kullanılır. Eski arşiv biçimi ekleme davranışıyla uyumlu. Tek ve birden fazla gizli kategori için çevrimdışı geri dönüşte kayıt baytları ve sıralama eşleşti. 27 odak testi ve toplu test geçti. Üretim komutu, ana liste değişikliği ve İBO cihaz denetimi yapılmadı; 33. maddenin fiziksel kabulü açık.
+
 ## 6 Aralık 2026 — Madde 25: yayıncı bekleme süresi regresyonu
 
 Kayıtlı yayıncı sayfası bağdaştırıcısı HTTP 429 veya pozitif Retry-After içeren HTTP 503 yanıtında aynı yayıncıdaki sonraki sayfaları bekletir. Diğer yayıncıların işlenmesi sürer. Ertelenen sayfalar ayrı sayılır ve koşu eksik kalır. Regresyonlar iki durum için de istek sayısını ve diğer sunucudan gelen kanıtı doğrular. Bu paket depo içi test kapsamındadır. #1017 ile Bölüm 2'ye aktarılan dış kaynak erişimi ve canlı keşif başlatılmadı.

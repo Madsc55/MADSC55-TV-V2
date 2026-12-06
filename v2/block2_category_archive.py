@@ -1,8 +1,7 @@
 """Category hide/restore proposals: authenticated exact-record retention, no live writes."""
 import base64
 import json
-from collections import Counter
-from channel_command_engine import grouped, key, lookup_category, _retag_and_recount, parts_for
+from channel_command_engine import grouped, key, lookup_category, parts_for
 from playlist_parts_manager import checksum, split_records, category
 from turkic_auto_pipeline import require_owner
 from v2.secure_archive import encrypt, decrypt
@@ -24,8 +23,12 @@ def transform(raw, spec, secret, previous=None):
         ident=lookup_category(spec["category"],buckets)
         if ident in saved or len(buckets)<3:
             raise ValueError("Cannot hide category")
+        order = list(buckets)
+        position = order.index(ident)
+        following = order[position + 1] if position + 1 < len(order) else None
         rows=buckets.pop(ident)
-        saved[ident]={"label":labels.pop(ident),"records":[base64.b64encode(r).decode() for r in rows],"sha256":checksum(b"".join(rows))}
+        saved[ident]={"label":labels.pop(ident),"records":[base64.b64encode(r).decode() for r in rows],
+                      "sha256":checksum(b"".join(rows)), "position":position, "following":following}
         expected=len(before)-len(rows)
     elif spec["action"]=="restore_category":
         if ident in buckets or ident not in saved:
@@ -34,8 +37,18 @@ def transform(raw, spec, secret, previous=None):
         rows=[base64.b64decode(r,validate=True) for r in entry["records"]]
         if not rows or checksum(b"".join(rows))!=entry["sha256"] or any(key(category(r))!=ident for r in rows):
             raise ValueError("Category archive integrity failure")
-        buckets[ident]=rows
-        labels[ident]=entry["label"]
+        # Legacy archive entries did not record an ordinal and still append.
+        position = entry.get("position", len(buckets))
+        if type(position) is not int or position < 0:
+            raise ValueError("Invalid archived category position")
+        following = entry.get("following")
+        if following is not None and (not isinstance(following, str) or following == ident):
+            raise ValueError("Invalid archived category successor")
+        if following in buckets:
+            position = list(buckets).index(following)
+        sections = list(buckets.items())
+        sections.insert(position, (ident, rows))
+        buckets = dict(sections)
         del saved[ident]
         expected=len(before)+len(rows)
     else:
