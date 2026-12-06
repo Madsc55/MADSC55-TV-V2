@@ -12,6 +12,90 @@
       "logo_url": "https://sdmtv.com.tr/logo.png",
       "logo_sha256": "531de687dfb30b94cee2f321eebc5d4badf11e6fb883232e60b1368966a2defe",
       "evidence": "OWNER_IDENTIFIED_EXISTING_RECORD_AND_PUBLISHER_LOGO"
+    },
+    "b702d5257898a79055795c12a452e131aa6e8453fd44a24052d12ed9e57c2195": {
+      "name": "TRT 2",
+      "country": "TR",
+      "languages": [
+        "tr"
+      ],
+      "url_sha256": "49f7441c94edbe346773cebfb032ab649f2959bbc939234e43b4f24a58c841a8",
+      "publisher_page": "https://www.trt.net.tr/kurumsal/logolar",
+      "logo_url": "https://www.trt.net.tr/_nuxt/img/trt-2-televizyon-kanali.ca9ed7b.png",
+      "logo_sha256": "fedefaca6a01cde1e3f356ab36f9787d7dee201760307635311468b91c67ea03",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "cd22cd61c9b049f0fbc70a7aa597fcef9623c24c253ad0266c9a7237cc39c726": {
+      "name": "TRT AVAZ",
+      "country": "TR",
+      "languages": [
+        "tr"
+      ],
+      "url_sha256": "42e4f4de81592b388bf941523a279b53eae1e8ba6ebea32b398e237c95a10bd5",
+      "publisher_page": "https://www.trt.net.tr/kurumsal/logolar",
+      "logo_url": "https://www.trt.net.tr/_nuxt/img/trt-avaz-televizyon-kanali.d1a84fd.png",
+      "logo_sha256": "d97c0a9f69124cc04103a6daecfbcb6f1da30e760f3f156a5c6df6533003eb3a",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "3da25c2d56132a3d0d00967bea1bb316d42c5a510dd05bf13abbafc806f00fb8": {
+      "name": "TRT GENC",
+      "country": "TR",
+      "languages": [
+        "tr"
+      ],
+      "url_sha256": "932216f1fa57fb44655b4404bff2e3f115fddd954850b8a158153166e7bfbaf5",
+      "publisher_page": "https://www.trt.net.tr/kurumsal/logolar",
+      "logo_url": "https://www.trt.net.tr/_nuxt/img/trt-genc.fce0279.png",
+      "logo_sha256": "c0fbdec596ae69578a64128b62531d8f8c56ae98ea42744632e545831d1b5757",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "74b2466660d06813c708dc3f8be288b09af1fa7e9cd9e06e75bed417149e3259": {
+      "name": "TRT SPOR",
+      "country": "TR",
+      "languages": [
+        "tr"
+      ],
+      "url_sha256": "45ac1e79db9e998970adc20ff700e626d390a54df0d6ec8b5a5e38180cfb48f2",
+      "publisher_page": "https://www.trt.net.tr/kurumsal/logolar",
+      "logo_url": "https://www.trt.net.tr/_nuxt/img/trt-spor-televizyon-kanali.0fcf904.png",
+      "logo_sha256": "1e5d8afd21f8273ecd1008ef93fc2de1757f37659035a78286e8365ba0efb21d",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "a8aeaf0c79cd76c112247f169feb445796864a4adb19602ac9266e52cce58072": {
+      "name": "TRT SPOR YILDIZ",
+      "country": "TR",
+      "languages": [
+        "tr"
+      ],
+      "url_sha256": "921d786dfa865e6bc1ff3c361d74776e8107310eb87939ea31523972956e1ecb",
+      "publisher_page": "https://www.trt.net.tr/kurumsal/logolar",
+      "logo_url": "https://www.trt.net.tr/_nuxt/img/trt-spor-yildiz-televizyon-kanali.588596f.png",
+      "logo_sha256": "fb4adafd602a90745e2c7cee15c9585994b7cb957c5c2b5ac90f0beff568af58",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "0b5e0906f07a9323749474b582d1ebd9007713119e9978172f7070b64c847342": {
+      "name": "TRT SPOR YILDIZ YENI YEDEK ADAY",
+      "country": "TR",
+      "languages": [
+        "tr"
+      ],
+      "url_sha256": "b0be5c376a43dc128e3109eb2ab6f0b071ad6cf8d5c32022062098e5238c1620",
+      "publisher_page": "https://www.trt.net.tr/kurumsal/logolar",
+      "logo_url": "https://www.trt.net.tr/_nuxt/img/trt-spor-yildiz-televizyon-kanali.588596f.png",
+      "logo_sha256": "fb4adafd602a90745e2c7cee15c9585994b7cb957c5c2b5ac90f0beff568af58",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "c7c7dc62794e875ef272346bbe7d0f0f417a8f8adfabf45206d420129470856c": {
+      "name": "TRT TÜRK",
+      "country": "TR",
+      "languages": [
+        "tr"
+      ],
+      "url_sha256": "c0272766fa3cca10c6fcae213f8298328a57551b0d85cf8429c53eddce199ee0",
+      "publisher_page": "https://www.trt.net.tr/kurumsal/logolar",
+      "logo_url": "https://www.trt.net.tr/_nuxt/img/trt-turk-televizyon-kanali.188e2ef.png",
+      "logo_sha256": "5e1cfb27ed21cc62786168defd10a3fe431763fa0e7ad3abc098358e5f4f5f72",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
     }
   }
 }
