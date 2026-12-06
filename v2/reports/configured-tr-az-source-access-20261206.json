@@ -1,0 +1,199 @@
+{
+  "version": 1,
+  "observed_at": "2026-12-06T20:57:10+00:00",
+  "scope": "CONFIGURED_TR_AZ_CATALOGUE_METADATA_ONLY",
+  "configuration_sha256": "58b3694eae28d1dc9c5010087726837b30222a20e1ac6e26323aa88f2da8950e",
+  "sources": [
+    {
+      "source": "iptv-org-tr",
+      "scope": "TR",
+      "status": "METADATA_PARSED",
+      "rows": 184,
+      "distinct_urls": 184,
+      "explicit_exclusions": 0
+    },
+    {
+      "source": "turkiye-community-independent",
+      "scope": "TR",
+      "status": "METADATA_PARSED",
+      "rows": 326,
+      "distinct_urls": 326,
+      "explicit_exclusions": 0
+    },
+    {
+      "source": "hayatiptv-tr",
+      "scope": "TR",
+      "status": "METADATA_PARSED",
+      "rows": 4152,
+      "distinct_urls": 4152,
+      "explicit_exclusions": 44
+    },
+    {
+      "source": "akan1970-newlisttr",
+      "scope": "TR",
+      "status": "HTTP_404"
+    },
+    {
+      "source": "dearbulut-tr",
+      "scope": "TR",
+      "status": "METADATA_PARSED",
+      "rows": 204,
+      "distinct_urls": 204,
+      "explicit_exclusions": 0
+    },
+    {
+      "source": "dearbulut-online",
+      "scope": "TR",
+      "status": "SIZE_LIMIT"
+    },
+    {
+      "source": "omerdenizhan-iptv-org-tr",
+      "scope": "TR",
+      "status": "METADATA_PARSED",
+      "rows": 288,
+      "distinct_urls": 288,
+      "explicit_exclusions": 0
+    },
+    {
+      "source": "hayatiptv-tr-master",
+      "scope": "TR",
+      "status": "METADATA_PARSED",
+      "rows": 168,
+      "distinct_urls": 159,
+      "explicit_exclusions": 1
+    },
+    {
+      "source": "sayatsirinoglu-tr",
+      "scope": "TR",
+      "status": "METADATA_PARSED",
+      "rows": 223,
+      "distinct_urls": 223,
+      "explicit_exclusions": 0
+    },
+    {
+      "source": "iptv-turk-tr",
+      "scope": "TR",
+      "status": "METADATA_PARSED",
+      "rows": 181,
+      "distinct_urls": 170,
+      "explicit_exclusions": 1
+    },
+    {
+      "source": "discevisita-tr",
+      "scope": "TR",
+      "status": "METADATA_PARSED",
+      "rows": 82,
+      "distinct_urls": 82,
+      "explicit_exclusions": 1
+    },
+    {
+      "source": "qazim-turk",
+      "scope": "TR",
+      "status": "METADATA_PARSED",
+      "rows": 29,
+      "distinct_urls": 29,
+      "explicit_exclusions": 0
+    },
+    {
+      "source": "iptv-org-tr-streams",
+      "scope": "TR",
+      "status": "METADATA_PARSED",
+      "rows": 220,
+      "distinct_urls": 220,
+      "explicit_exclusions": 0
+    },
+    {
+      "source": "iptv-org-az",
+      "scope": "AZ",
+      "status": "METADATA_PARSED",
+      "rows": 7,
+      "distinct_urls": 7,
+      "explicit_exclusions": 0
+    },
+    {
+      "source": "iptv-org-aze-language",
+      "scope": "AZ",
+      "status": "METADATA_PARSED",
+      "rows": 10,
+      "distinct_urls": 10,
+      "explicit_exclusions": 0
+    },
+    {
+      "source": "iptv-org-az-streams",
+      "scope": "AZ",
+      "status": "METADATA_PARSED",
+      "rows": 51,
+      "distinct_urls": 51,
+      "explicit_exclusions": 1
+    },
+    {
+      "source": "iptv-org-tur-language",
+      "scope": "TR",
+      "status": "METADATA_PARSED",
+      "rows": 187,
+      "distinct_urls": 187,
+      "explicit_exclusions": 0
+    },
+    {
+      "source": "turktv-itasli-archive",
+      "scope": "TR",
+      "status": "METADATA_PARSED",
+      "rows": 55,
+      "distinct_urls": 55,
+      "explicit_exclusions": 0
+    },
+    {
+      "source": "iptv-org-gitlab-tur",
+      "scope": "TR",
+      "status": "METADATA_PARSED",
+      "rows": 62,
+      "distinct_urls": 59,
+      "explicit_exclusions": 0
+    },
+    {
+      "source": "iptv-org-gitlab-tr",
+      "scope": "TR",
+      "status": "METADATA_PARSED",
+      "rows": 60,
+      "distinct_urls": 60,
+      "explicit_exclusions": 0
+    },
+    {
+      "source": "onureroz-turk-index",
+      "scope": "TR",
+      "status": "METADATA_PARSED",
+      "rows": 414,
+      "distinct_urls": 252,
+      "explicit_exclusions": 1
+    },
+    {
+      "source": "onureroz-turk-all",
+      "scope": "TR",
+      "status": "METADATA_PARSED",
+      "rows": 2637,
+      "distinct_urls": 2587,
+      "explicit_exclusions": 25
+    },
+    {
+      "source": "onureroz-turk-karma",
+      "scope": "TR",
+      "status": "METADATA_PARSED",
+      "rows": 2875,
+      "distinct_urls": 2806,
+      "explicit_exclusions": 29
+    }
+  ],
+  "playback_tested": false,
+  "redistribution_authorization_verified": false,
+  "provider_head_smoke_test": {
+    "codeberg_repo_search": "HTTP_429",
+    "github_gist_metadata": "HTTP_200",
+    "github_repo_search": "HTTP_200",
+    "gitlab_project_search": "HTTP_200",
+    "trt_avaz_publisher_home": "HTTP_200",
+    "trt_publisher_home": "HTTP_200"
+  },
+  "full_source_coverage_verified": false,
+  "chapter_2_started": false,
+  "note": "Catalogue rows may repeat and are not a count of verified channels. HEAD only tests reachability, not discovery or permission."
+}
