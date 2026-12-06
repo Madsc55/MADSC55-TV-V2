@@ -1,8 +1,13 @@
 """Authenticated, read-only discovery handoff. URLs never enter public reports."""
 import hashlib
 import json
-from urllib.parse import urlsplit
-from v2.secure_archive import encrypt, decrypt, atomic_write
+import re
+from v2.owner_metadata_filter import valid_stream_url
+from v2.secure_archive import encrypt, decrypt, atomic_write, _read_regular_bounded
+
+MAX_QUEUE_BYTES = 64 * 1024 * 1024
+MAX_QUEUE_ROWS = 200000
+SHA256 = re.compile(r"[a-f0-9]{64}")
 
 def sha(url):
     return hashlib.sha256(url.encode("utf-8")).hexdigest()
@@ -10,22 +15,25 @@ def sha(url):
 def queue_candidates(candidates, playlist_urls, checkpoint, observations, previous=(), archived=()):
     known = {sha(u) for u in playlist_urls} | {sha(u) for u in checkpoint} | set(observations) | set(archived)
     pending = {}
+    seen = set()
     for row in previous:
-        url = row["url"]
-        if row["url_sha256"] != sha(url) or row["status"] != "AV_UNVERIFIED":
+        url = row.get("url") if isinstance(row, dict) else None
+        if not valid_stream_url(url):
             raise ValueError("Invalid pending record")
-        if sha(url) not in known:
-            pending[sha(url)] = row
+        key = sha(url)
+        if row.get("url_sha256") != key or row.get("status") != "AV_UNVERIFIED":
+            raise ValueError("Invalid pending record")
+        if key in seen:
+            raise ValueError("Duplicate queue identity")
+        seen.add(key)
+        if key not in known:
+            pending[key] = row
     for url in candidates:
-        try:
-            p = urlsplit(url)
-            if p.scheme not in ("http", "https") or not p.hostname or p.username or p.password or any(ord(c)<32 for c in url):
-                continue
-        except (ValueError, TypeError):
+        if not valid_stream_url(url):
             continue
         key = sha(url)
         if key not in known:
-            pending.setdefault(key, {"url":url,"url_sha256":key,"status":"AV_UNVERIFIED"})
+            pending.setdefault(key, {"url": url, "url_sha256": key, "status": "AV_UNVERIFIED"})
     return [pending[k] for k in sorted(pending)]
 
 def positive_av(rows):
@@ -42,23 +50,42 @@ def positive_av(rows):
             result.add(key)
     return result
 
+def validated_queue(doc):
+    if (not isinstance(doc, dict) or type(doc.get("schema")) is not int or doc["schema"] != 1
+            or not isinstance(doc.get("pending"), list)):
+        raise ValueError("Invalid queue")
+    if len(doc["pending"]) > MAX_QUEUE_ROWS:
+        raise ValueError("Queue row limit")
+    return queue_candidates((), (), {}, {}, doc["pending"])
+
+
+def decode_queue(cipher, secret):
+    def unique_keys(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("Duplicate queue JSON key")
+            result[key] = value
+        return result
+
+    return validated_queue(json.loads(decrypt(cipher, secret), object_pairs_hook=unique_keys))
+
+
 def write_queue(path, rows, secret):
-    payload = json.dumps({"schema":1,"pending":rows},sort_keys=True).encode()
-    atomic_write(path, encrypt(payload,secret))
+    doc = {"schema": 1, "pending": list(rows)}
+    validated_queue(doc)
+    payload = json.dumps(doc, sort_keys=True).encode()
+    cipher = encrypt(payload, secret)
+    if len(cipher) > MAX_QUEUE_BYTES:
+        raise ValueError("Queue artifact size limit")
+    atomic_write(path, cipher)
+
 
 def read_queue(path, secret):
-    if path.is_symlink() or not path.is_file() or path.stat().st_size>64*1024*1024:
+    if path.is_symlink() or not path.is_file():
         raise ValueError("Invalid encrypted queue file")
-    doc=json.loads(decrypt(path.read_bytes(),secret))
-    if doc.get("schema")!=1 or not isinstance(doc.get("pending"),list):
-        raise ValueError("Invalid queue")
-    rows=doc["pending"]
-    if len(rows)>200000:
-        raise ValueError("Queue row limit")
-    validated=queue_candidates([],[],{}, {},rows)
-    if len(validated)!=len(rows):
-        raise ValueError("Duplicate queue identity")
-    return validated
+    return decode_queue(_read_regular_bounded(path, MAX_QUEUE_BYTES), secret)
+
 
 def authenticated_history(bundle, historical_playlist, secret):
     from v2.import_fresh_decisions import verify, read_reports, CHECKPOINT, OBSERVATIONS, RECEIPT
@@ -80,15 +107,10 @@ def restore_queue_zip(blob, expected_digest, destination, secret):
         if archive.namelist()!=["discovery-queue.enc"]:
             raise ValueError("Unexpected queue artifact contents")
         member=archive.getinfo("discovery-queue.enc")
-        if member.file_size>64*1024*1024:
+        if member.file_size > MAX_QUEUE_BYTES:
             raise ValueError("Queue artifact size limit")
         cipher=archive.read(member)
-    doc=json.loads(decrypt(cipher,secret))
-    if doc.get("schema")!=1 or not isinstance(doc.get("pending"),list) or len(doc["pending"])>200000:
-        raise ValueError("Invalid queue artifact")
-    rows=queue_candidates([],[],{}, {},doc["pending"])
-    if len(rows)!=len(doc["pending"]):
-        raise ValueError("Duplicate queue identity")
+    rows = decode_queue(cipher, secret)
     atomic_write(destination,cipher)
     return len(rows)
 
@@ -105,7 +127,9 @@ def select_previous_artifact(runs, current_run, artifacts_for):
         if len(matches)!=1:
             raise ValueError("Ambiguous queue artifact")
         item=matches[0]
-        if item.get("expired") or not str(item.get("digest","")).startswith("sha256:"):
+        digest = item.get("digest")
+        if (item.get("expired") or not isinstance(digest, str)
+                or not digest.startswith("sha256:") or not SHA256.fullmatch(digest[7:])):
             raise ValueError("Previous queue unavailable; refusing reset")
         return item
     return None

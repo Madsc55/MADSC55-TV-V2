@@ -21,6 +21,21 @@ class DiscoveryQueueTests(unittest.TestCase):
             self.assertEqual(read_queue(p,secret),rows)
             with self.assertRaises(FileExistsError):
                 write_queue(p,[],secret)
+    def test_invalid_pending_queue_cannot_be_published(self):
+        rows = queue_candidates(
+            ["https://example.com:99999/bad", "https://example.com/good"], [], {}, {},
+        )
+        self.assertEqual(len(rows), 1)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "queue.enc"
+            secret = "fixture-only-long-passphrase"
+            with self.assertRaisesRegex(ValueError, "Duplicate queue identity"):
+                write_queue(path, rows * 2, secret)
+            bad = "https://example.com/bad address"
+            with self.assertRaisesRegex(ValueError, "Invalid pending record"):
+                write_queue(path, [{"url": bad, "url_sha256": sha(bad), "status": "AV_UNVERIFIED"}], secret)
+            self.assertFalse(path.exists())
+
     def test_metadata_requires_three_real_rounds(self):
         key=sha("https://example.com/a")
         rounds=[{"started":i*180,"finished":i*180+60,"healthy_60s":True,"evidence":[{"full_sample":True,"video":True,"audio":True}]} for i in range(3)]
@@ -54,6 +69,29 @@ class DiscoveryQueueTests(unittest.TestCase):
                 restore_queue_zip(blob+b"x",digest,root/"bad.enc",secret)
             self.assertFalse((root/"bad.enc").exists())
 
+    def test_duplicate_queue_fields_are_rejected_on_disk_and_in_restore(self):
+        import hashlib
+        import io
+        from zipfile import ZipFile
+        from v2.discovery_metadata_queue import restore_queue_zip
+        from v2.secure_archive import encrypt
+
+        secret = "fixture-only-long-passphrase"
+        cipher = encrypt(b'{"schema":1,"pending":[{}],"pending":[]}', secret)
+        buffer = io.BytesIO()
+        with ZipFile(buffer, "w") as archive:
+            archive.writestr("discovery-queue.enc", cipher)
+        blob = buffer.getvalue()
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "source.enc"
+            source.write_bytes(cipher)
+            destination = Path(directory) / "restored.enc"
+            with self.assertRaisesRegex(ValueError, "Duplicate queue JSON key"):
+                read_queue(source, secret)
+            with self.assertRaisesRegex(ValueError, "Duplicate queue JSON key"):
+                restore_queue_zip(blob, hashlib.sha256(blob).hexdigest(), destination, secret)
+            self.assertFalse(destination.exists())
+
     def test_parser_preserves_one_invalid_record(self):
         from v2.stage1_metadata_refresh import playlist_rows
         from v2.playlist_parts_manager import split_records
@@ -76,3 +114,6 @@ class DiscoveryQueueTests(unittest.TestCase):
         self.assertEqual(select_previous_artifact(runs,4,lambda _: [item]),item)
         with self.assertRaises(ValueError):
             select_previous_artifact(runs,4,lambda _: [dict(item,expired=True)])
+
+        with self.assertRaisesRegex(ValueError, "Previous queue unavailable"):
+            select_previous_artifact(runs, 4, lambda _: [dict(item, digest="sha256:incomplete")])

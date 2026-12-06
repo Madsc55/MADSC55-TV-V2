@@ -29,6 +29,10 @@ Sahibin açık yeni emri olmadan başlamaz. Gerçek video/ses/dil/altyazı ASR/O
 
 ---
 
+## 6 Aralık 2026 — Madde 25: şifreli aday checkpoint bütünlüğü
+
+Keşif kuyruğunun yazma, okuma ve izole geri yükleme yolları aynı doğrulamayı kullanır. Tekrarlanan JSON alanı veya bekleyen kayıt, geçersiz URL, yanlış kayıt özeti ve eksik artifact SHA-256 reddedilir. Geçerli önceki kayıtlar, kaynak listesi boşalsa bile korunur. Boyut kontrollü okuma ve mevcut dosyanın üzerine yazmama davranışı devam eder. 67 odak testi ve toplu test geçti. Bu çevrimdışı fixture doğrulamasıdır; gerçek harici kasa geri yüklemesi, üretim koşusu ve Bölüm 2 çalıştırılmadı.
+
 ## 6 Aralık 2026 — Maddeler 24–26: aday kabul filtrelerinin tutarlılığı
 
 Bölüm 1 için iki aday kabul yolu ortak yayın adresi sözdizimini ve mevcut radyo/TV dışı/şifreli metadata engellerini kullanır. Doğrulanmış kapsam dışı yayın dili, katalog ülkesinden gelen önceliği geçersiz kılar. Bozuk kategori ve şifre durumu alanları aday işlemini çökertmeden reddedilir. Geçerli özel portlar ve doğrulanmış Türkçe diaspora örneği korunur. 54 odak testi ve toplu test geçti. Dış kaynak, canlı keşif veya üretim kabulü çalıştırılmadı. Ana liste, EPG ve Part 2 kilidi korunur.
