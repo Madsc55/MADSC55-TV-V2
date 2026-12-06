@@ -24,6 +24,21 @@ def parse_command(text, expected_sha256):
             if where == "başına":
                 spec["position"] = 1
             return spec
+        m = re.fullmatch(
+            r'"([^"\n]+)" kategorisinin (\d+)\. sırasındaki kanalı '
+            r'"([^"\n]+)" kategorisinin (başına|sonuna) (taşı|kopyala)', text)
+        if m:
+            source, ordinal, target, where, verb = m.groups()
+            ordinal = int(ordinal)
+            if ordinal < 1:
+                raise ValueError("Invalid ordinal")
+            spec = dict(authority="OWNER_DIRECT_COMMAND", request=text,
+                        expected_sha256=expected_sha256, source=source,
+                        channels=[{"position": ordinal}], target=target,
+                        action={"taşı": "move", "kopyala": "copy"}[verb])
+            if where == "başına":
+                spec["position"] = 1
+            return spec
         m = re.fullmatch(r'"([^"\n]+)" kategorisinin (\d+)\. sırasındaki kanalı (\d+)\. sıraya taşı', text)
         if m:
             source, ordinal, target = m.groups()

@@ -87,6 +87,30 @@ class OwnerPhysicalPRTests(unittest.TestCase):
             self.assertEqual(verify_payloads(files, checksum(raw)), manifest["result_sha256"])
 
 
+    def test_ordinal_move_leaves_the_other_record_with_the_same_url(self):
+        from v2.playlist_parts_manager import split_records
+
+        raw = ('#EXTM3U\n#EXTINF:-1 group-title="HABER (2)",Birinci\nhttps://example.invalid/shared\n'
+               '#EXTINF:-1 group-title="HABER (2)",İkinci\nhttps://example.invalid/shared\n'
+               '#EXTINF:-1 group-title="YEDEKLER (1)",Yedek\nhttps://example.invalid/backup\n'
+               '#EXTINF:-1 group-title="YABANCI ARŞİVİ (1)",Foreign\nhttps://example.invalid/foreign\n').encode()
+        evidence = [candidate(f"https://example.invalid/{suffix}") for suffix in ("shared", "backup")]
+        command = '"HABER" kategorisinin 2. sırasındaki kanalı "YEDEKLER" kategorisinin başına taşı'
+        with (tempfile.TemporaryDirectory() as tmp,
+              patch("v2.owner_physical_pr.mandatory_category_blocks", return_value=set()),
+              patch("v2.package_a_transaction.mandatory_category_blocks", return_value=set())):
+            files = build_proposal(raw, command, checksum(raw), b"locked", evidence, {}, "",
+                                   Path(tmp) / "proposal")
+            receipt = json.loads(files[AUTH])
+            self.assertEqual((receipt["operation"], receipt["channels"]), ("move", ["İkinci"]))
+            before = split_records(raw)[1]
+            after = split_records(files[PLAYLIST])[1]
+            self.assertEqual(after[0], before[0].replace(b"HABER (2)", b"HABER (1)"))
+            self.assertEqual(after[1], before[1].replace(b"HABER (2)", b"YEDEKLER (2)"))
+            self.assertEqual(after[2], before[2].replace(b"YEDEKLER (1)", b"YEDEKLER (2)"))
+            self.assertEqual(after[3], before[3])
+            self.assertEqual(verify_payloads(files, checksum(raw)), receipt["result_sha256"])
+
     def test_add_requires_logo_and_binds_exact_channel_in_both_categories(self):
         raw = (b'#EXTM3U\n#EXTINF:-1 group-title="HABER (1)",One\nhttps://example.invalid/1\n'
                b'#EXTINF:-1 group-title="YEDEKLER (1)",Existing\nhttps://example.invalid/2\n')

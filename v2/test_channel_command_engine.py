@@ -57,6 +57,19 @@ class ChannelCommandEngineTests(unittest.TestCase):
         self.assertEqual(report["after_total"], report["before_total"])
         self.assertEqual(names_in(out2, "FAVORİLER 1"), ["Existing favorite", "TRT 1"])
 
+    def test_copy_never_substitutes_a_different_favorite_on_same_url(self):
+        raw = SAMPLE.replace(b"https://sample.test/f\n", b"https://sample.test/1\n")
+        with self.assertRaisesRegex(ValueError, "belongs to a different record"):
+            run(raw, "copy", source="YEDEKLER", target="FAVORİLER 1",
+                channels=[{"position": 1}], position=1)
+        self.assertEqual(names_in(raw, "FAVORİLER 1"), ["Existing favorite"])
+
+    def test_batch_copy_rejects_two_selections_with_one_shared_url(self):
+        raw = SAMPLE.replace(b"https://sample.test/2\n", b"https://sample.test/1\n")
+        with self.assertRaisesRegex(ValueError, "same stream URL"):
+            run(raw, "copy", source="YEDEKLER", target="FAVORİLER 1",
+                channels=[{"position": 1}, {"position": 2}], position=1)
+
     def test_reorder_exact_positions(self):
         favorite, _, _ = run(SAMPLE, "copy", source="YEDEKLER",
                              target="FAVORİLER 1", channels=["TRT 1", "TRT 2", "TRT 3"],
