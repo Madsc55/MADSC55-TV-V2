@@ -109,18 +109,21 @@ def prepare(raw, locked, index, feeds, now, read=m.fetch, decode=m.image_decode,
         publisher_error=False
         publisher_diagnostics=[]
         # Missing fields require independent publisher evidence, not catalogue alone.
-        if ((not row["tvg_id"] and cid in active) or (not row["logo"] and match[3])) and match[1] not in index[1]:
+        # Recheck an existing logo only if the publisher and directory can
+        # independently identify a replacement; never clear a logo on failure.
+        logo_review = logo_only and bool(match[3]) and row["logo"] not in match[3]
+        if ((not row["tvg_id"] and cid in active) or ((not row["logo"] or logo_review) and match[3])) and match[1] not in index[1]:
             # Publisher and image requests only; never request a stream URL.
             def asset_read(url,limit,timeout):
                 if url in index[1] or url==row["url"]:
                     raise ValueError("Media request forbidden")
                 return read(url,limit,timeout)
             try:
-                proposal=m.confirm(row,match,active,read=asset_read,decode_logo=decode,
+                proposal=m.confirm(dict(row, logo="") if logo_review else row,match,active,read=asset_read,decode_logo=decode,
                                    diagnostics=publisher_diagnostics)
                 if proposal.get("changes",{}).get("tvg_id")==cid:
                     changes["tvg-id"]=cid
-                if proposal.get("changes",{}).get("logo"):
+                if proposal.get("changes",{}).get("logo") and proposal["changes"]["logo"] != row["logo"]:
                     changes["tvg-logo"]=proposal["changes"]["logo"]
             except Exception as exc:
                 publisher_error = True
