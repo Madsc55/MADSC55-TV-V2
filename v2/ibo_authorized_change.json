@@ -1,9 +1,9 @@
 {
-  "base_sha256": "70b21bdc6b64301633af85227e04ce491acb17d8c29ade4660173e5b79f91d6c",
+  "base_sha256": "15496807e710b4df4311d934a572ae28fceb42e7af6f72cf046adaf312c21276",
   "channels": [
-    "09.KANAL 7 TÜRKNET"
+    "YEDEKLER"
   ],
-  "operation": "rename",
-  "request": "OWNER: YEDEKLER’deki 09.KANAL 7 TÜRKNET kaydının yalnızca görünen adını KANAL 7 yap.",
-  "result_sha256": "15496807e710b4df4311d934a572ae28fceb42e7af6f72cf046adaf312c21276"
+  "operation": "reorder",
+  "request": "OWNER: Yalnızca YEDEKLER kategorisindeki mevcut 1.354 kanalı Türkçe alfabetik A–Z sıraya al; diğer kategoriler değişmesin.",
+  "result_sha256": "05ece653aa1a88a7faa15d70260569891da3188a02e702f544719a1b8eda40b4"
 }
