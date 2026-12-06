@@ -2145,7 +2145,7 @@ https://dogus.daioncdn.net/ntv/ntv_720p.m3u8#all
 https://dogus-live.daioncdn.net/ntv/playlist.m3u8
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1364)" tvg-logo="https://www.numberone.com.tr/wp-content/uploads/2015/12/nr1-tv-logo.jpg",NUMBER 1 TV
 https://b01c02nl.mediatriple.net/videoonlylive/mtkgeuihrlfwlive/broadcast_5c9e17cd59e8b.smil/playlist.m3u8#all
-#EXTINF:-1 tvg-id="Number1TV.tr@SD" group-title="🗂️ YEDEKLER (1364)",NUMBER 1 TV (720P)
+#EXTINF:-1 tvg-id="Number1TV.tr@SD" group-title="🗂️ YEDEKLER (1364)" tvg-logo="https://www.numberone.com.tr/wp-content/uploads/2015/12/nr1-tv-logo.jpg",NUMBER 1 TV (720P)
 https://mn-nl.mncdn.com/blutv_nr12/live.m3u8
 #EXTINF:-1 tvg-id="On6.tr" group-title="🗂️ YEDEKLER (1364)",❌ ON 6 (1080P)
 https://live.artidijitalmedya.com/artidijital_kanal16/kanal16/playlist.m3u8
@@ -2351,9 +2351,9 @@ https://edge2.taksimbilisim.com/turkhaber/bant1/playlist.m3u8#all
 https://edge2.taksimbilisim.com/turkhaber/bant1/playlist.m3u8
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1364)",TV 8.5
 https://tv8.daioncdn.net/tv8bucuk/tv8bucuk_1080p.m3u8?app=tv8bucuk_web&ce=3
-#EXTINF:-1 tvg-id="TV41.tr@SD" group-title="🗂️ YEDEKLER (1364)",TV 41 (720P) [NOT 24/7]
+#EXTINF:-1 tvg-id="TV41.tr@SD" group-title="🗂️ YEDEKLER (1364)" tvg-logo="https://www.tv41.com.tr/wp-content/uploads/2024/01/footer_logo.png",TV 41 (720P) [NOT 24/7]
 http://stream.taksimbilisim.com:1935/tv41/bant1/TV41.m3u8
-#EXTINF:-1 tvg-id="TV41.tr@SD" group-title="🗂️ YEDEKLER (1364)",TV 41 (720P) [NOT 24/7]
+#EXTINF:-1 tvg-id="TV41.tr@SD" group-title="🗂️ YEDEKLER (1364)" tvg-logo="https://www.tv41.com.tr/wp-content/uploads/2024/01/footer_logo.png",TV 41 (720P) [NOT 24/7]
 http://stream.taksimbilisim.com:1935/tv41/smil:tv41.smil/playlist.m3u8
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1364)",TV 48
 https://ajansplay.com:5443/LiveApp/streams/tv48.m3u8
@@ -2491,7 +2491,7 @@ https://fs.uplink.kz/24KZ/mono.m3u8?token=onlinetv
 https://fs.uplink.kz/31kanal/mono.m3u8?token=onlinetv
 #EXTINF:-1 tvg-name="Almaty TV (576p) [TEST]" tvg-logo="" group-title="🗂️ YEDEKLER (1364)",Almaty TV (576p) [TEST]
 https://fs.uplink.kz/almaty/mono.m3u8?token=onlinetv
-#EXTINF:-1 tvg-name="Astana TV (576p)" group-title="🗂️ YEDEKLER (1364)",Astana TV (576p)
+#EXTINF:-1 tvg-name="Astana TV (576p)" group-title="🗂️ YEDEKLER (1364)" tvg-logo="https://astanatv.kz/build/static/astanatv-logo.png",Astana TV (576p)
 https://fs.uplink.kz/astana/mono.m3u8?token=onlinetv
 #EXTINF:-1 tvg-name="Atameken Business (576p) [TEST]" tvg-logo="" group-title="🗂️ YEDEKLER (1364)",Atameken Business (576p) [TEST]
 https://fs.uplink.kz/atameken/mono.m3u8?token=onlinetv
