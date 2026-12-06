@@ -264,6 +264,41 @@ class SourceMetadataCheckpointTests(unittest.TestCase):
         self.assertEqual(self.path.read_bytes(), original)
         self.assertEqual(list(self.path.parent.iterdir()), [self.path])
 
+    def test_baseline_detects_a_drop_and_retries_only_the_degraded_source(self):
+        baseline = self.path.with_name("known-good.json")
+        healthy = ("body", [{"url": f"https://stream.example.invalid/{i}"} for i in range(10)])
+        reduced = ("body", [{"url": "https://stream.example.invalid/0"}])
+        audit(SOURCES, baseline, reader=Mock(return_value=healthy), clock=lambda: 100)
+        pristine = baseline.read_bytes()
+        first = audit(SOURCES, self.path, baseline=baseline,
+                      reader=Mock(side_effect=[reduced, healthy]), clock=lambda: 101)
+        self.assertEqual(first["status"], "SOURCE_LOSS_REVIEW_REQUIRED")
+        self.assertEqual(first["retry_sources"], ["tr"])
+        self.assertEqual(first["source_loss_audit"]["findings"],
+                         [{"source": "tr", "reason": "SOURCE_DROP", "previous": 10, "current": 1}])
+        retry = Mock(return_value=healthy)
+        recovered = audit(SOURCES, self.path, baseline=baseline, reader=retry, clock=lambda: 102)
+        retry.assert_called_once_with(SOURCES[0]["url"])
+        self.assertEqual(recovered["status"], "METADATA_COVERAGE_COMPLETE")
+        self.assertEqual(recovered["reused_recent_metadata"], ["az"])
+        self.assertEqual(recovered["source_loss_audit"]["status"], "NO_LARGE_REGRESSION")
+        self.assertEqual(baseline.read_bytes(), pristine)
+
+    def test_baseline_must_be_complete_and_cannot_alias_the_output(self):
+        baseline = self.path.with_name("prior.json")
+        read = Mock(return_value=CONTENT)
+        with self.assertRaisesRegex(ValueError, "separate saved checkpoint"):
+            audit(SOURCES, self.path, baseline=self.path, reader=read)
+        with self.assertRaisesRegex(ValueError, "successful result for every"):
+            audit(SOURCES, self.path, baseline=baseline, reader=read)
+        audit(SOURCES, baseline, reader=Mock(side_effect=[CONTENT, OSError()]), clock=lambda: 100)
+        with self.assertRaisesRegex(ValueError, "successful result for every"):
+            audit(SOURCES, self.path, baseline=baseline, reader=read)
+        self.path.hardlink_to(baseline)
+        with self.assertRaisesRegex(ValueError, "separate saved checkpoint"):
+            audit(SOURCES, self.path, baseline=baseline, reader=read)
+        read.assert_not_called()
+
     def test_only_explicit_reviewed_target_catalogues_can_be_selected(self):
         foreign = dict(SOURCES[0], id="world", scope="world", url="https://example.invalid/world")
         configured = {"sources": SOURCES + [foreign]}
