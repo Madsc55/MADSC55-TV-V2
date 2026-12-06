@@ -104,6 +104,39 @@ class IboImportVisibilityTests(unittest.TestCase):
                 + row("YEDEKLER", "B", "https://example.org/b"))
         self.assertFalse(audit(data)["categories"]["yedekler"]["header_matches_records"])
 
+    def test_archived_observation_distinguishes_file_movement_from_device_counts(self):
+        old = (b'#EXTM3U\n#EXTINF:-1 group-title="YEDEKLER (2)",One\nhttps://example.invalid/1\n'
+               b'#EXTINF:-1 group-title="YEDEKLER (2)",Two\nhttps://example.invalid/2\n'
+               b'#EXTINF:-1 group-title="HABER (1)",Three\nhttps://example.invalid/3\n')
+        new = (old.replace(b'YEDEKLER (2)",One', b'YEDEKLER (1)",One')
+               .replace(b'YEDEKLER (2)",Two', b'HABER (2)",Two')
+               .replace(b'HABER (1)",Three', b'HABER (2)",Three'))
+        observation = {"playlist_sha256": hashlib.sha256(old).hexdigest(),
+                       "counts": {"YEDEKLER": 2, "HABER": 1}}
+        result = compare_observation(new, observation, observed_playlist=old)
+        self.assertEqual(result["device_observation"]["status"], "STALE_PLAYLIST_SHA256")
+        self.assertIsNone(result["device_observation"]["full_inventory_counts_match"])
+        comparison = result["observed_revision_comparison"]
+        self.assertEqual(comparison["observation_status_against_its_own_file"], "FULL_INVENTORY_COUNT_MATCH")
+        self.assertEqual(comparison["file_category_count_changes"], [
+            {"category": "HABER", "observed_revision_records": 1, "current_revision_records": 2, "delta": 1},
+            {"category": "YEDEKLER", "observed_revision_records": 2, "current_revision_records": 1, "delta": -1},
+        ])
+        self.assertFalse(comparison["counts_prove_current_device_import"])
+        self.assertFalse(comparison["player_cache_cause_verified"])
+        self.assertNotIn("example.invalid", json.dumps(comparison))
+        with self.assertRaisesRegex(ValueError, "does not match the observation SHA-256"):
+            compare_observation(new, observation, observed_playlist=new)
+
+    def test_equal_counts_on_different_playlist_bytes_do_not_prove_device_import(self):
+        old = b'#EXTM3U\n#EXTINF:-1 group-title="A (1)",One\nhttps://example.invalid/1\n'
+        new = old.replace(b",One", b",ONE")
+        observation = {"playlist_sha256": hashlib.sha256(old).hexdigest(), "counts": {"A": 1}}
+        result = compare_observation(new, observation, observed_playlist=old)
+        self.assertEqual(result["observed_revision_comparison"]["file_category_count_changes"], [])
+        self.assertEqual(result["device_observation"]["status"], "STALE_PLAYLIST_SHA256")
+        self.assertFalse(result["device_observation"]["device_payload_digest_verified"])
+
     def test_partial_device_counts_do_not_certify_full_inventory(self):
         data = (b"#EXTM3U\n" + row("YEDEKLER (1)", "A", "https://example.org/a") +
                 row("BELGESEL (1)", "B", "https://example.org/b"))
