@@ -545,3 +545,10 @@ OWNER ad düzenleme ve sıralama artık ilgisiz kategori başlıklarını yenide
 ### Bölüm 1 — Sıralı sistem kabulü
 
 Öncelik: 24–26 → 32–34 → 41 → 44–45. 29 ayrı engelde; güvenlik kodu, workflow ve ana liste değiştirilmez. 24–26: bozuk URL/ad, yabancı dil, radyo, DRM ve engelli kayıt uygun sağlam adayı durdurmuyor; kesinti sonrası şifreli kuyruk ve tekrarlı çalıştırma yerel senaryoda doğrulandı. 32–34: taşıma manifesti sayaç değişen diğer kanalları değil, yalnız seçilen kayıtları içerir; üretilen parça ve SHA-256 yerel olarak geri okundu. Üretim işlemi, dış erişim ve İBO cihaz kabulü yapılmadı; teknik/cihaz açıkları korunur. İkinci bölüm kapalı, yürütme manuel.
+
+### Bölüm 1 — Üretim kanıtı ve OWNER kapsamı (6 Aralık 2026)
+
+- Taşıma: #943, #944 ve #990; kopyalama: #935; logo düzenleme: #1003; kategori içi sıralama: #946. Fiziksel merge ve iki zorunlu kontrol her PR için doğrulandı. Güncel main’de SDM TV, YEDEKLER’in son kaydı. Bu kanıt bütün OWNER komutlarının üretimde test edildiği anlamına gelmez.
+- OWNER kararı: Şu anda kategori gizlenmez. Gizle/geri yükle üretim uygulaması sistem tamamlandıktan sonraya ertelendi; #1019 çevrimdışı sıra ve kayıt koruma kanıtı olarak tutulur. Başka kanal veya kategori işlemi için açık komut gerekir.
+- #41 İBO cihaz karşılaştırması: SHA-256 `57007db45e96c7d9e33e483e8d169ee54914fdd780b85cc473c59b9d8e844984`; 18.519 kayıt, 22 parça, 16 kategori, 0 bozuk kayıt. Ana liste sayaçları BELGESEL 19, YEDEKLER 1.709, ANA ARŞİV 1. Bunlar cihazdan alınmış sayılar değildir; güncel cihaz görünümü ve varsa favori davranışı ayrı doğrulanır.
+- Ana playlist, İBO kimlikleri, workflow ve güvenlik kapısı değişmedi. Bölüm 2 kilitli; saatlik görev kapalı.
