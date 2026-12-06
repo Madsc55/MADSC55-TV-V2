@@ -12,9 +12,18 @@
     "BEIN SPORTS 3 HD TR",
     "BEIN SPORTS MAX 1 HD TR",
     "S SPORT HD TR",
-    "NBA TV USA HD TR"
+    "NBA TV USA HD TR",
+    "CGTN DOCUMENTARY 576P SD",
+    "BEIN SPORTS 1 HD TR",
+    "DİSCOVERY CHANNEL HD TR",
+    "DİSCOVERY CHANNEL TR",
+    "NATİONAL GEOGRAPHİC FHD TR",
+    "NATİONAL GEOGRAPHİC HD TR",
+    "NBA TV USA HD TR",
+    "S SPORT HD TR",
+    "TİVİBU SPOR 2 HD TR"
   ],
   "operation": "move",
-  "request": "OWNER: BELGESEL 13–18 ve SPOR 23–28 sıralarındaki toplam 12 kaydı (iki uç dahil), A–Z sırası korunarak TÜRK ARŞİVİ’ne taşı.",
-  "result_sha256": "cd2f70c03ed6ec0b220db854eb245a3cf3316a46cfc6f868cd109bb7547442dc"
+  "request": "OWNER: BELGESEL 13–18, SPOR 23–28 ve bunların ULUSAL-HEPSİ ile YEDEKLER’deki 9 birebir kopyasını TÜRK ARŞİVİ’ne taşı. A–Z sırasını ve YABANCI ARŞİVİ’ni koru.",
+  "result_sha256": "b6953e247596b4d52292822dcd7fb0ef93938e8f83c6681a0085c2df19050434"
 }
