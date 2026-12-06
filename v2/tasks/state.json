@@ -2400,5 +2400,33 @@
       "device_verified": false
     },
     "section2_enabled": false
+  },
+  "section1_ibo_device_counts_20261206": {
+    "recorded_on": "2026-12-06",
+    "source": "owner-provided mobile player category screenshots",
+    "canonical_playlist_sha256": "57007db45e96c7d9e33e483e8d169ee54914fdd780b85cc473c59b9d8e844984",
+    "total_observed": 18519,
+    "observed_categories": {
+      "FAVORİLER": 65,
+      "FAVORİLER 1": 60,
+      "FAVORİLER 2": 1,
+      "ULUSAL-HEPSİ": 427,
+      "SİNEMA": 12,
+      "HABER": 84,
+      "SPOR": 29,
+      "BELGESEL": 19,
+      "ÇOCUK": 31,
+      "MÜZİK": 46,
+      "YEREL": 72,
+      "DİNİ": 22,
+      "YEDEKLER": 1709,
+      "ANA ARŞİV": 1,
+      "TÜRK ARŞİVİ": 3,
+      "YABANCI ARŞİVİ": 15938
+    },
+    "all_category_counts_match": true,
+    "device_actual_payload_digest_verified": false,
+    "playback_tested": false,
+    "favourite_interaction_tested": false
   }
 }
