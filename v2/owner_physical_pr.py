@@ -9,9 +9,11 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
+import tempfile
 import uuid
 
-from v2.playlist_parts_manager import MAX_BYTES, category, checksum, logical, split_records
+from v2.playlist_parts_manager import ROOT, MAX_BYTES, category, checksum, logical, split_records
 from v2.block2_owner_integration import bind_category_swap, parse_command
 from v2.package_a_transaction import prepare_transaction, MANUAL_ACTIONS, protected_snapshot, verified_target, mandatory_category_blocks, optional_owner_blocks
 from v2.channel_command_engine import record_name
@@ -202,12 +204,66 @@ def verify_live(client, number, expected_head, expected_base, expected_sha, payl
     return dict(status="LIVE_PR_VERIFIED", number=number, head_sha=expected_head, result_sha256=result)
 
 
-def publish(client,command,expected_sha,locked,observations,secret,output):
+def preflight_proposal(base, expected_sha, payloads, *, repo_root=ROOT):
+    """Run the unchanged main gate on the exact proposal, away from the working tree."""
+    if not SHA.fullmatch(base):
+        raise ValueError("Invalid local preflight base")
+    verify_payloads(payloads, expected_sha)
+    fixed_paths = {PLAYLIST, AUTH, PARTS + "manifest.json", *LEDGERS.values()}
+    if any(path not in fixed_paths and not PART.fullmatch(path) for path in payloads):
+        raise ValueError("Unexpected local preflight path")
+    env = {name: value for name, value in os.environ.items()
+           if name not in {"GH_TOKEN", "GITHUB_TOKEN", "V2_ARCHIVE_PASSPHRASE"}}
+    try:
+        with tempfile.TemporaryDirectory(prefix="owner-gate-") as directory:
+            checkout = Path(directory) / "base"
+            subprocess.run(["git", "clone", "--quiet", "--shared", "--no-checkout", "--",
+                            str(Path(repo_root).resolve()), str(checkout)],
+                           env=env, check=True, capture_output=True, timeout=90)
+            for args in (["checkout", "--quiet", "--detach", base],
+                         ["update-ref", "refs/remotes/origin/main", base]):
+                subprocess.run(["git", *args], cwd=checkout, env=env,
+                               check=True, capture_output=True, timeout=90)
+            if checksum((checkout / PLAYLIST).read_bytes()) != expected_sha:
+                raise ValueError("Local preflight baseline digest mismatch")
+            def proposal_path(relative):
+                target = checkout / relative
+                for node in (target, *target.parents):
+                    if node == checkout:
+                        break
+                    if node.is_symlink():
+                        raise ValueError("Local preflight refuses symbolic-link paths")
+                return target
+
+            for part in proposal_path(PARTS).glob("*.m3u"):
+                relative = part.relative_to(checkout).as_posix()
+                if PART.fullmatch(relative) and relative not in payloads:
+                    proposal_path(relative).unlink()
+            for path, data in payloads.items():
+                target = proposal_path(path)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(data)
+            env["PYTHONPATH"] = os.pathsep.join((str(checkout / "v2"), str(checkout)))
+            result = subprocess.run([sys.executable, "-m", "v2.main_actions_security_gate"],
+                                    cwd=checkout, env=env, capture_output=True, timeout=180)
+            report = json.loads(result.stdout)
+            if (result.returncode != 0 or not isinstance(report, dict) or report.get("status") != "MAIN_WORKFLOW_FILE_LOCK_PASS"
+                    or report.get("errors") != {}):
+                raise ValueError("Current production gate rejected the local proposal; no PR was opened")
+    except (OSError, subprocess.SubprocessError, json.JSONDecodeError) as exc:
+        raise ValueError("Local preflight could not run; refresh the checkout of main. No PR was opened") from exc
+
+
+def publish(client,command,expected_sha,locked,observations,secret,output, *, check_only=False):
     base,tree,paths,raw=load_base(client,expected_sha)
     archives={n:client.blob(paths[p][0]) for n,p in LEDGERS.items() if p in paths}
     payloads=build_proposal(raw,command,expected_sha,locked,observations,archives,secret,output)
     if payloads is None:
         return dict(status="NO_CHANGE")
+    preflight_proposal(base, expected_sha, payloads)
+    if check_only:
+        return dict(status="LOCAL_PREFLIGHT_PASS", base_sha256=expected_sha,
+                    result_sha256=checksum(payloads[PLAYLIST]), published=False)
     if client.head()!=base:
         raise ValueError("Main advanced before publication")
     changes=[]
@@ -245,10 +301,11 @@ def main():
     p.add_argument("--locked",type=Path,required=True)
     p.add_argument("--verified-scope",type=Path,required=True)
     p.add_argument("--output",type=Path,required=True)
+    p.add_argument("--check-only", action="store_true", help="Run local production preflight without opening a PR")
     a=p.parse_args()
     secret=os.environ.pop("V2_ARCHIVE_PASSPHRASE","")
     report=publish(GitHubOwner(),a.command_file.read_text().strip(),a.expected_sha256,a.locked.read_bytes(),
-                   json.loads(a.verified_scope.read_text()),secret,a.output)
+                   json.loads(a.verified_scope.read_text()),secret,a.output,check_only=a.check_only)
     print(json.dumps(report,ensure_ascii=False))
 
 if __name__=="__main__":
