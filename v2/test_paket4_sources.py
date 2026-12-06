@@ -46,6 +46,8 @@ class SixSourceTests(unittest.TestCase):
             dict(id="protected", country="TR", drm=" YES ", name="Protected"),
             dict(id="radio", country="TR", is_radio=1, name="Music Station"),
             dict(id="valid", country="TR", drm="false", name="Valid"),
+            dict(id="obsolete", country="TR", replaced_by="valid", name="Obsolete"),
+            dict(id="invalid-name", country="TR", name=["Invalid"]),
         ]
         index = directory_index(channels,
                                 [dict(channel=row["id"], url=url(row["id"])) for row in channels], [])

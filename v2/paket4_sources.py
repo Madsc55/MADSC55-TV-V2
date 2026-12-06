@@ -555,7 +555,7 @@ def public_lists(index):
     return urls, details
 
 def collect(index, adapters=None, *, blocked=None, excluded_urls=None, feed_metadata=None):
-    from v2.owner_metadata_filter import excluded_metadata, valid_stream_url
+    from v2.owner_metadata_filter import eligible_catalogue_channel, excluded_metadata, valid_stream_url
     from hashlib import sha256
     blocked = set(blocked or ())
     excluded_urls = set(excluded_urls or ())
@@ -576,14 +576,16 @@ def collect(index, adapters=None, *, blocked=None, excluded_urls=None, feed_meta
                 if not valid_stream_url(url):
                     invalid_urls += 1
                     continue
-                if url in excluded_urls or sha256(url.encode()).hexdigest() in blocked or url not in index[1] or len(index[1][url])!=1:
+                if url in excluded_urls or sha256(url.encode()).hexdigest() in blocked:
                     continue
-                cid,_=next(iter(index[1][url]))
-                channels=index[0].get(cid,[])
-                if len(channels)!=1 or channels[0].get("is_nsfw") or channels[0].get("closed") or excluded_metadata(channels[0]) or excluded_metadata((feed_metadata or {}).get(url, {})):
+                channel = eligible_catalogue_channel(index, url)
+                if channel is None:
                     continue
-                if not target_stream(channels[0], url, feed_metadata):
-                    if diaspora_hint(channels[0]):
+                feed = (feed_metadata or {}).get(url, {})
+                if excluded_metadata(feed) or feed.get("ambiguous_catalogue_feed"):
+                    continue
+                if not target_stream(channel, url, feed_metadata):
+                    if diaspora_hint(channel):
                         review.add(sha256(url.encode()).hexdigest())
                     continue
                 sources[url].add(name)

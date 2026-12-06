@@ -50,6 +50,29 @@ def valid_stream_url(value):
         return False
 
 
+def eligible_catalogue_channel(index, url):
+    """Return one current, well-formed TV identity for this exact catalogue URL.
+
+    Country/language and independent publisher proof are separate decisions.
+    """
+    if not valid_stream_url(url):
+        return None
+    claims = index[1].get(url, ())
+    if len(claims) != 1:
+        return None
+    channel_id, _ = next(iter(claims))
+    rows = index[0].get(channel_id, ())
+    if len(rows) != 1:
+        return None
+    row = rows[0]
+    name = row.get("name")
+    if (not isinstance(name, str) or not name.strip()
+            or row.get("is_nsfw") or row.get("closed")
+            or row.get("replaced_by") or excluded_metadata(row)):
+        return None
+    return row
+
+
 def normalized(value):
     text = unicodedata.normalize("NFKD", str(value or "").casefold().replace("ı","i"))
     return "".join(c for c in text if not unicodedata.combining(c))

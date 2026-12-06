@@ -38,6 +38,49 @@ class DiscoveryOfflineRegression(unittest.TestCase):
         self.assertLess(gate, write)
         self.assertIn('Snapshot blocked: source-loss regression requires review', body)
 
+    def test_permanent_source_failures_do_not_retry(self):
+        import socket
+        from urllib.error import HTTPError, URLError
+        from unittest.mock import patch
+        import discover as module
+
+        url = "https://example.invalid/list.m3u"
+        for error in (HTTPError(url, 403, "Forbidden", {}, None),
+                      URLError(socket.gaierror(socket.EAI_NONAME, "No host")),
+                      ValueError("Source too large")):
+            with self.subTest(error=type(error)), patch.object(
+                    module, "fetch", side_effect=error) as request, patch.object(module.time, "sleep") as sleep:
+                with self.assertRaises(type(error)):
+                    module.read_source(url)
+                request.assert_called_once_with(url)
+                sleep.assert_not_called()
+
+    def test_transient_source_failure_honours_wait_and_preserves_rows(self):
+        from urllib.error import HTTPError
+        from unittest.mock import patch
+        import discover as module
+
+        url = "https://example.invalid/list.m3u"
+        data = playlist(("tr.fixture", "TR", "Fixture", "https://example.invalid/tv.m3u8"))
+        with patch.object(module, "fetch", side_effect=[
+                HTTPError(url, 503, "Unavailable", {"Retry-After": "9"}, None),
+                data]) as request, patch.object(module.time, "sleep") as sleep:
+            content, rows = module.read_source(url)
+            self.assertEqual(content, data)
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(request.call_count, 2)
+            sleep.assert_called_once_with(9)
+
+    def test_transient_failure_has_bounded_attempts(self):
+        from unittest.mock import patch, call
+        import discover as module
+
+        with patch.object(module, "fetch", side_effect=TimeoutError) as request, patch.object(module.time, "sleep") as sleep:
+            with self.assertRaises(TimeoutError):
+                module.read_source("https://example.invalid/list.m3u")
+            self.assertEqual(request.call_count, 3)
+            self.assertEqual(sleep.call_args_list, [call(1), call(2)])
+
     def test_world_turkey_metadata(self):
         self.assertTrue(turkish_candidate({"name":"Turkey Live TV", "group":"World", "tvg_id":""}, "world"))
         self.assertTrue(turkish_candidate({"name":"TRT Haber", "group":"News", "tvg_id":""}, "world"))

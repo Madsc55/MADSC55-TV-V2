@@ -338,8 +338,12 @@ def directory_match(row, index):
     expected = cid + ("@" + fid if fid else "")
     if row["tvg_id"] and row["tvg_id"] != expected:
         return None
-    labels = {c.get("name")} | {n for n in (c.get("alt_names") or []) if isinstance(n,str)}
-    labels = {n.strip() for n in labels if isinstance(n,str) and n.strip()}
+    aliases = c.get("alt_names")
+    if isinstance(aliases, str):
+        aliases = (aliases,)
+    elif not isinstance(aliases, (list, tuple, set)):
+        aliases = ()
+    labels = {n.strip() for n in (c.get("name"), *aliases) if isinstance(n,str) and n.strip()}
     if not labels:
         return None
     logos = {l["url"] for l in by_logo[cid] if l.get("in_use") is True
