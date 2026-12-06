@@ -67,6 +67,17 @@ class ChannelCommandEngineTests(unittest.TestCase):
                          ["TRT 3", "TRT 1", "TRT 2"])
         self.assertEqual(len(split_records(ordered)[1]), len(split_records(favorite)[1]))
 
+    def test_reorder_preserves_both_selected_and_unrelated_record_bytes(self):
+        raw = SAMPLE.replace(b"YEDEKLER (1107)", b"YEDEKLER")
+        _, before, _ = grouped(raw)
+        out, _, _ = run(raw, "reorder", source="YEDEKLER",
+                        channels=[{"position": 4}], position=1)
+        _, after, _ = grouped(out)
+        group = key("YEDEKLER")
+        self.assertEqual(after[group], before[group][-1:] + before[group][:-1])
+        self.assertEqual({k: v for k, v in after.items() if k != group},
+                         {k: v for k, v in before.items() if k != group})
+
     def test_move_backup_ordinal_to_news_without_deleting(self):
         out, _, report = run(SAMPLE, "move", source="YEDEKLER",
                              target="HABER", channels=[{"position": 4}], position=1)
@@ -76,6 +87,8 @@ class ChannelCommandEngineTests(unittest.TestCase):
         self.assertEqual(report["deleted"], 0)
         self.assertIn('YEDEKLER (3)', out.decode())
         self.assertIn('HABER (3)', out.decode())
+        self.assertEqual(grouped(out)[1][key("YABANCI ARŞİVİ")],
+                         grouped(SAMPLE)[1][key("YABANCI ARŞİVİ")])
 
     def test_move_consecutive_backup_range_to_archive_without_loss(self):
         out, _, report = run(SAMPLE, "move", source="YEDEKLER",

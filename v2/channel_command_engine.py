@@ -208,12 +208,15 @@ def resolve_selectors(buckets, command):
     return selected
 
 
-def _retag_and_recount(buckets, labels):
+def _retag_and_recount(buckets, labels, *, groups=None):
     counts = {group: len(records) for group, records in buckets.items()}
     if any(not count for count in counts.values()):
         raise ValueError("Empty categories are forbidden: keep category inventory")
     out = []
     for group, records in buckets.items():
+        if groups is not None and group not in groups:
+            out.extend(records)
+            continue
         label = labels[group] + " (" + str(counts[group]) + ")"
         out.extend(set_label(record, label) for record in records)
     return out, counts
@@ -231,7 +234,8 @@ def operate(data, command, statuses=None):
     if "format_backup_names" in command and (action != "recount" or command["format_backup_names"] is not True):
         raise ValueError("Backup name formatting must be explicitly authorized under recount")
     header, buckets, labels = grouped(data)
-    before = {labels[k]: len(v) for k, v in buckets.items()}
+    original_counts = {k: len(v) for k, v in buckets.items()}
+    before = {labels[k]: count for k, count in original_counts.items()}
     if "sort_alphabetical" in command:
         if action != "reorder" or command["sort_alphabetical"] is not True:
             raise ValueError("Invalid alphabetical reorder")
@@ -289,7 +293,8 @@ def operate(data, command, statuses=None):
                 buckets[group].pop(ordinal - 1)
             if action != "reorder" and any(group == target_id for group, _, _ in selected):
                 raise ValueError("Use reorder for channels already in target category")
-            insert = [set_label(record, labels[target_id]) for _, _, record in selected]
+            insert = [record if action == "reorder" else set_label(record, labels[target_id])
+                      for _, _, record in selected]
         elif action == "copy":
             if not key(labels[target_id]).startswith(key("FAVORİLER")):
                 raise ValueError("Copy is restricted to existing FAVORİLER categories")
@@ -319,7 +324,9 @@ def operate(data, command, statuses=None):
         backups_id = lookup_category("YEDEKLER", buckets)
         selected = [(backups_id, i, rec) for i, rec in enumerate(buckets[backups_id], 1)]
         buckets[backups_id] = [rename_backup_display(rec) for rec in buckets[backups_id]]
-    rebuilt, after = _retag_and_recount(buckets, labels)
+    changed_counts = {g for g, rows in buckets.items() if len(rows) != original_counts[g]}
+    rebuilt, after = _retag_and_recount(
+        buckets, labels, groups=None if action == "recount" else changed_counts)
     output = header + b"".join(rebuilt)
     old_records = split_records(data)[1]
     new_records = split_records(output)[1]
