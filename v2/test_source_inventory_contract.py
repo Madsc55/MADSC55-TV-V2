@@ -67,6 +67,9 @@ class SourcePlatformInventoryContract(unittest.TestCase):
         self.assertEqual(rows["gitea"]["adapter_status"], "NO_ADAPTER_LISTED")
         self.assertEqual(rows["statically"]["setup_fixture_status"], "HTTP_301")
         self.assertEqual(rows["codeberg"]["adapter_status"], "EXISTING_UNVERIFIED")
+        self.assertEqual(rows["gitlab-pages"]["setup_fixture_status"], "SETUP_FIXTURE_OK")
+        self.assertEqual(rows["pastebin"]["fixture_scope"], "API_DOCUMENTATION_ONLY")
+        self.assertEqual(rows["pastebin"]["adapter_status"], "NO_ADAPTER_LISTED")
         self.assertTrue(all(not r["channel_search_verified"] for r in rows.values()))
         self.assertEqual({r["id"] for r in data["configured_catalogues"]},
                          {r["id"] for r in json.loads(CONFIG.read_text())["sources"]})
@@ -74,6 +77,27 @@ class SourcePlatformInventoryContract(unittest.TestCase):
         for row in rows.values():
             if row.get("existing_adapter_file"):
                 self.assertTrue((ROOT.parent / row["existing_adapter_file"]).is_file())
+
+    def test_setup_receipts_reject_mismatched_endpoint_and_scope(self):
+        import sys
+        sys.path.insert(0, str(ROOT.parent))
+        from v2.source_platform_inventory import inventory, read, RECEIPTS
+        original = read(RECEIPTS[0])
+        with self.assertRaisesRegex(ValueError, "neutral provider"):
+            inventory(receipts=[dict(original, channel_search_ran=True)])
+        original["results"][0]["endpoint"] = "https://example.invalid/"
+        with self.assertRaisesRegex(ValueError, "fixed endpoint"):
+            inventory(receipts=[original])
+
+    def test_neutral_archive_fixture_requires_exact_nested_identity(self):
+        import sys
+        sys.path.insert(0, str(ROOT.parent))
+        from v2.source_provider_setup import response_matches
+        match = lambda body: response_matches("archive-item", "identifier", "opensource",
+                                              "application/json", body)
+        self.assertTrue(match(b'{"metadata":{"identifier":"opensource"}}'))
+        self.assertFalse(match(b'{"identifier":"opensource"}'))
+        self.assertFalse(match(b'{"metadata":{"identifier":"other"}}'))
 
 
 if __name__ == "__main__":

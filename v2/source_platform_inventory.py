@@ -7,9 +7,13 @@ import json
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from .source_provider_setup import FIXTURES
+
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "v2" / "config"
-RECEIPT = ROOT / "v2" / "reports" / "non-tv-provider-setup-20261206.json"
+REPORTS = ROOT / "v2" / "reports"
+RECEIPTS = (REPORTS / "non-tv-provider-setup-20261206.json",
+            REPORTS / "non-tv-provider-setup-expansion-20261206.json")
 PHASES = ("source_inventory", "source_adapter_setup_and_verification",
           "channel_discovery_after_system_completion")
 
@@ -18,21 +22,27 @@ def read(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def inventory(platforms=None, catalogues=None, receipt=None):
+def inventory(platforms=None, catalogues=None, receipts=None):
     if platforms is None:
         platforms = read(CONFIG / "source_platforms.json")["platforms"]
     if catalogues is None:
         catalogues = read(CONFIG / "sources.json")["sources"]
-    if receipt is None:
-        receipt = read(RECEIPT)
+    if receipts is None:
+        receipts = [read(path) for path in RECEIPTS]
     facts = {}
-    if (receipt.get("scope") == "NON_TV_PROVIDER_SETUP_ONLY"
-            and receipt.get("channel_search_ran") is False
-            and receipt.get("stream_requested") is False):
+    for receipt in receipts:
+        if (receipt.get("scope") != "NON_TV_PROVIDER_SETUP_ONLY"
+                or receipt.get("channel_search_ran") is not False
+                or receipt.get("stream_requested") is not False):
+            raise ValueError("Receipt is not a neutral provider setup check")
         for result in receipt["results"]:
-            if result["provider"] in facts:
+            provider = result["provider"]
+            if provider in facts:
                 raise ValueError("Duplicate fixture receipt")
-            facts[result["provider"]] = result["status"]
+            fixture = FIXTURES.get(provider)
+            if fixture is None or (result["endpoint"], result["check"]) != fixture[:2]:
+                raise ValueError("Receipt does not match the fixed endpoint and check")
+            facts[provider] = result["status"]
     ids, fixtures, rows = set(), set(), []
     for row in platforms:
         key = row["id"]
