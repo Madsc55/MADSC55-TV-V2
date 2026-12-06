@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
 """Offline fixtures for V2 discovery regressions. No network or playlist writes."""
 import hashlib
+import json
+from pathlib import Path
+import sys
+import tempfile
 import unittest
+from unittest.mock import patch
 from discover import entries, discover, turkish_candidate
 
 def playlist(*items):
@@ -80,6 +85,64 @@ class DiscoveryOfflineRegression(unittest.TestCase):
                 module.read_source("https://example.invalid/list.m3u")
             self.assertEqual(request.call_count, 3)
             self.assertEqual(sleep.call_args_list, [call(1), call(2)])
+
+    def test_http_success_without_inventory_is_not_retried_or_counted(self):
+        import discover as module
+
+        url = "https://example.invalid/list.m3u"
+        for body in ("<html>Unavailable</html>", "#EXTM3U\n",
+                     "#EXTM3U\n#EXT-X-TARGETDURATION:5\n#EXTINF:5,segment\nhttps://example.invalid/media.ts\n",
+                     "#EXTINF:-1,Empty host\nhttps:///stream\n"):
+            with (self.subTest(body=body),
+                  patch.object(module, "fetch", return_value=body) as fetch,
+                  patch.object(module.time, "sleep") as sleep):
+                with self.assertRaises(module.NoChannelInventory):
+                    module.read_source(url)
+                fetch.assert_called_once_with(url)
+                sleep.assert_not_called()
+
+    def test_source_error_and_recovery_keep_saved_baseline(self):
+        import discover as module
+
+        url = "https://example.invalid/list.m3u"
+        data = playlist(("example.tr", "TR", "Fixture", "https://example.invalid/live.m3u8"))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            live, config, baseline, output = (root / f for f in ("live.m3u", "sources.json", "prior.json", "current.json"))
+            live.write_text("#EXTM3U\n")
+            config.write_text(json.dumps({"sources": [{"url": url, "id": "fixture", "scope": "TR"}]}))
+            old = json.dumps({"source_audit": [{"source": "fixture", "distinct_stream_urls": 1}]})
+            baseline.write_text(old)
+            with (patch.object(module, "LIVE", live), patch.object(module, "SOURCES", config),
+                  patch.object(module, "DYNAMIC", root / "not-present.json"), patch.object(module, "OUTPUT", output),
+                  patch.object(sys, "argv", ["discover.py", "--previous-report", str(baseline)])):
+                with patch.object(module, "fetch", return_value="<html>Proxy error</html>"):
+                    with self.assertRaisesRegex(SystemExit, "Source-loss regression"):
+                        module.main()
+                failed = json.loads(output.read_text())
+                self.assertEqual(failed["source_count"], 0)
+                self.assertEqual(failed["source_audit"][0]["error"], "NoChannelInventory")
+                self.assertEqual(failed["source_loss_audit"]["findings"][0]["reason"], "FETCH_FAILED")
+                self.assertEqual(baseline.read_text(), old)
+                with patch.object(module, "fetch", return_value=data):
+                    module.main()
+                recovered = json.loads(output.read_text())
+                self.assertEqual(recovered["source_loss_audit"]["status"], "NO_LARGE_REGRESSION")
+                self.assertEqual(recovered["source_count"], 1)
+                self.assertEqual(baseline.read_text(), old)
+                with (patch.object(sys, "argv", ["discover.py", "--previous-report", str(output)]),
+                      patch.object(module, "fetch") as fetch, self.assertRaises(SystemExit) as exc):
+                    module.main()
+                self.assertEqual(exc.exception.code, 2)
+                fetch.assert_not_called()
+                self.assertEqual(json.loads(output.read_text()), recovered)
+
+    def test_display_comma_does_not_change_identity_or_read_name_as_metadata(self):
+        data = '#EXTM3U\n#EXTINF:-1 tvg-name="News, Local" group-title="TR",News, Local tvg-id="fake"\nhttps://example.invalid/news\n'
+        [row] = list(entries(data))
+        self.assertEqual(row["name"], 'News, Local tvg-id="fake"')
+        self.assertEqual(row["group"], "TR")
+        self.assertEqual(row["tvg_id"], "")
 
     def test_world_turkey_metadata(self):
         self.assertTrue(turkish_candidate({"name":"Turkey Live TV", "group":"World", "tvg_id":""}, "world"))
