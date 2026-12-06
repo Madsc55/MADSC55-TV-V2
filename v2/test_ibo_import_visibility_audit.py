@@ -181,6 +181,27 @@ class IboImportVisibilityTests(unittest.TestCase):
         self.assertFalse(report["player_count_cause_verified"])
         self.assertFalse(report["metadata_repeats_are_ibo_parser_proof"])
 
+    def test_cross_category_ids_distinguish_same_and_different_streams(self):
+        def identified(group, name, url, tvg_id):
+            attrs = f'tvg-id="{tvg_id}" group-title='.encode()
+            return row(group, name, url).replace(b"group-title=", attrs, 1)
+        records = [
+            identified("HABER (2)", "A", "https://example.org/a", "shared"),
+            identified("HABER (2)", "B", "https://example.org/b", "copied"),
+            identified("YEDEKLER (2)", "C", "https://example.org/c", "SHARED"),
+            identified("YEDEKLER (2)", "B", "https://example.org/b", "copied"),
+        ]
+        result = audit(b"#EXTM3U\n" + b"".join(records))
+        review = result["cross_category_tvg_id_review"]
+        self.assertEqual(review["groups"], 2)
+        self.assertEqual(review["groups_same_stream_url"], 1)
+        self.assertEqual(review["groups_distinct_stream_urls"], 1)
+        examples = review["examples"]
+        self.assertEqual([x["position"] for x in examples[0]["records"]], [1, 3])
+        self.assertEqual(examples[0]["records"][1]["record_sha256"], hashlib.sha256(records[2]).hexdigest())
+        self.assertNotIn("https://", json.dumps(review))
+        self.assertFalse(result["player_count_cause_verified"])
+
     def test_blank_metadata_is_not_flagged_as_duplicate(self):
         data = (b"#EXTM3U\n"
                 + row("🌍 BELGESEL (2)", "A", "https://example.org/a")
