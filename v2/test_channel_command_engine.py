@@ -135,13 +135,27 @@ class ChannelCommandEngineTests(unittest.TestCase):
         out, statuses, report = run(raw, "recount", format_backup_names=True)
         self.assertEqual(statuses, {})
         self.assertEqual(report["before_total"], report["after_total"])
-        self.assertEqual(names_in(out, "YEDEKLER")[-1], "SÖZLÜ TV 1080P FHD")
+        self.assertEqual(names_in(out, "YEDEKLER")[-1], "SÖZLÜ TV 1080P")
         self.assertEqual(names_in(out, "HABER"), ["News A", "News B"])
         self.assertEqual(Counter(map(record_url, split_records(out)[1])),
                          Counter(map(record_url, split_records(raw)[1])))
         with self.assertRaisesRegex(ValueError, "explicitly authorized"):
             run(raw, "move", format_backup_names=True, source="YEDEKLER",
                 target="ANA ARŞİV", channels=[{"position": 1}])
+
+    def test_resolution_formatting_does_not_invent_quality(self):
+        from channel_command_engine import format_backup_display
+        for source, expected in (
+            ("TRT 1 (1080p)", "TRT 1 1080P"),
+            ("TRT 1 900p", "TRT 1 900P"),
+            ("TRT 1 576i", "TRT 1 576I"),
+            ("TRT 1 2160p", "TRT 1 2160P"),
+            ("TRT 1 720p HD", "TRT 1 720P HD"),
+            ("TRT 1", "TRT 1"),
+        ):
+            with self.subTest(source=source):
+                self.assertEqual(format_backup_display(source), expected)
+                self.assertEqual(format_backup_display(expected), expected)
 
     def test_recount_only_corrects_stale_category_labels(self):
         out, _, _ = run(SAMPLE, "recount")
