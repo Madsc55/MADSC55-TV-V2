@@ -38,6 +38,7 @@ def audit(data: bytes, observed=None) -> dict:
     urls_by_group = defaultdict(set)
     global_urls = defaultdict(list)
     metadata_by_group = defaultdict(list)
+    records_by_tvg_id = defaultdict(list)
     malformed = []
     for index, record in enumerate(records, 1):
         try:
@@ -81,10 +82,13 @@ def audit(data: bytes, observed=None) -> dict:
             match = re.search(r'(?<![a-z-])' + re.escape(name) +
                               r'="([^"]*)"', header_text, re.I)
             return match.group(1).strip() if match else ""
+        tvg_id = attr("tvg-id")
+        if tvg_id:
+            records_by_tvg_id[tvg_id.casefold()].append((index, ident, url))
         metadata_by_group[ident].append({
             "name": name,
             "tvg_name": attr("tvg-name"),
-            "tvg_id": attr("tvg-id"),
+            "tvg_id": tvg_id,
             "tvg_logo": attr("tvg-logo"),
         })
 
@@ -125,6 +129,30 @@ def audit(data: bytes, observed=None) -> dict:
             "metadata_repeated_display_name": collision_summary(metadata_by_group[ident], "name"),
         }
 
+    cross_category_ids = [
+        (rows, len({group for _, group, _ in rows}), len({url for _, _, url in rows}))
+        for rows in records_by_tvg_id.values()
+        if len({group for _, group, _ in rows}) > 1
+    ]
+    cross_category_ids.sort(key=lambda item: (-item[2], -item[1], item[0][0][0]))
+    cross_category_id_review = {
+        "groups": len(cross_category_ids),
+        "groups_same_stream_url": sum(urls == 1 for _, _, urls in cross_category_ids),
+        "groups_distinct_stream_urls": sum(urls > 1 for _, _, urls in cross_category_ids),
+        "examples": [
+            {
+                "category_count": group_count,
+                "distinct_stream_urls": url_count,
+                "record_count": len(rows),
+                "records": [
+                    {"position": position, "category": categories[group]["label"],
+                     "record_sha256": hashlib.sha256(records[position - 1]).hexdigest()}
+                    for position, group, _ in rows[:12]
+                ],
+            }
+            for rows, group_count, url_count in cross_category_ids[:10]
+        ],
+    }
     shared = sum(len(groups) > 1 for groups in global_urls.values())
     cross = sum(len(set(groups)) > 1 for groups in global_urls.values())
     return {
@@ -134,6 +162,7 @@ def audit(data: bytes, observed=None) -> dict:
         "categories": categories,
         "shared_url_groups_anywhere": shared,
         "cross_category_url_groups": cross,
+        "cross_category_tvg_id_review": cross_category_id_review,
         "malformed_records": malformed,
         "player_count_cause_verified": False,
         "metadata_repeats_are_ibo_parser_proof": False,
@@ -228,7 +257,7 @@ def main():
     args = parser.parse_args()
     before = args.playlist.read_bytes()
     digest = hashlib.sha256(before).hexdigest()
-    observed = json.loads(args.observed_json)
+    observed = load_observation(args.observed_json)
     if args.issue_693:
         observed = NOV23_PLAYER_COUNTS if digest == NOV23_PLAYLIST_SHA256 else {}
     result = (compare_observation(before, load_observation(args.observation_file.read_text(encoding="utf-8")))

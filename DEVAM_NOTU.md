@@ -29,6 +29,10 @@ Sahibin açık yeni emri olmadan başlamaz. Gerçek video/ses/dil/altyazı ASR/O
 
 ---
 
+## 6 Aralık 2026 — Madde 41: İBO kimlik çakışması denetimi
+
+Ana dosya SHA-256 57007db45e96c7d9e33e483e8d169ee54914fdd780b85cc473c59b9d8e844984. 18.519 kayıt, 16 kategori, 0 ayrıştırma hatası. Birden fazla kategoride ortak TVG-ID taşıyan 152 gruptan 89'u aynı yayın adresine, 63'ü farklı adreslere bağlı. Rapor sınırlı örneklerde kategori, sıra ve kayıt SHA-256 gösterir; ham yayın adresi yok. Tekrarlanan JSON ölçüm alanları iki CLI girişinde de reddedilir. 31 odak testi ve toplu test geçti. Liste, kimlikler ve EPG değişmedi. İBO cihaz davranışı ve 41. maddenin gerçek kabulü açık.
+
 ## 6 Aralık 2026 — Madde 33: OWNER kategori geri yüklemesinde sıra koruması
 
 Yeni şifreli kategori kayıtları gizleme anındaki sırayı ve sonraki kategori kimliğini saklar. Sonraki kategori mevcutsa geri yüklenen grup onun önüne döner. Aksi halde kayıtlı sıra kullanılır. Eski arşiv biçimi ekleme davranışıyla uyumlu. Tek ve birden fazla gizli kategori için çevrimdışı geri dönüşte kayıt baytları ve sıralama eşleşti. 27 odak testi ve toplu test geçti. Üretim komutu, ana liste değişikliği ve İBO cihaz denetimi yapılmadı; 33. maddenin fiziksel kabulü açık.
