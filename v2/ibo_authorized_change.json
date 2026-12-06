@@ -1,16 +1,15 @@
 {
-  "base_sha256": "509fdf0270e2bef304eb182f81e822f54c94044f6ad598da2dbae0895075d986",
+  "base_sha256": "aff50e93523b6d93230fbd7c054eb402d4e5f6dca2b30ddec95f2244072dad0b",
   "channels": [
-    "BBC EARTH TURKIYE",
-    "BEGEN TV",
-    "BEIN BOX OFFICE 2 HD TR",
-    "BEIN MOVIES TURK",
-    "BEIN MOVIES TURK",
-    "BEIN SPORTS 1 HD",
-    "BEIN SPORTS 2 HD",
-    "BEIN SPORTS 3 HD"
+    "BEIN BOX OFFİCE 3 HD TR",
+    "BEIN BOX OFFİCE 1 HD TR",
+    "BEIN BOX OFFİCE 2 HD TR",
+    "DİZİSMART PREMİUM HD TR",
+    "SİNEMA TV HD TR",
+    "BEIN SERİES 2 HD TR",
+    "BEIN MOVİES PREMİERE HD TR"
   ],
   "operation": "move",
-  "request": "OWNER: YEDEKLER kategorisindeki 30–37. sıradaki sekiz kaydı (iki uç dahil), mevcut sıralarıyla TÜRK ARŞİVİ sonuna taşı.",
-  "result_sha256": "aff50e93523b6d93230fbd7c054eb402d4e5f6dca2b30ddec95f2244072dad0b"
+  "request": "OWNER: SİNEMA kategorisindeki 6–12. sıradaki yedi kaydı (iki uç dahil), mevcut sıralarıyla TÜRK ARŞİVİ sonuna taşı.",
+  "result_sha256": "65e6d9052e4504a956772e83fb771d79578127bc1415fd5cc4c99ae152d947c2"
 }
