@@ -7,6 +7,8 @@ import pathlib
 import re
 import urllib.parse
 
+RECORD_DIRECTIVES = ("#EXTVLCOPT", "#KODIPROP", "#EXTHTTP", "#EXTGRP", "#EXT-X-")
+
 def parse(text):
     text = text.lstrip("\ufeff")
     if not text.splitlines() or text.splitlines()[0].strip() != "#EXTM3U":
@@ -20,6 +22,8 @@ def parse(text):
             continue
         if line.startswith("#EXTM3U"):
             raise ValueError("unexpected M3U header inside playlist")
+        if line.upper().startswith(RECORD_DIRECTIVES):
+            raise ValueError("unsupported record directive; packaging would discard playlist metadata")
         if line.startswith("#EXTINF") and not line.startswith("#EXTINF:"):
             raise ValueError("malformed EXTINF directive")
         if line.startswith("#EXTINF:"):
@@ -91,23 +95,47 @@ def package(text, target, evidence):
                 or not isinstance(proof.get("audio"), str) or not proof["audio"].strip()):
             raise ValueError("missing real video/audio evidence for selected record")
     result = "#EXTM3U\n" + "".join(a + "\n" + b + "\n" for a,b in selected)
-    return result, {"target":target,"records":len(selected),"sha256":hashlib.sha256(result.encode()).hexdigest(),"status":"EVIDENCE_GATED"}
+    return result, {
+        "target": target, "records": len(selected), "sha256": hashlib.sha256(result.encode()).hexdigest(),
+        "source_sha256": hashlib.sha256(text.encode()).hexdigest(), "status": "EVIDENCE_GATED",
+        "device_playback_certified": False,
+    }
+
+
+def verify_package(text, target, evidence, output, manifest):
+    """Check exact bytes and source binding, not IBO import or AV playback."""
+    expected, expected_manifest = package(text, target, evidence)
+    if not isinstance(manifest, dict) or manifest != expected_manifest:
+        raise ValueError("package manifest does not match the selected source or target")
+    if output != expected.encode("utf-8"):
+        raise ValueError("package bytes or channel order differ from the manifest")
+    return {**expected_manifest, "status": "OFFLINE_PACKAGE_EXACT_MATCH"}
+
 
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--playlist",type=pathlib.Path,required=True)
     ap.add_argument("--evidence",type=pathlib.Path,required=True)
     ap.add_argument("--target",type=int,choices=[1000,2000],required=True)
-    ap.add_argument("--output",type=pathlib.Path,required=True)
+    mode = ap.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--output", type=pathlib.Path)
+    mode.add_argument("--verify-output", type=pathlib.Path)
+    ap.add_argument("--manifest", type=pathlib.Path, help="Saved JSON report from package creation")
     args=ap.parse_args()
-    if args.output.resolve() == args.playlist.resolve() or args.output.exists():
+    if bool(args.verify_output) != bool(args.manifest):
+        ap.error("--verify-output and --manifest must be supplied together")
+    if args.output and (args.output.resolve() == args.playlist.resolve() or args.output.exists()):
         raise SystemExit("refusing to overwrite existing playlist/output")
-    text=args.playlist.read_text(encoding="utf-8-sig")
-    evidence=json.loads(args.evidence.read_text(encoding="utf-8"))
-    content,report=package(text,args.target,evidence)
-    args.output.parent.mkdir(parents=True,exist_ok=True)
-    with args.output.open("x", encoding="utf-8") as output:
-        output.write(content)
+    text = args.playlist.read_bytes().decode("utf-8")
+    evidence = json.loads(args.evidence.read_text(encoding="utf-8"))
+    if args.verify_output:
+        manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
+        report = verify_package(text, args.target, evidence, args.verify_output.read_bytes(), manifest)
+    else:
+        content, report = package(text, args.target, evidence)
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        with args.output.open("xb") as output:
+            output.write(content.encode("utf-8"))
     print(json.dumps(report,ensure_ascii=False))
 if __name__=="__main__":
     main()
