@@ -75,8 +75,8 @@
     {
       "file": "0012.m3u",
       "group": "YEDEKLER",
-      "records": 1353,
-      "sha256": "43451815d3895e0d08be75aee83e6722257512f87e5ca7142ae600d7f9c57ae3"
+      "records": 1354,
+      "sha256": "4a2cd5a8bbbad732bf7cece655e7a66f05a4b38f16baa8989da70fef545a03ef"
     },
     {
       "file": "0013.m3u",
@@ -86,9 +86,9 @@
     },
     {
       "file": "0014.m3u",
-      "group": "TÜRK ARŞİVİ (419)",
-      "records": 419,
-      "sha256": "cba2f7f9fff1f49a88602e8f21218df7fd0b373f22ccfaacaeb16cfb368b8f3b"
+      "group": "TÜRK ARŞİVİ (418)",
+      "records": 418,
+      "sha256": "d04e95db1cb3b71021551e7c11c366ccdcf912e138fb02f226f082ab4a05ffcb"
     },
     {
       "file": "0015.m3u",
@@ -134,7 +134,7 @@
     }
   ],
   "header_hex": "234558544d33550a",
-  "source_sha256": "b80da7fbbe86d00e36f770f3feb869363df291922e1b6210ab940d06c4d3ae01",
+  "source_sha256": "b6953e247596b4d52292822dcd7fb0ef93938e8f83c6681a0085c2df19050434",
   "total_records": 18519,
   "version": 1
 }
