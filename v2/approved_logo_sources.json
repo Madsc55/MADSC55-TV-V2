@@ -444,6 +444,150 @@
       "logo_url": "https://www.yoltv.com/wp-content/uploads/2025/02/yol-logo-png.webp",
       "logo_sha256": "63451db5c103aaa6d40024d81aa11b2b452bfeb3430a3331c9a53df437775c89",
       "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "e9af37213163912b5f47167d3d86e2b60fdc0c390dfe98c3898e13856b1a521a": {
+      "name": "24 TV",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "2f7b7edefb1a5153e44cc176a6b9d876da62beb8f363564731d3864c668ef567",
+      "publisher_page": "https://www.turkmedya.com.tr/",
+      "logo_url": "https://www.turkmedya.com.tr/assets/img/logo/logo_24tv.png",
+      "logo_sha256": "2314d82845b7467d82568a5050291006c2a0082d7907a2cf2d4eb8e79ab8a146",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "09b81f90a8974c31c6dca2b45dfbf66011b758fc57ba6379bcc5ba5f5dcffea5": {
+      "name": "EURO D",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "9123aba03b3146be669688b9f9368b3774cf9ec423153358a619f1014e3d145f",
+      "publisher_page": "https://eurod.kanald.com.tr/",
+      "logo_url": "https://eurod.kanald.com.tr/assets/img/logo.v5.png",
+      "logo_sha256": "8417b01da255b49dbeebb4b91c9242bcff9d37ad4f4e4bc98a246942252054db",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "a2e0936f61f5f998b2d7d280bfcd21282b53c8bb10551fc2cbf6438785364638": {
+      "name": "EURO D",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "56d9c38f091d9365d2f433bfaa0c0fed2b7fb9cdad7dc5765a059f6cd7516beb",
+      "publisher_page": "https://eurod.kanald.com.tr/",
+      "logo_url": "https://eurod.kanald.com.tr/assets/img/logo.v5.png",
+      "logo_sha256": "8417b01da255b49dbeebb4b91c9242bcff9d37ad4f4e4bc98a246942252054db",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "4a638c17ff5b54158b42f869a624ac49c9d78e95f725f3bdc5a3cb023a9d013d": {
+      "name": "EUROSTAR",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "f02c2291c77b1fb57254e33015db9fa357d34063c9c7a8da971a3ba71af4385d",
+      "publisher_page": "https://www.eurostartv.com.tr/",
+      "logo_url": "https://www.eurostartv.com.tr/img/logo.png",
+      "logo_sha256": "22493eadfb74ca9aca8e218ef876a4ce17086fc37ec36d64a555c8affec3ca58",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "f16b3db2a3ac80ca1bdf6eadfb279390f2bf14f67e95f97f3ab85c0bd589b168": {
+      "name": "HT SPOR",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "2ac2082264643c433841a27dd05b609648a3c566831afdeccab9b65c5bf2f8ca",
+      "publisher_page": "https://www.htspor.com/",
+      "logo_url": "https://www.htspor.com/images/manifest/social-share-logo.png",
+      "logo_sha256": "57784e12bdddfe7b44b7029dbc18e04942c7effa8f0e00be46f3897dd4422590",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "9c60d8cd7613f345fe432c68b2c30770b78d9298923e488aafc28fbcf8435703": {
+      "name": "SPORTS TV",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "2b57312ca873439b1a2083ffe91ffcadb6be0d62ee614c80a316ec2f69d142da",
+      "publisher_page": "https://www.sportsnet.com.tr/sportstv",
+      "logo_url": "https://www.sportsnet.com.tr/img/logo_sportstv_large.png",
+      "logo_sha256": "a0676ffe692cea7455360630d5571d0cb063c93edd6b0cbe36a99f3c63ec019c",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "a655e930dd7ffe1f5926c26543c9485ca23f1bad693a2cacf96f78afdd0fb17a": {
+      "name": "SPORTS TV",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "c5a44c88ba0c752f9a365973e78fe0c630ecdd11e51dfae35495f0871d8f70d8",
+      "publisher_page": "https://www.sportsnet.com.tr/sportstv",
+      "logo_url": "https://www.sportsnet.com.tr/img/logo_sportstv_large.png",
+      "logo_sha256": "a0676ffe692cea7455360630d5571d0cb063c93edd6b0cbe36a99f3c63ec019c",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "68e78589c3f85817614dfdb66499304b34d062b77b405afd1a451edd6c4e2e1c": {
+      "name": "SPORTS TV (720P) [GEO-BLOCKED]",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "0308ca62163f1083acdb27283cefd2543c028850cc15efc2cb040f10dc6cfe50",
+      "publisher_page": "https://www.sportsnet.com.tr/sportstv",
+      "logo_url": "https://www.sportsnet.com.tr/img/logo_sportstv_large.png",
+      "logo_sha256": "a0676ffe692cea7455360630d5571d0cb063c93edd6b0cbe36a99f3c63ec019c",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "9d310f75c677534b05cfdba369eb68d36b25be0e23f7291e8c0e72cd3926e83d": {
+      "name": "TLC",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "800286c3dab081134375ee1d121e0074164bdc75a8f14f403ebf67c2bf022aa2",
+      "publisher_page": "https://www.dmax.com.tr/",
+      "logo_url": "https://www.dmax.com.tr/img/logo-tlc.png",
+      "logo_sha256": "cc381081ace166d5aec054245657bbfb85ef2246c2ba907c9b0d519c46113d64",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "ff08aa1012a7dba8cfa6327037e924b0385d9599dc59fa09233c2512d03f4aea": {
+      "name": "TLC YENI YEDEK ADAY",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "4119cfbe529ccafce60bb42e6596e5a1cc9b850222dc032063a234296c910c11",
+      "publisher_page": "https://www.dmax.com.tr/",
+      "logo_url": "https://www.dmax.com.tr/img/logo-tlc.png",
+      "logo_sha256": "cc381081ace166d5aec054245657bbfb85ef2246c2ba907c9b0d519c46113d64",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "9c65585fa34ad824ecfc865b005d032b91c224fd396af7f3fca4442f40e9b0e7": {
+      "name": "TV DEN",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "fcc52062205039940facabf76a189537240b95491a281e9571d0c075ffb3e998",
+      "publisher_page": "https://tvden.com.tr/",
+      "logo_url": "https://tvden.com.tr/media/denge/TUolmqfbupYWUDOymOenfreAjISJQPJZMLIXrvbXshdupHCh.png",
+      "logo_sha256": "7d377ce9bb36ac001e1a20acdfed06e5add108a4991b30ec5d31e41289c7a9ff",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "0110bce4268559618c6d18ea10da8968a41fa3ba24249394e9a415c594160692": {
+      "name": "TV4",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "6125790aaff74e0d5c6242597e7b232d167d3c8aab73e4b397de3f1777fe994b",
+      "publisher_page": "https://www.turkmedya.com.tr/",
+      "logo_url": "https://www.turkmedya.com.tr/assets/img/logo/logo_tv4_yeni_2.png",
+      "logo_sha256": "39e171555dc3d7fcc125b08cc2c428bcb64388bf080a1cba754e93aefc845682",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
     }
   }
 }
