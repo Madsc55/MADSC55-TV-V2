@@ -86,12 +86,9 @@ def format_backup_display(name):
     resolution = (resolutions[-1].group(1) + resolutions[-1].group(2)) if resolutions else ""
     found_quality = [x.group() for x in _BACKUP_QUALITY.finditer(name)]
     explicit_quality = found_quality[-1] if found_quality else ""
-    qualities = {"2160": "4K", "1440": "QHD", "1080": "FHD", "720": "HD"}
-    if resolution:
-        vertical = int(resolutions[-1].group(1))
-        quality = qualities.get(str(vertical), "SD" if vertical < 720 else "UHD")
-    else:
-        quality = explicit_quality
+    # Source labels are not measurements. Preserve explicit quality labels only;
+    # never derive an additional quality label from an advertised resolution.
+    quality = explicit_quality
     base = _BACKUP_QUALITY.sub(" ", _BACKUP_RES.sub(" ", name))
     base = re.sub(r"\s+", " ", base).strip(" \t-|")
     if not base:
