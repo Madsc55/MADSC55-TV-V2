@@ -411,7 +411,7 @@ Bu plan önceki çelişen iş sıralarına üstündür; güvenlik kuralları ve 
 ### E — İsimlendirme ve OWNER komutları
 
 29. Yetkili kapsamdaki kanal isimlerini BÜYÜK HARF yap, gereksiz karakterleri ve biçim hatalarını düzelt.
-30. Çözünürlük etiketleme altyapısını tamamla. Ölçülmemiş kalite etiketi verme.
+30. ✅ Çözünürlük etiketleme altyapısını tamamla. Ölçülmemiş kalite etiketi verme.
 31. ✅ M3U, EXTINF ve ayrıştırılamayan tek kanal kaydını düzelt.
 32. OWNER kanal ekleme, silme, taşıma, kopyalama, isim, URL, logo, EPG ve sıra değiştirme komutlarının fiziksel kabulünü tamamla.
 33. Kategori oluşturma, gizleme, sıralama, geri yükleme ve sıra aralığıyla işlem yapma komutlarını tamamla.
@@ -530,3 +530,6 @@ Saatlik ChatGPT otomasyonu OWNER emriyle durduruldu; çalışmalar bu sohbetten 
 
 ## OWNER — 2026-12-06 dış erişim kapsamı aktarımı
 OWNER emriyle 7–23 ve 27–28 maddelerinin dış kaynak erişimi, canlı keşif, yeni kanal doğrulaması ve fiziksel ekleme/üretim kabulü Bölüm 2'ye aktarılmıştır. Bu maddeler Bölüm 1 için idari kapsam kapanışıdır; teknik tamamlanma değildir. Bölüm 2 başlatılmaz. 24–26 depo içi filtre, retry/resume ve kapsam regresyonları, 29–30 isim/etiket altyapısı, 32–34 OWNER ve 41 İBO işleri açık kalır. İBO cihaz kabulü kanıtsız kapatılamaz. Main ab2363eaa840a0af84b8b961ffd33acccecbbd42 üzerinde 868 aktif kayıt adında Türkçe büyük harf, baş/son boşluk ve ardışık ASCII boşluk denetiminde 0 hata görüldü. YEDEKLER'de küçük harfli kayıtlar mevcut; yetkili kayıt kimliği ve fiziksel manifest doğrulanmadan toplu değişiklik yapılmadı; 29 açık. #1016 iki zorunlu test PASS (47628722098, 47628722099) ve main merge ile 35 sınırlı kapsamda kapalıdır. Otomasyon kapalı, EPG iptal, yabancı arşiv ve workflow değişmez.
+
+
+2026-12-06 — #1024: 30. madde Bölüm 1 kod kabulü. Kaynak çözünürlük etiketinden ölçülmemiş kalite sınıfı türetilmesi engellendi. PR head 76eaaa28306dc30ca7dc6163d364c7419683c6c6: Offline CI 47640380078 ve Production Security Gate 47640380048 PASS. Main 678f6f6625f42fadc7e011b9fb8d3dcdcdb315cd: Offline CI 47640539571 ve Production Security Gate 47640539548 PASS. Gerçek yayın ölçümü Bölüm 2 kapsamındadır; playlist değiştirilmedi. 29 ve 32–34, 41 fiziksel kabulü açık.
