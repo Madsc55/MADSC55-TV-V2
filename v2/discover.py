@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """V2 independent, read-only IPTV candidate discovery. Stdlib only."""
 import argparse
+from collections import defaultdict
 import hashlib
 import json
 import pathlib
@@ -12,14 +13,14 @@ import urllib.request
 if __package__:
     from .discovery_provider_requests import MAX_ATTEMPTS, REQUEST_ERRORS, retry_delay
     from .identity_metadata import identity_metadata
-    from .owner_metadata_filter import valid_stream_url
-    from .shared_url_identity import summarize_shared_urls
+    from .owner_metadata_filter import excluded_metadata, valid_stream_url
+    from .shared_url_identity import label, normalized_url, summarize_shared_urls
     from .source_loss_audit import compare
 else:
     from discovery_provider_requests import MAX_ATTEMPTS, REQUEST_ERRORS, retry_delay
     from identity_metadata import identity_metadata
-    from owner_metadata_filter import valid_stream_url
-    from shared_url_identity import summarize_shared_urls
+    from owner_metadata_filter import excluded_metadata, valid_stream_url
+    from shared_url_identity import label, normalized_url, summarize_shared_urls
     from source_loss_audit import compare
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -148,27 +149,59 @@ def candidate_language_hint(entry, scope):
 def key(entry):
     return (entry["tvg_id"].casefold(), entry["name"].casefold())
 
-def discover(source_texts, live_text, scopes):
-    existing_urls = {e["url"] for e in entries(live_text)}
+def excluded_claim(entry):
+    return excluded_metadata({**entry, "categories": entry.get("group", "")})
+
+
+def candidate_pool(source_texts, live_text, scopes):
+    """One read-only pool; conflicting claims never inherit first-source authority."""
+    existing = {normalized_url(e["url"]) for e in entries(live_text)}
+    by_url = defaultdict(list)
+    for source, content in source_texts:
+        for entry in entries(content):
+            url = normalized_url(entry["url"])
+            by_url[url].append((source, entry))
+
+    candidates, review = [], []
+    for url, claims in by_url.items():
+        target = [(source, entry) for source, entry in claims
+                  if turkish_candidate(entry, scopes.get(source, "candidate"))
+                  and not excluded_claim(entry)]
+        if not target:
+            continue
+        review.extend({**entry, "source": source} for source, entry in claims)
+        if url in existing:
+            continue
+        identities = {(label(entry["name"]), label(entry["tvg_id"]), entry.get("program_number"))
+                      for source, entry in claims}
+        if len(identities) != 1 or any(excluded_claim(entry) for _, entry in claims):
+            continue
+        source, entry = target[0]
+        candidates.append({"source": source, "source_ids": list(dict.fromkeys(source for source, _ in target)),
+                           **entry})
+    return candidates, review
+
+
+def public_candidates(pool, live_text, scopes):
     existing_keys = {key(e) for e in entries(live_text) if e["tvg_id"]}
-    candidates, seen = [], set()
-    provenance = {}
-    for source_id, content in source_texts:
-        for e in entries(content):
-            if not turkish_candidate(e, scopes.get(source_id, 'candidate')):
-                continue
-            if e["url"] in existing_urls:
-                continue
-            digest = hashlib.sha256(e["url"].encode()).hexdigest()
-            if e["url"] in seen:
-                if source_id not in provenance[digest]:
-                    provenance[digest].append(source_id)
-                continue
-            seen.add(e["url"])
-            provenance[digest] = [source_id]
-            # Do not persist stream URLs/tokens in public reports.
-            candidates.append({"name": e["name"], "tvg_id": e["tvg_id"], "group": e["group"], "source": source_id, "source_ids": provenance[digest], "existing_channel_alternative": bool(e["tvg_id"] and key(e) in existing_keys), "language_hint": candidate_language_hint(e, scopes.get(source_id, "candidate")), "language_verified": False, "url_sha256": hashlib.sha256(e["url"].encode()).hexdigest(), "logo": e["logo"], **identity_metadata(e, scopes.get(source_id, "candidate"))})
+    candidates = []
+    for entry in pool:
+        scope = scopes.get(entry["source"], "candidate")
+        candidates.append({
+            **{name: entry[name] for name in ("name", "tvg_id", "group", "source", "source_ids", "logo")},
+            "existing_channel_alternative": bool(entry["tvg_id"] and key(entry) in existing_keys),
+            "language_hint": candidate_language_hint(entry, scope),
+            "language_verified": False,
+            "url_sha256": hashlib.sha256(entry["url"].encode()).hexdigest(),
+            **identity_metadata(entry, scope),
+        })
     return candidates
+
+
+def discover(source_texts, live_text, scopes):
+    pool, _ = candidate_pool(source_texts, live_text, scopes)
+    return public_candidates(pool, live_text, scopes)
+
 
 def main():
     p = argparse.ArgumentParser()
@@ -224,40 +257,20 @@ def main():
             raise SystemExit("Snapshot blocked: source-loss regression requires review")
     if args.snapshot_output and (errors or not loaded):
         raise SystemExit("Snapshot incomplete: no successful full source set; refusing private snapshot output")
+    pool, source_claims = candidate_pool(loaded, live, scopes)
     if args.snapshot_output:
-        existing = {e["url"] for e in entries(live)}
-        seen_urls = set()
-        snapshot = []
-        snapshot_by_url = {}
-        for source_id, content in loaded:
-            for item in entries(content):
-                if not turkish_candidate(item, scopes.get(source_id, 'candidate')):
-                    continue
-                if item["url"] in existing:
-                    continue
-                if item["url"] in seen_urls:
-                    prior = snapshot_by_url[item["url"]]
-                    if source_id not in prior["source_ids"]:
-                        prior["source_ids"].append(source_id)
-                    continue
-                seen_urls.add(item["url"])
-                record = {"source": source_id, "source_ids": [source_id], **item}
-                snapshot.append(record)
-                snapshot_by_url[item["url"]] = record
         private = ROOT / "v2/reports/private-playback-snapshot.json"
         private.parent.mkdir(parents=True, exist_ok=True)
-        private.write_text(json.dumps({"schema": 1, "sources": source_audit, "candidates": snapshot}, ensure_ascii=False), encoding="utf-8")
+        private.write_text(json.dumps({"schema": 1, "sources": source_audit, "candidates": pool}, ensure_ascii=False), encoding="utf-8")
         private.chmod(0o600)
         if errors:
             raise SystemExit("Snapshot incomplete: " + str(len(errors)) + " source(s) failed; no playback permitted")
-    result = {"schema": 1, "mode": "read-only", "configured_and_discovered_sources": len(sources), "source_count": len(loaded), "errors": errors, "source_audit": source_audit, "candidates": discover(loaded, live, scopes)}
+    result = {"schema": 1, "mode": "read-only", "configured_and_discovered_sources": len(sources), "source_count": len(loaded), "errors": errors, "source_audit": source_audit, "candidates": public_candidates(pool, live, scopes)}
     # Preserve shared-URL different-label evidence in a read-only sidecar.
     # Downstream scanners still require a unique URL hash per candidate;
     # do not promote, delete or silently claim separate broadcasts.
     review_entries = [{**item, "source": "MAIN_PLAYLIST"} for item in entries(live)]
-    for source_id, content in loaded:
-        review_entries.extend({**item, "source": source_id} for item in entries(content)
-                              if turkish_candidate(item, scopes.get(source_id, "candidate")))
+    review_entries.extend(source_claims)
     result["shared_url_identity_review"] = summarize_shared_urls(review_entries)
     result["total_unique_candidates"] = len(result["candidates"])
     if args.previous_report:
