@@ -11,6 +11,7 @@ import urllib.error
 import urllib.request
 from discovery_provider_requests import MAX_ATTEMPTS, REQUEST_ERRORS, retry_delay
 from identity_metadata import identity_metadata
+from owner_metadata_filter import valid_stream_url
 from shared_url_identity import summarize_shared_urls
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -19,6 +20,12 @@ SOURCES = pathlib.Path(__file__).parent / "config" / "sources.json"
 OUTPUT = ROOT / "v2" / "reports" / "candidates.json"
 DYNAMIC = ROOT / "v2" / "reports" / "github-source-discovery.json"
 MAX_BYTES = 25_000_000
+HLS_MANIFEST = re.compile(r"(?m)^[ \t]*#EXT-X-(?:TARGETDURATION|MEDIA-SEQUENCE|STREAM-INF|I-FRAME-STREAM-INF|PART-INF):")
+
+
+class NoChannelInventory(ValueError):
+    """The source returned bytes, but not a usable channel inventory."""
+
 
 def validate_sources(sources):
     """Reject unsafe, ambiguous or duplicated configured source inventories."""
@@ -59,7 +66,14 @@ def read_source(url):
     for attempt in range(1, MAX_ATTEMPTS + 1):
         try:
             content = fetch(url)
-            return content, list(entries(content))
+            # HTTP 200 is not source coverage: provider error pages, empty
+            # inventories and individual HLS manifests cannot count as sources.
+            if HLS_MANIFEST.search(content):
+                raise NoChannelInventory("HLS playback manifest is not a channel inventory")
+            parsed = list(entries(content))
+            if not parsed:
+                raise NoChannelInventory("No valid EXTINF channel records")
+            return content, parsed
         except REQUEST_ERRORS as exc:
             reason = exc.reason if isinstance(exc, urllib.error.URLError) else exc
             permanent_dns = isinstance(reason, socket.gaierror) and reason.errno != socket.EAI_AGAIN
@@ -77,9 +91,13 @@ def entries(data):
     for raw in data.splitlines():
         line = raw.strip()
         if line.startswith("#EXTINF:"):
-            name = line.rsplit(",", 1)[-1].strip()
+            match = re.fullmatch(r'#EXTINF:((?:[^",]|"[^"]*")*),(.*)', line)
+            if not match or not match[2].strip():
+                pending = None
+                continue
+            name = match[2].strip()
             def field(label):
-                m = re.search(r'\b' + re.escape(label) + r'="([^"]*)"', line)
+                m = re.search(r'(?<![\w-])' + re.escape(label) + r'="([^"]*)"', match[1])
                 return m.group(1).strip() if m else ""
             pending = {"name": name, "tvg_id": field("tvg-id"), "logo": field("tvg-logo"), "group": field("group-title")}
         elif pending is not None and line.startswith("#EXTVLCOPT:program="):
@@ -88,7 +106,7 @@ def entries(data):
             if value.isdecimal() and len(value) <= 5 and 0 <= int(value) <= 65535:
                 pending["program_number"] = int(value)
         elif line and not line.startswith("#"):
-            if pending is not None and line.startswith(("https://", "http://")):
+            if pending is not None and valid_stream_url(line):
                 yield {**pending, "url": line}
             pending = None
 
@@ -157,6 +175,13 @@ def main():
         p.error("--snapshot-output cannot be used with --offline")
     if args.offline and args.previous_report:
         p.error("--previous-report requires an actual network discovery run")
+    if args.previous_report:
+        same_path = args.previous_report.resolve() == OUTPUT.resolve()
+        same_inode = args.previous_report.exists() and OUTPUT.exists() and args.previous_report.samefile(OUTPUT)
+        if same_path or same_inode:
+            p.error("--previous-report must be a separate saved baseline, not the current report")
+        # Freeze the comparison baseline before reading any sources.
+        previous = json.loads(args.previous_report.read_text(encoding="utf-8"))
     live = LIVE.read_text(encoding="utf-8-sig")
     sources = json.loads(SOURCES.read_text(encoding="utf-8"))["sources"]
     if DYNAMIC.exists():
@@ -187,7 +212,6 @@ def main():
     # A private playback snapshot must never be created before source-loss review.
     if args.snapshot_output and args.previous_report:
         from source_loss_audit import compare
-        previous = json.loads(args.previous_report.read_text(encoding="utf-8"))
         audit = compare(previous, {"source_audit": source_audit})
         if audit["findings"]:
             raise SystemExit("Snapshot blocked: source-loss regression requires review")
@@ -231,7 +255,6 @@ def main():
     result["total_unique_candidates"] = len(result["candidates"])
     if args.previous_report:
         from source_loss_audit import compare
-        previous = json.loads(args.previous_report.read_text(encoding="utf-8"))
         result["source_loss_audit"] = compare(previous, result)
         if result["source_loss_audit"]["findings"]:
             print("WARNING: source loss requires review; see source_loss_audit in report")
@@ -242,10 +265,10 @@ def main():
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + chr(10), encoding="utf-8")
     print(f"Sources: {len(loaded)} | Candidates: {len(result['candidates'])} | Errors: {len(errors)}")
-    if not args.offline and not loaded:
-        raise SystemExit("No sources accessible")
     if result.get("source_loss_audit", {}).get("findings"):
         raise SystemExit("Source-loss regression detected; report preserved for review")
+    if not args.offline and not loaded:
+        raise SystemExit("No sources with a usable channel inventory")
 
 if __name__ == "__main__":
     main()
