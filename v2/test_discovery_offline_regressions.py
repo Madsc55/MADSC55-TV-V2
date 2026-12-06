@@ -211,6 +211,37 @@ class DiscoveryOfflineRegression(unittest.TestCase):
         second = tv.replace(url, "#EXTVLCOPT:program=2\n" + url)
         self.assertEqual(discover([("one", first), ("two", second)], "#EXTM3U\n", scopes), [])
 
+    def test_explicit_m3u_radio_encryption_and_drm_are_held_before_candidate_output(self):
+        base = playlist(("sample.tr", "TR", "Sample TV", "https://example.invalid/live"))
+        for attr in ('tvg-radio="yes"', 'RADIO="true"', 'media-type="audio-only"',
+                     'encrypted="1"', 'DRM-PROTECTED="true"', 'drm="false" drm="yes"'):
+            with self.subTest(attr=attr):
+                marked = base.replace('group-title="TR"', 'group-title="TR" ' + attr)
+                [parsed] = list(entries(marked))
+                self.assertTrue(parsed["policy_excluded"])
+                self.assertEqual(discover([("source", marked)], "#EXTM3U\n", {"source": "TR"}), [])
+        for key_name in ("#KODIPROP:inputstream.adaptive.license_key",
+                         "#EXTVLCOPT:drm-key-system"):
+            with self.subTest(key_name=key_name):
+                marked = base.replace("https://example.invalid/live",
+                                      key_name + "=fixture-private-license\nhttps://example.invalid/live")
+                [parsed] = list(entries(marked))
+                self.assertTrue(parsed["policy_excluded"])
+                self.assertNotIn("fixture-private-license", json.dumps(parsed))
+                self.assertEqual(discover([("source", marked)], "#EXTM3U\n", {"source": "TR"}), [])
+
+    def test_false_flags_and_ordinary_property_values_do_not_hide_clear_metadata_candidates(self):
+        base = playlist(("sample.tr", "TR", "Sample TV", "https://example.invalid/live"))
+        text = base.replace('group-title="TR"', 'group-title="TR" radio="false" encrypted="false"')
+        text = text.replace("https://example.invalid/live",
+                            "#EXTVLCOPT:http-user-agent=fixture-drm-word\nhttps://example.invalid/live")
+        [row] = discover([("source", text)], "#EXTM3U\n", {"source": "TR"})
+        self.assertEqual(row["name"], "Sample TV")
+        self.assertFalse(row["language_verified"])
+        marked = base.replace('group-title="TR"', 'group-title="TR" tvg-radio="true"')
+        self.assertEqual(discover([("unmarked", text), ("marked", marked)], "#EXTM3U\n",
+                                  {"unmarked": "TR", "marked": "TR"}), [])
+
     def test_live_stream_exclusion(self):
         u="https://example.invalid/live.m3u8"
         data=playlist(("tr.example","TR","TRT Haber",u))
