@@ -52,5 +52,29 @@ class SourceInventoryContract(unittest.TestCase):
         self.assertTrue(turkish_candidate(sample, "TR"))
         self.assertFalse(turkish_candidate(sample, "world"))
 
+class SourcePlatformInventoryContract(unittest.TestCase):
+    def test_inventory_runs_offline_and_never_promotes_previous_fixtures(self):
+        import subprocess
+        import sys
+        result = subprocess.run([sys.executable, "-m", "v2.source_platform_inventory"],
+                                cwd=ROOT.parent, check=True, capture_output=True, text=True)
+        data = json.loads(result.stdout)
+        rows = {r["id"]: r for r in data["platforms"]}
+        self.assertEqual(len(rows), len(data["platforms"]))
+        self.assertFalse(data["channel_search_ran"])
+        self.assertFalse(data["stream_requested"])
+        self.assertEqual(rows["gitea"]["setup_fixture_status"], "SETUP_FIXTURE_OK")
+        self.assertEqual(rows["gitea"]["adapter_status"], "NO_ADAPTER_LISTED")
+        self.assertEqual(rows["statically"]["setup_fixture_status"], "HTTP_301")
+        self.assertEqual(rows["codeberg"]["adapter_status"], "EXISTING_UNVERIFIED")
+        self.assertTrue(all(not r["channel_search_verified"] for r in rows.values()))
+        self.assertEqual({r["id"] for r in data["configured_catalogues"]},
+                         {r["id"] for r in json.loads(CONFIG.read_text())["sources"]})
+        self.assertTrue(all("url" not in r for r in data["configured_catalogues"]))
+        for row in rows.values():
+            if row.get("existing_adapter_file"):
+                self.assertTrue((ROOT.parent / row["existing_adapter_file"]).is_file())
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
