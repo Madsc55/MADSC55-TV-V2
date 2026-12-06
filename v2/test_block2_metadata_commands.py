@@ -27,6 +27,39 @@ class MetadataCommandTests(unittest.TestCase):
         _,_,m=prepare_edit(self.raw,spec,set())
         self.assertEqual(m["total_records"],3)
         with self.assertRaises(ValueError): prepare_edit(self.raw,spec,{checksum(spec["url"].encode())})
+    def test_url_edit_preserves_display_commas_and_every_other_byte(self):
+        raw = (b'#EXTM3U\r\n#EXTINF:-1 group-title="A (1)",One\r\nhttps://example.invalid/1\r\n'
+               b'#EXTINF:-1 tvg-name="News, Local" group-title="B (1)",News, Local\r\n'
+               b'#EXTVLCOPT:program=1\r\n  https://example.invalid/2  ')
+        spec = dict(self.base, expected_sha256=checksum(raw), action="edit", source="B",
+                    channels=[{"position": 1}], changes={"url": "https://example.invalid/3"})
+        result, parts, manifest = prepare_edit(raw, spec, set())
+        self.assertEqual(result, raw.replace(b"https://example.invalid/2", b"https://example.invalid/3"))
+        self.assertFalse(result.endswith(b"\n"))
+        self.assertEqual(bytes.fromhex(manifest["header_hex"]) +
+                         b"".join(parts[e["file"]] for e in manifest["entries"]), result)
+        renamed, _, _ = prepare_edit(raw, dict(spec, changes={"name": "RENAMED"}), set())
+        self.assertEqual(renamed, raw.replace(b'",News, Local\r\n', b'",RENAMED\r\n'))
+
+    def test_existing_url_collision_refused_but_different_query_preserved(self):
+        spec = dict(self.base, action="edit", channels=["One"])
+        with self.assertRaisesRegex(ValueError, "belongs to another record"):
+            prepare_edit(self.raw, dict(spec, changes={"url": "https://EXAMPLE.invalid/2"}), set())
+        result, _, _ = prepare_edit(self.raw, dict(spec, changes={"url": "https://example.invalid/2?program=3"}), set())
+        self.assertIn(b"https://example.invalid/2?program=3", result)
+        self.assertIn(b"https://example.invalid/2\n", result)
+
+    def test_unchanged_shared_url_remains_unchanged_and_bad_new_addresses_fail(self):
+        raw = self.raw.replace(b"https://example.invalid/2", b"https://example.invalid/1")
+        spec = dict(self.base, action="edit", channels=["One"], expected_sha256=checksum(raw))
+        result, _, _ = prepare_edit(raw, dict(spec, changes={"url": "https://example.invalid/1"}), set())
+        self.assertEqual(result, raw)
+        for value in ("https://example.invalid:bad/stream", "https://example.invalid/space here",
+                      "https://user@example.invalid/path", "https://example.invalid/live#fragment",
+                      "https://example.invalid:0/live"):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "Invalid URL"):
+                prepare_edit(raw, dict(spec, changes={"url": value}), set())
+
     def test_category_order(self):
         result,_,_=prepare_edit(self.raw,dict(self.base,action="category_reorder",order=["B","A"]),set())
         self.assertLess(result.index(b",Two"),result.index(b",One"))

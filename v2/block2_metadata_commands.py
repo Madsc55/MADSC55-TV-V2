@@ -3,8 +3,12 @@ import re
 from urllib.parse import urlsplit
 from collections import Counter
 from channel_command_engine import grouped, lookup_category, resolve_selectors, key, set_label, _retag_and_recount, record_url, parts_for
+from owner_metadata_filter import valid_stream_url
 from playlist_parts_manager import checksum, split_records
+from shared_url_identity import normalized_url
 from turkic_auto_pipeline import require_owner
+
+EXTINF_HEADER = re.compile(rb'^(#EXTINF:(?:[^",]|"[^"]*")*),(.*)$')
 
 def field(value):
     if not isinstance(value,str) or not value.strip() or any(ord(c)<32 or c in '"' for c in value):
@@ -13,18 +17,20 @@ def field(value):
 
 def url(value):
     field(value)
-    p=urlsplit(value)
-    if p.scheme not in ("http","https") or not p.hostname or p.username or p.password:
+    if not valid_stream_url(value) or urlsplit(value).fragment:
         raise ValueError("Invalid URL")
     return value
 
 def edit_record(record, changes):
     head, sep, body=record.partition(b"\n")
-    if not sep or b"," not in head:
+    if not sep:
         raise ValueError("Invalid record")
     if head.endswith(b"\r"):
         head, sep = head[:-1], b"\r" + sep
-    meta,_,name=head.rpartition(b",")
+    match = EXTINF_HEADER.fullmatch(head)
+    if not match or not match[2].strip():
+        raise ValueError("Invalid record")
+    meta, name = match.groups()
     if set(changes)-{"name","url","tvg-logo","tvg-id"}:
         raise ValueError("Unsupported edit")
     for attr in ("tvg-logo","tvg-id"):
@@ -47,9 +53,16 @@ def edit_record(record, changes):
         if len(indices)!=1:
             raise ValueError("Ambiguous URL")
         i=indices[0]
-        lines[i]=url(changes["url"]).encode()+ (b"\r\n" if lines[i].endswith(b"\r\n") else b"\n")
+        before, _, after = lines[i].partition(old)
+        lines[i] = before + url(changes["url"]).encode() + after
         body=b"".join(lines)
     return meta+b","+name+sep+body
+
+def _url_in_other_record(buckets, address, skip=None):
+    target = normalized_url(address)
+    return any((group, ordinal) != skip and normalized_url(record_url(record)) == target
+               for group, records in buckets.items() for ordinal, record in enumerate(records, 1))
+
 
 def prepare_edit(raw,spec,blocked):
     require_owner(spec)
@@ -64,8 +77,12 @@ def prepare_edit(raw,spec,blocked):
             raise ValueError("One exact occurrence required")
         g,p,old=selected[0]
         changed=edit_record(old,spec["changes"])
-        if record_url(changed)!=record_url(old) and checksum(record_url(changed).encode()) in blocked:
-            raise ValueError("Archived URL")
+        changed_url = record_url(changed)
+        if changed_url != record_url(old):
+            if checksum(changed_url.encode()) in blocked:
+                raise ValueError("Archived URL")
+            if _url_in_other_record(buckets, changed_url, skip=(g, p)):
+                raise ValueError("Replacement URL already belongs to another record")
         buckets[g][p-1]=changed
     elif action=="add":
         g=key(field(spec["target"]))
@@ -78,7 +95,7 @@ def prepare_edit(raw,spec,blocked):
         if "," in name:
             raise ValueError("Ambiguous display name")
         address=url(spec["url"])
-        if checksum(address.encode()) in blocked or any(record_url(r)==address for rs in buckets.values() for r in rs):
+        if checksum(address.encode()) in blocked or _url_in_other_record(buckets, address):
             raise ValueError("Archived or duplicate URL")
         record=f'#EXTINF:-1 group-title="{labels[g]}",{name}\n{address}\n'.encode()
         record=edit_record(record,{k:spec[k] for k in ("tvg-id","tvg-logo") if k in spec})

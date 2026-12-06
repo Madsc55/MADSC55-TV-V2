@@ -197,6 +197,19 @@ class OwnerPhysicalPRTests(unittest.TestCase):
             self.assertEqual(base64.b64decode(entry["record_b64"]), original)
             self.assertEqual(entry["record_sha256"], checksum(original))
 
+    def test_verified_url_edit_cannot_reuse_another_record_address(self):
+        raw = (b'#EXTM3U\n#EXTINF:-1 group-title="HABER (1)",One\nhttps://example.invalid/1\n'
+               b'#EXTINF:-1 group-title="YEDEKLER (1)",Two\nhttps://example.invalid/2\n')
+        rows = [candidate(f"https://example.invalid/{i}") for i in (1, 2)]
+        command = '"HABER" kategorisinin 1. sırasındaki kanalın URL adresini "https://example.invalid/2" olarak değiştir'
+        with (tempfile.TemporaryDirectory() as tmp,
+              patch("v2.owner_physical_pr.mandatory_category_blocks", return_value=set()),
+              patch("v2.package_a_transaction.mandatory_category_blocks", return_value=set())):
+            out = Path(tmp) / "proposal"
+            with self.assertRaisesRegex(ValueError, "belongs to another record"):
+                build_proposal(raw, command, checksum(raw), b"locked", rows, {}, "", out)
+            self.assertFalse(out.exists())
+
     def test_physical_owner_command_does_not_change_epg_identity(self):
         raw = (b'#EXTM3U\n#EXTINF:-1 group-title="HABER (1)" tvg-id="old",One\nhttps://example.invalid/1\n'
                b'#EXTINF:-1 group-title="YEDEKLER (1)",Two\nhttps://example.invalid/2\n')
