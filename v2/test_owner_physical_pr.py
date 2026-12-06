@@ -8,6 +8,43 @@ from v2.playlist_parts_manager import checksum
 from v2.test_block3_turkic_admission import candidate
 
 class OwnerPhysicalPRTests(unittest.TestCase):
+    def test_move_refuses_exact_copies_before_writing_and_counts_all_categories(self):
+        from v2.block2_owner_integration import parse_command
+        from v2.owner_exact_move import exact_move_plan
+
+        def row(group, name="One", selector=1):
+            return (f'#EXTINF:-1 group-title="{group}",{name}\n'
+                    f'#EXTVLCOPT:program={selector}\nhttps://example.invalid/shared\n').encode()
+        raw = (b"#EXTM3U\n" + row("ÇOCUK (2)") + row("ÇOCUK (2)", name="Other")
+               + row("YEDEKLER (1)", selector=2) + row("TÜRK ARŞİVİ (1)")
+               + row("ULUSAL-HEPSİ (1)"))
+        command = '"ÇOCUK" kategorisinin 1. sırasındaki kanalı "TÜRK ARŞİVİ" kategorisinin sonuna taşı'
+        spec = parse_command(command, checksum(raw))
+        result = exact_move_plan(raw, spec)
+        self.assertEqual(result["exact_occurrences_by_category"],
+                         {"ÇOCUK": 1, "TÜRK ARŞİVİ": 1, "ULUSAL-HEPSİ": 1})
+        self.assertEqual(result["existing_target_copies"], 1)
+        self.assertEqual(result["extra_records_requiring_separate_exact_removal"], 2)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "proposal"
+            with self.assertRaisesRegex(ValueError, "would leave 2 extra copies"):
+                build_proposal(raw, command, checksum(raw), b"locked", [], {}, "", out)
+            self.assertFalse(out.exists())
+
+    def test_move_plan_rejects_stale_snapshot_and_preserves_playback_variants(self):
+        from v2.owner_exact_move import exact_move_plan, require_unique_move
+        raw = (b'#EXTM3U\n#EXTINF:-1 group-title="A (2)",Channel\n'
+               b'#EXTVLCOPT:program=1\nhttps://example.invalid/shared\n'
+               b'#EXTINF:-1 group-title="A (2)",Channel HD\n'
+               b'#EXTVLCOPT:program=1\nhttps://example.invalid/shared\n'
+               b'#EXTINF:-1 group-title="B (1)",Channel\n'
+               b'#EXTVLCOPT:program=2\nhttps://example.invalid/shared\n')
+        spec = {"action": "move", "source": "A", "target": "B",
+                "channels": [{"position": 1}], "expected_sha256": checksum(raw)}
+        self.assertEqual(require_unique_move(raw, spec)["exact_occurrences_by_category"], {"A": 1})
+        with self.assertRaisesRegex(ValueError, "Unbound"):
+            exact_move_plan(raw, dict(spec, expected_sha256="0" * 64))
+
     def test_physical_command_and_live_readback_contract(self):
         raw=('#EXTM3U\n#EXTINF:-1 group-title="HABER (1)",One\nhttps://example.invalid/1\n'
              '#EXTINF:-1 group-title="YABANCI ARŞİVİ (1)",Foreign\nhttps://example.invalid/2\n').encode()
