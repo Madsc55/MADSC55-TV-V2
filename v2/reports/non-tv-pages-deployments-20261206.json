@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "checked_at": "2026-12-06T21:56:37+00:00",
+  "scope": "NON_TV_PAGES_DEPLOYMENT_ONLY",
+  "results": [
+    {
+      "provider": "github-pages",
+      "host": "github.github.io",
+      "endpoint": "https://github.github.io/gfm/",
+      "status": "PAGES_DEPLOYMENT_OK",
+      "title": "GitHub Flavored Markdown Spec"
+    },
+    {
+      "provider": "gitlab-pages",
+      "host": "pages.gitlab.io",
+      "endpoint": "https://pages.gitlab.io/plain-html/",
+      "status": "PAGES_DEPLOYMENT_OK",
+      "title": "Plain HTML site using GitLab Pages"
+    },
+    {
+      "provider": "codeberg-pages",
+      "host": "forgejo.codeberg.page",
+      "endpoint": "https://forgejo.codeberg.page/docs/v17.0/user/api/versions/",
+      "status": "PAGES_DEPLOYMENT_OK",
+      "title": "Forgejo numbering scheme | Forgejo – Beyond coding. We forge."
+    },
+    {
+      "provider": "cloudflare-pages",
+      "host": "submit.pages.dev",
+      "endpoint": "https://submit.pages.dev/",
+      "status": "PAGES_DEPLOYMENT_OK",
+      "title": "Cloudflare Pages | Form Demo"
+    }
+  ],
+  "channel_search_ran": false,
+  "stream_requested": false,
+  "search_adapter_acceptance_complete": false
+}

@@ -39,13 +39,13 @@ FIXTURES = {
 }
 
 
-def read_fixture(url):
+def read_fixture(url, *, max_bytes=MAX_BYTES):
     request = urllib.request.Request(url, headers={
         "User-Agent": "MADSC55-TV-V2 source setup check",
         "Accept": "application/json, text/plain, text/html",
     })
     with urllib.request.build_opener(NoRedirect()).open(request, timeout=10) as response:
-        return response.headers.get_content_type(), response.read(MAX_BYTES + 1)
+        return response.headers.get_content_type(), response.read(max_bytes + 1)
 
 
 def response_matches(mode, key, expected, kind, body):

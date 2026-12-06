@@ -8,18 +8,38 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from .source_provider_setup import FIXTURES
+from .source_pages_setup import FIXTURES as PAGES_FIXTURES
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "v2" / "config"
 REPORTS = ROOT / "v2" / "reports"
 RECEIPTS = (REPORTS / "non-tv-provider-setup-20261206.json",
             REPORTS / "non-tv-provider-setup-expansion-20261206.json")
+PAGES_RECEIPT = REPORTS / "non-tv-pages-deployments-20261206.json"
 PHASES = ("source_inventory", "source_adapter_setup_and_verification",
           "channel_discovery_after_system_completion")
 
 
 def read(path):
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def verified_pages(receipt):
+    if (receipt.get("scope") != "NON_TV_PAGES_DEPLOYMENT_ONLY"
+            or receipt.get("channel_search_ran") is not False
+            or receipt.get("stream_requested") is not False
+            or receipt.get("search_adapter_acceptance_complete") is not False):
+        raise ValueError("Receipt is not a Pages setup check")
+    results = {}
+    for row in receipt["results"]:
+        provider = row["provider"]
+        fixture = PAGES_FIXTURES.get(provider)
+        if (provider in results or fixture is None or row["endpoint"] != fixture[1]
+                or row["host"] != urlsplit(fixture[1]).hostname
+                or (row["status"] == "PAGES_DEPLOYMENT_OK" and row.get("title") != fixture[2])):
+            raise ValueError("Pages receipt does not match fixed deployment")
+        results[provider] = row["status"]
+    return results
 
 
 def inventory(platforms=None, catalogues=None, receipts=None):
@@ -43,6 +63,7 @@ def inventory(platforms=None, catalogues=None, receipts=None):
             if fixture is None or (result["endpoint"], result["check"]) != fixture[:2]:
                 raise ValueError("Receipt does not match the fixed endpoint and check")
             facts[provider] = result["status"]
+    pages = verified_pages(read(PAGES_RECEIPT))
     ids, fixtures, rows = set(), set(), []
     for row in platforms:
         key = row["id"]
@@ -56,8 +77,11 @@ def inventory(platforms=None, catalogues=None, receipts=None):
             **row,
             "adapter_status": "EXISTING_UNVERIFIED" if row.get("existing_adapter_file") else "NO_ADAPTER_LISTED",
             "setup_fixture_status": facts.get(fixture, "NOT_CHECKED"),
+            **({"pages_deployment_status": pages.get(key, "NOT_CHECKED")} if row["family"] == "pages" else {}),
             "channel_search_verified": False,
         })
+    if set(pages) - {row["id"] for row in rows if row["family"] == "pages"}:
+        raise ValueError("Pages receipt contains an unlisted deployment")
     if set(facts) - fixtures:
         raise ValueError("Setup receipt contains an unlisted platform fixture")
     # Keep configured catalogue IDs/hosts visible without reading any actual catalogue
