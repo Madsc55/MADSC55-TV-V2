@@ -588,6 +588,126 @@
       "logo_url": "https://www.turkmedya.com.tr/assets/img/logo/logo_tv4_yeni_2.png",
       "logo_sha256": "39e171555dc3d7fcc125b08cc2c428bcb64388bf080a1cba754e93aefc845682",
       "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "5cb361deea6c354518143ee10ae52444c04c74c4b48c9a98f99037c1575db045": {
+      "name": "Aqjaiyq (576p)",
+      "country": "KZ",
+      "languages": [
+        "kaz"
+      ],
+      "url_sha256": "444b65ec601bd7f0b356e6715bcada2a02e6bf3e23b05afad57f5ab6eec6710f",
+      "publisher_page": "https://aqjaiyqtv.kz/kz/live",
+      "logo_url": "https://aqjaiyqtv.kz/assets/images/aqjaiyqtvbig.png",
+      "logo_sha256": "73e304fd2fc9333b33d1ba7a6dca5de09e46620833256a02450077a5a9524451",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "8118646526f300c1158a8d2a4a54b1d59db23358ff32a95d05574abac98e87df": {
+      "name": "Aqtobe (576p)",
+      "country": "KZ",
+      "languages": [
+        "kaz"
+      ],
+      "url_sha256": "63c14da0fde5f13218ac26802b0f76ef99c3276752da41778c1075d3f86f3449",
+      "publisher_page": "https://aqtobetv.kz/kz/live",
+      "logo_url": "https://aqtobetv.kz/assets/images/aqtobetvbig.png",
+      "logo_sha256": "7d5d7577fc9be7a05aa34c2692440bf08a9c7b3076de066cbb50f914556893fd",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "673e0492b9c45563422f0ef65ba948721311d6c1e6ee9ffda6abd2fe481248af": {
+      "name": "Atyray (720p)",
+      "country": "KZ",
+      "languages": [
+        "kaz"
+      ],
+      "url_sha256": "caffda0b402a6e58a048c86ba25a395f7f55b79c93475cff77b50d63980fb22d",
+      "publisher_page": "https://atyrautv.kz/kz/live",
+      "logo_url": "https://atyrautv.kz/assets/images/atyrautvbig.png",
+      "logo_sha256": "c541ab1313592566b5c633a82f7c19b97a6284faa6fc351ba30fa6cd8a3f543d",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "13682621657ac08a91fc392bf420837a6ee8b02db0ad00155632b2d1afbe116f": {
+      "name": "Ertis (1080p)",
+      "country": "KZ",
+      "languages": [
+        "kaz"
+      ],
+      "url_sha256": "4a7679a990808afe1accf9f36cdda5e2b96989ede2b7b633d1c9d023c2ca7d24",
+      "publisher_page": "https://ertistv.kz/kz/live",
+      "logo_url": "https://ertistv.kz/assets/images/ertistvbig.png",
+      "logo_sha256": "bc8ae9bca4848c0ce849d79a26337c15e3ada3258306ceaaf38378ab388e44e8",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "14fdaa3943b732d53fdd8eac2500f2f3b41e105cf957b34060baf2be4b309784": {
+      "name": "Kokshe (720p)",
+      "country": "KZ",
+      "languages": [
+        "kaz"
+      ],
+      "url_sha256": "8e66c0e557d0e05089669ae064d9409322f9add0e5aaee68269acdcae29e783e",
+      "publisher_page": "https://kokshetv.kz/kz/live",
+      "logo_url": "https://kokshetv.kz/assets/images/kokshetvbig.png",
+      "logo_sha256": "f067f374678fbcd67cb67012a2d7701337f638182dcd67e91c886cd4c2183043",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "4ea776a207589858e6e7a4b71a6985ccc62737ac4509d3a63ac36b151bee65f8": {
+      "name": "Qostanai (576p)",
+      "country": "KZ",
+      "languages": [
+        "kaz"
+      ],
+      "url_sha256": "a44c094a0440669dcdb942b2c016068f519d153537dc97fe40cbad70b29822fa",
+      "publisher_page": "https://qostanaitv.kz/kz/live",
+      "logo_url": "https://qostanaitv.kz/assets/images/qostanaitvbig.png",
+      "logo_sha256": "2a1374b0a0fffd4575633dffb5e36162af1fe03f04cac5eb8777d9fc0b7ba5a3",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "8560e2b55c79c406436e45301c7db939a39a49e7e37b810fec307475279f5b1c": {
+      "name": "Qyzyljar (720p)",
+      "country": "KZ",
+      "languages": [
+        "kaz"
+      ],
+      "url_sha256": "5b6495655a1aa632989c627e9c3b7b0aaa2547ebe7070f5628695ff30a45472c",
+      "publisher_page": "https://qyzyljartv.kz/kz/live",
+      "logo_url": "https://qyzyljartv.kz/assets/images/qyzyljartvbig.png",
+      "logo_sha256": "9561ee8a8ee9ccfe49186361569a52234edeba30b2f2a673ef5c8b026b7a910c",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "6926e505d0d9096d0b07c085859dae6772c4e4e356f654bf25e02cd720790dfe": {
+      "name": "Saryarqa (720p)",
+      "country": "KZ",
+      "languages": [
+        "kaz"
+      ],
+      "url_sha256": "008593810c33ceac9ab5cde748e63ad823f9d43dde42dd42e7207a2ce9bb8222",
+      "publisher_page": "https://saryarqatv.kz/kz/live",
+      "logo_url": "https://saryarqatv.kz/assets/images/saryarqatvbig.png",
+      "logo_sha256": "91a7e11c5d3848dbd448c93ade603d7e95c10ce01c41436bb2335c5d270e2af0",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "b796d5154ccc5953b6fbc25a48d67d9a617775f06f8022490308249fad27d05c": {
+      "name": "Qyzylorda (720p)",
+      "country": "KZ",
+      "languages": [
+        "kaz"
+      ],
+      "url_sha256": "0653237fd229f4c2495e5cf1439c15a385d3b41dbe3b797e14690268d9a29e91",
+      "publisher_page": "https://qyzylordatv.kz/kz/live",
+      "logo_url": "https://qyzylordatv.kz/assets/images/qyzylordatvbig.png",
+      "logo_sha256": "be52dd7fa4fa8fb035e588fa557128bc10ce9c6b653ef6eaaacbcbc967c03abf",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "c44a74540160b08af50154d9a90c27fb1d9ddb550f56d60dca05240121b2731e": {
+      "name": "Ontustik (360p)",
+      "country": "KZ",
+      "languages": [
+        "kaz"
+      ],
+      "url_sha256": "ab609a8c759e3f4976b902a3a7edd223fedd25006bebd1c3dba1fc1bf7650f4c",
+      "publisher_page": "https://ontustiktv.kz/kz/live",
+      "logo_url": "https://ontustiktv.kz/assets/images/ontustiktvbig.png",
+      "logo_sha256": "e41bebda527a470172d296207b17f02a479c96985bccbe5fa953d6c3fca8ace2",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
     }
   }
 }
