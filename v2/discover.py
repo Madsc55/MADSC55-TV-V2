@@ -13,13 +13,13 @@ import urllib.request
 if __package__:
     from .discovery_provider_requests import MAX_ATTEMPTS, REQUEST_ERRORS, retry_delay
     from .identity_metadata import identity_metadata
-    from .owner_metadata_filter import excluded_metadata, valid_stream_url
+    from .owner_metadata_filter import excluded_metadata, flagged, valid_stream_url
     from .shared_url_identity import label, normalized_url, summarize_shared_urls
     from .source_loss_audit import compare
 else:
     from discovery_provider_requests import MAX_ATTEMPTS, REQUEST_ERRORS, retry_delay
     from identity_metadata import identity_metadata
-    from owner_metadata_filter import excluded_metadata, valid_stream_url
+    from owner_metadata_filter import excluded_metadata, flagged, valid_stream_url
     from shared_url_identity import label, normalized_url, summarize_shared_urls
     from source_loss_audit import compare
 
@@ -94,6 +94,24 @@ def read_source(url):
             time.sleep(delay)
 
 
+POLICY_FLAGS = frozenset({"radio", "tvg-radio", "is-radio", "audio-only",
+                          "encrypted", "tvg-encrypted", "drm", "drm-protected"})
+POLICY_TYPES = frozenset({"type", "tvg-type", "media-type"})
+META_ATTRIBUTE = re.compile(r'(?<![^\s"])([a-z][a-z0-9_-]*)="([^"]*)"', re.I)
+PLAYBACK_PROPERTY = re.compile(r'^#(?:KODIPROP|EXTVLCOPT):([^=]+)=', re.I)
+PROTECTED_PROPERTY = re.compile(r'license|key[-_]system|decryption|drm', re.I)
+
+
+def explicitly_excluded_header(metadata):
+    for match in META_ATTRIBUTE.finditer(metadata):
+        key_name, value = match[1].casefold(), match[2]
+        if key_name in POLICY_FLAGS and flagged(value):
+            return True
+        if key_name in POLICY_TYPES and excluded_metadata({"type": value}):
+            return True
+    return False
+
+
 def entries(data):
     """Parse adjacent EXTINF/stream pairs in linear time."""
     pending = None
@@ -109,11 +127,16 @@ def entries(data):
                 m = re.search(r'(?<![\w-])' + re.escape(label) + r'="([^"]*)"', match[1])
                 return m.group(1).strip() if m else ""
             pending = {"name": name, "tvg_id": field("tvg-id"), "logo": field("tvg-logo"), "group": field("group-title")}
-        elif pending is not None and line.startswith("#EXTVLCOPT:program="):
-            # VLC-specific MPEG-TS program selector: metadata only, not AV proof.
-            value = line.partition("=")[2].strip()
-            if value.isdecimal() and len(value) <= 5 and 0 <= int(value) <= 65535:
-                pending["program_number"] = int(value)
+            if explicitly_excluded_header(match[1]):
+                pending["policy_excluded"] = True
+        elif pending is not None and (directive := PLAYBACK_PROPERTY.match(line)):
+            # Only inspect the property name. Never store or report license data.
+            if PROTECTED_PROPERTY.search(directive[1]):
+                pending["policy_excluded"] = True
+            elif directive[1].casefold() == "program" and line.upper().startswith("#EXTVLCOPT:"):
+                value = line.partition("=")[2].strip()
+                if value.isdecimal() and len(value) <= 5 and 0 <= int(value) <= 65535:
+                    pending["program_number"] = int(value)
         elif line and not line.startswith("#"):
             if pending is not None and valid_stream_url(line):
                 yield {**pending, "url": line}
@@ -150,7 +173,7 @@ def key(entry):
     return (entry["tvg_id"].casefold(), entry["name"].casefold())
 
 def excluded_claim(entry):
-    return excluded_metadata({**entry, "categories": entry.get("group", "")})
+    return entry.get("policy_excluded") is True or excluded_metadata({**entry, "categories": entry.get("group", "")})
 
 
 def candidate_pool(source_texts, live_text, scopes):
