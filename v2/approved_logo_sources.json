@@ -96,6 +96,102 @@
       "logo_url": "https://www.trt.net.tr/_nuxt/img/trt-turk-televizyon-kanali.188e2ef.png",
       "logo_sha256": "5e1cfb27ed21cc62786168defd10a3fe431763fa0e7ad3abc098358e5f4f5f72",
       "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "9412fe0a539d256c21411539b439f7ef3a353e04ae7133ad4979a6914e2ea21a": {
+      "name": "BURSA AS TV (720P) [GEO-BLOCKED]",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "887c8c7ad942dd3d56f798af0d67495881578c4ac95a099d31bf4f0710fc8491",
+      "publisher_page": "https://www.astv.com.tr/",
+      "logo_url": "https://www.astv.com.tr/static/2026/07/06/astv-logo-1783346167-699-x80.jpeg",
+      "logo_sha256": "6f1a48c72e955095b1a330c579be34db8b877356b76eaff7814db9716509ed21",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "b89b69cc6ad05c854efd897ec201aff439e6c3240403f5341c668f894a0a5919": {
+      "name": "LALEGÜL TV (720P) [NOT 24/7]",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "a37328dfa640d02301611af5c917e4f648e16210a34d3e592594da7e2785a87b",
+      "publisher_page": "https://lalegultv.com.tr/",
+      "logo_url": "https://lalegultv.com.tr/images/lalegul_logo@2x.png",
+      "logo_sha256": "76ba50b72d84b48158b18d8d7f24bd0c3a3c272695b46ca881b297f0a5ea0721",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "ae1409d4f188a1eef2815a138385dad8cac71c5ac4bdc17760f8f85f0f9d0b24": {
+      "name": "LALEGÜL TV (720P) [NOT 24/7]",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "bd9491da0883285cf062b0f7486305711c1f742785973151dd7f08f36ef8dd58",
+      "publisher_page": "https://lalegultv.com.tr/",
+      "logo_url": "https://lalegultv.com.tr/images/lalegul_logo@2x.png",
+      "logo_sha256": "76ba50b72d84b48158b18d8d7f24bd0c3a3c272695b46ca881b297f0a5ea0721",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "c2932fcd0776f6a0ca06d3e5e8e5f8a904fe1c7ff62b972c47b96aeef7fa578d": {
+      "name": "TV 8 (1080P) [NOT 24/7]",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "7118658a21cc200d22983727be1ca7d034b3bccc16f04807267d1ac757da22cc",
+      "publisher_page": "https://www.tv8.com.tr/",
+      "logo_url": "https://www.tv8.com.tr/assets/images/tv8-logo.png",
+      "logo_sha256": "e768f978f20530e47789f975e8bb89feced4951f7ebf2193fde0c32612a425c7",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "e2e869280391f039e51b8a3f0cc4cf383f43dd409f4a1c0ea1cb3c58f41d4953": {
+      "name": "Jambyl (360p)",
+      "country": "KZ",
+      "languages": [
+        "kaz"
+      ],
+      "url_sha256": "f8e6cc7a4a7119848fb714cb7ceb0552cd72f20a4c038aaf3d67bc82dff64df5",
+      "publisher_page": "https://jambyltv.kz/kz",
+      "logo_url": "https://jambyltv.kz/assets/images/jambyltvbig.png",
+      "logo_sha256": "9200125199c67e0e0a9a387e5e6ca51aaa6cb32eea4ac945a20c5970a089a735",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "19fba945cbea9739c48242340a76451a27dbdf9c14ae210593819318922c1a3a": {
+      "name": "Sport+ Qazaqstan (1080p)",
+      "country": "KZ",
+      "languages": [
+        "kaz"
+      ],
+      "url_sha256": "1e44447e172bc90d7f3f5a8009c1b254442aa2a49c12d693ead1539c2135b2fd",
+      "publisher_page": "https://sportplustv.kz/",
+      "logo_url": "https://sportplustv.kz/brand/logo-horizontal-header.webp",
+      "logo_sha256": "53e048b736fea9a887179cae9a4dbab79e730ff7a69cbbefef17736ff5150674",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "efdb866af6b2dd994ff6a8c86405b8bb9f84c4cf53f10fb75e3965bac99214f7": {
+      "name": "Cheksiz TV",
+      "country": "UZ",
+      "languages": [
+        "uzb"
+      ],
+      "url_sha256": "369dfc5117c47f1d2a0507ea4da241f7a36b82e5f3a6e329f2bec775b680d4fd",
+      "publisher_page": "https://cheksiztv.uz/",
+      "logo_url": "https://cheksiztv.uz/images/logo.svg",
+      "logo_sha256": "3e0d366c03c4904fccaa1b17441feeacc5a171e5b1afcc2e644948a22c26490b",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "02687a76182a0d06e1574c05ae39b41d4dc064a86cb591688d5bc4b416db1bee": {
+      "name": "Semei (1080p)",
+      "country": "KZ",
+      "languages": [
+        "kaz"
+      ],
+      "url_sha256": "f1879aa943cd107f9c63bfd2a0a0d1f692907b723772104af5b11f2472537650",
+      "publisher_page": "https://semeitv.kz/kz",
+      "logo_url": "https://semeitv.kz/assets/images/semeitvbig.png",
+      "logo_sha256": "baca311fae559fb474f1993408f15b24ee2f900b7a3aa71f111c7ecf3aa988bc",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
     }
   }
 }
