@@ -13,8 +13,10 @@ import time
 
 if __package__:
     from .discover import SOURCES, read_source, validate_sources
+    from .source_loss_audit import compare
 else:
     from discover import SOURCES, read_source, validate_sources
+    from source_loss_audit import compare
 
 
 MAX_AGE = 30 * 60
@@ -77,10 +79,24 @@ def save(path, doc):
             temp.unlink(missing_ok=True)
 
 
-def audit(sources, path, *, reader=read_source, clock=time.time):
+def as_report(rows):
+    return {"source_audit": [{"source": name, **row} for name, row in rows.items()]}
+
+
+def audit(sources, path, *, baseline=None, reader=read_source, clock=time.time):
     path = Path(path)
     if path.suffix != ".json":
         raise ValueError("Use a separate .json checkpoint file")
+    reference = {}
+    if baseline is not None:
+        baseline = Path(baseline)
+        if path.resolve() == baseline.resolve() or (
+                path.exists() and baseline.exists() and path.samefile(baseline)):
+            raise ValueError("The baseline must be a separate saved checkpoint")
+        reference = checkpoint_rows(baseline, sources)
+        if (set(reference) != {source["id"] for source in sources}
+                or any(row["status"] != "METADATA_PARSED" for row in reference.values())):
+            raise ValueError("The baseline must contain a successful result for every selected source")
     rows = checkpoint_rows(path, sources)
     done, resumed = 0, []
     for source in sources:
@@ -88,7 +104,9 @@ def audit(sources, path, *, reader=read_source, clock=time.time):
         prior = rows.get(name, {})
         now = int(clock())
         if (prior.get("status") == "METADATA_PARSED"
-                and 0 <= now - prior["checked_at"] < MAX_AGE):
+                and 0 <= now - prior["checked_at"] < MAX_AGE
+                and (not reference or not compare(
+                    as_report({name: reference[name]}), as_report({name: prior}))["findings"])):
             resumed.append(name)
             continue
         try:
@@ -103,21 +121,29 @@ def audit(sources, path, *, reader=read_source, clock=time.time):
         rows[name] = dict(row, checked_at=int(clock()))
         save(path, {"version": 1, "configuration_sha256": digest(sources), "checks": rows})
         done += 1
-    pending = [source["id"] for source in sources if rows[source["id"]]["status"] != "METADATA_PARSED"]
-    return {"status": "RETRY_REQUIRED" if pending else "METADATA_COVERAGE_COMPLETE",
-            "checked_this_run": done, "reused_recent_metadata": resumed, "retry_sources": pending,
-            "source_audit": [{"source": source["id"], **rows[source["id"]]} for source in sources],
+    current = as_report({source["id"]: rows[source["id"]] for source in sources})
+    comparison = compare(as_report(reference), current) if reference else None
+    dropped = {finding["source"] for finding in comparison["findings"]} if comparison else set()
+    failed = {name for name, row in rows.items() if row["status"] != "METADATA_PARSED"}
+    pending = [source["id"] for source in sources if source["id"] in failed | dropped]
+    status = ("RETRY_REQUIRED" if failed else "SOURCE_LOSS_REVIEW_REQUIRED" if dropped
+              else "METADATA_COVERAGE_COMPLETE")
+    return {"status": status, "checked_this_run": done, "reused_recent_metadata": resumed,
+            "retry_sources": pending, **current, "source_loss_audit": comparison,
             "stream_playback_tested": False, "redistribution_authorization_verified": False}
+
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", action="append", required=True, help="Configured TR/AZ M3U source ID")
     parser.add_argument("--checkpoint", type=Path, required=True, help="Separate local JSON file")
+    parser.add_argument("--baseline", type=Path,
+                        help="Separate known-good checkpoint for the same selected sources")
     args = parser.parse_args()
     try:
         sources = select_sources(json.loads(SOURCES.read_text(encoding="utf-8")), args.source)
-        result = audit(sources, args.checkpoint)
+        result = audit(sources, args.checkpoint, baseline=args.baseline)
     except (OSError, ValueError) as exc:
         # OSError messages can contain URLs or local paths; don't print them.
         parser.error(str(exc) if isinstance(exc, ValueError) else "Cannot read or save source audit checkpoint")
