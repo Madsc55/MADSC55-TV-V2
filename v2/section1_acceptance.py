@@ -44,6 +44,44 @@ def task_status(plan):
     return open_ids, scopes
 
 
+LEGACY_GROUPS = frozenset({
+    "administrative_scope", "offline_code", "historical_partial",
+    "recorded_scoped_checks", "recorded_drive_restore", "cancelled_epg",
+})
+
+
+def legacy_evidence(state):
+    """Expose recorded historical scope without giving it current acceptance credit."""
+    crosswalk = state.get("legacy_acceptance_crosswalk_20261206")
+    if crosswalk is None:
+        return None
+    archived = state["statuses"]
+    if (not isinstance(archived, list)
+            or any(not isinstance(row, dict) or type(row.get("id")) is not int for row in archived)
+            or sorted(row["id"] for row in archived) != list(range(1, 35))):
+        raise ValueError("Invalid archived task IDs")
+    encoded = json.dumps(archived, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+    if checksum(encoded) != crosswalk["archived_statuses_sha256"]:
+        raise ValueError("Historical acceptance crosswalk is stale")
+    groups = crosswalk["groups"]
+    if (not isinstance(groups, dict) or set(groups) != LEGACY_GROUPS
+            or any(not isinstance(ids, list) or not ids or any(type(i) is not int for i in ids)
+                   for ids in groups.values())):
+        raise ValueError("Invalid historical acceptance groups")
+    if sorted(i for ids in groups.values() for i in ids) != list(range(1, 35)):
+        raise ValueError("Historical IDs must be covered exactly once")
+    return {
+        "archived_task_count": len(archived),
+        "groups": groups,
+        "historical_cohorts_may_overlap": crosswalk["cohorts"],
+        "cohorts_must_not_be_summed": True,
+        "google_drive_restore_recorded": crosswalk["google_drive_restore_recorded"],
+        "s3_restore_verified_by_historical_crosswalk": False,
+        "device_acceptance_verified_by_historical_crosswalk": False,
+        "current_production_acceptance_from_historical_crosswalk": False,
+    }
+
+
 def check(root, *, published_snapshot=None):
     root = Path(root)
     raw = (root / PLAYLIST.name).read_bytes()
@@ -91,6 +129,7 @@ def check(root, *, published_snapshot=None):
         "status": "BLOCKED" if blockers else "READY_FOR_MANUAL_REVIEW",
         "blockers": blockers,
         "open_task_ids": open_ids,
+        "historical_evidence": legacy_evidence(state),
         "administrative_scope_closures": scopes,
         "playlist_sha256": digest,
         "published_snapshot_sha256": observed_digest,

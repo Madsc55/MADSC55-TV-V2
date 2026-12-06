@@ -29,6 +29,31 @@ class TaskLedgerIntegrityTests(unittest.TestCase):
         self.assertTrue(self.ledger["generated_at"])
         self.assertTrue(self.ledger["observed_commit"])
 
+    def test_historical_crosswalk_does_not_promote_current_acceptance(self):
+        from v2.section1_acceptance import legacy_evidence
+
+        report = legacy_evidence(self.ledger)
+        self.assertEqual(report["archived_task_count"], 34)
+        self.assertEqual(report["groups"]["administrative_scope"], [5, 6])
+        self.assertEqual(report["google_drive_restore_recorded"]["historical_ids"], [13, 14, 24])
+        self.assertTrue(report["cohorts_must_not_be_summed"])
+        self.assertFalse(report["s3_restore_verified_by_historical_crosswalk"])
+        self.assertFalse(report["device_acceptance_verified_by_historical_crosswalk"])
+        self.assertFalse(report["current_production_acceptance_from_historical_crosswalk"])
+
+    def test_historical_partition_refuses_changed_reasons_and_overlapping_ids(self):
+        from copy import deepcopy
+        from v2.section1_acceptance import legacy_evidence
+
+        ledger = deepcopy(self.ledger)
+        ledger["statuses"][0]["reason"] = "Updated without a matching review"
+        with self.assertRaisesRegex(ValueError, "crosswalk is stale"):
+            legacy_evidence(ledger)
+        ledger = deepcopy(self.ledger)
+        ledger["legacy_acceptance_crosswalk_20261206"]["groups"]["administrative_scope"].append(13)
+        with self.assertRaisesRegex(ValueError, "exactly once"):
+            legacy_evidence(ledger)
+
 class Section1AcceptanceTests(unittest.TestCase):
     def setUp(self):
         import tempfile
