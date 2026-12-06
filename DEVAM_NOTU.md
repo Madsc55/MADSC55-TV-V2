@@ -2063,3 +2063,7 @@ EPG/XMLTV ve EPG amaçlı TVG-ID işleri (37–40; 36 önceki muafiyet) OWNER em
 
 ## OWNER — Zorunlu logo ve keşif kapsamı (2026-12-05)
 35. madde zorunludur: yalnız yetkili Türk, KKTC, Azerbaycan, Türkî ve diaspora Türkçe TV kanallarının eksik, yanlış veya bozuk logoları doğrulanıp fiziksel ana playliste yazılır; yeni uygun kanallarda logo zorunludur. EPG/XMLTV ve EPG amaçlı TVG-ID işleri kapalı kalır. Yabancı dilde TV, radyo, şifreli/DRM yayın keşfi, eklenmesi ve logo işlemleri kapsam dışıdır. Yabancı arşiv değişmez. İBO #693 ve diğer kalan işler devam eder. Bölüm 2 kapalı.
+
+
+## OWNER — 2026-12-06 manuel yürütme
+Saatlik ChatGPT otomasyonu OWNER emriyle durduruldu; çalışmalar bu sohbetten manuel turlarla yürütülür. Otomasyon yeniden başlatılmaz. Önceki saatlik ve EPG talimatları tarihsel olup yürütme yetkisi değildir. EPG/XMLTV ve EPG amaçlı TVG-ID tamamen kapsam dışıdır. Logo zorunluluğu ve hedef kanal filtreleri korunur. #1012 ve #1013 main üzerinde iki zorunlu test PASS ile birleşti (47575443896/47575443984 ve 47575750970/47575751020); bu kod kabulü fiziksel logo kabulü değildir. #1014 fiziksel olmayan logo düzeltme hazırlığıdır; CI sonucu bekleniyor. Bölüm 2 kapalı; tek ana playlist, yabancı arşiv ve workflow koruması devam eder.

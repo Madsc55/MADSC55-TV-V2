@@ -1858,8 +1858,9 @@
       },
       {
         "id": 3,
-        "text": "Mevcut saatlik otomasyonu kullan.",
-        "status": "completed"
+        "text": "OWNER emriyle saatlik otomasyon durduruldu; manuel sohbet yürütmesi.",
+        "status": "completed",
+        "acceptance": "owner_scope_change"
       },
       {
         "id": 4,
@@ -2020,7 +2021,7 @@
         "id": 35,
         "text": "Aktif Türk TV kanallarının eksik ve yanlış logolarını düzelt. Doğru logoları ana playliste fiziksel yaz.",
         "status": "pending",
-        "note": "## OWNER — Zorunlu logo ve keşif kapsamı (2026-12-05)\n35. madde zorunludur: yalnız yetkili Türk, KKTC, Azerbaycan, Türkî ve diaspora Türkçe TV kanallarının eksik, yanlış veya bozuk logoları doğrulanıp fiziksel ana playliste yazılır; yeni uygun kanallarda logo zorunludur. EPG/XMLTV ve EPG amaçlı TVG-ID işleri kapalı kalır. Yabancı dilde TV, radyo, şifreli/DRM yayın keşfi, eklenmesi ve logo işlemleri kapsam dışıdır. Yabancı arşiv değişmez. İBO #693 ve diğer kalan işler devam eder. Bölüm 2 kapalı."
+        "note": "## OWNER — Zorunlu logo ve keşif kapsamı (2026-12-05)\n35. madde zorunludur: yalnız yetkili Türk, KKTC, Azerbaycan, Türkî ve diaspora Türkçe TV kanallarının eksik, yanlış veya bozuk logoları doğrulanıp fiziksel ana playliste yazılır; yeni uygun kanallarda logo zorunludur. EPG/XMLTV ve EPG amaçlı TVG-ID işleri kapalı kalır. Yabancı dilde TV, radyo, şifreli/DRM yayın keşfi, eklenmesi ve logo işlemleri kapsam dışıdır. Yabancı arşiv değişmez. İBO #693 ve diğer kalan işler devam eder. Bölüm 2 kapalı.\n#1012/#1013 merged with both CI gates PASS; physical acceptance remains pending."
       },
       {
         "id": 36,
@@ -2215,7 +2216,9 @@
       }
     },
     "workflow_changes_allowed": false,
-    "bulk_execution_rule": "TOPLU TEK SEFERDE BİTİRME: Her :52 turunda kanıtlı ve uygulanabilir TÜM hazır Bölüm 1 maddelerini aynı çalıştırmada topluca uygula; logo, büyük harf, yetkili kanal ekleme, EPG ve defter güncellemeleri dahil. Her fiziksel işlemde mevcut şemaya uygun gerçek önceki/sonraki SHA-256 manifestini aynı commit içinde üret; farklı işlem türleri gerekiyorsa aynı PR içinde ayrı geçerli işlem commitleri kullan, mevcut gate koşullarını koru. Aynı head iki zorunlu test PASS olmadan merge etme. Main sonucunu doğrula. 45/45 gerçek kabulde dur ve '1. Bölüm tamamen bitti, 2. Bölüm (46–60) için emrini bekliyorum' yaz. Bölüm 2 kapalı."
+    "bulk_execution_rule": "TOPLU TEK SEFERDE BİTİRME: Her :52 turunda kanıtlı ve uygulanabilir TÜM hazır Bölüm 1 maddelerini aynı çalıştırmada topluca uygula; logo, büyük harf, yetkili kanal ekleme, EPG ve defter güncellemeleri dahil. Her fiziksel işlemde mevcut şemaya uygun gerçek önceki/sonraki SHA-256 manifestini aynı commit içinde üret; farklı işlem türleri gerekiyorsa aynı PR içinde ayrı geçerli işlem commitleri kullan, mevcut gate koşullarını koru. Aynı head iki zorunlu test PASS olmadan merge etme. Main sonucunu doğrula. 45/45 gerçek kabulde dur ve '1. Bölüm tamamen bitti, 2. Bölüm (46–60) için emrini bekliyorum' yaz. Bölüm 2 kapalı.",
+    "execution_mode": "manual_chat",
+    "hourly_automation_enabled": false
   },
   "section1_pr992_metadata_ibo": {
     "status": "partial",
@@ -2230,5 +2233,11 @@
     "physical_patches": 0,
     "note": "2026-12-05 — #992, 35–37. Ana playlistin ilk 12 kategori parçasındaki 868 kayıtta 257 boş tvg-id ve bir boş logo bulundu (09.KANAL 7 TÜRKNET). İncelenen Free-TV katalog kesitinde boş kimliklerden yalnız TRT COCUK 1440P QHD tam URL ile eşleşti; katalog feed etiketi SD. Bu sınırlı kesit, tarihsel 25 adayın listesi değildir. Yayıncı ve rehber doğrulaması açık. XMLTV ad eşleştirmesinde aynı kaynak kanalın çelişkili SD/HD etiketleri artık aday üretmez. İlgili 19 test geçti. Playliste yazılan logo/kimlik: 0."
   },
-  "owner_physical_manifest_rule": "OWNER KALICI KURAL: Her yetkili fiziksel ana playlist güncellemesinde (Türk/Türkî kanal ekleme, logo/EPG/TVG-ID, büyük harf ve OWNER işlemleri) aynı PR ve aynı commit içinde v2/ibo_authorized_change.json mevcut şemaya uygun gerçek base_sha256, result_sha256, operation, request ve channels ile üretilir. Güvenlik kodu ve workflow değişmez; aynı head Offline CI ve Production Security Gate PASS zorunludur. Manifest tek başına PASS garantisi değildir. Bölüm 2 kapalı."
+  "owner_physical_manifest_rule": "OWNER KALICI KURAL: Her yetkili fiziksel ana playlist güncellemesinde (Türk/Türkî kanal ekleme, logo/EPG/TVG-ID, büyük harf ve OWNER işlemleri) aynı PR ve aynı commit içinde v2/ibo_authorized_change.json mevcut şemaya uygun gerçek base_sha256, result_sha256, operation, request ve channels ile üretilir. Güvenlik kodu ve workflow değişmez; aynı head Offline CI ve Production Security Gate PASS zorunludur. Manifest tek başına PASS garantisi değildir. Bölüm 2 kapalı.",
+  "owner_manual_execution_20261206": {
+    "automation_enabled": false,
+    "epg_enabled": false,
+    "section2_enabled": false,
+    "note": "## OWNER — 2026-12-06 manuel yürütme\nSaatlik ChatGPT otomasyonu OWNER emriyle durduruldu; çalışmalar bu sohbetten manuel turlarla yürütülür. Otomasyon yeniden başlatılmaz. Önceki saatlik ve EPG talimatları tarihsel olup yürütme yetkisi değildir. EPG/XMLTV ve EPG amaçlı TVG-ID tamamen kapsam dışıdır. Logo zorunluluğu ve hedef kanal filtreleri korunur. #1012 ve #1013 main üzerinde iki zorunlu test PASS ile birleşti (47575443896/47575443984 ve 47575750970/47575751020); bu kod kabulü fiziksel logo kabulü değildir. #1014 fiziksel olmayan logo düzeltme hazırlığıdır; CI sonucu bekleniyor. Bölüm 2 kapalı; tek ana playlist, yabancı arşiv ve workflow koruması devam eder."
+  }
 }
