@@ -221,7 +221,7 @@ def load_observation(text: str) -> dict:
     return json.loads(text, object_pairs_hook=unique_object)
 
 
-def compare_observation(data: bytes, observation: dict) -> dict:
+def compare_observation(data: bytes, observation: dict, *, observed_playlist=None) -> dict:
     """Compare category counts only against the exact observed canonical revision."""
     if not isinstance(observation, dict) or set(observation) != {"playlist_sha256", "counts"}:
         raise ValueError("observation requires playlist_sha256 and counts")
@@ -238,6 +238,8 @@ def compare_observation(data: bytes, observation: dict) -> dict:
         raise ValueError("invalid observed category count")
     canonical_sha256 = hashlib.sha256(data).hexdigest()
     observed_matches = canonical_sha256 == expected
+    if observed_playlist is not None and hashlib.sha256(observed_playlist).hexdigest() != expected:
+        raise ValueError("Provided historical playlist does not match the observation SHA-256")
     result = audit(data, counts if observed_matches else None)
     unmatched = sorted(set(keys) - result["categories"].keys()) if observed_matches else []
     missing = sorted(result["categories"].keys() - set(keys)) if observed_matches else []
@@ -284,6 +286,23 @@ def compare_observation(data: bytes, observation: dict) -> dict:
         "device_payload_digest_verified": False,
         "device_playback_certified": False,
     }
+    if observed_playlist is not None:
+        previous = compare_observation(observed_playlist, observation)
+        old_categories, current_categories = previous["categories"], result["categories"]
+        changes = []
+        for ident in sorted(old_categories.keys() | current_categories.keys()):
+            old, current = old_categories.get(ident), current_categories.get(ident)
+            old_count = old["file_records"] if old else 0
+            current_count = current["file_records"] if current else 0
+            if old_count != current_count:
+                changes.append({"category": (current or old)["label"], "observed_revision_records": old_count,
+                                "current_revision_records": current_count, "delta": current_count - old_count})
+        result["observed_revision_comparison"] = {
+            "observation_status_against_its_own_file": previous["device_observation"]["status"],
+            "file_category_count_changes": changes,
+            "counts_prove_current_device_import": False,
+            "player_cache_cause_verified": False,
+        }
     return result
 
 
@@ -297,13 +316,19 @@ def main():
                              help="Use the November 23 player counts only for that day's repository playlist")
     observation.add_argument("--observation-file", type=Path,
                              help="JSON with playlist_sha256 and device category counts")
+    parser.add_argument("--observed-playlist", type=Path,
+                        help="Historical M3U snapshot matching --observation-file; never fetched or played")
     args = parser.parse_args()
+    if args.observed_playlist and not args.observation_file:
+        parser.error("--observed-playlist requires --observation-file")
     before = args.playlist.read_bytes()
     digest = hashlib.sha256(before).hexdigest()
     observed = load_observation(args.observed_json)
     if args.issue_693:
         observed = NOV23_PLAYER_COUNTS if digest == NOV23_PLAYLIST_SHA256 else {}
-    result = (compare_observation(before, load_observation(args.observation_file.read_text(encoding="utf-8")))
+    result = (compare_observation(
+                  before, load_observation(args.observation_file.read_text(encoding="utf-8")),
+                  observed_playlist=args.observed_playlist.read_bytes() if args.observed_playlist else None)
               if args.observation_file else audit(before, observed))
     if args.issue_693:
         result["issue_693"] = {
