@@ -5,7 +5,11 @@ import hashlib
 import json
 import pathlib
 import re
+import socket
+import time
+import urllib.error
 import urllib.request
+from discovery_provider_requests import MAX_ATTEMPTS, REQUEST_ERRORS, retry_delay
 from identity_metadata import identity_metadata
 from shared_url_identity import summarize_shared_urls
 
@@ -49,6 +53,23 @@ def fetch(url):
     if len(data) > MAX_BYTES:
         raise ValueError("Source too large")
     return data.decode("utf-8-sig", errors="replace")
+
+def read_source(url):
+    """Retry transient failures only, using the existing provider wait limits."""
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        try:
+            content = fetch(url)
+            return content, list(entries(content))
+        except REQUEST_ERRORS as exc:
+            reason = exc.reason if isinstance(exc, urllib.error.URLError) else exc
+            permanent_dns = isinstance(reason, socket.gaierror) and reason.errno != socket.EAI_AGAIN
+            delay = None if permanent_dns or attempt == MAX_ATTEMPTS else retry_delay(exc, attempt)
+            if isinstance(exc, urllib.error.HTTPError):
+                exc.close()
+            if delay is None:
+                raise
+            time.sleep(delay)
+
 
 def entries(data):
     """Parse adjacent EXTINF/stream pairs in linear time."""
@@ -154,17 +175,7 @@ def main():
         if args.offline:
             continue
         try:
-            last_error = None
-            for attempt in range(4):
-                try:
-                    content = fetch(source["url"])
-                    parsed = list(entries(content))
-                    last_error = None
-                    break
-                except Exception as exc:
-                    last_error = exc
-            if last_error is not None:
-                raise last_error
+            content, parsed = read_source(source["url"])
             loaded.append((source["id"], content))
             source_audit.append({"source": source["id"], "entries": len(parsed),
                                  "distinct_stream_urls": len({e["url"] for e in parsed}),
