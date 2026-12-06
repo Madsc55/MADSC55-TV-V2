@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
-from v2.owner_physical_pr import build_proposal, verify_payloads, verify_live, git_blob, PLAYLIST, PARTS, AUTH, REPO, LEDGERS, proposed_tree, publish
+from v2.owner_physical_pr import build_proposal, verify_payloads, verify_live, git_blob, PLAYLIST, PARTS, AUTH, REPO, LEDGERS, proposed_tree, publish, preflight_proposal
 from v2.playlist_parts_manager import checksum
 from v2.test_block3_turkic_admission import candidate
 
@@ -220,11 +220,74 @@ class OwnerPhysicalPRTests(unittest.TestCase):
             "unexpected": (git_blob(b"unexpected"), "100644"),
         }
         with (patch("v2.owner_physical_pr.load_base", return_value=("base", "tree", base_tree, raw)),
-              patch("v2.owner_physical_pr.build_proposal", return_value=payloads)):
+              patch("v2.owner_physical_pr.build_proposal", return_value=payloads),
+              patch("v2.owner_physical_pr.preflight_proposal")):
             with self.assertRaisesRegex(ValueError, "Created tree differs"):
                 publish(client, "fixture", checksum(raw), b"locked", [], "", Path("unused"))
         self.assertEqual([call.args[:2] for call in client.repo.call_args_list],
                          [("POST", "git/trees")])
+
+    def test_check_only_and_rejected_preflight_never_write_to_github(self):
+        raw = b"fixture base playlist"
+        payloads = {PLAYLIST: b"fixture proposed playlist"}
+        client = Mock()
+        for only, failure in ((True, False), (False, True)):
+            with (self.subTest(check_only=only),
+                  patch("v2.owner_physical_pr.load_base", return_value=("base", "tree", {}, raw)),
+                  patch("v2.owner_physical_pr.build_proposal", return_value=payloads),
+                  patch("v2.owner_physical_pr.preflight_proposal",
+                        side_effect=ValueError("unchanged gate rejected") if failure else None) as preflight):
+                if failure:
+                    with self.assertRaisesRegex(ValueError, "unchanged gate rejected"):
+                        publish(client, "fixture", checksum(raw), b"locked", [], "", Path("unused"))
+                else:
+                    report = publish(client, "fixture", checksum(raw), b"locked", [], "",
+                                     Path("unused"), check_only=True)
+                    self.assertEqual(report["status"], "LOCAL_PREFLIGHT_PASS")
+                    self.assertFalse(report["published"])
+                preflight.assert_called_once_with("base", checksum(raw), payloads)
+                client.repo.assert_not_called()
+                client.put_blob.assert_not_called()
+
+    def test_gate_executes_from_the_pinned_base_without_modifying_checkout(self):
+        import subprocess
+        from v2.channel_command_engine import parts_for
+
+        raw = b'#EXTM3U\n#EXTINF:-1 group-title="A",One\nhttps://example.invalid/1\n'
+        good = raw.replace(b'group-title="A"', b'group-title="B"')
+        bad = good.replace(b",One", b",Different")
+
+        def package(result):
+            parts, manifest = parts_for(result, checksum(raw))
+            return {PLAYLIST: result, AUTH: json.dumps(dict(base_sha256=checksum(raw),
+                                                            result_sha256=checksum(result))).encode(),
+                    PARTS + "manifest.json": json.dumps(manifest).encode(),
+                    **{PARTS + name: data for name, data in parts.items()}}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            subprocess.run(["git", "init", "-q", tmp], check=True)
+            (root / PLAYLIST).write_bytes(raw)
+            (root / "v2").mkdir()
+            (root / "v2/main_actions_security_gate.py").write_text(
+                'import json, pathlib, subprocess\n'
+                f'p = pathlib.Path({PLAYLIST!r})\n'
+                'base = subprocess.check_output(["git", "show", "origin/main:" + str(p)])\n'
+                'good = p.read_bytes() == base.replace(b\'group-title="A"\', b\'group-title="B"\')\n'
+                'print(json.dumps({"status":"MAIN_WORKFLOW_FILE_LOCK_PASS" if good else "FAIL", '
+                '"errors":{} if good else {"PLAYLIST":["fixture"]}}))\n'
+                'raise SystemExit(0 if good else 1)\n')
+            def git(*args):
+                return subprocess.check_output(["git", "-C", tmp, *args])
+            git("add", ".")
+            git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "base")
+            sha = git("rev-parse", "HEAD").decode().strip()
+            (root / "v2/main_actions_security_gate.py").write_text("raise RuntimeError('dirty checkout')\n")
+            preflight_proposal(sha, checksum(raw), package(good), repo_root=root)
+            with self.assertRaisesRegex(ValueError, "rejected the local proposal"):
+                preflight_proposal(sha, checksum(raw), package(bad), repo_root=root)
+            self.assertEqual((root / PLAYLIST).read_bytes(), raw)
+            self.assertTrue((root / "v2/main_actions_security_gate.py").read_text().startswith("raise RuntimeError"))
 
     def test_missing_inventory_and_foreign_rejected_before_output(self):
         raw=('#EXTM3U\n#EXTINF:-1 group-title="HABER (1)",One\nhttps://example.invalid/1\n'
