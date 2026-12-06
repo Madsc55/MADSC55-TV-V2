@@ -1,9 +1,26 @@
 {
-  "base_sha256": "981ce3ff2c70e9c8f419ef046524f9e2fa9b46fdef7ff1d7dca8f19fbd0da7a4",
-  "result_sha256": "57007db45e96c7d9e33e483e8d169ee54914fdd780b85cc473c59b9d8e844984",
-  "operation": "metadata",
-  "request": "OWNER: PR #1000, 09.KANAL 7 TÜRKNET için aynı TurkNet yayın dizinindeki mevcut KANAL 7 logosunu ekle.",
+  "base_sha256": "57007db45e96c7d9e33e483e8d169ee54914fdd780b85cc473c59b9d8e844984",
+  "result_sha256": "336923637da9a5f9f75b4c6ccd560611a9163f9463240cd6d6bbb3c336037513",
+  "operation": "rename",
+  "request": "OWNER: Madde 29, PR #1026; önceki yetkili yayın kayıtları ve yayıncı alanıyla birebir doğrulanan 18 YEDEKLER kanalının yalnız görünen adını büyük harfe çevir.",
   "channels": [
-    "09.KANAL 7 TÜRKNET"
+    "CBC Sport",
+    "Ictimai TV",
+    "Xezer TV (720p)",
+    "Aqjaiyq (576p)",
+    "Aqtobe (576p)",
+    "Atyray (720p)",
+    "Ertis (1080p)",
+    "Jambyl (360p)",
+    "Kokshe (720p)",
+    "Mangystay (540p)",
+    "Qonaev Media",
+    "Qostanai (576p)",
+    "Qyzyljar (720p)",
+    "Saryarqa (720p)",
+    "Ulytau (720p)",
+    "Qyzylorda (720p)",
+    "Ontustik (360p)",
+    "Semei (1080p)"
   ]
 }

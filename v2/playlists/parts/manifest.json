@@ -1,7 +1,7 @@
 {
   "version": 1,
   "header_hex": "234558544d33550a",
-  "source_sha256": "57007db45e96c7d9e33e483e8d169ee54914fdd780b85cc473c59b9d8e844984",
+  "source_sha256": "336923637da9a5f9f75b4c6ccd560611a9163f9463240cd6d6bbb3c336037513",
   "total_records": 18519,
   "entries": [
     {
@@ -80,7 +80,7 @@
       "file": "0012.m3u",
       "group": "YEDEKLER",
       "records": 1709,
-      "sha256": "2b27c4cabf68aec8d69c0339c884d9250b3791a7474c9436301f0c7279ea2495"
+      "sha256": "920b082b28899273ed9bbabfba839edb2f88f2a1d383a5a483ffe72fd06b4e4d"
     },
     {
       "file": "0013.m3u",

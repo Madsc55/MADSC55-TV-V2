@@ -537,3 +537,7 @@ OWNER emriyle 7–23 ve 27–28 maddelerinin dış kaynak erişimi, canlı keşi
 ## Bölüm 1 — Tek toplu OWNER işlemi
 
 OWNER ad düzenleme ve sıralama artık ilgisiz kategori başlıklarını yeniden yazmaz; yalnız kayıt sayısı değişen kategoriler sayılır. Ad düzenlemesi CRLF satır sonunu korur; parts ve giriş manifesti SHA-256 ile doğrulandı. Bu değişiklik üretim playlistine dokunmaz; 29, 32–34 ve 41 teknik kabulü açık. 40 hedefin kesin kayıt listesi doğrulanmadan kapsam dışı kayıtlar değiştirilmez.
+
+### Madde 29 — Kesin kayıtlarla sınırlı işlem
+
+OWNER kararı: Belirsiz 40 sayısı yerine yalnız kesin doğrulanan Türk/Türkî kayıtlar. YEDEKLER’deki 18 kayıt, 8781c42 ve 87f5bc2 tarihsel kabulü ile aynı URL/metadata ve yayıncı eşleşmesi esas alınarak yalnız görünen adları büyük harfe çevrilerek hazırlandı. URL, TVG-ID, logo, sıra ve diğer kayıtlar değişmedi. 18.519 kayıt ve 22 parça birebir doğrulandı. Bu kayıt PR içi fiziksel hazırlıktır; main yayımı ve cihaz kabulü değildir.
