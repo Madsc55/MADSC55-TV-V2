@@ -1735,7 +1735,7 @@ https://svs.itworkscdn.net/sat7turklive/sat7turk.smil/playlist_dvr.m3u8
 https://b01c02nl.mediatriple.net/videoonlylive/mtisvwurbfcyslive/broadcast_58d915bd40efc.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="SemerkandTV.tr" tvg-name="SEMERKAND TV 2" tvg-logo="https://d3ckc0u56niq67.cloudfront.net/conf/images/semerkand_tv_Kjy.png" group-title="🕌 DİNİ (22)",SEMERKAND TV 2 1080P FHD
 http://b01c02nl.mediatriple.net/videoonlylive/mtisvwurbfcyslive/broadcast_58d915bd40efc.smil/playlist.m3u8
-#EXTINF:-1 tvg-name="24 TV" group-title="🗂️ YEDEKLER (1364)",24 TV
+#EXTINF:-1 tvg-name="24 TV" group-title="🗂️ YEDEKLER (1364)" tvg-logo="https://www.turkmedya.com.tr/assets/img/logo/logo_24tv.png",24 TV
 https://mn-nl.mncdn.com/kanal24/smil:kanal24.smil/chunklist_b896000.m3u8
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1364)" tvg-logo="https://www.yirmidort.tv/assets/televizyon/img/logo.png",24 TV HD
 https://turkmedya-live.ercdn.net/tv24/tv24_720p.m3u8?checkedby:iptvcat.net
@@ -1915,11 +1915,11 @@ https://live.artidijitalmedya.com/artidijital_erciyestv/erciyestv/playlist.m3u8
 https://yayin30.haber100.com/live/sehirekrani/chunklist_w1128481069.m3u8
 #EXTINF:-1 tvg-name="Esref Rüya" group-title="🗂️ YEDEKLER (1364)",ESREF RÜYA
 http://45.159.95.10:8880/STORE/DIZI.SON.BOLUMLER/Esref.Ruya.SON.mkv
-#EXTINF:-1 group-title="🗂️ YEDEKLER (1364)",EURO D
+#EXTINF:-1 group-title="🗂️ YEDEKLER (1364)" tvg-logo="https://eurod.kanald.com.tr/assets/img/logo.v5.png",EURO D
 https://live.duhnet.tv/S2/HLS_LIVE/eurodnp/playlist.m3u8#all
-#EXTINF:-1 tvg-name="Euro D" group-title="🗂️ YEDEKLER (1364)",EURO D
+#EXTINF:-1 tvg-name="Euro D" group-title="🗂️ YEDEKLER (1364)" tvg-logo="https://eurod.kanald.com.tr/assets/img/logo.v5.png",EURO D
 https://mn-nl.mncdn.com/blutv_eurod2/live.m3u8
-#EXTINF:-1 tvg-name="EuroStar" group-title="🗂️ YEDEKLER (1364)",EUROSTAR
+#EXTINF:-1 tvg-name="EuroStar" group-title="🗂️ YEDEKLER (1364)" tvg-logo="https://www.eurostartv.com.tr/img/logo.png",EUROSTAR
 https://mn-nl.mncdn.com/blutv_eurostar2/live.m3u8
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1364)",EZO TV
 https://tvsms.club/tvz.php?kanal=ezo&file=.m3u8
@@ -1989,7 +1989,7 @@ https://www.youtube.com/watch?v=yMri7_r6Wc8
 http://45.159.95.10:8880/STORE/DIZI.SON.BOLUMLER/Holding.SON.mkv
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1364)",HRT AKDENIZ
 https://vod02.cdn.web.tv/cn/ov/cnovvu97lqw_,240,360,480,.mp4.urlset/playlist-f3-v1-a1.m3u8
-#EXTINF:-1 tvg-name="HT SPOR" group-title="🗂️ YEDEKLER (1364)",HT SPOR
+#EXTINF:-1 tvg-name="HT SPOR" group-title="🗂️ YEDEKLER (1364)" tvg-logo="https://www.htspor.com/images/manifest/social-share-logo.png",HT SPOR
 https://ciner-live.ercdn.net/htSPOR/htSPOR.m3u8
 #EXTINF:-1 tvg-name="Hudutsuz Sevda" group-title="🗂️ YEDEKLER (1364)",HUDUTSUZ SEVDA
 http://45.159.95.10:8880/STORE/DIZI.SON.BOLUMLER/Hudutsuz.Sevda.SON.mkv
@@ -2239,13 +2239,13 @@ https://trn03.tulix.tv/gt-sozcu-tv/playlist.m3u8
 http://5.178.103.239:55/yt1/szctv.m3u8
 #EXTINF:-1 tvg-name="Spor Smart" group-title="🗂️ YEDEKLER (1364)",SPOR SMART
 https://p0.b4c8d3e9f1a2b7c5d33.cfd/yayinsmarts.m3u8
-#EXTINF:-1 tvg-name="SPORTS TV" group-title="🗂️ YEDEKLER (1364)",SPORTS TV
+#EXTINF:-1 tvg-name="SPORTS TV" group-title="🗂️ YEDEKLER (1364)" tvg-logo="https://www.sportsnet.com.tr/img/logo_sportstv_large.png",SPORTS TV
 https://live.SPORtstv.com.tr/hls/low/SPORtstv_hd/index.m3u8
-#EXTINF:-1 tvg-name="SPORTS TV" group-title="🗂️ YEDEKLER (1364)",SPORTS TV
+#EXTINF:-1 tvg-name="SPORTS TV" group-title="🗂️ YEDEKLER (1364)" tvg-logo="https://www.sportsnet.com.tr/img/logo_sportstv_large.png",SPORTS TV
 https://live.sportstv.com.tr/hls/low/sportstv_hd/index.m3u8
 #EXTINF:-1 tvg-name="Sports TV" group-title="🗂️ YEDEKLER (1364)",SPORTS TV
 https://mn-nl.mncdn.com/blutv_sportstv2/live_720p2000000kbps/index.m3u8
-#EXTINF:-1 tvg-id="SportsTV.tr" group-title="🗂️ YEDEKLER (1364)",SPORTS TV (720P) [GEO-BLOCKED]
+#EXTINF:-1 tvg-id="SportsTV.tr" group-title="🗂️ YEDEKLER (1364)" tvg-logo="https://www.sportsnet.com.tr/img/logo_sportstv_large.png",SPORTS TV (720P) [GEO-BLOCKED]
 https://live.sportstv.com.tr/hls/low/sportstv.m3u8
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1364)",STAR TV
 https://dogus.daioncdn.net/startv/startv.m3u8?app=startv_web&ce=3
@@ -2317,11 +2317,11 @@ https://stream.tiviturk.de/live/tiviturk.m3u8
 https://tjktv-live.tjk.org/tjktv.m3u8#all
 #EXTINF:-1 tvg-name="TJK TV 2" group-title="🗂️ YEDEKLER (1364)",TJK TV 2
 https://tjktv-live.tjk.org/tjktv2/tjktv2_1080p.m3u8
-#EXTINF:-1 tvg-name="TLC" group-title="🗂️ YEDEKLER (1364)",TLC
+#EXTINF:-1 tvg-name="TLC" group-title="🗂️ YEDEKLER (1364)" tvg-logo="https://www.dmax.com.tr/img/logo-tlc.png",TLC
 https://dogus.daioncdn.net/tlc/tlc.m3u8?app=tlc_web&ce=3
 #EXTINF:-1 tvg-name="TLC" group-title="🗂️ YEDEKLER (1364)",TLC
 https://mn-nl.mncdn.com/blutv_tlc_dvr/live_720p2000000/index.m3u8
-#EXTINF:-1 tvg-name="TLC" group-title="🗂️ YEDEKLER (1364)",TLC YENI YEDEK ADAY
+#EXTINF:-1 tvg-name="TLC" group-title="🗂️ YEDEKLER (1364)" tvg-logo="https://www.dmax.com.tr/img/logo-tlc.png",TLC YENI YEDEK ADAY
 https://dogus-live.daioncdn.net/tlc/tlc.m3u8
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1364)",❌ TOKAT TV
 https://cdn-tokattv.yayin.com.tr/tokattv/tokattv/chunklist.m3u8
@@ -2367,9 +2367,9 @@ https://b01c02nl.mediatriple.net/videoonlylive/mtdxkkitgbrckilive/broadcast_5ee2
 https://b01c02nl.mediatriple.net/videoonlylive/mtdxkkitgbrckilive/broadcast_5ee244263fd6d.smil/playlist.m3u8?md5=qb_9l3erQIDqZMjbKfALzA&expires=1651666386
 #EXTINF:-1 tvg-name="TV ADANA" group-title="🗂️ YEDEKLER (1364)",❌ TV ADANA
 https://live.artidijitalmedya.com/artidijital_tva/tva/playlist.m3u8
-#EXTINF:-1 group-title="🗂️ YEDEKLER (1364)",TV DEN
+#EXTINF:-1 group-title="🗂️ YEDEKLER (1364)" tvg-logo="https://tvden.com.tr/media/denge/TUolmqfbupYWUDOymOenfreAjISJQPJZMLIXrvbXshdupHCh.png",TV DEN
 https://canli.tvden.com.tr/hls/live.m3u8
-#EXTINF:-1 group-title="🗂️ YEDEKLER (1364)",TV4
+#EXTINF:-1 group-title="🗂️ YEDEKLER (1364)" tvg-logo="https://www.turkmedya.com.tr/assets/img/logo/logo_tv4_yeni_2.png",TV4
 http://turkmedya-live.ercdn.net/tv4/tv4_720p.m3u8
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1364)",❌ TV5
 https://tv5-live.ercdn.net/tv5/tv5.m3u8
