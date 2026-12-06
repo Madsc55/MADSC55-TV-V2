@@ -11,7 +11,10 @@ from pathlib import Path
 import tempfile
 import time
 
-from v2.discover import SOURCES, read_source, validate_sources
+if __package__:
+    from .discover import SOURCES, read_source, validate_sources
+else:
+    from discover import SOURCES, read_source, validate_sources
 
 
 MAX_AGE = 30 * 60

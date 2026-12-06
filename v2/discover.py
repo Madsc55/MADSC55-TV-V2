@@ -9,10 +9,18 @@ import socket
 import time
 import urllib.error
 import urllib.request
-from discovery_provider_requests import MAX_ATTEMPTS, REQUEST_ERRORS, retry_delay
-from identity_metadata import identity_metadata
-from owner_metadata_filter import valid_stream_url
-from shared_url_identity import summarize_shared_urls
+if __package__:
+    from .discovery_provider_requests import MAX_ATTEMPTS, REQUEST_ERRORS, retry_delay
+    from .identity_metadata import identity_metadata
+    from .owner_metadata_filter import valid_stream_url
+    from .shared_url_identity import summarize_shared_urls
+    from .source_loss_audit import compare
+else:
+    from discovery_provider_requests import MAX_ATTEMPTS, REQUEST_ERRORS, retry_delay
+    from identity_metadata import identity_metadata
+    from owner_metadata_filter import valid_stream_url
+    from shared_url_identity import summarize_shared_urls
+    from source_loss_audit import compare
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 LIVE = ROOT / "MADSC55_TV_IBO_CALISANLAR_TEST.m3u8"
@@ -211,7 +219,6 @@ def main():
                                  "error": type(exc).__name__})
     # A private playback snapshot must never be created before source-loss review.
     if args.snapshot_output and args.previous_report:
-        from source_loss_audit import compare
         audit = compare(previous, {"source_audit": source_audit})
         if audit["findings"]:
             raise SystemExit("Snapshot blocked: source-loss regression requires review")
@@ -254,7 +261,6 @@ def main():
     result["shared_url_identity_review"] = summarize_shared_urls(review_entries)
     result["total_unique_candidates"] = len(result["candidates"])
     if args.previous_report:
-        from source_loss_audit import compare
         result["source_loss_audit"] = compare(previous, result)
         if result["source_loss_audit"]["findings"]:
             print("WARNING: source loss requires review; see source_loss_audit in report")
