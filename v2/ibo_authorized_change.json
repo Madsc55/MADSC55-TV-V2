@@ -1,9 +1,9 @@
 {
-  "base_sha256": "15496807e710b4df4311d934a572ae28fceb42e7af6f72cf046adaf312c21276",
+  "base_sha256": "05ece653aa1a88a7faa15d70260569891da3188a02e702f544719a1b8eda40b4",
   "channels": [
-    "YEDEKLER"
+    "SOZCU TV 1080P FHD"
   ],
-  "operation": "reorder",
-  "request": "OWNER: Yalnızca YEDEKLER kategorisindeki mevcut 1.354 kanalı Türkçe alfabetik A–Z sıraya al; diğer kategoriler değişmesin.",
-  "result_sha256": "05ece653aa1a88a7faa15d70260569891da3188a02e702f544719a1b8eda40b4"
+  "operation": "move",
+  "request": "OWNER: TÜRK ARŞİVİ 60. sıradaki SOZCU TV 1080P FHD kaydını ULUSAL-HEPSİ’ne taşı; HABER’deki mevcut birebir kayıt kalsın.",
+  "result_sha256": "9595c08c5238e13868e49ff1c454b87d5de208506f5634c2e4050e97f09ab861"
 }
