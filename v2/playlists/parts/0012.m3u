@@ -358,7 +358,7 @@ https://live.euromediacenter.com/brukselturk/index.m3u8
 https://live.euromediacenter.com/brukselturk/tracks-v1a1/mono.m3u8#all
 #EXTINF:-1 tvg-id="" tvg-logo="https://raw.githubusercontent.com/Madsc55/MADSC55-TV-V2/main/assets/logos/bruksel-turk-tv.png" group-title="🗂️ YEDEKLER (1709)",BRÜKSEL TÜRK
 https://live.euromediacenter.com/brukselturk/tracks-v1a1/mono.m3u8
-#EXTINF:-1 tvg-id="ASTV.tr@SD" group-title="🗂️ YEDEKLER (1709)",BURSA AS TV (720P) [GEO-BLOCKED]
+#EXTINF:-1 tvg-id="ASTV.tr@SD" group-title="🗂️ YEDEKLER (1709)" tvg-logo="https://www.astv.com.tr/static/2026/07/06/astv-logo-1783346167-699-x80.jpeg",BURSA AS TV (720P) [GEO-BLOCKED]
 https://waw2.artiyerelmedya.net/astv/bant1/playlist.m3u8
 #EXTINF:-1 tvg-id="ASTV.tr@SD" tvg-name="BURSA AS TV 900P" tvg-logo="https://i.imgur.com/MCUjck8.png" group-title="🗂️ YEDEKLER (1709)",BURSA AS TV 900P UHD
 https://live.artidijitalmedya.com/artidijital_astv/astv/playlist.m3u8
@@ -1162,9 +1162,9 @@ https://lbl.netmedya.net/hls/lalegultv.m3u8?checkedby:iptvcat.net
 https://goldvod.org/live/hpgdiscoo/123456/186.m3u8
 #EXTINF:-1 tvg-name="LALEGÜL TV" group-title="🗂️ YEDEKLER (1709)" tvg-logo="https://d3ckc0u56niq67.cloudfront.net/conf/images/lalegul_gcW.png",LALEGÜL TV
 https://goldvod.org/live/hpgdiscoo/123456/300.m3u8
-#EXTINF:-1 tvg-id="LalegulTV.tr@SD" group-title="🗂️ YEDEKLER (1709)",LALEGÜL TV (720P) [NOT 24/7]
+#EXTINF:-1 tvg-id="LalegulTV.tr@SD" group-title="🗂️ YEDEKLER (1709)" tvg-logo="https://lalegultv.com.tr/images/lalegul_logo@2x.png",LALEGÜL TV (720P) [NOT 24/7]
 http://lalegultv.netmedya.net/hls/lalegultv.m3u8
-#EXTINF:-1 tvg-id="LalegulTV.tr@SD" group-title="🗂️ YEDEKLER (1709)",LALEGÜL TV (720P) [NOT 24/7]
+#EXTINF:-1 tvg-id="LalegulTV.tr@SD" group-title="🗂️ YEDEKLER (1709)" tvg-logo="https://lalegultv.com.tr/images/lalegul_logo@2x.png",LALEGÜL TV (720P) [NOT 24/7]
 http://lalegultv.netmedya.net/lalegul-tv/lalegultv.stream/playlist.m3u8
 #EXTINF:-1 tvg-id="LalegulTV.tr@SD" tvg-name="LALEGÜL TV" tvg-logo="https://d3ckc0u56niq67.cloudfront.net/conf/images/lalegul_gcW.png" group-title="🗂️ YEDEKLER (1709)",LALEGÜL TV 720P HD
 https://lbl.netmedya.net/hls/lalegultv.m3u8
@@ -2830,7 +2830,7 @@ https://live.artidijitalmedya.com/artidijital_tv3/tv3/playlist.m3u8
 http://turkmedya-live.ercdn.net/tv4/tv4.m3u8
 #EXTINF:-1 tvg-name="TV 5" tvg-logo="https://www.tvlogo.org/turkey/tv5-tr.png" group-title="🗂️ YEDEKLER (1709)",TV 5
 https://ip252.ozelip.com:1936/protv5/protv5/playlist.m3u8
-#EXTINF:-1 tvg-id="TV8.tr@SD" group-title="🗂️ YEDEKLER (1709)",TV 8 (1080P) [NOT 24/7]
+#EXTINF:-1 tvg-id="TV8.tr@SD" group-title="🗂️ YEDEKLER (1709)" tvg-logo="https://www.tv8.com.tr/assets/images/tv8-logo.png",TV 8 (1080P) [NOT 24/7]
 https://tv8-live.daioncdn.net/tv8/tv8.m3u8
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1709)",TV 8.5
 https://tv8.daioncdn.net/tv8bucuk/tv8bucuk_1080p.m3u8?app=tv8bucuk_web&ce=3
@@ -3170,7 +3170,7 @@ http://gohoski.fvds.ru:3000/mediabay/162/index.m3u8
 https://stream.kaztrk.kz/regional/pavlodartv/index.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/RYjQOfo.jpeg" group-title="🗂️ YEDEKLER (1709)",FARG'ONA MTRK
 https://stream8.cinerama.uz/1458/tracks-v1a1/mono.m3u8
-#EXTINF:-1 tvg-name="Jambyl (360p)" group-title="🗂️ YEDEKLER (1709)",Jambyl (360p)
+#EXTINF:-1 tvg-name="Jambyl (360p)" group-title="🗂️ YEDEKLER (1709)" tvg-logo="https://jambyltv.kz/assets/images/jambyltvbig.png",Jambyl (360p)
 https://stream.kaztrk.kz/regional/taraztv/index.m3u8
 #EXTINF:-1 tvg-name="Kokshe (720p)" group-title="🗂️ YEDEKLER (1709)",Kokshe (720p)
 https://stream.kaztrk.kz/regional/kokshetautv/index.m3u8
@@ -3234,7 +3234,7 @@ http://gohoski.fvds.ru:3000/mediabay/697/playlist.m3u8
 https://stream8.cinerama.uz/1016/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-name="Qyzylorda (720p)" group-title="🗂️ YEDEKLER (1709)",Qyzylorda (720p)
 https://stream.kaztrk.kz/regional/kyzylordatv/index.m3u8
-#EXTINF:-1 tvg-name="Sport+ Qazaqstan (1080p)" group-title="🗂️ YEDEKLER (1709)",Sport+ Qazaqstan (1080p)
+#EXTINF:-1 tvg-name="Sport+ Qazaqstan (1080p)" group-title="🗂️ YEDEKLER (1709)" tvg-logo="https://sportplustv.kz/brand/logo-horizontal-header.webp",Sport+ Qazaqstan (1080p)
 https://fs.uplink.kz/sport+/mono.m3u8?token=onlinetv
 #EXTINF:-1 tvg-logo="https://i.imgur.com/Z9R4nZg.png" group-title="🗂️ YEDEKLER (1709)",TOSHKENT (576P)
 https://stream8.cinerama.uz/1003/tracks-v1a1/playlist.m3u8
@@ -3274,7 +3274,7 @@ https://fs.uplink.kz/7_kanal/mono.m3u8?token=onlinetv
 http://stream.mcquack.net/27/index.m3u8
 #EXTINF:-1 tvg-name="Channel One Eurasia (576p)" group-title="🗂️ YEDEKLER (1709)",Channel One Eurasia (576p)
 https://fs.uplink.kz/perviy_kanal_evrasia/mono.m3u8?token=onlinetv
-#EXTINF:-1 tvg-name="Cheksiz TV" group-title="🗂️ YEDEKLER (1709)",Cheksiz TV
+#EXTINF:-1 tvg-name="Cheksiz TV" group-title="🗂️ YEDEKLER (1709)" tvg-logo="https://cheksiztv.uz/images/logo.svg",Cheksiz TV
 https://fl.biztv.media/cheksiz_tv_480_unif7hujidth7f4du83jrhuid3k94j8hfj8d93eubych8eju93n4ubt/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/APM2ej5.jpeg" group-title="🗂️ YEDEKLER (1709)",DASTURXON TV (576P)
 https://stream8.cinerama.uz/1206/tracks-v1a1/playlist.m3u8
@@ -3318,7 +3318,7 @@ http://gohoski.fvds.ru:3000/mediabay/655/playlist.m3u8
 https://nl.livekadeh.com/hls2/vilayet.m3u8
 #EXTINF:-1 tvg-name="Music (480p)" group-title="🗂️ YEDEKLER (1709)",Music (480p)
 https://st2.mediabay.tv/KG_KTRK-Muzika/index.m3u8
-#EXTINF:-1 tvg-name="Semei (1080p)" group-title="🗂️ YEDEKLER (1709)",Semei (1080p)
+#EXTINF:-1 tvg-name="Semei (1080p)" group-title="🗂️ YEDEKLER (1709)" tvg-logo="https://semeitv.kz/assets/images/semeitvbig.png",Semei (1080p)
 https://stream.kaztrk.kz/regional/semeytv/index.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/iVhdcS7.png" group-title="🗂️ YEDEKLER (1709)",TDK 42
 https://live-tdk42kz.cdnvideo.ru/tdk42kz/tdk42kz_720.smil/playlist.m3u8

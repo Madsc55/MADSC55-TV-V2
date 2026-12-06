@@ -1,15 +1,16 @@
 {
-  "base_sha256": "217bad9a4c1b3e62114e09b7d469f9bac4b2e5b2862ca209ca0c33bcbc1dc44c",
-  "result_sha256": "1ddcc3248feb5cd622d071413c806f01d39b99138db5e2cb2e81c3a90baeff2a",
+  "base_sha256": "1ddcc3248feb5cd622d071413c806f01d39b99138db5e2cb2e81c3a90baeff2a",
+  "result_sha256": "22cb30fad20669441a4b9c885b2e4c8426bacc29be904f1e19d430227f954209",
   "operation": "metadata",
-  "request": "OWNER_LOGO_FILL: YEDEKLER’de yedi kesin TRT kaydının boş logo alanları.",
+  "request": "OWNER_LOGO_FILL: YEDEKLER’de sekiz doğrulanmış Türk ve Türkî kaydın boş logo alanları.",
   "channels": [
-    "TRT 2",
-    "TRT AVAZ",
-    "TRT GENC",
-    "TRT SPOR",
-    "TRT SPOR YILDIZ",
-    "TRT SPOR YILDIZ YENI YEDEK ADAY",
-    "TRT TÜRK"
+    "BURSA AS TV (720P) [GEO-BLOCKED]",
+    "LALEGÜL TV (720P) [NOT 24/7]",
+    "LALEGÜL TV (720P) [NOT 24/7]",
+    "TV 8 (1080P) [NOT 24/7]",
+    "Jambyl (360p)",
+    "Sport+ Qazaqstan (1080p)",
+    "Cheksiz TV",
+    "Semei (1080p)"
   ]
 }
