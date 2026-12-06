@@ -6,8 +6,9 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, call, patch
 from discover import entries, discover, turkish_candidate
+from v2.source_metadata_checkpoint import MAX_AGE, audit, select_sources
 
 def playlist(*items):
     return "#EXTM3U\n" + "".join(
@@ -183,6 +184,80 @@ class DiscoveryOfflineRegression(unittest.TestCase):
     def test_malformed_and_non_stream_lines(self):
         data='#EXTM3U\n#EXTINF:-1,TRT Haber\n#EXTVLCOPT:http-user-agent=Foo\nhttps://example.invalid/a.m3u8\n'
         self.assertEqual(len(list(entries(data))),1)
+
+
+
+
+SOURCES = [
+    {"id": "tr", "kind": "m3u", "scope": "TR", "url": "https://example.invalid/tr"},
+    {"id": "az", "kind": "m3u", "scope": "AZ", "url": "https://example.invalid/az"},
+]
+CONTENT = ("not stored", [{"url": "https://stream.example.invalid/hls?token=fixture-only"},
+                          {"url": "https://stream.example.invalid/hls?token=fixture-only"}])
+
+
+class SourceMetadataCheckpointTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.path = Path(tmp.name) / "checkpoint.json"
+
+    def test_interruption_resumes_without_refetching_completed_source(self):
+        read = Mock(side_effect=[CONTENT, KeyboardInterrupt()])
+        with self.assertRaises(KeyboardInterrupt):
+            audit(SOURCES, self.path, reader=read, clock=lambda: 100)
+        partial = self.path.read_text()
+        self.assertNotIn("stream.example", partial)
+        self.assertNotIn("not stored", partial)
+        self.assertEqual(set(json.loads(partial)["checks"]), {"tr"})
+        read = Mock(return_value=CONTENT)
+        result = audit(SOURCES, self.path, reader=read, clock=lambda: 101)
+        read.assert_called_once_with(SOURCES[1]["url"])
+        self.assertEqual(result["status"], "METADATA_COVERAGE_COMPLETE")
+        self.assertEqual(result["reused_recent_metadata"], ["tr"])
+        self.assertEqual(result["source_audit"][0]["distinct_stream_urls"], 1)
+        self.assertFalse(result["stream_playback_tested"])
+        self.assertFalse(result["redistribution_authorization_verified"])
+
+    def test_failed_inventory_is_retried_and_successes_expire(self):
+        read = Mock(side_effect=[ValueError("Invalid catalogue"), CONTENT])
+        first = audit(SOURCES, self.path, reader=read, clock=lambda: 100)
+        self.assertEqual(first["status"], "RETRY_REQUIRED")
+        self.assertEqual(first["retry_sources"], ["tr"])
+        read = Mock(return_value=CONTENT)
+        second = audit(SOURCES, self.path, reader=read, clock=lambda: 101)
+        self.assertEqual(second["status"], "METADATA_COVERAGE_COMPLETE")
+        read.assert_called_once_with(SOURCES[0]["url"])
+        read.reset_mock()
+        audit(SOURCES, self.path, reader=read, clock=lambda: 101 + MAX_AGE)
+        self.assertEqual(read.call_args_list, [call(s["url"]) for s in SOURCES])
+
+    def test_saved_checkpoint_cannot_authorize_changed_sources(self):
+        read = Mock(return_value=CONTENT)
+        audit(SOURCES, self.path, reader=read, clock=lambda: 100)
+        read.reset_mock()
+        changed = [dict(SOURCES[0], url="https://example.invalid/changed"), SOURCES[1]]
+        with self.assertRaisesRegex(ValueError, "does not match"):
+            audit(changed, self.path, reader=read, clock=lambda: 101)
+        read.assert_not_called()
+
+    def test_failed_atomic_replace_keeps_previous_results(self):
+        read = Mock(side_effect=[CONTENT, ValueError("unavailable")])
+        audit(SOURCES, self.path, reader=read, clock=lambda: 100)
+        original = self.path.read_bytes()
+        with patch("v2.source_metadata_checkpoint.os.replace", side_effect=OSError):
+            with self.assertRaises(OSError):
+                audit(SOURCES, self.path, reader=Mock(return_value=CONTENT), clock=lambda: 101)
+        self.assertEqual(self.path.read_bytes(), original)
+        self.assertEqual(list(self.path.parent.iterdir()), [self.path])
+
+    def test_only_explicit_reviewed_target_catalogues_can_be_selected(self):
+        foreign = dict(SOURCES[0], id="world", scope="world", url="https://example.invalid/world")
+        configured = {"sources": SOURCES + [foreign]}
+        self.assertEqual(select_sources(configured, ["az", "tr"]), SOURCES)
+        for selection in ([], ["missing"], ["world"], ["tr", "tr"]):
+            with self.subTest(selection=selection), self.assertRaises(ValueError):
+                select_sources(configured, selection)
 
 if __name__=="__main__":
     unittest.main()
