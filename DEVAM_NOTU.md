@@ -2121,3 +2121,7 @@ OWNER ad düzenleme ve sıralama artık ilgisiz kategori başlıklarını yenide
 - OWNER kararı: Şu anda kategori gizlenmez. Gizle/geri yükle üretim uygulaması sistem tamamlandıktan sonraya ertelendi; #1019 çevrimdışı sıra ve kayıt koruma kanıtı olarak tutulur. Başka kanal veya kategori işlemi için açık komut gerekir.
 - #41 İBO cihaz karşılaştırması: SHA-256 `57007db45e96c7d9e33e483e8d169ee54914fdd780b85cc473c59b9d8e844984`; 18.519 kayıt, 22 parça, 16 kategori, 0 bozuk kayıt. Ana liste sayaçları BELGESEL 19, YEDEKLER 1.709, ANA ARŞİV 1. Bunlar cihazdan alınmış sayılar değildir; güncel cihaz görünümü ve varsa favori davranışı ayrı doğrulanır.
 - Ana playlist, İBO kimlikleri, workflow ve güvenlik kapısı değişmedi. Bölüm 2 kilitli; saatlik görev kapalı.
+
+### Madde 41 — İBO cihazında kategori sayaçları (6 Aralık 2026)
+
+Sahibin mobil oynatıcı kategori ekranlarında 16 kategorinin sayacı ve 18.519 toplam kayıt görüldü. Güncel main ana playlistinin SHA-256 `57007db45e96c7d9e33e483e8d169ee54914fdd780b85cc473c59b9d8e844984` değerine karşı tüm kategori sayıları karşılaştırıldı: fark yok. BELGESEL 19, YEDEKLER 1.709, ANA ARŞİV 1. Bu kanıt cihazda liste görünürlüğü ve sayımı doğrular; cihazın yüklediği dosyanın SHA-256 değeri, eski önbellek farkının nedeni, favori etkileşimi ve canlı oynatma kanıtı değildir. Gerçek oynatma çalıştırılmadı; 2. Bölüm kilitli. Fotoğraflar repoya eklenmedi.
