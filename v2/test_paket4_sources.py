@@ -69,6 +69,66 @@ class SixSourceTests(unittest.TestCase):
             self.assertEqual(again,out)
             self.assertEqual(report["added"],0)
 
+    def test_admission_resume_filters_and_deduplicates_without_live_work(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from v2.discovery_metadata_queue import queue_candidates, read_queue, write_queue
+        from v2.final_integration import prepare_metadata_discovery
+        from v2.playlist_parts_manager import checksum, split_records
+        from v2.channel_command_engine import record_url
+
+        def address(name):
+            return "https://example.invalid/" + name
+
+        old = address("old")
+        raw = ('#EXTM3U\n#EXTINF:-1 group-title="YEDEKLER (1)",Old\n' + old + '\n'
+               '#EXTINF:-1 group-title="ANA ARŞİV (1)",Archive\nhttps://example.invalid/archive\n').encode()
+        channels = [
+            dict(id="good.tr", country="TR", name="Good"),
+            dict(id="badname.tr", country="TR", name="Bad\nName"),
+            dict(id="foreign.tr", country="TR", name="Foreign", languages=["eng"]),
+            dict(id="radio.tr", country="TR", name="Radio", type="radio"),
+            dict(id="drm.tr", country="TR", name="DRM", drm=True),
+            dict(id="blocked.tr", country="TR", name="Blocked"),
+            dict(id="old.tr", country="TR", name="Old"),
+        ]
+        names = [row["id"].split(".")[0] for row in channels]
+        index = directory_index(channels, [dict(channel=row["id"], url=address(name))
+                                           for name, row in zip(names, channels)], [])
+        def unavailable():
+            raise ValueError("ASSET_HTTP_429")
+
+        adapters = {name: lambda: [] for name in PROVIDERS}
+        adapters["gist"] = unavailable
+        adapters["github"] = lambda: [None, "not-a-url", *map(address, names), address("good")]
+        blocked = {checksum(address("blocked").encode())}
+        with patch("v2.package_a_transaction.mandatory_category_blocks", return_value=blocked):
+            result, parts, manifest, receipt = prepare_metadata_discovery(
+                raw, b"fixture", index=index, adapters=adapters)
+            self.assertEqual(receipt["added"], 1)
+            self.assertFalse(receipt["published"])
+            self.assertEqual(receipt["providers"]["gist"]["error"], "ASSET_HTTP_429")
+            self.assertEqual(receipt["providers"]["github"]["invalid_url_rows"], 2)
+            self.assertEqual([record_url(r) for r in split_records(result)[1]],
+                             [old, address("good"), address("archive")])
+            self.assertEqual(split_records(result)[1][-1], split_records(raw)[1][-1])
+            self.assertEqual(bytes.fromhex(manifest["header_hex"]) + b"".join(
+                parts[e["file"]] for e in manifest["entries"]), result)
+            replay, _, _, again = prepare_metadata_discovery(
+                result, b"fixture", index=index, adapters=adapters)
+            self.assertEqual(replay, result)
+            self.assertEqual(again["added"], 0)
+
+        with tempfile.TemporaryDirectory() as directory:
+            checkpoint = Path(directory) / "pending.enc"
+            secret = "fixture-only-long-passphrase"
+            pending = queue_candidates([address("pending")], [old], {}, {})
+            write_queue(checkpoint, pending, secret)
+            restored = read_queue(checkpoint, secret)
+            self.assertEqual(queue_candidates([], [old], {}, {}, previous=restored), pending)
+            self.assertEqual(queue_candidates([address("pending")], [old], {}, {}, previous=restored), pending)
+
     def test_query_metadata_reader_restricts_host_and_endpoint(self):
         from unittest.mock import patch, MagicMock
         from v2.paket4_sources import get_json

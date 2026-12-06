@@ -550,7 +550,7 @@ def public_lists(index):
     return urls, details
 
 def collect(index, adapters=None, *, blocked=None, excluded_urls=None, feed_metadata=None):
-    from v2.owner_metadata_filter import excluded_metadata
+    from v2.owner_metadata_filter import excluded_metadata, valid_stream_url
     from hashlib import sha256
     blocked = set(blocked or ())
     excluded_urls = set(excluded_urls or ())
@@ -564,9 +564,13 @@ def collect(index, adapters=None, *, blocked=None, excluded_urls=None, feed_meta
         try:
             observation=adapters[name]()
             urls, details = observation if isinstance(observation, tuple) else (observation, {"status":"OBSERVED"})
-            count=0
             review=set()
+            accepted_urls = set()
+            invalid_urls = 0
             for url in urls:
+                if not valid_stream_url(url):
+                    invalid_urls += 1
+                    continue
                 if url in excluded_urls or sha256(url.encode()).hexdigest() in blocked or url not in index[1] or len(index[1][url])!=1:
                     continue
                 cid,_=next(iter(index[1][url]))
@@ -578,8 +582,9 @@ def collect(index, adapters=None, *, blocked=None, excluded_urls=None, feed_meta
                         review.add(sha256(url.encode()).hexdigest())
                     continue
                 sources[url].add(name)
-                count+=1
-            status[name]={**details,"target_hints":count,
+                accepted_urls.add(url)
+            status[name]={**details,"target_hints":len(accepted_urls),
+                          "invalid_url_rows":invalid_urls,
                           "diaspora_review_count":len(review),
                           "diaspora_review_url_sha256":sorted(review)[:200],
                           "diaspora_review_deferred":max(0,len(review)-200)}
