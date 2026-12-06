@@ -21,5 +21,26 @@ class TurkicAdmissionTests(unittest.TestCase):
         self.assertFalse(allowed(dict(row,origin_review_verified=False),set()))
         self.assertEqual(admit(self.raw,[dict(row,rounds=row["rounds"][:2])],set(),checksum(self.raw))[0],self.raw)
         with self.assertRaises(ValueError): admit(self.raw,[row],None,checksum(self.raw))
+    def test_exclusion_metadata_and_url_syntax_are_checked_on_both_paths(self):
+        from v2.turkic_auto_pipeline import discovery_allowed
+        for changes in (
+            {"name": "TRT Radyo"}, {"media_type": "audio"}, {"categories": 7},
+            {"drm_protected": True}, {"name": "Şifreli TV"},
+            {"language": "en", "speech_review_verified": True},
+            {"url": "https://example.invalid:99999/live"},
+            {"url": r"https://example.invalid\@other.invalid/live"},
+            {"url": "https://example.invalid/live stream"},
+        ):
+            with self.subTest(changes=changes):
+                row = dict(candidate(), **changes)
+                self.assertFalse(allowed(row, set()))
+                self.assertFalse(discovery_allowed(row, set()))
+                self.assertEqual(admit(self.raw, [row], set(), checksum(self.raw))[0], self.raw)
+        row = dict(candidate(), encryption_status=[])
+        self.assertEqual(admit(self.raw, [row], set(), checksum(self.raw))[0], self.raw)
+        self.assertTrue(allowed(candidate("https://example.invalid:8443/live"), set()))
+        self.assertTrue(allowed(dict(candidate(), origin="DE", language="tr",
+                                     speech_review_verified=True), set()))
+
     def test_quality_mixed_rejected(self):
         with self.assertRaises(ValueError): quality_order([candidate()],set())

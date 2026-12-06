@@ -1,7 +1,7 @@
 """Turkic-only admission proposals; no live publication or network calls."""
 from collections import Counter
 from v2.clear_stream_policy import encrypted, clear_verified
-from urllib.parse import urlsplit
+from v2.owner_metadata_filter import excluded_metadata, valid_stream_url
 from v2.discovery_metadata_queue import positive_av
 from v2.dedup_archive import quality
 from v2.stage1_metadata_refresh import public_asset
@@ -17,21 +17,29 @@ QUERIES=("Türk TV","Türkiye canlı TV","KKTC TV","Azərbaycan TV","Türkmenist
 def allowed(row,blocked, *, allow_diaspora_metadata=False):
     if blocked is None:
         raise ValueError("Authenticated exclusion index required")
-    if encrypted(row):
+    if encrypted(row) or excluded_metadata(row):
         return False
-    address=row.get("url")
-    if not isinstance(address,str) or address!=address.strip() or any(ord(c)<32 for c in address):
+    address = row.get("url")
+    if not valid_stream_url(address):
         return False
-    try:
-        p=urlsplit(address)
-        valid=p.scheme in ("http","https") and p.hostname and not p.username and not p.password
-    except ValueError:
+    speech_verified = row.get("speech_review_verified") is True
+    language = row.get("language")
+    target_speech = isinstance(language, str) and language.strip().casefold() in LANGUAGES
+    if speech_verified and not target_speech:
         return False
-    return bool(valid and (row.get("provider") in PROVIDERS or (allow_diaspora_metadata and row.get("provider") in {"public_lists", "free_tv"})) and checksum(address.encode()) not in blocked and
-        ((row.get("origin") in ORIGINS and row.get("origin_review_verified") is True) or
-         (allow_diaspora_metadata and row.get("diaspora_metadata_verified") is True and row.get("origin_review_verified") is True) or
-         (row.get("language") in LANGUAGES and row.get("speech_review_verified") is True)) and
-        row.get("identity_evidence_verified") is True)
+    provider = row.get("provider")
+    origin = row.get("origin")
+    supported_provider = isinstance(provider, str) and (
+        provider in PROVIDERS or (allow_diaspora_metadata and provider in {"public_lists", "free_tv"})
+    )
+    reviewed_origin = row.get("origin_review_verified") is True and (
+        (isinstance(origin, str) and origin in ORIGINS)
+        or (allow_diaspora_metadata and row.get("diaspora_metadata_verified") is True)
+    )
+    return (supported_provider and checksum(address.encode()) not in blocked
+            and (reviewed_origin or target_speech and speech_verified)
+            and row.get("identity_evidence_verified") is True)
+
 
 def verified(row,blocked):
     return clear_verified(row) and allowed(row,blocked) and row.get("url_sha256")==checksum(row["url"].encode()) and row["url_sha256"] in positive_av([row])

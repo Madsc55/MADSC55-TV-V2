@@ -29,6 +29,10 @@ Sahibin açık yeni emri olmadan başlamaz. Gerçek video/ses/dil/altyazı ASR/O
 
 ---
 
+## 6 Aralık 2026 — Maddeler 24–26: aday kabul filtrelerinin tutarlılığı
+
+Bölüm 1 için iki aday kabul yolu ortak yayın adresi sözdizimini ve mevcut radyo/TV dışı/şifreli metadata engellerini kullanır. Doğrulanmış kapsam dışı yayın dili, katalog ülkesinden gelen önceliği geçersiz kılar. Bozuk kategori ve şifre durumu alanları aday işlemini çökertmeden reddedilir. Geçerli özel portlar ve doğrulanmış Türkçe diaspora örneği korunur. 54 odak testi ve toplu test geçti. Dış kaynak, canlı keşif veya üretim kabulü çalıştırılmadı. Ana liste, EPG ve Part 2 kilidi korunur.
+
 ## 6 Aralık 2026 — Madde 41: İBO kimlik çakışması denetimi
 
 Ana dosya SHA-256 57007db45e96c7d9e33e483e8d169ee54914fdd780b85cc473c59b9d8e844984. 18.519 kayıt, 16 kategori, 0 ayrıştırma hatası. Birden fazla kategoride ortak TVG-ID taşıyan 152 gruptan 89'u aynı yayın adresine, 63'ü farklı adreslere bağlı. Rapor sınırlı örneklerde kategori, sıra ve kayıt SHA-256 gösterir; ham yayın adresi yok. Tekrarlanan JSON ölçüm alanları iki CLI girişinde de reddedilir. 31 odak testi ve toplu test geçti. Liste, kimlikler ve EPG değişmedi. İBO cihaz davranışı ve 41. maddenin gerçek kabulü açık.
