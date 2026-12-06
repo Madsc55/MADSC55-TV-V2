@@ -20,9 +20,9 @@
     },
     {
       "file": "0003.m3u",
-      "group": "🇹🇷 ULUSAL-HEPSİ (422)",
-      "records": 422,
-      "sha256": "be6ccb31e5e55dbab255f57648b04276332b7476a2bab5cb8b4ab2783590cc0b"
+      "group": "🇹🇷 ULUSAL-HEPSİ (387)",
+      "records": 387,
+      "sha256": "6b702e8955673109c4d38e840ed3492d18363f5500ee02e79a5f2a52d589747e"
     },
     {
       "file": "0004.m3u",
@@ -86,9 +86,9 @@
     },
     {
       "file": "0014.m3u",
-      "group": "TÜRK ARŞİVİ (363)",
-      "records": 363,
-      "sha256": "c52dae65bd65fe99c4d0a322b72f97a2ac238a1ee4c3fa3e8ae18683366e68d6"
+      "group": "TÜRK ARŞİVİ (398)",
+      "records": 398,
+      "sha256": "65671398402132ef330f1f0a49c8cf7fadfab4ddc8d39fc771115e2675698c5f"
     },
     {
       "file": "0015.m3u",
@@ -134,7 +134,7 @@
     }
   ],
   "header_hex": "234558544d33550a",
-  "source_sha256": "0a299432703eb82fe72951192605e41a3d2ef42f1732c5a9633435165345f8f0",
+  "source_sha256": "002c97ece70785e06a4d8b02f98e1af2aa8ec8bdd61fc3ec62ecb4091d0f78dd",
   "total_records": 18519,
   "version": 1
 }
