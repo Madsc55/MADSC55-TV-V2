@@ -373,5 +373,44 @@ class SourceMetadataCheckpointTests(unittest.TestCase):
             with self.subTest(selection=selection), self.assertRaises(ValueError):
                 select_sources(configured, selection)
 
+class ConfiguredSourceAccessTests(unittest.TestCase):
+    def test_only_selected_configured_catalogues_are_read(self):
+        if __package__:
+            from .configured_source_access import observe
+        else:
+            from configured_source_access import observe
+        fixture = playlist(("sample.tr", "TR", "Sample", "https://stream.invalid/live?token=fixture-only"))
+        config = {"sources": [
+            {"id": "tr", "kind": "m3u", "scope": "TR", "url": "https://catalogue.invalid/tr"},
+            {"id": "az", "kind": "m3u", "scope": "AZ", "url": "https://catalogue.invalid/az"},
+            {"id": "world", "kind": "m3u", "scope": "world", "url": "https://catalogue.invalid/world"},
+        ]}
+        def read(url):
+            if url.endswith("/az"):
+                return "text/html", b"<html>not a catalogue</html>"
+            self.assertEqual(url, "https://catalogue.invalid/tr")
+            return "text/plain", fixture.encode()
+        result = observe(config, read)
+        self.assertEqual([row["status"] for row in result["sources"]], ["METADATA_PARSED", "NOT_CHANNEL_LIST"])
+        self.assertNotIn("fixture-only", json.dumps(result))
+        self.assertFalse(result["playback_tested"])
+        self.assertFalse(result["redistribution_authorization_verified"])
+
+    def test_http_refusal_redirect_and_media_are_not_catalogue_success(self):
+        import urllib.error
+        if __package__:
+            from .configured_source_access import NoRedirect, inspect_source
+        else:
+            from configured_source_access import NoRedirect, inspect_source
+        source = {"id": "test", "scope": "TR", "url": "https://catalogue.invalid/list"}
+        self.assertIsNone(NoRedirect().redirect_request(None, None, 302, "", None, "https://else.invalid/"))
+        for code in (302, 403, 429):
+            fake = Mock(side_effect=urllib.error.HTTPError(source["url"], code, "", {}, None))
+            self.assertEqual(inspect_source(source, fake)["status"], f"HTTP_{code}")
+            fake.assert_called_once_with(source["url"])
+        media = b"#EXTM3U\n#EXT-X-TARGETDURATION:5\n#EXTINF:5,segment\nhttps://stream.invalid/segment.ts\n"
+        self.assertEqual(inspect_source(source, lambda _: ("text/plain", media))["status"], "NOT_CHANNEL_LIST")
+
+
 if __name__=="__main__":
     unittest.main()
