@@ -1,9 +1,10 @@
 {
-  "base_sha256": "05ece653aa1a88a7faa15d70260569891da3188a02e702f544719a1b8eda40b4",
+  "base_sha256": "9595c08c5238e13868e49ff1c454b87d5de208506f5634c2e4050e97f09ab861",
   "channels": [
-    "SOZCU TV 1080P FHD"
+    "CGTN DOCUMENTARY 576P SD",
+    "CGTN DOCUMENTARY 576P SD"
   ],
-  "operation": "move",
-  "request": "OWNER: TÜRK ARŞİVİ 60. sıradaki SOZCU TV 1080P FHD kaydını ULUSAL-HEPSİ’ne taşı; HABER’deki mevcut birebir kayıt kalsın.",
-  "result_sha256": "9595c08c5238e13868e49ff1c454b87d5de208506f5634c2e4050e97f09ab861"
+  "operation": "remove",
+  "request": "OWNER: TÜRK ARŞİVİ’ndeki 30. ve 31. CGTN DOCUMENTARY 576P SD kopyalarını kaldır; YABANCI ARŞİVİ’ndeki birebir kaydı koru.",
+  "result_sha256": "7a47f7e9d075d2b98ff8bc06ac0e3780f42d0468e3b461f72a09cdf315681fa5"
 }
