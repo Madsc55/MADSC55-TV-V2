@@ -29,6 +29,10 @@ Sahibin açık yeni emri olmadan başlamaz. Gerçek video/ses/dil/altyazı ASR/O
 
 ---
 
+## 6 Aralık 2026 — Maddeler 32–34: OWNER önerisi ve GitHub geri okuması
+
+OWNER önerisinin ana liste, parçalar ve yetki manifesti diske yazılmadan önce doğrulanır. GitHub dalı açılmadan önce oluşturulan commit ile dosya ağacı hazırlanan öneriyle karşılaştırılır. PR geri okuması, şifreli arşivler dahil tüm öneri dosyalarını bayt düzeyinde kontrol eder; dosya modu farkını, fazladan dosyayı ve kaldırılması gereken parçanın kalmasını reddeder. 52 odak testi ve toplu test geçti. Üretim OWNER komutu veya İBO cihaz gözlemi yapılmadı; 32–34 fiziksel kabulü açık.
+
 ## 6 Aralık 2026 — Madde 25: şifreli aday checkpoint bütünlüğü
 
 Keşif kuyruğunun yazma, okuma ve izole geri yükleme yolları aynı doğrulamayı kullanır. Tekrarlanan JSON alanı veya bekleyen kayıt, geçersiz URL, yanlış kayıt özeti ve eksik artifact SHA-256 reddedilir. Geçerli önceki kayıtlar, kaynak listesi boşalsa bile korunur. Boyut kontrollü okuma ve mevcut dosyanın üzerine yazmama davranışı devam eder. 67 odak testi ve toplu test geçti. Bu çevrimdışı fixture doğrulamasıdır; gerçek harici kasa geri yüklemesi, üretim koşusu ve Bölüm 2 çalıştırılmadı.
