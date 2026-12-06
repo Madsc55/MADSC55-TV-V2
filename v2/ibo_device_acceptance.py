@@ -5,6 +5,7 @@ import datetime as dt
 import json
 import pathlib
 import re
+import sys
 
 SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 REQUIRED_UI_CHECKS = (
@@ -109,10 +110,19 @@ CATEGORY_UI_CHECKS = {"playlist_loaded", "categories_visible", "yedekler_visible
 CATEGORY_REPORT_KEYS = (TOP_LEVEL_KEYS - {"channel_results"}) | {"category_counts"}
 
 
+def _count_audit():
+    # Keep both the historical direct script entry point and package mode
+    # working without requiring an externally provided PYTHONPATH.
+    here = pathlib.Path(__file__).resolve().parent
+    for directory in (here.parent, here):
+        if str(directory) not in sys.path:
+            sys.path.insert(0, str(directory))
+    from v2 import ibo_import_visibility_audit
+    return ibo_import_visibility_audit
+
+
 def validate_category_report(report, playlist_bytes):
     """Validate a Section 1 count readback without AV, EPG or favorite changes."""
-    from v2.ibo_import_visibility_audit import compare_observation
-
     _session_header(report, CATEGORY_REPORT_KEYS, 2)
     ui = report["ui_checks"]
     if (not isinstance(ui, dict) or set(ui) != CATEGORY_UI_CHECKS
@@ -123,7 +133,7 @@ def validate_category_report(report, playlist_bytes):
         raise ValueError("errors must be a list of non-empty descriptions")
     if not isinstance(refs, list) or not refs or any(not _nonempty(ref) for ref in refs):
         raise ValueError("session evidence references are required")
-    counts = compare_observation(playlist_bytes, {
+    counts = _count_audit().compare_observation(playlist_bytes, {
         "playlist_sha256": report["playlist_sha256"], "counts": report["category_counts"],
     })["device_observation"]
     status = "CATEGORY_COUNTS_MATCH_REQUIRES_HUMAN_REVIEW"
@@ -149,8 +159,8 @@ def main():
     args = parser.parse_args()
     text = args.report.read_text(encoding="utf-8")
     if args.current_playlist:
-        from v2.ibo_import_visibility_audit import load_observation
-        result = validate_category_report(load_observation(text), args.current_playlist.read_bytes())
+        report = _count_audit().load_observation(text)
+        result = validate_category_report(report, args.current_playlist.read_bytes())
     else:
         result = validate_report(json.loads(text))
     print(json.dumps(result, ensure_ascii=False, sort_keys=True))
