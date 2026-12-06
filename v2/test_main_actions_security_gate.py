@@ -363,5 +363,96 @@ class OwnerPinnedPrefixCopyTests(unittest.TestCase):
         self.assertFalse(excluded_metadata({"name":"TRT 1","categories":["general"]}))
 
 
+class ApprovedLogoFillTests(unittest.TestCase):
+    def setUp(self):
+        import json
+        from v2.approved_logo_fill import approved_entries, blank_logo_record
+        from v2.playlist_parts_manager import checksum
+
+        self.row = ('#EXTINF:-1 tvg-logo="" group-title="YEDEKLER (2)",Fixture, TV\r\n'
+                    'https://example.invalid/fixture\r\n').encode()
+        self.other = self.row.replace(b"Fixture, TV", b"Other")
+        self.entry = dict(name="Fixture, TV", country="TR", languages=["tr"],
+            url_sha256=checksum(b"https://example.invalid/fixture"),
+            publisher_page="https://publisher.example/channel",
+            logo_url="https://publisher.example/logo.png", logo_sha256="b" * 64,
+            evidence="PUBLISHER_CONFIRMED_RECORD_AND_LOGO")
+        self.registry = json.dumps({"version": 1, "records": {checksum(self.row): self.entry}}).encode()
+        self.entries = approved_entries(self.registry)
+        self.result = blank_logo_record(self.row, self.entry)
+        self.spec = dict(operation="metadata", request="OWNER_LOGO_FILL: Fixture", channels=["Fixture, TV"])
+
+    def test_only_logo_changes_without_altering_display_name_or_crlf(self):
+        from v2.approved_logo_fill import validate_logo_fill
+
+        self.assertEqual(self.result, self.row.replace(b'tvg-logo=""',
+                                                       b'tvg-logo="https://publisher.example/logo.png"'))
+        self.assertTrue(validate_logo_fill([self.row, self.other], [self.result, self.other],
+                                           self.spec, self.entries))
+
+    def test_logo_change_does_not_authorize_order_url_name_or_other_records(self):
+        from v2.approved_logo_fill import validate_logo_fill
+
+        for rows in ([self.other, self.result],
+                     [self.result.replace(b"/fixture", b"/changed"), self.other],
+                     [self.result.replace(b"Fixture, TV", b"Changed"), self.other],
+                     [self.result, self.other.replace(b"/fixture", b"/changed")],
+                     [self.result]):
+            with self.subTest(rows=rows):
+                self.assertFalse(validate_logo_fill([self.row, self.other], rows, self.spec, self.entries))
+        self.assertFalse(validate_logo_fill([self.row, self.row], [self.result, self.row],
+                                           self.spec, self.entries))
+        self.assertFalse(validate_logo_fill([self.row], [self.result],
+                                           dict(self.spec, channels=["Not selected"]), self.entries))
+        self.assertFalse(validate_logo_fill([self.row], [self.result], self.spec, {}))
+
+    def test_logo_is_not_overwritten_and_protected_groups_are_excluded(self):
+        from v2.approved_logo_fill import blank_logo_record
+
+        for row in (self.result,
+                    self.row.replace(b"YEDEKLER (2)", "YABANCI ARŞİVİ".encode()),
+                    self.row.replace(b"YEDEKLER (2)", "ANA ARŞİV".encode()),
+                    self.row.replace(b'group-title=', b'group-title="YEDEKLER" group-title=')):
+            with self.subTest(row=row), self.assertRaises(ValueError):
+                blank_logo_record(row, self.entry)
+
+    def test_absent_logo_is_inserted_without_rewriting_other_fields(self):
+        from v2.approved_logo_fill import blank_logo_record
+
+        row = self.row.replace(b' tvg-logo=""', b"")
+        self.assertEqual(blank_logo_record(row, self.entry),
+                         row.replace(b',Fixture, TV', b' tvg-logo="https://publisher.example/logo.png",Fixture, TV'))
+
+    def test_head_registry_cannot_authorize_itself(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from v2.approved_logo_fill import REGISTRY, trusted_logo_fill
+
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            path = root / REGISTRY
+            path.parent.mkdir()
+            path.write_bytes(self.registry)
+            with patch("v2.approved_logo_fill.subprocess.check_output", return_value=self.registry):
+                self.assertTrue(trusted_logo_fill(root, [self.row], [self.result], self.spec))
+            with patch("v2.approved_logo_fill.subprocess.check_output",
+                       return_value=b'{"version":1,"records":{}}'):
+                self.assertFalse(trusted_logo_fill(root, [self.row], [self.result], self.spec))
+
+    def test_non_target_and_non_publisher_assets_cannot_enter_registry(self):
+        import json
+        from v2.approved_logo_fill import approved_entries
+        from v2.playlist_parts_manager import checksum
+
+        for changes in ({"country": "DE", "languages": ["en"]},
+                        {"country": "TR", "languages": ["en"]},
+                        {"logo_url": "https://not-publisher.example/logo.png"},
+                        {"logo_url": "https://publisher.example/logo.png?token=private"}):
+            doc = {"version":1, "records": {checksum(self.row): dict(self.entry, **changes)}}
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                approved_entries(json.dumps(doc).encode())
+
+
 if __name__=="__main__":
     unittest.main()
