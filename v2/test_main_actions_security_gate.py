@@ -10,6 +10,22 @@ def fixture(events="  workflow_dispatch:\n", perms="  contents: read\n",
     return "name: test\non:\n"+events+"permissions:\n"+perms+"jobs:\n  verify:\n"+job
 
 class MainActionsGateTests(unittest.TestCase):
+    def test_exact_cgtn_duplicate_removal_preserves_foreign_copy_and_all_other_records(self):
+        from main_actions_security_gate import safe_exact_cgtn_archive_copy_removal
+        def row(group, name, url):
+            return f'#EXTINF:-1 group-title="{group}",{name}\nhttps://example.invalid/{url}\n'.encode()
+        group = "TÜRK ARŞİVİ (31)"
+        others = [row(group, f"Channel {i}", i) for i in range(29)]
+        cgtn = row(group, "CGTN DOCUMENTARY 576P SD", "cgtn")
+        foreign = row("YABANCI ARŞİVİ (1)", "CGTN DOCUMENTARY 576P SD", "cgtn")
+        old = others + [cgtn, cgtn, foreign]
+        new = [r.replace(b"(31)", b"(29)") for r in others] + [foreign]
+        self.assertTrue(safe_exact_cgtn_archive_copy_removal(old, new))
+        self.assertFalse(safe_exact_cgtn_archive_copy_removal(old, new[:-1]))
+        self.assertFalse(safe_exact_cgtn_archive_copy_removal(old, new[:-1] + [foreign.replace(b"/cgtn", b"/changed")]))
+        self.assertFalse(safe_exact_cgtn_archive_copy_removal(old[:-1] + [foreign.replace(b"/cgtn", b"/changed")], new))
+        self.assertFalse(safe_exact_cgtn_archive_copy_removal(old, [new[1], new[0]] + new[2:]))
+
     def test_exact_kanal7_name_can_only_change_its_display_suffix(self):
         from main_actions_security_gate import safe_exact_kanal7_turknet_name
         other = b'#EXTINF:-1 group-title="HABER (1)",Other\nhttps://example.invalid/other\n'

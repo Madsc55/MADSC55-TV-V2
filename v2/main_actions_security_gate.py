@@ -364,6 +364,34 @@ def safe_channel_move(original, candidate):
 
 
 
+def safe_exact_cgtn_archive_copy_removal(original, candidate):
+    """Only TÜRK ARŞİVİ #30 and #31, with the exact foreign copy preserved."""
+    from channel_command_engine import COUNT_SUFFIX, key, record_name, set_label
+    from playlist_parts_manager import category
+    if len(candidate) != len(original) - 2:
+        return False
+    try:
+        labels = [category(row) for row in original]
+        groups = [key(label) for label in labels]
+        archive = [i for i, group in enumerate(groups) if group == key("TÜRK ARŞİVİ")]
+        if len(archive) < 31:
+            return False
+        selected = archive[29:31]
+        first, second = (original[i] for i in selected)
+        if first != second or record_name(first) != "CGTN DOCUMENTARY 576P SD":
+            return False
+        exact = set_label(first, "")
+        twins = [i for i, row in enumerate(original) if set_label(row, "") == exact]
+        if len(twins) != 3 or sum(groups[i] == key("YABANCI ARŞİVİ") for i in twins) != 1:
+            return False
+        label = f"{COUNT_SUFFIX.sub('', labels[archive[0]]).strip()} ({len(archive)-2})"
+        expected = [set_label(row, label) if groups[i] == key("TÜRK ARŞİVİ") else row
+                    for i, row in enumerate(original) if i not in selected]
+        return candidate == expected
+    except (ValueError, UnicodeError, TypeError):
+        return False
+
+
 def safe_exact_flash_haber_removal(original, candidate):
     """Owner-authorized removal of only the broken ULUSAL #43 URL and its copies."""
     try:
@@ -1175,6 +1203,12 @@ def audit(root=ROOT):
                              (spec["operation"]=="rename" and spec["base_sha256"]=="0271e2cdddd09fcf06c5af33fcf0a17282b85eabfa1e0f9b42528213554f3e42" and spec["result_sha256"]=="579f18135e66dbb74cc340fc6665e6a4d48c21a9de454ac9f98691613488ac55" and safe_exact_turk_archive_uppercase(r0, r1)) or
                              (spec["operation"]=="rename" and spec["channels"]==["ערוץ 13"] and spec["base_sha256"]=="8f9ac2757e8c14c6ebbdd8a9fb39eb6dc3328196950ec48f9739905d47f7399e" and spec["result_sha256"]=="f973fd58558920a1a2fba76bde7ebf1be2a690c1115aa8cc03999595c0d6417f" and safe_exact_ana_566_move_uppercase(r0, r1)) or
                              (spec["operation"]=="remove" and spec["base_sha256"]=="ae674d096b4469f79b231bf4ad82a28b619c5a178a2e45f6bf41197ac34393bf" and spec["result_sha256"]=="8f9ac2757e8c14c6ebbdd8a9fb39eb6dc3328196950ec48f9739905d47f7399e" and safe_exact_backup_move_remove(r0, r1)) or
+                             # Exact one-time owner authorization for two redundant CGTN copies.
+                             (spec["operation"]=="remove" and spec["channels"]==["CGTN DOCUMENTARY 576P SD", "CGTN DOCUMENTARY 576P SD"] and
+                              spec["request"]=="OWNER: TÜRK ARŞİVİ’ndeki 30. ve 31. CGTN DOCUMENTARY 576P SD kopyalarını kaldır; YABANCI ARŞİVİ’ndeki birebir kaydı koru." and
+                              spec["base_sha256"]=="9595c08c5238e13868e49ff1c454b87d5de208506f5634c2e4050e97f09ab861" and
+                              spec["result_sha256"]=="7a47f7e9d075d2b98ff8bc06ac0e3780f42d0468e3b461f72a09cdf315681fa5" and
+                              safe_exact_cgtn_archive_copy_removal(r0, r1)) or
                              # Exact owner-authorized broken FLASH HABER URL removal.
                              (spec["operation"]=="remove" and spec["channels"]==["FLASH HABER 720P HD", "FLASH HABER 1 720P HD"] and spec["base_sha256"]=="6ab2646f111213b38f0f0c061e771b9fb163368e72b5d5951b0e3090b33a97b6" and spec["result_sha256"]=="103a5f8bd4677742d48ef633a0af4d3f665312d5763ace8a2758e2dde7eabf53" and safe_exact_flash_haber_removal(r0, r1)) or
                              # One-time explicit owner removal: original ANA #151, GEM Sport.
