@@ -183,8 +183,8 @@ Kullanıcı isteği: Yapılan, kalan ve sonradan eklenen bütün işler kayıt a
 4. **29–38 Keşif:** GitHub, Gist, GitLab, Codeberg, YouTube, Resmî TV gerçek hedef keşfi; yalnız Türk/Türkî/Türkçe, yabancı keşif yok. Hız sınırı, karar hafızası, mükerrer engel, üç turlu gerçek AV; yeni sağlam kayıtları YEDEKLER sonuna otomatik fiziksel ekle. Dizin bilgisi tek başına yeterli değil.
 5. **39–48 Medya/kalite:** güvenli canlı HLS/DASH, bütün FFmpeg yolları izolasyonu, ASR/OCR/WebVTT gerçek kanıt, bağımsız kimlik, çözünürlük/bitrate/açılış ölçümü; en iyi aynı kimlikli yayın ana kategoriye, diğer sağlamlar YEDEKLER'e fiziksel taşınır. Eski #15 muafiyetine dokunma.
 6. **49–54 Logo/EPG:** yalnız aktif gerçek AV kanıtlı hedef yayınlar; pasif/arşiv hariç. Güvenilir eksik logo, kesin tvg-id, güncel XMLTV, fiziksel metadata yayını. Önceki 46201976947 raporu 18330 toplam/17311 eksik ID/4363 eksik logo/1636 yayıncı kontrolü/68 program/0 yeni öneri; toplam eksiklerin hepsi hedef kapsam değildir. Paket B proposal motoru var, canlı yayın kabulü açık.
-7. **55–59 Restore/paket/eski kuyruk:** ayrı Türk yetkili Fernet kasası ve yeni silinen/bozuk/mükerrer arşivler bağımsız harici restore; önceki Drive kanıtı yeni kasanın kanıtı değil. Tek ayrıştırılamayan kayıt salt okunur inceleme, düzeltme ayrı yetki. Eski kuyrukları güncel kapsam ve muafiyetlerle mutabık hale getir; gerçek 1000/2000 paket AV/SHA/restore. IBO cihaz testi hariç.
-8. **60–63 Nihai kabul:** mevcut birleşik regresyonlar ve iki CI kapısının güncel head kanıtı, gerçek otomatik yayın/koruma/restore/idempotency zinciri ve DEVAM_NOTU.md/state.json final mutabakatı. 63/63 sadece gerçek kabul veya açıkça belirtilmiş kullanıcı kapsam kapanışı ile; fixture, skipped ve merge tek başına yeterli değil.
+7. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): **55–59 Restore/paket/eski kuyruk:** ayrı Türk yetkili Fernet kasası ve yeni silinen/bozuk/mükerrer arşivler bağımsız harici restore; önceki Drive kanıtı yeni kasanın kanıtı değil. Tek ayrıştırılamayan kayıt salt okunur inceleme, düzeltme ayrı yetki. Eski kuyrukları güncel kapsam ve muafiyetlerle mutabık hale getir; gerçek 1000/2000 paket AV/SHA/restore. IBO cihaz testi hariç.
+8. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): **60–63 Nihai kabul:** mevcut birleşik regresyonlar ve iki CI kapısının güncel head kanıtı, gerçek otomatik yayın/koruma/restore/idempotency zinciri ve DEVAM_NOTU.md/state.json final mutabakatı. 63/63 sadece gerçek kabul veya açıkça belirtilmiş kullanıcı kapsam kapanışı ile; fixture, skipped ve merge tek başına yeterli değil.
 
 Kalıcı devam noktası: **5. madde / Paket 1**. Her yeni çalışmada önce güncel main ve mevcut Actions kanıtını oku, bitmiş işleri tekrar yapma, eksiklerin kök nedenlerini düzelt. Yeni talepler yeni kalıcı maddelerle kayıt edilir. Her kabul için tarih, PR, commit, run/artifact, kapsam ve açık eksik kaydı ekle. Kullanıcıya ilerleme sayısını gerçek defterden bildir. Bu denetim yalnız dokümantasyon güncellemesidir; playlist, parts, arşiv ve çalışan workflow'lar değişmez.
 
@@ -379,34 +379,34 @@ Bu plan önceki çelişen iş sıralarına üstündür; güvenlik kuralları ve 
 
 ### B — Arama kaynakları
 
-7. GitHub, Gist, GitLab, Snippets ve Codeberg kaynaklarının erişim eksiklerini gider.
-8. Resmî YouTube canlı yayın kaynaklarını tamamla.
-9. Resmî TV sitelerindeki 55/193 erişim sorununu gider.
-10. Genel canlı TV sitelerini, IPTV, M3U ve M3U8 liste sitelerini sisteme bağla.
-11. Dünya çapındaki izinli internet arama motorlarını ve arama API'lerini entegre et.
-12. Gitea, Forgejo, Codefloe, NotABug, Disroot, Bitbucket, SourceForge ve SourceHut kaynaklarını tamamla.
-13. Hugging Face, GitFlic, GitVerse, Framagit, GitGud, Launchpad, Pagure, Gitee ve Internet Archive kaynaklarını tamamla.
-14. GitHub Pages, GitLab Pages, Codeberg Pages ve Cloudflare Pages kaynaklarını tamamla.
-15. Pastebin, Rentry ve Dpaste kaynaklarını tamamla.
-16. Raw GitHub, GitHubusercontent, jsDelivr ve Statically CDN kaynaklarını tamamla.
-17. IPTV-ORG, Free-TV/IPTV, UzunMuhalefet/Legal-IPTV ve SphinxRoot/IPTV kaynaklarını doğrula.
-18. Bütün yeni kaynakların gerçek metadata erişimini doğrula ve mevcut saatlik keşif sistemine bağla.
+7. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): GitHub, Gist, GitLab, Snippets ve Codeberg kaynaklarının erişim eksiklerini gider.
+8. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): Resmî YouTube canlı yayın kaynaklarını tamamla.
+9. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): Resmî TV sitelerindeki 55/193 erişim sorununu gider.
+10. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): Genel canlı TV sitelerini, IPTV, M3U ve M3U8 liste sitelerini sisteme bağla.
+11. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): Dünya çapındaki izinli internet arama motorlarını ve arama API'lerini entegre et.
+12. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): Gitea, Forgejo, Codefloe, NotABug, Disroot, Bitbucket, SourceForge ve SourceHut kaynaklarını tamamla.
+13. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): Hugging Face, GitFlic, GitVerse, Framagit, GitGud, Launchpad, Pagure, Gitee ve Internet Archive kaynaklarını tamamla.
+14. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): GitHub Pages, GitLab Pages, Codeberg Pages ve Cloudflare Pages kaynaklarını tamamla.
+15. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): Pastebin, Rentry ve Dpaste kaynaklarını tamamla.
+16. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): Raw GitHub, GitHubusercontent, jsDelivr ve Statically CDN kaynaklarını tamamla.
+17. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): IPTV-ORG, Free-TV/IPTV, UzunMuhalefet/Legal-IPTV ve SphinxRoot/IPTV kaynaklarını doğrula.
+18. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): Bütün yeni kaynakların gerçek metadata erişimini doğrula ve mevcut saatlik keşif sistemine bağla.
 
 ### C — Türk ve Türkî kanal keşfi
 
-19. Türkiye, KKTC, Azerbaycan, Türkmenistan, Kazakistan, Özbekistan ve Kırgızistan TV kanallarının keşfini tamamla.
-20. Dünya çapında Türkçe yayın yapan diaspora TV kanallarını bul.
-21. Almanya, Hollanda, Fransa, Belçika, Avusturya, İsviçre, İngiltere, ABD, Balkanlar, Rusya ve diğer ülkelerdeki Türkçe yayın kaynaklarını araştır.
-22. EURO D, EURO STAR, SHOW TÜRK, ATV AVRUPA, KANAL 7 AVRUPA, TV8 INT, TRT TÜRK, TRT AVAZ, TGRT EU, YOL TV, CAN TV, ARTI TV, TÜRKSHOW, RUMELİ TV ve BALKAN TÜRK gibi kanalların kaynak kapsamını tamamla.
-23. Yabancı isim taşıyan Türkçe TV kanallarının kimlik tespitini ve belirsiz aday inceleme sistemini tamamla.
+19. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): Türkiye, KKTC, Azerbaycan, Türkmenistan, Kazakistan, Özbekistan ve Kırgızistan TV kanallarının keşfini tamamla.
+20. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): Dünya çapında Türkçe yayın yapan diaspora TV kanallarını bul.
+21. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): Almanya, Hollanda, Fransa, Belçika, Avusturya, İsviçre, İngiltere, ABD, Balkanlar, Rusya ve diğer ülkelerdeki Türkçe yayın kaynaklarını araştır.
+22. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): EURO D, EURO STAR, SHOW TÜRK, ATV AVRUPA, KANAL 7 AVRUPA, TV8 INT, TRT TÜRK, TRT AVAZ, TGRT EU, YOL TV, CAN TV, ARTI TV, TÜRKSHOW, RUMELİ TV ve BALKAN TÜRK gibi kanalların kaynak kapsamını tamamla.
+23. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): Yabancı isim taşıyan Türkçe TV kanallarının kimlik tespitini ve belirsiz aday inceleme sistemini tamamla.
 
 ### D — Otomatik kanal ekleme
 
 24. Kaynak yetkisi, kanal kimliği, kaynak güncelliği, mükerrer kayıt, URL ve kapsam filtrelerini tamamla.
 25. Kaynak kaybı koruması, kontrollü yeniden deneme, kaldığı yerden devam etme ve tek aday havuzu sistemlerini doğrula.
 26. Yabancı dildeki yayınları, radyo, şifreli ve DRM yayınlarını keşif aşamasında ele.
-27. Uygun yeni kanalları BÜYÜK HARF isimleriyle, görüntü ve ses doğrulaması bekliyor işaretiyle YEDEKLER kategorisinin sonuna fiziksel olarak ekle.
-28. Saatlik otomatik keşif ve kanal ekleme sisteminin gerçek üretim kabulünü tamamla.
+27. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): Uygun yeni kanalları BÜYÜK HARF isimleriyle, görüntü ve ses doğrulaması bekliyor işaretiyle YEDEKLER kategorisinin sonuna fiziksel olarak ekle.
+28. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): Saatlik otomatik keşif ve kanal ekleme sisteminin gerçek üretim kabulünü tamamla.
 
 ### E — İsimlendirme ve OWNER komutları
 
@@ -526,3 +526,7 @@ Saatlik ChatGPT otomasyonu OWNER emriyle durduruldu; çalışmalar bu sohbetten 
 
 ## OWNER — 2026-12-06 madde 35 kapsam kapanışı
 ✅ Madde 35, OWNER tarafından belirlenen Bölüm 1 kapsamıyla tamamlandı. İncelenen main: 654770bd9add7b023ac9c8987651fffe34b6f258. Aktif 868 kaydın tamamında logo alanı dolu; bu sayım mevcut logoların tek tek erişilebilirliği veya doğruluğu anlamına gelmez. YEDEKLER'de 790 logosuz kayıt bulundu; aktif kayıtlarla birebir ad ve URL eşleşmesi olan tekil logo adayı bulunmadı. Yedi ortak katalog kimliği tek başına bağımsız yayıncı kimliği kanıtı değildir. Tahminle logo atanmadı. OWNER emriyle doğrulanamayan yedeklerin logo kabulü Bölüm 2'ye ertelendi; Bölüm 2 başlatılmadı. #1000 fiziksel logo kabulü korunur; #1012–1014 kod ve CI kabulü fiziksel logo doğrulaması değildir. Bu turda playlist/parts değişmedi; yeni SHA-256 manifesti gerekmedi, mevcut manifest korundu. Kapanış sınırlı kapsam ve OWNER ertelemesidir, bütün logoların teknik doğrulaması değildir.
+
+
+## OWNER — 2026-12-06 dış erişim kapsamı aktarımı
+OWNER emriyle 7–23 ve 27–28 maddelerinin dış kaynak erişimi, canlı keşif, yeni kanal doğrulaması ve fiziksel ekleme/üretim kabulü Bölüm 2'ye aktarılmıştır. Bu maddeler Bölüm 1 için idari kapsam kapanışıdır; teknik tamamlanma değildir. Bölüm 2 başlatılmaz. 24–26 depo içi filtre, retry/resume ve kapsam regresyonları, 29–30 isim/etiket altyapısı, 32–34 OWNER ve 41 İBO işleri açık kalır. İBO cihaz kabulü kanıtsız kapatılamaz. Main ab2363eaa840a0af84b8b961ffd33acccecbbd42 üzerinde 868 aktif kayıt adında Türkçe büyük harf, baş/son boşluk ve ardışık ASCII boşluk denetiminde 0 hata görüldü. YEDEKLER'de küçük harfli kayıtlar mevcut; yetkili kayıt kimliği ve fiziksel manifest doğrulanmadan toplu değişiklik yapılmadı; 29 açık. #1016 iki zorunlu test PASS (47628722098, 47628722099) ve main merge ile 35 sınırlı kapsamda kapalıdır. Otomasyon kapalı, EPG iptal, yabancı arşiv ve workflow değişmez.

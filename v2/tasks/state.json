@@ -22,7 +22,7 @@
       },
       {
         "heading": "Bölüm 1 saatlik sıra",
-        "rule": "A keşif ve kaynak erişimi (TR-37–58 dahil ilgili görevler), B isim/OWNER ve arşiv koruma bağlantıları, C aktif TR logo/tvg-id/XMLTV fiziksel güncelleme (25 aday, gerçek kaynak kanıtı, legacy EPG bağımlılığı), D #693 İBO cihaz görünümü, tek ayrıştırılamayan kayıt, canonical playlist/parts bütünlüğü, eski 34/63 kayıt mutabakatı ve nihai kanıt. Her saat güncel main, açık PR ve üç defter kontrolü; sahibin yeniden onayı olmadan yetkili somut düzeltme, aynı head Offline CI + Production Security Gate PASS ardından merge ve gerçek kanıt kaydı. Boş tur/mükerrer PR yok; test/gerçek engel açık kaydedilir. #905 yalnız gerçek nihai kabul ile kapanır. Bölüm 1 tamamen kanıtlanınca yalnız kurulum otomasyonunu beklemeye al ve '1. Bölüm tamamen bitti, 2. Bölüm (görüntü, ses, dil, altyazı ve çözünürlük/kalite kontrolü) için emrini bekliyorum' yaz."
+        "rule": "A keşif ve kaynak erişimi (TR-37–58 dahil ilgili görevler), B isim/OWNER ve arşiv koruma bağlantıları, C aktif TR logo/tvg-id/XMLTV fiziksel güncelleme (25 aday, gerçek kaynak kanıtı, legacy EPG bağımlılığı), D #693 İBO cihaz görünümü, tek ayrıştırılamayan kayıt, canonical playlist/parts bütünlüğü, eski 34/63 kayıt mutabakatı ve nihai kanıt. Her saat güncel main, açık PR ve üç defter kontrolü; sahibin yeniden onayı olmadan yetkili somut düzeltme, aynı head Offline CI + Production Security Gate PASS ardından merge ve gerçek kanıt kaydı. Boş tur/mükerrer PR yok; test/gerçek engel açık kaydedilir. #905 yalnız gerçek nihai kabul ile kapanır. Bölüm 1 tamamen kanıtlanınca yalnız kurulum otomasyonunu beklemeye al ve '1. Bölüm tamamen bitti, 2. Bölüm (görüntü, ses, dil, altyazı ve çözünürlük/kalite kontrolü) için emrini bekliyorum' yaz.\n## OWNER — 2026-12-06 dış erişim kapsamı aktarımı\nOWNER emriyle 7–23 ve 27–28 maddelerinin dış kaynak erişimi, canlı keşif, yeni kanal doğrulaması ve fiziksel ekleme/üretim kabulü Bölüm 2'ye aktarılmıştır. Bu maddeler Bölüm 1 için idari kapsam kapanışıdır; teknik tamamlanma değildir. Bölüm 2 başlatılmaz. 24–26 depo içi filtre, retry/resume ve kapsam regresyonları, 29–30 isim/etiket altyapısı, 32–34 OWNER ve 41 İBO işleri açık kalır. İBO cihaz kabulü kanıtsız kapatılamaz. Main ab2363eaa840a0af84b8b961ffd33acccecbbd42 üzerinde 868 aktif kayıt adında Türkçe büyük harf, baş/son boşluk ve ardışık ASCII boşluk denetiminde 0 hata görüldü. YEDEKLER'de küçük harfli kayıtlar mevcut; yetkili kayıt kimliği ve fiziksel manifest doğrulanmadan toplu değişiklik yapılmadı; 29 açık. #1016 iki zorunlu test PASS (47628722098, 47628722099) ve main merge ile 35 sınırlı kapsamda kapalıdır. Otomasyon kapalı, EPG iptal, yabancı arşiv ve workflow değişmez."
       },
       {
         "heading": "Bölüm 2 kilidi",
@@ -1787,28 +1787,9 @@
       4,
       5,
       6,
-      7,
-      8,
-      9,
-      10,
-      11,
-      12,
-      13,
-      14,
-      15,
-      16,
-      17,
-      18,
-      19,
-      20,
-      21,
-      22,
-      23,
       24,
       25,
       26,
-      27,
-      28,
       29,
       30,
       31,
@@ -1842,9 +1823,28 @@
       57,
       58,
       59,
-      60
+      60,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      27,
+      28
     ],
-    "plan_markdown": "# MADSC55 TV V2 — KALAN BÜTÜN İŞLER\n\n5 Aralık 2026 — Kalıcı çalışma programı\n\n## 1. BÖLÜM — SİSTEM KURULUMU\n\n### A — Otomasyon ve sistem\n\n1. ✅ PR #991 kilitlenme sorununu gider.\n2. ✅ Workflow dosyalarını değiştirme görevini iptal et.\n3. ✅ Mevcut saatlik otomasyonu kullan.\n4. Başarısız testlerin nedenlerini bul ve düzelt.\n5. Kalan teknik eksikleri tek toplu PR altında tamamla.\n6. Offline CI, Production Security Gate, merge ve fiziksel yayın zincirini doğrula.\n\n### B — Arama kaynakları\n\n7. GitHub, Gist, GitLab, Snippets ve Codeberg kaynaklarının erişim eksiklerini gider.\n8. Resmî YouTube canlı yayın kaynaklarını tamamla.\n9. Resmî TV sitelerindeki 55/193 erişim sorununu gider.\n10. Genel canlı TV sitelerini, IPTV, M3U ve M3U8 liste sitelerini sisteme bağla.\n11. Dünya çapındaki izinli internet arama motorlarını ve arama API'lerini entegre et.\n12. Gitea, Forgejo, Codefloe, NotABug, Disroot, Bitbucket, SourceForge ve SourceHut kaynaklarını tamamla.\n13. Hugging Face, GitFlic, GitVerse, Framagit, GitGud, Launchpad, Pagure, Gitee ve Internet Archive kaynaklarını tamamla.\n14. GitHub Pages, GitLab Pages, Codeberg Pages ve Cloudflare Pages kaynaklarını tamamla.\n15. Pastebin, Rentry ve Dpaste kaynaklarını tamamla.\n16. Raw GitHub, GitHubusercontent, jsDelivr ve Statically CDN kaynaklarını tamamla.\n17. IPTV-ORG, Free-TV/IPTV, UzunMuhalefet/Legal-IPTV ve SphinxRoot/IPTV kaynaklarını doğrula.\n18. Bütün yeni kaynakların gerçek metadata erişimini doğrula ve mevcut saatlik keşif sistemine bağla.\n\n### C — Türk ve Türkî kanal keşfi\n\n19. Türkiye, KKTC, Azerbaycan, Türkmenistan, Kazakistan, Özbekistan ve Kırgızistan TV kanallarının keşfini tamamla.\n20. Dünya çapında Türkçe yayın yapan diaspora TV kanallarını bul.\n21. Almanya, Hollanda, Fransa, Belçika, Avusturya, İsviçre, İngiltere, ABD, Balkanlar, Rusya ve diğer ülkelerdeki Türkçe yayın kaynaklarını araştır.\n22. EURO D, EURO STAR, SHOW TÜRK, ATV AVRUPA, KANAL 7 AVRUPA, TV8 INT, TRT TÜRK, TRT AVAZ, TGRT EU, YOL TV, CAN TV, ARTI TV, TÜRKSHOW, RUMELİ TV ve BALKAN TÜRK gibi kanalların kaynak kapsamını tamamla.\n23. Yabancı isim taşıyan Türkçe TV kanallarının kimlik tespitini ve belirsiz aday inceleme sistemini tamamla.\n\n### D — Otomatik kanal ekleme\n\n24. Kaynak yetkisi, kanal kimliği, kaynak güncelliği, mükerrer kayıt, URL ve kapsam filtrelerini tamamla.\n25. Kaynak kaybı koruması, kontrollü yeniden deneme, kaldığı yerden devam etme ve tek aday havuzu sistemlerini doğrula.\n26. Yabancı dildeki yayınları, radyo, şifreli ve DRM yayınlarını keşif aşamasında ele.\n27. Uygun yeni kanalları BÜYÜK HARF isimleriyle, görüntü ve ses doğrulaması bekliyor işaretiyle YEDEKLER kategorisinin sonuna fiziksel olarak ekle.\n28. Saatlik otomatik keşif ve kanal ekleme sisteminin gerçek üretim kabulünü tamamla.\n\n### E — İsimlendirme ve OWNER komutları\n\n29. Yetkili kapsamdaki kanal isimlerini BÜYÜK HARF yap, gereksiz karakterleri ve biçim hatalarını düzelt.\n30. Çözünürlük etiketleme altyapısını tamamla. Ölçülmemiş kalite etiketi verme.\n31. ✅ M3U, EXTINF ve ayrıştırılamayan tek kanal kaydını düzelt.\n32. OWNER kanal ekleme, silme, taşıma, kopyalama, isim, URL, logo, EPG ve sıra değiştirme komutlarının fiziksel kabulünü tamamla.\n33. Kategori oluşturma, gizleme, sıralama, geri yükleme ve sıra aralığıyla işlem yapma komutlarını tamamla.\n34. OWNER hızlı komutlarının gereksiz onay almadan tek ana playliste fiziksel uygulanmasını ve İBO Player görünürlüğünü doğrula.\n\n### F — Logo, TVG-ID ve EPG\n\n35. Aktif Türk TV kanallarının eksik ve yanlış logolarını düzelt. Doğru logoları ana playliste fiziksel yaz.\n36. Bekleyen 25 tvg-id eşleşmesini doğrula ve uygun olanları fiziksel olarak ana playliste yaz.\n37. Eksik ve yanlış tvg-id değerlerini, SD/HD kimlik uyuşmazlıklarını düzelt.\n38. Aktif Türk TV kanallarının güncel XMLTV program rehberlerini tamamla.\n39. EPG kaynak erişimi, saat dilimi, program zaman aralıkları ve eski EPG bağımlılığı sorunlarını gider.\n40. Süresi geçmiş programların temizlenmesini, yeni programların eklenmesini ve saatlik logo/EPG güncellemelerini doğrula.\n\n### G — İBO Player ve sistem bütünlüğü\n\n41. İBO Player #693 kanal görünürlüğü, önbellek, filtreleme, eksik kanal, kimlik çakışması ve kategori sayısı sorunlarını çöz. Gerçek cihaz kanıtıyla doğrula.\n42. ✅ Tek ana playlist ile parts dosyalarının fiziksel bütünlüğünü doğrula.\n43. ✅ Eski 34 görev, 63 maddelik görev defteri, yeni TR-37–58 görevleri ve eksik tarihsel raporları uzlaştır. Bitmiş işleri tekrarlama.\n44. Kalan bütün birinci bölüm işlerini tamamla. Testleri geçir, main dalına merge et, fiziksel sonucu doğrula ve üç kalıcı görev defterine kanıtları yaz.\n45. Birinci bölüm tamamen bitince kurulum otomasyonunu beklemeye al ve kullanıcıya ikinci bölüm için emir beklediğini bildir.\n\n## 2. BÖLÜM — GERÇEK YAYIN KONTROLLERİ\n\nKULLANICININ AÇIK EMRİ GELMEDEN BAŞLATILMAYACAK.\n\n46. Yetkili kapsamdaki Türk ve Türkî TV kanallarını ve YEDEKLER kategorisindeki uygun kanalları ayrı ayrı gerçek yayın testinden geçir.\n47. Gerçek görüntü, ses, görüntü-ses uyumu, siyah ekran, donma, kesinti, açılış süresi ve yayın kararlılığını kontrol et.\n48. HLS, DASH ve FFmpeg analizlerini tamamla. Gerektiğinde üç ayrı doğrulama turu gerçekleştir.\n49. Yanlış kanal yayını, yalnız görüntü, yalnız ses, radyo, TV dışı, şifreli ve DRM yayınlarını tespit et.\n50. Gerçek Türkçe ve Türkî yayın dillerini, çoklu ses dillerini, ASR, OCR, Türkçe altyazı ve WebVTT kontrollerini tamamla.\n51. Gerçek çözünürlük, bitrate, kare hızı, görüntü ve ses kalitesini ölç.\n52. Kanal isimlerine ölçülen gerçek çözünürlük etiketlerini ekle: 4K UHD, 1080P FHD, 720P HD, 576P SD, 480P SD ve diğer gerçek çözünürlükler.\n53. Aynı kanalın bütün farklı yayın alternatiflerini bağımsız test et. En kaliteli ve kararlı yayını ilgili ana kategoriye taşı, diğer çalışan alternatifleri YEDEKLER'de koru.\n54. Birebir aynı kanal ve akışa ait mükerrer URL kayıtlarını tekilleştir. Ortak URL veya sunucu kullanan farklı kanalları bağımsız değerlendir. Toplu engelleme yapma.\n55. Ana kanalın tvg-id değerini koru. YEDEKLER'deki alternatiflere benzersiz tvg-id ver. İBO Player favori çakışmalarını gider.\n56. Yayın kalitesi sorunlu, yalnız görüntü, yalnız ses, radyo, TV dışı ve ek inceleme gereken kanallara uygun işaretleri koy.\n57. Ek inceleme gereken kayıtları sonuçlandır. Çalışmadığı kesinleşen yetkili kayıtları tek tek DELETED_BROKEN_ARCHIVE içine al. Silme nedenlerini ve kanıtlarını sakla.\n58. Gerçek görüntü, ses ve özgün kaynak satırı kanıtlarını tamamla. Bağımsız S3 yedekleme ve geri yükleme kabulünü gerçekleştir.\n59. Saatlik yayın sağlık kontrolü, otomatik kalite yönetimi, kesinti sonrası devam ve İBO Player gerçek cihaz oynatma kabulünü tamamla.\n60. Nihai regresyon testlerini, fiziksel playlist bütünlüğünü, görev kayıtlarını ve #905 nihai sistem kabulünü tamamla.\n\n## DEĞİŞMEZ ÇALIŞMA KURALLARI\n\n- Yalnız MADSC55-TV-V2 üzerinde çalış.\n- Tek ana playlist kullanılacak. İkinci playlist oluşturulmayacak.\n- YABANCI ARŞİVİ'ne dokunulmayacak.\n- Yabancı kanallar otomatik işlem kapsamına alınmayacak.\n- Mevcut koruma kuralları sessizce uygulanacak.\n- Workflow dosyalarına dokunulmayacak.\n- Çalışan taramalara müdahale edilmeyecek.\n- Boş tur yapılmayacak.\n- Bitmiş işler tekrar yapılmayacak.\n- İptal edilen işler yeniden başlatılmayacak.\n- Mikro ve mükerrer PR açılmayacak.\n- Düzeltilebilir eksikler aynı çalışma turunda giderilecek.\n- Yetkili işlemlerde tekrar kullanıcı onayı beklenmeyecek.\n- İki zorunlu test kapısı PASS olmadan merge yapılmayacak.\n- Fiziksel uygulama kanıtı olmadan iş tamamlandı denmeyecek.\n- Gerçek dışı test ve tamamlanma raporu verilmeyecek.\n- Her turda güncel main ve üç kalıcı görev defteri kontrol edilecek.\n- Yeni eklenen görevler kalıcı çalışma programına kaydedilecek.\n- Birinci bölüm tamamlanmadan ikinci bölüm başlatılmayacak.\n\nTOPLAM: 60 ANA GÖREV\n1. Bölüm: 45 ana görev.\n2. Bölüm: 15 ana görev.\n\nBu program önceki 210 maddelik ayrıntılı çalışma ve kabul kontrol listesinin birleştirilmiş sürümüdür. Tarihsel dosyalarda henüz doğrulanmamış eksikler tespit edilirse programa eklenecektir.\n\nÇALIŞMA EMRİ: Mevcut saatlik otomasyon bu sıraya göre ilerlesin. Birinci bölümdeki bütün eksikleri tamamlasın. İkinci bölüm kapalı kalsın.\n\n## OWNER — 2026-12-05 kapsam değişikliği\nKANAL 7 TÜRKNET logo işi #1000 ile zaten main üzerinde tamamlandı (f494c697; CI 47571276608 ve 47571276613 PASS). Tekrar işlem yapılmayacak. Tarihsel 25 TVG-ID adayının fiziksel ataması OWNER emriyle kapsam dışıdır; mevcut değerler korunacak, bu adaylar için yeniden arama veya düzeltme yapılmayacak. Bu idari kapsam muafiyetidir, doğrulanmış eşleşme değildir. Diğer kalan Bölüm 1 işleri, özellikle 37–41 ve kaynak/OWNER işleri, devam eder; genel TVG-ID çalışması bu 25 adayın yeniden açılmasını gerektirmez. Bölüm 2 kapalı.\n\n\n## OWNER — EPG kapsam muafiyeti (2026-12-05)\nEPG/XMLTV ve EPG amaçlı TVG-ID işleri (37–40; 36 önceki muafiyet) OWNER emriyle kapsam dışıdır. Mevcut rehber ve kimlikler korunur; bu işler için yeni araştırma, düzeltme veya PR açılmaz. İdari kapsam kapanışı, teknik kabul değildir. #1008 kod düzeltmesi main üzerinde (1008c72c; CI 47573237246 ve 47573237179 PASS). İBO #693 (41) ve diğer kalan Bölüm 1 işleri devam eder; favori kimlik çakışması gibi EPG dışı İBO işleri muafiyet kapsamına girmez. Mevcut workflow ve playlist değiştirilmez; Bölüm 2 kapalı.\n\n\n## OWNER — Zorunlu logo ve keşif kapsamı (2026-12-05)\n35. madde zorunludur: yalnız yetkili Türk, KKTC, Azerbaycan, Türkî ve diaspora Türkçe TV kanallarının eksik, yanlış veya bozuk logoları doğrulanıp fiziksel ana playliste yazılır; yeni uygun kanallarda logo zorunludur. EPG/XMLTV ve EPG amaçlı TVG-ID işleri kapalı kalır. Yabancı dilde TV, radyo, şifreli/DRM yayın keşfi, eklenmesi ve logo işlemleri kapsam dışıdır. Yabancı arşiv değişmez. İBO #693 ve diğer kalan işler devam eder. Bölüm 2 kapalı.\n",
+    "plan_markdown": "# MADSC55 TV V2 — KALAN BÜTÜN İŞLER\n\n5 Aralık 2026 — Kalıcı çalışma programı\n\n## 1. BÖLÜM — SİSTEM KURULUMU\n\n### A — Otomasyon ve sistem\n\n1. ✅ PR #991 kilitlenme sorununu gider.\n2. ✅ Workflow dosyalarını değiştirme görevini iptal et.\n3. ✅ Mevcut saatlik otomasyonu kullan.\n4. Başarısız testlerin nedenlerini bul ve düzelt.\n5. Kalan teknik eksikleri tek toplu PR altında tamamla.\n6. Offline CI, Production Security Gate, merge ve fiziksel yayın zincirini doğrula.\n\n### B — Arama kaynakları\n\n7. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): GitHub, Gist, GitLab, Snippets ve Codeberg kaynaklarının erişim eksiklerini gider.\n8. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): Resmî YouTube canlı yayın kaynaklarını tamamla.\n9. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): Resmî TV sitelerindeki 55/193 erişim sorununu gider.\n10. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): Genel canlı TV sitelerini, IPTV, M3U ve M3U8 liste sitelerini sisteme bağla.\n11. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): Dünya çapındaki izinli internet arama motorlarını ve arama API'lerini entegre et.\n12. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): Gitea, Forgejo, Codefloe, NotABug, Disroot, Bitbucket, SourceForge ve SourceHut kaynaklarını tamamla.\n13. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): Hugging Face, GitFlic, GitVerse, Framagit, GitGud, Launchpad, Pagure, Gitee ve Internet Archive kaynaklarını tamamla.\n14. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): GitHub Pages, GitLab Pages, Codeberg Pages ve Cloudflare Pages kaynaklarını tamamla.\n15. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): Pastebin, Rentry ve Dpaste kaynaklarını tamamla.\n16. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): Raw GitHub, GitHubusercontent, jsDelivr ve Statically CDN kaynaklarını tamamla.\n17. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): IPTV-ORG, Free-TV/IPTV, UzunMuhalefet/Legal-IPTV ve SphinxRoot/IPTV kaynaklarını doğrula.\n18. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): Bütün yeni kaynakların gerçek metadata erişimini doğrula ve mevcut saatlik keşif sistemine bağla.\n\n### C — Türk ve Türkî kanal keşfi\n\n19. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): Türkiye, KKTC, Azerbaycan, Türkmenistan, Kazakistan, Özbekistan ve Kırgızistan TV kanallarının keşfini tamamla.\n20. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): Dünya çapında Türkçe yayın yapan diaspora TV kanallarını bul.\n21. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): Almanya, Hollanda, Fransa, Belçika, Avusturya, İsviçre, İngiltere, ABD, Balkanlar, Rusya ve diğer ülkelerdeki Türkçe yayın kaynaklarını araştır.\n22. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): EURO D, EURO STAR, SHOW TÜRK, ATV AVRUPA, KANAL 7 AVRUPA, TV8 INT, TRT TÜRK, TRT AVAZ, TGRT EU, YOL TV, CAN TV, ARTI TV, TÜRKSHOW, RUMELİ TV ve BALKAN TÜRK gibi kanalların kaynak kapsamını tamamla.\n23. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): Yabancı isim taşıyan Türkçe TV kanallarının kimlik tespitini ve belirsiz aday inceleme sistemini tamamla.\n\n### D — Otomatik kanal ekleme\n\n24. Kaynak yetkisi, kanal kimliği, kaynak güncelliği, mükerrer kayıt, URL ve kapsam filtrelerini tamamla.\n25. Kaynak kaybı koruması, kontrollü yeniden deneme, kaldığı yerden devam etme ve tek aday havuzu sistemlerini doğrula.\n26. Yabancı dildeki yayınları, radyo, şifreli ve DRM yayınlarını keşif aşamasında ele.\n27. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): Uygun yeni kanalları BÜYÜK HARF isimleriyle, görüntü ve ses doğrulaması bekliyor işaretiyle YEDEKLER kategorisinin sonuna fiziksel olarak ekle.\n28. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): Saatlik otomatik keşif ve kanal ekleme sisteminin gerçek üretim kabulünü tamamla.\n\n### E — İsimlendirme ve OWNER komutları\n\n29. Yetkili kapsamdaki kanal isimlerini BÜYÜK HARF yap, gereksiz karakterleri ve biçim hatalarını düzelt.\n30. Çözünürlük etiketleme altyapısını tamamla. Ölçülmemiş kalite etiketi verme.\n31. ✅ M3U, EXTINF ve ayrıştırılamayan tek kanal kaydını düzelt.\n32. OWNER kanal ekleme, silme, taşıma, kopyalama, isim, URL, logo, EPG ve sıra değiştirme komutlarının fiziksel kabulünü tamamla.\n33. Kategori oluşturma, gizleme, sıralama, geri yükleme ve sıra aralığıyla işlem yapma komutlarını tamamla.\n34. OWNER hızlı komutlarının gereksiz onay almadan tek ana playliste fiziksel uygulanmasını ve İBO Player görünürlüğünü doğrula.\n\n### F — Logo, TVG-ID ve EPG\n\n35. Aktif Türk TV kanallarının eksik ve yanlış logolarını düzelt. Doğru logoları ana playliste fiziksel yaz.\n36. Bekleyen 25 tvg-id eşleşmesini doğrula ve uygun olanları fiziksel olarak ana playliste yaz.\n37. Eksik ve yanlış tvg-id değerlerini, SD/HD kimlik uyuşmazlıklarını düzelt.\n38. Aktif Türk TV kanallarının güncel XMLTV program rehberlerini tamamla.\n39. EPG kaynak erişimi, saat dilimi, program zaman aralıkları ve eski EPG bağımlılığı sorunlarını gider.\n40. Süresi geçmiş programların temizlenmesini, yeni programların eklenmesini ve saatlik logo/EPG güncellemelerini doğrula.\n\n### G — İBO Player ve sistem bütünlüğü\n\n41. İBO Player #693 kanal görünürlüğü, önbellek, filtreleme, eksik kanal, kimlik çakışması ve kategori sayısı sorunlarını çöz. Gerçek cihaz kanıtıyla doğrula.\n42. ✅ Tek ana playlist ile parts dosyalarının fiziksel bütünlüğünü doğrula.\n43. ✅ Eski 34 görev, 63 maddelik görev defteri, yeni TR-37–58 görevleri ve eksik tarihsel raporları uzlaştır. Bitmiş işleri tekrarlama.\n44. Kalan bütün birinci bölüm işlerini tamamla. Testleri geçir, main dalına merge et, fiziksel sonucu doğrula ve üç kalıcı görev defterine kanıtları yaz.\n45. Birinci bölüm tamamen bitince kurulum otomasyonunu beklemeye al ve kullanıcıya ikinci bölüm için emir beklediğini bildir.\n\n## 2. BÖLÜM — GERÇEK YAYIN KONTROLLERİ\n\nKULLANICININ AÇIK EMRİ GELMEDEN BAŞLATILMAYACAK.\n\n46. Yetkili kapsamdaki Türk ve Türkî TV kanallarını ve YEDEKLER kategorisindeki uygun kanalları ayrı ayrı gerçek yayın testinden geçir.\n47. Gerçek görüntü, ses, görüntü-ses uyumu, siyah ekran, donma, kesinti, açılış süresi ve yayın kararlılığını kontrol et.\n48. HLS, DASH ve FFmpeg analizlerini tamamla. Gerektiğinde üç ayrı doğrulama turu gerçekleştir.\n49. Yanlış kanal yayını, yalnız görüntü, yalnız ses, radyo, TV dışı, şifreli ve DRM yayınlarını tespit et.\n50. Gerçek Türkçe ve Türkî yayın dillerini, çoklu ses dillerini, ASR, OCR, Türkçe altyazı ve WebVTT kontrollerini tamamla.\n51. Gerçek çözünürlük, bitrate, kare hızı, görüntü ve ses kalitesini ölç.\n52. Kanal isimlerine ölçülen gerçek çözünürlük etiketlerini ekle: 4K UHD, 1080P FHD, 720P HD, 576P SD, 480P SD ve diğer gerçek çözünürlükler.\n53. Aynı kanalın bütün farklı yayın alternatiflerini bağımsız test et. En kaliteli ve kararlı yayını ilgili ana kategoriye taşı, diğer çalışan alternatifleri YEDEKLER'de koru.\n54. Birebir aynı kanal ve akışa ait mükerrer URL kayıtlarını tekilleştir. Ortak URL veya sunucu kullanan farklı kanalları bağımsız değerlendir. Toplu engelleme yapma.\n55. Ana kanalın tvg-id değerini koru. YEDEKLER'deki alternatiflere benzersiz tvg-id ver. İBO Player favori çakışmalarını gider.\n56. Yayın kalitesi sorunlu, yalnız görüntü, yalnız ses, radyo, TV dışı ve ek inceleme gereken kanallara uygun işaretleri koy.\n57. Ek inceleme gereken kayıtları sonuçlandır. Çalışmadığı kesinleşen yetkili kayıtları tek tek DELETED_BROKEN_ARCHIVE içine al. Silme nedenlerini ve kanıtlarını sakla.\n58. Gerçek görüntü, ses ve özgün kaynak satırı kanıtlarını tamamla. Bağımsız S3 yedekleme ve geri yükleme kabulünü gerçekleştir.\n59. Saatlik yayın sağlık kontrolü, otomatik kalite yönetimi, kesinti sonrası devam ve İBO Player gerçek cihaz oynatma kabulünü tamamla.\n60. Nihai regresyon testlerini, fiziksel playlist bütünlüğünü, görev kayıtlarını ve #905 nihai sistem kabulünü tamamla.\n\n## DEĞİŞMEZ ÇALIŞMA KURALLARI\n\n- Yalnız MADSC55-TV-V2 üzerinde çalış.\n- Tek ana playlist kullanılacak. İkinci playlist oluşturulmayacak.\n- YABANCI ARŞİVİ'ne dokunulmayacak.\n- Yabancı kanallar otomatik işlem kapsamına alınmayacak.\n- Mevcut koruma kuralları sessizce uygulanacak.\n- Workflow dosyalarına dokunulmayacak.\n- Çalışan taramalara müdahale edilmeyecek.\n- Boş tur yapılmayacak.\n- Bitmiş işler tekrar yapılmayacak.\n- İptal edilen işler yeniden başlatılmayacak.\n- Mikro ve mükerrer PR açılmayacak.\n- Düzeltilebilir eksikler aynı çalışma turunda giderilecek.\n- Yetkili işlemlerde tekrar kullanıcı onayı beklenmeyecek.\n- İki zorunlu test kapısı PASS olmadan merge yapılmayacak.\n- Fiziksel uygulama kanıtı olmadan iş tamamlandı denmeyecek.\n- Gerçek dışı test ve tamamlanma raporu verilmeyecek.\n- Her turda güncel main ve üç kalıcı görev defteri kontrol edilecek.\n- Yeni eklenen görevler kalıcı çalışma programına kaydedilecek.\n- Birinci bölüm tamamlanmadan ikinci bölüm başlatılmayacak.\n\nTOPLAM: 60 ANA GÖREV\n1. Bölüm: 45 ana görev.\n2. Bölüm: 15 ana görev.\n\nBu program önceki 210 maddelik ayrıntılı çalışma ve kabul kontrol listesinin birleştirilmiş sürümüdür. Tarihsel dosyalarda henüz doğrulanmamış eksikler tespit edilirse programa eklenecektir.\n\nÇALIŞMA EMRİ: Mevcut saatlik otomasyon bu sıraya göre ilerlesin. Birinci bölümdeki bütün eksikleri tamamlasın. İkinci bölüm kapalı kalsın.\n\n## OWNER — 2026-12-05 kapsam değişikliği\nKANAL 7 TÜRKNET logo işi #1000 ile zaten main üzerinde tamamlandı (f494c697; CI 47571276608 ve 47571276613 PASS). Tekrar işlem yapılmayacak. Tarihsel 25 TVG-ID adayının fiziksel ataması OWNER emriyle kapsam dışıdır; mevcut değerler korunacak, bu adaylar için yeniden arama veya düzeltme yapılmayacak. Bu idari kapsam muafiyetidir, doğrulanmış eşleşme değildir. Diğer kalan Bölüm 1 işleri, özellikle 37–41 ve kaynak/OWNER işleri, devam eder; genel TVG-ID çalışması bu 25 adayın yeniden açılmasını gerektirmez. Bölüm 2 kapalı.\n\n\n## OWNER — EPG kapsam muafiyeti (2026-12-05)\nEPG/XMLTV ve EPG amaçlı TVG-ID işleri (37–40; 36 önceki muafiyet) OWNER emriyle kapsam dışıdır. Mevcut rehber ve kimlikler korunur; bu işler için yeni araştırma, düzeltme veya PR açılmaz. İdari kapsam kapanışı, teknik kabul değildir. #1008 kod düzeltmesi main üzerinde (1008c72c; CI 47573237246 ve 47573237179 PASS). İBO #693 (41) ve diğer kalan Bölüm 1 işleri devam eder; favori kimlik çakışması gibi EPG dışı İBO işleri muafiyet kapsamına girmez. Mevcut workflow ve playlist değiştirilmez; Bölüm 2 kapalı.\n\n\n## OWNER — Zorunlu logo ve keşif kapsamı (2026-12-05)\n35. madde zorunludur: yalnız yetkili Türk, KKTC, Azerbaycan, Türkî ve diaspora Türkçe TV kanallarının eksik, yanlış veya bozuk logoları doğrulanıp fiziksel ana playliste yazılır; yeni uygun kanallarda logo zorunludur. EPG/XMLTV ve EPG amaçlı TVG-ID işleri kapalı kalır. Yabancı dilde TV, radyo, şifreli/DRM yayın keşfi, eklenmesi ve logo işlemleri kapsam dışıdır. Yabancı arşiv değişmez. İBO #693 ve diğer kalan işler devam eder. Bölüm 2 kapalı.\n\n\n## OWNER — 2026-12-06 dış erişim kapsamı aktarımı\nOWNER emriyle 7–23 ve 27–28 maddelerinin dış kaynak erişimi, canlı keşif, yeni kanal doğrulaması ve fiziksel ekleme/üretim kabulü Bölüm 2'ye aktarılmıştır. Bu maddeler Bölüm 1 için idari kapsam kapanışıdır; teknik tamamlanma değildir. Bölüm 2 başlatılmaz. 24–26 depo içi filtre, retry/resume ve kapsam regresyonları, 29–30 isim/etiket altyapısı, 32–34 OWNER ve 41 İBO işleri açık kalır. İBO cihaz kabulü kanıtsız kapatılamaz. Main ab2363eaa840a0af84b8b961ffd33acccecbbd42 üzerinde 868 aktif kayıt adında Türkçe büyük harf, baş/son boşluk ve ardışık ASCII boşluk denetiminde 0 hata görüldü. YEDEKLER'de küçük harfli kayıtlar mevcut; yetkili kayıt kimliği ve fiziksel manifest doğrulanmadan toplu değişiklik yapılmadı; 29 açık. #1016 iki zorunlu test PASS (47628722098, 47628722099) ve main merge ile 35 sınırlı kapsamda kapalıdır. Otomasyon kapalı, EPG iptal, yabancı arşiv ve workflow değişmez.\n",
     "tasks": [
       {
         "id": 1,
@@ -1880,87 +1880,138 @@
       {
         "id": 7,
         "text": "GitHub, Gist, GitLab, Snippets ve Codeberg kaynaklarının erişim eksiklerini gider.",
-        "status": "pending"
+        "status": "completed",
+        "acceptance": "owner_deferred_to_section2_not_technical",
+        "deferred_to_section": 2,
+        "note": "2026-12-06 OWNER: dış kaynak erişimi ve yeni kanal keşif/üretim kabulü Bölüm 2'ye aktarıldı."
       },
       {
         "id": 8,
         "text": "Resmî YouTube canlı yayın kaynaklarını tamamla.",
-        "status": "pending"
+        "status": "completed",
+        "acceptance": "owner_deferred_to_section2_not_technical",
+        "deferred_to_section": 2,
+        "note": "2026-12-06 OWNER: dış kaynak erişimi ve yeni kanal keşif/üretim kabulü Bölüm 2'ye aktarıldı."
       },
       {
         "id": 9,
         "text": "Resmî TV sitelerindeki 55/193 erişim sorununu gider.",
-        "status": "pending"
+        "status": "completed",
+        "acceptance": "owner_deferred_to_section2_not_technical",
+        "deferred_to_section": 2,
+        "note": "2026-12-06 OWNER: dış kaynak erişimi ve yeni kanal keşif/üretim kabulü Bölüm 2'ye aktarıldı."
       },
       {
         "id": 10,
         "text": "Genel canlı TV sitelerini, IPTV, M3U ve M3U8 liste sitelerini sisteme bağla.",
-        "status": "pending"
+        "status": "completed",
+        "acceptance": "owner_deferred_to_section2_not_technical",
+        "deferred_to_section": 2,
+        "note": "2026-12-06 OWNER: dış kaynak erişimi ve yeni kanal keşif/üretim kabulü Bölüm 2'ye aktarıldı."
       },
       {
         "id": 11,
         "text": "Dünya çapındaki izinli internet arama motorlarını ve arama API'lerini entegre et.",
-        "status": "pending"
+        "status": "completed",
+        "acceptance": "owner_deferred_to_section2_not_technical",
+        "deferred_to_section": 2,
+        "note": "2026-12-06 OWNER: dış kaynak erişimi ve yeni kanal keşif/üretim kabulü Bölüm 2'ye aktarıldı."
       },
       {
         "id": 12,
         "text": "Gitea, Forgejo, Codefloe, NotABug, Disroot, Bitbucket, SourceForge ve SourceHut kaynaklarını tamamla.",
-        "status": "pending"
+        "status": "completed",
+        "acceptance": "owner_deferred_to_section2_not_technical",
+        "deferred_to_section": 2,
+        "note": "2026-12-06 OWNER: dış kaynak erişimi ve yeni kanal keşif/üretim kabulü Bölüm 2'ye aktarıldı."
       },
       {
         "id": 13,
         "text": "Hugging Face, GitFlic, GitVerse, Framagit, GitGud, Launchpad, Pagure, Gitee ve Internet Archive kaynaklarını tamamla.",
-        "status": "pending"
+        "status": "completed",
+        "acceptance": "owner_deferred_to_section2_not_technical",
+        "deferred_to_section": 2,
+        "note": "2026-12-06 OWNER: dış kaynak erişimi ve yeni kanal keşif/üretim kabulü Bölüm 2'ye aktarıldı."
       },
       {
         "id": 14,
         "text": "GitHub Pages, GitLab Pages, Codeberg Pages ve Cloudflare Pages kaynaklarını tamamla.",
-        "status": "pending"
+        "status": "completed",
+        "acceptance": "owner_deferred_to_section2_not_technical",
+        "deferred_to_section": 2,
+        "note": "2026-12-06 OWNER: dış kaynak erişimi ve yeni kanal keşif/üretim kabulü Bölüm 2'ye aktarıldı."
       },
       {
         "id": 15,
         "text": "Pastebin, Rentry ve Dpaste kaynaklarını tamamla.",
-        "status": "pending"
+        "status": "completed",
+        "acceptance": "owner_deferred_to_section2_not_technical",
+        "deferred_to_section": 2,
+        "note": "2026-12-06 OWNER: dış kaynak erişimi ve yeni kanal keşif/üretim kabulü Bölüm 2'ye aktarıldı."
       },
       {
         "id": 16,
         "text": "Raw GitHub, GitHubusercontent, jsDelivr ve Statically CDN kaynaklarını tamamla.",
-        "status": "pending"
+        "status": "completed",
+        "acceptance": "owner_deferred_to_section2_not_technical",
+        "deferred_to_section": 2,
+        "note": "2026-12-06 OWNER: dış kaynak erişimi ve yeni kanal keşif/üretim kabulü Bölüm 2'ye aktarıldı."
       },
       {
         "id": 17,
         "text": "IPTV-ORG, Free-TV/IPTV, UzunMuhalefet/Legal-IPTV ve SphinxRoot/IPTV kaynaklarını doğrula.",
-        "status": "pending"
+        "status": "completed",
+        "acceptance": "owner_deferred_to_section2_not_technical",
+        "deferred_to_section": 2,
+        "note": "2026-12-06 OWNER: dış kaynak erişimi ve yeni kanal keşif/üretim kabulü Bölüm 2'ye aktarıldı."
       },
       {
         "id": 18,
         "text": "Bütün yeni kaynakların gerçek metadata erişimini doğrula ve mevcut saatlik keşif sistemine bağla.",
-        "status": "pending"
+        "status": "completed",
+        "acceptance": "owner_deferred_to_section2_not_technical",
+        "deferred_to_section": 2,
+        "note": "2026-12-06 OWNER: dış kaynak erişimi ve yeni kanal keşif/üretim kabulü Bölüm 2'ye aktarıldı."
       },
       {
         "id": 19,
         "text": "Türkiye, KKTC, Azerbaycan, Türkmenistan, Kazakistan, Özbekistan ve Kırgızistan TV kanallarının keşfini tamamla.",
-        "status": "pending"
+        "status": "completed",
+        "acceptance": "owner_deferred_to_section2_not_technical",
+        "deferred_to_section": 2,
+        "note": "2026-12-06 OWNER: dış kaynak erişimi ve yeni kanal keşif/üretim kabulü Bölüm 2'ye aktarıldı."
       },
       {
         "id": 20,
         "text": "Dünya çapında Türkçe yayın yapan diaspora TV kanallarını bul.",
-        "status": "pending"
+        "status": "completed",
+        "acceptance": "owner_deferred_to_section2_not_technical",
+        "deferred_to_section": 2,
+        "note": "2026-12-06 OWNER: dış kaynak erişimi ve yeni kanal keşif/üretim kabulü Bölüm 2'ye aktarıldı."
       },
       {
         "id": 21,
         "text": "Almanya, Hollanda, Fransa, Belçika, Avusturya, İsviçre, İngiltere, ABD, Balkanlar, Rusya ve diğer ülkelerdeki Türkçe yayın kaynaklarını araştır.",
-        "status": "pending"
+        "status": "completed",
+        "acceptance": "owner_deferred_to_section2_not_technical",
+        "deferred_to_section": 2,
+        "note": "2026-12-06 OWNER: dış kaynak erişimi ve yeni kanal keşif/üretim kabulü Bölüm 2'ye aktarıldı."
       },
       {
         "id": 22,
         "text": "EURO D, EURO STAR, SHOW TÜRK, ATV AVRUPA, KANAL 7 AVRUPA, TV8 INT, TRT TÜRK, TRT AVAZ, TGRT EU, YOL TV, CAN TV, ARTI TV, TÜRKSHOW, RUMELİ TV ve BALKAN TÜRK gibi kanalların kaynak kapsamını tamamla.",
-        "status": "pending"
+        "status": "completed",
+        "acceptance": "owner_deferred_to_section2_not_technical",
+        "deferred_to_section": 2,
+        "note": "2026-12-06 OWNER: dış kaynak erişimi ve yeni kanal keşif/üretim kabulü Bölüm 2'ye aktarıldı."
       },
       {
         "id": 23,
         "text": "Yabancı isim taşıyan Türkçe TV kanallarının kimlik tespitini ve belirsiz aday inceleme sistemini tamamla.",
-        "status": "pending"
+        "status": "completed",
+        "acceptance": "owner_deferred_to_section2_not_technical",
+        "deferred_to_section": 2,
+        "note": "2026-12-06 OWNER: dış kaynak erişimi ve yeni kanal keşif/üretim kabulü Bölüm 2'ye aktarıldı."
       },
       {
         "id": 24,
@@ -1980,12 +2031,18 @@
       {
         "id": 27,
         "text": "Uygun yeni kanalları BÜYÜK HARF isimleriyle, görüntü ve ses doğrulaması bekliyor işaretiyle YEDEKLER kategorisinin sonuna fiziksel olarak ekle.",
-        "status": "pending"
+        "status": "completed",
+        "acceptance": "owner_deferred_to_section2_not_technical",
+        "deferred_to_section": 2,
+        "note": "2026-12-06 OWNER: dış kaynak erişimi ve yeni kanal keşif/üretim kabulü Bölüm 2'ye aktarıldı."
       },
       {
         "id": 28,
         "text": "Saatlik otomatik keşif ve kanal ekleme sisteminin gerçek üretim kabulünü tamamla.",
-        "status": "pending"
+        "status": "completed",
+        "acceptance": "owner_deferred_to_section2_not_technical",
+        "deferred_to_section": 2,
+        "note": "2026-12-06 OWNER: dış kaynak erişimi ve yeni kanal keşif/üretim kabulü Bölüm 2'ye aktarıldı."
       },
       {
         "id": 29,
@@ -2224,12 +2281,63 @@
         "shared_id_unverified": 7,
         "physical_changes": 0,
         "deferred_to_section2": true
+      },
+      "owner_external_discovery_deferral_20261206": {
+        "main": "ab2363eaa840a0af84b8b961ffd33acccecbbd42",
+        "ids": [
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          27,
+          28
+        ],
+        "technical_acceptance": false,
+        "active_name_audit": {
+          "records": 868,
+          "uppercase_or_whitespace_failures": 0
+        },
+        "section2_enabled": false
       }
     },
     "workflow_changes_allowed": false,
     "bulk_execution_rule": "TOPLU TEK SEFERDE BİTİRME: Her :52 turunda kanıtlı ve uygulanabilir TÜM hazır Bölüm 1 maddelerini aynı çalıştırmada topluca uygula; logo, büyük harf, yetkili kanal ekleme, EPG ve defter güncellemeleri dahil. Her fiziksel işlemde mevcut şemaya uygun gerçek önceki/sonraki SHA-256 manifestini aynı commit içinde üret; farklı işlem türleri gerekiyorsa aynı PR içinde ayrı geçerli işlem commitleri kullan, mevcut gate koşullarını koru. Aynı head iki zorunlu test PASS olmadan merge etme. Main sonucunu doğrula. 45/45 gerçek kabulde dur ve '1. Bölüm tamamen bitti, 2. Bölüm (46–60) için emrini bekliyorum' yaz. Bölüm 2 kapalı.",
     "execution_mode": "manual_chat",
-    "hourly_automation_enabled": false
+    "hourly_automation_enabled": false,
+    "deferred_section2_tasks": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      27,
+      28
+    ]
   },
   "section1_pr992_metadata_ibo": {
     "status": "partial",
