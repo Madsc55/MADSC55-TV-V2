@@ -1,9 +1,13 @@
 {
-  "base_sha256": "65e6d9052e4504a956772e83fb771d79578127bc1415fd5cc4c99ae152d947c2",
+  "base_sha256": "d424c8c4092fecdbf4349e95b7da5054ba5adf69c4a381a04fafc14c314fbd76",
   "channels": [
-    "BEGEN TV"
+    "POWER TURK HD TR",
+    "BEIN SPORTS 1 HD TR",
+    "TİVİBU SPOR 2 HD TR",
+    "BEIN SPORTS 3 HD TR",
+    "BEIN SPORTS MAX 1 HD TR"
   ],
   "operation": "move",
-  "request": "OWNER: TÜRK ARŞİVİ’nin 346. sırasındaki BEGEN TV kaydını YEDEKLER sonuna taşı.",
-  "result_sha256": "d424c8c4092fecdbf4349e95b7da5054ba5adf69c4a381a04fafc14c314fbd76"
+  "request": "OWNER: ULUSAL-HEPSİ kategorisindeki 373–377. sıradaki beş kaydı (iki uç dahil), mevcut sıralarıyla TÜRK ARŞİVİ sonuna taşı.",
+  "result_sha256": "0a299432703eb82fe72951192605e41a3d2ef42f1732c5a9633435165345f8f0"
 }
