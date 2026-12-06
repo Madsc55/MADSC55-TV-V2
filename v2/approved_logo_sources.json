@@ -192,6 +192,102 @@
       "logo_url": "https://semeitv.kz/assets/images/semeitvbig.png",
       "logo_sha256": "baca311fae559fb474f1993408f15b24ee2f900b7a3aa71f111c7ecf3aa988bc",
       "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "83794b7cf87701b7f05f32a286fc2a0a397348e56361dc8815c43a27159d2178": {
+      "name": "DIYANET TV",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "c45b4601854835c7294c8cbcba6d75eae9d3e0f9722a3429047b5ef44e455a00",
+      "publisher_page": "https://www.diyanet.tv/canli-izle",
+      "logo_url": "https://www.diyanet.tv/Diyanet-Theme/images/logo.png",
+      "logo_sha256": "420b8769ff21deecc195828a7df129d49f95f8ef8602b9cd326cfe75849061ee",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "ebdd31da69ef6db0e8109c6c1d3a9ead787d76d8400b06064a3fc3f6daa50609": {
+      "name": "DIYANET TV",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "02640e2fcbae96b9b0c91eee2d700a3a8cd8d2f0dfafc7db977df2d61fef8a32",
+      "publisher_page": "https://www.diyanet.tv/canli-izle",
+      "logo_url": "https://www.diyanet.tv/Diyanet-Theme/images/logo.png",
+      "logo_sha256": "420b8769ff21deecc195828a7df129d49f95f8ef8602b9cd326cfe75849061ee",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "c8f4b2363f8aec1bdcb7ff61a3509e408559ca03d55ff5d6a133e26d4af85ef5": {
+      "name": "DMAX",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "f88f881fbc1dae48d4b5106304809a6a330a81a76b7286ed09c8c6e436978d63",
+      "publisher_page": "https://www.dmax.com.tr/canli-izle",
+      "logo_url": "https://www.dmax.com.tr/img/logo.svg",
+      "logo_sha256": "44c74d6ecd74e8bff640b7dd402835c3d211fe5ddc5d7399f9b43f24a3012db1",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "686edb1edd56583d8c167fdf593e9659da98a43ab55355ca8229620f8a75ae61": {
+      "name": "SÖZCÜ TV YOUTUBE",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "4fd45b1a278b3f1829c510150346dcedbbe3af9f95cba8b8765198fbeb754988",
+      "publisher_page": "https://www.szctv.com.tr/canli-yayin-izle",
+      "logo_url": "https://www.szctv.com.tr/lib/img/logo.png",
+      "logo_sha256": "bbfa8861b06a9d4cb36693fda8b558086c65733338b8bcdd262ab2001bc40840",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "a900d36eda904fa376c3e7d895eb846171fc87dccf3c1d751e0c4689e9d9ca50": {
+      "name": "TRT SPOR (720P)",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "9f4960fa7af53816db5f02a5b9e95e3009c680d0ec392d0a09c2462dae864188",
+      "publisher_page": "https://www.trt.net.tr/kurumsal/logolar",
+      "logo_url": "https://www.trt.net.tr/_nuxt/img/trt-spor-televizyon-kanali.0fcf904.png",
+      "logo_sha256": "1e5d8afd21f8273ecd1008ef93fc2de1757f37659035a78286e8365ba0efb21d",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "78f1d2881cbc67a80f91abeb75e149545fa5fd20e3deb79faab445135250f0f5": {
+      "name": "Ictimai TV",
+      "country": "AZ",
+      "languages": [
+        "aze"
+      ],
+      "url_sha256": "26ba87952d7540ab69058e831c177d05036a1751d40d20b1aaeadd76be9fe951",
+      "publisher_page": "https://itv.az/",
+      "logo_url": "https://itv.az/assets/favicon/apple-touch-icon.png",
+      "logo_sha256": "818cf2326a9c6e24693c80958c202eb1b7a966cb862bad945adf4beef002879a",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "c250cb28cb819a1a0f1afcf9d6c7f8e0b7597eadfdb60e0b0b2492a08ad49144": {
+      "name": "BIZ Cinema (720p) [TEST]",
+      "country": "UZ",
+      "languages": [
+        "uzb"
+      ],
+      "url_sha256": "350497285a3b27f142e03a7a9020bcd077f5b4fc793d06fbfe7e3f5acd85e015",
+      "publisher_page": "https://biztv.uz/",
+      "logo_url": "https://biztv.uz/static/media/biz-cinema.286b83dc.png",
+      "logo_sha256": "a18bd0f2840fa22f52fe61a98e585118f4345d1b166e87de7af824d9f60bc65f",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "c0c1f96addb6f83384682880adcb55a807881fcd0c9ff506708cd9434622d61a": {
+      "name": "BIZ TV (720p) [TEST]",
+      "country": "UZ",
+      "languages": [
+        "uzb"
+      ],
+      "url_sha256": "76cd1dc13cfb4008e363d8ee308f2f9c62c759944afee2be0f40e75026562da4",
+      "publisher_page": "https://biztv.uz/",
+      "logo_url": "https://biztv.uz/static/media/logo.5f993187.png",
+      "logo_sha256": "4789ccd8e03e045676276e2d37ed4fda6fac9f4b786a266a6bf19b5f72b6c37e",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
     }
   }
 }
