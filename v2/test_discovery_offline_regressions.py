@@ -412,5 +412,41 @@ class ConfiguredSourceAccessTests(unittest.TestCase):
         self.assertEqual(inspect_source(source, lambda _: ("text/plain", media))["status"], "NOT_CHANNEL_LIST")
 
 
+class OfficialYouTubeLinkTests(unittest.TestCase):
+    def test_only_the_expected_direct_publisher_link_confirms_identity(self):
+        if __package__:
+            from .official_youtube_links import inspect, PUBLISHERS
+        else:
+            from official_youtube_links import inspect, PUBLISHERS
+        row = PUBLISHERS[0]
+        controls = (b'<iframe src="https://youtube.com/@trthaber"></iframe>'
+                    b'<script>"https://www.youtube.com/@trthaber"</script>'
+                    b'<a href="https://youtube.com/watch?v=not-a-channel">video</a>'
+                    b'<a href="https://example.invalid/@trthaber">wrong host</a>'
+                    b'<a href="https://www.youtube.com/@someoneelse">other channel</a>')
+        read = Mock(return_value=("text/html", "utf-8", controls))
+        self.assertEqual(inspect(row, read)["status"], "EXPECTED_LINK_NOT_FOUND")
+        read.assert_called_once_with(row[1])
+        true_link = b'<a href="https://youtube.com/@TRTHABER/streams?tracking=1">Official</a>'
+        read = Mock(return_value=("text/html", "utf-8", controls + true_link))
+        self.assertEqual(inspect(row, read)["status"], "PUBLISHER_LINK_CONFIRMED")
+        read.assert_called_once_with(row[1])
+
+    def test_channel_routes_exclude_video_iframes_and_unapproved_pages(self):
+        if __package__:
+            from .official_youtube_links import channel_url, inspect
+        else:
+            from official_youtube_links import channel_url, inspect
+        for address in ("https://youtube.com/embed/fixture", "https://youtu.be/fixture",
+                        "https://youtube.com/@trthaber/not-a-tab", "https://youtube.com:444/@trthaber",
+                        "https://youtube.com@host.invalid/@trthaber"):
+            with self.subTest(address=address):
+                self.assertIsNone(channel_url(address))
+        read = Mock()
+        with self.assertRaisesRegex(ValueError, "Unregistered"):
+            inspect(("Other", "https://example.invalid", "https://youtube.com/@fixture"), read)
+        read.assert_not_called()
+
+
 if __name__=="__main__":
     unittest.main()
