@@ -95,6 +95,12 @@ def build_proposal(raw,command,expected_sha,locked,observations,archives,secret,
     spec=parse_command(command,expected_sha)
     if spec["action"] not in MANUAL_ACTIONS:
         raise ValueError("Not a manual owner command")
+    if spec["action"] == "add":
+        from v2.stage1_metadata_refresh import public_asset
+        if not public_asset(spec.get("tvg-logo")):
+            raise ValueError("A public HTTPS logo is required for new channels")
+    if spec["action"] == "edit" and "tvg-id" in spec["changes"]:
+        raise ValueError("Owner EPG/TVG-ID changes are out of scope")
     result,parts,manifest,updated=prepare_transaction(raw,spec,secret,archives,observations,locked_inventory=locked)
     if result==raw:
         return None
@@ -106,7 +112,9 @@ def build_proposal(raw,command,expected_sha,locked,observations,archives,secret,
     operation={"archive":"move","category_reorder":"reorder","recount":"category",
                "delete":"remove","hide_category":"remove","restore_category":"add","edit":"rename"}.get(spec["action"],spec["action"])
     from v2.channel_command_engine import grouped, resolve_selectors
-    if spec["action"] in {"move", "archive", "copy", "reorder"} and (
+    if spec["action"] == "add":
+        selected = [spec["name"]]
+    elif spec["action"] in {"move", "archive", "copy", "reorder", "delete"} and (
             spec.get("channels") or spec.get("range")):
         # Source/target count labels are incidental; bind the receipt only
         # to exact selected occurrences, even if display names are repeated.

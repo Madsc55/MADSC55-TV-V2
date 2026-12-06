@@ -35,10 +35,11 @@ def archive_selection(raw, spec, secret, previous=None):
     if not remaining:
         raise ValueError("Cannot archive entire playlist")
     # Retag existing category counts, retaining all other record fields.
-    from channel_command_engine import grouped, _retag_and_recount
+    from channel_command_engine import grouped, key, _retag_and_recount
+    touched_groups = {key(category(records[p-1])) for p in selected}
     interim = header+b"".join(remaining)
     _,buckets,labels = grouped(interim)
-    rebuilt,_ = _retag_and_recount(buckets,labels)
+    rebuilt,_ = _retag_and_recount(buckets,labels,groups=touched_groups)
     result = header+b"".join(rebuilt)
     if Counter(map(record_url,remaining))!=Counter(map(record_url,rebuilt)):
         raise ValueError("Archive conservation failure")

@@ -49,17 +49,18 @@ def parse_command(text, expected_sha256):
             return dict(authority="OWNER_DIRECT_COMMAND", request=text,
                         expected_sha256=expected_sha256, source=source,
                         channels=[{"position":int(ordinal)}], changes={field:value}, action="edit")
-        m = re.fullmatch(r'"([^"\n]+)" kanalını "([^"\n]+)" adresiyle "([^"\n]+)" kategorisine ekle', text)
+        m = re.fullmatch(
+            r'"([^"\n]+)" kanalını "([^"\n]+)" adresiyle (?:ve "([^"\n]+)" logosuyla )?'
+            r'(yeni )?"([^"\n]+)" kategorisine ekle', text)
         if m:
-            name, address, target = m.groups()
-            return dict(authority="OWNER_DIRECT_COMMAND", request=text,
-                        expected_sha256=expected_sha256, name=name, url=address, target=target, action="add")
-        m = re.fullmatch(r'"([^"\n]+)" kanalını "([^"\n]+)" adresiyle yeni "([^"\n]+)" kategorisine ekle', text)
-        if m:
-            name, address, target = m.groups()
-            return dict(authority="OWNER_DIRECT_COMMAND", request=text,
-                        expected_sha256=expected_sha256, name=name, url=address, target=target,
-                        create_category=True, action="add")
+            name, address, logo, create_category, target = m.groups()
+            spec = dict(authority="OWNER_DIRECT_COMMAND", request=text, expected_sha256=expected_sha256,
+                        name=name, url=address, target=target, action="add")
+            if logo is not None:
+                spec["tvg-logo"] = logo
+            if create_category:
+                spec["create_category"] = True
+            return spec
         m = re.fullmatch(r'"([^"\n]+)" kategorisini (gizle|geri yükle)', text)
         if m:
             category, verb = m.groups()
