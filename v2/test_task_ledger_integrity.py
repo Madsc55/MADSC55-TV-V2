@@ -42,6 +42,8 @@ class Section1AcceptanceTests(unittest.TestCase):
                     '#EXTINF:-1 group-title="ANA ARŞİV (1)",Archive\nhttps://example.invalid/2\n').encode()
         self.playlist = self.root / PLAYLIST.name
         self.playlist.write_bytes(self.raw)
+        self.published = self.root / "downloaded.m3u8"
+        self.published.write_bytes(self.raw)
         digest = checksum(self.raw)
         parts, manifest = parts_for(self.raw, digest)
         part_root = self.root / "v2/playlists/parts"
@@ -68,11 +70,11 @@ class Section1AcceptanceTests(unittest.TestCase):
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(json.dumps(value), encoding="utf-8")
 
-    def read_report(self):
+    def read_report(self, *, supply_snapshot=True):
         from v2.section1_acceptance import check
 
         self.write_json("v2/tasks/state.json", self.state)
-        return check(self.root)
+        return check(self.root, published_snapshot=self.published if supply_snapshot else None)
 
     def test_ready_means_manual_review_and_does_not_change_playlist(self):
         report = self.read_report()
@@ -95,6 +97,18 @@ class Section1AcceptanceTests(unittest.TestCase):
         self.assertEqual(report["device_count_status"], "STALE_PLAYLIST_SHA256")
         self.assertEqual(report["blockers"], ["SECTION1_TASKS_OPEN", "MANUAL_SCOPE_NOT_CONFIRMED",
                                               "CURRENT_DEVICE_COUNT_MATCH_NOT_CONFIRMED"])
+
+    def test_publication_readback_missing_and_mismatched_are_distinct(self):
+        missing = self.read_report(supply_snapshot=False)
+        self.assertEqual(missing["published_snapshot_status"], "NOT_PROVIDED")
+        self.assertEqual(missing["blockers"], ["PUBLISHED_PLAYLIST_NOT_CHECKED"])
+        self.assertIsNone(missing["published_snapshot_sha256"])
+        self.published.write_bytes(self.raw + b"\n")
+        stale = self.read_report()
+        self.assertEqual(stale["published_snapshot_status"], "MISMATCH")
+        self.assertEqual(stale["blockers"], ["PUBLISHED_PLAYLIST_DIGEST_MISMATCH"])
+        self.assertNotEqual(stale["published_snapshot_sha256"], stale["playlist_sha256"])
+        self.assertEqual(self.playlist.read_bytes(), self.raw)
 
     def test_playlist_mismatch_is_not_repaired_as_side_effect(self):
         changed = self.raw + b"\n"

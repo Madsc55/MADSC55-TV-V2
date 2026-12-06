@@ -44,7 +44,7 @@ def task_status(plan):
     return open_ids, scopes
 
 
-def check(root):
+def check(root, *, published_snapshot=None):
     root = Path(root)
     raw = (root / PLAYLIST.name).read_bytes()
     digest = checksum(raw)
@@ -74,12 +74,27 @@ def check(root):
     device = audit["device_observation"] if audit else {}
     if device.get("full_inventory_counts_match") is not True:
         blockers.append("CURRENT_DEVICE_COUNT_MATCH_NOT_CONFIRMED")
+    observed_digest = None
+    if published_snapshot is not None:
+        # The operator supplies a separately downloaded file. Matching bytes
+        # are not a device import result or a substitute for checking GitHub CI.
+        observed_digest = checksum(Path(published_snapshot).read_bytes())
+    if observed_digest is None:
+        published_status = "NOT_PROVIDED"
+        blockers.append("PUBLISHED_PLAYLIST_NOT_CHECKED")
+    elif observed_digest != digest:
+        published_status = "MISMATCH"
+        blockers.append("PUBLISHED_PLAYLIST_DIGEST_MISMATCH")
+    else:
+        published_status = "MATCH"
     return {
         "status": "BLOCKED" if blockers else "READY_FOR_MANUAL_REVIEW",
         "blockers": blockers,
         "open_task_ids": open_ids,
         "administrative_scope_closures": scopes,
         "playlist_sha256": digest,
+        "published_snapshot_sha256": observed_digest,
+        "published_snapshot_status": published_status,
         "records": manifest["total_records"],
         "parts": len(manifest["entries"]),
         "device_count_status": device.get("status", "NO_OBSERVATION"),
@@ -92,7 +107,10 @@ def check(root):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
-    result = check(parser.parse_args().root)
+    parser.add_argument("--published-snapshot", type=Path,
+                        help="Separately downloaded current playlist, compared without network or playback")
+    args = parser.parse_args()
+    result = check(args.root, published_snapshot=args.published_snapshot)
     print(json.dumps(result, indent=2, ensure_ascii=False))
     return 2 if result["blockers"] else 0
 
