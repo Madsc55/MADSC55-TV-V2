@@ -68,6 +68,8 @@ class SourcePlatformInventoryContract(unittest.TestCase):
         self.assertEqual(rows["statically"]["setup_fixture_status"], "HTTP_301")
         self.assertEqual(rows["codeberg"]["adapter_status"], "EXISTING_UNVERIFIED")
         self.assertEqual(rows["gitlab-pages"]["setup_fixture_status"], "SETUP_FIXTURE_OK")
+        self.assertEqual(rows["github-pages"]["pages_deployment_status"], "PAGES_DEPLOYMENT_OK")
+        self.assertEqual(rows["github-pages"]["setup_limit"], "PRODUCT_PAGE_FIXTURE_ONLY")
         self.assertEqual(rows["pastebin"]["fixture_scope"], "API_DOCUMENTATION_ONLY")
         self.assertEqual(rows["pastebin"]["adapter_status"], "NO_ADAPTER_LISTED")
         self.assertTrue(all(not r["channel_search_verified"] for r in rows.values()))
@@ -134,6 +136,37 @@ class SourceMetadataAdapterContract(unittest.TestCase):
         del doc["metadata"]["access-restricted-item"]
         doc["metadata"]["mediatype"] = "movies"
         self.assertEqual(self.adapter.verify("internet-archive", read=read)["status"], "UNEXPECTED_METADATA")
+
+
+class PagesSetupContract(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import sys
+        sys.path.insert(0, str(ROOT.parent))
+        from v2 import source_pages_setup
+        cls.pages = source_pages_setup
+
+    def test_exact_head_title_only_and_no_nested_requests(self):
+        requests = []
+        def read(endpoint):
+            requests.append(endpoint)
+            return "text/html", b"<head><title>Cloudflare Pages | Form Demo</title></head><body><img src='https://example.invalid/x'></body>"
+        self.assertEqual(self.pages.check("cloudflare-pages", read)["status"], "PAGES_DEPLOYMENT_OK")
+        self.assertEqual(requests, ["https://submit.pages.dev/"])
+
+    def test_rejects_brand_in_error_title_comment_and_oversize(self):
+        for body in (b"<head><title>Error | Cloudflare Pages</title></head>",
+                     b"<head><!-- <title>Cloudflare Pages | Form Demo</title> --></head>",
+                     b"<body><title>Cloudflare Pages | Form Demo</title></body>"):
+            self.assertEqual(self.pages.check("cloudflare-pages", lambda _: ("text/html", body))["status"], "UNEXPECTED_PAGE")
+        self.assertEqual(self.pages.check("cloudflare-pages", lambda _: ("text/html", b"x" * (self.pages.MAX_PAGE_BYTES + 1)))["status"], "SIZE_LIMIT")
+
+    def test_rejects_receipt_bound_to_other_deployment(self):
+        from v2.source_platform_inventory import verified_pages, read, PAGES_RECEIPT
+        receipt = read(PAGES_RECEIPT)
+        receipt["results"][0]["endpoint"] = "https://pages.github.com/"
+        with self.assertRaisesRegex(ValueError, "fixed deployment"):
+            verified_pages(receipt)
 
 
 if __name__ == "__main__":

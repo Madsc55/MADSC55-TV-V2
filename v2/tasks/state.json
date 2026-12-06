@@ -2504,5 +2504,18 @@
     "search_adapter_acceptance_complete": false,
     "channel_search_ran": false,
     "stream_requested": false
+  },
+  "source_pages_deployment_setup_20261206": {
+    "phase": "source_adapter_setup_and_verification",
+    "receipt": "v2/reports/non-tv-pages-deployments-20261206.json",
+    "verified_pages_deployments": [
+      "github-pages",
+      "gitlab-pages",
+      "codeberg-pages",
+      "cloudflare-pages"
+    ],
+    "search_adapter_acceptance_complete": false,
+    "channel_search_ran": false,
+    "stream_requested": false
   }
 }
