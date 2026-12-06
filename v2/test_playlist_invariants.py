@@ -29,7 +29,7 @@ def main():
     if parts_manifest.exists():
         import re
         from playlist_parts_manager import split_records, category, logical, checksum
-        from channel_command_engine import key, record_url
+        from channel_command_engine import key, record_url, alphabetize_managed_archives
         manifest = json.loads(parts_manifest.read_text(encoding="utf-8"))
         assert manifest.get("version") == 1
         header, records = split_records(current)
@@ -61,6 +61,7 @@ def main():
         # in multiple favorite/archive categories by explicit owner command.
         assert all(record_url(rec).startswith(("http://", "https://")) for rec in records)
         assert LIVE.read_bytes() == current
+        assert alphabetize_managed_archives(current) == current, "ANA ARŞİV and TÜRK ARŞİVİ must stay alphabetical"
         print(f"PASS: checked {len(records)} canonical channels and {len(entries_info)} SHA-bound parts")
         return
     if len(channels_pre) == 18337:

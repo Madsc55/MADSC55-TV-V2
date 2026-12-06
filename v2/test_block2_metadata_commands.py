@@ -27,6 +27,18 @@ class MetadataCommandTests(unittest.TestCase):
         _,_,m=prepare_edit(self.raw,spec,set())
         self.assertEqual(m["total_records"],3)
         with self.assertRaises(ValueError): prepare_edit(self.raw,spec,{checksum(spec["url"].encode())})
+    def test_managed_archive_add_and_rename_use_alphabetical_position(self):
+        raw = self.raw.replace(b"B (1)", b"T\xc3\x9cRK AR\xc5\x9e\xc4\xb0V\xc4\xb0 (1)")
+        spec = dict(self.base, expected_sha256=checksum(raw), action="add",
+                    target="TÜRK ARŞİVİ", name="Alpha", url="https://example.invalid/3")
+        added, _, _ = prepare_edit(raw, spec, set())
+        self.assertLess(added.index(b",Alpha"), added.index(b",Two"))
+        renamed, _, _ = prepare_edit(added, dict(self.base, expected_sha256=checksum(added),
+                                               action="edit", source="TÜRK ARŞİVİ",
+                                               channels=[{"position": 1}], changes={"name":"Zulu"}), set())
+        self.assertLess(renamed.index(b",Two"), renamed.index(b",Zulu"))
+        self.assertTrue(renamed.startswith(raw.split(b'#EXTINF:-1 group-title="T')[0]))
+
     def test_url_edit_preserves_display_commas_and_every_other_byte(self):
         raw = (b'#EXTM3U\r\n#EXTINF:-1 group-title="A (1)",One\r\nhttps://example.invalid/1\r\n'
                b'#EXTINF:-1 tvg-name="News, Local" group-title="B (1)",News, Local\r\n'

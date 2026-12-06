@@ -88,7 +88,7 @@
       "file": "0014.m3u",
       "group": "TÜRK ARŞİVİ (363)",
       "records": 363,
-      "sha256": "3ec705e762466cb8098599e94fbac0b2c0d6353da185e18090ae0dc71f433150"
+      "sha256": "c52dae65bd65fe99c4d0a322b72f97a2ac238a1ee4c3fa3e8ae18683366e68d6"
     },
     {
       "file": "0015.m3u",
@@ -134,7 +134,7 @@
     }
   ],
   "header_hex": "234558544d33550a",
-  "source_sha256": "d424c8c4092fecdbf4349e95b7da5054ba5adf69c4a381a04fafc14c314fbd76",
+  "source_sha256": "0a299432703eb82fe72951192605e41a3d2ef42f1732c5a9633435165345f8f0",
   "total_records": 18519,
   "version": 1
 }

@@ -2,7 +2,7 @@
 import re
 from urllib.parse import urlsplit
 from collections import Counter
-from channel_command_engine import grouped, lookup_category, resolve_selectors, key, set_label, _retag_and_recount, record_url, parts_for
+from channel_command_engine import grouped, lookup_category, resolve_selectors, key, set_label, _retag_and_recount, record_url, parts_for, sort_managed_archive_buckets
 from owner_metadata_filter import valid_stream_url
 from playlist_parts_manager import checksum, split_records
 from shared_url_identity import normalized_url
@@ -84,6 +84,8 @@ def prepare_edit(raw,spec,blocked):
             if _url_in_other_record(buckets, changed_url, skip=(g, p)):
                 raise ValueError("Replacement URL already belongs to another record")
         buckets[g][p-1]=changed
+        if "name" in spec["changes"]:
+            sort_managed_archive_buckets(buckets, {g})
     elif action=="add":
         g=key(field(spec["target"]))
         if g not in buckets:
@@ -104,6 +106,7 @@ def prepare_edit(raw,spec,blocked):
             raise ValueError("Invalid insertion position")
         buckets[g].insert(pos-1,record)
         recount_groups.add(g)
+        sort_managed_archive_buckets(buckets, {g})
     elif action=="category_reorder":
         order=[lookup_category(n,buckets) for n in spec["order"]]
         if Counter(order)!=Counter(buckets.keys()):

@@ -4,7 +4,7 @@ import hashlib
 from collections import Counter
 
 from channel_command_engine import (
-    operate, record_url, record_name, grouped, parts_for, key, bind_git_blob_revision,
+    alphabetize_managed_archives, archive_sort_key, operate, record_url, record_name, grouped, parts_for, key, bind_git_blob_revision,
 )
 from playlist_parts_manager import split_records, category, checksum, logical
 
@@ -34,6 +34,31 @@ def names_in(raw, group):
 
 
 class ChannelCommandEngineTests(unittest.TestCase):
+    def test_turkish_collation_uses_full_display_name_and_stable_duplicates(self):
+        names = ["TR: 10 TV", "TR: 2 TV", "Işık", "İleri", "Çağrı", "Candan", "A, Z", "B, A", "tr: 2 tv"]
+        rows = [f'#EXTINF:-1 tvg-name="x,y",{name}\nhttps://sample.test/{i}\n'.encode()
+                for i, name in enumerate(names)]
+        self.assertEqual(sorted(range(len(rows)), key=lambda i: archive_sort_key(rows[i])),
+                         [6, 7, 5, 4, 2, 3, 1, 8, 0])
+
+    def test_sorting_repairs_only_managed_archive_order(self):
+        extra = '#EXTINF:-1 group-title="TÜRK ARŞİVİ (424)",A Kanal\nhttps://sample.test/z\n'.encode()
+        raw = SAMPLE.replace(b"https://sample.test/t\n", b"https://sample.test/t\n"+extra)
+        out = alphabetize_managed_archives(raw)
+        self.assertEqual(names_in(out, "TÜRK ARŞİVİ"), ["A Kanal", "Turkish A"])
+        self.assertEqual(alphabetize_managed_archives(out), out)
+        for group, records in grouped(raw)[1].items():
+            if group != key("TÜRK ARŞİVİ"):
+                self.assertEqual(grouped(out)[1][group], records)
+        self.assertEqual(Counter(split_records(raw)[1]), Counter(split_records(out)[1]))
+
+    def test_archive_insertion_and_removal_keep_name_order(self):
+        out, _, _ = run(SAMPLE, "move", source="YEDEKLER", target="TÜRK ARŞİVİ",
+                        channels=["TRT 3", "TRT 1"], position=1)
+        self.assertEqual(names_in(out, "TÜRK ARŞİVİ"), ["TRT 1", "TRT 3", "Turkish A"])
+        out, _, _ = run(out, "move", source="TÜRK ARŞİVİ", target="YEDEKLER", channels=[{"position": 2}])
+        self.assertEqual(names_in(out, "TÜRK ARŞİVİ"), ["TRT 1", "Turkish A"])
+
     def test_favorite_copy_and_user_chosen_order(self):
         out, statuses, report = run(SAMPLE, "copy", source="YEDEKLER",
             target="FAVORİLER 1", channels=["TRT 1", "TRT 2", "TRT 3"],
