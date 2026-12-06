@@ -708,6 +708,54 @@
       "logo_url": "https://ontustiktv.kz/assets/images/ontustiktvbig.png",
       "logo_sha256": "e41bebda527a470172d296207b17f02a479c96985bccbe5fa953d6c3fca8ace2",
       "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "c45a938a17147faaf7f9665df513cd345b6d84a501af010f40534cecf69fe343": {
+      "name": "NUMBER 1 TV (720P)",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "6d2f88914850dacffc40a770754436be9f2b64c74c2c99492eb417c0dfcd7795",
+      "publisher_page": "https://www.numberone.com.tr/",
+      "logo_url": "https://www.numberone.com.tr/wp-content/uploads/2015/12/nr1-tv-logo.jpg",
+      "logo_sha256": "56fd73f4f7d9c990a19369f94083e113e2fe0a423545f9c2c9adb4b70af5b12a",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "ae1bed2b635a728752f859663bfed5f176bb1d521fb6b20e34dc68ee22c3f51a": {
+      "name": "TV 41 (720P) [NOT 24/7]",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "f4de5bbd0afaa4bd693b141cf2f9739bc3cd865d4f2a601ca60c407930433654",
+      "publisher_page": "https://www.tv41.com.tr/",
+      "logo_url": "https://www.tv41.com.tr/wp-content/uploads/2024/01/footer_logo.png",
+      "logo_sha256": "37506db7d0c94a566a6fe6210ded0652212d76e7076b292630279b603e0544c7",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "91866c0c4c132a67ab942c678a994da2e019c42354cbbc4ea78f16b85b739888": {
+      "name": "TV 41 (720P) [NOT 24/7]",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "6d8d38503d1f8453fcf920a833a56abd0a75586d9786f45930fea19632b1d3af",
+      "publisher_page": "https://www.tv41.com.tr/",
+      "logo_url": "https://www.tv41.com.tr/wp-content/uploads/2024/01/footer_logo.png",
+      "logo_sha256": "37506db7d0c94a566a6fe6210ded0652212d76e7076b292630279b603e0544c7",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "2912e143cbb7f283a274f8769f5da8604c90d308445582716b00e82d5d030010": {
+      "name": "Astana TV (576p)",
+      "country": "KZ",
+      "languages": [
+        "kaz"
+      ],
+      "url_sha256": "d0b7765186937334a310c2d3ef2f6f44e520d9470fe858ac2bf9d310a61214b1",
+      "publisher_page": "https://astanatv.kz/ru/goszakup",
+      "logo_url": "https://astanatv.kz/build/static/astanatv-logo.png",
+      "logo_sha256": "49a7d91dcbdf763af3901aa2e90b5fe8ee9c850f6f7c2fdf556646559d2c50bb",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
     }
   }
 }
