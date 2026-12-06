@@ -448,5 +448,35 @@ class OfficialYouTubeLinkTests(unittest.TestCase):
         read.assert_not_called()
 
 
+class DiasporaPublisherPageTests(unittest.TestCase):
+    def test_exact_publisher_title_not_body_mentions_confirms_identity(self):
+        if __package__:
+            from .diaspora_publisher_pages import inspect, PAGES
+        else:
+            from diaspora_publisher_pages import inspect, PAGES
+        row = PAGES[0]
+        fake = Mock(return_value=("text/html", "utf-8", b"<title>Euro Days</title><p>Euro D</p>"))
+        self.assertEqual(inspect(row, fake)["status"], "IDENTITY_NOT_CONFIRMED")
+        fake.assert_called_once_with(row[1])
+        true = Mock(return_value=("text/html", "utf-8",
+                                  '<meta property="og:title" content="EURO D – Yayın Akışı">'.encode()))
+        result = inspect(row, true)
+        self.assertEqual(result["status"], "PUBLISHER_PAGE_IDENTITY_MATCH")
+        self.assertEqual(result["matched_field"], "og:title")
+        true.assert_called_once_with(row[1])
+
+    def test_only_registered_html_pages_are_consulted(self):
+        if __package__:
+            from .diaspora_publisher_pages import inspect, PAGES
+        else:
+            from diaspora_publisher_pages import inspect, PAGES
+        reader = Mock(return_value=("application/vnd.apple.mpegurl", "utf-8", b"#EXTM3U"))
+        self.assertEqual(inspect(PAGES[0], reader)["status"], "NOT_HTML")
+        reader.reset_mock()
+        with self.assertRaisesRegex(ValueError, "Unregistered"):
+            inspect(("Other", "https://example.invalid/", ("other",)), reader)
+        reader.assert_not_called()
+
+
 if __name__=="__main__":
     unittest.main()
