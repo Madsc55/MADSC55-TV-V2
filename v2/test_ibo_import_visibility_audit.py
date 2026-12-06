@@ -202,6 +202,57 @@ class IboImportVisibilityTests(unittest.TestCase):
         self.assertNotIn("https://", json.dumps(review))
         self.assertFalse(result["player_count_cause_verified"])
 
+    def test_report_preserves_commas_and_ignores_attributes_in_display_text(self):
+        def identified(name, address):
+            return row("YEDEKLER (2)", name, address).replace(
+                b"group-title=", b'tvg-name="Fixture, title" tvg-id="same" group-title=', 1)
+        data = (b"#EXTM3U\n" + identified('Fixture, Morning tvg-id="display"', "https://example.org/a") +
+                identified("Fixture, Evening", "https://example.org/b"))
+        result = audit(data)
+        group = result["categories"]["yedekler"]
+        self.assertEqual(group["metadata_repeated_tvg_id"]["examples"],
+                         [['Fixture, Morning tvg-id="display"', "Fixture, Evening"]])
+        self.assertEqual(group["metadata_repeated_tvg_name"]["groups"], 1)
+        self.assertEqual(result["format_findings"], [])
+
+    def test_countable_format_defects_do_not_supply_collision_evidence(self):
+        repeated = row("YEDEKLER (2)", "A", "https://example.org/a").replace(
+            b"group-title=", b'tvg-id="one" TVG-ID="two" group-title=', 1)
+        adjacent = row("YEDEKLER (2)", "B", "https://example.org/b").replace(
+            b"group-title=", b'tvg-id="one"group-title=', 1)
+        data = b"#EXTM3U\n" + repeated + adjacent
+        report = compare_observation(data, {"playlist_sha256": hashlib.sha256(data).hexdigest(),
+                                            "counts": {"YEDEKLER": 2}})
+        self.assertEqual(report["malformed_records"], [])
+        self.assertEqual(report["format_findings"], [
+            {"position": 1, "record_sha256": hashlib.sha256(repeated).hexdigest(),
+             "findings": ["REPEATED_IDENTITY_ATTRIBUTE"]},
+            {"position": 2, "record_sha256": hashlib.sha256(adjacent).hexdigest(),
+             "findings": ["ADJACENT_ATTRIBUTES"]},
+        ])
+        self.assertEqual(report["categories"]["yedekler"]["metadata_repeated_tvg_id"]["groups"], 0)
+        self.assertTrue(report["device_observation"]["full_inventory_counts_match"])
+        self.assertFalse(report["device_observation"]["canonical_playlist_format_clean"])
+        self.assertFalse(report["device_observation"]["device_payload_digest_verified"])
+        self.assertNotIn("https://", json.dumps(report["format_findings"]))
+
+    def test_header_count_warning_is_distinct_from_device_count_match(self):
+        data = b"#EXTM3U\n" + row("YEDEKLER (7)", "A", "https://example.org/a")
+        result = compare_observation(data, {"playlist_sha256": hashlib.sha256(data).hexdigest(),
+                                            "counts": {"YEDEKLER": 1}})["device_observation"]
+        self.assertEqual(result["status"], "CATEGORY_HEADER_COUNT_MISMATCH")
+        self.assertEqual(result["category_header_mismatches"], ["YEDEKLER"])
+        self.assertTrue(result["counts_match"])
+        self.assertFalse(result["full_inventory_counts_match"])
+
+    def test_bad_stream_url_keeps_record_position_but_is_unparseable(self):
+        invalid = row("YEDEKLER (1)", "A", "https://example.org:99999/a")
+        result = audit(b"#EXTM3U\n" + invalid)
+        self.assertEqual(result["malformed_records"], [
+            {"position": 1, "record_sha256": hashlib.sha256(invalid).hexdigest(),
+             "error": "INVALID_CHANNEL_RECORD"}])
+        self.assertEqual(result["categories"]["yedekler"]["parseable_records"], 0)
+
     def test_blank_metadata_is_not_flagged_as_duplicate(self):
         data = (b"#EXTM3U\n"
                 + row("🌍 BELGESEL (2)", "A", "https://example.org/a")

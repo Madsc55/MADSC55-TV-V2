@@ -11,13 +11,39 @@ import json
 from pathlib import Path
 import re
 
-from playlist_parts_manager import PLAYLIST, split_records, category
-from channel_command_engine import key, record_url, record_name
+from playlist_parts_manager import PLAYLIST, split_records
+from channel_command_engine import key, record_url
+from v2.owner_metadata_filter import valid_stream_url
 
 SUFFIX = re.compile(r"\s*\((\d+)\)\s*$")
 NOV23_PLAYLIST_SHA256 = "d351f89feb642ce2f3088d914218898ec7b284415ee1b2d1fed3b883421b019f"
 NOV23_PLAYER_COUNTS = {"BELGESEL": 18, "YEDEKLER": 1104, "ANA ARŞİV": 15606}
 SHA256 = re.compile(r"[0-9a-f]{64}\Z")
+
+
+# The display name begins at the first unquoted comma, not the last comma.
+EXTINF = re.compile(rb'^#EXTINF:((?:[^",]|"[^"]*")*),(.*)$')
+ATTRIBUTE = re.compile(rb'(?<![^\s"])([a-z][a-z0-9_-]*)="([^"]*)"', re.I)
+IDENTITY_ATTRIBUTES = {b"group-title", b"tvg-id", b"tvg-name", b"tvg-logo"}
+
+
+def record_fields(record):
+    header = record.split(b"\n", 1)[0].rstrip(b"\r")
+    match = EXTINF.fullmatch(header)
+    if not match:
+        raise ValueError("Malformed EXTINF attributes or missing delimiter")
+    attrs = defaultdict(list)
+    findings = set()
+    for parsed in ATTRIBUTE.finditer(match[1]):
+        attr = parsed[1].lower()
+        if attr not in IDENTITY_ATTRIBUTES:
+            continue
+        if parsed.start() and match[1][parsed.start() - 1:parsed.start()] == b'"':
+            findings.add("ADJACENT_ATTRIBUTES")
+        attrs[attr].append(parsed[2])
+    if any(len(values) > 1 for values in attrs.values()):
+        findings.add("REPEATED_IDENTITY_ATTRIBUTE")
+    return attrs, match[2], findings
 
 
 def audit(data: bytes, observed=None) -> dict:
@@ -40,9 +66,17 @@ def audit(data: bytes, observed=None) -> dict:
     metadata_by_group = defaultdict(list)
     records_by_tvg_id = defaultdict(list)
     malformed = []
+    format_findings = []
     for index, record in enumerate(records, 1):
         try:
-            label = category(record)
+            attrs, display, findings = record_fields(record)
+            if findings:
+                format_findings.append({"position": index, "record_sha256": hashlib.sha256(record).hexdigest(),
+                                        "findings": sorted(findings)})
+            groups = attrs[b"group-title"]
+            if len(groups) != 1:
+                raise ValueError("Missing or repeated group-title")
+            label = groups[0].decode("utf-8")
             ident = key(label)
             if not ident:
                 raise ValueError("Empty group-title")
@@ -65,11 +99,14 @@ def audit(data: bytes, observed=None) -> dict:
         else:
             info["undeclared_entries"] += 1
         try:
-            header_text = record.splitlines()[0].decode("utf-8")
-            name = record_name(record)
+            name = display.decode("utf-8").strip()
             if not name:
                 raise ValueError("Empty display name")
+            # Ambiguous attributes are not evidence of an ID collision.
+            values = {attr: items[0].decode("utf-8").strip() for attr, items in attrs.items() if len(items) == 1}
             url = record_url(record)
+            if not valid_stream_url(url):
+                raise ValueError("Malformed stream URL")
         except (ValueError, UnicodeError):
             malformed.append({"position": index, "record_sha256": hashlib.sha256(record).hexdigest(),
                               "error": "INVALID_CHANNEL_RECORD"})
@@ -78,18 +115,14 @@ def audit(data: bytes, observed=None) -> dict:
         urls_by_group[ident].add(url)
         global_urls[url].append(ident)
         # Repeated metadata is a hypothesis, not proof of device behavior.
-        def attr(name):
-            match = re.search(r'(?<![a-z-])' + re.escape(name) +
-                              r'="([^"]*)"', header_text, re.I)
-            return match.group(1).strip() if match else ""
-        tvg_id = attr("tvg-id")
+        tvg_id = values.get(b"tvg-id", "")
         if tvg_id:
             records_by_tvg_id[tvg_id.casefold()].append((index, ident, url))
         metadata_by_group[ident].append({
             "name": name,
-            "tvg_name": attr("tvg-name"),
+            "tvg_name": values.get(b"tvg-name", ""),
             "tvg_id": tvg_id,
-            "tvg_logo": attr("tvg-logo"),
+            "tvg_logo": values.get(b"tvg-logo", ""),
         })
 
     def collision_summary(records, field):
@@ -164,6 +197,7 @@ def audit(data: bytes, observed=None) -> dict:
         "cross_category_url_groups": cross,
         "cross_category_tvg_id_review": cross_category_id_review,
         "malformed_records": malformed,
+        "format_findings": format_findings,
         "player_count_cause_verified": False,
         "metadata_repeats_are_ibo_parser_proof": False,
         "note": (
@@ -216,12 +250,17 @@ def compare_observation(data: bytes, observation: dict) -> dict:
         for group in result["categories"].values()
         if group["unaccounted_player_records"] not in (None, 0)
     }
+    header_mismatches = sorted(
+        group["label"] for group in result["categories"].values()
+        if group["header_matches_records"] is False
+    )
     status = (
         "STALE_PLAYLIST_SHA256" if not observed_matches else
         "UNKNOWN_CATEGORY" if unmatched else
         "COUNT_MISMATCH" if mismatches else
-        "PARTIAL_CATEGORY_MATCH" if missing else
         "MALFORMED_PLAYLIST" if result["malformed_records"] else
+        "CATEGORY_HEADER_COUNT_MISMATCH" if header_mismatches else
+        "PARTIAL_CATEGORY_MATCH" if missing else
         "FULL_INVENTORY_COUNT_MATCH"
     )
     result["device_observation"] = {
@@ -229,6 +268,7 @@ def compare_observation(data: bytes, observation: dict) -> dict:
         "observed_playlist_sha256": expected,
         "canonical_playlist_sha256": canonical_sha256,
         "count_mismatches": mismatches,
+        "category_header_mismatches": header_mismatches,
         "compared_to_this_file": observed_matches,
         "unknown_categories": unmatched,
         "unreported_categories": missing,
@@ -236,9 +276,12 @@ def compare_observation(data: bytes, observation: dict) -> dict:
         "counts_match": (not unmatched and all(
             group["unaccounted_player_records"] in (None, 0)
             for group in result["categories"].values())) if observed_matches else None,
-        "full_inventory_counts_match": (not missing and not unmatched and not result["malformed_records"] and all(
+        "full_inventory_counts_match": (not missing and not unmatched and not result["malformed_records"]
+            and not header_mismatches and all(
             group["unaccounted_player_records"] == 0
             for group in result["categories"].values())) if observed_matches else None,
+        "canonical_playlist_format_clean": not result["malformed_records"] and not result["format_findings"] and not header_mismatches,
+        "device_payload_digest_verified": False,
         "device_playback_certified": False,
     }
     return result
