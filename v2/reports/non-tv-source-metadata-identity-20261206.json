@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "attempts": [
+    {
+      "schema": 1,
+      "checked_at": "2026-12-06T21:46:29+00:00",
+      "scope": "NON_TV_SOURCE_METADATA_IDENTITIES_ONLY",
+      "results": [
+        {
+          "provider": "gitee",
+          "status": "READ_ERROR"
+        },
+        {
+          "provider": "internet-archive",
+          "status": "METADATA_IDENTITY_OK",
+          "metadata": {
+            "kind": "collection",
+            "identifier": "opensource"
+          }
+        }
+      ],
+      "channel_search_ran": false,
+      "stream_requested": false,
+      "search_adapter_acceptance_complete": false
+    },
+    {
+      "schema": 1,
+      "checked_at": "2026-12-06T21:46:38+00:00",
+      "scope": "NON_TV_SOURCE_METADATA_IDENTITIES_ONLY",
+      "results": [
+        {
+          "provider": "gitee",
+          "status": "METADATA_IDENTITY_OK",
+          "metadata": {
+            "kind": "public_repository",
+            "identifier": "openharmony/docs",
+            "repository_id": 10919030
+          }
+        }
+      ],
+      "channel_search_ran": false,
+      "stream_requested": false,
+      "search_adapter_acceptance_complete": false
+    }
+  ]
+}

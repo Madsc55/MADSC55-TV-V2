@@ -116,14 +116,16 @@
       "family": "repository",
       "target": "gitee.com",
       "fixture_id": "gitee",
-      "fixture_scope": "PUBLIC_REPOSITORY_METADATA"
+      "fixture_scope": "PUBLIC_REPOSITORY_METADATA",
+      "metadata_identity_adapter_file": "v2/source_metadata_adapters.py"
     },
     {
       "id": "internet-archive",
       "family": "repository",
       "target": "archive.org",
       "fixture_id": "internet-archive",
-      "fixture_scope": "ITEM_METADATA_ONLY"
+      "fixture_scope": "ITEM_METADATA_ONLY",
+      "metadata_identity_adapter_file": "v2/source_metadata_adapters.py"
     },
     {
       "id": "github-pages",

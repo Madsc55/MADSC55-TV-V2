@@ -100,5 +100,41 @@ class SourcePlatformInventoryContract(unittest.TestCase):
         self.assertFalse(match(b'{"metadata":{"identifier":"other"}}'))
 
 
+class SourceMetadataAdapterContract(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import sys
+        sys.path.insert(0, str(ROOT.parent))
+        from v2 import source_metadata_adapters
+        cls.adapter = source_metadata_adapters
+
+    def test_exact_gitee_identity_only(self):
+        def read(endpoint):
+            self.assertEqual(endpoint, "https://gitee.com/api/v5/repos/openharmony/docs")
+            return "application/json", b'{"full_name":"openharmony/docs","private":false,"public":true,"id":1,"private_payload":"ignore"}'
+        report = self.adapter.verify("gitee", read=read)
+        self.assertEqual(report["metadata"], {"kind":"public_repository","identifier":"openharmony/docs","repository_id":1})
+
+    def test_rejects_private_or_substituted_gitee_repository(self):
+        for identity, private in (("openharmony/docs", True), ("other/docs", False)):
+            doc = {"full_name":identity, "private":private, "public":True, "id":1}
+            report = self.adapter.verify("gitee", read=lambda _: ("application/json", json.dumps(doc).encode()))
+            self.assertEqual(report["status"], "UNEXPECTED_METADATA")
+
+    def test_archive_adapter_rejects_file_items_and_restrictions(self):
+        doc = {"metadata":{"identifier":"opensource", "mediatype":"collection"},
+               "files":[{"name":"never-consumed"}]}
+        def read(endpoint):
+            self.assertEqual(endpoint, "https://archive.org/metadata/opensource")
+            return "application/json", json.dumps(doc).encode()
+        report = self.adapter.verify("internet-archive", read=read)
+        self.assertEqual(report["metadata"], {"kind":"collection","identifier":"opensource"})
+        doc["metadata"]["access-restricted-item"] = "true"
+        self.assertEqual(self.adapter.verify("internet-archive", read=read)["status"], "UNEXPECTED_METADATA")
+        del doc["metadata"]["access-restricted-item"]
+        doc["metadata"]["mediatype"] = "movies"
+        self.assertEqual(self.adapter.verify("internet-archive", read=read)["status"], "UNEXPECTED_METADATA")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

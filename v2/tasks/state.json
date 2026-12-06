@@ -2492,5 +2492,17 @@
     "adapter_acceptance_complete": false,
     "channel_search_ran": false,
     "stream_requested": false
+  },
+  "source_metadata_identity_adapters_20261206": {
+    "phase": "source_adapter_setup_and_verification",
+    "receipt": "v2/reports/non-tv-source-metadata-identity-20261206.json",
+    "metadata_identity_adapters": [
+      "gitee",
+      "internet-archive"
+    ],
+    "neutral_metadata_identities_verified": 2,
+    "search_adapter_acceptance_complete": false,
+    "channel_search_ran": false,
+    "stream_requested": false
   }
 }
