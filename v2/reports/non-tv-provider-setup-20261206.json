@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "checked_at": "2026-12-06T21:27:02+00:00",
+  "scope": "NON_TV_PROVIDER_SETUP_ONLY",
+  "results": [
+    {
+      "provider": "github-api",
+      "endpoint": "https://api.github.com/repos/github/gitignore",
+      "check": "identity",
+      "status": "SETUP_FIXTURE_OK"
+    },
+    {
+      "provider": "github-gist-api",
+      "endpoint": "https://api.github.com/gists/public?per_page=1",
+      "check": "gist-shape",
+      "status": "SETUP_FIXTURE_OK"
+    },
+    {
+      "provider": "gitlab-api",
+      "endpoint": "https://gitlab.com/api/v4/projects/gitlab-org%2Fgitlab",
+      "check": "identity",
+      "status": "SETUP_FIXTURE_OK"
+    },
+    {
+      "provider": "codeberg-api",
+      "endpoint": "https://codeberg.org/api/v1/version",
+      "check": "version",
+      "status": "SETUP_FIXTURE_OK"
+    },
+    {
+      "provider": "gitea-api",
+      "endpoint": "https://gitea.com/api/v1/version",
+      "check": "version",
+      "status": "SETUP_FIXTURE_OK"
+    },
+    {
+      "provider": "hugging-face-api",
+      "endpoint": "https://huggingface.co/api/models/openai-community/gpt2",
+      "check": "identity",
+      "status": "SETUP_FIXTURE_OK"
+    },
+    {
+      "provider": "github-raw",
+      "endpoint": "https://raw.githubusercontent.com/github/gitignore/main/Global/macOS.gitignore",
+      "check": "text-marker",
+      "status": "SETUP_FIXTURE_OK"
+    },
+    {
+      "provider": "jsdelivr",
+      "endpoint": "https://cdn.jsdelivr.net/gh/github/gitignore@main/Global/macOS.gitignore",
+      "check": "text-marker",
+      "status": "SETUP_FIXTURE_OK"
+    },
+    {
+      "provider": "statically",
+      "endpoint": "https://cdn.statically.io/gh/github/gitignore/main/Global/macOS.gitignore",
+      "check": "text-marker",
+      "status": "HTTP_301"
+    },
+    {
+      "provider": "github-pages",
+      "endpoint": "https://pages.github.com/",
+      "check": "html-title",
+      "status": "SETUP_FIXTURE_OK"
+    },
+    {
+      "provider": "codeberg-pages",
+      "endpoint": "https://forgejo.codeberg.page/docs/v17.0/user/api/versions/",
+      "check": "html-title",
+      "status": "SETUP_FIXTURE_OK"
+    }
+  ],
+  "channel_search_ran": false,
+  "stream_requested": false,
+  "distribution_rights_checked": false,
+  "channel_discovery_coverage_verified": false
+}

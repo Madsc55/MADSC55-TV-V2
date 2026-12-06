@@ -448,5 +448,36 @@ class OfficialYouTubeLinkTests(unittest.TestCase):
         read.assert_not_called()
 
 
+class ProviderSetupFixtureTests(unittest.TestCase):
+    def test_setup_checks_only_expected_response_without_admitting_channels(self):
+        if __package__:
+            from .source_provider_setup import check_provider, FIXTURES
+        else:
+            from source_provider_setup import check_provider, FIXTURES
+        read = Mock(return_value=("application/json", b'{"full_name":"github/gitignore"}'))
+        result = check_provider("github-api", read)
+        self.assertEqual(result["status"], "SETUP_FIXTURE_OK")
+        read.assert_called_once_with(FIXTURES["github-api"][0])
+        html = Mock(return_value=("text/html", b"<title>Success</title>"))
+        self.assertEqual(check_provider("github-api", html)["status"], "UNEXPECTED_RESPONSE")
+        mismatch = Mock(return_value=("application/json", b'{"full_name":"other/repository"}'))
+        self.assertEqual(check_provider("github-api", mismatch)["status"], "UNEXPECTED_RESPONSE")
+        with self.assertRaisesRegex(ValueError, "Unregistered"):
+            check_provider("https://example.invalid/search", read)
+
+    def test_no_retry_for_access_denial_and_no_success_on_generic_html(self):
+        import urllib.error
+        if __package__:
+            from .source_provider_setup import check_provider, FIXTURES
+        else:
+            from source_provider_setup import check_provider, FIXTURES
+        endpoint = FIXTURES["codeberg-api"][0]
+        read = Mock(side_effect=urllib.error.HTTPError(endpoint, 429, "", {}, None))
+        self.assertEqual(check_provider("codeberg-api", read)["status"], "HTTP_429")
+        read.assert_called_once_with(endpoint)
+        read = Mock(return_value=("text/html", b"<title>Access denied</title>"))
+        self.assertEqual(check_provider("github-pages", read)["status"], "UNEXPECTED_RESPONSE")
+
+
 if __name__=="__main__":
     unittest.main()
