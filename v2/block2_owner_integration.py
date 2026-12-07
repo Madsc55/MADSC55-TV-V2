@@ -1,7 +1,8 @@
 """Owner-authorized, SHA-bound command proposals. Never publish from a runner."""
 import re
 from collections import Counter
-from channel_command_engine import grouped, lookup_category, operate, parts_for, record_url, record_name
+from channel_command_engine import (grouped, lookup_category, operate, parts_for, record_url, record_name,
+                                    resolve_selectors, set_label)
 from playlist_parts_manager import checksum, split_records
 from turkic_auto_pipeline import require_owner
 
@@ -129,9 +130,36 @@ def bind_category_swap(raw, spec):
     return bound
 
 
+def _verify_transfer(raw, result, spec):
+    """Check exact category membership, not just stream URL totals."""
+    action = spec["action"]
+    if action not in {"move", "copy", "archive"}:
+        return
+
+    def inventory(buckets):
+        return Counter((group, set_label(record, "")) for group, records in buckets.items()
+                       for record in records)
+
+    _, before, _ = grouped(raw)
+    _, after, _ = grouped(result)
+    target_label = spec.get("target", "ANA ARŞİV" if action == "archive" else None)
+    target = lookup_category(target_label, before)
+    expected = inventory(before)
+    for group, _, record in resolve_selectors(before, spec):
+        identity = set_label(record, "")
+        if action in {"move", "archive"}:
+            expected[group, identity] -= 1
+            expected[target, identity] += 1
+        elif not expected[target, identity]:
+            expected[target, identity] = 1
+    if +expected != inventory(after):
+        raise ValueError("Transfer changed an unselected record or category membership")
+
+
 def proposal(raw, spec, statuses=None):
     require_owner(spec)
     result, status, report = operate(raw, spec, statuses)
+    _verify_transfer(raw, result, spec)
     payloads, manifest = parts_for(result, checksum(raw))
     rebuilt = bytes.fromhex(manifest["header_hex"]) + b"".join(
         payloads[e["file"]] for e in manifest["entries"])
