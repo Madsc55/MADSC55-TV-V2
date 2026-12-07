@@ -343,8 +343,19 @@ def operate(data, command, statuses=None):
             insert = [record if action == "reorder" else set_label(record, labels[target_id])
                       for _, _, record in selected]
         elif action == "copy":
-            if not key(labels[target_id]).startswith(key("FAVORİLER")):
-                raise ValueError("Copy is restricted to existing FAVORİLER categories")
+            national = key(labels[target_id]) == key("ULUSAL-HEPSİ")
+            if not national and not key(labels[target_id]).startswith(key("FAVORİLER")):
+                raise ValueError("Copy requires FAVORİLER or ULUSAL-HEPSİ")
+            if national:
+                allowed = {key(n) for n in ("FAVORİLER", "FAVORİLER 1", "FAVORİLER 2",
+                           "SİNEMA", "HABER", "SPOR", "BELGESEL", "ÇOCUK", "MÜZİK", "YEREL", "DİNİ")}
+                if any(group not in allowed for group, _, _ in selected):
+                    raise ValueError("National copy requires an active category source")
+                known = {record_url(r) for r in buckets[target_id]}
+                if any(record_url(r) in known for _, _, r in selected):
+                    raise ValueError("National copy requires missing URLs only")
+                if command.get("position", len(buckets[target_id])+1) != len(buckets[target_id])+1:
+                    raise ValueError("National copy must append")
             target_records = buckets[target_id]
             insert = []
             seen_urls = set()
