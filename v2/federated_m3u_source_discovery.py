@@ -139,11 +139,14 @@ def discover_provider(provider, fetch_json_fn=fetch_json, fetch_text_fn=_raw_fet
         query_results.append({"query": query, "status": "ok", "projects": len(rows)})
         for item in rows:
             if not isinstance(item, dict):
+                errors.append({"error": "InvalidProjectRow"})
                 continue
             identity = _project_identity(provider, item)
             if identity:
                 key, namespace, branch = identity
                 projects[key] = (namespace, branch)
+            else:
+                errors.append({"error": "InvalidProjectIdentity"})
         if len(projects) >= MAX_PROJECTS:
             query_results.extend({"query": skipped, "status": "skipped",
                                   "reason": "project_limit_reached"}
@@ -162,7 +165,13 @@ def discover_provider(provider, fetch_json_fn=fetch_json, fetch_text_fn=_raw_fet
                 break
             continue
         try:
-            paths = _tree_paths(provider, tree_payload)[:8]
+            paths = _tree_paths(provider, tree_payload)
+            if len(paths) > 8:
+                errors.append({"project": namespace, "error": "TreeCoverageDeferred"})
+            if ((provider == "gitlab" and len(tree_payload) >= 100)
+                    or (provider == "codeberg" and tree_payload.get("truncated"))):
+                errors.append({"project": namespace, "error": "TreeCoverageIncomplete"})
+            paths = paths[:8]
         except (ValueError, TypeError):
             errors.append({"project": namespace, "error": "InvalidTreeResponse"})
             continue
@@ -204,7 +213,7 @@ def discover_provider(provider, fetch_json_fn=fetch_json, fetch_text_fn=_raw_fet
     failed = sum(row["status"] == "error" for row in query_results)
     return {
         "provider": provider,
-        "status": "error" if errors or rate_limited or any(x["status"] == "error" for x in query_results) else "ok",
+        "status": "error" if errors or rate_limited or skipped or len(projects) > MAX_PROJECTS or len(sources) >= MAX_FILES or failed else "ok",
         "queries_total": len(queries),
         "queries_checked": checked,
         "queries_skipped": skipped,

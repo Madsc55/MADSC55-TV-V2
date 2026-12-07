@@ -49,6 +49,23 @@ class FederatedM3UDiscoveryTests(unittest.TestCase):
                 self.assertEqual(result["projects_discovered"], 0)
                 self.assertEqual(result["sources_found"], 0)
 
+    def test_bounded_tree_reports_incomplete_for_both_providers(self):
+        for provider in ("gitlab", "codeberg"):
+            with self.subTest(provider=provider):
+                paths = [{"type": "blob", "path": f"{i}.m3u"} for i in range(9)]
+                def api(url):
+                    if "/repository/tree?" in url or "/git/trees/" in url:
+                        return paths if provider == "gitlab" else {"tree": paths, "truncated": True}
+                    return ([{"id": 123, "path_with_namespace": "team/tv"}]
+                            if provider == "gitlab" else {"data": [{"full_name": "team/tv"}]})
+                result = discover_provider(provider, fetch_json_fn=api,
+                                           fetch_text_fn=lambda *_: PLAYLIST, queries=("turkish tv",))
+                self.assertEqual(result["status"], "error")
+                self.assertEqual(result["sources_found"], 8)
+                self.assertIn("TreeCoverageDeferred", [x["error"] for x in result["errors"]])
+                if provider == "codeberg":
+                    self.assertIn("TreeCoverageIncomplete", [x["error"] for x in result["errors"]])
+
     def test_invalid_raw_playlist_is_reported_without_crash(self):
         def api(url):
             if "/repository/tree?" in url:
