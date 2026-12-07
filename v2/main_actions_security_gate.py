@@ -328,7 +328,7 @@ def category_count_normalized(record):
 
 def safe_national_copy(original, candidate, spec):
     """Only exact missing active records may be appended to ULUSAL-HEPSİ."""
-    from channel_command_engine import key, record_url, record_name, set_label
+    from channel_command_engine import key, record_url, record_name, set_label, archive_sort_key
     from playlist_parts_manager import category
     from collections import Counter
     try:
@@ -342,21 +342,39 @@ def safe_national_copy(original, candidate, spec):
         if not positions or not 1 <= n <= 2000 or positions != list(range(positions[0], positions[-1]+1)):
             return False
         end = positions[-1]+1
-        additions = candidate[end:end+n]
         existing = {record_url(original[i]) for i in positions}
         eligible = {set_label(r, "") for r in original if key(category(r)) in allowed}
+        national = candidate[positions[0]:end+n]
+        old_counts = Counter(set_label(original[i], "") for i in positions)
+        new_counts = Counter(set_label(r, "") for r in national)
+        if old_counts - new_counts:
+            return False
+        remaining = new_counts - old_counts
+        if sum(remaining.values()) != n:
+            return False
+        additions = []
+        for r in national:
+            token = set_label(r, "")
+            if remaining[token]:
+                additions.append(r)
+                remaining[token] -= 1
         urls = [record_url(r) for r in additions]
         if len(set(urls)) != n or existing.intersection(urls):
             return False
         if any(set_label(r, "") not in eligible for r in additions):
             return False
-        if spec["channels"] != [record_name(r) for r in additions]:
+        if Counter(spec["channels"]) != Counter(record_name(r) for r in additions):
             return False
         label = re.sub(r"\s*\(\d+\)\s*$", "", category(original[positions[0]])).strip() + f" ({len(positions)+n})"
         if any(category(r) != label for r in additions):
             return False
         expected = [set_label(r,label) if key(category(r)) == target else r for r in original]
-        return candidate == expected[:end] + additions + expected[end:]
+        if candidate == expected[:end] + additions + expected[end:]:
+            return True
+        return (candidate[:positions[0]] == expected[:positions[0]]
+                and candidate[end+n:] == expected[end:]
+                and Counter(national) == Counter(expected[positions[0]:end] + additions)
+                and national == sorted(national, key=archive_sort_key))
     except (ValueError, KeyError, TypeError, UnicodeError, IndexError):
         return False
 
