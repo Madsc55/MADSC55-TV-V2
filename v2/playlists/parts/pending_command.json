@@ -1,0 +1,40 @@
+{
+  "action": "copy",
+  "target": "ULUSAL-HEPSİ",
+  "channels": [
+    {
+      "category": "📺 HABER (84)",
+      "position": 72
+    },
+    {
+      "category": "📺 HABER (84)",
+      "position": 74
+    },
+    {
+      "category": "📺 HABER (84)",
+      "position": 75
+    },
+    {
+      "category": "📺 HABER (84)",
+      "position": 81
+    },
+    {
+      "category": "🧸 ÇOCUK (22)",
+      "position": 21
+    },
+    {
+      "category": "🎧 MÜZİK (39)",
+      "position": 35
+    },
+    {
+      "category": "📍 YEREL (72)",
+      "position": 71
+    },
+    {
+      "category": "📍 YEREL (72)",
+      "position": 72
+    }
+  ],
+  "expected_git_blob_sha": "37c30c0390203c7cd447527efc57e9631ec081e2",
+  "request": "OWNER_DIRECT_COMMAND: Ana kategorilerde bulunan sekiz eksik yayını ULUSAL-HEPSİ kategorisine kopyala; orijinalleri ve mükerrer kayıtları koru."
+}
