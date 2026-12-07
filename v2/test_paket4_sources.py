@@ -265,6 +265,11 @@ class SixSourceTests(unittest.TestCase):
                                  ["https://a.example/a", "https://b.example/"])
                 self.assertEqual(urls, {"https://streams.example/C.m3u8"})
                 self.assertEqual(receipt["errors"], {f"API_HTTP_{status}": 1})
+                from hashlib import sha256
+                self.assertEqual(receipt["failed_pages"], [{
+                    "host": "a.example", "page_sha256": sha256(b"https://a.example/a").hexdigest(),
+                    "reason": f"API_HTTP_{status}",
+                }])
                 self.assertEqual(receipt["pages_deferred"], 1)
                 self.assertEqual(receipt["publisher_cooldown_deferred"], 1)
                 self.assertEqual(receipt["transient_retries"], 0)
