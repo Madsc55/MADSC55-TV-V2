@@ -819,7 +819,7 @@ def safe_exact_itasli_backup_removal(original, candidate):
     target = original[index]
     if (hashlib.sha256(target).hexdigest() != "29c1c50f4606133b26164381263145c7834698d6d0d719407f456caa0e4172bf"):
         return False
-    return candidate == [row.replace(b'group-title="\\xf0\\x9f\\x97\\x82\\xef\\xb8\\x8f YEDEKLER (1375)"', b'group-title="\\xf0\\x9f\\x97\\x82\\xef\\xb8\\x8f YEDEKLER (1374)"', 1) if i in backups else row for i, row in enumerate(original) if i != index]
+    return candidate == [row.replace(b'group-title="\xf0\x9f\x97\x82\xef\xb8\x8f YEDEKLER (1375)"', b'group-title="\xf0\x9f\x97\x82\xef\xb8\x8f YEDEKLER (1374)"', 1) if i in backups else row for i, row in enumerate(original) if i != index]
 
 def safe_exact_backup_move_remove(original, candidate):
     """One explicitly authorized move of ten backup records and removal of FLASH TV."""
