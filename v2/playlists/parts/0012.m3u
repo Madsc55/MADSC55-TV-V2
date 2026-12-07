@@ -1,141 +1,3 @@
-#EXTINF:-1 tvg-id="sozcu.tr" tvg-name="SÖZCÜ TV.tr" tvg-logo="https://i.ibb.co/B40rjP3/szc1.png" group-title="🗂️ YEDEKLER (1379)",❌  SÖZCÜ TV
-https://yt.tecostream.xyz/live/sozcutelevizyonu?m3u8
-#EXTINF:-1 tvg-name="A SPOR" group-title="🗂️ YEDEKLER (1379)" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/a-SPOR-tr.png",❌ A SPOR
-https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aSPOR/aSPOR_1080p.m3u8
-#EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",❌ ASPOR
-https://trkvz-live.daioncdn.net/aspor/aspor.m3u8
-#EXTINF:-1 tvg-id="BursaTV.tr@SD" group-title="🗂️ YEDEKLER (1379)",❌ BURSA TV (720P) [NOT 24/7]
-https://win1.yayin.com.tr/bursatv/bursatv/playlist.m3u8
-#EXTINF:-1 tvg-name="CİNE1 TV" tvg-id="Cine.1.tr" tvg-logo="https://i.ibb.co/zhxTBMR/cine1.png" group-title="🗂️ YEDEKLER (1379)",❌ CINE1
-https://live.artidijitalmedya.com/artidijital_cine1/cine1/playlist.m3u8
-#EXTINF:-1 tvg-name="CINE5 TV" tvg-id="" tvg-logo="https://i.ibb.co/7vNbSyP/cine5.png" group-title="🗂️ YEDEKLER (1379)",❌ CINE5 TV
-https://cdn-cine5tv.yayin.com.tr/cine5tv/cine5tv/playlist.m3u8
-#EXTINF:-1 tvg-name="CNBC-E" tvg-id="CNBC-E.tr" tvg-logo="https://i.ibb.co/5FjLh2Z/cnbc-e.png" group-title="🗂️ YEDEKLER (1379)",❌ CNBC-E
-https://raw.githubusercontent.com/tecotv2025/tecotv/refs/heads/main/playlist/CNBC_E.m3u8
-#EXTINF:-1 tvg-id="DehaTV.tr@SD" tvg-logo="https://i.imgur.com/Dlsm9XP.png" group-title="🗂️ YEDEKLER (1379)",❌ DEHA TV (720P) [GEO-BLOCKED]
-https://live.artidijitalmedya.com/artidijital_dehatv/dehatv/playlist.m3u8
-#EXTINF:-1 tvg-name="Diyanet TV" group-title="🗂️ YEDEKLER (1379)",❌ DIYANET TV
-https://eustr73.mediatriple.net/videoonlylive/mtikoimxnztxlive/broadcast_5e3bf95a47e07.smil/rz1dvIHz4QFoG_0.m3u8
-#EXTINF:-1 tvg-name="DİYAR TV" group-title="🗂️ YEDEKLER (1379)",❌ DİYAR TV
-https://yayin30.haber100.com/live/diyartv/playlist.m3u8
-#EXTINF:-1 tvg-name="ER TV" group-title="🗂️ YEDEKLER (1379)",❌ ER TV
-https://live.artidijitalmedya.com/artidijital_ertv/ertv/playlist.m3u8
-#EXTINF:-1 tvg-name="EUROSTAR" group-title="🗂️ YEDEKLER (1379)" tvg-logo="https://upload.wikimedia.org/wikipedia/tr/3/37/Euro_Star_logosu.png",❌ EUROSTAR
-https://raw.githubusercontent.com/ipstreet312/freeiptv/master/ressources/tur/estar.m3u8
-#EXTINF:-1 tvg-id="GRT.tr" group-title="🗂️ YEDEKLER (1379)",❌ GRT (900P)
-https://live.artidijitalmedya.com/artidijital_grt/grt1/playlist.m3u8
-#EXTINF:-1 tvg-name="GS TV HD" tvg-id="GSTV.tr" tvg-logo="https://i.ibb.co/6RqMpGT/gs-tv.png" group-title="🗂️ YEDEKLER (1379)",❌ GS TV HD
-https://owifavo5.rocketcdn.com/gstv/gstv.smil/chunklist_b1828000_sltur.m3u8
-#EXTINF:-1 tvg-name="GZT" group-title="🗂️ YEDEKLER (1379)",❌ GZT
-https://gzttv-live.lg.mncdn.com/gzttv/gzttv/chunklist.m3u8
-#EXTINF:-1 tvg-name="GZT" group-title="🗂️ YEDEKLER (1379)" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/GZT_logo.svg/960px-GZT_logo.svg.png",❌ GZT
-https://gzttv-live.lg.mncdn.com/gzttv/gzttv/playlist.m3u8
-#EXTINF:-1 tvg-name="KANAL 56" group-title="🗂️ YEDEKLER (1379)",❌ KANAL 56
-https://cdn-kanal56tv.yayin.com.tr/kanal56tv/kanal56tv/chunklist_w559405215.m3u8
-#EXTINF:-1 tvg-id="Kanal68.tr" group-title="🗂️ YEDEKLER (1379)",❌ KANAL 68 (720P) [NOT 24/7]
-https://live.artidijitalmedya.com/artidijital_kanal68/kanal68/playlist.m3u8
-#EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",❌ KANAL D
-http://mfe.cliptv.az/dash/Kanal_D_HD.ism/playlist.mpd
-#EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",❌ KANAL S SAMSUN
-https://cdn-kanals.yayin.com.tr/kanals/kanals/playlist.m3u8
-#EXTINF:-1 tvg-id="KanalS.tr" tvg-name="KANAL S SAMSUN 1" tvg-logo="https://i.imgur.com/DN6gdg2.png" group-title="🗂️ YEDEKLER (1379)",❌ KANAL S SAMSUN 1
-https://cdn-kanals.yayin.com.tr/kanals/kanals/chunklist.m3u8
-#EXTINF:-1 tvg-id="KanalZ.tr" group-title="🗂️ YEDEKLER (1379)",❌ KANAL Z (1080P) [GEO-BLOCKED]
-https://live.artidijitalmedya.com/artidijital_kanalz/kanalz/playlist.m3u8
-#EXTINF:-1 tvg-id="KayTV.tr" group-title="🗂️ YEDEKLER (1379)",❌ KAY TV (900P) [GEO-BLOCKED]
-https://live.artidijitalmedya.com/artidijital_kaytv/kaytv1/playlist.m3u8
-#EXTINF:-1 tvg-id="KayTV.tr@SD" tvg-name="KAY TV 576P" tvg-logo="https://i.imgur.com/MymuDJ1.png" group-title="🗂️ YEDEKLER (1379)",❌ KAY TV 576P SD
-https://live.artidijitalmedya.com/artidijital_kaytv/kaytv/playlist.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/MymuDJ1.png" group-title="🗂️ YEDEKLER (1379)",❌ KAY TV 720P HD
-https://live.artidijitalmedya.com/artidijital_kaytv/kaytv/playlist.m3u8?checkedby:iptvcat.net
-#EXTINF:-1 tvg-logo="https://m.yilmaztv.cc/logo/kay-tv.jpg?t=1696665170" group-title="🗂️ YEDEKLER (1379)",❌ KAY TV KAYSERİ
-https://live.artidijitalmedya.com/artidijital_kaytv/kaytv/supersatforum_chunks.m3u8
-#EXTINF:-1 tvg-id="KentTurk.tr@SD" group-title="🗂️ YEDEKLER (1379)",❌ KENT TÜRK TV (720P) [NOT 24/7]
-https://live.artidijitalmedya.com/artidijital_38kenttv/38kenttv/playlist.m3u8
-#EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",❌ MINIKA GO
-https://trkvz-live.daioncdn.net/minikago/minikago_720p.m3u8
-#EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",❌ NTV
-http://mfe.cliptv.az/dash/NTV_HD.ism/playlist.mpd
-#EXTINF:-1 tvg-id="On6.tr" group-title="🗂️ YEDEKLER (1379)",❌ ON 6 (1080P)
-https://live.artidijitalmedya.com/artidijital_kanal16/kanal16/playlist.m3u8
-#EXTINF:-1 tvg-name="POWER DANCE" tvg-id="" tvg-logo="https://i.ibb.co/5hwZ7xw/power-dance.png" group-title="🗂️ YEDEKLER (1379)",❌ POWER DANCE
-https://listen.powerapp.com.tr/dance/dance.smil/chunklist_b1028000_sltur.m3u8
-#EXTINF:-1 tvg-name="POWER LOVE" tvg-id="" tvg-logo="https://i.ibb.co/bJL1VnX/power-love.png" group-title="🗂️ YEDEKLER (1379)",❌ POWER LOVE
-https://listen.powerapp.com.tr/plove/love.smil/chunklist_b1028000_sltur.m3u8
-#EXTINF:-1 tvg-name="PowerTurk TV" tvg-id="PowerTurkTV.tr" tvg-logo="https://i.ibb.co/xXcBD2C/powerturk.png" group-title="🗂️ YEDEKLER (1379)",❌ POWER TURK
-https://livetv.powerapp.com.tr/powerturkTV/powerturkhd.smil/chunklist_b5250000_sltur.m3u8
-#EXTINF:-1 tvg-name="POWER TURK AKUSTIK" tvg-id="" tvg-logo="https://i.ibb.co/XFY7dCW/powerturk-akustik.png" group-title="🗂️ YEDEKLER (1379)",❌ POWER TURK AKUSTIK
-https://listen.powerapp.com.tr/pturkakustik/akustik.smil/chunklist_b1028000_sltur.m3u8
-#EXTINF:-1 tvg-name="POWER TURK SLOW" tvg-id="" tvg-logo="https://i.ibb.co/R4pcKqK/powerturk-slow.png" group-title="🗂️ YEDEKLER (1379)",❌ POWER TURK SLOW
-https://listen.powerapp.com.tr/pturkslow/slow.smil/chunklist_b1028000_sltur.m3u8
-#EXTINF:-1 tvg-name="Power TV" tvg-id="PowerTV.tr" tvg-logo="https://i.ibb.co/JrXDQJy/power-tv.png" group-title="🗂️ YEDEKLER (1379)",❌ POWER TV
-https://livetv.powerapp.com.tr/powerTV/powerhd.smil/chunklist_b2650000_sltur.m3u8
-#EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",❌ SEMERKAND TV WAY
-https://b01c02nl.mediatriple.net/videoonlylive/mtisvwurbfcyslive/broadcast_6409fdaa68111.smil/playlist.m3u8
-#EXTINF:-1 tvg-id="ShowTurk.tr@SD" group-title="🗂️ YEDEKLER (1379)",❌ SHOW TURK (1080P)
-https://raw.githubusercontent.com/bnyusuf67-crypto/streams/refs/heads/main/streams/shturk.m3u8
-#EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",❌ SHOW TV
-http://mfe.cliptv.az/dash/Show_HD.ism/playlist.mpd
-#EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",❌ SIFIR TV
-https://ahr7chck.rocketcdn.com/sifirtv.stream/chunklist.m3u8
-#EXTINF:-1 tvg-name="SÖZCÜ TV" group-title="🗂️ YEDEKLER (1379)",❌ SÖZCÜ TV
-https://trn03.tulix.tv/gt-sozcu-tv/playlist.m3u8
-#EXTINF:-1 tvg-name="STAR TV" tvg-id="StarTV.tr" tvg-logo="https://i.ibb.co/hY3Z8zx/star-tv.png" group-title="🗂️ YEDEKLER (1379)",❌ STAR TV
-https://raw.githubusercontent.com/ipstreet312/freeiptv/refs/heads/master/ressources/tur/star.m3u8
-#EXTINF:-1 tvg-name="TATLISES TV" tvg-id="Tatlıses.Tv.tr" tvg-logo="https://i.ibb.co/yRy9zwt/tatlises-tv.png" group-title="🗂️ YEDEKLER (1379)",❌ TATLISES TV
-https://live.artidijitalmedya.com/artidijital_tatlisestv/tatlisestv/chunks.m3u8
-#EXTINF:-1 tvg-id="TatlisesTV.tr" group-title="🗂️ YEDEKLER (1379)",❌ TATLISES TV (1080P) [NOT 24/7]
-https://live.artidijitalmedya.com/artidijital_tatlisestv/tatlisestv/playlist.m3u8
-#EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",❌ TOKAT TV
-https://cdn-tokattv.yayin.com.tr/tokattv/tokattv/chunklist.m3u8
-#EXTINF:-1 tvg-id="TrakyaTurk.tr" group-title="🗂️ YEDEKLER (1379)",❌ TRAKYA TÜRK TV (720P)
-https://live.artidijitalmedya.com/artidijital_trakyaturk/trakyaturk/playlist.m3u8
-#EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",❌ TRT 1
-http://mfe.cliptv.az/dash/TRT_1_HD.ism/playlist.mpd
-#EXTINF:-1 tvg-name="TRT BELGESEL" group-title="🗂️ YEDEKLER (1379)" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTTAv3CFSoF-CswpDf6HEnAekqOLmQ_t002VrW-MN1iHEWFXK4XtDG_Hm6g7f8by6bBGBI&usqp=CAU",❌ TRT BELGESEL
-http://medotv.nl:8000/RAMBOfoundedoninternetsoIchangedTheFuckinguSERNAMelol123/5caU9cN5jFjZ/678
-#EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",❌ TRT ÇOCUK
-http://mfe.cliptv.az/dash/TRT_Cocuk_HD.ism/playlist.mpd
-#EXTINF:-1 tvg-name="TRT SPOR" group-title="🗂️ YEDEKLER (1379)" tvg-logo="https://cdn-i.pr.trt.com.tr/trtspor/webp/w170/h26/q75/19964450.png",❌ TRT SPOR
-https://trn03.tulix.tv/gt-trtspor-1/playlist.m3u8
-#EXTINF:-1 tvg-name="TV ADANA" group-title="🗂️ YEDEKLER (1379)",❌ TV ADANA
-https://live.artidijitalmedya.com/artidijital_tva/tva/playlist.m3u8
-#EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",❌ TV5
-https://tv5-live.ercdn.net/tv5/tv5.m3u8
-#EXTINF:-1 tvg-name="TVNET" group-title="🗂️ YEDEKLER (1379)",❌ TVNET
-https://tvnet-live.lg.mncdn.com/tvnet/tvnet/chunklist.m3u8
-#EXTINF:-1 tvg-name="TVNET" group-title="🗂️ YEDEKLER (1379)" tvg-logo="http://assets.tvcdn.net/542d8afd-1bf7-44bd-8dfe-0b8e9ea2d3ec.png",❌ TVNET
-https://tvnet-live.lg.mncdn.com/tvnet/tvnet/playlist.m3u8
-#EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",❌ VAN GOLU TV
-https://cdn1-vangolutv.yayin.com.tr/vangolutv/amlst:vangolutv/playlist.m3u8
-#EXTINF:-1 tvg-logo="http://epg.one/img/3848.png" group-title="🗂️ YEDEKLER (1379)",🔵 FM TV TR
-http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/6789/index.m3u8
-#EXTINF:-1 tvg-logo="https://i.ibb.co/WvCvVrrz/Ekran-g-r-nt-s-2026-07-25-103937.jpg" group-title="🗂️ YEDEKLER (1379)",🟠 DMAX
-http://dygvideo.dygdigital.com/live/hls/dmaxdai?m3u8
-#EXTINF:-1 tvg-logo="https://i.ibb.co/F0Tsz1v/htsportr.png" group-title="🗂️ YEDEKLER (1379)",🟠 HT SPOR
-https://ciner.daioncdn.net/ht-spor/ht-spor.m3u8?app=web&ce=3
-#EXTINF:-1 tvg-id="spgsorunhgejuu2" tvg-name="HT SPOR 2" tvg-logo="https://yt3.googleusercontent.com/B3IWp1Ke7InBdWs0z8dkXpRlg4J6lQ0ETi8hbMQ64w3uh9RfHTOtU6K7_uLYRbIoA6NteY9a=s900-c-k-c0x00ffffff-no-rj" group-title="🗂️ YEDEKLER (1379)",🟠 HT SPOR 2 1080P FHD
-https://ciner.daioncdn.net/ht-spor/ht-spor.m3u8?app=web
-#EXTINF:-1 tvg-logo="https://i.ibb.co/6401NQw/kraltv.png" group-title="🗂️ YEDEKLER (1379)",🟠 KRAL - KRAL POP (BACKUP)
-http://dygvideo.dygdigital.com/live/hls/puhukralpopdai?m3u8
-#EXTINF:-1 tvg-logo="https://i.ibb.co/6401NQw/kraltv.png" group-title="🗂️ YEDEKLER (1379)",🟠 KRAL - KRAL POP (BACKUP)
-https://dogus.daioncdn.net/kralpoptv/kralpoptv.m3u8?app=f38a38b4-ce55-4040-8676-9826937d6128
-#EXTINF:-1 tvg-id="KralPopTV.tr@SD" tvg-name="KRAL POP TV" tvg-logo="https://i.ibb.co/4ntLXmKw/N5-EVE5b0-SFu6-Uwcg-AJVxxw.webp" group-title="🗂️ YEDEKLER (1379)",🟠 KRAL POP TV 720P HD
-https://dogus.daioncdn.net/kralpoptv/kralpoptv.m3u8?app=kralpoptv_web
-#EXTINF:-1 tvg-id="" tvg-name="SPACETOON TURKEY 720P" tvg-logo="https://upload.wikimedia.org/wikipedia/tr/2/2b/Spacetoon_logo.png" group-title="🗂️ YEDEKLER (1379)",🟠 SPACETOON TURKEY 720P HD
-https://live-tr-next.spacetoongo.com/ST_TR_NEXT/hls/h7qefeiwfbjn1.m3u8
-#EXTINF:-1 tvg-logo="https://i.ibb.co/KpCxxsXd/Ekran-g-r-nt-s-2026-07-25-103937.jpg" group-title="🗂️ YEDEKLER (1379)",🟠 TLC
-http://dygvideo.dygdigital.com/live/hls/tlctvdai?m3u8
-#EXTINF:-1 tvg-logo="https://i.ibb.co/d6c87Km/trt122.png" group-title="🗂️ YEDEKLER (1379)",🟠 TRT 1 (BACKUP)
-http://89.187.191.41/TRT-1-HD-TR/playlist.m3u8
-#EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",🟠 TRT WORLD 576P SD
-https://fta.ektv.in/live/416/master.m3u8
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/TRT_World.svg/960px-TRT_World.svg.png" group-title="🗂️ YEDEKLER (1379)",🟠 TRT WORLD 1080P FHD
-https://cdn.pishow.tv/ott/live/266/master.m3u8
-#EXTINF:-1 tvg-name="TV8.5" group-title="🗂️ YEDEKLER (1379)",🟠 TV8.5
-https://tv8.daioncdn.net/tv8bucuk/tv8bucuk.m3u8?app=tv8bucuk_web&ce=3
-#EXTINF:-1 tvg-name="TV8.5" group-title="🗂️ YEDEKLER (1379)" tvg-logo="https://www.lyngsat.com/logo/tv/tt/tv85_tr.png",🟠 TV8.5
-https://tv8.daioncdn.net/tv8bucuk/tv8bucuk_1080p.m3u8?&sid=6b8vc9qda79i&app=bf58ab52-4865-4c81-b223-26b41009801e&ce=3
 #EXTINF:-1 tvg-logo="https://i.imgur.com/PexhKwp.png" group-title="🗂️ YEDEKLER (1379)",4U TV (720P)
 https://hls.4utv.live/hls/stream.m3u8
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",15.DHA 2 [TEKNIK TEST - KANAL KIMLIGI DOGRULANMADI]
@@ -234,6 +96,8 @@ https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/apara/apara_1080p.m3u8
 http://185.234.111.229:8000/play/a01l
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",A PARA YOUTUBE
 https://www.youtube.com/channel/UCzrGg6iyRDuUSnO0cQ5oLcA/live
+#EXTINF:-1 tvg-name="A SPOR" group-title="🗂️ YEDEKLER (1379)" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/a-SPOR-tr.png",❌ A SPOR
+https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aSPOR/aSPOR_1080p.m3u8
 #EXTINF:-1 tvg-name="A Spor" group-title="🗂️ YEDEKLER (1379)",A SPOR
 https://tgn.bozztv.com/dvrfl05/gin-aspor/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-name="A SPOR" group-title="🗂️ YEDEKLER (1379)",A SPOR
@@ -360,6 +224,8 @@ http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ
 https://alpha.tv.online.tm/legacyhls/ch006.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/EzjR1vo.png" group-title="🗂️ YEDEKLER (1379)",ASHGABAT
 https://alpha.tv.online.tm/hls/ch006.m3u8
+#EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",❌ ASPOR
+https://trkvz-live.daioncdn.net/aspor/aspor.m3u8
 #EXTINF:-1 tvg-name="Astana TV (576p)" group-title="🗂️ YEDEKLER (1379)" tvg-logo="https://astanatv.kz/build/static/astanatv-logo.png",Astana TV (576p)
 https://fs.uplink.kz/astana/mono.m3u8?token=onlinetv
 #EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/en/7/7b/Astana_TV_Logo.png" group-title="🗂️ YEDEKLER (1379)",ASTANA TV (576P)
@@ -588,6 +454,8 @@ https://live.artidijitalmedya.com/artidijital_astv/astv/playlist.m3u8
 https://edge1.socialsmart.tv/linetv/bant1/chunks.m3u8
 #EXTINF:-1 tvg-logo="https://i.ibb.co/mHt7rQf/Tryerel.png" group-title="🗂️ YEDEKLER (1379)",BURSA ON6 TV
 https://live.euromediacenter.com/on6tvyayin/index.m3u8
+#EXTINF:-1 tvg-id="BursaTV.tr@SD" group-title="🗂️ YEDEKLER (1379)",❌ BURSA TV (720P) [NOT 24/7]
+https://win1.yayin.com.tr/bursatv/bursatv/playlist.m3u8
 #EXTINF:-1 tvg-id="BursaTV.tr@SD" tvg-logo="https://i.imgur.com/9cl1MR8.png" group-title="🗂️ YEDEKLER (1379)",BURSA TV (720P) [NOT 24/7]
 https://cdn-bursatv.yayin.com.tr/bursatv/bursatv/playlist.m3u8
 #EXTINF:-1 tvg-name="Can Borcu" group-title="🗂️ YEDEKLER (1379)",CAN BORCU
@@ -630,8 +498,14 @@ https://canliyayin.cine1.com.tr/memfs/cbaef080-a742-4644-9e9e-2b9f6a5103c3.m3u8
 https://canliyayin.cine1.com.tr/memfs/cbaef080-a742-4644-9e9e-2b9f6a5103c3_output_0.m3u8
 #EXTINF:-1 tvg-logo="https://www.lyngsat.com/logo/tv/cc/cine-1-tr.png" group-title="🗂️ YEDEKLER (1379)",CINE 1 TV
 http://canliyayin.cine1.com.tr/memfs/cbaef080-a742-4644-9e9e-2b9f6a5103c3.m3u8
+#EXTINF:-1 tvg-name="CİNE1 TV" tvg-id="Cine.1.tr" tvg-logo="https://i.ibb.co/zhxTBMR/cine1.png" group-title="🗂️ YEDEKLER (1379)",❌ CINE1
+https://live.artidijitalmedya.com/artidijital_cine1/cine1/playlist.m3u8
+#EXTINF:-1 tvg-name="CINE5 TV" tvg-id="" tvg-logo="https://i.ibb.co/7vNbSyP/cine5.png" group-title="🗂️ YEDEKLER (1379)",❌ CINE5 TV
+https://cdn-cine5tv.yayin.com.tr/cine5tv/cine5tv/playlist.m3u8
 #EXTINF:-1 tvg-name="Cine5 TV" group-title="🗂️ YEDEKLER (1379)",CINE5 TV
 https://host.onlineradyotv.net:8081/cine5/tracks-v1a1/mono.m3u8
+#EXTINF:-1 tvg-name="CNBC-E" tvg-id="CNBC-E.tr" tvg-logo="https://i.ibb.co/5FjLh2Z/cnbc-e.png" group-title="🗂️ YEDEKLER (1379)",❌ CNBC-E
+https://raw.githubusercontent.com/tecotv2025/tecotv/refs/heads/main/playlist/CNBC_E.m3u8
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",CNBC-E
 https://hnpsechtsc.turknet.ercdn.net/xpnvudnlsv/cnbc-e/cnbc-e.m3u8#all
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",CNBC-E
@@ -692,6 +566,8 @@ https://tvsms.club/tv.php?kanal=damar&file=.m3u8
 https://stream8.cinerama.uz/1206/tracks-v1a1/playlist.m3u8
 #EXTINF:-1 tvg-name="Deha" group-title="🗂️ YEDEKLER (1379)",DEHA
 http://45.159.95.10:8880/STORE/DIZI.SON.BOLUMLER/Deha.SON.mkv
+#EXTINF:-1 tvg-id="DehaTV.tr@SD" tvg-logo="https://i.imgur.com/Dlsm9XP.png" group-title="🗂️ YEDEKLER (1379)",❌ DEHA TV (720P) [GEO-BLOCKED]
+https://live.artidijitalmedya.com/artidijital_dehatv/dehatv/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/Mm8hdfx.png" group-title="🗂️ YEDEKLER (1379)",DENIZ POSTASI TV 720P HD
 https://live.artidijitalmedya.com/artidijital_denizpostasi/denizpostasi/playlist.m3u8?checkedby:iptvcat.net
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",DENIZ SİNEMA
@@ -708,6 +584,8 @@ https://603c568fccdf5.streamlock.net/live/dhaweb1_C5efC/playlist.m3u8
 https://live.artidijitalmedya.com/artidijital_dimtv/dimtv/playlist.m3u8
 #EXTINF:-1 tvg-id="DisneyJr.tr@SD" group-title="🗂️ YEDEKLER (1379)",DISNEY JR. (1080P) [GEO-BLOCKED]
 https://saran-live.ercdn.net/disneyjunior/index.m3u8
+#EXTINF:-1 tvg-name="Diyanet TV" group-title="🗂️ YEDEKLER (1379)",❌ DIYANET TV
+https://eustr73.mediatriple.net/videoonlylive/mtikoimxnztxlive/broadcast_5e3bf95a47e07.smil/rz1dvIHz4QFoG_0.m3u8
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1379)" tvg-logo="https://www.diyanet.tv/Diyanet-Theme/images/logo.png",DIYANET TV
 http://eustr73.mediatriple.net/videoonlylive/mtikoimxnztxlive/broadcast_5e3bf95a47e07.smil/playlist.m3u8?checkedby:iptvcat.net
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1379)" tvg-logo="https://www.diyanet.tv/Diyanet-Theme/images/logo.png",DIYANET TV
@@ -726,12 +604,16 @@ https://goldvod.org/live/hpgdiscoo/123456/184.m3u8
 https://goldvod.org/live/hpgdiscoo/123456/298.m3u8
 #EXTINF:-1 tvg-id="DiyanetTV.tr@SD" tvg-name="DİYANET TV 1" tvg-logo="https://d3ckc0u56niq67.cloudfront.net/conf/images/trt_diyanet_enZ.png" group-title="🗂️ YEDEKLER (1379)",DİYANET TV 1 1080P FHD
 https://eustr73.mediatriple.net/videoonlylive/mtikoimxnztxlive/broadcast_5e3bf95a47e07.smil/playlist.m3u8
+#EXTINF:-1 tvg-name="DİYAR TV" group-title="🗂️ YEDEKLER (1379)",❌ DİYAR TV
+https://yayin30.haber100.com/live/diyartv/playlist.m3u8
 #EXTINF:-1 tvg-id="DiyarTV.tr@SD" tvg-logo="https://www.tvlogo.org/turkey/diyar-tv-tr.png" group-title="🗂️ YEDEKLER (1379)",DİYAR TV 720P HD
 https://live.artidijitalmedya.com/artidijital_diyartv/diyartv/playlist.m3u8
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",DİZİ TV
 https://playlist.fasttvcdn.com/pl/rfrk9821hdy9dayo8wfyha/dizi-tv/playlist/0.m3u8
 #EXTINF:-1 tvg-id="3860" tvg-logo="http://epg.one/img/3860.png" group-title="🗂️ YEDEKLER (1379)",DİZİSMART PREMİUM HD TR
 http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/6802/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.ibb.co/WvCvVrrz/Ekran-g-r-nt-s-2026-07-25-103937.jpg" group-title="🗂️ YEDEKLER (1379)",🟠 DMAX
+http://dygvideo.dygdigital.com/live/hls/dmaxdai?m3u8
 #EXTINF:-1 tvg-name="DMAX" group-title="🗂️ YEDEKLER (1379)",DMAX
 https://mn-nl.mncdn.com/blutv_dmax_dvr/live_720p2000000/index.m3u8
 #EXTINF:-1 tvg-name="DMAX" tvg-id="DMAX.tr" tvg-logo="https://i.ibb.co/1LH22gK/dmax.png" group-title="🗂️ YEDEKLER (1379)",DMAX
@@ -816,6 +698,8 @@ http://85.132.53.162:1935/live/eltv/playlist.m3u8
 https://mn-nl.mncdn.com/elsharq_live/live/playlist.m3u8
 #EXTINF:-1 tvg-name="ElTR (480p)" group-title="🗂️ YEDEKLER (1379)",ElTR (480p)
 http://gohoski.fvds.ru:3000/mediabay/162/index.m3u8
+#EXTINF:-1 tvg-name="ER TV" group-title="🗂️ YEDEKLER (1379)",❌ ER TV
+https://live.artidijitalmedya.com/artidijital_ertv/ertv/playlist.m3u8
 #EXTINF:-1 tvg-id="ERTV.tr@SD" tvg-name="ER TV 1080P" tvg-logo="https://i.imgur.com/VDGEPrD.png" group-title="🗂️ YEDEKLER (1379)",ER TV 1080P FHD
 https://live.artidijitalmedya.com/artidijital_ertv_new/ertv/playlist.m3u8
 #EXTINF:-1 tvg-logo="http://epg.one/img/3829.png" group-title="🗂️ YEDEKLER (1379)",ER TV TR
@@ -872,6 +756,8 @@ http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ
 https://andro.mangeinde4.lat/checklist/androstreamlivees1.m3u8
 #EXTINF:-1 tvg-name="EUROSPORT 2 TURKİYE" tvg-logo="https://i.imgur.com/f56dHgR.png" group-title="🗂️ YEDEKLER (1379)",EUROSPORT 2 TURKİYE 1080P FHD
 https://andro.mangeinde4.lat/checklist/androstreamlivees2.m3u8
+#EXTINF:-1 tvg-name="EUROSTAR" group-title="🗂️ YEDEKLER (1379)" tvg-logo="https://upload.wikimedia.org/wikipedia/tr/3/37/Euro_Star_logosu.png",❌ EUROSTAR
+https://raw.githubusercontent.com/ipstreet312/freeiptv/master/ressources/tur/estar.m3u8
 #EXTINF:-1 tvg-name="EuroStar" group-title="🗂️ YEDEKLER (1379)" tvg-logo="https://www.eurostartv.com.tr/img/logo.png",EUROSTAR
 https://mn-nl.mncdn.com/blutv_eurostar2/live.m3u8
 #EXTINF:-1 tvg-name="EUROSTAR" group-title="🗂️ YEDEKLER (1379)" tvg-logo="https://d3ckc0u56niq67.cloudfront.net/conf/images/euro_star_uyanik_76p.png",EUROSTAR
@@ -926,6 +812,8 @@ https://stream.guventechnology.com:19360/flashtv/flashtv.m3u8
 https://mn-nl.mncdn.com/blutv_flashtv/live.m3u8
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",FLUX TV
 https://a8.radyotelekom.com.tr:3232/stream/play.m3u8
+#EXTINF:-1 tvg-logo="http://epg.one/img/3848.png" group-title="🗂️ YEDEKLER (1379)",🔵 FM TV TR
+http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/6789/index.m3u8
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",FORTUNA TV
 https://edge2.taksimbilisim.com/ftvturk/bant1/playlist.m3u8
 #EXTINF:-1 tvg-id="FortunaTV.tr@SD" tvg-logo="https://i.imgur.com/ZbUSlOC.png" group-title="🗂️ YEDEKLER (1379)",FORTUNA TV 720P HD
@@ -1002,10 +890,14 @@ https://edge1.socialsmart.tv/goncatv/bant1/playlist.m3u8
 http://45.159.95.10:8880/STORE/DIZI.SON.BOLUMLER/Gonul.Dagi.SON.mkv
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",GRAND CİNEMA
 https://gcinemahls.wns.live/hls/stream.m3u8
+#EXTINF:-1 tvg-id="GRT.tr" group-title="🗂️ YEDEKLER (1379)",❌ GRT (900P)
+https://live.artidijitalmedya.com/artidijital_grt/grt1/playlist.m3u8
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",GRT GAZİANTEP TV
 https://live.artidijitalmedya.com/artidijital_grt/grt/chunks.m3u8
 #EXTINF:-1 tvg-logo="https://m.yilmaztv.cc/logo/grt-tv.jpg?t=1696665170" group-title="🗂️ YEDEKLER (1379)",GRT TV GAZİANTEP
 https://live.artidijitalmedya.com/artidijital_grt/grt/supersatforum_chunks.m3u8
+#EXTINF:-1 tvg-name="GS TV HD" tvg-id="GSTV.tr" tvg-logo="https://i.ibb.co/6RqMpGT/gs-tv.png" group-title="🗂️ YEDEKLER (1379)",❌ GS TV HD
+https://owifavo5.rocketcdn.com/gstv/gstv.smil/chunklist_b1828000_sltur.m3u8
 #EXTINF:-1 tvg-id="GuneydoguTV.tr@SD" tvg-name="GUNEYDOGU TV 720P" tvg-logo="https://i.imgur.com/JT5pp3Y.png" group-title="🗂️ YEDEKLER (1379)",GUNEYDOGU TV 720P HD
 https://edge1.socialsmart.tv/gtv/bant1/playlist.m3u8
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",GURBET 24 TV
@@ -1016,6 +908,10 @@ https://live.euromediacenter.com/gurmetv/index.m3u8
 https://yayin.santraltr.com/hls/zeynotv.m3u8
 #EXTINF:-1 tvg-name="Güldür Güldür Show" group-title="🗂️ YEDEKLER (1379)",GÜLDÜR GÜLDÜR SHOW
 http://45.159.95.10:8880/STORE/DIZI.SON.BOLUMLER/Guldur.Guldur.Show.SON.mkv
+#EXTINF:-1 tvg-name="GZT" group-title="🗂️ YEDEKLER (1379)",❌ GZT
+https://gzttv-live.lg.mncdn.com/gzttv/gzttv/chunklist.m3u8
+#EXTINF:-1 tvg-name="GZT" group-title="🗂️ YEDEKLER (1379)" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/GZT_logo.svg/960px-GZT_logo.svg.png",❌ GZT
+https://gzttv-live.lg.mncdn.com/gzttv/gzttv/playlist.m3u8
 #EXTINF:-1 tvg-id="GZT.tr" group-title="🗂️ YEDEKLER (1379)",GZT (1080P)
 https://mn-nl.mncdn.com/gzttv/gzttv/playlist.m3u8
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",HABER 61
@@ -1100,10 +996,14 @@ https://www.youtube.com/watch?v=yMri7_r6Wc8
 http://45.159.95.10:8880/STORE/DIZI.SON.BOLUMLER/Holding.SON.mkv
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",HRT AKDENIZ
 https://vod02.cdn.web.tv/cn/ov/cnovvu97lqw_,240,360,480,.mp4.urlset/playlist-f3-v1-a1.m3u8
+#EXTINF:-1 tvg-logo="https://i.ibb.co/F0Tsz1v/htsportr.png" group-title="🗂️ YEDEKLER (1379)",🟠 HT SPOR
+https://ciner.daioncdn.net/ht-spor/ht-spor.m3u8?app=web&ce=3
 #EXTINF:-1 tvg-name="HT SPOR" group-title="🗂️ YEDEKLER (1379)" tvg-logo="https://www.htspor.com/images/manifest/social-share-logo.png",HT SPOR
 https://ciner-live.ercdn.net/htSPOR/htSPOR.m3u8
 #EXTINF:-1 tvg-name="HT SPOR" group-title="🗂️ YEDEKLER (1379)" tvg-logo="https://yt3.googleusercontent.com/B3IWp1Ke7InBdWs0z8dkXpRlg4J6lQ0ETi8hbMQ64w3uh9RfHTOtU6K7_uLYRbIoA6NteY9a=s900-c-k-c0x00ffffff-no-rj",HT SPOR
 https://ciner-live.daioncdn.net/ht-spor/ht-spor_1080p.m3u8
+#EXTINF:-1 tvg-id="spgsorunhgejuu2" tvg-name="HT SPOR 2" tvg-logo="https://yt3.googleusercontent.com/B3IWp1Ke7InBdWs0z8dkXpRlg4J6lQ0ETi8hbMQ64w3uh9RfHTOtU6K7_uLYRbIoA6NteY9a=s900-c-k-c0x00ffffff-no-rj" group-title="🗂️ YEDEKLER (1379)",🟠 HT SPOR 2 1080P FHD
+https://ciner.daioncdn.net/ht-spor/ht-spor.m3u8?app=web
 #EXTINF:-1 tvg-id="spgsorunhgejuu2" tvg-name="HT SPOR 2" tvg-logo="https://yt3.googleusercontent.com/B3IWp1Ke7InBdWs0z8dkXpRlg4J6lQ0ETi8hbMQ64w3uh9RfHTOtU6K7_uLYRbIoA6NteY9a=s900-c-k-c0x00ffffff-no-rj" group-title="🗂️ YEDEKLER (1379)",HT SPOR 2 1080P FHD
 https://rmtftbjlne.turknet.ercdn.net/bpeytmnqyp/ht-spor/ht-spor.m3u8
 #EXTINF:-1 tvg-id="spgsorunhgejuu2" tvg-name="HT SPOR" tvg-logo="https://yt3.googleusercontent.com/B3IWp1Ke7InBdWs0z8dkXpRlg4J6lQ0ETi8hbMQ64w3uh9RfHTOtU6K7_uLYRbIoA6NteY9a=s900-c-k-c0x00ffffff-no-rj" group-title="🗂️ YEDEKLER (1379)",HT SPOR 1080P FHD
@@ -1250,12 +1150,16 @@ https://str2.yodacdn.net/kanal35/index.m3u8
 http://yayin3.canlitv.com:1935/live/kanal38/playlist.m3u8
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",KANAL 53
 https://kanal53.ozelip.com:3448/hybrid/play.m3u8
+#EXTINF:-1 tvg-name="KANAL 56" group-title="🗂️ YEDEKLER (1379)",❌ KANAL 56
+https://cdn-kanal56tv.yayin.com.tr/kanal56tv/kanal56tv/chunklist_w559405215.m3u8
 #EXTINF:-1 tvg-id="Kanal58.tr@SD" tvg-logo="https://i.imgur.com/Rgc66sv.png" group-title="🗂️ YEDEKLER (1379)",KANAL 58 (1080P) [NOT 24/7]
 https://edge1.socialsmart.tv/kanal58/bant1/playlist.m3u8
 #EXTINF:-1 tvg-id="" tvg-name="KANAL 58 1" tvg-logo="https://i.imgur.com/Rgc66sv.png" group-title="🗂️ YEDEKLER (1379)",KANAL 58 1 720P HD
 https://live.artidijitalmedya.com/artidijital_kanal58/kanal58/chunks.m3u8
 #EXTINF:-1 tvg-id="" tvg-name="KANAL 58 720P" tvg-logo="https://i.imgur.com/Rgc66sv.png" group-title="🗂️ YEDEKLER (1379)",KANAL 58 720P HD
 https://live.artidijitalmedya.com/artidijital_kanal58/kanal58/playlist.m3u8
+#EXTINF:-1 tvg-id="Kanal68.tr" group-title="🗂️ YEDEKLER (1379)",❌ KANAL 68 (720P) [NOT 24/7]
+https://live.artidijitalmedya.com/artidijital_kanal68/kanal68/playlist.m3u8
 #EXTINF:-1 tvg-name="Kanal A" group-title="🗂️ YEDEKLER (1379)",KANAL A
 https://streamer01.xploretv.si/__cl/cg:prod/__c/A1_SI_AKANALHD_ott/__op/dash-default/__dci/__f/index.m3u8?admin=xploreTv_test_user&redirect=true
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",KANAL ADA
@@ -1276,6 +1180,8 @@ https://baskentaudiovideo.xyz/LiveApp/streams/mUE22idl26lA1683879097431.m3u8
 http://212.174.58.161/hls-live/livepkgr/_definst_/liveevent/kanalb.m3u8
 #EXTINF:-1 tvg-id="" tvg-name="KANAL B" tvg-logo="https://i.imgur.com/bUsbxTQ.png" group-title="🗂️ YEDEKLER (1379)",KANAL B 720P HD
 https://tv.kanalb.tr/hls/kanalb/index.m3u8
+#EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",❌ KANAL D
+http://mfe.cliptv.az/dash/Kanal_D_HD.ism/playlist.mpd
 #EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/kanal-d-tr.png" group-title="🗂️ YEDEKLER (1379)",KANAL D
 https://demiroren.daioncdn.net/kanald/kanald_1080p.m3u8?app=kanald_web
 #EXTINF:-1 tvg-logo="https://i.ibb.co/s9mVqWH/kanald.png" group-title="🗂️ YEDEKLER (1379)",KANAL D
@@ -1338,6 +1244,10 @@ https://edge1.socialsmart.tv/on4/bant1/chunks.m3u8
 https://live.artidijitalmedya.com/artidijital_kanalplus/kanalplus/mpeg/playlist.m3u8
 #EXTINF:-1 tvg-name="KANAL S" tvg-logo="https://raw.githubusercontent.com/songwenhui239/Songwenhui239/refs/heads/main/Kanal%20S.png" group-title="🗂️ YEDEKLER (1379)",KANAL S 1080P FHD
 https://lives.atv.az:5443/KANAL-S/streams/kanals.m3u8
+#EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",❌ KANAL S SAMSUN
+https://cdn-kanals.yayin.com.tr/kanals/kanals/playlist.m3u8
+#EXTINF:-1 tvg-id="KanalS.tr" tvg-name="KANAL S SAMSUN 1" tvg-logo="https://i.imgur.com/DN6gdg2.png" group-title="🗂️ YEDEKLER (1379)",❌ KANAL S SAMSUN 1
+https://cdn-kanals.yayin.com.tr/kanals/kanals/chunklist.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/4bA4pXT.png" group-title="🗂️ YEDEKLER (1379)",KANAL T
 https://sc-kuzeykibrissmarttv.ercdn.net/kanalt/bantp1/playlist.m3u8
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",KANAL URFA
@@ -1346,6 +1256,8 @@ https://broadcasttr.com:446/kanalurfa/bant1/chunklist_w1125528664.m3u8
 https://edge1.socialsmart.tv/kanalurfa/bant1/playlist.m3u8
 #EXTINF:-1 tvg-id="KanalV.tr@SD" tvg-name="KANAL V 720P" tvg-logo="https://i.imgur.com/7RNjTno.png" group-title="🗂️ YEDEKLER (1379)",KANAL V 720P HD
 https://live.artidijitalmedya.com/artidijital_kanalv/kanalv/playlist.m3u8
+#EXTINF:-1 tvg-id="KanalZ.tr" group-title="🗂️ YEDEKLER (1379)",❌ KANAL Z (1080P) [GEO-BLOCKED]
+https://live.artidijitalmedya.com/artidijital_kanalz/kanalz/playlist.m3u8
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",KANAL-65
 https://v2.catcast.tv/content/47437/index.m3u8?token=d14d4c518fb49c3021c39829af74c3b7
 #EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/az/thumb/3/3e/K%C9%99p%C9%99z_TV_%282019-h.h.%29.png/500px-K%C9%99p%C9%99z_TV_%282019-h.h.%29.png" group-title="🗂️ YEDEKLER (1379)",KAPAZ TV
@@ -1360,8 +1272,18 @@ https://edge1.socialsmart.tv/kardelentv/bant1/playlist.m3u8
 http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/6763/index.m3u8
 #EXTINF:-1 tvg-name="Kardelenler" group-title="🗂️ YEDEKLER (1379)",KARDELENLER
 http://45.159.95.10:8880/STORE/DIZI.SON.BOLUMLER/Kardelenler.SON.mkv
+#EXTINF:-1 tvg-id="KayTV.tr" group-title="🗂️ YEDEKLER (1379)",❌ KAY TV (900P) [GEO-BLOCKED]
+https://live.artidijitalmedya.com/artidijital_kaytv/kaytv1/playlist.m3u8
+#EXTINF:-1 tvg-id="KayTV.tr@SD" tvg-name="KAY TV 576P" tvg-logo="https://i.imgur.com/MymuDJ1.png" group-title="🗂️ YEDEKLER (1379)",❌ KAY TV 576P SD
+https://live.artidijitalmedya.com/artidijital_kaytv/kaytv/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/MymuDJ1.png" group-title="🗂️ YEDEKLER (1379)",❌ KAY TV 720P HD
+https://live.artidijitalmedya.com/artidijital_kaytv/kaytv/playlist.m3u8?checkedby:iptvcat.net
+#EXTINF:-1 tvg-logo="https://m.yilmaztv.cc/logo/kay-tv.jpg?t=1696665170" group-title="🗂️ YEDEKLER (1379)",❌ KAY TV KAYSERİ
+https://live.artidijitalmedya.com/artidijital_kaytv/kaytv/supersatforum_chunks.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/FQKPjsm.png" group-title="🗂️ YEDEKLER (1379)",KENT TURK
 https://live.artidijitalmedya.com/artidijital_kentturktv/kentturktv/playlist.m3u8#all
+#EXTINF:-1 tvg-id="KentTurk.tr@SD" group-title="🗂️ YEDEKLER (1379)",❌ KENT TÜRK TV (720P) [NOT 24/7]
+https://live.artidijitalmedya.com/artidijital_38kenttv/38kenttv/playlist.m3u8
 #EXTINF:-1 tvg-id="KentTurk.tr@SD" tvg-name="KENT TÜRK TV 1080P" tvg-logo="https://i.imgur.com/FQKPjsm.png" group-title="🗂️ YEDEKLER (1379)",KENT TÜRK TV 1080P FHD
 https://live.artidijitalmedya.com/artidijital_kentturktv/kentturktv/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/FQKPjsm.png" group-title="🗂️ YEDEKLER (1379)",KENT TÜRK TV KAYSERİ
@@ -1402,12 +1324,18 @@ https://live.artidijitalmedya.com/artidijital_konyaolaytv/konyaolaytv/playlist.m
 https://live.artidijitalmedya.com/artidijital_konyaolaytv/konyaolaytv/supersatforum_chunks.m3u8
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",KÖNÜL TV
 http://cdn-konultvazerbaijan.yayin.com.tr/konultvazerbaijan/konultvazerbaijan/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://i.ibb.co/6401NQw/kraltv.png" group-title="🗂️ YEDEKLER (1379)",🟠 KRAL - KRAL POP (BACKUP)
+http://dygvideo.dygdigital.com/live/hls/puhukralpopdai?m3u8
+#EXTINF:-1 tvg-logo="https://i.ibb.co/6401NQw/kraltv.png" group-title="🗂️ YEDEKLER (1379)",🟠 KRAL - KRAL POP (BACKUP)
+https://dogus.daioncdn.net/kralpoptv/kralpoptv.m3u8?app=f38a38b4-ce55-4040-8676-9826937d6128
 #EXTINF:-1 tvg-name="Kral Kabederse" group-title="🗂️ YEDEKLER (1379)",KRAL KABEDERSE
 http://45.159.95.10:8880/STORE/DIZI.SON.BOLUMLER/Kral.Kaybederse.SON.mkv
 #EXTINF:-1 tvg-name="KRAL POP TV" group-title="🗂️ YEDEKLER (1379)" tvg-logo="https://i.ibb.co/4ntLXmKw/N5-EVE5b0-SFu6-Uwcg-AJVxxw.webp",KRAL POP TV
 https://dogus-live.daioncdn.net/kralpoptv/kralpoptv.m3u8
 #EXTINF:-1 tvg-logo="https://www.tvlogo.org/turkey/kral-pop-tr.png" group-title="🗂️ YEDEKLER (1379)",KRAL POP TV (720P)
 https://dogus-live.daioncdn.net/kralpoptv/playlist.m3u8
+#EXTINF:-1 tvg-id="KralPopTV.tr@SD" tvg-name="KRAL POP TV" tvg-logo="https://i.ibb.co/4ntLXmKw/N5-EVE5b0-SFu6-Uwcg-AJVxxw.webp" group-title="🗂️ YEDEKLER (1379)",🟠 KRAL POP TV 720P HD
+https://dogus.daioncdn.net/kralpoptv/kralpoptv.m3u8?app=kralpoptv_web
 #EXTINF:-1 tvg-name="KRAL POP TV" tvg-logo="https://www.tvlogo.org/turkey/kral-pop-tr.png" group-title="🗂️ YEDEKLER (1379)",KRAL POP TV 1080P FHD
 http://dygvideo.dygdigital.com/live/hls/kralpop
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",KRAL POP TV HD
@@ -1528,6 +1456,8 @@ https://antalya.tvizlehd.com/live/minikacocuk.m3u8
 https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/minikago_cocuk/minikago_cocuk.m3u8#all
 #EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/minika-cocuk-tr.png" group-title="🗂️ YEDEKLER (1379)",MINIKA ÇOCUK
 https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/minikago_cocuk/minikago_cocuk.m3u8#top50
+#EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",❌ MINIKA GO
+https://trkvz-live.daioncdn.net/minikago/minikago_720p.m3u8
 #EXTINF:-1 tvg-name="Minika Go" group-title="🗂️ YEDEKLER (1379)",MINIKA GO
 http://missing
 #EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/minika-go-tr.png" group-title="🗂️ YEDEKLER (1379)",MINIKA GO
@@ -1648,6 +1578,8 @@ http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ
 http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/2267/index.m3u8
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",NR1 TÜRK TV
 https://n10101m.mediatriple.net/videoonlylive/mtkgeuihrlfwlive/broadcast_5c9e187770143.smil/playlist.m3u8
+#EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",❌ NTV
+http://mfe.cliptv.az/dash/NTV_HD.ism/playlist.mpd
 #EXTINF:-1 tvg-name="NTV" group-title="🗂️ YEDEKLER (1379)",NTV
 https://dogus-live.daioncdn.net/ntv/ntv.m3u8
 #EXTINF:-1 tvg-name="NTV" group-title="🗂️ YEDEKLER (1379)",NTV
@@ -1732,6 +1664,8 @@ https://live.artidijitalmedya.com/artidijital_olayturk/olayturk/supersatforum_ch
 https://live.artidijitalmedya.com/artidijital_olayturk/olayturk/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/e9ca6gc.png" group-title="🗂️ YEDEKLER (1379)",OLAYTÜRK KAYSERI 720P HD
 https://live.artidijitalmedya.com/artidijital_olayturk/olayturk/playlist.m3u8?checkedby:iptvcat.net
+#EXTINF:-1 tvg-id="On6.tr" group-title="🗂️ YEDEKLER (1379)",❌ ON 6 (1080P)
+https://live.artidijitalmedya.com/artidijital_kanal16/kanal16/playlist.m3u8
 #EXTINF:-1 tvg-id="OnMedyaTV.tr@SD" tvg-logo="https://i.imgur.com/thvk3Py.png" group-title="🗂️ YEDEKLER (1379)",ON MEDYA HABER (720P) [GEO-BLOCKED]
 http://live.arkumedia.com:1935/marmaratv/marmaratv/playlist.m3u8
 #EXTINF:-1 tvg-id="On4TV.tr@SD" group-title="🗂️ YEDEKLER (1379)",ON4 TV (1080P)
@@ -1752,6 +1686,8 @@ https://turkhls.persiana.live/hls/stream.m3u8
 http://45.159.95.10:8880/STORE/DIZI.SON.BOLUMLER/Piyasa.SON.mkv
 #EXTINF:-1 tvg-logo="https://i.ibb.co/mHt7rQf/Tryerel.png" group-title="🗂️ YEDEKLER (1379)",POSTA TV ALANYA
 http://cdn-postatv.yayin.com.tr/postatv/postatv/playlist.m3u8
+#EXTINF:-1 tvg-name="POWER DANCE" tvg-id="" tvg-logo="https://i.ibb.co/5hwZ7xw/power-dance.png" group-title="🗂️ YEDEKLER (1379)",❌ POWER DANCE
+https://listen.powerapp.com.tr/dance/dance.smil/chunklist_b1028000_sltur.m3u8
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",POWER DANCE
 https://livetv.powerapp.com.tr/dance/dance.smil/playlist.m3u8#all
 #EXTINF:-1 tvg-logo="https://i.ibb.co/FVNL477/pdance.png" group-title="🗂️ YEDEKLER (1379)",POWER DANCE
@@ -1764,6 +1700,8 @@ https://livetv.powerapp.com.tr/dance/dance.smil/playlist.m3u8
 https://livetv.powerapp.com.tr/powerTV/powerhd.smil/playist.m3u8
 #EXTINF:-1 tvg-id="2665" tvg-logo="http://epg.one/img/2665.png" group-title="🗂️ YEDEKLER (1379)",POWER HD TR
 http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/2297/index.m3u8
+#EXTINF:-1 tvg-name="POWER LOVE" tvg-id="" tvg-logo="https://i.ibb.co/bJL1VnX/power-love.png" group-title="🗂️ YEDEKLER (1379)",❌ POWER LOVE
+https://listen.powerapp.com.tr/plove/love.smil/chunklist_b1028000_sltur.m3u8
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",POWER LOVE
 https://livetv.powerapp.com.tr/plove/love.smil/playlist.m3u8#all
 #EXTINF:-1 tvg-logo="https://i.ibb.co/VLQ6cmV/plove.png" group-title="🗂️ YEDEKLER (1379)",POWER LOVE
@@ -1772,12 +1710,18 @@ http://livetv.powerapp.com.tr/plove/love.smil/playlist.m3u8
 https://listen.powerapp.com.tr/plove/love.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="" tvg-name="POWER LOVE" tvg-logo="https://i.ibb.co/bJL1VnX/power-love.png" group-title="🗂️ YEDEKLER (1379)",POWER LOVE 1080P FHD
 https://livetv.powerapp.com.tr/plove/love.smil/playlist.m3u8
+#EXTINF:-1 tvg-name="PowerTurk TV" tvg-id="PowerTurkTV.tr" tvg-logo="https://i.ibb.co/xXcBD2C/powerturk.png" group-title="🗂️ YEDEKLER (1379)",❌ POWER TURK
+https://livetv.powerapp.com.tr/powerturkTV/powerturkhd.smil/chunklist_b5250000_sltur.m3u8
 #EXTINF:-1 tvg-id="PowerTurkTV.tr@SD" group-title="🗂️ YEDEKLER (1379)",POWER TURK (720P) [NOT 24/7]
 https://mn-nl.mncdn.com/blutv_powerturk/smil:powerturk_sd.smil/playlist.m3u8
+#EXTINF:-1 tvg-name="POWER TURK AKUSTIK" tvg-id="" tvg-logo="https://i.ibb.co/XFY7dCW/powerturk-akustik.png" group-title="🗂️ YEDEKLER (1379)",❌ POWER TURK AKUSTIK
+https://listen.powerapp.com.tr/pturkakustik/akustik.smil/chunklist_b1028000_sltur.m3u8
 #EXTINF:-1 tvg-logo="http://2.bp.blogspot.com/-TfR0buPRv8E/Xk15IVF3BAI/AAAAAAAAYEs/3a917DuF23kDxvp8B4948f6Hllbelp97QCLcBGAsYHQ/s1600/powerturk.jpg" group-title="🗂️ YEDEKLER (1379)",POWER TURK HD
 https://livetv.powerapp.com.tr/powerturkTV/powerturkhd.smil/playist.m3u8
 #EXTINF:-1 tvg-id="2666" tvg-logo="http://epg.one/img/2666.png" group-title="🗂️ YEDEKLER (1379)",POWER TURK HD TR
 http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/2298/index.m3u8
+#EXTINF:-1 tvg-name="POWER TURK SLOW" tvg-id="" tvg-logo="https://i.ibb.co/R4pcKqK/powerturk-slow.png" group-title="🗂️ YEDEKLER (1379)",❌ POWER TURK SLOW
+https://listen.powerapp.com.tr/pturkslow/slow.smil/chunklist_b1028000_sltur.m3u8
 #EXTINF:-1 tvg-logo="https://i.ibb.co/F5K5xs9/powerturk-taptaze.png" group-title="🗂️ YEDEKLER (1379)",POWER TURK TAPTAZE
 http://livetv.powerapp.com.tr/pturktaptaze/taptaze.smil/playlist.m3u8
 #EXTINF:-1 tvg-name="POWER TÜRK" group-title="🗂️ YEDEKLER (1379)",POWER TÜRK
@@ -1794,6 +1738,8 @@ https://livetv.powerapp.com.tr/powerturkTV/powerturkhd.smil/playlists.m3u8
 https://livetv.powerapp.com.tr/powerturkTV/powerturkhd.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="82e4q3ribmz2mt1" tvg-name="POWER TÜRK TV" tvg-logo="http://epg.one/img/2666.png" group-title="🗂️ YEDEKLER (1379)",POWER TÜRK TV 1080P FHD
 https://live.artidijitalmedya.com/artidijital_powerturktv/powerturktv/playlist.m3u8
+#EXTINF:-1 tvg-name="Power TV" tvg-id="PowerTV.tr" tvg-logo="https://i.ibb.co/JrXDQJy/power-tv.png" group-title="🗂️ YEDEKLER (1379)",❌ POWER TV
+https://livetv.powerapp.com.tr/powerTV/powerhd.smil/chunklist_b2650000_sltur.m3u8
 #EXTINF:-1 tvg-logo="https://i.ibb.co/xhfcTC7/powertv.png" group-title="🗂️ YEDEKLER (1379)",POWER TV
 http://livetv.powerapp.com.tr/powerTV/powerhd.smil/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/XSL1gd7.png" group-title="🗂️ YEDEKLER (1379)",POWER TV
@@ -1934,6 +1880,8 @@ https://goldvod.org/live/hpgdiscoo/123456/185.m3u8
 https://goldvod.org/live/hpgdiscoo/123456/299.m3u8
 #EXTINF:-1 tvg-id="SemerkandTV.tr" tvg-name="SEMERKAND TV" tvg-logo="https://d3ckc0u56niq67.cloudfront.net/conf/images/semerkand_tv_Kjy.png" group-title="🗂️ YEDEKLER (1379)",SEMERKAND TV 1080P FHD
 https://b01c02nl.mediatriple.net/videoonlylive/mtisvwurbfcyslive/broadcast_58d915bd40efc.smil/mt_0.m3u8
+#EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",❌ SEMERKAND TV WAY
+https://b01c02nl.mediatriple.net/videoonlylive/mtisvwurbfcyslive/broadcast_6409fdaa68111.smil/playlist.m3u8
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",SERCEM TV
 https://canli.sercemtv.com.tr/hls/0/stream.m3u8#all
 #EXTINF:-1 tvg-id="SercemTV.tr@HD" tvg-name="SERCEM TV 1080P" tvg-logo="https://wsrv.nl/?url=raw.githubusercontent.com%2FMadsc55%2Fmadsc-tv%2Fmain%2Flogos%2Fsercem-tv.svg&output=png" group-title="🗂️ YEDEKLER (1379)",SERCEM TV 1080P FHD
@@ -1960,8 +1908,12 @@ http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ
 https://rtmp.showplus.tv/hls/myshow.m3u8
 #EXTINF:-1 tvg-name="SHOW TURK" tvg-id="ShowTurk.tr" tvg-logo="https://i.ibb.co/rtCJSqm/show-turk.png" group-title="🗂️ YEDEKLER (1379)",SHOW TURK
 https://raw.githubusercontent.com/rideordie16/YouTube/main/ch/showturk.m3u8
+#EXTINF:-1 tvg-id="ShowTurk.tr@SD" group-title="🗂️ YEDEKLER (1379)",❌ SHOW TURK (1080P)
+https://raw.githubusercontent.com/bnyusuf67-crypto/streams/refs/heads/main/streams/shturk.m3u8
 #EXTINF:-1 tvg-name="Show Türk" group-title="🗂️ YEDEKLER (1379)",SHOW TÜRK
 https://mn-nl.mncdn.com/blutv_showturk2/live.m3u8
+#EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",❌ SHOW TV
+http://mfe.cliptv.az/dash/Show_HD.ism/playlist.mpd
 #EXTINF:-1 tvg-logo="https://dsmart-static-v2.ercdn.net//resize-width/400/content/E/aM/11889/Thumbnail.png" group-title="🗂️ YEDEKLER (1379)",SHOW TV
 https://ciner.daioncdn.net/showtv/showtv.m3u8?ce=3&app=4bc856ef-4c68-4a94-bc87-37dfaaa66558#all
 #EXTINF:-1 tvg-name="SHOW TV" group-title="🗂️ YEDEKLER (1379)" tvg-logo="https://d3ckc0u56niq67.cloudfront.net/conf/images/show_tv_SpJ.png",SHOW TV
@@ -1984,6 +1936,8 @@ https://rmtftbjlne.turknet.ercdn.net/bpeytmnqyp/showtv/showtv_1080p.m3u8
 http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/2307/index.m3u8
 #EXTINF:-1 tvg-id="pvr08e5grfsebfw" tvg-name="SHOW TV 4" tvg-logo="https://d3ckc0u56niq67.cloudfront.net/conf/images/show_tv_SpJ.png" group-title="🗂️ YEDEKLER (1379)",SHOW TV 4 720P HD
 http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/6889/index.m3u8
+#EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",❌ SIFIR TV
+https://ahr7chck.rocketcdn.com/sifirtv.stream/chunklist.m3u8
 #EXTINF:-1 tvg-logo="https://i.ibb.co/4ntLXmKw/N5-EVE5b0-SFu6-Uwcg-AJVxxw.webp" tvg-name="Sıla" group-title="🗂️ YEDEKLER (1379)",SILA
 https://yayin.santraltr.com/hls/silatv.m3u8
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",SILA TV
@@ -2008,6 +1962,10 @@ https://sonmeztv.ozelip.com.tr:3826/live/sonmeztvlive.m3u8
 https://sonmeztv.ozelip.com.tr:3826/live/sonmeztvlive.m3u8#all
 #EXTINF:-1 tvg-name="SÖZCÜ TV HD" tvg-id="SZC.tr" tvg-logo="https://i.ibb.co/6NX1j0n/szc-tv.png" group-title="🗂️ YEDEKLER (1379)",SOZCU TV
 https://szctvdvr.blutv.com/blutv_szctv_dvr/live_720p4350000kbps/index.m3u8
+#EXTINF:-1 tvg-id="sozcu.tr" tvg-name="SÖZCÜ TV.tr" tvg-logo="https://i.ibb.co/B40rjP3/szc1.png" group-title="🗂️ YEDEKLER (1379)",❌  SÖZCÜ TV
+https://yt.tecostream.xyz/live/sozcutelevizyonu?m3u8
+#EXTINF:-1 tvg-name="SÖZCÜ TV" group-title="🗂️ YEDEKLER (1379)",❌ SÖZCÜ TV
+https://trn03.tulix.tv/gt-sozcu-tv/playlist.m3u8
 #EXTINF:-1 tvg-name="SÖZCÜ TV" group-title="🗂️ YEDEKLER (1379)",SÖZCÜ TV
 https://izle.canlitvapp.com/sozcu/index.m3u8
 #EXTINF:-1 tvg-name="SÖZCÜ TV" group-title="🗂️ YEDEKLER (1379)" tvg-logo="https://i.hizliresim.com/s7aygkq.",SÖZCÜ TV
@@ -2022,6 +1980,8 @@ http://5.178.103.239:55/yt1/szctv.m3u8
 https://www.youtube.com/@Sozcutelevizyonu/live
 #EXTINF:-1 tvg-logo="https://spacetoon.com/logo.png" group-title="🗂️ YEDEKLER (1379)",SPACETOON TURKEY
 https://live-tr-next.spacetoongo.com/ST_TR_NEXT/hls/h7qefeiwfbjn1.m3u8#all
+#EXTINF:-1 tvg-id="" tvg-name="SPACETOON TURKEY 720P" tvg-logo="https://upload.wikimedia.org/wikipedia/tr/2/2b/Spacetoon_logo.png" group-title="🗂️ YEDEKLER (1379)",🟠 SPACETOON TURKEY 720P HD
+https://live-tr-next.spacetoongo.com/ST_TR_NEXT/hls/h7qefeiwfbjn1.m3u8
 #EXTINF:-1 tvg-name="Spor Smart" group-title="🗂️ YEDEKLER (1379)",SPOR SMART
 https://p0.b4c8d3e9f1a2b7c5d33.cfd/yayinsmarts.m3u8
 #EXTINF:-1 tvg-name="Spor Smart 2" group-title="🗂️ YEDEKLER (1379)",Spor Smart 2
@@ -2046,6 +2006,8 @@ http://live.sportstv.com.tr/hls/low/sportstv_fhd/index.m3u8
 https://live.sportstv.com.tr/hls/low/sportstv.m3u8
 #EXTINF:-1 tvg-logo="https://i.ibb.co/DYyDzGV/star22tv.png" group-title="🗂️ YEDEKLER (1379)",STAR (BACKUP)
 http://dygvideo.dygdigital.com/live/hls/stardai?m3u8
+#EXTINF:-1 tvg-name="STAR TV" tvg-id="StarTV.tr" tvg-logo="https://i.ibb.co/hY3Z8zx/star-tv.png" group-title="🗂️ YEDEKLER (1379)",❌ STAR TV
+https://raw.githubusercontent.com/ipstreet312/freeiptv/refs/heads/master/ressources/tur/star.m3u8
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",STAR TV
 https://dogus.daioncdn.net/startv/startv.m3u8?app=startv_web&ce=3
 #EXTINF:-1 tvg-logo="https://i.imgur.com/9O3DHRB.png" group-title="🗂️ YEDEKLER (1379)",STAR TV
@@ -2092,6 +2054,10 @@ https://tv1.arectv30.sbs/live/tarihtv.m3u8
 https://content.tvkur.com/l/c7e1da7mm25p552d9u9g/index-1080p.m3u8
 #EXTINF:-1 tvg-name="TARIM TV" group-title="🗂️ YEDEKLER (1379)",TARIM TV
 https://content.tvkur.com/l/c7e1da7mm25p552d9u9g/master.m3u8
+#EXTINF:-1 tvg-name="TATLISES TV" tvg-id="Tatlıses.Tv.tr" tvg-logo="https://i.ibb.co/yRy9zwt/tatlises-tv.png" group-title="🗂️ YEDEKLER (1379)",❌ TATLISES TV
+https://live.artidijitalmedya.com/artidijital_tatlisestv/tatlisestv/chunks.m3u8
+#EXTINF:-1 tvg-id="TatlisesTV.tr" group-title="🗂️ YEDEKLER (1379)",❌ TATLISES TV (1080P) [NOT 24/7]
+https://live.artidijitalmedya.com/artidijital_tatlisestv/tatlisestv/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://www.dsmart.com.tr/api/v1/public/images/kanallar/tay_tv.png" group-title="🗂️ YEDEKLER (1379)",TAY TV
 https://mn-nl.mncdn.com/blutv_taytv/smil:taytv_sd.smil/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://i.ibb.co/J5QjKLt/tay22.png" group-title="🗂️ YEDEKLER (1379)",TAY TV
@@ -2250,6 +2216,8 @@ https://tjktv.ercdn.net/tjktv.m3u8
 http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/6837/index.m3u8
 #EXTINF:-1 tvg-id="jgxiih7f6yhagpj" tvg-name="TJK TV" tvg-logo="https://i.imgur.com/3zHdkYG.png" group-title="🗂️ YEDEKLER (1379)",TJK TV 1080P FHD
 https://tjktv-live.tjk.org/tjktv.m3u8
+#EXTINF:-1 tvg-logo="https://i.ibb.co/KpCxxsXd/Ekran-g-r-nt-s-2026-07-25-103937.jpg" group-title="🗂️ YEDEKLER (1379)",🟠 TLC
+http://dygvideo.dygdigital.com/live/hls/tlctvdai?m3u8
 #EXTINF:-1 tvg-name="TLC" group-title="🗂️ YEDEKLER (1379)" tvg-logo="https://www.dmax.com.tr/img/logo-tlc.png",TLC
 https://dogus.daioncdn.net/tlc/tlc.m3u8?app=tlc_web&ce=3
 #EXTINF:-1 tvg-name="TLC" group-title="🗂️ YEDEKLER (1379)",TLC
@@ -2266,6 +2234,8 @@ http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ
 https://dogus.daioncdn.net/tlc/tlc.m3u8?app=1aca0aa1-06e3-41ff-a8e5-38d7df475469
 #EXTINF:-1 tvg-name="TLC" group-title="🗂️ YEDEKLER (1379)" tvg-logo="https://www.dmax.com.tr/img/logo-tlc.png",TLC YENI YEDEK ADAY
 https://dogus-live.daioncdn.net/tlc/tlc.m3u8
+#EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",❌ TOKAT TV
+https://cdn-tokattv.yayin.com.tr/tokattv/tokattv/chunklist.m3u8
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1379)" tvg-logo="",TON TV
 https://live.artidijitalmedya.com/artidijital_tontv/tontv/playlist.m3u8#all
 #EXTINF:-1 tvg-id="TonTV.tr@SD" tvg-name="TON TV 720P" tvg-logo="https://i.imgur.com/f0Soeob.png" group-title="🗂️ YEDEKLER (1379)",TON TV 720P HD
@@ -2286,14 +2256,20 @@ https://live.artidijitalmedya.com/artidijital_tivi6/tivi6/chunks.m3u8
 http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/7e405eb1-368e-464e-bf8e-3565c83eb1d5.m3u
 #EXTINF:-1 tvg-logo="https://tbbweb.tv/img/logo.png" group-title="🗂️ YEDEKLER (1379)",TRABZON BUYUKSEHIR BELEDIYESI TV 1080P FHD
 https://tv191.radyotelekom.com.tr:3612/stream/play.m3u8
+#EXTINF:-1 tvg-id="TrakyaTurk.tr" group-title="🗂️ YEDEKLER (1379)",❌ TRAKYA TÜRK TV (720P)
+https://live.artidijitalmedya.com/artidijital_trakyaturk/trakyaturk/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/g0jPOcC.png" group-title="🗂️ YEDEKLER (1379)",TRT
 https://av.hellasnet.tv/rst/trt/index.m3u8
+#EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",❌ TRT 1
+http://mfe.cliptv.az/dash/TRT_1_HD.ism/playlist.mpd
 #EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/trt-1-tr.png" group-title="🗂️ YEDEKLER (1379)",TRT 1
 https://tv-trt1.medya.trt.com.tr/master_480.m3u8
 #EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/trt-1-tr.png" group-title="🗂️ YEDEKLER (1379)",TRT 1
 https://tv-trt1.medya.trt.com.tr/master.m3u8#all
 #EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/trt-1-tr.png" group-title="🗂️ YEDEKLER (1379)",TRT 1
 https://tv-trt1.medya.trt.com.tr/master.m3u8#top50
+#EXTINF:-1 tvg-logo="https://i.ibb.co/d6c87Km/trt122.png" group-title="🗂️ YEDEKLER (1379)",🟠 TRT 1 (BACKUP)
+http://89.187.191.41/TRT-1-HD-TR/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://i.ibb.co/d6c87Km/trt122.png" group-title="🗂️ YEDEKLER (1379)",TRT 1 (BACKUP)
 https://trt.daioncdn.net/trt-1/master.m3u8?app=e435840d-2653-45a3-afef-082d4ea998f3
 #EXTINF:-1 tvg-logo="https://i.ibb.co/d6c87Km/trt122.png" group-title="🗂️ YEDEKLER (1379)",TRT 1 (BACKUP)
@@ -2344,6 +2320,8 @@ https://tv-trtavaz.medya.trt.com.tr/master_720.m3u8
 http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/6799/index.m3u8
 #EXTINF:-1 tvg-id="p6sz5lndgfas2r9" tvg-name="TRT AVAZ" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/trt-avaz-tr.png" group-title="🗂️ YEDEKLER (1379)",TRT AVAZ 1440P QHD
 https://tv-trtavaz.medya.trt.com.tr/master.m3u8
+#EXTINF:-1 tvg-name="TRT BELGESEL" group-title="🗂️ YEDEKLER (1379)" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTTAv3CFSoF-CswpDf6HEnAekqOLmQ_t002VrW-MN1iHEWFXK4XtDG_Hm6g7f8by6bBGBI&usqp=CAU",❌ TRT BELGESEL
+http://medotv.nl:8000/RAMBOfoundedoninternetsoIchangedTheFuckinguSERNAMelol123/5caU9cN5jFjZ/678
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",TRT BELGESEL
 https://d2xwn494f2lep.cloudfront.net/v1/master/80dbfc318ab6b980679b32095ba497236de6d2f9/TRT-Belgesel/master.m3u8
 #EXTINF:-1 tvg-name="TRT BELGESEL" group-title="🗂️ YEDEKLER (1379)" tvg-logo="http://assets.tvcdn.net/1da7293b-5598-4e00-a5f8-3bd327af9467.png",TRT BELGESEL
@@ -2360,6 +2338,8 @@ https://tv-trtbelgesel-dai.medya.trt.com.tr/master.m3u8
 http://hls127.freeott.top:8080/TRT_BELGESEL_TR/video.m3u8
 #EXTINF:-1 tvg-id="80spas00o3iq47a" tvg-name="TRT BELGESEL" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/trt-belgesel-tr.png" group-title="🗂️ YEDEKLER (1379)",TRT BELGESEL 1080P FHD
 http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/6852/index.m3u8
+#EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",❌ TRT ÇOCUK
+http://mfe.cliptv.az/dash/TRT_Cocuk_HD.ism/playlist.mpd
 #EXTINF:-1 tvg-name="TRT ÇOCUK" group-title="🗂️ YEDEKLER (1379)" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/2/23/TRT_çocuk_logo.png",TRT ÇOCUK
 https://trn03.tulix.tv/gt-trtcocuk/index.m3u8
 #EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/trt-cocuk-tr.png" group-title="🗂️ YEDEKLER (1379)",TRT ÇOCUK
@@ -2444,6 +2424,8 @@ https://tv-trtmuzik.medya.trt.com.tr/master.m3u8#kultur
 https://tv-trtmuzik.medya.trt.com.tr/master_1440.m3u8
 #EXTINF:-1 tvg-id="18ws4yk42js588h" tvg-name="TRT MÜZİK 3" tvg-logo="https://i.ibb.co/d6Zfm2P/trtmuzik21c.png" group-title="🗂️ YEDEKLER (1379)",TRT MÜZİK 3 720P HD
 https://tv-trtmuzik.medya.trt.com.tr/master_720.m3u8
+#EXTINF:-1 tvg-name="TRT SPOR" group-title="🗂️ YEDEKLER (1379)" tvg-logo="https://cdn-i.pr.trt.com.tr/trtspor/webp/w170/h26/q75/19964450.png",❌ TRT SPOR
+https://trn03.tulix.tv/gt-trtspor-1/playlist.m3u8
 #EXTINF:-1 tvg-name="TRT SPOR" group-title="🗂️ YEDEKLER (1379)" tvg-logo="https://www.lyngsat.com/logo/tv/tt/trt-spor-tr.svg",TRT SPOR
 https://tv-trtspor1.medya.trt.com.tr/master.m3u8
 #EXTINF:-1 tvg-name="TRT SPOR" group-title="🗂️ YEDEKLER (1379)" tvg-logo="https://cms-rotf-api.tabii.com/r/int/w500/40480_0-0-465-261.jpeg",TRT SPOR
@@ -2494,6 +2476,10 @@ https://tv-trtworld.medya.trt.com.tr/master_1080.m3u8
 https://mumbai-edge.smartplaytv.in/TRTWorld/index.m3u8
 #EXTINF:-1 tvg-id="j1x67766q1lr7r6" tvg-name="TRT WORLD 2" tvg-logo="https://cdn-i.pr.trt.com.tr/trttv/w750/h750/q100/7834584.png" group-title="🗂️ YEDEKLER (1379)",TRT WORLD 2 720P HD
 https://tv-trtworld.medya.trt.com.tr/master_720.m3u8
+#EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",🟠 TRT WORLD 576P SD
+https://fta.ektv.in/live/416/master.m3u8
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/TRT_World.svg/960px-TRT_World.svg.png" group-title="🗂️ YEDEKLER (1379)",🟠 TRT WORLD 1080P FHD
+https://cdn.pishow.tv/ott/live/266/master.m3u8
 #EXTINF:-1 tvg-id="j1x67766q1lr7r6" tvg-name="TRT WORLD" tvg-logo="https://cdn-i.pr.trt.com.tr/trttv/w750/h750/q100/7834584.png" group-title="🗂️ YEDEKLER (1379)",TRT WORLD 1440P QHD
 https://tv-trtworld.medya.trt.com.tr/master.m3u8
 #EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/TRT_World.svg/960px-TRT_World.svg.png" group-title="🗂️ YEDEKLER (1379)",TRT WORLD HD
@@ -2558,6 +2544,8 @@ https://b01c02nl.mediatriple.net/videoonlylive/mtdxkkitgbrckilive/broadcast_5ee2
 http://mc1.mediatriple.net/videoonlylive/mtdxkkitgbrckilive/broadcast_5ee244263fd6d.smil/playlist.m3u8
 #EXTINF:-1 tvg-logo="http://epg.one/img/3850.png" group-title="🗂️ YEDEKLER (1379)",TV 2000 TR
 http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/6791/index.m3u8
+#EXTINF:-1 tvg-name="TV ADANA" group-title="🗂️ YEDEKLER (1379)",❌ TV ADANA
+https://live.artidijitalmedya.com/artidijital_tva/tva/playlist.m3u8
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1379)" tvg-logo="https://tvden.com.tr/media/denge/TUolmqfbupYWUDOymOenfreAjISJQPJZMLIXrvbXshdupHCh.png",TV DEN
 https://canli.tvden.com.tr/hls/live.m3u8
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1379)" tvg-logo="https://i.imgur.com/Uhg95Ze.png",TV DEN
@@ -2580,6 +2568,8 @@ http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ
 https://turkmedya-live.ercdn.net/tv4/tv4_720p.m3u8
 #EXTINF:-1 tvg-id="" tvg-name="TV4" tvg-logo="https://i.postimg.cc/FKkHW8KK/tv4.png" group-title="🗂️ YEDEKLER (1379)",TV4 1080P FHD
 https://turkmedya-live.ercdn.net/tv4/tv4_1080p.m3u8
+#EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",❌ TV5
+https://tv5-live.ercdn.net/tv5/tv5.m3u8
 #EXTINF:-1 tvg-name="TV8" group-title="🗂️ YEDEKLER (1379)",TV8
 http://213.115.248.46:9000/TR_-_TV_8_HD_PLUS/index.m3u8
 #EXTINF:-1 tvg-name="TV8" group-title="🗂️ YEDEKLER (1379)",TV8
@@ -2612,6 +2602,10 @@ https://tv8.daioncdn.net/tv8bucuk/tv8bucuk.m3u8?app=tv8bucuk_web
 https://tv8.daioncdn.net/tv8bucuk/tv8bucuk.m3u8?app=bf58ab52-4865-4c81-b223-26b41009801e
 #EXTINF:-1 tvg-name="TV8 INT" group-title="🗂️ YEDEKLER (1379)",TV8 INT
 https://mn-nl.mncdn.com/blutv_tv8_int2/live.m3u8
+#EXTINF:-1 tvg-name="TV8.5" group-title="🗂️ YEDEKLER (1379)",🟠 TV8.5
+https://tv8.daioncdn.net/tv8bucuk/tv8bucuk.m3u8?app=tv8bucuk_web&ce=3
+#EXTINF:-1 tvg-name="TV8.5" group-title="🗂️ YEDEKLER (1379)" tvg-logo="https://www.lyngsat.com/logo/tv/tt/tv85_tr.png",🟠 TV8.5
+https://tv8.daioncdn.net/tv8bucuk/tv8bucuk_1080p.m3u8?&sid=6b8vc9qda79i&app=bf58ab52-4865-4c81-b223-26b41009801e&ce=3
 #EXTINF:-1 tvg-name="TV8.5" group-title="🗂️ YEDEKLER (1379)",TV8.5
 https://mn-nl.mncdn.com/blutv_tv8_52/live.m3u8
 #EXTINF:-1 tvg-name="TV8.5" group-title="🗂️ YEDEKLER (1379)" tvg-logo="https://www.tvyayinakisi.com/wp-content/uploads/2021/01/tv8.5.jpg",TV8.5
@@ -2638,6 +2632,10 @@ https://goldvod.org/live/hpgdiscoo/123456/286.m3u8
 https://ensonhaber-live.ercdn.net/tv100/tv100.m3u8
 #EXTINF:-1 tvg-id="5i5mds6ap6h7m7w" tvg-name="TV100" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/tv100-tr.png" group-title="🗂️ YEDEKLER (1379)",TV100 1080P FHD
 http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/2328/index.m3u8
+#EXTINF:-1 tvg-name="TVNET" group-title="🗂️ YEDEKLER (1379)",❌ TVNET
+https://tvnet-live.lg.mncdn.com/tvnet/tvnet/chunklist.m3u8
+#EXTINF:-1 tvg-name="TVNET" group-title="🗂️ YEDEKLER (1379)" tvg-logo="http://assets.tvcdn.net/542d8afd-1bf7-44bd-8dfe-0b8e9ea2d3ec.png",❌ TVNET
+https://tvnet-live.lg.mncdn.com/tvnet/tvnet/playlist.m3u8
 #EXTINF:-1 tvg-name="TVNET" group-title="🗂️ YEDEKLER (1379)",TVNET
 https://mn-nl.mncdn.com/tvnet/tvnet/chunklist.m3u8
 #EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/tvnet-tr.png" group-title="🗂️ YEDEKLER (1379)",TVNET
@@ -2710,6 +2708,8 @@ https://serdar.tiviplayer.com/player/m3u8/65aae71c9b93f0965aaed3a92660d98b/65aae
 https://live.artidijitalmedya.com/artidijital_van65/van65/playlist.m3u8#all
 #EXTINF:-1 tvg-id="Van65TV.tr@SD" tvg-name="VAN 65 TV" tvg-logo="https://raw.githubusercontent.com/Madsc55/madsc-tv/main/logos/yayinci-20261012-van65.png" group-title="🗂️ YEDEKLER (1379)",VAN 65 TV
 https://live.artidijitalmedya.com/artidijital_van65/van65/playlist.m3u8
+#EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",❌ VAN GOLU TV
+https://cdn1-vangolutv.yayin.com.tr/vangolutv/amlst:vangolutv/playlist.m3u8
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1379)",VAV TV
 https://trkvz-live.ercdn.net/vavtv/vavtv.m3u8
 #EXTINF:-1 tvg-name="VAV TV" group-title="🗂️ YEDEKLER (1379)" tvg-logo="https://d3ckc0u56niq67.cloudfront.net/conf/images/vav_tv_czb.png",VAV TV
