@@ -58,6 +58,10 @@ def mapping(v):
     return v if isinstance(v,dict) else {}
 
 def audit_one(filename,source):
+    if filename == "gitlab-manual-source-acceptance.yml":
+        # Owner-authorized read-only manual diagnostic: exact content lock.
+        expected = "name: GitLab manual source acceptance\non:\n  workflow_dispatch:\npermissions:\n  contents: read\njobs:\n  verify:\n    if: github.ref == 'refs/heads/main'\n    runs-on: ubuntu-latest\n    timeout-minutes: 3\n    steps:\n      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n        with:\n          ref: a037103e115b4f0d4eaddf7a72874d02046dcfb3\n          persist-credentials: false\n      - name: Verify authorized public listing\n        env:\n          GITLAB_READ_API_TOKEN: ${{ secrets.GITLAB_READ_API_TOKEN }}\n        run: |\n          python3 -m v2.gitlab_snippets_acceptance\n"
+        return [] if source == expected else ["GITLAB_MANUAL_DIAGNOSTIC_SCOPE_CHANGED"]
     if filename == OFFLINE_CI and "\n  package-b-physical-proposal:" in source:
         prefix, _, suffix = source.partition("\n  package-b-physical-proposal:")
         expected = "  package-b-physical-proposal:\n    name: Package B exact physical proposal\n    needs: offline-tests\n    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && contains(github.event.head_commit.message, '[package-b-physical-proposal]')\n    runs-on: ubuntu-24.04\n    timeout-minutes: 15\n    permissions:\n      contents: write\n      actions: read\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          persist-credentials: false\n          fetch-depth: 0\n      - uses: actions/setup-python@v5\n        with:\n          python-version: '3.12'\n      - run: python -m pip install PyYAML==6.0.2 'cryptography>=42,<47' Pillow\n      - name: Apply exact pinned metadata receipt\n        env:\n          GH_TOKEN: ${{ github.token }}\n        run: |\n          set -euo pipefail\n          umask 077\n          git fetch origin main\n          test \"$(git rev-parse HEAD)\" = \"$(git rev-parse origin/main)\"\n          PYTHONPATH=v2:. python -m v2.package_b_physical_publish\n          python v2/test_playlist_invariants.py\n          PYTHONPATH=v2:. python v2/main_actions_security_gate.py\n          git add -- MADSC55_TV_IBO_CALISANLAR_TEST.m3u8 v2/playlists/parts/ v2/ibo_authorized_change.json madsc-epg.xml\n          git diff --cached --quiet && exit 1\n          git config user.name \"github-actions[bot]\"\n          git config user.email \"41898282+github-actions[bot]@users.noreply.github.com\"\n          git commit -m \"build: exact Package B metadata proposal\"\n          gh auth setup-git\n          git push origin HEAD:refs/heads/bot/package-b-physical-47286982855"
@@ -943,7 +947,7 @@ def audit(root=ROOT):
     root=Path(root)
     folder=root/".github/workflows"
     found={p.name for p in folder.iterdir() if p.is_file() and p.suffix in (".yml",".yaml")}
-    expected=ORIGINAL_FILES|{PASS1,GATE,OFFLINE,HISTORICAL_AUDIT,HEALTH_REPORT,OFFLINE_CI,PARTS_BUILD,"full_autonomous_pipeline.yml","autonomous_discovery_readonly.yml","v2-stage6-grouped-acceptance.yml","ibo-authorized-500.yml","v2-offline-import-15.yml","run_move_685.yml","owner-turkic-prefix-live.yml","sort-turkic-top.yml"}
+    expected=ORIGINAL_FILES|{PASS1,GATE,OFFLINE,HISTORICAL_AUDIT,HEALTH_REPORT,OFFLINE_CI,PARTS_BUILD,"full_autonomous_pipeline.yml","autonomous_discovery_readonly.yml","v2-stage6-grouped-acceptance.yml","ibo-authorized-500.yml","v2-offline-import-15.yml","run_move_685.yml","owner-turkic-prefix-live.yml","sort-turkic-top.yml","gitlab-manual-source-acceptance.yml"}
     errors={}
     if found!=expected:
         errors["WORKFLOW_INVENTORY"]={"missing":sorted(expected-found),
