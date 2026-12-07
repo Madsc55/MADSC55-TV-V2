@@ -4,7 +4,7 @@ PYTHON ?= python3
 run: test
 
 test:
-	PYTHONPATH=v2:. $(PYTHON) -m unittest -v v2.test_offline_source_discovery v2.test_discovery_offline_regressions v2.test_source_loss_audit v2.test_paket4_sources v2.test_metadata_proposal_delta v2.test_owner_name_review v2.test_block2_metadata_commands v2.test_owner_transfer_membership
+	PYTHONPATH=v2:. $(PYTHON) -m unittest -v v2.test_offline_source_discovery v2.test_discovery_offline_regressions v2.test_source_loss_audit v2.test_paket4_sources v2.test_metadata_proposal_delta v2.test_owner_name_review v2.test_block2_metadata_commands v2.test_owner_transfer_membership v2.test_owner_physical_pr
 	PYTHONPATH=v2:. $(PYTHON) -m unittest -v v2.test_channel_command_engine
 	PYTHONPATH=v2:. $(PYTHON) -m unittest -v v2.test_fast_channel_move_scope
 	PYTHONPATH=v2:. $(PYTHON) -m unittest -v v2.test_ibo_import_visibility_audit

@@ -1,5 +1,7 @@
 # DEĞİŞTİRİLEMEZ KALICI HAFIZA ANAYASASI
 
+**Paket 3, maddeler 29–30 ve 32 (çevrimdışı):** Son satırında satır sonu olmayan bir listede yeni kayıt eklemek veya kategorileri yer değiştirmek iki kaydı birleştirebilir. Öneri oluşturulmadan önce kayıtlar yeniden ayrıştırılıp tam baytları karşılaştırılır; kayıt birleşirse veya bölünürse işlem durur. Testte hatalı komutlar hiçbir çıktı dosyası oluşturmadı. Üretim kabulü, kategori gizleme/geri yükleme ve logo çalışması bu değişikliğin kapsamında değil.
+
 **Paket 3, madde 28 (taşıma ve kopyalama, çevrimdışı):** Komut önerilerinde yalnız URL sayıları değil, seçilen kayıtların tam içeriği ve kategori üyeliği de karşılaştırılır. Aynı URL’li fakat adı, kimliği veya oynatıcı ayarı farklı bir kaydın yanlışlıkla taşınması/kopyalanması testte reddedildi. Gerçek kayıt, arşiv, logo ve güvenlik kuralları değiştirilmedi.
 
 **Paket 3, maddeler 25–26 (salt okunur):** `PYTHONPATH=v2:. python -m v2.owner_name_review` YEDEKLER’deki ad biçimi sorunlarını sayar. İsteğe bağlı tek kayıt önizlemesi için playlist SHA-256 ve kategori içi kesin sıra gerekir. Türkçe büyük harf önizlemesi dil veya ad değiştirme yetkisi kanıtı değildir. Mevcut kaynakta 1.341 kayıt kontrol edildi; başında veya sonunda boşluk olan 1 ad bulundu. Adlar, URL’ler, logolar ve arşivler değiştirilmedi.

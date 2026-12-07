@@ -1,4 +1,14 @@
 {
+  "package3_owner_proposal_record_boundaries_20261207": {
+    "items": [29, 30, 32],
+    "status": "offline_regression_passed",
+    "evidence": "v2/test_owner_physical_pr.py",
+    "record_boundary_integrity_before_output": true,
+    "production_acceptance_complete": false,
+    "category_hide_or_restore_run": false,
+    "channel_search_ran": false,
+    "playlist_changed": false
+  },
   "package3_exact_transfer_membership_20261207": {
     "items": [28],
     "status": "offline_regression_passed",
