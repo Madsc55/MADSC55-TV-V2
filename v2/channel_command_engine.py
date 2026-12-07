@@ -357,8 +357,7 @@ def operate(data, command, statuses=None):
         _, records = split_records(data)
         updated = remove_four_exact_backup_duplicates(records)
         after = dict(before)
-        after.pop("🗂️ YEDEKLER (1379)")
-        after["🗂️ YEDEKLER (1375)"] = 1375
+        after[labels[key("YEDEKLER")]] = 1375
         return header + b"".join(updated), dict(statuses or {}), {
             "action": action, "selected": OWNER_FOUR_DUPLICATES_NAMES,
             "before": before, "after": after, "before_total": len(records),
