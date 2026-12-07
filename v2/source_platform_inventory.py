@@ -8,6 +8,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from .source_provider_setup import FIXTURES
+from .source_metadata_adapters import CATALOGUE_REPOSITORIES
 from .source_pages_setup import FIXTURES as PAGES_FIXTURES
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,6 +19,7 @@ RECEIPTS = (REPORTS / "non-tv-provider-setup-20261206.json",
             REPORTS / "non-tv-provider-site-connections-20261207.json",
             REPORTS / "non-tv-provider-public-pages-20261207.json",
             REPORTS / "non-tv-provider-connection-evidence-20261207.json")
+CATALOGUE_RECEIPT = REPORTS / "public-catalogue-site-identities-20261207.json"
 PAGES_RECEIPT = REPORTS / "non-tv-pages-deployments-20261206.json"
 PHASES = ("source_inventory", "source_adapter_setup_and_verification",
           "channel_discovery_after_system_completion")
@@ -45,6 +47,28 @@ def verified_pages(receipt):
     return results
 
 
+def verified_catalogue_sites(receipt):
+    if (receipt.get("scope") != "FIXED_PUBLIC_SOURCE_METADATA_IDENTITIES_ONLY"
+            or any(receipt.get(flag) is not False for flag in (
+                "channel_search_ran", "stream_requested", "search_adapter_acceptance_complete"))):
+        raise ValueError("Receipt is not a fixed catalogue site identity check")
+    results = {}
+    for row in receipt["results"]:
+        provider = row["provider"]
+        expected = CATALOGUE_REPOSITORIES.get(provider)
+        status = row["status"]
+        if provider in results or expected is None:
+            raise ValueError("Unknown or duplicate catalogue site")
+        if status == "METADATA_IDENTITY_OK":
+            metadata = row.get("metadata")
+            if (not isinstance(metadata, dict) or metadata.get("identifier") != expected
+                    or metadata.get("kind") != "public_repository"
+                    or type(metadata.get("repository_id")) is not int or metadata["repository_id"] <= 0):
+                raise ValueError("Catalogue site identity does not match the fixed repository")
+        results[provider] = status
+    return results
+
+
 def inventory(platforms=None, catalogues=None, receipts=None):
     if platforms is None:
         platforms = read(CONFIG / "source_platforms.json")["platforms"]
@@ -67,6 +91,7 @@ def inventory(platforms=None, catalogues=None, receipts=None):
                 raise ValueError("Receipt does not match the fixed endpoint and check")
             facts[provider] = result["status"]
     pages = verified_pages(read(PAGES_RECEIPT))
+    catalogue_sites = verified_catalogue_sites(read(CATALOGUE_RECEIPT))
     ids, fixtures, rows = set(), set(), []
     for row in platforms:
         key = row["id"]
@@ -83,6 +108,7 @@ def inventory(platforms=None, catalogues=None, receipts=None):
             "setup_fixture_status": facts.get(fixture, "NOT_CHECKED"),
             **({"pages_deployment_status": pages.get(key, "NOT_CHECKED")} if row["family"] == "pages" else {}),
             **({"connection_fixture_status": facts.get(connection, "NOT_CHECKED")} if connection else {}),
+            **({"catalogue_site_status": catalogue_sites[key]} if key in catalogue_sites else {}),
             "channel_search_verified": False,
         })
     if set(pages) - {row["id"] for row in rows if row["family"] == "pages"}:
