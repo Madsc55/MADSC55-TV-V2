@@ -810,6 +810,17 @@ def safe_exact_turk_archive_uppercase(original, candidate):
     except (ValueError, TypeError, UnicodeError):
         return False
 
+
+def safe_exact_itasli_backup_removal(original, candidate):
+    backups = [i for i, row in enumerate(original) if b'YEDEKLER (1375)' in row.splitlines()[0]]
+    if len(backups) != 1375:
+        return False
+    index = backups[519]
+    target = original[index]
+    if (hashlib.sha256(target).hexdigest() != "29c1c50f4606133b26164381263145c7834698d6d0d719407f456caa0e4172bf"):
+        return False
+    return candidate == [row.replace(b'group-title="\xf0\x9f\x97\x82\xef\xb8\x8f YEDEKLER (1375)"', b'group-title="\xf0\x9f\x97\x82\xef\xb8\x8f YEDEKLER (1374)"', 1) if i in backups else row for i, row in enumerate(original) if i != index]
+
 def safe_exact_backup_move_remove(original, candidate):
     """One explicitly authorized move of ten backup records and removal of FLASH TV."""
     try:
@@ -1289,7 +1300,11 @@ def audit(root=ROOT):
                             all(x.startswith(b"#EXTINF:") and
                                 any(line.startswith((b"http://",b"https://")) for line in x.splitlines()[1:])
                                 for x in r1) and
-                            ((spec["operation"]=="metadata" and __import__("v2.approved_logo_fill",fromlist=["trusted_logo_fill"]).trusted_logo_fill(root,r0,r1,spec)) or
+                            ((spec["operation"]=="remove" and spec["channels"]==["itasli.github.io/TURKTV"] and
+                              spec["request"]=="OWNER: YEDEKLER 520 itasli.github.io/TURKTV kaydını arşive taşımadan kalıcı sil." and
+                              spec["base_sha256"]=="c53f62eba2241c09e743e9e3429ad146d62d215f91eb3307e8632ecb7ebe57bc" and spec["result_sha256"]=="4fb184fd50c8faa30285c697815794f47acfb4aa99e6ab9f14aa5af758fb13a9" and
+                              safe_exact_itasli_backup_removal(r0,r1)) or
+                             (spec["operation"]=="metadata" and __import__("v2.approved_logo_fill",fromlist=["trusted_logo_fill"]).trusted_logo_fill(root,r0,r1,spec)) or
                              (spec["operation"]=="metadata" and __import__("v2.package_b_physical_publish",fromlist=["trusted"]).trusted(root,r0,r1,spec)) or
                              (spec["operation"]=="metadata" and spec["channels"]==["09.KANAL 7 TÜRKNET"] and
                               spec["request"]=="OWNER: PR #1000, 09.KANAL 7 TÜRKNET için aynı TurkNet yayın dizinindeki mevcut KANAL 7 logosunu ekle." and
