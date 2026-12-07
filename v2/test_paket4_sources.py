@@ -217,6 +217,25 @@ class SixSourceTests(unittest.TestCase):
         self.assertEqual(receipt["errors"]["search:INVALID_REPOSITORY_ROW"], 1)
         self.assertEqual(feed.call_count, 2)
 
+    def test_github_malformed_branch_and_tree_preserve_valid_repository(self):
+        from unittest.mock import patch
+        from v2.paket4_sources import github
+        def api(url):
+            if "/search/repositories?" in url:
+                return {"items": [{"full_name": "a/b", "default_branch": 7},
+                                  {"full_name": "c/d"}]}
+            return {"tree": [None, {"type": "blob", "path": 7},
+                             {"type": "blob", "path": "one.m3u"}]}
+        with patch("v2.paket4_sources.QUERIES", ("turkish tv",)), patch(
+                "v2.paket4_sources.get_json", side_effect=api), patch(
+                "v2.paket4_sources.feed_urls", return_value={"https://example.invalid/good"}) as feed:
+            urls, receipt = github()
+        self.assertEqual(urls, {"https://example.invalid/good"})
+        self.assertEqual(receipt["status"], "INCOMPLETE")
+        self.assertEqual(receipt["errors"]["search:INVALID_DEFAULT_BRANCH"], 1)
+        self.assertEqual(receipt["errors"]["tree:INVALID_TREE_ROW"], 2)
+        feed.assert_called_once()
+
     def test_github_rate_limit_is_classified_and_bounded(self):
         from unittest.mock import patch
         from v2.paket4_sources import github
