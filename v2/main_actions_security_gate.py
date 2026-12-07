@@ -1251,6 +1251,12 @@ def audit(root=ROOT):
                               spec["base_sha256"]=="5f555cd7ffa87b7d3d8fbbd697e06adfb28cce475323cabcbe75fc136c02d06c" and
                               spec["result_sha256"]=="084b87db5094bdd5715967615652a8001c1443acc5ddf2d0971169a0d848a523" and
                               (root/"archive/deleted-broken-love-nature-20261207.m3u8").read_bytes()==b"#EXTM3U\n"+r0[270]+r0[630]) or
+                             # Exact owner-authorized archival of 33 individually verified HTTP 404 records.
+                             (spec["operation"]=="remove" and len(spec["channels"])==33 and
+                              spec["request"]=="OWNER: YABANCI ARŞİVİ kategorisindeki iki HTTP isteğinde 404 dönen 33 doğrulanmış kaydı arşivle ve kaldır." and
+                              spec["base_sha256"]=="084b87db5094bdd5715967615652a8001c1443acc5ddf2d0971169a0d848a523" and
+                              spec["result_sha256"]=="5baedce05aa50cf52413496f2d5996f60cf19a39da04b95ad7788d95e481aad7" and
+                              hashlib.sha256((root/"archive/deleted-broken-foreign-33-20261207.m3u8").read_bytes()).hexdigest()=="1b7d91dd19ea3b95b5d21644beb4e083227c0e62568551b2c15e707dc98e9e94") or
                              # Exact owner-authorized broken FLASH HABER URL removal.
                              (spec["operation"]=="remove" and spec["channels"]==["FLASH HABER 720P HD", "FLASH HABER 1 720P HD"] and spec["base_sha256"]=="6ab2646f111213b38f0f0c061e771b9fb163368e72b5d5951b0e3090b33a97b6" and spec["result_sha256"]=="103a5f8bd4677742d48ef633a0af4d3f665312d5763ace8a2758e2dde7eabf53" and safe_exact_flash_haber_removal(r0, r1)) or
                              # One-time explicit owner removal: original ANA #151, GEM Sport.
