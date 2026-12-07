@@ -230,3 +230,48 @@ class OwnerScopedSetupTests(unittest.TestCase):
         rows = [r for r in inventory()["platforms"] if "repository_setup_operation" in r]
         self.assertEqual({row["id"] for row in rows}, {"gitea", "disroot", "framagit"})
         self.assertFalse(any(row["channel_search_verified"] for row in rows))
+
+
+class GroupedPackageOneSetupTests(unittest.TestCase):
+    def test_ten_related_setup_groups_read_without_network(self):
+        from v2 import package1_setup_acceptance as setup
+        with patch("urllib.request.OpenerDirector.open", side_effect=AssertionError("network requested")):
+            report = setup.acceptance()
+        self.assertEqual([x["item"] for x in report["items"]], list(range(1, 11)))
+        self.assertEqual(report["task_closures"], [])
+        self.assertFalse(report["channel_search_ran"])
+        self.assertFalse(report["playlist_modified"])
+        self.assertEqual(report["items"][1]["remaining"], "AUTHORIZED_GLOBAL_SNIPPET_ACCEPTANCE_DEFERRED")
+        self.assertEqual(report["items"][4]["providers"]["sourcehut"]["fixed_git_advertisement_status"],
+                         "GIT_HEAD_ADVERTISED")
+
+    def test_sourcehut_reads_only_one_service_advertisement(self):
+        from v2 import package1_setup_acceptance as setup
+        head = b"1" * 40 + b" HEAD\x00symref=HEAD:refs/heads/main\n"
+        packet = f"{len(head) + 4:04x}".encode() + head
+        prefix = b"001e# service=git-upload-pack\n0000"
+        kind = "application/x-git-upload-pack-advertisement"
+        calls = []
+        def read(url, *, max_bytes):
+            calls.append(url)
+            self.assertEqual(max_bytes, 16384)
+            return kind, prefix + packet
+        result = setup.sourcehut_head(read)
+        self.assertEqual(calls, [setup.SOURCEHUT_ENDPOINT])
+        self.assertEqual(result["status"], "GIT_HEAD_ADVERTISED")
+        self.assertFalse(result["full_provider_coverage_verified"])
+        for bad in (b"<html>", prefix + packet[:-1], prefix + b"00+4" + head,
+                    prefix + packet.replace(b"1" * 40, b"0" * 40)):
+            self.assertEqual(setup.sourcehut_head(lambda *a, **k: (kind, bad))["status"], "UNVERIFIED_ADVERTISEMENT")
+
+    def test_receipt_must_not_overstate_fixed_gitlab_snippet_scope(self):
+        from v2 import package1_setup_acceptance as setup
+        original = setup._receipt
+        def read(path):
+            report, digest = original(path)
+            if path.name.startswith("non-tv-gitlab-public-project-snippet"):
+                report["global_snippet_listing_verified"] = True
+            return report, digest
+        with patch.object(setup, "_receipt", side_effect=read):
+            with self.assertRaisesRegex(ValueError, "cannot prove global"):
+                setup.acceptance()

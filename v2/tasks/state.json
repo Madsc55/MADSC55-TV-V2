@@ -1,4 +1,24 @@
 {
+  "package1_grouped_setup_20261207": {
+    "items": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "status": "partial",
+    "offline_entrypoint": "python -m v2.package1_setup_acceptance",
+    "sourcehut_evidence": "v2/reports/non-tv-sourcehut-git-head-20261207.json",
+    "task_closures": [],
+    "channel_search_ran": false,
+    "playlist_modified": false
+  },
   "package1_bounded_repository_setup_20261207": {
     "items": [
       4,
