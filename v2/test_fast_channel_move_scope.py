@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 
 from channel_command_engine import operate, record_name, parts_for
-from fast_channel_move_scope import eligible_pr, safe_move_bytes
+from fast_channel_move_scope import eligible_pr, safe_move_bytes, safe_existing_command_bytes
 from playlist_parts_manager import checksum
 from test_channel_command_engine import SAMPLE
 
@@ -110,6 +110,29 @@ class FastMoveScopeTests(unittest.TestCase):
         self.assertNotEqual(new, self.candidate)
         spec = {**self.spec, "base_sha256": checksum(old), "result_sha256": checksum(new)}
         self.assertFalse(safe_move_bytes(old, new, spec, self.parts))
+
+    def test_existing_reorder_uses_same_verified_parts_and_rejects_tampering(self):
+        candidate, _, report = operate(self.original, {
+            "action": "reorder", "source": "HABER", "channels": [{"position": 2}],
+            "position": 1, "expected_sha256": checksum(self.original)})
+        # The exact reorder validator must preserve every record.
+        payloads, manifest = parts_for(candidate, checksum(self.original))
+        for p in self.parts.glob("*.m3u"):
+            p.unlink()
+        for name, data in payloads.items():
+            (self.parts / name).write_bytes(data)
+        (self.parts / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+        spec = {"base_sha256": checksum(self.original), "result_sha256": checksum(candidate),
+                "operation": "reorder", "request": "OWNER_DIRECT_COMMAND: exact reorder",
+                "channels": report["selected"]}
+        self.assertTrue(safe_existing_command_bytes(self.original, candidate, spec, self.parts))
+        self.assertFalse(safe_existing_command_bytes(self.original, candidate,
+            {**spec, "request": "not owner"}, self.parts))
+        changed = candidate.replace(b"https://sample.test/1", b"https://sample.test/invalid")
+        self.assertFalse(safe_existing_command_bytes(self.original, changed,
+            {**spec, "result_sha256": checksum(changed)}, self.parts))
+        self.assertFalse(safe_existing_command_bytes(self.original, candidate,
+            {**spec, "operation": "remove"}, self.parts))
 
     def test_denies_missing_record_or_modified_url(self):
         lost = self.candidate.replace(
