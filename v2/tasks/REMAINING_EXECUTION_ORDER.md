@@ -638,3 +638,5 @@ Kaynak bağlantıları, ikinci adım: Envanterdeki dokuz yeni yüzey kanal içer
 Kaynak entegrasyonu: Gitee ve Internet Archive için sabit nötr örneklerle salt okunur kimlik bağdaştırıcıları eklendi. Gitee ilk bağlantı hatasından sonra açık depo kimliğini, Internet Archive koleksiyon kimliğini doğruladı. Yanlış kimlik, özel depo veya kısıtlı koleksiyon kabul edilmez. Arama bağdaştırıcılarının kabulü, kanal taraması ve oynatma yapılmadı; ana playlist değişmedi.
 
 Pages kaynak adımı: GitHub Pages, GitLab Pages, Codeberg Pages ve Cloudflare Pages üzerinde dört sabit nötr dağıtım doğrulandı. Envanter gerçek dağıtım sonucunu genel ürün sayfasından ayrı gösterir. Kontrol alt bağlantıları, formu veya medya adreslerini açmaz. Arama kabulü yapılmadı; kanal araması kapalı, ana playlist değişmedi.
+
+7 Aralık 2026 — Madde 30 çevrimdışı etiket kodu güncellendi. Güncel fiziksel yayın denetiminde `32baa83f` ana dosyasıyla ağdan indirilen dosyanın SHA-256'sı aynı. 18.515 kayıt ve 22 parça birebir. Eski cihaz sayımı bu sürüm için kabul kapsamı dışındadır. Detay ve Actions koşuları DEVAM_NOTU.md içinde.

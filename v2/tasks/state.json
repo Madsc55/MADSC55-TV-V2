@@ -2517,5 +2517,16 @@
     "search_adapter_acceptance_complete": false,
     "channel_search_ran": false,
     "stream_requested": false
+  },
+  "section1_publication_readback_20261207": {
+    "main_commit": "32baa83fde164024883c4610d3cc7b1fb89da025",
+    "playlist_sha256": "5f555cd7ffa87b7d3d8fbbd697e06adfb28cce475323cabcbe75fc136c02d06c",
+    "published_snapshot_matches": true,
+    "records": 18515,
+    "parts": 22,
+    "actions_success": [47724301052, 47724300932, 47724300897, 47724300901],
+    "device_count_status": "STALE_PLAYLIST_SHA256",
+    "open_task_ids": [4, 5, 24, 25, 29, 32, 33, 34, 41, 44, 45],
+    "section2_enabled": false
   }
 }
