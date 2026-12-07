@@ -598,6 +598,8 @@ def run_cli():
     if not isinstance(status, dict):
         raise ValueError("Bad status index")
     request = bind_git_blob_revision(old, request)
+    if request.get("owner_override") is True and not request.get("request", "").startswith("OWNER_DIRECT_COMMAND:"):
+        raise ValueError("Explicit OWNER command required")
     updated, new_status, report = operate(old, request, status)
     print(json.dumps(report, ensure_ascii=False, indent=2))
     if not args.apply:
@@ -626,6 +628,11 @@ def run_cli():
             "request": request_text,
             "channels": report["selected"][:2000] or ["All category count labels"],
         }
+        if request.get("owner_override") is True:
+            if not request_text.startswith("OWNER_DIRECT_COMMAND:"):
+                raise ValueError("Explicit OWNER command required")
+            authorized["owner_override"] = True
+            authorized["command"] = request
         AUTHORIZED.write_text(json.dumps(authorized, ensure_ascii=False, indent=2) + "\n",
                               encoding="utf-8")
     if new_status != status:
