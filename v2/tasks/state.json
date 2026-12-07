@@ -1,4 +1,19 @@
 {
+  "section2_youtube_live_relay_20261207": {
+    "title": "YouTube canlı yayın aktarıcısı",
+    "status": "planned",
+    "section": 2,
+    "start_after": [
+      "section1_acceptance",
+      "explicit_owner_order_for_section2"
+    ],
+    "scope": "Aktarım yetkisi doğrulanmış YouTube canlı yayınları için sabit HTTPS M3U/HLS adresi",
+    "acceptance": [
+      "Yayın adresi yenileme",
+      "Kesinti sonrası toparlanma",
+      "Gerçek İBO Player oynatma testi"
+    ]
+  },
   "permanent_memory_constitution": {
     "title": "DEĞİŞTİRİLEMEZ KALICI HAFIZA ANAYASASI",
     "version": "2026-12-04",
