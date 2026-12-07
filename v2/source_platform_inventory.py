@@ -14,7 +14,7 @@ from .source_metadata_adapters import CATALOGUE_REPOSITORIES
 from .source_pages_setup import FIXTURES as PAGES_FIXTURES
 from .source_setup_metadata_search import (
     FIXTURES as METADATA_FIXTURES, SCOPE as METADATA_SCOPE, REPOSITORY_SETUP_PROVIDERS,
-    operation_for, outcome_for,
+    operation_for, outcome_for, ACCESS_RECHECK_PROVIDERS, RECHECK_RECEIPT, PAGURE_ARCHIVE,
 )
 from .source_setup_pinned_file import validated_statuses as verified_pinned_file
 
@@ -119,6 +119,13 @@ def verified_metadata_operations(receipt):
                 and (row["status"] != outcome_for(provider)
                      or not re.fullmatch(r"[a-f0-9]{64}", str(row.get("sha256"))))):
             raise ValueError("Successful source receipt must match its operation and digest")
+        if row["status"] in {"RATE_LIMITED", "COOLDOWN_ACTIVE"}:
+            deadline = row.get("retry_not_before")
+            if type(deadline) is not int or deadline <= 0:
+                raise ValueError("Invalid source cooldown receipt")
+        if row["status"] == "RETIRED_STATIC" and (
+                provider != "pagure" or row.get("requests") != 0 or row.get("archive_reference") != PAGURE_ARCHIVE):
+            raise ValueError("Invalid retired provider receipt")
         outcomes[provider] = {
             "operation": operation, "status": row["status"],
             **({"http_status": row["http_status"]} if "http_status" in row else {}),
@@ -156,6 +163,10 @@ def inventory(platforms=None, catalogues=None, receipts=None):
     if repository_setup.keys() != REPOSITORY_SETUP_PROVIDERS.keys():
         raise ValueError("Wrong bounded repository setup fixtures")
     repository_setup = {REPOSITORY_SETUP_PROVIDERS[key]: value for key, value in repository_setup.items()}
+    recheck = verified_metadata_operations(read(RECHECK_RECEIPT))
+    if recheck.keys() != ACCESS_RECHECK_PROVIDERS.keys():
+        raise ValueError("Wrong bounded provider access recheck fixtures")
+    recheck = {ACCESS_RECHECK_PROVIDERS[key]: value for key, value in recheck.items()}
     pinned_file = verified_pinned_file(read(PINNED_FILE_RECEIPT))
     ids, fixtures, rows = set(), set(), []
     for row in platforms:
@@ -180,6 +191,7 @@ def inventory(platforms=None, catalogues=None, receipts=None):
             **({"publisher_link_evidence": publisher_links} if key in {"official-broadcasters", "youtube"} else {}),
             **({"fixed_metadata_operation": metadata_operations[key]} if key in metadata_operations else {}),
             **({"repository_setup_operation": repository_setup[key]} if key in repository_setup else {}),
+            **({"fixed_access_recheck": recheck[key]} if key in recheck else {}),
             **({"pinned_file_status": pinned_file[key]} if key in pinned_file else {}),
             "channel_search_verified": False,
         })

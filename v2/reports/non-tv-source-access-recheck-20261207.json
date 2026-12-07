@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "scope": "FIXED_NON_TV_SOURCE_METADATA_OPERATIONS",
+  "checked_at": "2026-12-07T18:59:32+00:00",
+  "results": [
+    {
+      "provider": "codeberg",
+      "item": 3,
+      "endpoint": "https://codeberg.org/api/v1/repos/search?q=forgejo&limit=20",
+      "expected_identity": "forgejo/forgejo",
+      "operation": "METADATA_SEARCH",
+      "requests": 1,
+      "http_status": 429,
+      "status": "RATE_LIMITED",
+      "retry_not_before": 1796670033
+    },
+    {
+      "provider": "bitbucket-project",
+      "item": 5,
+      "endpoint": "https://api.bitbucket.org/2.0/repositories/atlassianlabs/atlassian-connect-play-scala",
+      "expected_identity": "atlassianlabs/atlassian-connect-play-scala",
+      "operation": "PROJECT_IDENTITY",
+      "requests": 1,
+      "status": "FIXED_PROJECT_IDENTITY_OK",
+      "sha256": "436a53557c36b25db09b3458e53a4f4fc9219a311d605cac9685c7ddee3fc39b"
+    },
+    {
+      "provider": "pagure",
+      "item": 6,
+      "endpoint": "https://pagure.io/api/0/pagure",
+      "expected_identity": "pagure",
+      "operation": "PROJECT_IDENTITY",
+      "status": "RETIRED_STATIC",
+      "requests": 0,
+      "archive_reference": "https://docs.pagure.org/"
+    }
+  ],
+  "channel_search_ran": false,
+  "media_requested": false,
+  "playlist_modified": false,
+  "full_provider_coverage_verified": false,
+  "batch_ended_at": "2026-12-07T19:00:21+00:00"
+}

@@ -1,4 +1,22 @@
 {
+  "package1_access_recheck_20261207": {
+    "items": [
+      3,
+      5,
+      6
+    ],
+    "status": "partial",
+    "evidence": "v2/reports/non-tv-source-access-recheck-20261207.json",
+    "results": {
+      "codeberg": "RATE_LIMITED",
+      "bitbucket": "FIXED_PROJECT_IDENTITY_OK",
+      "pagure": "RETIRED_STATIC",
+      "gitflic": "HTTP_403",
+      "gitverse": "REPOSITORY_READ_TOKEN_REQUIRED"
+    },
+    "channel_search_ran": false,
+    "playlist_modified": false
+  },
   "package1_integrated_source_contracts_20261207": {
     "items": [
       11,

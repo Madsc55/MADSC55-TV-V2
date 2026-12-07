@@ -101,7 +101,7 @@ def acceptance():
     def summary(provider):
         row = rows[provider]
         keys = ("setup_fixture_status", "connection_fixture_status", "fixed_metadata_operation",
-                "repository_setup_operation", "pages_deployment_status", "pinned_file_status")
+                "repository_setup_operation", "pages_deployment_status", "pinned_file_status", "fixed_access_recheck")
         return {key: row[key] for key in keys if key in row}
 
     groups = [
