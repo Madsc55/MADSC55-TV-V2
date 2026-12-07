@@ -281,6 +281,11 @@ def operate(data, command, statuses=None):
     header, buckets, labels = grouped(data)
     original_counts = {k: len(v) for k, v in buckets.items()}
     before = {labels[k]: count for k, count in original_counts.items()}
+    if "sort_after" in command:
+        if (command["sort_after"] is not True or action not in {"copy", "move", "archive", "remove"}
+                or key(command.get("target", "")) != key("ULUSAL-HEPSİ")
+                or not command.get("request", "").startswith("OWNER_DIRECT_COMMAND:")):
+            raise ValueError("Combined sort requires an explicit owner national copy or move")
     if "sort_alphabetical" in command:
         if action != "reorder" or command["sort_alphabetical"] is not True:
             raise ValueError("Invalid alphabetical reorder")
@@ -394,6 +399,8 @@ def operate(data, command, statuses=None):
     changed_counts = {g for g, rows in buckets.items() if len(rows) != original_counts[g]}
     if action in {"move", "archive", "remove"}:
         sort_managed_archive_buckets(buckets, {target_id, *(g for g, _, _ in selected)})
+    if command.get("sort_after") is True:
+        buckets[target_id] = sorted(buckets[target_id], key=archive_sort_key)
     rebuilt, after = _retag_and_recount(
         buckets, labels, groups=None if action == "recount" else changed_counts)
     output = header + b"".join(rebuilt)
