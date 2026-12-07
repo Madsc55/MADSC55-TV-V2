@@ -179,11 +179,21 @@ def github():
             name = item.get("full_name", "")
             if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+",name) or item.get("private") or item.get("archived"):
                 continue
-            branch = quote(item.get("default_branch") or "main",safe="")
+            default_branch = item.get("default_branch") or "main"
+            if not isinstance(default_branch, str):
+                failures["search:INVALID_DEFAULT_BRANCH"] += 1
+                continue
+            branch = quote(default_branch,safe="")
             attempted += 1
             try:
                 doc = get_json("https://api.github.com/repos/"+name+"/git/trees/"+branch+"?recursive=1")
-                paths = [x["path"] for x in doc["tree"] if x.get("type")=="blob" and re.search(r"(?i)\.(m3u8?|txt)$",x.get("path",""))]
+                paths = []
+                for entry in doc["tree"]:
+                    if not isinstance(entry, dict) or not isinstance(entry.get("path"), str):
+                        failures["tree:INVALID_TREE_ROW"] += 1
+                        continue
+                    if entry.get("type") == "blob" and re.search(r"(?i)\.(m3u8?|txt)$", entry["path"]):
+                        paths.append(entry["path"])
                 if doc.get("truncated"):
                     failures["tree:TRUNCATED"] += 1
             except Exception as exc:
