@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "scope": "GITLAB_PUBLIC_REPOSITORY_FIXTURE_ONLY",
+  "checked_at": "2026-12-07T16:15:53+00:00",
+  "status": "PASS",
+  "results": [
+    {
+      "check": "public_repository_identity",
+      "status": "PASS",
+      "sha256": "9ef4bd6faed0c27de7486e210478bdceea10a505b0207bab085c68ac34902b83"
+    },
+    {
+      "check": "bind_file_revision_and_digest",
+      "status": "PASS",
+      "sha256": "4c929f55ee26dd36495cb1a37a6219fdbf804cfbd0cad54b769e140114386589"
+    },
+    {
+      "check": "read_pinned_repository_file",
+      "status": "PASS",
+      "sha256": "c96342e8c3e4060dd75a25a9c6d3ecd59c414f73f6e08743e37d68a9829d816d"
+    }
+  ],
+  "fixture_revision": "94fb16c2ce800c55817240fc25ef11fa2316cc72",
+  "global_snippet_listing_verified": false,
+  "channel_discovery_ran": false,
+  "media_requested": false,
+  "playlist_modified": false
+}
