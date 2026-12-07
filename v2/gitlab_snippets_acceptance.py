@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Read-only, bounded acceptance for GitLab.com sources during non-TV setup."""
+import argparse
+import datetime as dt
+import hashlib
+import json
+import os
+import re
+from urllib.error import HTTPError
+from urllib.request import build_opener, Request
+
+from v2.source_provider_setup import NoRedirect
+
+ROOT = "https://gitlab.com/api/v4"
+PROJECT = ROOT + "/projects/gitlab-org%2Fgitlab"
+PUBLIC = ROOT + "/snippets/public?per_page=1"
+LIMIT = 256 * 1024
+DIGEST = re.compile(r"[0-9a-f]{64}")
+SNIPPET = re.compile(re.escape(ROOT) + r"/snippets/[1-9][0-9]{0,15}(?:/raw)?")
+
+
+def read_endpoint(url, *, token=None):
+    if url not in (PROJECT, PUBLIC) and not SNIPPET.fullmatch(url):
+        raise ValueError("Unregistered GitLab API endpoint")
+    headers = {"Accept": "application/json, text/plain, application/octet-stream",
+               "User-Agent": "MADSC55-TV-V2 GitLab source acceptance"}
+    if token is not None:
+        if url == PROJECT or not re.fullmatch(r"[!-~]{1,512}", token):
+            raise ValueError("Unexpected GitLab credential")
+        headers["PRIVATE-TOKEN"] = token
+    req = Request(url, headers=headers, method="GET")
+    with build_opener(NoRedirect()).open(req, timeout=10) as response:
+        return response.headers.get_content_type(), response.read(LIMIT + 1)
+
+
+def observe(*, token=None, fixture_id=None, fixture_sha256=None, reader=read_endpoint):
+    """Check repository identity, a bounded public window and an approved public fixture."""
+    if (fixture_id is None) != (fixture_sha256 is None):
+        raise ValueError("A fixture ID and its expected SHA-256 must be supplied together")
+    if fixture_id is not None and (type(fixture_id) is not int or not 1 <= fixture_id < 10**16
+                                   or not isinstance(fixture_sha256, str) or not DIGEST.fullmatch(fixture_sha256)):
+        raise ValueError("Invalid fixed fixture")
+    rows = []
+
+    def step(name, url, expected, validate, *, credential=None):
+        try:
+            kind, body = reader(url, token=credential)
+            if not body or len(body) > LIMIT:
+                raise ValueError("Response exceeds fixture bounds")
+            if expected == "json":
+                if kind != "application/json" and not kind.endswith("+json"):
+                    raise ValueError("Expected JSON")
+                value = json.loads(body)
+            else:
+                if kind not in {"text/plain", "application/octet-stream"}:
+                    raise ValueError("Expected download bytes")
+                value = body
+            if not validate(value):
+                raise ValueError("Response did not prove the operation")
+            rows.append(dict(check=name, status="PASS", sha256=hashlib.sha256(body).hexdigest()))
+            return True
+        except HTTPError as exc:
+            rows.append(dict(check=name, status="BLOCKED", reason=f"HTTP_{exc.code}"))
+            exc.close()
+        except (OSError, ValueError, TypeError, KeyError):
+            rows.append(dict(check=name, status="BLOCKED", reason="RESPONSE_NOT_VERIFIED"))
+        return False
+
+    def public_sample(doc):
+        return (isinstance(doc, list) and len(doc) == 1 and isinstance(doc[0], dict)
+                and type(doc[0].get("id")) is int and doc[0]["id"] > 0
+                and doc[0].get("visibility") == "public")
+
+    # Anonymous GitLab.com metadata can omit "archived". This checks only the
+    # expected public identity, not full discovery eligibility.
+    project_ok = step("public_repository_identity", PROJECT, "json", lambda doc:
+                      isinstance(doc, dict) and doc.get("path_with_namespace") == "gitlab-org/gitlab"
+                      and doc.get("id") == 278964 and doc.get("visibility") == "public"
+                      and doc.get("archived", False) is False)
+    if not token:
+        rows.append(dict(check="public_snippets_listing", status="BLOCKED", reason="READ_API_CREDENTIAL_REQUIRED"))
+    elif project_ok and step("public_snippets_listing", PUBLIC, "json", public_sample, credential=token):
+        if fixture_id is None:
+            rows.append(dict(check="approved_public_snippet", status="BLOCKED", reason="FIXTURE_REQUIRED"))
+        else:
+            url = ROOT + "/snippets/" + str(fixture_id)
+            if step("approved_public_snippet", url, "json",
+                    lambda doc: isinstance(doc, dict) and type(doc.get("id")) is int
+                    and doc["id"] == fixture_id and doc.get("visibility") == "public", credential=token):
+                step("raw_matches_approved_sha256", url + "/raw", "raw",
+                     lambda body: hashlib.sha256(body).hexdigest() == fixture_sha256, credential=token)
+
+    return dict(schema=1, scope="GITLAB_NON_TV_SOURCE_OPERATIONS_ONLY",
+                checked_at=dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+                status="PASS" if len(rows) == 4 and all(r["status"] == "PASS" for r in rows) else "BLOCKED",
+                results=rows, channel_discovery_ran=False, media_requested=False, playlist_modified=False)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--public-fixture-id", type=int)
+    parser.add_argument("--fixture-sha256")
+    args = parser.parse_args()
+    try:
+        report = observe(token=os.getenv("GITLAB_READ_API_TOKEN"),
+                         fixture_id=args.public_fixture_id, fixture_sha256=args.fixture_sha256)
+    except ValueError as exc:
+        parser.error(str(exc))
+    print(json.dumps(report, indent=2, ensure_ascii=False))
+    raise SystemExit(0 if report["status"] == "PASS" else 2)
