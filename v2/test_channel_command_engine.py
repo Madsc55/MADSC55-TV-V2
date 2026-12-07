@@ -34,6 +34,32 @@ def names_in(raw, group):
 
 
 class ChannelCommandEngineTests(unittest.TestCase):
+    def test_exact_four_backup_duplicate_removal(self):
+        from channel_command_engine import OWNER_FOUR_DUPLICATES_REQUEST, OWNER_FOUR_DUPLICATES_NAMES
+        from main_actions_security_gate import safe_exact_four_backup_duplicates
+        label = "🗂️ YEDEKLER (1379)"
+        def row(name, suffix):
+            return f'#EXTINF:-1 group-title="{label}",{name}\nhttps://sample.test/{suffix}\n'.encode()
+        rows = [row(name, i) for i, name in enumerate(OWNER_FOUR_DUPLICATES_NAMES)]
+        unique = [row(f"Unique {i}", i+10) for i in range(1371)]
+        other = split_records(SAMPLE)[1][0]
+        raw = b"#EXTM3U\n" + other + b"".join(rows + rows + unique)
+        out, statuses, report = run(raw, "recount", remove_four_exact_backup_duplicates=True,
+                                    request=OWNER_FOUR_DUPLICATES_REQUEST)
+        before, after = split_records(raw)[1], split_records(out)[1]
+        spec = {"request": OWNER_FOUR_DUPLICATES_REQUEST, "channels": OWNER_FOUR_DUPLICATES_NAMES}
+        self.assertEqual(report["deleted"], 4)
+        self.assertEqual(len(after), 1376)
+        self.assertEqual(after[0], other)
+        self.assertEqual(set(map(record_url, before)), set(map(record_url, after)))
+        self.assertTrue(safe_exact_four_backup_duplicates(before, after, spec))
+        self.assertFalse(safe_exact_four_backup_duplicates(before, after[:-1], spec))
+        self.assertFalse(safe_exact_four_backup_duplicates(before, after, {**spec, "request": "other"}))
+        with self.assertRaises(ValueError):
+            run(raw, "recount", remove_four_exact_backup_duplicates=True, request="other")
+        with self.assertRaises(ValueError):
+            run(out, "recount", remove_four_exact_backup_duplicates=True, request=OWNER_FOUR_DUPLICATES_REQUEST)
+
     def test_owner_copy_and_sort_one_transaction(self):
         raw = SAMPLE.replace(b'#EXTM3U\n', '#EXTM3U\n#EXTINF:-1 group-title="ULUSAL-HEPSİ (1)",Z Existing\nhttps://sample.test/national\n'.encode())
         out, _, report = run(raw, "copy", source="HABER", target="ULUSAL-HEPSİ",
@@ -93,6 +119,40 @@ class ChannelCommandEngineTests(unittest.TestCase):
                 for i, name in enumerate(names)]
         self.assertEqual(sorted(range(len(rows)), key=lambda i: archive_sort_key(rows[i])),
                          [6, 7, 5, 4, 2, 3, 1, 8, 0])
+
+    def test_status_markers_do_not_affect_order_or_record_bytes(self):
+        from channel_command_engine import foreign_archive_sort_key
+        names = ["❌ Zulu", "🟠 Alpha", "🔵 Beta", "Alpha", "🟡 9 Test"]
+        records = [f'#EXTINF:-1 group-title="YEDEKLER (5)",{name}\nhttps://sample.test/m{i}\n'.encode() for i, name in enumerate(names)]
+        self.assertEqual(sorted(range(4), key=lambda i: archive_sort_key(records[i])), [1, 3, 2, 0])
+        self.assertEqual(sorted(range(5), key=lambda i: foreign_archive_sort_key(records[i])), [4, 1, 3, 2, 0])
+        raw = SAMPLE.replace(b"https://sample.test/4\n", b"https://sample.test/4\n" + b"".join(records))
+        out, _, _ = run(raw, "reorder", source="YEDEKLER", sort_alphabetical=True)
+        self.assertEqual(Counter(split_records(raw)[1]), Counter(split_records(out)[1]))
+        self.assertEqual(grouped(out)[1][key("YEDEKLER")], sorted(grouped(raw)[1][key("YEDEKLER")], key=archive_sort_key))
+        for group in ("ANA ARŞİV", "TÜRK ARŞİVİ", "YABANCI ARŞİVİ"):
+            result, _, _ = run(raw, "reorder", source=group, sort_alphabetical=True)
+            self.assertEqual(Counter(split_records(raw)[1]), Counter(split_records(result)[1]))
+
+    def test_owner_status_cleanup_preserves_metadata_and_sorts_all_archives(self):
+        from main_actions_security_gate import safe_archive_status_cleanup
+        from channel_command_engine import clean_and_sort_archive_records
+        raw = SAMPLE.replace(b",TRT 1", ",❌ TRT 1".encode()).replace(b",TRT 2", ",🟠 TRT 2".encode()).replace(b",TRT 3", ",🔵 TRT 3".encode())
+        raw = raw.replace(b",Turkish abroad", ",🟡 9 Test".encode())
+        out, statuses, report = run(raw, "reorder", clean_archive_status_prefixes=True,
+                                   request="OWNER_DIRECT_COMMAND: remove colored status prefixes")
+        self.assertEqual(names_in(out, "YEDEKLER"), ["Sözlü TV", "TRT 1", "TRT 2", "TRT 3"])
+        self.assertEqual(names_in(out, "YABANCI ARŞİVİ"), ["9 Test"])
+        before, after = split_records(raw)[1], split_records(out)[1]
+        spec = {"request": "OWNER_DIRECT_COMMAND: cleanup", "channels": report["selected"]}
+        self.assertTrue(safe_archive_status_cleanup(before, after, spec))
+        self.assertFalse(safe_archive_status_cleanup(before, after[:-1], spec))
+        self.assertFalse(safe_archive_status_cleanup(before, after, {**spec, "request": "other"}))
+        self.assertEqual(clean_and_sort_archive_records(after), after)
+        self.assertEqual(Counter(map(record_url, before)), Counter(map(record_url, after)))
+        self.assertEqual(statuses, {})
+        with self.assertRaises(ValueError):
+            run(raw, "reorder", clean_archive_status_prefixes=True)
 
     def test_sorting_repairs_only_managed_archive_order(self):
         extra = '#EXTINF:-1 group-title="TÜRK ARŞİVİ (424)",A Kanal\nhttps://sample.test/z\n'.encode()
@@ -184,7 +244,7 @@ class ChannelCommandEngineTests(unittest.TestCase):
     def test_move_consecutive_backup_range_to_archive_without_loss(self):
         out, _, report = run(SAMPLE, "move", source="YEDEKLER",
                              target="ANA ARŞİV", range={"start": 2, "end": 3})
-        self.assertEqual(names_in(out, "YEDEKLER"), ["TRT 1", "Sözlü TV"])
+        self.assertEqual(names_in(out, "YEDEKLER"), ["Sözlü TV", "TRT 1"])
         self.assertEqual(names_in(out, "ANA ARŞİV"), ["Archived A", "TRT 2", "TRT 3"])
         self.assertEqual(report["before_total"], report["after_total"])
         self.assertEqual(report["deleted"], 0)
@@ -215,6 +275,18 @@ class ChannelCommandEngineTests(unittest.TestCase):
                          target="TÜRK ARŞİVİ", channels=["Turkish abroad"])
         self.assertEqual(names_in(out, "TÜRK ARŞİVİ"), ["Turkish A", "Turkish abroad"])
         self.assertEqual(names_in(out, "YABANCI ARŞİVİ"), ["Foreign B"])
+
+    def test_transfer_sorts_backups_and_foreign_in_same_transaction(self):
+        raw = SAMPLE + ('#EXTINF:-1 group-title="YABANCI ARŞİVİ (284)",9 Test\nhttps://sample.test/x2\n'
+                        '#EXTINF:-1 group-title="YABANCI ARŞİVİ (284)",Alpha\nhttps://sample.test/x3\n').encode()
+        out, _, report = run(raw, "move", source="YABANCI ARŞİVİ",
+                             target="YEDEKLER", channels=["Turkish abroad"])
+        self.assertEqual(names_in(out, "YEDEKLER"), ["Sözlü TV", "TRT 1", "TRT 2", "TRT 3", "Turkish abroad"])
+        self.assertEqual(names_in(out, "YABANCI ARŞİVİ"), ["9 Test", "Alpha"])
+        self.assertEqual(report["before_total"], report["after_total"])
+        self.assertEqual(Counter(map(record_url, split_records(raw)[1])),
+                         Counter(map(record_url, split_records(out)[1])))
+        self.assertEqual(grouped(raw)[1][key("FAVORİLER 1")], grouped(out)[1][key("FAVORİLER 1")])
 
     def test_archive_from_news_preserves_url_and_count(self):
         out, _, report = run(SAMPLE, "archive", source="HABER",

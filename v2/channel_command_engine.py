@@ -48,11 +48,15 @@ def record_name(record):
     return head.rsplit(",", 1)[1].strip()
 
 
-# This policy belongs only to the two owner-managed archives. A–Z sorting
-# never changes a title or stream and never applies to the foreign archive.
+# Owner policy: every transfer keeps affected archives and backups alphabetical.
+# Sorting never changes titles, streams, or unrelated categories.
 MANAGED_ARCHIVES = frozenset(key(n) for n in ("ANA ARŞİV", "TÜRK ARŞİVİ"))
+ALPHABETICAL_TRANSFER_GROUPS = MANAGED_ARCHIVES | {key("YEDEKLER"), key("YABANCI ARŞİVİ")}
 _TURKISH_ORDER = {c: i for i, c in enumerate("abcçdefgğhıijklmnoöpqrsştuüvwxyz")}
 _ARCHIVE_DISPLAY = re.compile(rb'^(?:[^",]|"[^"]*")*,(.*)$')
+
+
+_STATUS_PREFIX = re.compile(r"^[\s❌❎✅🔴🟠🟡🔵🟢🟣🟤⚪⚫🟥🟨🟦\ufe0f]+")
 
 
 def archive_sort_key(record):
@@ -60,14 +64,78 @@ def archive_sort_key(record):
     match = _ARCHIVE_DISPLAY.match(header)
     if not match:
         raise ValueError("Archive record has no display name")
-    title = unicodedata.normalize("NFC", match[1].decode("utf-8"))
+    title = _STATUS_PREFIX.sub("", unicodedata.normalize("NFC", match[1].decode("utf-8")))
     title = title.translate(str.maketrans({"I": "ı", "İ": "i"})).casefold()
-    # Ignore punctuation/case and compare digit runs numerically. Stable
-    # sorting preserves relative position when two displayed keys are equal.
     tokens = re.findall(r"\d+|[^\W\d_]", title)
     return tuple((0, int(token)) if token.isdecimal() else
                  (1, _TURKISH_ORDER[token]) if token in _TURKISH_ORDER else
                  (2, token) for token in tokens)
+
+
+def foreign_archive_sort_key(record):
+    return archive_sort_key(record)
+
+
+def category_sort_key(group):
+    return archive_sort_key
+
+
+_REMOVABLE_STATUS_PREFIX = re.compile(r"^(?:[ \t]*[❌❎🔴🟠🟡🔵🟥🟨🟦]\ufe0f?)+[ \t]*")
+
+
+def remove_display_status_prefix(record):
+    head, sep, tail = record.partition(b"\n")
+    match = _ARCHIVE_DISPLAY.match(head.rstrip(b"\r"))
+    if not match:
+        raise ValueError("Missing channel name")
+    title = match[1].decode("utf-8")
+    cleaned = _REMOVABLE_STATUS_PREFIX.sub("", title)
+    if not cleaned.strip():
+        raise ValueError("Empty channel name after status removal")
+    return head[:match.start(1)] + cleaned.encode("utf-8") + head[match.end(1):] + sep + tail
+
+
+def clean_and_sort_archive_records(records):
+    buckets = {}
+    for record in records:
+        group = key(category(record))
+        if group in ALPHABETICAL_TRANSFER_GROUPS:
+            buckets.setdefault(group, []).append(remove_display_status_prefix(record))
+    ordered = {group: iter(sorted(rows, key=archive_sort_key)) for group, rows in buckets.items()}
+    return [next(ordered[group]) if group in ordered else record
+            for record in records for group in [key(category(record))]]
+
+
+OWNER_FOUR_DUPLICATES_REQUEST = "OWNER_DIRECT_COMMAND: remove one byte-identical copy of each of the four confirmed YEDEKLER duplicates"
+OWNER_FOUR_DUPLICATES_NAMES = ["BRÜKSEL TÜRK", "LUYS TV (1080P)", "MinikaGo", "YOL TV"]
+
+def remove_four_exact_backup_duplicates(records):
+    """One-time owner scope: exactly four redundant byte-identical records."""
+    old_label = "🗂️ YEDEKLER (1379)"
+    new_label = "🗂️ YEDEKLER (1375)"
+    backups = [r for r in records if key(category(r)) == key("YEDEKLER")]
+    if len(backups) != 1379 or any(category(r) != old_label for r in backups):
+        raise ValueError("Unexpected backup inventory")
+    counts = Counter(backups)
+    duplicates = [r for r, count in counts.items() if count > 1]
+    if (len(duplicates) != 4 or any(counts[r] != 2 for r in duplicates)
+            or Counter(map(record_name, duplicates)) != Counter(OWNER_FOUR_DUPLICATES_NAMES)):
+        raise ValueError("Exact duplicate scope changed")
+    seen = set()
+    output = []
+    for r in records:
+        if category(r) == old_label:
+            if r in seen and r in duplicates:
+                continue
+            seen.add(r)
+            head, sep, tail = r.partition(b"\n")
+            head = head.replace(('group-title="' + old_label + '"').encode(),
+                                ('group-title="' + new_label + '"').encode(), 1)
+            r = head + sep + tail
+        output.append(r)
+    if len(output) != len(records) - 4:
+        raise ValueError("Unexpected deletion count")
+    return output
 
 
 def sort_managed_archive_buckets(buckets, touched):
@@ -281,28 +349,45 @@ def operate(data, command, statuses=None):
     header, buckets, labels = grouped(data)
     original_counts = {k: len(v) for k, v in buckets.items()}
     before = {labels[k]: count for k, count in original_counts.items()}
+    if "remove_four_exact_backup_duplicates" in command:
+        if (action != "recount" or command["remove_four_exact_backup_duplicates"] is not True
+                or command.get("request") != OWNER_FOUR_DUPLICATES_REQUEST
+                or set(command) - {"action", "remove_four_exact_backup_duplicates", "request", "expected_sha256", "expected_git_blob_sha"}):
+            raise ValueError("Exact owner authorization required")
+        _, records = split_records(data)
+        updated = remove_four_exact_backup_duplicates(records)
+        after = dict(before)
+        after[labels[key("YEDEKLER")]] = 1375
+        return header + b"".join(updated), dict(statuses or {}), {
+            "action": action, "selected": OWNER_FOUR_DUPLICATES_NAMES,
+            "before": before, "after": after, "before_total": len(records),
+            "after_total": len(updated), "deleted": 4,
+        }
     if "sort_after" in command:
         if (command["sort_after"] is not True or action not in {"copy", "move", "archive", "remove"}
                 or key(command.get("target", "")) != key("ULUSAL-HEPSİ")
                 or not command.get("request", "").startswith("OWNER_DIRECT_COMMAND:")):
             raise ValueError("Combined sort requires an explicit owner national copy or move")
+    if "clean_archive_status_prefixes" in command:
+        if (action != "reorder" or command["clean_archive_status_prefixes"] is not True
+                or any(k in command for k in ("source", "target", "channels", "range", "position", "sort_alphabetical"))
+                or not command.get("request", "").startswith("OWNER_DIRECT_COMMAND:")):
+            raise ValueError("Explicit owner authorization required for archive status cleanup")
+        _, records = split_records(data)
+        updated = clean_and_sort_archive_records(records)
+        return header + b"".join(updated), dict(statuses or {}), {
+            "action": action, "selected": ["All four archive categories: remove status prefixes and sort"],
+            "before": before, "after": before, "before_total": len(records),
+            "after_total": len(updated), "deleted": 0,
+        }
     if "sort_alphabetical" in command:
         if action != "reorder" or command["sort_alphabetical"] is not True:
             raise ValueError("Invalid alphabetical reorder")
-        if key(command.get("source", "")) != key("YABANCI ARŞİVİ") or "channels" in command or "range" in command or "position" in command or "target" in command:
-            raise ValueError("Alphabetical reorder requires only the foreign archive source")
-        import unicodedata
-        def sort_key(record):
-            name = record_name(record).strip()
-            folded = "".join(c for c in unicodedata.normalize("NFKD", name.casefold()) if not unicodedata.combining(c))
-            folded = folded.lstrip()
-            first = next((c for c in folded if c.isalnum()), "")
-            rank = 2 if first.isdigit() else (0 if first and first.isalpha() else 1)
-            natural = tuple((1, int(x)) if x.isdecimal() else (0, x) for x in re.split(r"(\d+)", folded) if x)
-            return rank, natural
+        if key(command.get("source", "")) not in ALPHABETICAL_TRANSFER_GROUPS or any(k in command for k in ("channels", "range", "position", "target")):
+            raise ValueError("Alphabetical reorder requires one archive or backup source")
         target_id = lookup_category(command["source"], buckets)
         original = list(buckets[target_id])
-        buckets[target_id] = sorted(original, key=sort_key)
+        buckets[target_id] = sorted(original, key=category_sort_key(target_id))
         output = header + b"".join(record for records in buckets.values() for record in records)
         if Counter(split_records(data)[1]) != Counter(split_records(output)[1]):
             raise ValueError("Alphabetical reorder changed records")
@@ -398,7 +483,9 @@ def operate(data, command, statuses=None):
         buckets[backups_id] = [rename_backup_display(rec) for rec in buckets[backups_id]]
     changed_counts = {g for g, rows in buckets.items() if len(rows) != original_counts[g]}
     if action in {"move", "archive", "remove"}:
-        sort_managed_archive_buckets(buckets, {target_id, *(g for g, _, _ in selected)})
+        touched = {target_id, *(g for g, _, _ in selected)}
+        for group in ALPHABETICAL_TRANSFER_GROUPS.intersection(touched, buckets):
+            buckets[group] = sorted(buckets[group], key=category_sort_key(group))
     if command.get("sort_after") is True:
         buckets[target_id] = sorted(buckets[target_id], key=archive_sort_key)
     rebuilt, after = _retag_and_recount(
@@ -533,7 +620,7 @@ def run_cli():
         PLAYLIST.write_bytes(updated)
         authorized = {
             "base_sha256": checksum(old), "result_sha256": checksum(updated),
-            "operation": ("rename" if request["action"] == "recount" and request.get("format_backup_names") is True
+            "operation": ("remove" if request.get("remove_four_exact_backup_duplicates") is True else "rename" if request.get("clean_archive_status_prefixes") is True or (request["action"] == "recount" and request.get("format_backup_names") is True)
                           else {"recount": "category", "archive": "move", "remove": "move", "add": "move", "restore": "move", "reorder": "reorder"}.get(
                               request["action"], request["action"])),
             "request": request_text,

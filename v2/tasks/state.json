@@ -1,13 +1,59 @@
 {
-  "package3_owner_proposal_record_boundaries_20261207": {
-    "items": [29, 30, 32],
-    "status": "offline_regression_passed",
-    "evidence": "v2/test_owner_physical_pr.py",
-    "record_boundary_integrity_before_output": true,
+  "section1_first_bulk_acceptance_20261207": {
+    "base_commit": "d8af3ed0f1156a3d2d80ca9c7fbce5e53402c283",
+    "batch_pr": 1149,
+    "evidence": "v2/reports/section1-first-batch-evidence-20261207.json",
+    "package1_reviewed_items": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "package2_reviewed_items": [
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24
+    ],
+    "production_playlist_verified": true,
     "production_acceptance_complete": false,
-    "category_hide_or_restore_run": false,
+    "playlist_parts": 22,
+    "total_records": 18484,
+    "backup_count": 1375,
+    "status_markers_already_removed": 69,
+    "recognized_completed_substeps": [
+      "1154_SUPERSEDED_BY_1157",
+      "1073_HISTORICAL_IDENTITY_ONLY",
+      "903_OFFLINE_DNS_ISOLATION",
+      "1160_PR_AND_MAIN_CHECKS",
+      "FOUR_ARCHIVES_AND_BACKUP_FILE_READBACK"
+    ],
+    "remaining": [
+      "FULL_PROVIDER_SETUP_ACCEPTANCE",
+      "HISTORICAL_ARCHIVE_880_AUTHENTICATED_READBACK",
+      "GS_TV_KANAL_D2_CORRECTED_PHYSICAL_ACCEPTANCE",
+      "IBO_DEVICE_READBACK"
+    ],
     "channel_search_ran": false,
-    "playlist_changed": false
+    "playlist_changed": false,
+    "scheduler_enabled": false,
+    "section2_locked": true,
+    "epg_cancelled": true
   },
   "package3_exact_transfer_membership_20261207": {
     "items": [28],

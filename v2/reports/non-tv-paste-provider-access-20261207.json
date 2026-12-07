@@ -1,0 +1,27 @@
+{
+  "scope": "FIXED_PROVIDER_PUBLIC_DOC_OR_HOME_GET_ONLY",
+  "checked_at": "2026-12-07T23:39:53+00:00",
+  "results": [
+    {
+      "provider": "pastebin",
+      "url": "https://pastebin.com/doc_api",
+      "method": "GET",
+      "error_type": "URLError"
+    },
+    {
+      "provider": "rentry",
+      "url": "https://rentry.co/",
+      "method": "GET",
+      "error_type": "URLError"
+    },
+    {
+      "provider": "dpaste",
+      "url": "https://dpaste.com/api/",
+      "method": "GET",
+      "error_type": "URLError"
+    }
+  ],
+  "credentials_used": false,
+  "paste_read_or_created": false,
+  "channel_search_ran": false
+}
