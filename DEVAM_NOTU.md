@@ -1,5 +1,7 @@
 Warning: truncated output (original token count: 88279)
 
+**Paket 1, maddeler 4 ve 6:** Gitea ve Disroot Forgejo’da sabit, kuruluşla sınırlı depo araması; Framagit’te sabit açık proje kimliği doğrulandı. Bu üç kontrol kaynak kurulum kanıtıdır; genel kaynak kabulü veya kanal araması değildir. [Doğrulama kaydı](v2/reports/non-tv-repository-source-checks-20261207.json).
+
 **Paket 1, maddeler 6 ve 10:** Launchpad Ubuntu dağıtım kimliği doğrulandı. Aynı sabit yayın dışı dosya GitHub Raw, jsDelivr ve Statically üzerinden SHA-256 ile birebir doğrulandı. Bu, genel arama veya kanal keşfi kabulü değildir. Kanıt: [Launchpad](v2/reports/non-tv-launchpad-identity-20261207.json), [CDN karşılaştırması](v2/reports/non-tv-pinned-file-mirrors-20261207.json).
 
 **Paket 1, maddeler 3–7 (sabit yayın dışı kaynak kontrolleri):** Codeberg arama HTTP 429; bekleme kaydı tutuldu. Gitea beklenen depoyu döndürmedi, Gitee yanıtı doğrulanmadı, Pagure proje API’si HTTP 404. SourceForge 7-Zip proje kimliği ve Internet Archive sabit koleksiyon araması geçti. Bu kanıt sağlayıcıların tam kabulü veya kanal araması değildir. [Toplu kaynak kanıtı](v2/reports/non-tv-package1-metadata-20261207.json).

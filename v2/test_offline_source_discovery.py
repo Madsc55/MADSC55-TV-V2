@@ -179,3 +179,54 @@ class PinnedSourceSetupTests(unittest.TestCase):
         rows = [row for row in inventory()["platforms"] if "pinned_file_status" in row]
         self.assertEqual({row["id"] for row in rows}, {"github-raw", "jsdelivr", "statically"})
         self.assertFalse(any(row["channel_search_verified"] for row in rows))
+
+
+class OwnerScopedSetupTests(unittest.TestCase):
+    def test_scoped_search_checks_repo_and_owner_identity(self):
+        from v2 import source_setup_metadata_search as setup
+        for key, (owner_id, repo_id) in setup.OWNER_SEARCH.items():
+            with self.subTest(key=key):
+                _, endpoint, identity = setup.FIXTURES[key]
+                row = {"full_name": identity, "id": repo_id, "private": False, "archived": False,
+                       "owner": {"id": owner_id, "login": identity.split("/")[0]},
+                       "html_url": "https://example.invalid/never-follow"}
+                def read(url, *, max_bytes):
+                    self.assertEqual(url, endpoint)
+                    return "application/json", json.dumps({"ok": True, "data": [row]}).encode()
+                self.assertEqual(setup.observe((key,), reader=read)["results"][0]["status"], "FIXED_SEARCH_OK")
+                row["owner"]["id"] = owner_id + 1
+                self.assertEqual(setup.observe((key,), reader=read)["results"][0]["status"],
+                                 "EXPECTED_IDENTITY_NOT_OBSERVED")
+                row["owner"]["id"] = owner_id
+                row["archived"] = True
+                self.assertFalse(setup.exact_metadata(key, {"ok": True, "data": [row]}, identity))
+
+    def test_cooldown_shared_by_both_gitea_fixtures(self):
+        from v2 import source_setup_metadata_search as setup
+        def forbidden(*args, **kwargs):
+            self.fail("provider must not be contacted during cooldown")
+        for one, other in (("gitea-owned", "gitea"), ("gitea", "gitea-owned")):
+            row = setup.observe((one,), cooldowns={other: 150}, reader=forbidden, clock=lambda: 100)["results"][0]
+            self.assertEqual((row["status"], row["requests"]), ("COOLDOWN_ACTIVE", 0))
+        with self.assertRaises(ValueError):
+            setup.observe(("gitea", "gitea-owned"), reader=forbidden)
+
+    def test_fixed_framagit_identity_and_no_search_overstatement(self):
+        from v2 import source_setup_metadata_search as setup
+        from v2.source_platform_inventory import inventory, verified_metadata_operations
+        doc = {"id": 74147, "path_with_namespace": "framasoft/framaforms", "visibility": "public"}
+        def read(url, *, max_bytes):
+            return "application/json", json.dumps(doc).encode()
+        receipt = setup.observe(("framagit-project",), reader=read)
+        outcome = verified_metadata_operations(receipt)["framagit-project"]
+        self.assertEqual((outcome["operation"], outcome["status"]),
+                         ("PROJECT_IDENTITY", "FIXED_PROJECT_IDENTITY_OK"))
+        receipt["results"][0]["status"] = "FIXED_SEARCH_OK"
+        with self.assertRaises(ValueError):
+            verified_metadata_operations(receipt)
+        doc["visibility"] = "private"
+        self.assertEqual(setup.observe(("framagit-project",), reader=read)["results"][0]["status"],
+                         "EXPECTED_IDENTITY_NOT_OBSERVED")
+        rows = [r for r in inventory()["platforms"] if "repository_setup_operation" in r]
+        self.assertEqual({row["id"] for row in rows}, {"gitea", "disroot", "framagit"})
+        self.assertFalse(any(row["channel_search_verified"] for row in rows))

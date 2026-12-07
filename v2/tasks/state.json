@@ -1,4 +1,20 @@
 {
+  "package1_bounded_repository_setup_20261207": {
+    "items": [
+      4,
+      6
+    ],
+    "status": "partial",
+    "evidence": "v2/reports/non-tv-repository-source-checks-20261207.json",
+    "results": {
+      "gitea": "FIXED_SEARCH_OK",
+      "disroot": "FIXED_SEARCH_OK",
+      "framagit": "FIXED_PROJECT_IDENTITY_OK"
+    },
+    "full_provider_coverage_verified": false,
+    "channel_search_ran": false,
+    "playlist_modified": false
+  },
   "package1_pinned_source_acceptance_20261207": {
     "items": [
       6,
