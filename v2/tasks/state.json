@@ -1,4 +1,13 @@
 {
+  "github_gist_operational_acceptance_20261207": {
+    "number": 1,
+    "status": "completed",
+    "scope": "Fixed public GitHub/Gist source operations only",
+    "observed_checks": 6,
+    "evidence": "v2/reports/non-tv-github-gist-operational-acceptance-20261207.json",
+    "channel_discovery_acceptance": "deferred",
+    "playlist_modified": false
+  },
   "section2_youtube_live_relay_20261207": {
     "title": "YouTube canlı yayın aktarıcısı",
     "status": "planned",

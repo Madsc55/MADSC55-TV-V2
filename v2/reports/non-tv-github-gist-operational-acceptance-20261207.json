@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "checked_at": "2026-12-07T15:31:19+00:00",
+  "status": "PASS",
+  "scope": "FIXED_NON_TV_SOURCE_OPERATIONS_ONLY",
+  "channel_discovery_ran": false,
+  "media_requested": false,
+  "playlist_modified": false,
+  "results": [
+    {
+      "provider": "github",
+      "check": "exact_repository_search",
+      "endpoint": "https://api.github.com/search/repositories?q=repo%3Agithub%2Fgitignore&per_page=20",
+      "status": "PASS",
+      "sha256": "da18c4eada5078c74a54dae26ff7b9896928eb7eb79506af276fee38343cd863"
+    },
+    {
+      "provider": "github",
+      "check": "complete_tree",
+      "endpoint": "https://api.github.com/repos/github/gitignore/git/trees/main?recursive=1",
+      "status": "PASS",
+      "sha256": "9dfecdabd1a4714a22a6994b0134fc04a0750c75354f69a0d20b7691d06df2bd"
+    },
+    {
+      "provider": "github",
+      "check": "raw_matches_tree_blob",
+      "endpoint": "https://raw.githubusercontent.com/github/gitignore/main/Global/macOS.gitignore",
+      "status": "PASS",
+      "sha256": "7f5b14d9528c1aa2bf5f5071f6ef2bf41815282b14a2f7e0b0946c6c50d99c72"
+    },
+    {
+      "provider": "gist",
+      "check": "public_listing_shape",
+      "endpoint": "https://api.github.com/gists/public?per_page=1",
+      "status": "PASS",
+      "sha256": "edf1a608b8399de08a80546cb7f4b91b5d8c96be799dc6955ccc773d2b0367aa"
+    },
+    {
+      "provider": "gist",
+      "check": "known_public_gist_identity",
+      "endpoint": "https://api.github.com/gists/6cad326836d38bd3a7ae",
+      "status": "PASS",
+      "sha256": "20604c6a5239c3c0c5e7fb7dc7ba209b31ca03dcdbdca00abd75f4d1d8c5d8b5"
+    },
+    {
+      "provider": "gist",
+      "check": "pinned_raw_matches_metadata",
+      "endpoint": "https://gist.githubusercontent.com/octocat/6cad326836d38bd3a7ae/raw/db9c55113504e46fa076e7df3a04ce592e2e86d8/hello_world.rb",
+      "status": "PASS",
+      "sha256": "db85140c5f78d5e20cf11737b62e7c90c5021b9cda2a6935e0bf803f14079940"
+    }
+  ]
+}
