@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "checked_at": "2026-12-07T17:40:17+00:00",
+  "scope": "NON_TV_SOURCE_METADATA_IDENTITIES_ONLY",
+  "results": [
+    {
+      "provider": "launchpad-ubuntu-identity",
+      "status": "METADATA_IDENTITY_OK",
+      "metadata": {
+        "kind": "public_distribution",
+        "identifier": "https://api.launchpad.net/1.0/ubuntu"
+      }
+    }
+  ],
+  "channel_search_ran": false,
+  "stream_requested": false,
+  "search_adapter_acceptance_complete": false
+}

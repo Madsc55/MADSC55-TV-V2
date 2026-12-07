@@ -124,7 +124,8 @@
       "id": "launchpad",
       "fixture_id": "launchpad-ubuntu-identity",
       "family": "repository",
-      "target": "launchpad.net"
+      "target": "launchpad.net",
+      "metadata_identity_adapter_file": "v2/source_metadata_adapters.py"
     },
     {
       "id": "pagure",

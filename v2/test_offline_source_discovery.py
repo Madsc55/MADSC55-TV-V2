@@ -93,6 +93,23 @@ class FixedProviderIdentityTests(unittest.TestCase):
                 doc["private"] = True
                 self.assertEqual(verify(provider, read)["status"], "UNEXPECTED_METADATA")
 
+    def test_launchpad_fixed_distribution_and_mixed_scope(self):
+        from v2.source_metadata_adapters import verify, main
+        from io import StringIO
+        doc = {"self_link": "https://api.launchpad.net/1.0/ubuntu",
+               "name": "ubuntu", "resource_type_link": "https://api.launchpad.net/1.0/#distribution"}
+        def read(url):
+            self.assertEqual(url, doc["self_link"])
+            return "application/json", json.dumps(doc).encode()
+        self.assertEqual(verify("launchpad-ubuntu-identity", read)["status"], "METADATA_IDENTITY_OK")
+        doc["name"] = "other"
+        self.assertEqual(verify("launchpad-ubuntu-identity", read)["status"], "UNEXPECTED_METADATA")
+        with patch("sys.argv", ["verify", "--provider", "iptv-org", "--provider", "launchpad-ubuntu-identity"]), patch(
+                "v2.source_metadata_adapters.verify", return_value={"status": "METADATA_IDENTITY_OK"}), patch(
+                "sys.stdout", new_callable=StringIO) as output:
+            self.assertEqual(main(), 0)
+            self.assertEqual(json.loads(output.getvalue())["scope"], "MIXED_FIXED_METADATA_IDENTITIES_ONLY")
+
 
 class ConsolidatedProviderScopeTests(unittest.TestCase):
     def test_explicit_private_and_archived_projects_are_not_read(self):
@@ -118,3 +135,47 @@ class ConsolidatedProviderScopeTests(unittest.TestCase):
         from v2.discovery_34 import QUERIES
         additions = set(FEDERATED_QUERIES) - set(QUERIES)
         self.assertFalse(additions.intersection({"iptv", "m3u", "m3u8", "playlist", "live tv", "television"}))
+
+
+class PinnedSourceSetupTests(unittest.TestCase):
+    def test_exact_pinned_bytes_for_all_mirrors(self):
+        import hashlib
+        from v2 import source_setup_pinned_file as pinned
+        fixture = b"neutral file for offline validation"
+        with patch.object(pinned, "SHA256", hashlib.sha256(fixture).hexdigest()):
+            with patch.object(pinned, "read_fixture", side_effect=AssertionError("network requested")):
+                calls = []
+                def read(url, *, max_bytes):
+                    calls.append(url)
+                    self.assertEqual(max_bytes, pinned.MAX_BYTES)
+                    return "text/plain", fixture
+                report = pinned.observe(read)
+            self.assertEqual(calls, list(pinned.ENDPOINTS.values()))
+            self.assertEqual(pinned.validated_statuses(report), dict.fromkeys(pinned.ENDPOINTS, "PINNED_BYTES_OK"))
+            report["results"][0]["sha256"] = "0" * 64
+            with self.assertRaises(ValueError):
+                pinned.validated_statuses(report)
+
+    def test_failed_or_wrong_responses_do_not_stop_the_batch(self):
+        from urllib.error import HTTPError
+        from v2 import source_setup_pinned_file as pinned
+        replies = iter((HTTPError(next(iter(pinned.ENDPOINTS.values())), 429, "rate limited", {}, None),
+                        ("text/html", b"<html>not a file</html>"), ("text/plain", b"wrong bytes")))
+        def read(url, *, max_bytes):
+            reply = next(replies)
+            if isinstance(reply, HTTPError):
+                raise reply
+            return reply
+        report = pinned.observe(read)
+        self.assertEqual(list(pinned.validated_statuses(report).values()),
+                         ["HTTP_BLOCKED", "UNEXPECTED_RESPONSE", "CONTENT_MISMATCH"])
+        self.assertFalse(report["channel_search_ran"])
+        report["results"].pop()
+        with self.assertRaises(ValueError):
+            pinned.validated_statuses(report)
+
+    def test_published_receipt_is_visible_only_on_pinned_mirrors(self):
+        from v2.source_platform_inventory import inventory
+        rows = [row for row in inventory()["platforms"] if "pinned_file_status" in row]
+        self.assertEqual({row["id"] for row in rows}, {"github-raw", "jsdelivr", "statically"})
+        self.assertFalse(any(row["channel_search_verified"] for row in rows))
