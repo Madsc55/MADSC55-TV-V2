@@ -19,7 +19,7 @@ import urllib.error
 from v2.playlist_parts_manager import PLAYLIST, ROOT
 from v2.discovery_34_live_contract import probe_queries
 from v2.federated_m3u_source_discovery import discover_provider
-from v2.official_sites_discovery import select_official_sites
+from v2.official_sites_discovery import discover_target_sites
 from v2.stage1_metadata_refresh import fetch
 from v2.nonforeign_fresh_full import inventory, review
 from v2.yedekler_quality_review import get_quality_decoder
@@ -62,6 +62,8 @@ def gist_first():
     return result("OBSERVED" if checked and not errors else "INCOMPLETE",
                   gists_checked=checked, gist_sources_found=len(found),
                   gist_errors=len(errors),
+                  github_api_rate_limited=any(e.get("error") == "RATE_LIMITED" and "gist_page" in e
+                                             for e in errors),
                   failure_reasons=dict(Counter(e.get("error", "UNKNOWN") for e in errors)))
 
 def youtube_live(search=None, verify=None):
@@ -119,6 +121,10 @@ def github_evidence(token):
     os.environ["GITHUB_TOKEN"]=token
     try:
         evidence=guard(gist_first)
+        if evidence.get("github_api_rate_limited"):
+            evidence["repository_search"] = result("DEFERRED_PROVIDER_CIRCUIT_OPEN")
+            evidence["repository_fallback_observed"] = False
+            return evidence
         repo=guard(lambda:command("github_source_discovery.py","v2/reports/github-source-discovery.json",360,("--skip-gists",)))
         evidence["repository_search"]=repo
         evidence["repository_fallback_observed"]=repo.get("counts",{}).get("sources_found",0)>0
@@ -166,7 +172,11 @@ def sources(candidate_sink=None):
             
             return result("OBSERVED" if d["status"]=="ok" else "INCOMPLETE",
                           projects=d["projects_discovered"],sources=d["sources_found"],
-                          rate_limited=bool(d.get("rate_limited")))
+                          rate_limited=bool(d.get("rate_limited")),
+                          queries_checked=d.get("queries_checked",0), queries_skipped=d.get("queries_skipped",0),
+                          failure_reasons=dict(Counter(
+                              [row["reason"] for row in d.get("query_results",[]) if row["status"]!="ok"]
+                              + [row["error"] for row in d.get("errors",[])])))
         out[task]=guard(federated)
         if provider=="codeberg":
             if not out[task].get("rate_limited"):
@@ -178,8 +188,7 @@ def sources(candidate_sink=None):
                 "candidate_count":out["B01"].get("counts",{}).get("new_candidate_urls_not_in_main_unverified",0)}
     out["B06"]=guard(youtube_live)
     def directory():
-        doc=json.loads(fetch("https://iptv-org.github.io/api/channels.json",25_000_000))
-        rows=[r for r in select_official_sites(doc,worldwide=True) if r["country"] in ("TR","AZ","TM","KZ","UZ","KG") or re.search(r"(?i)türkçe|turkish|kktc|trnc",r["name"])]
+        rows=discover_target_sites(read=fetch)
         return result("DIRECTORY_ONLY",worldwide=len(rows),
                       country_counts=dict(Counter(r["country"] for r in rows)))
     out["B07"]=guard(directory)

@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 import re
 import sys
+import unicodedata
 
 from playlist_parts_manager import (
     ROOT, PLAYLIST, PARTS, MANIFEST, MAX_BYTES, split_records, category, checksum, logical,
@@ -45,6 +46,107 @@ def record_name(record):
     if "," not in head:
         raise ValueError("Channel has no display name")
     return head.rsplit(",", 1)[1].strip()
+
+
+# Owner policy: every transfer keeps affected archives and backups alphabetical.
+# Sorting never changes titles, streams, or unrelated categories.
+MANAGED_ARCHIVES = frozenset(key(n) for n in ("ANA ARŞİV", "TÜRK ARŞİVİ"))
+ALPHABETICAL_TRANSFER_GROUPS = MANAGED_ARCHIVES | {key("YEDEKLER"), key("YABANCI ARŞİVİ")}
+_TURKISH_ORDER = {c: i for i, c in enumerate("abcçdefgğhıijklmnoöpqrsştuüvwxyz")}
+_ARCHIVE_DISPLAY = re.compile(rb'^(?:[^",]|"[^"]*")*,(.*)$')
+
+
+_STATUS_PREFIX = re.compile(r"^[\s❌❎✅🔴🟠🟡🔵🟢🟣🟤⚪⚫🟥🟨🟦\ufe0f]+")
+
+
+def archive_sort_key(record):
+    header = record.split(b"\n", 1)[0].rstrip(b"\r")
+    match = _ARCHIVE_DISPLAY.match(header)
+    if not match:
+        raise ValueError("Archive record has no display name")
+    title = _STATUS_PREFIX.sub("", unicodedata.normalize("NFC", match[1].decode("utf-8")))
+    title = title.translate(str.maketrans({"I": "ı", "İ": "i"})).casefold()
+    tokens = re.findall(r"\d+|[^\W\d_]", title)
+    return tuple((0, int(token)) if token.isdecimal() else
+                 (1, _TURKISH_ORDER[token]) if token in _TURKISH_ORDER else
+                 (2, token) for token in tokens)
+
+
+def foreign_archive_sort_key(record):
+    return archive_sort_key(record)
+
+
+def category_sort_key(group):
+    return archive_sort_key
+
+
+_REMOVABLE_STATUS_PREFIX = re.compile(r"^(?:[ \t]*[❌❎🔴🟠🟡🔵🟥🟨🟦]\ufe0f?)+[ \t]*")
+
+
+def remove_display_status_prefix(record):
+    head, sep, tail = record.partition(b"\n")
+    match = _ARCHIVE_DISPLAY.match(head.rstrip(b"\r"))
+    if not match:
+        raise ValueError("Missing channel name")
+    title = match[1].decode("utf-8")
+    cleaned = _REMOVABLE_STATUS_PREFIX.sub("", title)
+    if not cleaned.strip():
+        raise ValueError("Empty channel name after status removal")
+    return head[:match.start(1)] + cleaned.encode("utf-8") + head[match.end(1):] + sep + tail
+
+
+def clean_and_sort_archive_records(records):
+    buckets = {}
+    for record in records:
+        group = key(category(record))
+        if group in ALPHABETICAL_TRANSFER_GROUPS:
+            buckets.setdefault(group, []).append(remove_display_status_prefix(record))
+    ordered = {group: iter(sorted(rows, key=archive_sort_key)) for group, rows in buckets.items()}
+    return [next(ordered[group]) if group in ordered else record
+            for record in records for group in [key(category(record))]]
+
+
+OWNER_FOUR_DUPLICATES_REQUEST = "OWNER_DIRECT_COMMAND: remove one byte-identical copy of each of the four confirmed YEDEKLER duplicates"
+OWNER_FOUR_DUPLICATES_NAMES = ["BRÜKSEL TÜRK", "LUYS TV (1080P)", "MinikaGo", "YOL TV"]
+
+def remove_four_exact_backup_duplicates(records):
+    """One-time owner scope: exactly four redundant byte-identical records."""
+    old_label = "🗂️ YEDEKLER (1379)"
+    new_label = "🗂️ YEDEKLER (1375)"
+    backups = [r for r in records if key(category(r)) == key("YEDEKLER")]
+    if len(backups) != 1379 or any(category(r) != old_label for r in backups):
+        raise ValueError("Unexpected backup inventory")
+    counts = Counter(backups)
+    duplicates = [r for r, count in counts.items() if count > 1]
+    if (len(duplicates) != 4 or any(counts[r] != 2 for r in duplicates)
+            or Counter(map(record_name, duplicates)) != Counter(OWNER_FOUR_DUPLICATES_NAMES)):
+        raise ValueError("Exact duplicate scope changed")
+    seen = set()
+    output = []
+    for r in records:
+        if category(r) == old_label:
+            if r in seen and r in duplicates:
+                continue
+            seen.add(r)
+            head, sep, tail = r.partition(b"\n")
+            head = head.replace(('group-title="' + old_label + '"').encode(),
+                                ('group-title="' + new_label + '"').encode(), 1)
+            r = head + sep + tail
+        output.append(r)
+    if len(output) != len(records) - 4:
+        raise ValueError("Unexpected deletion count")
+    return output
+
+
+def sort_managed_archive_buckets(buckets, touched):
+    for group in MANAGED_ARCHIVES.intersection(touched, buckets):
+        buckets[group] = sorted(buckets[group], key=archive_sort_key)
+
+
+def alphabetize_managed_archives(data):
+    header, buckets, _ = grouped(data)
+    sort_managed_archive_buckets(buckets, buckets)
+    return header + b"".join(record for rows in buckets.values() for record in rows)
 
 
 def record_tvg_name(record):
@@ -86,12 +188,9 @@ def format_backup_display(name):
     resolution = (resolutions[-1].group(1) + resolutions[-1].group(2)) if resolutions else ""
     found_quality = [x.group() for x in _BACKUP_QUALITY.finditer(name)]
     explicit_quality = found_quality[-1] if found_quality else ""
-    qualities = {"2160": "4K", "1440": "QHD", "1080": "FHD", "720": "HD"}
-    if resolution:
-        vertical = int(resolutions[-1].group(1))
-        quality = qualities.get(str(vertical), "SD" if vertical < 720 else "UHD")
-    else:
-        quality = explicit_quality
+    # Source labels are not measurements. Preserve explicit quality labels only;
+    # never derive an additional quality label from an advertised resolution.
+    quality = explicit_quality
     base = _BACKUP_QUALITY.sub(" ", _BACKUP_RES.sub(" ", name))
     base = re.sub(r"\s+", " ", base).strip(" \t-|")
     if not base:
@@ -211,12 +310,15 @@ def resolve_selectors(buckets, command):
     return selected
 
 
-def _retag_and_recount(buckets, labels):
+def _retag_and_recount(buckets, labels, *, groups=None):
     counts = {group: len(records) for group, records in buckets.items()}
     if any(not count for count in counts.values()):
         raise ValueError("Empty categories are forbidden: keep category inventory")
     out = []
     for group, records in buckets.items():
+        if groups is not None and group not in groups:
+            out.extend(records)
+            continue
         label = labels[group] + " (" + str(counts[group]) + ")"
         out.extend(set_label(record, label) for record in records)
     return out, counts
@@ -229,12 +331,71 @@ def operate(data, command, statuses=None):
     if command.get("expected_sha256") != checksum(data):
         raise ValueError("Playlist SHA changed; refuse stale operation")
     action = command.get("action")
+    # Existing records may be added to a category by relocation. External
+    # streams must use the existing evidence-gated ingestion path.
+    if action in {"add", "restore"}:
+        if "url" in command or "record" in command:
+            raise ValueError("New external streams require approved ingestion")
+        if action == "restore" and key(command.get("source", "")) not in MANAGED_ARCHIVES:
+            raise ValueError("Restore requires a managed archive source")
+        if action == "add" and not command.get("source"):
+            raise ValueError("Add existing channel requires its source category")
+        command = {**command, "action": "move"}
+        action = "move"
     if action not in VALID_ACTIONS:
         raise ValueError("Unsupported command")
     if "format_backup_names" in command and (action != "recount" or command["format_backup_names"] is not True):
         raise ValueError("Backup name formatting must be explicitly authorized under recount")
     header, buckets, labels = grouped(data)
-    before = {labels[k]: len(v) for k, v in buckets.items()}
+    original_counts = {k: len(v) for k, v in buckets.items()}
+    before = {labels[k]: count for k, count in original_counts.items()}
+    if "remove_four_exact_backup_duplicates" in command:
+        if (action != "recount" or command["remove_four_exact_backup_duplicates"] is not True
+                or command.get("request") != OWNER_FOUR_DUPLICATES_REQUEST
+                or set(command) - {"action", "remove_four_exact_backup_duplicates", "request", "expected_sha256", "expected_git_blob_sha"}):
+            raise ValueError("Exact owner authorization required")
+        _, records = split_records(data)
+        updated = remove_four_exact_backup_duplicates(records)
+        after = dict(before)
+        after[labels[key("YEDEKLER")]] = 1375
+        return header + b"".join(updated), dict(statuses or {}), {
+            "action": action, "selected": OWNER_FOUR_DUPLICATES_NAMES,
+            "before": before, "after": after, "before_total": len(records),
+            "after_total": len(updated), "deleted": 4,
+        }
+    if "sort_after" in command:
+        if (command["sort_after"] is not True or action not in {"copy", "move", "archive", "remove"}
+                or key(command.get("target", "")) != key("ULUSAL-HEPSİ")
+                or not command.get("request", "").startswith("OWNER_DIRECT_COMMAND:")):
+            raise ValueError("Combined sort requires an explicit owner national copy or move")
+    if "clean_archive_status_prefixes" in command:
+        if (action != "reorder" or command["clean_archive_status_prefixes"] is not True
+                or any(k in command for k in ("source", "target", "channels", "range", "position", "sort_alphabetical"))
+                or not command.get("request", "").startswith("OWNER_DIRECT_COMMAND:")):
+            raise ValueError("Explicit owner authorization required for archive status cleanup")
+        _, records = split_records(data)
+        updated = clean_and_sort_archive_records(records)
+        return header + b"".join(updated), dict(statuses or {}), {
+            "action": action, "selected": ["All four archive categories: remove status prefixes and sort"],
+            "before": before, "after": before, "before_total": len(records),
+            "after_total": len(updated), "deleted": 0,
+        }
+    if "sort_alphabetical" in command:
+        if action != "reorder" or command["sort_alphabetical"] is not True:
+            raise ValueError("Invalid alphabetical reorder")
+        if key(command.get("source", "")) not in ALPHABETICAL_TRANSFER_GROUPS or any(k in command for k in ("channels", "range", "position", "target")):
+            raise ValueError("Alphabetical reorder requires one archive or backup source")
+        target_id = lookup_category(command["source"], buckets)
+        original = list(buckets[target_id])
+        buckets[target_id] = sorted(original, key=category_sort_key(target_id))
+        output = header + b"".join(record for records in buckets.values() for record in records)
+        if Counter(split_records(data)[1]) != Counter(split_records(output)[1]):
+            raise ValueError("Alphabetical reorder changed records")
+        return output, dict(statuses or {}), {
+            "action": action, "selected": [record_name(r) for r in original],
+            "before": before, "after": before, "before_total": sum(before.values()),
+            "after_total": sum(before.values()), "deleted": 0,
+        }
     selected = [] if action == "recount" else resolve_selectors(buckets, command)
     after_statuses = dict(statuses or {})
     if action == "mark":
@@ -256,6 +417,8 @@ def operate(data, command, statuses=None):
             if len(source_groups) != 1:
                 raise ValueError("Reordering requires exactly one source category")
             target_id = source_groups.pop()
+            if target_id in MANAGED_ARCHIVES:
+                raise ValueError("This archive keeps alphabetical order")
         else:
             target_id = lookup_category(target, buckets)
         if action in {"archive", "remove"} and target_id not in {
@@ -267,18 +430,39 @@ def operate(data, command, statuses=None):
                 buckets[group].pop(ordinal - 1)
             if action != "reorder" and any(group == target_id for group, _, _ in selected):
                 raise ValueError("Use reorder for channels already in target category")
-            insert = [set_label(record, labels[target_id]) for _, _, record in selected]
+            insert = [record if action == "reorder" else set_label(record, labels[target_id])
+                      for _, _, record in selected]
         elif action == "copy":
-            if not key(labels[target_id]).startswith(key("FAVORİLER")):
-                raise ValueError("Copy is restricted to existing FAVORİLER categories")
+            national = key(labels[target_id]) == key("ULUSAL-HEPSİ")
+            if not national and not key(labels[target_id]).startswith(key("FAVORİLER")):
+                raise ValueError("Copy requires FAVORİLER or ULUSAL-HEPSİ")
+            if national:
+                allowed = {key(n) for n in ("FAVORİLER", "FAVORİLER 1", "FAVORİLER 2",
+                           "SİNEMA", "HABER", "SPOR", "BELGESEL", "ÇOCUK", "MÜZİK", "YEREL", "DİNİ")}
+                if any(group not in allowed for group, _, _ in selected):
+                    raise ValueError("National copy requires an active category source")
+                known = {record_url(r) for r in buckets[target_id]}
+                if any(record_url(r) in known for _, _, r in selected):
+                    raise ValueError("National copy requires missing URLs only")
+                if command.get("position", len(buckets[target_id])+1) != len(buckets[target_id])+1:
+                    raise ValueError("National copy must append")
             target_records = buckets[target_id]
             insert = []
+            seen_urls = set()
             for group, _, record in selected:
                 url = record_url(record)
+                if url in seen_urls:
+                    raise ValueError("Copy selects more than one record with the same stream URL")
+                seen_urls.add(url)
                 existing = [i for i, r in enumerate(target_records) if record_url(r) == url]
                 if len(existing) > 1:
                     raise ValueError("Duplicate target favorite URL")
                 if existing:
+                    current = target_records[existing[0]]
+                    # URL equality alone cannot identify the intended channel.
+                    # Ignore only the category label, not IDs, metadata or name.
+                    if set_label(current, "") != set_label(record, ""):
+                        raise ValueError("Favorite URL belongs to a different record; copy not applied")
                     insert.append(target_records.pop(existing[0]))
                 else:
                     insert.append(set_label(record, labels[target_id]))
@@ -297,7 +481,15 @@ def operate(data, command, statuses=None):
         backups_id = lookup_category("YEDEKLER", buckets)
         selected = [(backups_id, i, rec) for i, rec in enumerate(buckets[backups_id], 1)]
         buckets[backups_id] = [rename_backup_display(rec) for rec in buckets[backups_id]]
-    rebuilt, after = _retag_and_recount(buckets, labels)
+    changed_counts = {g for g, rows in buckets.items() if len(rows) != original_counts[g]}
+    if action in {"move", "archive", "remove"}:
+        touched = {target_id, *(g for g, _, _ in selected)}
+        for group in ALPHABETICAL_TRANSFER_GROUPS.intersection(touched, buckets):
+            buckets[group] = sorted(buckets[group], key=category_sort_key(group))
+    if command.get("sort_after") is True:
+        buckets[target_id] = sorted(buckets[target_id], key=archive_sort_key)
+    rebuilt, after = _retag_and_recount(
+        buckets, labels, groups=None if action == "recount" else changed_counts)
     output = header + b"".join(rebuilt)
     old_records = split_records(data)[1]
     new_records = split_records(output)[1]
@@ -344,6 +536,28 @@ def parts_for(data, old_sha):
     return payloads, manifest
 
 
+def prepare_owner_command(data, command):
+    """Validate an owner command against current bytes before staging a branch.
+
+    The parts manifest source_sha256 describes the previous source, not the
+    current playlist. Always derive both revision locks from canonical bytes.
+    Preview uses the same engine as the production command, without writes.
+    """
+    if not isinstance(command, dict):
+        raise ValueError("Command must be a JSON object")
+    if not isinstance(command.get("request"), str) or len(command["request"].strip()) < 12:
+        raise ValueError("Original user authorization must be recorded (12+ chars)")
+    actual = hashlib.sha1(b"blob " + str(len(data)).encode("ascii") +
+                          bytes([0]) + data).hexdigest()
+    if command.get("expected_git_blob_sha") not in (None, actual):
+        raise ValueError("Git blob SHA mismatch: main playlist changed")
+    if command.get("expected_sha256") not in (None, checksum(data)):
+        raise ValueError("SHA256 and Git blob revision disagree")
+    bound = {**command, "expected_git_blob_sha": actual, "expected_sha256": checksum(data)}
+    updated, _, report = operate(data, bound)
+    return bound, report, checksum(updated)
+
+
 def bind_git_blob_revision(data, command):
     """Allow chat-created requests bound to GitHub's exact canonical blob SHA.
 
@@ -370,10 +584,16 @@ def bind_git_blob_revision(data, command):
 def run_cli():
     parser = argparse.ArgumentParser(description="Review a no-deletion playlist command")
     parser.add_argument("--request", type=Path, required=True, help="JSON command file")
-    parser.add_argument("--apply", action="store_true", help="write a reviewable local PR diff")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--apply", action="store_true", help="write a reviewable local PR diff")
+    mode.add_argument("--prepare", action="store_true", help="validate and emit a canonical revision-bound command without writing")
     args = parser.parse_args()
     request = json.loads(args.request.read_text(encoding="utf-8"))
     old = PLAYLIST.read_bytes()
+    if args.prepare:
+        bound, report, result_sha = prepare_owner_command(old, request)
+        print(json.dumps({"command": bound, "preview": report, "result_sha256": result_sha}, ensure_ascii=False, indent=2))
+        return
     status = json.loads(STATUS_PATH.read_text(encoding="utf-8")) if STATUS_PATH.exists() else {}
     if not isinstance(status, dict):
         raise ValueError("Bad status index")
@@ -400,8 +620,8 @@ def run_cli():
         PLAYLIST.write_bytes(updated)
         authorized = {
             "base_sha256": checksum(old), "result_sha256": checksum(updated),
-            "operation": ("rename" if request["action"] == "recount" and request.get("format_backup_names") is True
-                          else {"recount": "category", "archive": "move", "remove": "move", "reorder": "reorder"}.get(
+            "operation": ("remove" if request.get("remove_four_exact_backup_duplicates") is True else "rename" if request.get("clean_archive_status_prefixes") is True or (request["action"] == "recount" and request.get("format_backup_names") is True)
+                          else {"recount": "category", "archive": "move", "remove": "move", "add": "move", "restore": "move", "reorder": "reorder"}.get(
                               request["action"], request["action"])),
             "request": request_text,
             "channels": report["selected"][:2000] or ["All category count labels"],

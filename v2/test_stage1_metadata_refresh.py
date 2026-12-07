@@ -17,6 +17,147 @@ class Stage1MetadataTests(unittest.TestCase):
         self.logos = [{"channel":"TV.tr","in_use":True,"url":"https://tv.example/logo.png"}]
         self.xml = b'<tv><channel id="TV.tr"/><programme channel="TV.tr" start="20261128110000 +0000" stop="20261128130000 +0000"><title>News</title></programme></tv>'
         self.page = b'<title>TV</title><video src="/live.m3u8"></video><img src="/logo.png" alt="TV">'
+    def test_package_b_requires_publisher_for_new_guide_id(self):
+        from unittest.mock import patch
+        from v2.package_b_active_metadata import prepare
+        raw=b'#EXTM3U\n#EXTINF:-1 group-title="HABER (1)" tvg-id="",TV\nhttps://tv.example/live.m3u8\n'
+        channels=[dict(self.channels[0],country="TR")]
+        index=directory_index(channels,self.streams,[])
+        guide_url="https://guide.example/guide.xml"
+        for page,expected in [(b"<title>TV</title>",False),(self.page,True)]:
+            def read(url,*args):
+                if url == "https://guide.example/failed.xml":
+                    raise ValueError("ASSET_HTTP_404")
+                if url==guide_url:
+                    return self.xml
+                self.assertEqual(url,"https://tv.example/")
+                return page
+            with patch("v2.package_b_active_metadata.mandatory_category_blocks",return_value=set()):
+                result,_,_,_,receipt=prepare(raw,b"fixture",index,[guide_url, "https://guide.example/failed.xml"],self.now,read=read)
+            self.assertEqual(b'tvg-id="TV.tr"' in result,expected)
+            self.assertEqual(bool(receipt["patches"]),expected)
+            self.assertFalse(receipt["published"])
+            self.assertEqual(receipt["coverage"], {
+                "missing_logo_before": 1, "missing_tvg_id_before": 1,
+                "logo_patches": 0, "tvg_id_patches": int(expected),
+                "guide_channel_ids": int(expected), "records_with_programmes": int(expected),
+            })
+            self.assertEqual(receipt["sources"][-1]["error"], "ASSET_HTTP_404")
+            self.assertEqual(receipt["missing_id_reasons"], {
+                "verified_patch" if expected else "publisher_identity_unverified": 1,
+            })
+
+    def test_logo_only_rejects_foreign_language_radio_and_encryption_before_lookup(self):
+        from unittest.mock import Mock, patch
+        from v2.package_b_active_metadata import prepare
+        raw = (b'#EXTM3U\n#EXTINF:-1 group-title="HABER (1)",TV\n'
+               b'https://tv.example/live.m3u8\n')
+        for metadata in (
+            {"country": "TR", "languages": ["eng"]},
+            {"country": "DE", "languages": ["tur", "deu"]},
+            {"country": "TR", "type": "radio"},
+            {"country": "TR", "encrypted": True},
+        ):
+            with self.subTest(metadata=metadata):
+                index = directory_index([dict(self.channels[0], **metadata)],
+                                        self.streams, self.logos)
+                read = Mock(side_effect=AssertionError("unexpected lookup"))
+                with patch("v2.package_b_active_metadata.mandatory_category_blocks", return_value=set()):
+                    result, _, _, _, receipt = prepare(
+                        raw, b"fixture", index, [], self.now, read=read, logo_only=True)
+                read.assert_not_called()
+                self.assertEqual(result, raw)
+                self.assertEqual(receipt["scope"], 0)
+
+    def test_logo_only_corrects_existing_wrong_logo_with_publisher_proof(self):
+        from unittest.mock import patch
+        from v2.package_b_active_metadata import prepare
+        raw = (b'#EXTM3U\n#EXTINF:-1 group-title="HABER (1)" tvg-id="" '
+               b'tvg-logo="https://old.example/wrong.png",TV\n'
+               b'https://tv.example/live.m3u8\n')
+        index = directory_index([dict(self.channels[0], country="TR")],
+                                self.streams, self.logos)
+        for verified in (True, False):
+            def read(url, *args):
+                if url == "https://tv.example/":
+                    return self.page if verified else b"<title>TV</title>"
+                self.assertEqual(url, "https://tv.example/logo.png")
+                return b"fixture image"
+            with patch("v2.package_b_active_metadata.mandatory_category_blocks", return_value=set()):
+                result, _, _, _, receipt = prepare(
+                    raw, b"fixture", index, [], self.now, read=read,
+                    decode=lambda data: None, logo_only=True)
+            self.assertEqual(bool(receipt["patches"]), verified)
+            if verified:
+                self.assertIn(b'tvg-logo="https://tv.example/logo.png"', result)
+                self.assertIn(b'tvg-id=""', result)
+            else:
+                self.assertEqual(result, raw)
+
+    def test_logo_only_skips_epg_and_preserves_id(self):
+        from unittest.mock import patch
+        from v2.package_b_active_metadata import prepare
+        raw = (b'#EXTM3U\n#EXTINF:-1 group-title="HABER (1)" tvg-id="",TV\n'
+               b'https://tv.example/live.m3u8\n')
+        index = directory_index([dict(self.channels[0], country="TR")],
+                                self.streams, self.logos)
+        def read(url, *args):
+            if url == "https://tv.example/":
+                return self.page
+            self.assertEqual(url, "https://tv.example/logo.png")
+            return b"fixture image"
+        with patch("v2.package_b_active_metadata.mandatory_category_blocks", return_value=set()):
+            result, _, _, guide, receipt = prepare(
+                raw, b"fixture", index, ["https://guide.example/guide.xml"],
+                self.now, read=read, decode=lambda data: None, logo_only=True)
+        self.assertIn(b'tvg-logo="https://tv.example/logo.png"', result)
+        self.assertIn(b'tvg-id=""', result)
+        self.assertEqual(receipt["missing_id_candidates"], [])
+        self.assertEqual(receipt["sources"], [])
+        self.assertEqual(guide.findall("programme"), [])
+
+    def test_missing_guide_records_exact_pending_identity_without_urls(self):
+        from unittest.mock import Mock, patch
+        from v2.shared_url_safe_probe import SafeFetchError
+        from v2.package_b_active_metadata import prepare
+        from v2.playlist_parts_manager import checksum, split_records
+        raw = (b'#EXTM3U\n#EXTINF:-1 group-title="HABER (1)",TV\n'
+               b'https://tv.example/live.m3u8\n')
+        index = directory_index([dict(self.channels[0], country="TR")], self.streams, self.logos)
+        with patch("v2.package_b_active_metadata.mandatory_category_blocks", return_value=set()):
+            result, _, _, _, receipt = prepare(raw, b"fixture", index, [], self.now,
+                                               read=Mock(side_effect=SafeFetchError("DNS_UNVERIFIED")))
+        self.assertEqual(result, raw)
+        self.assertEqual(receipt["missing_id_reasons"], {"no_current_exact_guide": 1})
+        self.assertEqual(receipt["missing_id_candidates"], [{
+            "position": 1, "record_sha256": checksum(split_records(raw)[1][0]),
+            "channel_id": "TV.tr", "status": "no_current_exact_guide",
+            "publisher_diagnostic": "DNS_UNVERIFIED",
+        }])
+        self.assertEqual(receipt["patches"], [])
+        self.assertFalse(receipt["published"])
+
+    def test_variant_diagnostic_cannot_accept_a_different_feed(self):
+        from v2.stage1_metadata_refresh import xmltv_channel_level_hints, xmltv_name_matches
+        labels = {"TV.tr@SD": {"TV"}}
+        root = feed_xml(self.xml.replace(b'TV.tr"', b'TV.tr@HD"')
+                        .replace(b'<channel id="TV.tr@HD"/>',
+                                 b'<channel id="TV.tr@HD"><display-name>TV HD</display-name></channel>'))
+        self.assertIn("TV.tr", xmltv_channel_level_hints(root, labels, self.now))
+        self.assertEqual(xmltv_name_matches(root, labels, self.now), {})
+
+    def test_publisher_reason_does_not_expose_exception_text(self):
+        from v2.stage1_metadata_refresh import metadata_failure_reason
+        from v2.shared_url_safe_probe import SafeFetchError
+        self.assertEqual(metadata_failure_reason(SafeFetchError("DNS_UNVERIFIED")), "DNS_UNVERIFIED")
+        self.assertEqual(metadata_failure_reason(ValueError("ASSET_HTTP_403")), "ASSET_HTTP_403")
+        self.assertEqual(metadata_failure_reason(ValueError("https://example.invalid/?secret=1")), "ValueError")
+        match = directory_match(self.row, directory_index(self.channels, self.streams, self.logos))
+        diagnostics = []
+        self.assertEqual(confirm(self.row, match, {}, lambda *args: b"<title>TV</title>",
+                                 diagnostics=diagnostics), {})
+        self.assertEqual(diagnostics, ["PUBLISHER_STREAM_MISSING"])
+
     def test_publisher_batches_cover_following_pages_without_replay(self):
         from v2.stage1_metadata_refresh import publisher_batches
         groups = range(1636)
@@ -25,6 +166,25 @@ class Stage1MetadataTests(unittest.TestCase):
         self.assertEqual([item for batch in batches for item in batch], list(groups))
         self.assertEqual(list(publisher_batches(groups, 1)), [list(range(200))])
         self.assertEqual(list(publisher_batches([], 10)), [])
+
+    def test_foreign_or_archived_channel_gets_no_package_b_lookup(self):
+        from unittest.mock import Mock, patch
+        from v2.package_b_active_metadata import prepare
+        for country, group in [("AZ", "HABER (1)"), ("KZ", "ULUSAL-HEPSİ (1)"),
+                               ("TR", "YABANCI ARŞİVİ (1)")]:
+            with self.subTest(country=country, group=group):
+                raw = (f'#EXTM3U\n#EXTINF:-1 group-title="{group}",TV\n'
+                       'https://tv.example/live.m3u8\n').encode()
+                index = directory_index([dict(self.channels[0], country=country)],
+                                        self.streams, self.logos)
+                read = Mock(side_effect=AssertionError("unexpected metadata request"))
+                with patch("v2.package_b_active_metadata.mandatory_category_blocks", return_value=set()):
+                    result, _, _, _, receipt = prepare(raw, b"fixture", index,
+                                                      ["https://guide.example/guide.xml"], self.now, read)
+                read.assert_not_called()
+                self.assertEqual(result, raw)
+                self.assertEqual(receipt["scope"], 0)
+                self.assertEqual(receipt["patches"], [])
 
     def test_fresh_not_stale(self):
         claimed, fresh = collect_feed(feed_xml(self.xml),{"TV.tr"},self.now)
@@ -45,6 +205,10 @@ class Stage1MetadataTests(unittest.TestCase):
         root=feed_xml(raw)
         self.assertEqual(xmltv_name_matches(root,{"TV.tr@HD":{"TV"}},self.now)["TV.tr@HD"][0],"provider-7")
         self.assertFalse(xmltv_name_matches(root,{"TV.tr@SD":{"TV"}},self.now))
+        mixed=feed_xml(raw.replace(b'</display-name>', b'</display-name><display-name>TV (SD)</display-name>'))
+        self.assertFalse(xmltv_name_matches(mixed,{"TV.tr@HD":{"TV"},"TV.tr@SD":{"TV"}},self.now))
+        compatible=feed_xml(raw.replace(b'TV (HD)',b'TV HD 720p'))
+        self.assertIn("TV.tr@HD",xmltv_name_matches(compatible,{"TV.tr@HD":{"TV"}},self.now))
         self.assertFalse(xmltv_name_matches(feed_xml(raw.replace(b'TV (HD)',b'TV')),{"TV.tr@HD":{"TV"}},self.now))
     
     def test_turkish_guide_normalization_and_utc_offsets(self):
@@ -81,6 +245,18 @@ class Stage1MetadataTests(unittest.TestCase):
         bad={"TV.tr":dict(evidence["TV.tr"],xmltv_channel_id="other")}
         self.assertIsNone(guide_only_acceptance(self.row,match,active,bad,self.now))
         self.assertIsNone(guide_only_acceptance(self.row,match,{"TV.tr":("https://unknown.example/epg",fresh["TV.tr"])},evidence,self.now))
+
+    def test_guide_deduplicates_equivalent_timezone_intervals(self):
+        root = feed_xml(self.xml)
+        original = root.find("programme")
+        equivalent = ET.fromstring(ET.tostring(original))
+        equivalent.set("start", "20261128140000 +0300")
+        equivalent.set("stop", "20261128160000 +0300")
+        guide, _, _, count = build_guide(
+            {"TV.tr": ("fixture", [original, equivalent])},
+            [{"tvg_id": "TV.tr"}], [])
+        self.assertEqual(count, 1)
+        self.assertEqual(len(guide.findall("programme")), 1)
 
     def test_xml_entity_rejected(self):
         with self.assertRaises(ValueError):
@@ -174,9 +350,13 @@ class Stage1MetadataTests(unittest.TestCase):
         foreign=directory_index([dict(channel,country="DE",languages=["deu"])],self.streams,self.logos)
         self.assertIsNone(scoped_match(self.row,foreign,name_index(foreign),set(),healthy))
         self.assertTrue(target_directory_channel({"country":"DE","languages":["tur"]}))
+        foreign_turkish=directory_index([dict(channel,country="DE",languages=["tur"])],self.streams,self.logos)
+        self.assertIsNone(scoped_match(self.row,foreign_turkish,name_index(foreign_turkish),set(),healthy))
         self.assertFalse(target_directory_channel({"country":"CY","languages":["ell"]}))
         self.assertTrue(target_directory_channel({"country":"CY","languages":["tur"]}))
         self.assertTrue(target_directory_channel({"country":"AZ"}))
+        az = directory_index([dict(channel, country="AZ")], self.streams, self.logos)
+        self.assertIsNone(scoped_match(self.row, az, name_index(az), set(), healthy))
 
     def test_xmltv_name_join_current_unique_and_publisher_guard(self):
         from v2.stage1_metadata_refresh import xmltv_name_matches
@@ -202,10 +382,6 @@ class Stage1MetadataTests(unittest.TestCase):
         self.assertEqual(count,1)
         self.assertEqual(guide.find("programme").get("channel"),"TV.tr")
 
-if __name__ == "__main__":
-    unittest.main()
-
-
     def test_metadata_scope_blocks_archive_before_any_lookup(self):
         from unittest.mock import patch
         from v2.stage1_metadata_refresh import active_metadata_group, scoped_match
@@ -217,3 +393,34 @@ if __name__ == "__main__":
                 self.assertIsNone(scoped_match(dict(self.row,group=group),None,None,None,{digest(self.row["url"].encode())}))
         for group in ("⭐ FAVORİLER 2 (1)","🇹🇷 ULUSAL-HEPSİ (427)","📺 HABER (84)","🕌 DİNİ (22)","🎧 MÜZİK (46)"):
             self.assertTrue(active_metadata_group(group),group)
+
+    def test_clear_target_metadata_scope_exclusions(self):
+        from unittest.mock import patch
+        from v2.stage1_metadata_refresh import metadata_scope
+        from v2.test_block3_turkic_admission import candidate
+        good=candidate()
+        foreign=dict(candidate("https://example.invalid/foreign"),origin="DE",language="tur",speech_review_verified=True)
+        encrypted=dict(candidate("https://example.invalid/drm"),encryption_status="ENCRYPTED")
+        blocked=candidate("https://example.invalid/blocked")
+        unknown=dict(candidate("https://example.invalid/unknown"),encryption_evidence_verified=False)
+        self.assertEqual(metadata_scope(None,[good]),set())
+        with patch("package_a_transaction.mandatory_category_blocks",return_value={blocked["url_sha256"]}):
+            self.assertEqual(metadata_scope(b"fixture",[good,foreign,encrypted,blocked,unknown]),{good["url_sha256"]})
+
+class PublisherAliasTypingTests(unittest.TestCase):
+    def test_exact_url_retains_valid_names_despite_malformed_aliases(self):
+        from v2.stage1_metadata_refresh import directory_index, directory_match
+        url = "https://example.invalid/live.m3u8"
+        site = "https://example.invalid/publisher"
+        for aliases, expected in ((7, {"Fixture TV"}), ("Other TV", {"Fixture TV", "Other TV"})):
+            with self.subTest(aliases=aliases):
+                index = directory_index(
+                    [dict(id="Fixture.tr", name="Fixture TV", alt_names=aliases, website=site)],
+                    [dict(channel="Fixture.tr", url=url)], [],
+                )
+                match = directory_match({"url": url, "tvg_id": ""}, index)
+                self.assertEqual(match[:3], ("Fixture.tr", site, expected))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,21 @@
+{
+  "archive_restore_verified": false,
+  "artifact_sha256": "31a44e42cb1a7175d87bd3277e1f4a82c0f55d1e823707afc8448e1ab1d8d25c",
+  "base_commit": "6943994fbaaeb383fdce822e22082f1be31cdd7f",
+  "live_retry_authorized": false,
+  "locked": 685,
+  "missing": 5,
+  "missing_proven_broken": false,
+  "multiple": 118,
+  "plan_artifact_id": 14702596056,
+  "plan_run_id": 44891650993,
+  "plan_sha256": "0ea6f56d9bd599a6f7d5c287296f16a08701ac320c2377e095d6f227296c439a",
+  "playlist_modified": false,
+  "playlist_sha256": "c53f62eba2241c09e743e9e3429ad146d62d215f91eb3307e8632ecb7ebe57bc",
+  "scope": "URL_OCCURRENCE_ONLY_LOCKS_PRESERVED",
+  "source_archive_used_for_playback": false,
+  "source_av_archive_sha256": "d6fefd9dabc036302dcadf0e52fa66542c51d9032d9abf8aeb3e3b88233a9f73",
+  "source_av_artifact_id": 14587983768,
+  "source_av_run_id": 44640007709,
+  "unique": 562
+}

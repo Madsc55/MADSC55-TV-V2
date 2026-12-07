@@ -17,6 +17,8 @@ class PolicyTests(unittest.TestCase):
             self.assertFalse(discovery_allowed(dict(row,origin="TR"),blocked))
             self.assertFalse(discovery_allowed({"url":"https://example.invalid/b","origin":"US"},blocked))
             c={"url":"https://example.invalid/c","language":"tr","rounds":[{"evidence":[{"full_sample":True,"video":True,"audio":True}]} for _ in range(3)]}
+            from hashlib import sha256
+            c.update(url_sha256=sha256(c["url"].encode()).hexdigest(),encryption_url_sha256=sha256(c["url"].encode()).hexdigest(),encryption_status="CLEAR",encryption_evidence_verified=True)
             self.assertTrue(eligible_new_channel(c,blocked,set()))
             self.assertFalse(eligible_new_channel(c,blocked,{c["url"]}))
 

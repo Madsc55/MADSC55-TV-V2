@@ -10,6 +10,11 @@ import pathlib
 import shutil
 import subprocess
 
+if __package__:
+    from .owner_metadata_filter import excluded_metadata
+else:
+    from owner_metadata_filter import excluded_metadata
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 OUT = ROOT / "v2/reports/youtube-live-candidates.json"
 QUERIES = [
@@ -31,21 +36,28 @@ QUERIES = [
     "Rec TV canlı yayın resmi",
     "Gopik TV canlı yayın resmi",
     "Güneş TV canlı yayın resmi",
-    "official live TV channel stream worldwide",
-    "official international news TV live stream",
-    "African television live stream official",
-    "Asian television live stream official",
-    "European television live stream official",
-    "Latin American television live stream official",
-    "Arabic TV live stream official",
-    "Hindi television live stream official",
-    "Spanish TV live stream official",
-    "French TV live stream official",
-    "Portuguese television live stream official",
-    "Japanese Korean TV live stream official",
+    "KKTC televizyon canlı yayın resmi",
+    "Türkmenistan türkmençe televizyon canlı yayın resmi",
+    "Kazakistan қазақша телеарна тікелей эфир",
+    "Özbekistan o‘zbekcha telekanal jonli efir",
+    "Kırgızistan кыргызча телеканал түз эфир",
+    "Almanya Türkçe televizyon canlı yayın resmi",
+    "Hollanda Türkçe televizyon canlı yayın resmi",
+    "Fransa Belçika Türkçe televizyon canlı yayın resmi",
+    "Avusturya İsviçre Türkçe televizyon canlı yayın resmi",
+    "İngiltere ABD Türkçe televizyon canlı yayın resmi",
+    "Balkanlar Rusya Türkçe televizyon canlı yayın resmi",
+    "EURO D EURO STAR SHOW TÜRK ATV AVRUPA canlı yayın resmi",
 ]
 def query_region(query):
     value = str(query).casefold()
+    for token, region in (("kktc", "CY-NORTH"), ("türkmenistan", "TM"), ("kazakistan", "KZ"),
+                          ("özbekistan", "UZ"), ("kırgızistan", "KG")):
+        if token in value:
+            return region
+    if any(place in value for place in ("avrupa", "almanya", "hollanda", "fransa", "avusturya",
+                                        "ingiltere", "i̇ngiltere", "balkanlar", "diaspora")):
+        return "WORLD"
     if any(token in value for token in ("azərbaycan", "azerbaycan", "azərbaycanca")):
         return "AZ"
     if any(token in value for token in ("türkiye", "türk", "turk", "trt")):
@@ -64,6 +76,9 @@ def search(query):
         found = []
         for item in data.get("entries") or []:
             if not isinstance(item, dict):
+                continue
+            if excluded_metadata(dict(item, name=item.get("title"),
+                                      tvg_name=item.get("channel") or item.get("uploader"))):
                 continue
             video_id = item.get("id") or ""
             if not isinstance(video_id, str) or len(video_id) != 11 or not all(c.isascii() and (c.isalnum() or c in "_-") for c in video_id):

@@ -7,6 +7,10 @@ import re
 import yaml
 
 ROOT=Path(__file__).resolve().parents[1]
+# Direct script invocation must resolve the repository package as well.
+import sys
+if str(ROOT) not in sys.path:
+    sys.path.insert(0,str(ROOT))
 WORKFLOWS=ROOT/".github/workflows"
 EXPECTED_BLOB="165c726cd9211f9f51c31f1c718e0911bab79e1b"
 ORIGINAL_FILES=frozenset("""
@@ -54,6 +58,41 @@ def mapping(v):
     return v if isinstance(v,dict) else {}
 
 def audit_one(filename,source):
+    if filename == "gitlab-manual-source-acceptance.yml":
+        # Owner-authorized read-only manual diagnostic: exact content lock.
+        expected = "name: GitLab manual source acceptance\non:\n  workflow_dispatch:\npermissions:\n  contents: read\njobs:\n  verify:\n    if: github.ref == 'refs/heads/main'\n    runs-on: ubuntu-latest\n    timeout-minutes: 3\n    steps:\n      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n        with:\n          ref: a037103e115b4f0d4eaddf7a72874d02046dcfb3\n          persist-credentials: false\n      - name: Verify authorized public listing\n        env:\n          GITLAB_READ_API_TOKEN: ${{ secrets.GITLAB_READ_API_TOKEN }}\n        run: |\n          python3 -m v2.gitlab_snippets_acceptance\n"
+        return [] if source == expected else ["GITLAB_MANUAL_DIAGNOSTIC_SCOPE_CHANGED"]
+    if filename == OFFLINE_CI and "\n  package-b-physical-proposal:" in source:
+        prefix, _, suffix = source.partition("\n  package-b-physical-proposal:")
+        expected = "  package-b-physical-proposal:\n    name: Package B exact physical proposal\n    needs: offline-tests\n    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && contains(github.event.head_commit.message, '[package-b-physical-proposal]')\n    runs-on: ubuntu-24.04\n    timeout-minutes: 15\n    permissions:\n      contents: write\n      actions: read\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          persist-credentials: false\n          fetch-depth: 0\n      - uses: actions/setup-python@v5\n        with:\n          python-version: '3.12'\n      - run: python -m pip install PyYAML==6.0.2 'cryptography>=42,<47' Pillow\n      - name: Apply exact pinned metadata receipt\n        env:\n          GH_TOKEN: ${{ github.token }}\n        run: |\n          set -euo pipefail\n          umask 077\n          git fetch origin main\n          test \"$(git rev-parse HEAD)\" = \"$(git rev-parse origin/main)\"\n          PYTHONPATH=v2:. python -m v2.package_b_physical_publish\n          python v2/test_playlist_invariants.py\n          PYTHONPATH=v2:. python v2/main_actions_security_gate.py\n          git add -- MADSC55_TV_IBO_CALISANLAR_TEST.m3u8 v2/playlists/parts/ v2/ibo_authorized_change.json madsc-epg.xml\n          git diff --cached --quiet && exit 1\n          git config user.name \"github-actions[bot]\"\n          git config user.email \"41898282+github-actions[bot]@users.noreply.github.com\"\n          git commit -m \"build: exact Package B metadata proposal\"\n          gh auth setup-git\n          git push origin HEAD:refs/heads/bot/package-b-physical-47286982855"
+        if ("  package-b-physical-proposal:"+suffix).rstrip()!=expected:
+            return ["PACKAGE_B_PHYSICAL_SCOPE_CHANGED"]
+        source=prefix.rstrip()+"\n"
+    if filename == OFFLINE_CI and "\n  package-b-active-metadata:" in source:
+        prefix, _, suffix = source.partition("\n  package-b-active-metadata:")
+        expected = "  package-b-active-metadata:\n    name: Package B active target metadata receipt\n    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Madsc55/MADSC55-TV-V2' && contains(github.event.head_commit.message, '[package-b-active-metadata]')\n    needs: offline-tests\n    runs-on: ubuntu-24.04\n    timeout-minutes: 45\n    permissions:\n      contents: read\n      actions: read\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          persist-credentials: false\n      - uses: actions/setup-python@v5\n        with:\n          python-version: '3.12'\n      - run: python -m pip install 'cryptography>=42,<47' PyYAML==6.0.2 Pillow\n      - uses: actions/download-artifact@v4\n        with:\n          name: v2-497-existing-audit-preview\n          run-id: 44842556117\n          github-token: ${{ github.token }}\n          path: ${{ runner.temp }}/locked\n      - run: PYTHONPATH=v2:. python -m v2.package_b_active_metadata --locked \"$RUNNER_TEMP/locked/manifest.json\" --output \"$RUNNER_TEMP/package-b\"\n      - uses: actions/upload-artifact@v4\n        with:\n          name: package-b-active-metadata-receipt\n          path: ${{ runner.temp }}/package-b/\n          if-no-files-found: error\n          retention-days: 7"
+        if ("  package-b-active-metadata:"+suffix).rstrip()!=expected:
+            return ["PACKAGE_B_METADATA_SCOPE_CHANGED"]
+        source=prefix.rstrip()+"\n"
+    if filename == OFFLINE_CI and "\n  owner-copy-pinned-187:" in source:
+        prefix, _, publisher = source.partition("\n  owner-copy-pinned-187:")
+        expected = "  owner-copy-pinned-187:\n    name: Owner copy pinned 187 prefix\n    needs: offline-tests\n    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && contains(github.event.head_commit.message, '[owner-copy-pinned-187]')\n    runs-on: ubuntu-24.04\n    timeout-minutes: 15\n    permissions:\n      contents: write\n      actions: read\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          persist-credentials: false\n          fetch-depth: 0\n      - uses: actions/setup-python@v5\n        with:\n          python-version: '3.12'\n      - run: python -m pip install PyYAML==6.0.2\n      - name: Copy pinned prefix to YEDEKLER on isolated proposal\n        env:\n          GH_TOKEN: ${{ github.token }}\n        run: |\n          set -euo pipefail\n          umask 077\n          git fetch origin main\n          test \"$(git rev-parse HEAD)\" = \"$(git rev-parse origin/main)\"\n          gh run download 44842556117 --repo \"$GITHUB_REPOSITORY\" --name v2-497-existing-audit-preview --dir \"$RUNNER_TEMP/locked\"\n          PYTHONPATH=v2:. python v2/owner_copy_pinned_187.py \"$RUNNER_TEMP/locked/manifest.json\"\n          python v2/test_playlist_invariants.py\n          PYTHONPATH=v2:. python v2/main_actions_security_gate.py\n          git add -- MADSC55_TV_IBO_CALISANLAR_TEST.m3u8 v2/playlists/parts/ v2/ibo_authorized_change.json\n          if git diff --cached --quiet; then exit 0; fi\n          git config user.name \"github-actions[bot]\"\n          git config user.email \"41898282+github-actions[bot]@users.noreply.github.com\"\n          git commit -m \"build: exact owner pinned prefix copy\"\n          gh auth setup-git\n          git push origin HEAD:refs/heads/bot/owner-copy-pinned-187"
+        if ("  owner-copy-pinned-187:" + publisher).rstrip() != expected:
+            return ["OWNER_COPY_PREFIX_SCOPE_CHANGED"]
+        source = prefix.rstrip() + "\n"
+    if filename == OFFLINE_CI and "\n  package-a-physical-proposal:" in source:
+        prefix, _, publisher = source.partition("\n  package-a-physical-proposal:")
+        expected = "  package-a-physical-proposal:\n    name: Package A exact physical proposal\n    needs: offline-tests\n    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && contains(github.event.head_commit.message, '[package-a-physical-proposal]')\n    runs-on: ubuntu-24.04\n    timeout-minutes: 15\n    permissions:\n      contents: write\n      actions: read\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          persist-credentials: false\n          fetch-depth: 0\n      - uses: actions/setup-python@v5\n        with:\n          python-version: '3.12'\n      - run: python -m pip install PyYAML==6.0.2\n      - name: Apply pinned main receipt to isolated proposal\n        env:\n          GH_TOKEN: ${{ github.token }}\n        run: |\n          set -euo pipefail\n          umask 077\n          git fetch origin main\n          test \"$(git rev-parse HEAD)\" = \"$(git rev-parse origin/main)\"\n          gh run download 47163255077 --repo \"$GITHUB_REPOSITORY\" --name package-a-metadata-receipt --dir \"$RUNNER_TEMP/package-a-delta\"\n          PYTHONPATH=v2:. python v2/package_a_physical_publish.py \"$RUNNER_TEMP/package-a-delta/delta.json\"\n          python v2/test_playlist_invariants.py\n          PYTHONPATH=v2:. python v2/main_actions_security_gate.py\n          git add -- MADSC55_TV_IBO_CALISANLAR_TEST.m3u8 v2/playlists/parts/ v2/ibo_authorized_change.json\n          git diff --cached --quiet && exit 1\n          git config user.name \"github-actions[bot]\"\n          git config user.email \"41898282+github-actions[bot]@users.noreply.github.com\"\n          git commit -m \"build: exact Package A provisional physical append\"\n          gh auth setup-git\n          git push origin HEAD:refs/heads/bot/package-a-physical-47163255077"
+        if ("  package-a-physical-proposal:" + publisher).rstrip() != expected:
+            return ["PACKAGE_A_PUBLISHER_SCOPE_CHANGED"]
+        source = prefix.rstrip() + "\n"
+    # Only the exact owner-approved isolated Stage 2 publisher is exempt.
+    if filename == OFFLINE_CI and "\n  stage2-owner-publication:" in source:
+        prefix, sep, publisher = source.partition("\n  stage2-owner-publication:")
+        expected = "  stage2-owner-publication:\n    name: Owner Stage 2 validated proposal branch\n    needs: offline-tests\n    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && contains(github.event.head_commit.message, '[stage2-owner-publication]')\n    runs-on: ubuntu-24.04\n    timeout-minutes: 30\n    permissions:\n      contents: write\n      actions: read\n    concurrency:\n      group: stage2-owner-publication\n      cancel-in-progress: false\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          persist-credentials: false\n          fetch-depth: 0\n      - uses: actions/setup-python@v5\n        with:\n          python-version: '3.12'\n      - run: python -m pip install 'cryptography>=42,<47' PyYAML==6.0.2\n      - name: Materialize pinned evidence\n        env:\n          GH_TOKEN: ${{ github.token }}\n        run: |\n          set -euo pipefail\n          umask 077\n          PYTHONPATH=v2:. python v2/stage2_pinned_wave_materialize.py --output \"$RUNNER_TEMP/stage2-publish\"\n          git diff --exit-code\n      - uses: actions/upload-artifact@v4\n        with:\n          name: stage2-owner-publication-receipt\n          path: ${{ runner.temp }}/stage2-publish/stage2-receipt.json\n          if-no-files-found: error\n      - name: Validate physical proposal and publish isolated branch\n        env:\n          GH_TOKEN: ${{ github.token }}\n        run: |\n          set -euo pipefail\n          git fetch origin main\n          test \"$(git rev-parse HEAD)\" = \"$(git rev-parse origin/main)\"\n          python - <<'PY'\n          import json, shutil\n          from pathlib import Path\n          import os\n          root = Path(os.environ[\"RUNNER_TEMP\"]) / \"stage2-publish\"\n          parts = Path(\"v2/playlists/parts\")\n          proposal = root / parts\n          for p in parts.glob(\"*.m3u\"):\n              if not (proposal / p.name).is_file():\n                  p.unlink()\n          shutil.copytree(proposal, parts, dirs_exist_ok=True)\n          for f in (\"MADSC55_TV_IBO_CALISANLAR_TEST.m3u8\", \"v2/ibo_authorized_change.json\"):\n              shutil.copyfile(root / f, f)\n          PY\n          python v2/test_playlist_invariants.py\n          PYTHONPATH=v2 python v2/main_actions_security_gate.py\n          git add -- MADSC55_TV_IBO_CALISANLAR_TEST.m3u8 v2/playlists/parts/ v2/ibo_authorized_change.json\n          git diff --cached --quiet && exit 1\n          git config user.name \"github-actions[bot]\"\n          git config user.email \"41898282+github-actions[bot]@users.noreply.github.com\"\n          git commit -m \"build: verified owner Stage 2 physical proposal\"\n          gh auth setup-git\n          git push origin HEAD:refs/heads/bot/stage2-pinned-wave\n          echo \"Validated proposal branch: bot/stage2-pinned-wave\" >> \"$GITHUB_STEP_SUMMARY\""
+        if ("  stage2-owner-publication:" + publisher).rstrip() != expected:
+            return ["STAGE2_PUBLISHER_SCOPE_CHANGED"]
+        source = prefix + "\n"
     problems=[]
     if not isinstance(source,str) or len(source)>200000:
         return ["NON_TEXT_OR_OVERSIZED"]
@@ -87,6 +126,7 @@ def audit_one(filename,source):
             "git merge-base origin/main HEAD",
             "A\\tv2/playlists/parts/pending_command.json",
             "expected_git_blob_sha",
+            "assert request.get(\"action\") in {\"move\", \"copy\", \"reorder\", \"archive\", \"remove\", \"mark\", \"recount\", \"add\", \"restore\"}",
             "python v2/channel_command_engine.py --request v2/playlists/parts/pending_command.json --apply",
             "rm -- v2/playlists/parts/pending_command.json",
             "python v2/playlist_parts_manager.py auto",
@@ -154,6 +194,9 @@ def audit_one(filename,source):
         if "refs/heads/main" in source or "git push origin main" in source:
             return ["685_DIRECT_MAIN_WRITE_FORBIDDEN"]
         return []
+    if filename=="sort-turkic-top.yml":
+        # Exact owner-authorized offline proposal; never write protected main.
+        return [] if source == "name: Offline Turkic archive prefix\non:\n  push:\n    branches: [main]\n    paths:\n      - v2/sort_turkic_top.py\n      - .github/workflows/sort-turkic-top.yml\npermissions:\n  contents: write\n  actions: read\njobs:\n  sort:\n    if: github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && github.ref == 'refs/heads/main'\n    runs-on: ubuntu-24.04\n    timeout-minutes: 10\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          persist-credentials: false\n          fetch-depth: 0\n      - uses: actions/setup-python@v5\n        with:\n          python-version: '3.12'\n      - run: python -m pip install 'cryptography>=42,<47' PyYAML==6.0.2\n      - uses: actions/download-artifact@v4\n        with:\n          name: v2-497-existing-audit-preview\n          run-id: 44842556117\n          github-token: ${{ github.token }}\n          path: ${{ runner.temp }}/locked\n      - name: Prepare offline physical reorder\n        run: |\n          set -euo pipefail\n          PYTHONPATH=v2:. python -m v2.sort_turkic_top --locked \"$RUNNER_TEMP/locked/manifest.json\" --output \"$RUNNER_TEMP/sorted\"\n          python - <<'PY'\n          import os, shutil\n          from pathlib import Path\n          root = Path(os.environ[\"RUNNER_TEMP\"]) / \"sorted\"\n          parts = Path(\"v2/playlists/parts\")\n          for p in parts.glob(\"*.m3u\"):\n              if not (root / parts / p.name).is_file():\n                  p.unlink()\n          shutil.copytree(root / parts, parts, dirs_exist_ok=True)\n          for f in (\"MADSC55_TV_IBO_CALISANLAR_TEST.m3u8\", \"v2/ibo_authorized_change.json\"):\n              shutil.copyfile(root / f, f)\n          PY\n          python v2/test_playlist_invariants.py\n          PYTHONPATH=v2 python v2/main_actions_security_gate.py\n      - name: Publish isolated physical proposal for required PR checks\n        env:\n          GH_TOKEN: ${{ github.token }}\n        run: |\n          set -euo pipefail\n          git fetch origin main\n          test \"$(git rev-parse HEAD)\" = \"$(git rev-parse origin/main)\"\n          git add -- MADSC55_TV_IBO_CALISANLAR_TEST.m3u8 v2/playlists/parts/ v2/ibo_authorized_change.json\n          if git diff --cached --quiet; then exit 0; fi\n          git config user.name \"github-actions[bot]\"\n          git config user.email \"41898282+github-actions[bot]@users.noreply.github.com\"\n          git commit -m \"build: offline Turkish Turkic archive prefix\"\n          gh auth setup-git\n          git push origin \"HEAD:refs/heads/automation/turkic-prefix-${GITHUB_RUN_ID}\"\n" else ["OFFLINE_SORT_SCOPE_CHANGED"]
     allowed=({"push","pull_request","workflow_dispatch"} if filename==GATE else
              {"push","pull_request","workflow_dispatch"} if filename==OFFLINE_CI else
              {"push","workflow_dispatch"} if filename==SAFETY else
@@ -189,6 +232,9 @@ def audit_one(filename,source):
                 problems.append("MAIN_GATE_WRONG_PUSH_BRANCHES")
         elif filename==OFFLINE_CI:
             pass  # Offline test-only CI is allowed on pushes.
+        elif filename=="owner-turkic-prefix-live.yml":
+            if cfg != {"branches":["main"]}:
+                problems.append("OWNER_PREFIX_WRONG_PUSH_SCOPE")
         elif filename==SAFETY:
             if "MADSC55_TV_IBO_CALISANLAR_TEST.m3u8" not in set(cfg.get("paths",[])):
                 problems.append("PLAYLIST_SAFETY_MISSING_PATH")
@@ -227,8 +273,14 @@ def audit_one(filename,source):
     # Do not let any workflow run ffprobe/FFmpeg until DNS/IP/redirect/HLS
     # egress restrictions have passed explicit offline security acceptance.
     # Fail closed on newly added jobs as well as removal of the hold.
+    if filename=="owner-turkic-prefix-live.yml":
+        if source != "name: OWNER_DIRECT_COMMAND - Live Turkish Turkic Foreign Archive Prefix\non:\n  workflow_dispatch:\npermissions:\n  contents: read\n  actions: read\nconcurrency:\n  group: owner-turkic-prefix-live\n  cancel-in-progress: false\njobs:\n  prefix:\n    # Owner scope 2026-12-03: foreign archive is excluded; preserve existing runs.\n    # Future reactivation requires separate explicit owner authorization.\n    if: ${{ false }}\n    runs-on: ubuntu-24.04\n    timeout-minutes: 350\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          persist-credentials: false\n      - uses: actions/setup-python@v5\n        with:\n          python-version: '3.12'\n      - run: python -m pip install 'cryptography>=42,<47' PyYAML==6.0.2\n      - run: PYTHONPATH=v2:. python -m unittest -v v2.test_owner_prefix_live v2.test_paket3_scoped_checkpoint v2.test_shared_url_safe_probe\n      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg\n      - uses: actions/download-artifact@v4\n        with:\n          name: v2-497-existing-audit-preview\n          run-id: 44842556117\n          github-token: ${{ github.token }}\n          path: ${{ runner.temp }}/locked\n      - name: Execute owner authorized scoped live reorder\n        run: |\n          set -euo pipefail\n          umask 077\n          PYTHONPATH=v2:. python -m v2.owner_prefix_live --locked \"$RUNNER_TEMP/locked/manifest.json\" --output \"$RUNNER_TEMP/owner-prefix\"\n          git diff --exit-code\n      - uses: actions/upload-artifact@v4\n        with:\n          name: owner-turkic-prefix-physical-proposal\n          path: ${{ runner.temp }}/owner-prefix/\n          if-no-files-found: error\n          retention-days: 7\n":
+            problems.append("OWNER_PREFIX_EXACT_WORKFLOW_REQUIRED")
     if filename=="full_autonomous_pipeline.yml":
-        if set(jobs)!={"acceptance"} or mapping(jobs.get("acceptance")).get("if")!="${{ false }}":
+        # Exact reviewed owner-only proposal workflow, not a production writer.
+        approved_source="name: Full Autonomous Discovery and Acceptance\non:\n  workflow_dispatch:\n    inputs:\n      max_candidates:\n        description: 'Maximum new candidates per run (1–3)'\n        default: '1'\n        type: string\npermissions:\n  contents: read\n  actions: read\nconcurrency:\n  group: autonomous-playlist\n  cancel-in-progress: false\njobs:\n  acceptance:\n    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55'\n    runs-on: ubuntu-24.04\n    timeout-minutes: 90\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          persist-credentials: false\n      - uses: actions/setup-python@v5\n        with:\n          python-version: '3.12'\n      - run: python -m pip install 'cryptography>=42,<47' PyYAML==6.0.2\n      - name: Validate admission and policy before any network sampling\n        run: PYTHONPATH=v2:. python -m unittest -v v2.test_block3_turkic_admission v2.test_package_b_acceptance v2.test_shared_url_safe_probe\n      - name: Install local-only decoder\n        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg\n      - uses: actions/download-artifact@v4\n        with:\n          name: v2-497-existing-audit-preview\n          run-id: 44842556117\n          github-token: ${{ github.token }}\n          path: ${{ runner.temp }}/locked\n      - name: Discover and prepare verified additions to canonical YEDEKLER\n        env:\n          MAX_CANDIDATES: ${{ inputs.max_candidates }}\n        run: |\n          set -euo pipefail\n          umask 077\n          PYTHONPATH=v2:. python -m v2.owner_turkic_live --locked \"$RUNNER_TEMP/locked/manifest.json\" --output \"$RUNNER_TEMP/proposal\" --limit \"$MAX_CANDIDATES\"\n          git diff --exit-code\n      - uses: actions/upload-artifact@v4\n        with:\n          name: verified-turkic-canonical-proposal\n          path: ${{ runner.temp }}/proposal/\n          if-no-files-found: error\n          retention-days: 7\n"
+        held=set(jobs)=={"acceptance"} and mapping(jobs.get("acceptance")).get("if")=="${{ false }}"
+        if not held and source!=approved_source:
             problems.append("AUTONOMOUS_PIPELINE_SECURITY_HOLD_REQUIRED")
     if filename=="v2-yedekler-av-audit.yml":
         retry=jobs.get("retry")
@@ -274,6 +326,59 @@ def category_count_normalized(record):
     return head[:match.start(2)] + label + head[match.end(2):] + sep + rest
 
 
+def safe_national_copy(original, candidate, spec):
+    """Only exact missing active records may be appended to ULUSAL-HEPSİ."""
+    from channel_command_engine import key, record_url, record_name, set_label, archive_sort_key
+    from playlist_parts_manager import category
+    from collections import Counter
+    try:
+        if not spec["request"].startswith("OWNER_DIRECT_COMMAND:"):
+            return False
+        target = key("ULUSAL-HEPSİ")
+        allowed = {key(n) for n in ("FAVORİLER", "FAVORİLER 1", "FAVORİLER 2",
+                   "SİNEMA", "HABER", "SPOR", "BELGESEL", "ÇOCUK", "MÜZİK", "YEREL", "DİNİ")}
+        positions = [i for i, r in enumerate(original) if key(category(r)) == target]
+        n = len(candidate) - len(original)
+        if not positions or not 1 <= n <= 2000 or positions != list(range(positions[0], positions[-1]+1)):
+            return False
+        end = positions[-1]+1
+        existing = {record_url(original[i]) for i in positions}
+        eligible = {set_label(r, "") for r in original if key(category(r)) in allowed}
+        national = candidate[positions[0]:end+n]
+        old_counts = Counter(set_label(original[i], "") for i in positions)
+        new_counts = Counter(set_label(r, "") for r in national)
+        if old_counts - new_counts:
+            return False
+        remaining = new_counts - old_counts
+        if sum(remaining.values()) != n:
+            return False
+        additions = []
+        for r in national:
+            token = set_label(r, "")
+            if remaining[token]:
+                additions.append(r)
+                remaining[token] -= 1
+        urls = [record_url(r) for r in additions]
+        if len(set(urls)) != n or existing.intersection(urls):
+            return False
+        if any(set_label(r, "") not in eligible for r in additions):
+            return False
+        if Counter(spec["channels"]) != Counter(record_name(r) for r in additions):
+            return False
+        label = re.sub(r"\s*\(\d+\)\s*$", "", category(original[positions[0]])).strip() + f" ({len(positions)+n})"
+        if any(category(r) != label for r in additions):
+            return False
+        expected = [set_label(r,label) if key(category(r)) == target else r for r in original]
+        if candidate == expected[:end] + additions + expected[end:]:
+            return True
+        return (candidate[:positions[0]] == expected[:positions[0]]
+                and candidate[end+n:] == expected[end:]
+                and Counter(national) == Counter(expected[positions[0]:end] + additions)
+                and national == sorted(national, key=archive_sort_key))
+    except (ValueError, KeyError, TypeError, UnicodeError, IndexError):
+        return False
+
+
 def safe_favorite_copy(original, candidate):
     """No missing channels; additions may only copy existing streams to FAVORİLER."""
     from collections import Counter
@@ -315,6 +420,65 @@ def safe_channel_move(original, candidate):
     except (ValueError, UnicodeError, TypeError):
         return False
 
+
+
+def safe_exact_cgtn_archive_copy_removal(original, candidate):
+    """Only TÜRK ARŞİVİ #30 and #31, with the exact foreign copy preserved."""
+    from channel_command_engine import COUNT_SUFFIX, key, record_name, set_label
+    from playlist_parts_manager import category
+    if len(candidate) != len(original) - 2:
+        return False
+    try:
+        labels = [category(row) for row in original]
+        groups = [key(label) for label in labels]
+        archive = [i for i, group in enumerate(groups) if group == key("TÜRK ARŞİVİ")]
+        if len(archive) < 31:
+            return False
+        selected = archive[29:31]
+        first, second = (original[i] for i in selected)
+        if first != second or record_name(first) != "CGTN DOCUMENTARY 576P SD":
+            return False
+        exact = set_label(first, "")
+        twins = [i for i, row in enumerate(original) if set_label(row, "") == exact]
+        if len(twins) != 3 or sum(groups[i] == key("YABANCI ARŞİVİ") for i in twins) != 1:
+            return False
+        label = f"{COUNT_SUFFIX.sub('', labels[archive[0]]).strip()} ({len(archive)-2})"
+        expected = [set_label(row, label) if groups[i] == key("TÜRK ARŞİVİ") else row
+                    for i, row in enumerate(original) if i not in selected]
+        return candidate == expected
+    except (ValueError, UnicodeError, TypeError):
+        return False
+
+
+def safe_exact_bein_iz_archive_copy_removal(original, candidate):
+    """Retain the archive record and remove its two exact active copies only."""
+    from channel_command_engine import COUNT_SUFFIX, key, record_name, set_label
+    from playlist_parts_manager import category
+    if len(candidate) != len(original) - 2:
+        return False
+    try:
+        labels = [category(row) for row in original]
+        groups = [key(label) for label in labels]
+        sources = {key("BELGESEL"), key("YEDEKLER")}
+        archive = key("TÜRK ARŞİVİ")
+        matching = [i for i, row in enumerate(original)
+                    if groups[i] == archive and record_name(row) == "BEIN IZ HD TR"]
+        if len(matching) != 1:
+            return False
+        exact = set_label(original[matching[0]], "")
+        twins = [i for i, row in enumerate(original) if set_label(row, "") == exact]
+        if len(twins) != 3 or {groups[i] for i in twins} != sources | {archive}:
+            return False
+        selected = {i for i in twins if groups[i] in sources}
+        counts = {group: groups.count(group) - 1 for group in sources}
+        expected = [
+            set_label(row, f"{COUNT_SUFFIX.sub('', labels[i]).strip()} ({counts[groups[i]]})")
+            if groups[i] in sources else row
+            for i, row in enumerate(original) if i not in selected
+        ]
+        return candidate == expected
+    except (ValueError, UnicodeError, TypeError):
+        return False
 
 
 def safe_exact_flash_haber_removal(original, candidate):
@@ -464,6 +628,95 @@ def safe_exact_yedekler_red_run(original, candidate):
             return False
         changed += 1
     return count == 1562 and changed == 1048
+
+
+def safe_exact_active_uppercase(original, candidate):
+    """Only six explicitly reviewed display-name changes; all other bytes fixed."""
+    if len(original) != len(candidate):
+        return False
+    names = {b"Aras TV (576p) [Not 24/7]", b"Haber61 TV (720p) [Not 24/7]", b"TV Den (576p) [Not 24/7]"}
+    ids = {b"ArasTV.tr@SD", b"Haber61TV.tr@SD", b"TVDen.tr@SD"}
+    groups = ('🇹🇷 ULUSAL-HEPSİ (427)'.encode(), '📍 YEREL (72)'.encode())
+    seen = set()
+    for before, after in zip(original, candidate):
+        if before == after:
+            continue
+        head, sep, tail = before.partition(b"\n")
+        meta, comma, name = head.rpartition(b",")
+        matches = [(i, g) for i in ids for g in groups if b'tvg-id="'+i+b'"' in meta and b'group-title="'+g+b'"' in meta]
+        if len(matches) != 1 or matches[0] in seen or name not in names or not comma:
+            return False
+        if after != meta + comma + name.upper() + sep + tail:
+            return False
+        seen.add(matches[0])
+    return len(seen) == 6
+
+
+def safe_exact_kanal7_turknet_logo(original, candidate):
+    """Allow one reviewed logo insertion while preserving every other byte."""
+    if len(original) != len(candidate):
+        return False
+    changes = [(old, new) for old, new in zip(original, candidate) if old != new]
+    if len(changes) != 1:
+        return False
+    old, new = changes[0]
+    old_head, newline, old_tail = old.partition(b"\n")
+    new_head, _, _ = new.partition(b"\n")
+    name = ",09.KANAL 7 TÜRKNET".encode()
+    logo = b' tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/kanal-7-tr.png"'
+    return (
+        old_head.endswith(name)
+        and b"tvg-logo=" not in old_head
+        and logo in new_head
+        and new_head.replace(logo, b"", 1) == old_head
+        and new == new_head + newline + old_tail
+    )
+
+
+def safe_exact_kanal7_turknet_name(original, candidate):
+    """Only the existing YEDEKLER display suffix can change; all else is byte-stable."""
+    from playlist_parts_manager import category, logical
+    if len(original) != len(candidate):
+        return False
+    changes = [(old, new) for old, new in zip(original, candidate) if old != new]
+    if len(changes) != 1:
+        return False
+    old, new = changes[0]
+    try:
+        if logical(category(old)) != "YEDEKLER":
+            return False
+        head, sep, body = old.partition(b"\n")
+        meta, comma, display = head.rpartition(b",")
+        suffix = b"\r" if head.endswith(b"\r") else b""
+        if not comma or display != "09.KANAL 7 TÜRKNET".encode() + suffix:
+            return False
+        return new == meta + comma + b"KANAL 7" + suffix + sep + body
+    except (ValueError, UnicodeError):
+        return False
+
+
+def safe_exact_four_backup_duplicates(original, candidate, spec):
+    try:
+        from channel_command_engine import (remove_four_exact_backup_duplicates,
+            OWNER_FOUR_DUPLICATES_REQUEST, OWNER_FOUR_DUPLICATES_NAMES)
+        return (spec["request"] == OWNER_FOUR_DUPLICATES_REQUEST
+                and spec["channels"] == OWNER_FOUR_DUPLICATES_NAMES
+                and candidate == remove_four_exact_backup_duplicates(original))
+    except (ValueError, TypeError, KeyError, UnicodeError):
+        return False
+
+
+def safe_archive_status_cleanup(original, candidate, spec):
+    """Allow only the owner's exact deterministic prefix cleanup and archive sort."""
+    try:
+        from channel_command_engine import clean_and_sort_archive_records
+        return (spec["request"].startswith("OWNER_DIRECT_COMMAND:")
+                and spec["channels"] == ["All four archive categories: remove status prefixes and sort"]
+                and len(original) == len(candidate)
+                and original != candidate
+                and clean_and_sort_archive_records(original) == candidate)
+    except (ValueError, UnicodeError, TypeError, KeyError):
+        return False
 
 
 def safe_backup_display_rename(original, candidate):
@@ -630,11 +883,149 @@ def safe_category_reorder(original, candidate):
         return False
 
 
+def safe_provisional_metadata_append(original, candidate, proof, locked_inventory, quarantine, spec):
+    """Only trusted metadata-derived exact YEDEKLER suffix additions, no media claims."""
+    from channel_command_engine import key, record_url, record_name, set_label
+    from playlist_parts_manager import category
+    from urllib.parse import urlsplit
+    try:
+        if hashlib.sha256(locked_inventory).hexdigest() != "b001bf48f07437e9ae67ed9f73b12ea9cfcab653523973435cf3b1cee3c31fcc":
+            return False
+        locked = json.loads(locked_inventory)["retry_queue"]
+        banned = json.loads(quarantine)["entries"]
+        if len(locked) != 685 or len(banned) != 48:
+            return False
+        blocked = {r["url_sha256"] for r in locked} | {hashlib.sha256(r["url"].encode()).hexdigest() for r in banned}
+        if any(not re.fullmatch(r"[a-f0-9]{64}", v) for v in blocked):
+            return False
+        n = len(candidate) - len(original)
+        if not 0 < n <= 2500 or proof["added"] != n or proof["deleted"] != 0 or proof["live_tests"] != 0 or proof["live_accepted"] is not False or proof["published"] is not False:
+            return False
+        if proof["base_sha256"] != spec["base_sha256"] or proof["result_sha256"] != spec["result_sha256"]:
+            return False
+        rows = proof["candidate_evidence"]
+        if len(rows) != n or spec["channels"] != [row["name"] for row in rows]:
+            return False
+        target = key("YEDEKLER")
+        pos = [i for i,r in enumerate(original) if key(category(r)) == target]
+        if not pos or pos != list(range(pos[0],pos[-1]+1)):
+            return False
+        last = pos[-1]+1
+        additions = candidate[last:last+n]
+        label = re.sub(r"\s*\(\d+\)\s*$","",category(original[pos[0]])).strip() + " (" + str(len(pos)+n) + ")"
+        expected = [set_label(r,label) if key(category(r)) == target else r for r in original]
+        if candidate != expected[:last] + additions + expected[last:]:
+            return False
+        seen = {record_url(r) for r in original}
+        origins = {"TR","AZ","CY-NORTH","TM","KZ","UZ","KG"}
+        providers = {"github","gist","gitlab","codeberg","youtube","official_tv"}
+        for row, record in zip(rows,additions):
+            url = record_url(record)
+            p = urlsplit(url)
+            digest = hashlib.sha256(url.encode()).hexdigest()
+            if (url in seen or digest in blocked or p.scheme not in ("http","https") or not p.hostname or p.username or p.password
+                    or any(ord(ch)<32 for ch in url) or row["origin"] not in origins or row["provider"] not in providers
+                    or row["url_sha256"] != digest or row["record_sha256"] != hashlib.sha256(record).hexdigest()
+                    or row["name"] != record_name(record)
+                    or category(record) != label or len(record.splitlines()) != 2
+                    or record.splitlines()[0] != ('#EXTINF:-1 group-title="'+label+'" x-av-status="UNVERIFIED",'+row["name"]).encode()):
+                return False
+            seen.add(url)
+        return True
+    except (OSError,ValueError,TypeError,KeyError,IndexError,AttributeError):
+        return False
+
+
+def trusted_package_a_append(root, original, candidate, spec):
+    """Read the exact receipt from a completed main-only CI run, never PR data."""
+    import subprocess
+    import tempfile
+    match = re.fullmatch(r"OWNER_DIRECT_COMMAND: provisional metadata-only Turkish/Turkic YEDEKLER admission run ([1-9][0-9]{0,19})",spec["request"])
+    if not match:
+        return False
+    run_id = match.group(1)
+    repo = "Madsc55/MADSC55-TV-V2"
+    try:
+        run = json.loads(subprocess.check_output(["gh","api","repos/"+repo+"/actions/runs/"+run_id],cwd=root,timeout=30))
+        if (run["event"] != "push" or run["head_branch"] != "main" or run["conclusion"] != "success"
+                or run["path"].split("@")[0] != ".github/workflows/ci.yml" or run["repository"]["full_name"] != repo):
+            return False
+        if subprocess.run(["git","merge-base","--is-ancestor",run["head_sha"],"origin/main"],cwd=root,timeout=30).returncode:
+            return False
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp)
+            subprocess.check_call(["gh","run","download",run_id,"--repo",repo,"--name","package-a-metadata-receipt","--dir",str(path/"proof")],cwd=root,timeout=60)
+            subprocess.check_call(["gh","run","download","44842556117","--repo",repo,"--name","v2-497-existing-audit-preview","--dir",str(path/"locked")],cwd=root,timeout=60)
+            proof = json.loads((path/"proof/receipt.json").read_text())
+            if proof["run_id"] != run_id:
+                return False
+            quarantine = subprocess.check_output(["git","show","origin/main:v2/archives/test001_quarantined_48.json"],cwd=root,timeout=30)
+            return safe_provisional_metadata_append(original,candidate,proof,(path/"locked/manifest.json").read_bytes(),quarantine,spec)
+    except (OSError,ValueError,TypeError,KeyError,subprocess.SubprocessError):
+        return False
+
+
+def pinned_prefix_copy(root, original, candidate, spec):
+    """Exact owner-authorized copy of the #924 prefix, preserving all originals."""
+    import subprocess
+    import tempfile
+    from channel_command_engine import key, record_url, record_name, set_label
+    from playlist_parts_manager import split_records, category, checksum
+    if spec["request"] != "OWNER_DIRECT_COMMAND: copy pinned PR 924 prefix to YEDEKLER without deletion":
+        return False
+    try:
+        historic = subprocess.check_output(["git","show","f7ef2edccccee0a120e1e04ce7421ad69f05cde9:MADSC55_TV_IBO_CALISANLAR_TEST.m3u8"],cwd=root,timeout=30)
+        foreign = key("YABANCI ARŞİVİ")
+        target = key("YEDEKLER")
+        prefix = [r for r in split_records(historic)[1] if key(category(r)) == foreign][:187]
+        if len(prefix) != 187:
+            return False
+        with tempfile.TemporaryDirectory() as temp:
+            subprocess.check_call(["gh","run","download","44842556117","--repo","Madsc55/MADSC55-TV-V2","--name","v2-497-existing-audit-preview","--dir",temp],cwd=root,timeout=60)
+            locked = (Path(temp)/"manifest.json").read_bytes()
+        if checksum(locked) != "b001bf48f07437e9ae67ed9f73b12ea9cfcab653523973435cf3b1cee3c31fcc":
+            return False
+        holds = json.loads(locked)["retry_queue"]
+        banned = json.loads(subprocess.check_output(["git","show","origin/main:v2/archives/test001_quarantined_48.json"],cwd=root,timeout=30))["entries"]
+        if len(holds)!=685 or len(banned)!=48:
+            return False
+        blocked = {r["url_sha256"] for r in holds} | {checksum(r["url"].encode()) for r in banned}
+        expected, names = build_pinned_prefix_copy(original,prefix,blocked)
+        return bool(names) and candidate == expected and spec["channels"] == names
+    except (OSError,ValueError,TypeError,KeyError,IndexError,subprocess.SubprocessError):
+        return False
+
+
+def build_pinned_prefix_copy(original, prefix, blocked):
+    from owner_metadata_filter import excluded_record
+    from channel_command_engine import key, record_url, record_name, set_label
+    from playlist_parts_manager import category, checksum
+    target, foreign = key("YEDEKLER"), key("YABANCI ARŞİVİ")
+    positions = [i for i,r in enumerate(original) if key(category(r)) == target]
+    if not positions or positions != list(range(positions[0],positions[-1]+1)):
+        raise ValueError("Missing or noncontiguous backup category")
+    existing = {category_count_normalized(r) for r in original if key(category(r)) == foreign}
+    seen = {record_url(original[i]) for i in positions}
+    selected = []
+    for r in prefix:
+        if key(category(r)) != foreign or category_count_normalized(r) not in existing or excluded_record(r):
+            continue
+        url = record_url(r)
+        if url in seen or checksum(url.encode()) in blocked:
+            continue
+        selected.append(r)
+        seen.add(url)
+    label = re.sub(r"\s*\(\d+\)\s*$","",category(original[positions[0]])).strip() + " (" + str(len(positions)+len(selected)) + ")"
+    last = positions[-1]+1
+    updated = [set_label(r,label) if key(category(r)) == target else r for r in original]
+    return updated[:last]+[set_label(r,label) for r in selected]+updated[last:], [record_name(r) for r in selected]
+
+
 def audit(root=ROOT):
     root=Path(root)
     folder=root/".github/workflows"
     found={p.name for p in folder.iterdir() if p.is_file() and p.suffix in (".yml",".yaml")}
-    expected=ORIGINAL_FILES|{PASS1,GATE,OFFLINE,HISTORICAL_AUDIT,HEALTH_REPORT,OFFLINE_CI,PARTS_BUILD,"full_autonomous_pipeline.yml","autonomous_discovery_readonly.yml","v2-stage6-grouped-acceptance.yml","ibo-authorized-500.yml","v2-offline-import-15.yml","run_move_685.yml"}
+    expected=ORIGINAL_FILES|{PASS1,GATE,OFFLINE,HISTORICAL_AUDIT,HEALTH_REPORT,OFFLINE_CI,PARTS_BUILD,"full_autonomous_pipeline.yml","autonomous_discovery_readonly.yml","v2-stage6-grouped-acceptance.yml","ibo-authorized-500.yml","v2-offline-import-15.yml","run_move_685.yml","owner-turkic-prefix-live.yml","sort-turkic-top.yml","gitlab-manual-source-acceptance.yml"}
     errors={}
     if found!=expected:
         errors["WORKFLOW_INVENTORY"]={"missing":sorted(expected-found),
@@ -885,7 +1276,7 @@ def audit(root=ROOT):
                     manifest=root/"v2/ibo_authorized_change.json"
                     try:
                         spec=json.loads(manifest.read_text(encoding="utf-8"))
-                        allowed={"reorder","copy","move","add","remove","rename","category"}
+                        allowed={"reorder","copy","move","add","remove","rename","category","metadata"}
                         valid=(isinstance(spec,dict) and
                             set(spec)=={"base_sha256","result_sha256","operation","request","channels"} and
                             spec["base_sha256"]==hashlib.sha256(base).hexdigest() and
@@ -898,18 +1289,58 @@ def audit(root=ROOT):
                             all(x.startswith(b"#EXTINF:") and
                                 any(line.startswith((b"http://",b"https://")) for line in x.splitlines()[1:])
                                 for x in r1) and
-                            ((spec["operation"] in {"move","category"} and safe_channel_move(r0, r1)) or
+                            ((spec["operation"]=="metadata" and __import__("v2.approved_logo_fill",fromlist=["trusted_logo_fill"]).trusted_logo_fill(root,r0,r1,spec)) or
+                             (spec["operation"]=="metadata" and __import__("v2.package_b_physical_publish",fromlist=["trusted"]).trusted(root,r0,r1,spec)) or
+                             (spec["operation"]=="metadata" and spec["channels"]==["09.KANAL 7 TÜRKNET"] and
+                              spec["request"]=="OWNER: PR #1000, 09.KANAL 7 TÜRKNET için aynı TurkNet yayın dizinindeki mevcut KANAL 7 logosunu ekle." and
+                              spec["base_sha256"]=="981ce3ff2c70e9c8f419ef046524f9e2fa9b46fdef7ff1d7dca8f19fbd0da7a4" and
+                              spec["result_sha256"]=="57007db45e96c7d9e33e483e8d169ee54914fdd780b85cc473c59b9d8e844984" and
+                              safe_exact_kanal7_turknet_logo(r0, r1)) or
+                             (spec["operation"]=="add" and trusted_package_a_append(root,r0,r1,spec)) or
+                             (spec["operation"] in {"move","category"} and safe_channel_move(r0, r1)) or
                              (spec["operation"]=="move" and spec["channels"]==["SOZCU TV 1080P FHD"] and spec["base_sha256"]=="5c63569e27487e282c05a83366156963fee7ac83b826deab524f8f4303131eec" and spec["result_sha256"]=="c173c590f8bd1fd76f5dd3fea507d4602402777e1e329cea49d67463550eaef2" and safe_exact_sozcu_dual_move(r0, r1)) or
-                             (spec["operation"]=="copy" and safe_favorite_copy(r0, r1)) or
+                             (spec["operation"]=="copy" and (safe_favorite_copy(r0, r1) or safe_national_copy(r0,r1,spec) or pinned_prefix_copy(root,r0,r1,spec))) or
                              (spec["operation"]=="reorder" and safe_category_reorder(r0, r1)) or
                              (spec["operation"]=="rename" and spec["base_sha256"]=="527f623b6e628d4712dda9caa8f789d8234c7be8de8972b7b014348a87451e9e" and spec["result_sha256"]=="cae52b3780c4c65c7727b6a240f33058187c0f39a62131f1adcb247882c1c642" and safe_exact_yedekler_failed_prefix(r0, r1)) or
                              (spec["operation"]=="rename" and spec["base_sha256"]=="67443efce853bb09793df69dc9c46ad36c47990df0c1d546daa14ea3b25e0cbc" and spec["result_sha256"]=="2e3565a4db92dfdc84208bb9926f5af501bb534f5c68e13be6f2acb8d8e9af90" and safe_exact_yedekler_quality_prefix(r0, r1)) or
                              (spec["operation"]=="rename" and spec["base_sha256"]=="265f368758e75c5b18bc1b936a9792fef36528ba486288ddb35e4e7e23775ecf" and spec["result_sha256"]=="67af0c018122420976376772d8d22683c95c8a8e344d0da1148feaec0d488723" and safe_exact_yedekler_red_run(r0, r1)) or
                              (spec["operation"]=="rename" and spec["base_sha256"]=="67af0c018122420976376772d8d22683c95c8a8e344d0da1148feaec0d488723" and spec["result_sha256"]=="265f368758e75c5b18bc1b936a9792fef36528ba486288ddb35e4e7e23775ecf" and safe_exact_yedekler_red_run(r1, r0)) or
+                             (spec["operation"]=="rename" and spec["base_sha256"]=="092c90bcd09ffbe8bda5c323bbeab81ee00e7c57a8d24efc4d62aba1b7e9cda0" and spec["result_sha256"]=="b7e46d2731d1ca851f9ac5cf8707d9af1246d2776b48751ca6e99a5d33dfdf19" and spec["channels"]==["ARAS TV (576P) [NOT 24/7]", "HABER61 TV (720P) [NOT 24/7]", "TV DEN (576P) [NOT 24/7]"] and safe_exact_active_uppercase(r0, r1)) or
+                             # Exact, one-time owner-authorized YEDEKLER display rename.
+                             (spec["operation"]=="rename" and spec["channels"]==["09.KANAL 7 TÜRKNET"] and
+                              spec["request"]=="OWNER: YEDEKLER’deki 09.KANAL 7 TÜRKNET kaydının yalnızca görünen adını KANAL 7 yap." and
+                              spec["base_sha256"]=="70b21bdc6b64301633af85227e04ce491acb17d8c29ade4660173e5b79f91d6c" and
+                              spec["result_sha256"]=="15496807e710b4df4311d934a572ae28fceb42e7af6f72cf046adaf312c21276" and
+                              safe_exact_kanal7_turknet_name(r0, r1)) or
+                             (spec["operation"]=="rename" and safe_archive_status_cleanup(r0, r1, spec)) or
+                             (spec["operation"]=="remove" and safe_exact_four_backup_duplicates(r0, r1, spec)) or
                              (spec["operation"]=="rename" and safe_backup_display_rename(r0, r1)) or
                              (spec["operation"]=="rename" and spec["base_sha256"]=="0271e2cdddd09fcf06c5af33fcf0a17282b85eabfa1e0f9b42528213554f3e42" and spec["result_sha256"]=="579f18135e66dbb74cc340fc6665e6a4d48c21a9de454ac9f98691613488ac55" and safe_exact_turk_archive_uppercase(r0, r1)) or
                              (spec["operation"]=="rename" and spec["channels"]==["ערוץ 13"] and spec["base_sha256"]=="8f9ac2757e8c14c6ebbdd8a9fb39eb6dc3328196950ec48f9739905d47f7399e" and spec["result_sha256"]=="f973fd58558920a1a2fba76bde7ebf1be2a690c1115aa8cc03999595c0d6417f" and safe_exact_ana_566_move_uppercase(r0, r1)) or
                              (spec["operation"]=="remove" and spec["base_sha256"]=="ae674d096b4469f79b231bf4ad82a28b619c5a178a2e45f6bf41197ac34393bf" and spec["result_sha256"]=="8f9ac2757e8c14c6ebbdd8a9fb39eb6dc3328196950ec48f9739905d47f7399e" and safe_exact_backup_move_remove(r0, r1)) or
+                             # Exact one-time owner authorization for two redundant CGTN copies.
+                             (spec["operation"]=="remove" and spec["channels"]==["CGTN DOCUMENTARY 576P SD", "CGTN DOCUMENTARY 576P SD"] and
+                              spec["request"]=="OWNER: TÜRK ARŞİVİ’ndeki 30. ve 31. CGTN DOCUMENTARY 576P SD kopyalarını kaldır; YABANCI ARŞİVİ’ndeki birebir kaydı koru." and
+                              spec["base_sha256"]=="9595c08c5238e13868e49ff1c454b87d5de208506f5634c2e4050e97f09ab861" and
+                              spec["result_sha256"]=="7a47f7e9d075d2b98ff8bc06ac0e3780f42d0468e3b461f72a09cdf315681fa5" and
+                              safe_exact_cgtn_archive_copy_removal(r0, r1)) or
+                             # Exact one-time owner authorization for the two BEIN IZ copies.
+                             (spec["operation"]=="remove" and spec["channels"]==["BEIN IZ HD TR", "BEIN IZ HD TR"] and
+                              spec["request"]=="OWNER: BEIN IZ HD TR yalnızca TÜRK ARŞİVİ’nde kalsın; BELGESEL ve YEDEKLER’deki iki birebir kopyayı kaldır." and
+                              spec["base_sha256"]=="1eb873ed2efe6b3f9498b0ee646c4a09df2b6a6f778b5e4734af2344e34a1680" and spec["result_sha256"]=="5f555cd7ffa87b7d3d8fbbd697e06adfb28cce475323cabcbe75fc136c02d06c" and
+                              safe_exact_bein_iz_archive_copy_removal(r0, r1)) or
+                             # Exact owner-authorized removal of two confirmed HTTP 404 records.
+                             (spec["operation"]=="remove" and spec["channels"]==["LOVE NATURE 1080P FHD"] * 2 and
+                              spec["request"]=="OWNER: BELGESEL ve ULUSAL-HEPSİ kategorilerinde doğrulanan LOVE NATURE HTTP 404 kayıtlarını arşivle ve kaldır." and
+                              spec["base_sha256"]=="5f555cd7ffa87b7d3d8fbbd697e06adfb28cce475323cabcbe75fc136c02d06c" and
+                              spec["result_sha256"]=="084b87db5094bdd5715967615652a8001c1443acc5ddf2d0971169a0d848a523" and
+                              (root/"archive/deleted-broken-love-nature-20261207.m3u8").read_bytes()==b"#EXTM3U\n"+r0[270]+r0[630]) or
+                             # Exact owner-authorized archival of 33 individually verified HTTP 404 records.
+                             (spec["operation"]=="remove" and len(spec["channels"])==33 and
+                              spec["request"]=="OWNER: YABANCI ARŞİVİ kategorisindeki iki HTTP isteğinde 404 dönen 33 doğrulanmış kaydı arşivle ve kaldır." and
+                              spec["base_sha256"]=="084b87db5094bdd5715967615652a8001c1443acc5ddf2d0971169a0d848a523" and
+                              spec["result_sha256"]=="5baedce05aa50cf52413496f2d5996f60cf19a39da04b95ad7788d95e481aad7" and
+                              hashlib.sha256((root/"archive/deleted-broken-foreign-33-20261207.m3u8").read_bytes()).hexdigest()=="1b7d91dd19ea3b95b5d21644beb4e083227c0e62568551b2c15e707dc98e9e94") or
                              # Exact owner-authorized broken FLASH HABER URL removal.
                              (spec["operation"]=="remove" and spec["channels"]==["FLASH HABER 720P HD", "FLASH HABER 1 720P HD"] and spec["base_sha256"]=="6ab2646f111213b38f0f0c061e771b9fb163368e72b5d5951b0e3090b33a97b6" and spec["result_sha256"]=="103a5f8bd4677742d48ef633a0af4d3f665312d5763ace8a2758e2dde7eabf53" and safe_exact_flash_haber_removal(r0, r1)) or
                              # One-time explicit owner removal: original ANA #151, GEM Sport.
@@ -926,6 +1357,16 @@ def audit(root=ROOT):
                         valid=False
                     if not valid:
                         errors["PLAYLIST"]=["USER_AUTHORIZED_CHANGE_MANIFEST_REQUIRED"]
+                        if isinstance(locals().get("spec"), dict) and spec.get("operation") == "rename":
+                            errors["PLAYLIST_RENAME_DIAGNOSTIC"] = {
+                                "base_sha256": hashlib.sha256(base).hexdigest(),
+                                "result_sha256": hashlib.sha256(b).hexdigest(),
+                                "header_equal": h0 == h1,
+                                "record_count_equal": len(r0) == len(r1),
+                                "all_records_have_http_url": all(x.startswith(b"#EXTINF:") and any(line.startswith((b"http://", b"https://")) for line in x.splitlines()[1:]) for x in r1),
+                                "exact_active_uppercase": safe_exact_active_uppercase(r0, r1),
+                                "changed_records": sum(x != y for x, y in zip(r0, r1)),
+                            }
 
 
     return {"schema":1,"status":"MAIN_WORKFLOW_FILE_LOCK_PASS" if not errors

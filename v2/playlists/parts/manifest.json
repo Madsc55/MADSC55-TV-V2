@@ -1,14 +1,14 @@
 {
   "version": 1,
   "header_hex": "234558544d33550a",
-  "source_sha256": "68fcad6bdcde53fffb25de32cefbecb7758986dfd3fd866b9928084012ba5d92",
-  "total_records": 18330,
+  "source_sha256": "afd7a0bb81dbc1781eb7a6f33d5e5f37725b81f558dc1b049eb9c614d9db7b18",
+  "total_records": 18484,
   "entries": [
     {
       "file": "0000.m3u",
       "group": "⭐ FAVORİLER (65)",
       "records": 65,
-      "sha256": "4b4d6d2520da32b6edd76e18beb5c2c9894c44b4818a9cbf16e07112a5617dea"
+      "sha256": "ad147efa3ce14f2d6f6dd6f0ce9cfe49978cf64acbb92252e2e464f33d57faf4"
     },
     {
       "file": "0001.m3u",
@@ -24,15 +24,15 @@
     },
     {
       "file": "0003.m3u",
-      "group": "🇹🇷 ULUSAL-HEPSİ (427)",
-      "records": 427,
-      "sha256": "e890cb41fb57dd9998baf36bb14795c7c868340372572097171a6c781ea667ec"
+      "group": "🇹🇷 ULUSAL-HEPSİ (394)",
+      "records": 394,
+      "sha256": "2e39b0947fe468b8ad2ea2ed2f8fdd1f9cff8075db6027315d6953d22edd903c"
     },
     {
       "file": "0004.m3u",
-      "group": "🎬 SİNEMA (12)",
-      "records": 12,
-      "sha256": "a0272ad8a28df9a66f56c671f1d273a0a087e2624fb03d468b186e6e8d27b52a"
+      "group": "🎬 SİNEMA (5)",
+      "records": 5,
+      "sha256": "2ae1ee0d3762b2b93b6c98ceb459f01a7778b53e82d4eeafa7626b4829087053"
     },
     {
       "file": "0005.m3u",
@@ -42,33 +42,33 @@
     },
     {
       "file": "0006.m3u",
-      "group": "⚽️ SPOR (29)",
-      "records": 29,
-      "sha256": "7e6d79b6be2ccf9d7f44985b2db21a80518a413b88042a92bd139a8ca6ab3e4c"
+      "group": "⚽️ SPOR (23)",
+      "records": 23,
+      "sha256": "2f2b327137366d094dfd8980b587f993337d0211898ee2d590795f16ee3e01c8"
     },
     {
       "file": "0007.m3u",
-      "group": "🌍 BELGESEL (19)",
-      "records": 19,
-      "sha256": "90bec2bd561974a0271ad2a3234b4cc822ed0b0a97b25e8ae0d89049773fb615"
+      "group": "🌍 BELGESEL (10)",
+      "records": 10,
+      "sha256": "e1bea369c618775f407e6e0fcc465ad017ba5dbe3ac753253c7502a65eaac849"
     },
     {
       "file": "0008.m3u",
-      "group": "🧸 ÇOCUK (31)",
-      "records": 31,
-      "sha256": "00cf81fdb32f9d7f2e78bdb5c16e7eb1bfd7075d107e487483be9046e23cc3cb"
+      "group": "🧸 ÇOCUK (22)",
+      "records": 22,
+      "sha256": "4c8f69ce9eabf9e1bddea5b27e4d841c3b8832430ed3abfaf3751054b78b3d89"
     },
     {
       "file": "0009.m3u",
-      "group": "🎧 MÜZİK (46)",
-      "records": 46,
-      "sha256": "17f6c9520a045873a9681fb1d8ae301be59ff41d7aeda882e6c4351f609e235f"
+      "group": "🎧 MÜZİK (39)",
+      "records": 39,
+      "sha256": "c5302a1b58d239af7bd6eb2c82ce4b942e93c1e4c9cb52e110fab4e608b11df6"
     },
     {
       "file": "0010.m3u",
       "group": "📍 YEREL (72)",
       "records": 72,
-      "sha256": "0ba561ca305d52ac68929c9b00e1f9a7330ed505a52c697c3d6f02713abc0929"
+      "sha256": "42d98540465af33c353779de930dbf3a14de1627fd393a51c6464a859ed025cd"
     },
     {
       "file": "0011.m3u",
@@ -79,62 +79,62 @@
     {
       "file": "0012.m3u",
       "group": "YEDEKLER",
-      "records": 1519,
-      "sha256": "fb1cf69cee52ae80243b2b53303a8c48f9b505ee3143c746a81eb4877f9e23b6"
+      "records": 1375,
+      "sha256": "37d1e00da3f3a2da6bda288646813b33d415e8f744b95f4b079114aa9198c4f7"
     },
     {
       "file": "0013.m3u",
       "group": "ANA ARŞİV",
-      "records": 2,
-      "sha256": "0bc1d65ec5254a14d4e6b4647694a72a56bd5a70742a6c711e10db08745a74a1"
+      "records": 1,
+      "sha256": "48020f86a56ead6224be015956b540cdc283cd31f737be7f715278f7e0c69c64"
     },
     {
       "file": "0014.m3u",
-      "group": "TÜRK ARŞİVİ (1)",
-      "records": 1,
-      "sha256": "ced1d3d36980af3269aee51e5cc38cfc8606714c6e309bbaeb7caa38f02bb7d2"
+      "group": "TÜRK ARŞİVİ (444)",
+      "records": 444,
+      "sha256": "518f765f1122f247f4789dac40af3a36bea3f76c00910539359c99e987ea4406"
     },
     {
       "file": "0015.m3u",
-      "group": "YABANCI ARŞİVİ (15940)",
-      "records": 2550,
-      "sha256": "23a1da11e5ff93972947bbaff7d501032263b85a8033d9089573f2ab97923a3d"
+      "group": "YABANCI ARŞİVİ (15867)",
+      "records": 2539,
+      "sha256": "18102b08224908c1279d231a9fd41365e8947686899a2f82cf290d822a66a800"
     },
     {
       "file": "0016.m3u",
-      "group": "YABANCI ARŞİVİ (15940)",
-      "records": 2487,
-      "sha256": "74055d372185595fb568baed16ba4f0924e5b5a33f151aa048e56aeae8b49567"
+      "group": "YABANCI ARŞİVİ (15867)",
+      "records": 2454,
+      "sha256": "ec411becd486eaae8afef9cc67c24e1f7ce24fa2b16a6975d56c5e40b179c378"
     },
     {
       "file": "0017.m3u",
-      "group": "YABANCI ARŞİVİ (15940)",
-      "records": 2477,
-      "sha256": "407657267e89e37cbecc330a40de6e891efc1881628c6fd7944bcc7cc939bb74"
+      "group": "YABANCI ARŞİVİ (15867)",
+      "records": 2475,
+      "sha256": "e4aeecdb1630326e41418b4a623e4a2ced3a3b499f8a07c6da844c3b327ddb58"
     },
     {
       "file": "0018.m3u",
-      "group": "YABANCI ARŞİVİ (15940)",
-      "records": 2467,
-      "sha256": "7b75325d6b91bc305d23e5fc8984c3450fd3e4ceea43184fbf7621ded6fe6a6e"
+      "group": "YABANCI ARŞİVİ (15867)",
+      "records": 2510,
+      "sha256": "96b94a01e709fd1858954044795fe2bfdd6ea87866dbc9b5013a742a46a0450d"
     },
     {
       "file": "0019.m3u",
-      "group": "YABANCI ARŞİVİ (15940)",
-      "records": 2499,
-      "sha256": "737ab25e2c764e37e6bc419e0698e6f5755d32bfb2d161fef662e9cbea598769"
+      "group": "YABANCI ARŞİVİ (15867)",
+      "records": 2510,
+      "sha256": "0b968eb598f8c70ee2f324b24312da0591e61bce77bf7d0ce3b9e4614321a5a6"
     },
     {
       "file": "0020.m3u",
-      "group": "YABANCI ARŞİVİ (15940)",
-      "records": 2506,
-      "sha256": "302dfb721cc1f0596df4f908b4a8b6e45a473d471a652dfe2040ceed1d0f88bf"
+      "group": "YABANCI ARŞİVİ (15867)",
+      "records": 2509,
+      "sha256": "4b389eccb0449db9cc88579533ee409aae66d24e0dc55b6074ba6c1137a3106e"
     },
     {
       "file": "0021.m3u",
-      "group": "YABANCI ARŞİVİ (15940)",
-      "records": 954,
-      "sha256": "d78df863d1d709f2d564fae72a4e2ab10f6df20ba0c86b59af8f2add5684ad76"
+      "group": "YABANCI ARŞİVİ (15867)",
+      "records": 870,
+      "sha256": "f4767dd591d5fa88ae6e757e991172a10a6189d71802796bad8252893d99b03d"
     }
   ]
 }

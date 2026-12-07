@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "checked_at": "2026-12-06T21:35:00+00:00",
+  "scope": "NON_TV_PROVIDER_SETUP_ONLY",
+  "results": [
+    {
+      "provider": "bitbucket",
+      "endpoint": "https://api.bitbucket.org/2.0/repositories/tutorials/tutorials.bitbucket.org",
+      "check": "identity",
+      "status": "HTTP_404"
+    },
+    {
+      "provider": "internet-archive",
+      "endpoint": "https://archive.org/metadata/opensource",
+      "check": "archive-item",
+      "status": "SETUP_FIXTURE_OK"
+    },
+    {
+      "provider": "gitlab-pages",
+      "endpoint": "https://pages.gitlab.io/plain-html/",
+      "check": "html-title",
+      "status": "SETUP_FIXTURE_OK"
+    },
+    {
+      "provider": "cloudflare-pages",
+      "endpoint": "https://submit.pages.dev/",
+      "check": "html-title",
+      "status": "SETUP_FIXTURE_OK"
+    },
+    {
+      "provider": "gitee",
+      "endpoint": "https://gitee.com/api/v5/repos/openharmony/docs",
+      "check": "identity",
+      "status": "SETUP_FIXTURE_OK"
+    },
+    {
+      "provider": "framagit",
+      "endpoint": "https://framagit.org/api/v4/version",
+      "check": "version",
+      "status": "HTTP_401"
+    },
+    {
+      "provider": "dpaste",
+      "endpoint": "https://dpaste.org/api/",
+      "check": "html-title",
+      "status": "HTTP_403"
+    },
+    {
+      "provider": "rentry",
+      "endpoint": "https://rentry.co/",
+      "check": "html-title",
+      "status": "SETUP_FIXTURE_OK"
+    },
+    {
+      "provider": "pastebin",
+      "endpoint": "https://pastebin.com/doc_api",
+      "check": "html-title",
+      "status": "SETUP_FIXTURE_OK"
+    }
+  ],
+  "channel_search_ran": false,
+  "stream_requested": false,
+  "distribution_rights_checked": false,
+  "channel_discovery_coverage_verified": false
+}

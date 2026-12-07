@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "scope": "GITLAB_NON_TV_SOURCE_OPERATIONS_ONLY",
+  "checked_at": "2026-12-07T15:38:50+00:00",
+  "status": "BLOCKED",
+  "results": [
+    {
+      "check": "public_repository_identity",
+      "status": "PASS",
+      "sha256": "e735d1b1cdeed35cbaae23c0d27af2af1e16544890e6b6d4b24a9f18b6c9c4b5"
+    },
+    {
+      "check": "public_snippets_listing",
+      "status": "BLOCKED",
+      "reason": "READ_API_CREDENTIAL_REQUIRED"
+    }
+  ],
+  "channel_discovery_ran": false,
+  "media_requested": false,
+  "playlist_modified": false
+}

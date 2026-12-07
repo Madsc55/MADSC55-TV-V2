@@ -1,0 +1,190 @@
+#!/usr/bin/env python3
+"""One-shot, owner-initiated proposal from a trusted local checkout.
+
+No scheduled workflow, no channel discovery, no direct main write.
+The existing command engine and both required PR checks remain authoritative.
+"""
+import argparse
+import json
+import re
+import subprocess
+import sys
+import tempfile
+import uuid
+from pathlib import Path
+
+from channel_command_engine import bind_git_blob_revision, prepare_owner_command
+from playlist_parts_manager import PLAYLIST, ROOT, checksum
+
+REPO = "Madsc55/MADSC55-TV-V2"
+PLAYLIST_PATH = PLAYLIST.relative_to(ROOT).as_posix()
+PARTS_PATH = "v2/playlists/parts"
+REQUIRED = frozenset({"Offline CI", "V2 Main Production Security Gate"})
+REMOTE_URLS = frozenset({
+    "https://github.com/" + REPO, "https://github.com/" + REPO + ".git",
+    "git@github.com:" + REPO + ".git", "ssh://git@github.com/" + REPO + ".git",
+})
+SAFE_PATH = re.compile(r"v2/playlists/parts/(?:[0-9]{4}\.m3u|manifest\.json)\Z")
+
+
+def run(argv, cwd, *, capture=True):
+    result = subprocess.run(argv, cwd=cwd, check=True, text=True,
+                            stdout=subprocess.PIPE if capture else None,
+                            timeout=600)
+    return result.stdout.strip() if capture else ""
+
+
+def allowed_paths(paths):
+    return bool(paths) and all(
+        p in {PLAYLIST_PATH, "v2/ibo_authorized_change.json",
+              "v2/playlists/channel_status.json"} or SAFE_PATH.fullmatch(p)
+        for p in paths)
+
+
+def required_checks_pass(runs, head):
+    """Require the latest PR attempt of EACH named workflow on the exact head."""
+    latest = {}
+    for item in runs:
+        if (item.get("name") not in REQUIRED or item.get("head_sha") != head
+                or item.get("event") != "pull_request"):
+            continue
+        name = item["name"]
+        order = (item.get("run_number", 0), item.get("run_attempt", 0), item.get("id", 0))
+        if name not in latest or order > latest[name][0]:
+            latest[name] = (order, item)
+    return set(latest) == REQUIRED and all(
+        row["status"] == "completed" and row.get("conclusion") == "success"
+        for _, row in latest.values())
+
+
+def preflight(data, request):
+    if not isinstance(request, dict) or not re.fullmatch(
+            r"[0-9a-f]{40}", str(request.get("expected_git_blob_sha", ""))):
+        raise ValueError("Owner request requires the exact reviewed playlist blob SHA")
+    if not isinstance(request.get("request"), str) or not request["request"].startswith("OWNER_DIRECT_COMMAND:"):
+        raise ValueError("Explicit OWNER_DIRECT_COMMAND authorization required")
+    bind_git_blob_revision(data, request)
+    return prepare_owner_command(data, request)
+
+
+def main_sha(root):
+    line = run(["git", "ls-remote", "--exit-code", "origin", "refs/heads/main"], root)
+    sha, ref = line.split()
+    if ref != "refs/heads/main" or not re.fullmatch(r"[0-9a-f]{40}", sha):
+        raise ValueError("Cannot verify remote main")
+    return sha
+
+
+def make_proposal(root, request, *, submit=False):
+    if run(["git", "remote", "get-url", "origin"], root) not in REMOTE_URLS:
+        raise ValueError("Unexpected origin repository")
+    if submit and run(["git", "remote", "get-url", "--push", "origin"], root) not in REMOTE_URLS:
+        raise ValueError("Unexpected push repository")
+    run(["git", "fetch", "--no-tags", "origin", "refs/heads/main"], root)
+    base = run(["git", "rev-parse", "FETCH_HEAD"], root)
+    if base != main_sha(root):
+        raise ValueError("Main changed while fetching; refuse stale request")
+    # Random branch identity prevents collisions without overwriting existing refs.
+    branch = "owner/ibo-" + uuid.uuid4().hex
+    with tempfile.TemporaryDirectory(prefix="owner-ibo-") as tmp:
+        work = Path(tmp) / "checkout"
+        run(["git", "worktree", "add", "--detach", str(work), base], root)
+        try:
+            old = (work / PLAYLIST_PATH).read_bytes()
+            bound, report, result_sha = preflight(old, request)
+            request_path = Path(tmp) / "request.json"
+            request_path.write_text(json.dumps(bound, ensure_ascii=False), encoding="utf-8")
+            # Trusted reviewed main code, no shell expansion of request fields.
+            run([sys.executable, "v2/channel_command_engine.py", "--request",
+                 str(request_path), "--apply"], work)
+            if checksum((work / PLAYLIST_PATH).read_bytes()) != result_sha:
+                raise ValueError("Prepared and applied playlist disagree")
+            run([sys.executable, "-c",
+                 "import sys; sys.path.insert(0,'v2'); from playlist_parts_manager import "
+                 "verified_parts,PARTS,PLAYLIST; assert verified_parts(PARTS)[0]==PLAYLIST.read_bytes()"], work)
+            run(["git", "add", "--", PLAYLIST_PATH, PARTS_PATH,
+                 "v2/ibo_authorized_change.json"], work)
+            if (work / "v2/playlists/channel_status.json").exists():
+                run(["git", "add", "--", "v2/playlists/channel_status.json"], work)
+            changed = run(["git", "diff", "--cached", "--name-only"], work).splitlines()
+            if not changed:
+                return {"status": "NO_CHANGE", "preview": report}
+            if not allowed_paths(changed):
+                raise ValueError("Unexpected proposal paths")
+            if run(["git", "diff", "--name-only"], work):
+                raise ValueError("Unstaged tracked changes")
+            if run(["git", "ls-files", "--others", "--exclude-standard"], work):
+                raise ValueError("Unexpected untracked files")
+            result = {"status": "PREVIEW", "base": base, "preview": report,
+                      "result_sha256": result_sha, "changed_paths": changed}
+            if not submit:
+                return result
+            if main_sha(root) != base:
+                raise ValueError("Main changed before proposal; revalidate selection")
+            run(["git", "commit", "-m", "OWNER: reviewed canonical channel command"], work)
+            head = run(["git", "rev-parse", "HEAD"], work)
+            run(["git", "push", "origin", "HEAD:refs/heads/" + branch], work)
+            url = run(["gh", "pr", "create", "--repo", REPO, "--base", "main",
+                       "--head", branch, "--title", "OWNER: canonical channel command",
+                       "--body", "Exact owner command; canonical bytes and parts validated. "
+                       "Both required PR checks must pass before merge."], work)
+            if not re.fullmatch(r"https://github\.com/Madsc55/MADSC55-TV-V2/pull/[1-9][0-9]*", url):
+                raise ValueError("Proposal pushed; PR URL could not be verified")
+            return {**result, "status": "PR_OPEN", "head": head, "pr": url}
+        finally:
+            run(["git", "worktree", "remove", "--force", str(work)], root)
+
+
+def finish_proposal(root, pr, head, base):
+    """Merge a verified proposal only after both exact-head PR runs pass.
+
+    No admin bypass, force merge, protection change or automatic retries.
+    """
+    if not re.fullmatch(r"https://github\.com/Madsc55/MADSC55-TV-V2/pull/[1-9][0-9]*", pr):
+        raise ValueError("Unexpected PR URL")
+    if not all(re.fullmatch(r"[0-9a-f]{40}", x) for x in (head, base)):
+        raise ValueError("Invalid expected revision")
+    info = json.loads(run(["gh", "pr", "view", pr, "--repo", REPO, "--json",
+                           "headRefOid,headRefName,baseRefName,state,isCrossRepository,isDraft"], root))
+    if (info["headRefOid"] != head or info["baseRefName"] != "main"
+            or not info["headRefName"].startswith("owner/ibo-")
+            or info["state"] != "OPEN" or info["isCrossRepository"] or info["isDraft"]):
+        raise ValueError("PR identity changed")
+    runs = json.loads(run(["gh", "api", "--method", "GET", "repos/" + REPO + "/actions/runs",
+                           "-f", "head_sha=" + head, "-f", "event=pull_request",
+                           "-f", "per_page=100"], root))
+    if not required_checks_pass(runs["workflow_runs"], head):
+        return {"status": "CHECKS_NOT_PASSED", "pr": pr}
+    if main_sha(root) != base:
+        raise ValueError("Main changed; review proposal against new baseline")
+    run(["gh", "pr", "merge", pr, "--repo", REPO, "--merge",
+         "--match-head-commit", head], root)
+    state = json.loads(run(["gh", "pr", "view", pr, "--repo", REPO,
+                            "--json", "state,mergeCommit"], root))
+    return {"status": "MERGED" if state["state"] == "MERGED" else "NOT_MERGED",
+            "pr": pr, "merge_commit": state.get("mergeCommit")}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--request", type=Path, required=True)
+    parser.add_argument("--submit", action="store_true", help="push one isolated proposal and open one PR")
+    parser.add_argument("--publish", action="store_true",
+                        help="also wait for PR checks in this foreground process and merge if safe")
+    args = parser.parse_args()
+    if args.publish and not args.submit:
+        parser.error("--publish requires --submit")
+    result = make_proposal(ROOT, json.loads(args.request.read_text(encoding="utf-8")),
+                           submit=args.submit)
+    print(json.dumps(result, ensure_ascii=False, indent=2), flush=True)
+    if args.publish and result["status"] == "PR_OPEN":
+        run(["gh", "pr", "checks", result["pr"], "--repo", REPO, "--watch", "--fail-fast"],
+            ROOT, capture=False)
+        final = finish_proposal(ROOT, result["pr"], result["head"], result["base"])
+        print(json.dumps(final, ensure_ascii=False, indent=2), flush=True)
+        return 0 if final["status"] == "MERGED" else 2
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

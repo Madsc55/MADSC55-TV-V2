@@ -24,7 +24,7 @@ from urllib.parse import urljoin, urlsplit
 from v2.playlist_parts_manager import split_records, category
 from v2.channel_command_engine import record_url
 from v2.package2_evidence import assets, https_asset
-from v2.shared_url_safe_probe import vetted_target, PinnedHTTPS
+from v2.shared_url_safe_probe import vetted_target, PinnedHTTPS, SafeFetchError
 from v2.build_epg import programme_in_window
 from v2.epg_integrity import parse_xmltv_time
 
@@ -156,6 +156,11 @@ def guide_key(value):
     return "".join(c for c in value if c.isalnum())
 
 
+QUALITY_CLASSES = {"sd": {"sd", "360p", "480p", "576p"},
+                   "hd": {"hd", "720p"}, "fhd": {"fhd", "1080p"},
+                   "uhd": {"uhd", "2160p"}}
+
+
 def xmltv_name_matches(root, labels_by_id, now):
     """Unique guide aliases only; keep distinct feed variants and publisher gate."""
     if now.tzinfo is None or now.utcoffset() is None:
@@ -198,12 +203,15 @@ def xmltv_name_matches(root, labels_by_id, now):
             # guide shared by variants of the same catalogue station.
             explicit=set()
             neutral=set()
+            requested = variant.casefold()
+            compatible = next((values for values in QUALITY_CLASSES.values()
+                               if requested in values), {requested})
             for source_id in hits:
                 values=[source_id,*[n.text or "" for n in by_id[source_id][0].findall("display-name")]]
                 tags=set()
                 for value in values:
                     tags.update(re.findall(r"(?:^|[\s.@(_-])(sd|hd|fhd|uhd|360p|480p|576p|720p|1080p|2160p)(?=$|[\s.)_\]-])",value.casefold()))
-                if variant.casefold() in tags:
+                if tags and tags <= compatible and requested in tags:
                     explicit.add(source_id)
                 elif not tags:
                     neutral.add(source_id)
@@ -218,6 +226,16 @@ def xmltv_name_matches(root, labels_by_id, now):
     _,fresh=collect_feed(root,set(reverse),now)
     return {cid:(source_id,fresh[source_id]) for cid,source_id in matches.items()
             if len(reverse[source_id])==1 and source_id in fresh}
+
+
+def xmltv_channel_level_hints(root, labels_by_id, now):
+    """Find current station guides without establishing a particular feed variant."""
+    base_labels = defaultdict(set)
+    for channel_id, labels in labels_by_id.items():
+        base_id, separator, _ = channel_id.partition("@")
+        if separator:
+            base_labels[base_id].update(labels)
+    return xmltv_name_matches(root, base_labels, now)
 
 
 def directory_index(channels, streams, logos):
@@ -320,8 +338,12 @@ def directory_match(row, index):
     expected = cid + ("@" + fid if fid else "")
     if row["tvg_id"] and row["tvg_id"] != expected:
         return None
-    labels = {c.get("name")} | {n for n in (c.get("alt_names") or []) if isinstance(n,str)}
-    labels = {n.strip() for n in labels if isinstance(n,str) and n.strip()}
+    aliases = c.get("alt_names")
+    if isinstance(aliases, str):
+        aliases = (aliases,)
+    elif not isinstance(aliases, (list, tuple, set)):
+        aliases = ()
+    labels = {n.strip() for n in (c.get("name"), *aliases) if isinstance(n,str) and n.strip()}
     if not labels:
         return None
     logos = {l["url"] for l in by_logo[cid] if l.get("in_use") is True
@@ -355,13 +377,36 @@ class PublisherPage(HTMLParser):
         if self.title and data.strip():
             self.labels.add(data.strip())
 
-def confirm(row, match, active, read=fetch, decode_logo=None):
+def metadata_failure_reason(error):
+    """Report known transport and parser codes without including response text."""
+    code = str(error)
+    if isinstance(error, SafeFetchError) and code in {
+        "DNS_UNVERIFIED", "PRIVATE_HOST", "PRIVATE_IP", "INVALID_URL", "UNSUPPORTED_PORT",
+    }:
+        return code
+    if isinstance(error, ValueError) and re.fullmatch(
+        r"ASSET_HTTP_[1-5][0-9]{2}|ASSET_(?:ENCODING_UNSUPPORTED|LENGTH_LIMIT|BODY_LIMIT)"
+        r"|UNSAFE_ASSET_(?:URL|TRANSPORT)|XMLTV_SIZE_OR_DTD|NOT_XMLTV",
+        code,
+    ):
+        return code
+    return type(error).__name__
+
+
+def confirm(row, match, active, read=fetch, decode_logo=None, *, diagnostics=None):
     """Never set verified flags on directory metadata alone."""
     expected, site, labels, logo_urls = match
     data = read(site, 2_000_000, 6)
     page = PublisherPage(site)
-    page.feed(data.decode("utf-8",errors="strict"))
-    if not {normalized_label(x) for x in labels}.intersection(normalized_label(x) for x in page.labels) or row["url"] not in page.streams:
+    page.feed(data.decode("utf-8", errors="strict"))
+    label_matches = bool({normalized_label(label) for label in labels}
+                         .intersection(normalized_label(label) for label in page.labels))
+    stream_matches = row["url"] in page.streams
+    if not label_matches or not stream_matches:
+        if diagnostics is not None:
+            missing = "LABEL_AND_STREAM" if not label_matches and not stream_matches else (
+                "STREAM" if label_matches else "LABEL")
+            diagnostics.append("PUBLISHER_" + missing + "_MISSING")
         return {}
     evidence = {"identity_evidence_verified":True,"observed_channel_id":expected}
     if not row["tvg_id"] and expected in active:
@@ -438,7 +483,7 @@ def build_guide(active, rows, proposals, guide_only=()):
     seen = set()
     for cid in ids:
         for p in active[cid][1]:
-            key = (cid,p.get("start"),p.get("stop"),p.findtext("title"))
+            key = (cid,parse_xmltv_time(p.get("start")),parse_xmltv_time(p.get("stop")),p.findtext("title"))
             if key in seen:
                 continue
             seen.add(key)
@@ -506,6 +551,10 @@ def target_directory_channel(c):
     # Cyprus alone does not establish Northern Cyprus / Turkish broadcasting.
     return bool((countries & (TARGET_COUNTRIES-{"cy"})) or (languages & TARGET_LANGUAGES))
 
+def turkish_metadata_channel(channel):
+    """The owner limits playlist logos and EPG to Turkish stations."""
+    return tag_set(channel.get("country")) == {"tr"}
+
 # Explicit active categories from the canonical parts manifest. Unknown and
 # hidden categories fail closed; never look up archived or backup records.
 ACTIVE_METADATA_GROUPS = frozenset({
@@ -532,11 +581,20 @@ def scoped_match(row,index,names,feed_ids,healthy):
         return None
     cid=match[0].split("@",1)[0]
     channels=index[0].get(cid,[])
-    if len(channels)!=1 or not target_directory_channel(channels[0]):
+    if len(channels)!=1 or not turkish_metadata_channel(channels[0]):
         return None
     return match
 
-def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=True, match_display_names=True):
+def metadata_scope(locked_inventory, observations):
+    """No network until current mandatory exclusions and verified clear target evidence exist."""
+    if locked_inventory is None:
+        return set()
+    from package_a_transaction import mandatory_category_blocks, verified_target
+    blocked=mandatory_category_blocks(locked_inventory)
+    return {row["url_sha256"] for row in observations if verified_target(row,blocked)}
+
+def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=True, match_display_names=True,
+        locked_inventory=None, verified_scope=()):
     raw = PLAYLIST.read_bytes()
     from v2.stage2_unified_runner import history_urls
     from v2.current_playlist_checkpoint import verify
@@ -546,8 +604,10 @@ def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=
     healthy=history_urls(history.read_bytes())
     from v2.discovery_metadata_queue import positive_av
     healthy.update(positive_av(fresh_av))
+    authorized=metadata_scope(locked_inventory,list(fresh_av)+list(verified_scope))
+    healthy.intersection_update(authorized)
     rows = playlist_rows(raw)
-    valid = [r for r in rows if not r.get("invalid") and active_metadata_group(r.get("group"))]
+    valid = [r for r in rows if not r.get("invalid") and active_metadata_group(r.get("group")) and digest(r["url"].encode()) in healthy]
     now = datetime.now(timezone.utc)
     sources = []
     candidates = []
@@ -556,15 +616,15 @@ def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=
     scoped=[]
     try:
         metadata = []
-        for name in ("channels","streams","logos"):
+        for name in ("channels","streams","logos") if valid else ():
             payload = fetch(API + name + ".json",25_000_000)
             obj = json.loads(payload)
             if not isinstance(obj,list):
                 raise ValueError("BAD_DIRECTORY")
             metadata.append(obj)
             sources.append({"source":API+name+".json","sha256":digest(payload),"status":"ok"})
-        index = directory_index(*metadata)
-        names = name_index(index)
+        index = directory_index(*metadata) if valid else ({},{},{})
+        names = name_index(index) if valid else {}
         # Bound feed-specific exclusion to a precomputed set rather than scanning per record.
         feed_ids={cid for claims in index[1].values() for cid,fid in claims if fid}
         for row in valid:
@@ -593,12 +653,14 @@ def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=
     declarations = Counter()
     active = {}
     alias_evidence = {}
+    channel_level_hints = set()
     labels_by_id = defaultdict(set)
     for _, m in scoped:
         labels_by_id[m[0]].update(m[2])
     def record_aliases(root, url, payload):
         if not match_display_names:
             return
+        channel_level_hints.update(xmltv_channel_level_hints(root, labels_by_id, now))
         for cid, (source_id, progs) in xmltv_name_matches(root, labels_by_id, now).items():
             alias_evidence.setdefault(cid, []).append((url, source_id, progs, digest(payload)))
     for url in FEEDS if wanted else ():
@@ -615,7 +677,7 @@ def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=
                             "current_programme_count":sum(programme_in_window(p,now,now+timedelta(seconds=1)) for p in root.findall("programme"))})
         except Exception as exc:
             sources.append({"source":url,"status":"failed","error":type(exc).__name__,
-                            "reason":str(exc) if isinstance(exc,ValueError) and re.fullmatch(r"ASSET_[A-Z_0-9]+|XMLTV_SIZE_OR_DTD|NOT_XMLTV",str(exc)) else type(exc).__name__})
+                            "reason":metadata_failure_reason(exc)})
     # Conflicting declarations across feeds are not silently merged.
     conflicting_ids = sum(declarations[cid] != 1 for cid in active)
     active = {cid:val for cid,val in active.items() if declarations[cid] == 1}
@@ -635,7 +697,8 @@ def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=
             remaining.difference_update(fresh)
             sources.append({"source":url,"status":"ok","sha256":digest(data),"fresh_matching_ids":len(fresh)})
         except Exception as exc:
-            sources.append({"source":url,"status":"failed","error":type(exc).__name__})
+            sources.append({"source":url,"status":"failed","error":type(exc).__name__,
+                            "reason":metadata_failure_reason(exc)})
     matched_names = {}
     for cid, observations in alias_evidence.items():
         if cid in active or declarations[cid] > 1:
@@ -650,6 +713,9 @@ def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=
                               "feed_sha256":sha,"programmes":len(progs),
                               "status":"CURRENT_XMLTV_NAME_MATCH_PUBLISHER_PENDING"}
     for candidate in id_candidates:
+        base_id, separator, _ = candidate["candidate_tvg_id"].partition("@")
+        if separator and base_id in channel_level_hints:
+            candidate["channel_level_xmltv_hint"] = True
         match = matched_names.get(candidate["candidate_tvg_id"])
         if match:
             candidate["xmltv_match"] = match
@@ -660,25 +726,30 @@ def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=
     for r,m in eligible:
         grouped[(r["url"],m[0],r["tvg_id"],r["logo"])].append((r,m))
     def check(group):
-        row,match = group[0]
+        row, match = group[0]
+        diagnostics = []
         try:
-            p = confirm(row,match,active,decode_logo=image_decode)
-            # Existing IDs also require independent publisher evidence before guide inclusion.
-            if not p:
-                existing_probe=dict(row,tvg_id="")
-                p=confirm(existing_probe,match,active,decode_logo=None)
-                if not p or not row["tvg_id"]:
-                    return []
-                p["changes"]={}
-            return [dict(p,position=r["position"],record_sha256=r["record_sha256"]) for r,_ in group]
-        except Exception:
-            return []
+            proposal = confirm(row, match, active, decode_logo=image_decode, diagnostics=diagnostics)
+            # Only an existing ID without an asset change needs the guide fallback.
+            if not proposal and row["tvg_id"] and match[0] in active and not diagnostics:
+                proposal = confirm(dict(row, tvg_id=""), match, active, diagnostics=diagnostics)
+                if proposal:
+                    proposal["changes"] = {}
+            if not proposal:
+                return [], diagnostics[-1] if diagnostics else "NO_VERIFIED_ASSET"
+            return [dict(proposal, position=r["position"], record_sha256=r["record_sha256"])
+                    for r, _ in group], "VERIFIED"
+        except Exception as exc:
+            return [], metadata_failure_reason(exc)
+
     proposals = []
+    publisher_diagnostics = Counter()
     checked = 0
     with ThreadPoolExecutor(max_workers=4) as pool:
         for batch in publisher_batches(grouped.values(), batch_count):
-            for verified in pool.map(check, batch):
+            for verified, reason in pool.map(check, batch):
                 proposals.extend(verified)
+                publisher_diagnostics[reason] += 1
             checked += len(batch)
             print(f"Publisher groups checked: {checked}/{len(grouped)}", flush=True)
     verified_positions={p["position"] for p in proposals}
@@ -707,10 +778,12 @@ def run(output, batch_count=1, history=None, fresh_av=(), *, require_programmes=
               "scope_candidates":len(scoped),"scope_excluded":len(rows)-len(scoped),
               "missing_tvg_id":sum(not r["tvg_id"] for r,_ in scoped),
               "unverified_tvg_id_candidates":len(id_candidates),
+              "channel_level_xmltv_hint_candidates":sum(bool(x.get("channel_level_xmltv_hint")) for x in id_candidates),
               "current_xmltv_name_matched_candidates":sum("xmltv_match" in x for x in id_candidates),
               "current_xmltv_name_matched_programmes":sum(x["programmes"] for x in matched_names.values()),
               "missing_logo":sum(not r["logo"] for r,_ in scoped),
               "directory_exact_candidates":exact_count,"directory_name_country_candidates":name_count,
+              "publisher_verification_diagnostics":dict(publisher_diagnostics),
               "publisher_checks_selected":checked,"publisher_checks_pending":len(grouped)-checked,
               "existing_exact_current_epg_ids":existing,"proposed_new_epg_ids":new,
               "proposed_tvg_id_records":sum("tvg_id" in p["changes"] for p in proposals),
@@ -740,8 +813,12 @@ def main():
     parser.add_argument("--output",type=Path,required=True)
     parser.add_argument("--publisher-batches", type=int, choices=range(1, 11), default=1)
     parser.add_argument("--history",type=Path,required=True)
+    parser.add_argument("--locked",type=Path)
+    parser.add_argument("--verified-scope",type=Path)
     args = parser.parse_args()
-    run(args.output, args.publisher_batches,args.history,match_display_names=True)
+    observations=json.loads(args.verified_scope.read_text()) if args.verified_scope else []
+    run(args.output, args.publisher_batches,args.history,match_display_names=True,
+        locked_inventory=args.locked.read_bytes() if args.locked else None,verified_scope=observations)
 
 if __name__ == "__main__":
     main()

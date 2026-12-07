@@ -1,0 +1,137 @@
+"""Test source adapters with fixed non-TV fixtures; never search for channels."""
+import argparse
+import concurrent.futures
+import datetime as dt
+import json
+import re
+import urllib.error
+import urllib.request
+
+if __package__:
+    from .configured_source_access import NoRedirect
+else:
+    from configured_source_access import NoRedirect
+
+
+MAX_BYTES = 192_000
+# Fixed public setup endpoints, not provider search routes or channel pages.
+FIXTURES = {
+    "bitbucket-connection": ("https://bitbucket.org/robots.txt", "text-marker", "", "Disallow: /api/"),
+    "framagit-connection": ("https://framagit.org/public/projects", "html-title", "", "Explore projects"),
+    "dpaste-connection": ("https://dpaste.org/", "html-title", "", "dpaste"),
+    "statically-connection": ("https://cdn.statically.io/gh/github/gitignore@main/Global/macOS.gitignore", "text-marker", "", ".DS_Store"),
+    "notabug-connection": ("https://notabug.org/robots.txt", "text-marker", "", "User-agent: SemrushBot"),
+    "gitverse-connection": ("https://gitverse.ru/docs/", "html-title", "", "GitVerse"),
+    "githubusercontent-connection": ("https://avatars.githubusercontent.com/u/9919?v=4", "png-signature", "", ""),
+    "sourceforge-public-page": ("https://sourceforge.net/projects/sevenzip/", "html-title", "", "7-Zip download"),
+    "pagure-public-page": ("https://pagure.io/pagure/", "html-title", "", "Overview - pagure - Pagure.io"),
+    "codefloe-public-page": ("https://codefloe.com/", "html-title", "", "CodeFloe"),
+    "gitflic-public-page": ("https://gitflic.ru/", "html-title", "", "GitFlic"),
+    "gitgud-public-page": ("https://about.gitgud.io/", "html-title", "", "GitGud.io"),
+    "gitlab-snippets-docs": ("https://docs.gitlab.com/api/snippets/", "html-title", "", "Snippets API | GitLab Docs"),
+    "disroot-forgejo-version": ("https://git.disroot.org/api/v1/version", "version", "version", ""),
+    "launchpad-ubuntu-identity": ("https://api.launchpad.net/1.0/ubuntu", "identity", "self_link", "https://api.launchpad.net/1.0/ubuntu"),
+    "sourcehut-scdoc": ("https://git.sr.ht/~sircmpwn/scdoc", "html-title", "", "~sircmpwn/scdoc"),
+    "github-api": ("https://api.github.com/repos/github/gitignore", "identity", "full_name", "github/gitignore"),
+    "github-gist-api": ("https://api.github.com/gists/public?per_page=1", "gist-shape", "", ""),
+    "gitlab-api": ("https://gitlab.com/api/v4/projects/gitlab-org%2Fgitlab", "identity", "path_with_namespace", "gitlab-org/gitlab"),
+    "codeberg-repository": ("https://codeberg.org/api/v1/repos/forgejo/forgejo", "identity", "full_name", "forgejo/forgejo"),
+    "gitea-repository": ("https://gitea.com/api/v1/repos/gitea/helm-chart", "identity", "full_name", "gitea/helm-chart"),
+    "codeberg-api": ("https://codeberg.org/api/v1/version", "version", "version", ""),
+    "gitea-api": ("https://gitea.com/api/v1/version", "version", "version", ""),
+    "hugging-face-api": ("https://huggingface.co/api/models/openai-community/gpt2", "identity", "id", "openai-community/gpt2"),
+    "github-raw": ("https://raw.githubusercontent.com/github/gitignore/main/Global/macOS.gitignore", "text-marker", "", ".DS_Store"),
+    "jsdelivr": ("https://cdn.jsdelivr.net/gh/github/gitignore@main/Global/macOS.gitignore", "text-marker", "", ".DS_Store"),
+    "statically": ("https://cdn.statically.io/gh/github/gitignore/main/Global/macOS.gitignore", "text-marker", "", ".DS_Store"),
+    "github-pages": ("https://pages.github.com/", "html-title", "", "GitHub Pages"),
+    "bitbucket": ("https://api.bitbucket.org/2.0/repositories/tutorials/tutorials.bitbucket.org", "identity", "full_name", "tutorials/tutorials.bitbucket.org"),
+    "internet-archive": ("https://archive.org/metadata/opensource", "archive-item", "identifier", "opensource"),
+    "gitlab-pages": ("https://pages.gitlab.io/plain-html/", "html-title", "", "Plain HTML site using GitLab Pages"),
+    "cloudflare-pages": ("https://submit.pages.dev/", "html-title", "", "Cloudflare Pages"),
+    "gitee": ("https://gitee.com/api/v5/repos/openharmony/docs", "identity", "full_name", "openharmony/docs"),
+    "framagit": ("https://framagit.org/api/v4/version", "version", "version", ""),
+    "dpaste": ("https://dpaste.org/api/", "html-title", "", "dpaste"),
+    "rentry": ("https://rentry.co/", "html-title", "", "Markdown Paste Service"),
+    "pastebin": ("https://pastebin.com/doc_api", "html-title", "", "Developers API"),
+    "codeberg-pages": ("https://forgejo.codeberg.page/docs/v17.0/user/api/versions/", "html-title", "", "Forgejo"),
+}
+
+
+def read_fixture(url, *, max_bytes=MAX_BYTES):
+    request = urllib.request.Request(url, headers={
+        "User-Agent": "MADSC55-TV-V2 source setup check",
+        "Accept": "application/json, text/plain, text/html, image/png",
+    })
+    with urllib.request.build_opener(NoRedirect()).open(request, timeout=10) as response:
+        return response.headers.get_content_type(), response.read(max_bytes + 1)
+
+
+def response_matches(mode, key, expected, kind, body):
+    if mode in {"identity", "version", "gist-shape", "archive-item"}:
+        if kind != "application/json" and not kind.endswith("+json"):
+            return False
+        doc = json.loads(body)
+        if mode == "gist-shape":
+            return (isinstance(doc, list) and 0 < len(doc) <= 1
+                    and all(isinstance(row, dict) and isinstance(row.get("files"), dict)
+                            and bool(row["files"]) and row.get("public") is True
+                            and isinstance(row.get("id"), str)
+                            and re.fullmatch(r"[0-9a-fA-F]{1,64}", row["id"])
+                            and all(isinstance(name, str) and bool(name)
+                                    and isinstance(file, dict)
+                                    for name, file in row["files"].items())
+                            for row in doc))
+        if not isinstance(doc, dict):
+            return False
+        if mode == "archive-item":
+            metadata = doc.get("metadata")
+            return isinstance(metadata, dict) and metadata.get(key) == expected
+        if mode == "version":
+            return isinstance(doc.get(key), str) and re.fullmatch(r"[vV]?\d+\.\d+[^\s]*", doc[key]) is not None
+        return doc.get(key) == expected
+    if mode == "png-signature":
+        return kind == "image/png" and body.startswith(b"\x89PNG\r\n\x1a\n")
+    text = body.decode("utf-8")
+    if mode == "text-marker":
+        return kind in {"text/plain", "application/octet-stream"} and expected in text.splitlines()
+    title = re.search(r"<title\b[^>]*>\s*([^<]+)</title\s*>", text, re.I)
+    return mode == "html-title" and kind == "text/html" and title is not None and expected.casefold() in title[1].casefold()
+
+
+def check_provider(name, read=read_fixture):
+    if name not in FIXTURES:
+        raise ValueError("Unregistered source setup fixture")
+    endpoint, mode, key, expected = FIXTURES[name]
+    result = {"provider": name, "endpoint": endpoint, "check": mode}
+    try:
+        kind, body = read(endpoint)
+        if len(body) > MAX_BYTES:
+            return dict(result, status="SIZE_LIMIT")
+        if not response_matches(mode, key, expected, kind, body):
+            return dict(result, status="UNEXPECTED_RESPONSE")
+        return dict(result, status="SETUP_FIXTURE_OK")
+    except urllib.error.HTTPError as error:
+        error.close()
+        return dict(result, status=f"HTTP_{error.code}")
+    except (OSError, UnicodeError, ValueError):
+        return dict(result, status="READ_OR_DECODE_ERROR")
+
+
+def observe(providers=None):
+    names = tuple(FIXTURES) if providers is None else tuple(dict.fromkeys(providers))
+    if not names or any(name not in FIXTURES for name in names):
+        raise ValueError("Unregistered source setup fixture")
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+        results = list(pool.map(check_provider, names))
+    return {"schema": 1, "checked_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+            "scope": "NON_TV_PROVIDER_SETUP_ONLY", "results": results, "channel_search_ran": False,
+            "stream_requested": False, "distribution_rights_checked": False,
+            "channel_discovery_coverage_verified": False}
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--provider", action="append", choices=sorted(FIXTURES))
+    report = observe(parser.parse_args().provider)
+    print(json.dumps(report, indent=2, ensure_ascii=False))
+    raise SystemExit(0 if all(row["status"] == "SETUP_FIXTURE_OK" for row in report["results"]) else 2)

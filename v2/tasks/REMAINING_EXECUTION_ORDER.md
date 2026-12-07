@@ -1,0 +1,689 @@
+# DEĞİŞTİRİLEMEZ KALICI HAFIZA ANAYASASI
+
+**#880, tarihsel koruma (EPG dışı):** Özgün AV raporu arşivi #14587983768 ve ondan üretilen kilitli plan arşivi #14702596056 ayrı kaynaklardır. İkisinin GitHub SHA-256 değeri doğrulandı; yalnız plan mevcut MAIN’e karşı salt okunur karşılaştırıldı. 685 kilitli kimliğin 562’si tek, 118’i birden çok, 5’i hiçbir URL eşleşmesi vermedi. Eksikler bozuk ilan edilmedi; 118 alternatif grubu korunuyor. Yeniden deneme, yayın, playlist yazımı veya şifreli kasadan geri yükleme yapılmadı; dış kasa kabulü açık. Bu kayıt önceki anonim HTTP 401 engelini giderir. [Kanıt](../reports/historical-lock-readback-20261207.json).
+
+**Bölüm 1, ilk toplu kabul (#1149, MAIN #1160 sonrası):** Paket 1 (2–16) mevcut kaynak kanıtları yeniden okundu. Sabit Pastebin/Rentry/Dpaste sayfaları bir kez denendi; bu çalıştırmada üç erişim de başarısız, madde 9 açık. Paket 2 (17–23) çevrimdışı; üretime yeni kanal eklenmedi. Madde 24 manuel kapsamda, zamanlama kapalı.
+**Kanıtla doğrulanan özel işler:** #1154’ün 69 işareti fiziksel #1157 ile giderilmiş; aynı dönüşüm eski dosyadan birebir yeniden üretildi. Dört arşiv işaretsiz ve sıralı. #1159 sonrası YEDEKLER 1.375; MAIN 18.484 kayıt ve 22 parça birebir, İBO cihaz görünürlüğü ayrı ve açık. #1160 tek PR zincirinin PR ve MAIN kontrolleri geçti. #1073’ün sekiz tarihsel sayfa başlığı kanıtı alındı, yayın/keşif kabulü değildir. #903 DNS izolasyonu ve #872/#864 kapsam içi tanılama ile #869 doğru yayın adresi ayrımı ağsız test edildi.
+**Açık veya kapsam dışı:** #880 koruma girdisinin arşiv indirmesi yetki gerektiriyor (HTTP 401); EPG alınmadı. #860 yalnız eski #852/#853 sürümüne ait; kilitli koşucu değiştirilmedi. #853, #852’nin playlist baytlarını değiştirmedi; GS TV/KANAL D2 için düzeltilen seçim fiziken kabul edilmiş sayılmaz. #961’de EPG dışı bir değişiklik yok. 47–60 ve 72 kilitli; 67–71 iptal. [Toplu kanıt](../reports/section1-first-batch-evidence-20261207.json).
+
+**Paket 3, madde 28 (taşıma ve kopyalama, çevrimdışı):** Komut önerilerinde yalnız URL sayıları değil, seçilen kayıtların tam içeriği ve kategori üyeliği de karşılaştırılır. Aynı URL’li fakat adı, kimliği veya oynatıcı ayarı farklı bir kaydın yanlışlıkla taşınması/kopyalanması testte reddedildi. Gerçek kayıt, arşiv, logo ve güvenlik kuralları değiştirilmedi.
+
+**Paket 3, maddeler 25–26 (salt okunur):** `PYTHONPATH=v2:. python -m v2.owner_name_review` YEDEKLER’deki ad biçimi sorunlarını sayar. İsteğe bağlı tek kayıt önizlemesi için playlist SHA-256 ve kategori içi kesin sıra gerekir. Türkçe büyük harf önizlemesi dil veya ad değiştirme yetkisi kanıtı değildir. Mevcut kaynakta 1.341 kayıt kontrol edildi; başında veya sonunda boşluk olan 1 ad bulundu. Adlar, URL’ler, logolar ve arşivler değiştirilmedi.
+
+**Paket 2, madde 23 (çevrimdışı):** Dışa aktarılan öneri, ana listeye yazılmadan önce kaynak ve sonuç SHA-256 değerleri, parça bütünlüğü ve yalnızca YEDEKLER sonuna eklenen kayıtlar üzerinden yeniden doğrulanır. Boş öneri, mevcut listeyi değiştiremez. Bu test gerçek kanal ekleme veya yayın kabulü değildir; madde 24 kapsamında zamanlama açılmadı.
+
+**Paket 2, maddeler 20–22 (çevrimdışı):** Sonuç üretirken kesilen sağlayıcı ortak havuza aday veya kaynak kaydı bırakamaz. Sağlayıcının açıkça raporladığı tamamlanmış kısmi sonuçlar ayrı tutulur. Ana listedeki ve arşivlerdeki mevcut URL’ler ile engelli kayıtlar yeni aday sayılmaz; farklı URL varyantı korunur. Kanal araması, yayın testi, zamanlama ve playlist değişikliği yok.
+
+**Paket 2, maddeler 18–19 (çevrimdışı):** Elle çalıştırılan katalog denetimi kota bekleme süresini kontrol noktasına yazar. Aynı sunucudaki kaynaklar süre dolana kadar bekler; bağımsız kaynaklar durmaz. Sonraki çalıştırma önceki denetimden devam eder. Engelli kaynaklar başarılı veya boş sayılmaz. Paket 1 erişim engelleri açık; canlı arama, yayın testi, zamanlama ve playlist değişikliği yok.
+
+**Paket 1, maddeler 3, 5 ve 6:** Sabit Bitbucket depo kimliği canlı API’de doğrulandı; eski 404 kaydı korunur. Codeberg HTTP 429 verdi ve yeni bekleme kaydı tutuldu. [Pagure’un salt okunur arşiv duyurusu](https://docs.pagure.org/) nedeniyle eski API çağrısı devreden çıkarıldı, yerine ağ isteği açılmadı. GitFlic proje API’si HTTP 403 verdi; [GitVerse REST dokümanı](https://gitverse.ru/docs/developers/public-api/repositories/api-get-repo-info) okuma belirteci istiyor. Kimlik bilgisi kullanılmadı. [Erişim kanıtı](../reports/non-tv-source-access-recheck-20261207.json).
+
+**Paket 1, maddeler 11–16:** Hedefli Brave sorgu biçimi, kayıtlı yayıncı YouTube bağlantıları, yayıncı erişim kanıtları, M3U/HLS ayrımı, katalog depo kimlikleri ve ortak motor tek çevrimdışı testte birleştirildi. Açık adaptör haritası boşsa canlı varsayılanlara düşmez; bir sağlayıcının hata vermesi diğerlerini durdurmaz. [Toplu kayıt](../reports/non-tv-package1-source-contracts-20261207.json). Canlı erişim ve tam kaynak kabulü açık; kanal araması yok.
+
+**Paket 1, maddeler 1–10:** Kaynak kurulum kanıtları tek çevrimdışı kabul komutunda birleştirildi: `python -m v2.package1_setup_acceptance`. SourceHut üzerinde açık bir deponun Git HEAD ilanı doğrulandı; Git paketi indirilmedi. Sabit örnek kanıtları tam arama kabulü sayılmaz; madde kapatılmadı. [SourceHut kanıtı](../reports/non-tv-sourcehut-git-head-20261207.json).
+
+**Paket 1, maddeler 4 ve 6:** Gitea ve Disroot Forgejo’da sabit, kuruluşla sınırlı depo araması; Framagit’te sabit açık proje kimliği doğrulandı. Bu üç kontrol kaynak kurulum kanıtıdır; genel kaynak kabulü veya kanal araması değildir. [Doğrulama kaydı](../reports/non-tv-repository-source-checks-20261207.json).
+
+**Paket 1, maddeler 6 ve 10:** Launchpad Ubuntu dağıtım kimliği doğrulandı. Aynı sabit yayın dışı dosya GitHub Raw, jsDelivr ve Statically üzerinden SHA-256 ile birebir doğrulandı. Bu, genel arama veya kanal keşfi kabulü değildir. Kanıt: [Launchpad](../reports/non-tv-launchpad-identity-20261207.json), [CDN karşılaştırması](../reports/non-tv-pinned-file-mirrors-20261207.json).
+
+**Paket 1, maddeler 3–7 (sabit yayın dışı kaynak kontrolleri):** Codeberg arama HTTP 429; bekleme kaydı tutuldu. Gitea beklenen depoyu döndürmedi, Gitee yanıtı doğrulanmadı, Pagure proje API’si HTTP 404. SourceForge 7-Zip proje kimliği ve Internet Archive sabit koleksiyon araması geçti. Bu kanıt sağlayıcıların tam kabulü veya kanal araması değildir. [Toplu kaynak kanıtı](../reports/non-tv-package1-metadata-20261207.json).
+
+
+**2026-12-07 OWNER güncel yürütme emri:** [72 maddelik öncelikli toplu PR planı](OWNER_72_PRIORITY_PLAN.md). GitLab yetkili kabulü ertelendi; bağımsız kurulum işleri madde 3'ten sürer. Önceki kabul kayıtları tarihsel kanıttır; tamamlanmış alt işler tekrarlanmaz.
+
+**Paket 1, madde 2 (GitLab depo tarafı):** Açık depo kimliği, dosya revizyonu ve o revizyona ait ham dosyanın SHA-256 eşitliği 3/3 canlı kontrolde doğrulandı. Açık proje Snippet’i ayrıca doğrulanmıştı. Kimlik isteyen genel Snippets listesi kabul edilmedi; 2. madde açık. [Depo kabul kanıtı](../reports/non-tv-gitlab-public-repository-20261207.json).
+
+
+**Paket 1, madde 2 (GitLab Snippets):** GitLab’ın el kitabındaki açık proje örneği için canlı API kimliği ve ham dosyanın SHA-256 eşitliği geçti. Bu, kimlik isteyen genel Snippets API listesinin kabulü değildir; madde 2 bundan dolayı açık. [Açık proje kanıtı](../reports/non-tv-gitlab-public-project-snippet-20261207.json).
+
+
+**Paket 1, madde 2 (GitLab ve GitLab Snippets): açık.** Gerçek kamuya açık GitLab depo kimliği doğrulandı. Snippets için yalnız GitLab.com API’ye yetkili salt okunur istek, sabit kamuya açık örnek kimliği ve ham içerik SHA-256 doğrulaması hazır. Kimliksiz Snippets isteği HTTP 401 döndürdü; yetkili uçtan uca kabul yapılmadı ve 3. maddeye geçilmedi. Kanal keşfi ve ana playlist değişikliği yok. [Kabul kaydı](../reports/non-tv-gitlab-snippets-acceptance-20261207.json).
+
+
+**Paket 1, madde 1 (GitHub/Gist kaynak bağlantısı): tamamlandı.** Sabit yayın dışı örneklerle gerçek GitHub depo araması, tam Git ağacı, ham dosya/Git blob eşitliği; Gist liste şeması, kamuya açık Gist kimliği ve sürüme sabitlenmiş ham içeriğin API ile bayt eşitliği doğrulandı (6/6). Türk/Türkî kanal keşfi, yayın kabulü, İBO ve ikinci bölüm açılmadı; ana playlist değişmedi. Kanıt: [kabul kaydı](../reports/non-tv-github-gist-operational-acceptance-20261207.json).
+
+
+## 1. Kilit hafıza ve yürütme
+Her yeni sohbet ve her saatlik çalıştırma başlangıcında güncel main üzerindeki DEVAM_NOTU.md, v2/tasks/state.json ve v2/tasks/REMAINING_EXECUTION_ORDER.md okunur; açık PR ve kanıtlar doğrulanır. Bu anayasa önceki çelişen talimatlara üstün gelir; tamamlanan iş tekrarlanmaz, açık iş unutulmaz, iptal edilen kapsam kendiliğinden açılmaz. Yalnız sahibin açık yeni emri ile sürümlü PR ve kayıt üzerinden değişiklik yapılabilir. Bu kayıt teknik olarak değişmez değildir; değişiklikler izlenir. MASTER_TODO ve büyük playlist sohbet içine alınmaz; yetkili salt okunur not denetimi ayrı yürütülür.
+
+## 2. Kaynaklar ve arama
+Dünya çapında, farklı dil ve ülkelerde, yetkili açık metadata: resmî TV siteleri, resmî YouTube canlı yayınları, genel canlı TV siteleri (.m3u8), onaylı arama API'leri; GitHub, Gist, GitLab (+snippets), Codeberg, Gitea/Forgejo (gitea.com, codefloe.com, notabug.org, git.disroot.org), Bitbucket, SourceForge, SourceHut (git.sr.ht), Hugging Face (huggingface.co), GitFlic (gitflic.ru), GitVerse (gitverse.ru), Framagit (framagit.org), GitGud (gitgud.io), Launchpad (launchpad.net), Pagure (pagure.io), Gitee (gitee.com), Internet Archive (archive.org), *.github.io, *.gitlab.io, *.codeberg.page, *.pages.dev, githubusercontent.com/raw.githubusercontent.com, cdn.jsdelivr.net, cdn.statically.io, pastebin.com, rentry.co, dpaste.org. IPTV/M3U/M3U8/TR/Türkiye güncel açık listeleri ve iptv-org/iptv (TR/AZ), Free-TV/IPTV, UzunMuhalefet/Legal-IPTV, SphinxRoot/IPTV aday projeleri. Kaynak yetkisi, güncellik, köken, tek aday snapshot, kaynak kaybı koruması, sorgu kapsamı, sınırlı retry/resume ve kota kuralları doğrulanır; erişim kısıtı atlatılmaz. Envanter kaydı çalışan adaptör kanıtı değildir.
+
+## 3. Kanal kapsamı ve diaspora
+Türkiye, KKTC, Azerbaycan, Türkmenistan, Kazakistan, Özbekistan, Kırgızistan TV ve dünya çapında Türkçe yayın yapan diaspora TV. Almanya, Hollanda, Fransa, Belçika, Avusturya, İsviçre, İngiltere, ABD, Balkanlar (Bulgaristan, Yunanistan, Makedonya, Kosova), Rusya ve diğer ülkeler; EURO D, EURO STAR, SHOW TÜRK, ATV AVRUPA, KANAL 7 AVRUPA, TV8 INT, TRT TÜRK, TRT AVAZ, TGRT EU, YOL TV, CAN TV, ARTI TV, TÜRKSHOW, RUMELİ TV, BALKAN TÜRK ve Türkçe karakter/TR/TURK/TURKISH/TÜRKÇE/AVRUPA/EURO ipuçları özel aranır. Yabancı ülke tek başına ret nedeni değildir; benzersiz katalog kimliği ve Türkçe metadata ile geçici kabul, isim-only belirsizlik inceleme kuyruğu. Gerçek dil/AV kanıtı olmadan kesin kabul iddiası yok.
+
+## 4. Temel yayın ve OWNER kuralları
+Tek ana playlist ve parts korunur. Yabancı dilde kapsam dışı TV, radyo, bilinen şifreli/DRM ve aynı URL mükerrerleri elenir; bilinmeyen şifre durumu kesin açık sayılmaz. Yetkili uygun yeni adaylar büyük harf, AV UNVERIFIED, YEDEKLER sonu. Farklı sağlam URL alternatifleri korunur. Koruma kayıtları sessiz uygulanır; yetkisiz silme yok. OWNER açık kanal/kategori komutları tekrar onay ve gereksiz ara iş akışı olmaksızın doğrudan uygulanır; zorunlu yetki, SHA, bütünlük ve CI/güvenlik kontrolleri atlanmaz. Mevcut arşivler ve çalışan taramalar korunur.
+
+## 5. Bölüm 1 manuel sıra
+A keşif ve kaynak erişimi (TR-37–58 dahil ilgili görevler), B isim/OWNER ve arşiv koruma bağlantıları, C yetkili hedef TV logo doğrulaması ve fiziksel güncelleme (EPG/XMLTV ve EPG amaçlı TVG-ID kapsam dışı), D #693 İBO cihaz görünümü, tek ayrıştırılamayan kayıt, canonical playlist/parts bütünlüğü, eski 34/63 kayıt mutabakatı ve nihai kanıt. Her manuel turda güncel main, açık PR ve üç defter kontrolü; sahibin yeniden onayı olmadan yetkili somut düzeltme, aynı head Offline CI + Production Security Gate PASS ardından merge ve gerçek kanıt kaydı. Boş tur/mükerrer PR yok; test/gerçek engel açık kaydedilir. #905 yalnız gerçek nihai kabul ile kapanır. Bölüm 1 tamamen kanıtlanınca yalnız kurulum otomasyonunu beklemeye al ve '1. Bölüm tamamen bitti, 2. Bölüm (görüntü, ses, dil, altyazı ve çözünürlük/kalite kontrolü) için emrini bekliyorum' yaz.
+
+## 6. Bölüm 2 kilidi
+Sahibin açık yeni emri olmadan başlamaz. Gerçek video/ses/dil/altyazı ASR/OCR/WebVTT, HLS/DASH/FFmpeg güvenli izolasyon, gerçek çözünürlük ve kalite/bitrate, büyük harf + ölçülmüş 1080P FHD/720P HD gibi etiket, en kaliteli yayının ana kategoriye taşınması ve sağlam alternatiflerin YEDEKLER'de korunması; gerektiğinde üç tur, bağımsız restore ve gerçek cihaz kabulü. Ölçülmemiş kalite uydurulmaz. Bölüm 1 yalnız metadata/offline test; ikinci bölüm kilidi korunur.
+
+### TEKİL KAYIT KORUMASI VE 2. BÖLÜM KURALLARI
+
+1. Karar birimi bir #EXTINF satırı ile onu izleyen tek URL satırıdır. Bozuk veya yanlış kanal yayımlayan kayıt işaretlendiğinde ya da silindiğinde işlem yalnız o kayda uygulanır. Silinen kayıt DELETED_BROKEN_ARCHIVE içine alınır.
+2. Aynı sunucuyu, alan adını veya çoklu akış URL’sini paylaşan her kanal kendi adıyla ve kendi satırında bağımsız test edilir. Bir kanalın sonucu diğer kanallara uygulanamaz. Toplu URL veya alan adı engellemesi yasaktır.
+3. URL veya tvg-id eşleşse bile kayıtlar ayrı değerlendirilir. Aynı kanal ve akışa ait birebir aynı URL kopyaları tekilleştirilir. Ortak URL üzerinden farklı kanalları taşıyan kayıtlar korunur.
+4. Aynı kanalın her çözünürlük ve sunucu alternatifi ayrı test edilir. Çalışmadığı doğrulanan kayıt DELETED_BROKEN_ARCHIVE içine alınarak playlistten silinir. Çalışan her farklı alternatif korunur.
+5. Gerçek ölçümle en yüksek çözünürlükteki kararlı yayın ilgili ana kategoriye alınır. Aynı çözünürlükte daha kararlı yayın seçilir. Diğer çalışan alternatifler YEDEKLER’de tutulur. Her kayda kendi ölçülen piksel boyutuna uygun etiket verilir (ör. 1080P FHD, 720P HD).
+6. İBO Player’da favori seçimi tek kaydı etkilemelidir. Ana kanal kendi tvg-id değerini korur. YEDEKLER’deki her çalışan alternatif, ana kanaldan ve diğer yedeklerden farklı, benzersiz bir tvg-id alır.
+
+---
+
+# MADSC55 TV V2 — Kalıcı kalan işlerin uygulama sırası
+
+Tarih: 2026-12-01. Başlangıç: 1. madde; 4/63 kullanıcı onaylı aşama kapanışı. Bu liste önceki 63 maddelik denetim planını korur; doğrulanmamış işler takipte kalır. Yeni PR kanıtlarını önce kontrol et; tamamlanmış işleri yeniden yapma. Bu belge tek başına teknik tamamlanma kanıtı değildir.
+
+## Sabit kurallar
+
+- Büyük ana M3U8 dosyasını sohbetten açma; yalnız güvenli otomatik hash/manifest kontrolleri kullan.
+- Yetkisiz kanal silme, taşıma veya değişiklik yapma. Sağlam farklı URL alternatiflerini koru.
+- Çalışan yabancı arşiv taramasına dokunma; durdurma, yeniden başlatma, schedule değiştirme yok.
+- Yalnız Türk, KKTC, Azerbaycan, Türkî ve yabancı isimli Türkçe yayınlar hedeflenir. Yabancı yayın keşfi ve IBO Player cihaz testi yasak. Pasif/arşiv kategorilerine EPG/logo arama yok.
+- 685 SECURITY HOLD ve 48 yasaklı kayıt korumasını kaldırma. MASTER_TODO.md değiştirme.
+- Her adımda önce mevcut kanıtı kontrol et; eksikse düzelt, regresyon ve gerekli gerçek canlı kabulü doğrula. Aynı head SHA için Offline CI ve Production Security Gate SUCCESS olmadan merge yok. SKIPPED canlı kabul değildir.
+- Her maddeyi kalıcı numarasıyla izle; tamamlandığında kanıt URL, commit, PR, tarih ve kabul kapsamı ekle. Engelliyse nedenini ve sonraki adımı yaz; bağımlı işi kanıtsız geçme. Yeni işler yeni numarayla eklenir, eskiler silinmez. DEVAM_NOTU.md ve state.json ile mutabakat yap. İdari kapanış teknik PASS değildir. Kapsam dışı geçmiş işler yeniden yetkilendirilmeden açılmaz.
+- Başlangıç kanıtı: PR #852–858 için 14/14 PR CI başarı; #46203302788 canlı Stage 2 failure; #869–880 ve daha yeni sonuçlar kontrol edilecek. #853 manifest-only, #854–856 kısmi entegrasyon açıklamaları. Geçmiş Drive restore #43117212383 ve #43241168321 yeni kasa restore kanıtı değildir.
+
+## Aşama 1 — Durum ve güvenlik
+
+- [x] 1. En son PR #869–#880 ve sonraki PR/main Actions sonuçlarını, #46203302788 Stage 2 başarısızlığını ve sonraki düzeltmeleri mutabık hale getir; yalnız hâlâ açık hataların kök nedenlerini düzelt.
+- [x] 2. 34 kanonik görev ile MASTER_TODO ve DEVAM_NOTU kayıtlarını karşılaştır; idari kapanışları gerçek kabulden ayır, yeni kanıtı olanları yeniden çalıştırma.
+- [x] 3. 685 SECURITY HOLD ve 48 engelli kanal korumasını tüm giriş/yayınlama yollarında doğrula; kilitleri kaldırma.
+- [x] 4. Mevcut çalışan yabancı arşiv taramasına dokunmadan bitmiş checkpoint/artifact ve kapsam sonuçlarını oku; güvenli devam noktasını belirle.
+
+## Aşama 2 — YABANCI ARŞİVİ
+
+- [ ] 5. Mevcut tarama sonuçlarını tamamlanmış paketlerden birleştir; 15.940 tarihsel kapsamı güncel kanıtla mutabık hale getir.
+- [ ] 6. Türkiye kanallarını tespit et.
+- [ ] 7. KKTC kanallarını tespit et.
+- [ ] 8. Azerbaycan kanallarını tespit et.
+- [ ] 9. Türkî ülkelerin kanallarını tespit et.
+- [ ] 10. Yabancı isimli Türkçe yayınları gerçek dil kanıtıyla tespit et.
+- [ ] 11. Uygun kanalların gerçek görüntü ve ses kanıtını doğrula.
+- [ ] 12. PR #853 GS TV/KANAL D2 manifest düzeltmesinin fiziksel uygulanmasını kontrol et; eksikse yalnız yetkili değişikliği uygula.
+- [ ] 13. Kabul edilmiş hedef kanalları YABANCI ARŞİVİ kategorisinin 1. sırasından başlayarak kayıpsız fiziksel taşıma zincirini tamamla.
+- [ ] 14. 384 adayın saatlik yeniden inceleme entegrasyonunu doğrula; çalışan taramayı yeniden başlatma.
+- [ ] 15. Ana M3U8 ve parts sıra, içerik ve SHA bütünlüğünü otomatik kontrol et.
+
+## Aşama 3 — OWNER_DIRECT_COMMAND
+
+- [ ] 16. Kanal ekleme, yetkili silme, taşıma, kopyalama komutlarını tamamla.
+- [ ] 17. Kanal adı, sıra, URL, logo ve EPG düzenleme komutlarını tamamla.
+- [ ] 18. Kategori oluşturma ve sıralama komutlarını tamamla.
+- [ ] 19. Kategori gizleme komutunu tamamla.
+- [ ] 20. Kategoriyi playlistten kaldırırken şifreli arşivde kayıpsız koruma komutunu tamamla.
+- [ ] 21. Kategoriyi şifreli arşivden tek komutla geri yüklemeyi tamamla.
+- [ ] 22. Sohbet komutlarını doğrulanmış yetki, SHA bağlı fiziksel M3U8/parts yayınlama ve regresyon zincirine bağla.
+
+## Aşama 4 — Arşiv ve tekrar engelleri
+
+- [ ] 23. DELETED_BROKEN_ARCHIVE için ad, URL, tvg-id ve logo alanlarını doğrula.
+- [ ] 24. Yetkili silinmiş ve kesin bozuk kayıtların şifreli saklama zincirini tamamla.
+- [ ] 25. Arşiv engelleme filtresini bütün keşif kaynaklarına bağla.
+- [ ] 26. Yeniden arama, test ve ekleme engellerini uçtan uca doğrula.
+- [ ] 27. DEDUP_ARCHIVE birebir URL ve kesin ölü kayıtların yetkili şifreli arşivlenmesini tamamla.
+- [ ] 28. Farklı URL'li sağlam yayınların ve aynı isimli farklı kimliklerin korunmasını doğrula.
+
+## Aşama 5 — Türk/Türkî keşif
+
+- [ ] 29. GitHub gerçek hedef odaklı keşif kabulü.
+- [ ] 30. Gist gerçek hedef odaklı keşif kabulü.
+- [ ] 31. GitLab gerçek hedef odaklı keşif kabulü ve hız sınırı koruması.
+- [ ] 32. Codeberg gerçek hedef odaklı keşif kabulü ve hız sınırı koruması.
+- [ ] 33. YouTube gerçek canlı yayın keşif ve yayıncı doğrulaması.
+- [ ] 34. Resmî TV gerçek yayın keşif kabulü.
+- [ ] 35. Yabancı yayınların aranmadığını ve kabul edilmediğini doğrula; geçmiş Internet Archive kanıtını yalnız hedef kapsam için değerlendir, yabancı keşfi yeniden açma.
+- [ ] 36. Yeni adresleri karar hafızası ve mükerrer filtresine bağla.
+- [ ] 37. Yeni adayların üç aşamalı gerçek AV kontrolünü tamamla.
+- [ ] 38. Sağlam yeni kanalları YEDEKLER sonuna otomatik fiziksel ekleme zincirini tamamla.
+
+## Aşama 6 — Medya ve kalite
+
+- [ ] 39. HLS güvenli canlı medya kabulü.
+- [ ] 40. DASH güvenli canlı medya kabulü.
+- [ ] 41. FFmpeg izolasyonunu tüm medya motorlarına bağla.
+- [ ] 42. ASR gerçek konuşma tespiti ve hata izolasyonu kabulü.
+- [ ] 43. OCR gerçek ekran metni kabulü.
+- [ ] 44. WebVTT gömülü/ayrı gerçek altyazı kabulü.
+- [ ] 45. Bağımsız Türk/Türkî yayın kimliği doğrulaması (eski #15 kapsam muafiyetini geriye dönük bozma).
+- [ ] 46. Gerçek çözünürlük, bitrate ve açılış süresi ölçümü.
+- [ ] 47. En kaliteli aynı kimlikli yayını ana kategoriye otomatik taşıma zinciri.
+- [ ] 48. Sağlam alternatiflerin YEDEKLER'de otomatik korunması.
+
+## Aşama 7 — Logo ve EPG
+
+- [ ] 49. Aktif gerçek AV kanıtlı Türk/Türkî kapsamı kesinleştir.
+- [ ] 50. Pasif/arşiv kategorilerini logo ve EPG aramalarından çıkaran filtreyi doğrula.
+- [ ] 51. Eksik logoları güvenilir kaynaklardan tamamla.
+- [ ] 52. Eksik tvg-id kimliklerini kesin eşleştir; çözümsüzleri yanlış eşleştirme yerine kaydet.
+- [ ] 53. Güncel XMLTV program bilgilerini doğrula.
+- [ ] 54. Doğrulanan metadata değişikliklerini yetkili fiziksel playlist yayınlama zincirine bağla.
+
+## Aşama 8 — Nihai kabul
+
+- [ ] 55. Ayrı Türk yetkili özel Fernet kasasının bağımsız harici restore kabulü.
+- [ ] 56. Yeni DELETED_BROKEN_ARCHIVE ve DEDUP_ARCHIVE üretim arşivlerinin gerçek bağımsız geri yüklemesini doğrula.
+- [ ] 57. Ayrıştırılamayan playlist kaydını incele; düzeltme ayrı yetkiye bağlı.
+- [ ] 58. Eski inceleme kuyruklarını güncel kullanıcı kapsamıyla mutabık hale getir: #3 46 çözümsüz kimlik, #4 1866 inceleme/19 eksik hash, #5 26 eşleşmemiş EXTINF, #6 2643 eski kayıt, #9 engelli resmî kaynak, #15 kimlik/AV kapsam sınırı, #16 89 retry, #17–21 ve #34 canlı eksikler, 7650 eski aday, 1143 arşiv hash farkı; yalnız hedef kapsam ve yetki dahilinde, geçmiş kapsam muafiyetleri ve karar hafızası korunarak. 685 kilitli kaydı canlı teste alma.
+- [ ] 59. #28–33: 1000/2000 kayıtlık paketlerin gerekiyorsa gerçek teknik bütünlük, AV ve restore kanıtlarını mutabık hale getir; IBO cihaz testi hariç.
+- [ ] 60. Dört bloğun birleşik test paketinin CI entegrasyonunu doğrula.
+- [ ] 61. Offline CI ve Production Security Gate sonuçlarını aynı güncel commit için doğrula.
+- [ ] 62. Uçtan uca otomatik yayınlama, koruma, geri yükleme ve idempotency kabulünü doğrula.
+- [ ] 63. DEVAM_NOTU.md ve v2/tasks/state.json dahil görev kayıtlarını yalnız gerçek kabul kanıtlarıyla güncelle; kalan/engellenen işleri kaybetme.
+
+## Aşama 1 — 2026-12-01 ara kanıt (henüz kabul değil)
+
+- Madde 1: #881 aynı head 8878d57 için Offline CI 46728004615 ve Production Security Gate 46728004613 SUCCESS; merge a0e27316. #876 (46685034880/46685034891), #878 (46704540582/46704540489), #879 (46712602868/46712602844), #880 (46724293823/46724293908) PR kapıları SUCCESS. #880 sorgu anında merged=false. Tüm main canlı koşuları ve eski 46203302788 başarısızlığının güncel kapanışı henüz mutabık değil.
+- Madde 2: main state.json 34/34 completed; önceki denetimde 14 görev kabul kapsamında teknik, 20 kısmi/idari olarak ayrıldı. #5/6/17–21/28–34 kapsam kapanışları gerçek canlı kabul yerine geçmez; #15 tarihsel hash kabulü canlı AV değildir. 63 madde ve kapsam muafiyetleri korunur. Güncel tüm alt kayıtların mutabakatı açık.
+- Madde 3: 46728004613 güvenlik job SUCCESS; exact authorized 685 migration kontrolü SUCCESS, 685 eski retry plan üretimi SKIPPED, arşiv/paket ve Türkçe triage regresyonları SUCCESS. Tüm giriş/yayınlama yolları ve 48 engelli kanalın güncel uçtan uca doğrulaması açık. Kilitler kaldırılmadı.
+- Madde 4: 46512399712 artifact listesi 15424142303, 15423298110, 15423158287, 15422758570 erişilebilir (expired=false); bunlar güncel tüm yabancı arşiv checkpoint kapsamı değildir. Güncel paket/coverage mutabakatı ve güvenli devam noktası açık; çalışan tarama değiştirilmedi.
+- 2026-12-01 kullanıcı kararı: 48 yasaklı kayıt mevcut arşivde korunacak, ekstra işlem yapılmayacak. Aşama 1 maddeleri 1–4 kullanıcı onayıyla kapatıldı (4/63); bu idari aşama kabulü, yukarıdaki eksik teknik kanıtların tamamlandığı iddiası değildir. Güncel main #881 sonrası 46728669412 ve 46728669599 SUCCESS. Stage 2 canlı 46687905092 job 142786890162 SUCCESS. Yabancı arşiv planı 46723757844 job 142915923606 SUCCESS, artifact 15528920833; tam kapsam henüz doğrulanmadı, madde 5 altında takip edilecek. 48 kayıt envanteri 48/48, blob b4c4cf8290f5053eeab9e340e94a4ff981c79f25. Tüm giriş yollarının teknik kabulü sonraki ilgili arşiv maddelerinde korunur.
+
+## Aşama 2 — runner hazırlığı (kabul bekliyor)
+
+- 2026-12-01: 46723757844 schedule run SUCCESS; 20 batch (0–19), plan 15528920833 ve review 15533980493 SHA256 ile sabitlendi (stage2_wave_inputs.json).
+- #853 yetkili 13 occurrence, KANAL D2 dahil, GS TV seçili önek dışında korunarak; runner mevcut checkpoint ve review SHA bağlarını, kayıpsız sıralamayı, fiziksel geçici M3U8/parts üretimini ve SHA kontrolünü doğrulayacak. Repo yayınlama yetkisi verilmedi; mevcut production gate connector-only politikasına dokunulmadı.
+- 384 aday için 16 paketlik replay ve stale revision regression eklendi; gerçek saatlik queue kabulü ayrıca gerekir.
+- 5–15 açık: runner sonucu, fiziksel main yayını ve gerçek tam kapsam kanıtı olmadan tamamlanmış işaretlenmez. Sayacı 4/63 olarak koru.
+
+## Paket A — ortak işlem entegrasyonu, kabul bekliyor
+
+- #883 merge 0b172872; Offline CI 46734470027 ve Security Gate 46734470034 SUCCESS; runner receipt artifact 15536036260 mevcut. Fiziksel main yayın kabulü henüz yok.
+- package_a_transaction.py ortak SHA bağlı owner/metadata/kategori arşiv/dedup/kalite/admission fiziksel öneri motoru; iki doğrulanmış arşiv zorunlu. test_package_a_transaction.py ve mevcut cross-block regresyonlar Offline CI içine bağlandı. Üretim arşivleri, altı canlı kaynak ve connector yayın işlemi bu fixture testleriyle kabul edilmiş sayılmaz.
+- 5–38 maddeleri açık; canlı kanıt, fiziksel main yayın ve tüm keşif/test yollarına arşiv engeli entegrasyonu ayrı kabul gerektirir. 4/63 kullanıcı onaylı kapanış korunur.
+
+## Devam kaydı
+
+- Sıradaki: 5. madde. Aşama 1 kullanıcı onaylı kapanış; teknik eksikler yukarıda kayıtlı.
+- Bu belge değişikliği yalnız takip planıdır; playlist, arşiv, workflow ve görev statülerini değiştirmez.
+
+## Paket B — 2026-12-01
+
+- Paket A #884 merge f8c9a8be; Offline CI 46737808025 ve Security Gate 46737807929 PASS.
+- Paket B: aktif hedef kanal metadata/EPG fiziksel öneri, bağımsız arşiv hash doğrulama ve medya/kalite/1000–2000 paket regresyonları CI hattına eklendi.
+- 5–63 gerçek üretim kabulü açık; 4/63 kullanıcı onaylı kapanış korunur. Canlı AV, fiziksel main yayını, bağımsız gerçek kasa restore ve tüm paket kanıtları olmadan nihai state/DEVAM kapanışı yapılmaz.
+
+## 1 Aralık 2026 — Başlangıçtan bugüne birleşik denetim ve kalıcı devam emri
+
+Kullanıcı isteği: Yapılan, kalan ve sonradan eklenen bütün işler kayıt altında tutulacak; sonraki oturumlar bu listeyi okuyarak kaldığı yerden devam edecek. Bu bölüm önceki 63 maddeyi silmez, yeniden numaralandırmaz veya kanıtsız kapatmaz. Eski 34 görev ayrı numara dizisidir.
+
+### Gerçek durum ve tamamlanan çalışmalar
+- Eski state.json: 34/34 completed; kabul kapsamına göre 14 teknik/kapsam kabulü, 20 kısmi/idari (aşağıdaki özet). Yeni defter: 4/63 kullanıcı onaylı kapanış, 59 açık; bunun içindeki 60–61 için kod/son PR CI kanıtı mevcut, kalıcı kapanış ayrı mutabakat gerektirir.
+- Eski görev 1 kaynak entegrasyonu, 2 gruplu CI, 7 adaptörler, 8 doküman/Archive kaynak araştırması, 10 TR/AZ API/EPG eşleştirme altyapısı, 11 83 referans/68 hash, 12 34209/34209 tarihsel tarama (12968 gerçek AV), 13 yetkili Drive restore 4955+107, 14 tarihsel koruma, 15 4955/4955 adres mutabakatı (yayıncı sahipliği muaf), 22 tarihsel YEDEKLER TRT1 QHD/DHA HD sıra, 23 canlı Master, 24 entegre keşif 46 kaynak/7769 aday/801 AV ve 7819 restore, 25 zaman aşımı/retry, 26 hata izleme, 27 SHA/görev motoru kabul kayıtları. Bu 16 başlığın bir kısmı yalnız kaynak veya tarihsel kapsam kabulüdür; önceki 14/20 denetim sınıflaması daha dar teknik ölçüt kullanmıştır. Sayılar birbirine eklenmez.
+- Eski 3: 50 kimlik, 4 AV, 46 çözümsüz. 4: 4955 kimlik, 1866 inceleme (1658 kısmi medya, 173 kaynak, 30 retry, 5 diğer), 19 eksik hash. 5: 26 eşleşmemiş EXTINF (6 placeholder, 19 URI yok, 1 erişilemez), 6: 2643 eski kayıt kapsam muafiyeti, 9: 27 resmî sayfa/26 erişim/TRT Spor 403, 16: 89 retry/0 yeni AV. 17–21: tarihsel kurtarma/AV/EPG/checkpoint/kaynak açıkları idari kapsam kapanışı; 28–33: 1000/2000 paketler yapısal 4301 eşleşme, sıfır mükerrer/eşleşmemiş, nihai AV/restore kabulü açık; 34: sağlayıcı hız sınırı ve canlı kaynak kabulü açık. Kullanıcı muafiyetlerini bozma; sadece güncel hedef kapsamı ele al.
+- #852 Türk/Türkî seçim, #853 GS TV/KANAL D2 manifest-only, #854 komut/arşiv, #855 keşif/kalite/YEDEKLER, #856 medya güvenliği/restore, #881 kalıcı plan, #882 ilk dört madde, #883 pinned wave runner, #884 Paket A ortak işlem, #885 Paket B metadata/restore/regresyon main dalında. Kod merge'i fiziksel yayın değildir.
+- #882 merge 6a9c456e, CI 46729696185/46729696165 PASS; #883 merge 0b172872, CI 46734470027/46734470034 PASS; #884 merge f8c9a8be, CI 46737808025/46737807929 PASS (574f21b1 fixture kodlama düzeltmesi); #885 merge 4d251500, CI 46739523909/46739523892 PASS. Main #885 sonrası security gate 46740290488 PASS, Offline CI 46740290561 denetim anında çalışıyor; sonraki sonucu oku.
+- Ana playlist blob 7100032562cdca498035afc169e05ef20312180a; parts manifest blob da4531ad1c5a3b69864640b4897ed384b4a2eb8b. Büyük playlist içeriği sohbetten açılmadı. #883 receipt 15536036260 mevcut; gerçek main yayını kabulü açık.
+- Yabancı arşiv kalıcı raporu: 46225300038'e kadar 80/638 paket, 2000/15940 kayıt (%12,55), 558 paket/13940 kayıt bu eski rapora göre kalan. 46723757844 başarılı 20 paket (0–19) önceki kapsamla örtüşebilir; doğrudan toplama. 384 aday gerçek saatlik replay kabulü açık. 685 SECURITY HOLD, 48 yasaklı kayıt korunacak; 7650 eski aday ve 1143 hash farkı tarihsel, çakışma mümkün.
+
+### Bundan sonra uygulama sırası (sekiz iş paketi; gereksiz yeni altyapı yazma)
+1. **5–15 YABANCI ARŞİVİ:** bitmiş checkpointleri revision/occurrence bazında birleştir; 15940 kapsamı mutabık hale getir; TR, KKTC, AZ, Türkî ve yabancı isimli Türkçe yayınları gerçek AV/dil kanıtıyla ayır. #853 yetkili 13 önek (KANAL D2 dahil, GS TV önek dışı fakat silinmez) ve kabul edilen diğerlerini kategori 1. sırasından başlayarak kayıpsız fiziksel ana M3U8/parts olarak connector PR'ına uygula. 384 saatlik kuyruk ve SHA/record conservation kabulünü doğrula. Aktif tarama değiştirilmez.
+2. **16–22 OWNER_DIRECT_COMMAND:** Türkçe doğal komut kapsamı (ekle, yetkili sil, taşı, kopyala, ad/sıra/URL/logo/EPG, kategori oluştur/sırala/gizle/şifreli kaldır/geri yükle); gerçek yetkili SHA-bağlı işlem → fiziksel dosya → iki kapı → main ve geri okuma. Mevcut package_a_transaction.py kullan; fixture ile gerçek kabulü karıştırma.
+3. **23–28 Arşivler:** DELETED_BROKEN_ARCHIVE ad/URL/tvg-id/logo ve şifreli saklama, tüm altı kaynak ve test öncesi tekrar arama/test/ekleme engeli; DEDUP_ARCHIVE kesin ölü ve yetkili birebir URL kopyaları, aynı isimli farklı kimlik ve sağlam alternatifler korunur. Üretim arşivlerini doğrula; yetkisiz silme yok.
+4. **29–38 Keşif:** GitHub, Gist, GitLab, Codeberg, YouTube, Resmî TV gerçek hedef keşfi; yalnız Türk/Türkî/Türkçe, yabancı keşif yok. Hız sınırı, karar hafızası, mükerrer engel, üç turlu gerçek AV; yeni sağlam kayıtları YEDEKLER sonuna otomatik fiziksel ekle. Dizin bilgisi tek başına yeterli değil.
+5. **39–48 Medya/kalite:** güvenli canlı HLS/DASH, bütün FFmpeg yolları izolasyonu, ASR/OCR/WebVTT gerçek kanıt, bağımsız kimlik, çözünürlük/bitrate/açılış ölçümü; en iyi aynı kimlikli yayın ana kategoriye, diğer sağlamlar YEDEKLER'e fiziksel taşınır. Eski #15 muafiyetine dokunma.
+6. **49–54 Logo/EPG:** yalnız aktif gerçek AV kanıtlı hedef yayınlar; pasif/arşiv hariç. Güvenilir eksik logo, kesin tvg-id, güncel XMLTV, fiziksel metadata yayını. Önceki 46201976947 raporu 18330 toplam/17311 eksik ID/4363 eksik logo/1636 yayıncı kontrolü/68 program/0 yeni öneri; toplam eksiklerin hepsi hedef kapsam değildir. Paket B proposal motoru var, canlı yayın kabulü açık.
+7. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): **55–59 Restore/paket/eski kuyruk:** ayrı Türk yetkili Fernet kasası ve yeni silinen/bozuk/mükerrer arşivler bağımsız harici restore; önceki Drive kanıtı yeni kasanın kanıtı değil. Tek ayrıştırılamayan kayıt salt okunur inceleme, düzeltme ayrı yetki. Eski kuyrukları güncel kapsam ve muafiyetlerle mutabık hale getir; gerçek 1000/2000 paket AV/SHA/restore. IBO cihaz testi hariç.
+8. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): **60–63 Nihai kabul:** mevcut birleşik regresyonlar ve iki CI kapısının güncel head kanıtı, gerçek otomatik yayın/koruma/restore/idempotency zinciri ve DEVAM_NOTU.md/state.json final mutabakatı. 63/63 sadece gerçek kabul veya açıkça belirtilmiş kullanıcı kapsam kapanışı ile; fixture, skipped ve merge tek başına yeterli değil.
+
+Kalıcı devam noktası: **5. madde / Paket 1**. Her yeni çalışmada önce güncel main ve mevcut Actions kanıtını oku, bitmiş işleri tekrar yapma, eksiklerin kök nedenlerini düzelt. Yeni talepler yeni kalıcı maddelerle kayıt edilir. Her kabul için tarih, PR, commit, run/artifact, kapsam ve açık eksik kaydı ekle. Kullanıcıya ilerleme sayısını gerçek defterden bildir. Bu denetim yalnız dokümantasyon güncellemesidir; playlist, parts, arşiv ve çalışan workflow'lar değişmez.
+
+
+## 2 Aralık 2026 — Kullanıcı kapsam değişikliği (önceki yabancı arşiv planına üstün gelir)
+
+YABANCI ARŞİVİ şimdilik yalnız kullanıcının açık komutlarıyla yönetilir: taşıma, yer/sıra değiştirme, kategoriden kaldırma ve açıkça yetkilendirilmiş silme. Kaldırma ile kalıcı silme ayrı işlemlerdir; yetkisiz silme yok. Mevcut güvenlik, SHA, kayıt bütünlüğü ve arşiv koruması devam eder.
+
+- 5–14: otomatik yabancı arşiv tarama, TR/KKTC/AZ/Türkî/dil tespiti, AV/kalite incelemesi, #853 ve diğer otomatik önek sıralaması, 384 adayın otomatik yeniden incelemesi şimdilik kapsam dışı/ertelendi. Tamamlanmış olarak işaretlenmez. Kullanıcı yeniden yetki verene kadar yeni çalışma veya yayın koşusu başlatılmaz. Mevcut çalışan taramaya müdahale edilmez.
+- 15: yalnız yetkili manuel işlem sonrasında M3U8/parts ve kayıt bütünlüğü kontrolü kalır.
+- Yabancı arşiv için otomatik keşif/ekleme, logo/EPG ve otomatik kalite taşıması yapılmaz. 29–54 diğer yetkili hedef kategoriler için geçerlidir; yabancı arşiv hariç.
+- #886 kalıcı denetim main merge 0f42c5dd, CI 46848903018/46848902979 PASS. #887 main merge 1ec78138, CI 46849560840/46849560912 PASS; main yayın koşusu 46850045301 eski arşiv kimliği uyuşmazlığı nedeniyle başarısız, otomatik yayın kabulü yok. #894 bu otomatik yayın düzeltmesi kullanıcı kararıyla ertelendi; merge edilmez. #891 ve #893 yetkili manuel 8+10 kayıt taşıması main'de; #892 fast-track main'de. Bu önceki manuel taşımalara dokunulmaz.
+- 4/63 kullanıcı onaylı kapanış korunur; 10 madde (5–14) ertelendi, 49 diğer açık madde. Teknik kabul ile kapsam ertelemesi birbirinden ayrılır.
+- Yeni devam noktası: **15 (manuel bütünlük kontrolü), ardından 16–22 OWNER_DIRECT_COMMAND**; sonra 23–63 mevcut kapsamla sırayla. Eski tarihsel görev kayıtları silinmez. 685 SECURITY HOLD ve 48 yasaklı kayıt koruması aynen sürer.
+
+
+## 2 Aralık 2026 — Birleşik final entegrasyonu, teknik kabul ayrımı
+
+- #896 main merge 678529ab, Offline CI 46855188085 ve Security Gate 46855188092 PASS: kesin sıra/aralık komutları ve kayıpsız arşive kaldırma.
+- #897 main merge 918636bf, Offline CI 46857733661 ve Security Gate 46857733365 PASS: Türkçe metadata, kanal ekleme, yeni kategori, gizle/geri yükle altyapısı. Gerçek üretim komut yayını kabulü açık.
+- Final dal: final_integration.py, doğrulanmış şifreli engel indeksini altı sağlayıcılı adaptör zincirine bağlar; eksik sağlayıcıda işlem reddedilir; doğrulanmış adayların YEDEKLER'e kayıpsız kabulü, kalite ve aktif metadata önerileri, yabancı arşiv byte koruması ve kaynak SHA bağlı parts yeniden üretimi. XMLTV zaman aralığı doğrulaması sıkılaştırıldı. Birleşik fixture testleri mevcut Paket B CI kapsamına eklendi.
+- 23–63 için bu commit canlı kabul, gerçek harici restore veya fiziksel main yayını kanıtı değildir. Kullanıcının 63/63 nihai teslim hedefi kayıtlıdır; kanıtsız teknik tamamlanma işaretlenmez. 5–14 ertelenmiş kapsam olarak korunur, 4 idari kapanış ve 49 açık madde kalır. Yeni entegrasyonun CI sonucu ve canlı kabul ayrı izlenir.
+- Yabancı arşiv taramasına, playlist ve arşivlere dokunulmadı; gerçek kanal silinmedi.
+
+
+## 2 Aralık 2026 — Kalıcı kullanıcı politikası: yalnız açık Türk/Türkî yayın
+
+Şifreli/DRM yayın kabulü, şifreli kanal arşiv kategorisi oluşturma/taşıma, yabancı yayın keşfi/tarama/otomatik sıralama iptal. Eski yabancı ve şifreli yayın workflow işleri kaldırılır; yeni otomatik yabancı arşiv koşusu başlatılmaz. Önceden çalışan koşulara müdahale edilmez. Mevcut playlist ve kategoriler bu politika PR'ında fiziksel olarak silinmez. Kullanıcı yetkili manuel taşıma/kaldırma/silme komutları mevcut kayıtlar için korunur.
+Yeni otomatik kabul yalnız Türkiye, KKTC, Azerbaycan, Türkî ülkeler ve bağımsız doğrulanmış Türkçe/Türkî yayın; gerçek üç AV turu ve URL hash bağlı şifresiz kanıt zorunlu. DRM/şifreli kanıt varsa DELETED_BROKEN_ARCHIVE şifreli kara listeye URL hash olarak eklenir; oynatılabilir kayıt veya kategori oluşturulmaz. Belirsiz şifre durumu kabul edilmez. Yeni entegrasyonun gerçek üretim arşivine kalıcı yayın ve tüm eski giriş yolları ayrı doğrulanır. Şifreli kayıt saklama güvenliği ile şifreli yayın birbirinden farklıdır; silinen/bozuk arşiv verisi şifreli korunmaya devam eder.
+
+
+## 3 Aralık 2026 — Sahip onaylı dört paketli kalıcı yürütme programı
+
+- Single canonical playlist and parts; no second playlist
+- Never touch MASTER_TODO.md, old encrypted archive research, YABANCI ARŞİVİ or ANA ARŞİV records; no unauthorized deletion; preserve 48 banned and 685 SECURITY HOLD
+- No live stream requests, FFmpeg or HLS tests in A/B/C; existing scans untouched
+- One implementation PR per package; same head Offline CI and Production Security Gate success before merge; verify actual main physical result and record evidence in all three task files before advancing; no owner reapproval required for authorized scope
+- If evidence or safe scope missing, remain in current package, record blocker; no fabricated completion; no bypass of security gates. Existing deleted archive index only if available, no old archive search. Unknown media stays provisional.
+
+- Paket A (1, 2, 3, 4, 5, 9): Six metadata-only sources; append eligible Turkish/Turkic candidates to canonical YEDEKLER; dedup, exclusions, owner physical commands and authorized subset of 384 checkpoint without archive changes. Durum: in_progress.
+- Paket B (6, 7, 8): Active Turkish/Turkic logo, 25 candidate tvg-id mappings, XMLTV and hourly metadata-only checks. Durum: pending.
+- Paket C (14, 15): Issue 693 evidence-based formatting repair in authorized scope only; canonical playlist and parts integrity. Do not assume cause or alter protected archives. Durum: pending.
+- Paket D (10, 11, 12, 13, 16, 17): Authorized safe live AV/language/quality and labels, preserve alternatives, synchronize records and close 905 only on proof. Durum: pending.
+
+Başlangıç: Paket A / evidence_check. #925 merge fcd9512ac80be5e32a4cfa806417e9a5b6f8abcb; main Offline CI 47128666319 ve Security Gate 47128666286 SUCCESS. Fiziksel YEDEKLER yayını kanıtlanmadı. 47128666071 mevcut yabancı arşiv koşusu sorguda pending; müdahale yok. Önceki görev numaraları ve statüleri korunur. Bu kayıt yürütme planıdır, tamamlanma kanıtı değildir.
+
+
+### 2026-12-03 — Boş tur yasağı
+
+Boş tur yasağı: Her çalıştırmada mevcut PR ve kanıtları denetle; düzeltilebilir eksik varsa aynı turda kodu yaz ve PR aç veya mevcut PR dalını düzelt; aynı head iki kapı PASS ise merge et. Testler sürüyorsa, gerçek yetki/güvenlik engeli varsa veya fiziksel kanıt henüz yoksa bunu kaydet; sırf turu doldurmak için mükerrer PR açma veya güvenlik kapısını atlama.
+
+Paket A: #927 main 96f747685a51; main CI 47146916177 ve 47146916164 PASS. Metadata-only CI bağlantısı bu düzeltme PR’ında; fiziksel yayınlama henüz doğrulanmadı.
+
+
+### 2026-12-03 — Paket A fiziksel kısmi kabul
+
+#928 merge 5e96aeae; #932 merge 59e14057, PR CI 47175194514/47175194838 PASS. Main CI 47175879508/47175879537 PASS; canonical build 47175879454 and safety 47175879521 PASS: 18332 channels, 22 SHA-bound parts. Receipt 47163255077: CBC Sport and Xezer TV appended provisionally to YEDEKLER, 0 deletions, 0 live tests. Main authorization result SHA256 55973fdcd850e0736ac63efc30aa8c86e0267903a1d6b1d4403c289e7a304c19. Dedup audit 3136 groups, 0 proposals. GitHub/GitLab/YouTube observed; Gist HTTP 403, Codeberg rate limit, official TV 74/193 page failures. Six-source acceptance and actual authorized 384 subset evidence remain open; Paket A stays in progress, B/C/D pending. No archive research or live stream tests authorized.
+
+### 2026-12-03 — Kalıcı sahip kuralları (önceki çelişen talimatların yerine)
+
+1. Mevcut engelleme listeleri ve koruma kayıtları sessizce uygulanır; kullanıcı mesajlarında sayıları veya koruma adlarını tekrarlama.
+2. Altı kaynak keşfinde sadece Türk, KKTC, Azerbaycan ve Türkî TV adayları; açık yabancı, radyo, şifreli/DRM ve engelli kayıtları aday aşamasında ele. Metadata ile belirlenemeyen yayın durumu kesin kabul sayılmaz; canlı inceleme başlatma.
+3. Kurulum A→B→C ile sınırlıdır. D ve tüm otomatik canlı görüntü/ses/dil/kalite/FFmpeg/HLS incelemeleri askıda; ancak kurulum bitince sahibin açık ve kapsamı belirli yeni talimatıyla çalıştır. C bitince saatlik yürütme durur.
+4. Doğrudan OWNER kanal/kategori komutlarını tek mevcut playlist ve parts üzerinde, tekrar onay ve gereksiz ara iş akışı olmadan uygula. Yetki kapsamı, engelleme, bütünlük ve gerekli birleştirme kontrolleri korunur; medya testi yalnız açık talimatla.
+5. PR #924 sabit 187 adayından yalnız mevcut kaynakla birebir eşleşen, filtrelerden geçen ve YEDEKLER'de URL'si bulunmayan kayıtları sona kopyala; kaynak kayıtlarını değiştirme veya silme. PR #934 bu işlem için açıldı.
+
+Paket A açık; B/C sırada; D yalnız yeni açık sahip emriyle. PR #934 henüz fiziksel yayın kanıtı değildir.
+
+### 2026-12-03 — PR #935 fiziksel kabul
+187 kayıt YEDEKLER sonuna kopyalandı; kaynaklar korundu, silme ve canlı medya testi yok. Merge `f76033e52148d39d8b2a55eea2daafd040a12825`. Main build 47210863756, bütünlük 47210863727, güvenlik 47210863709, Offline CI 47210863866: tamamı PASS. Paket A sağlayıcı ve kalan yetkili kapsam eksikleri nedeniyle açık. Yalnız A→B→C; D beklemede.
+
+### 2026-12-03 — Son sahip emri
+YABANCI ARŞİVİ içindeki Türk/Türkî arama, tespit, kopyalama, taşıma ve ilgili 384 aday checkpoint işleri iptal edildi; arşiv olduğu gibi korunacak. Önceki 187 kopyalama tamamlanmış tarihsel işlemdir; tekrar edilmeyecek. Kalan dış kaynak keşif altyapısı ve OWNER işlemleri (A), Logo/EPG (B), #693 ve bütünlük (C) devam eder. D kapalıdır. Bu talimat önceki çelişen görevlerin yerine geçer; iptal edilen işler tamamlanmış olarak gösterilmez.
+
+### 2026-12-04 — Paket B başlangıcı
+Paket A entegrasyonları kuruldu; dış sağlayıcı erişim eksikleri açık kaydedildi (son metadata koşusu 47220224190). Güncel main üzerinden yalnız aktif Türk/Türkî TV kayıtları için eksik logo, tvg-id ve güncel XMLTV kanıtı hazırlanacak. Pasif/arşiv kapsamı dışarıda. Fiziksel uygulama kanıtı olmadan B kapatılmaz. Yeni işler güncel main üzerinden açılır; eski PR dalları kullanılmaz, mevcut güncel PR mükerrer açılmaz. B kabulü sonrası C; D kapalı.
+
+
+### 2026-12-04 — Nihai sahip emri: iki bölüm
+Bölüm 1 sırası: (1–9) altı kaynak erişimi, metadata filtreleri, saatlik fiziksel YEDEKLER ekleme, büyük harf ve ölçülmüş kalite etiketi altyapısı; (10–18) gerçek OWNER işlemleri ve aktif hedef logo/tvg-id/XMLTV fiziksel güncelleme; (19–21,34–36) #693 biçim, tek ayrıştırılamayan kayıt, canonical parts bütünlüğü, saatlik otomasyon ve eski 34/63 görev teknik mutabakatı. Eski kayıtların kanıtsız kapanışları açık kalır, iptal edilmiş arşiv kapsamı geri açılmaz. Bölüm 2 (22–33 ve canlı kabul gerektiren eski maddeler) yalnız yeni açık sahip emriyle. Ölçülmemiş çözünürlük etiketi uydurulmaz. Bölüm 1 gerçek kabulünden sonra saatlik kurulum durdurulur; #905 ancak gerçek kanıtla kapatılır. Her adım güncel main temelli gerçek uygulama PR'ı, aynı head iki kapı PASS, merge ve fiziksel kabul gerektirir. İlk değişiklik yeni metadata adaylarının büyük harf normalizasyonudur; kaynak erişimi ve diğer kabul maddeleri henüz açık.
+
+### 2026-12-04 — Bölüm 1 kaynak erişimi devamı
+#947 main `351291b42a1f044fb360f64682d0afdc559697a9`, main CI 47319131767/47319131973 PASS. Metadata job 144994362764 SKIPPED because squash commit omitted required marker; no live provider acceptance. This checkpoint requests a fresh metadata-only receipt via existing reviewed trigger. No playlist edits or AV tests.
+
+### 2026-12-04 — Güncel altı kaynak kanıtı
+#948 main 0a524cd57cc0abfd932c838ebc5051b610dc382f. Main CI 47320060045 and security 47320059879 PASS; metadata job 144997479048 SUCCESS. GitHub 133 hints, YouTube 6, Gist and GitLab observed (0 hints), Codeberg rate limited, official TV 55/193 failed. Added 0, deleted 0, live tests 0. No physical append needed; full source acceptance remains open. Next: bounded official publisher diagnostics and Codeberg retry without weakening transport checks.
+
+
+### 2026-12-04 — Bölüm 1 doğrulama ara kaydı
+#941 merge d7ae7b07775d48264c89621035e0aa79bfbd71a4, PR CI 47301920694/47301920625 PASS. #954 merge 44706bb276095d6037c23ac5ebe966be56c58f70, PR CI 47354727505/47354727506 PASS, main security 47355637962 PASS; main metadata job 145120132576 in progress at inspection. #955 merge 77044387bd8ed1c0f9e0c5c1655d06e3f199594e, PR CI 47356088619/47356088614 PASS: missing EPG IDs require independent publisher evidence. Historical #940 physical receipt: two metadata records, 61 programmes, zero deletions; not full current acceptance. Refresh active metadata receipt on reviewed main using [package-b-active-metadata]. No new playlist, archive changes or live media checks. Section 1 remains OPEN: provider access, current physical logo/EPG, #693 and final integrity/ledger reconciliation not fully verified. Section 2 remains disabled pending explicit owner order. Hourly schedule unchanged.
+
+### 2026-12-04 — Güncel 1. Bölüm EPG kanıtı
+#956 main `3514cb6`; main Offline CI 47358000094 ve Production Security Gate 47357999847 PASS. Package B job 145129971612 / artifact 15851124302: 141 aktif kayıt, 0 playlist değişikliği; güncel EPG 61 program, 6 süresi geçmiş slot yerine 6 gelecek slot. Tek ana playlist ve 22 parça birebir eşleşiyor (18.519 kayıt); cihazdaki İBO #693 görünümü bu kontrolden ayrı ve açık. Altı kaynak koşusu 47355637984 tamamlandı; Codeberg hız sınırı ve resmî TV 55/193 erişim sorunu açık. Bu PR yalnız EPG dosyasını ve üç görev defterini günceller; 1. Bölüm açık, 2. Bölüm kapalı, saatlik otomasyon değişmez.
+
+### 4 Aralık 2026 — Aktif Türk kanalları ve İBO sayaçlarının kontrolü
+
+#957 sonrasında ana daldaki rehber, doğrulanmış XMLTV çıktısıyla bayt düzeyinde aynı. TV4'ün 61 programı ana listedeki 24. ve 180. kayıtlara bağlı. Ana dal testleri başarılı. [Rehber](https://github.com/Madsc55/MADSC55-TV-V2/blob/286381f7f2039cd80b5d3d9ad5845354ff8f736a/madsc-epg.xml) · [Offline CI](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/47360577448) · [Production Security Gate](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/47360577338)
+
+Logo ve EPG için yalnızca aktif kategorilerdeki, katalog ülkesi TR olarak doğrulanan TV kanalları işlenir. Yeni çıktı eksik logo ve tvg-id sayılarını, önerilen alan değişikliklerini ve gerçek programı olan kayıtları ayrı gösterir. [Kapsam ve testler](https://github.com/Madsc55/MADSC55-TV-V2/pull/958)
+
+Ana dosya ile 22 parçası birebir eşleşiyor. 16 kategoride toplam 18.519 kayıt var. Diğer IPTV uygulamasında BELGESEL 19, YEDEKLER 1.708 ve ANA ARŞİV 1 görünüyor. Sahip İBO'da aynı kategori sırasını bildirdi. Güncel İBO sayaç teyidi ve kalan Türk kanallarının Logo/EPG kabulü açık. Bölüm 2 sahibin açık emrini bekliyor. [İBO takibi](https://github.com/Madsc55/MADSC55-TV-V2/issues/693)
+
+### 4 Aralık 2026 — Son sahip emri: yalnız Türk TV kanalları
+Yeni otomatik keşif, geçici YEDEKLER kabulü ve aktif Logo/EPG işlemleri yalnız katalog ülkesi TR olarak doğrulanan TV kanallarıyla sınırlıdır. Türkî ülke ve diğer yabancı kanallar otomatik kapsam dışıdır. Mevcut kayıtlar ve arşivler değiştirilmez; canlı medya incelemesi ve Bölüm 2 kapalı kalır. Bu kural önceki geniş Türkî keşif kapsamının yerine geçer. Gerçek erişim ve fiziksel kabul ayrı doğrulanır.
+
+
+### 2026-12-04 — Ek sahip emri: kalan işler ve iki yeni keşif kaynağı
+Mevcut iş sırası ve saatlik otomasyon kesilmez. Bölüm 1 keşif adımına aşağıdaki açık görevler eklenir; mevcut ilerleme ve numaralar korunur. Yalnız Türkiye (TR) TV, yabancı/radyo/DRM hariç; yalnız yetkili açık kaynaklar. Bölüm 2 en sonda ve kapalı; stream/FFmpeg/HLS canlı test yok. İptal edilen yabancı arşiv işleri ve eski muafiyetler yeniden açılmaz.
+- [ ] TR-37: General live-TV websites: discover authorized public Turkish TV M3U8 URL metadata without requesting streams or bypassing restrictions.
+- [ ] TR-38: Public IPTV/M3U/M3U8/TR/Türkiye Turkish playlist websites and repositories: automatic metadata discovery, provenance, TR-only identity, dedup and existing exclusions.
+- [ ] TR-39: Integrate both sources into existing hourly Section 1 discovery, bounded retry and provisional YEDEKLER publication; no live media tests.
+- [ ] TR-40: Resolve Codeberg throttling, official TV 55/193 page failures, intermittent Gist access; verify provider acceptance.
+- [ ] TR-41: Complete active TR-only logo/tvg-id/XMLTV physical acceptance, unresolved mappings and hourly metadata refresh.
+- [ ] TR-42: Reconcile #693 current device evidence, single unparseable record, authorized owner transaction and ledger/final integrity acceptance; preserve protected archives.
+Bölüm 2 bekleyen gerçek AV/dil/kalite, alternatif kalite sıralaması ve yetkili kapsamın canlı kabulü yalnız yeni açık sahip emriyle. #956 zaten main'de; #957 EPG kanıtı korunur. #693 ve #905 kanıtsız kapatılmaz. Bu ek plan uygulama veya tamamlanma kanıtı değildir.
+
+
+### 2026-12-04 — Cross-audit follow-up / Section 1 owner execution order
+#962 merged 449439bd; same-head Offline CI 47365625942 and Production Security Gate 47365625869 passed. Preserve completed items and current progress. Section 1 A discovery → B naming/OWNER → C active TR logo/EPG → D integrity/ledger only. Section 2 remains disabled, including old package D live tests. Hourly executor must read latest main, continue authorized work without reapproval, merge only same-head two gates PASS, record real evidence; pause only when Section 1 fully accepted and issue the owner's requested notification. Do not modify existing schedule or active scans from this PR.
+- [ ] TR-43 (A): Verify all authorized TR discovery adapters preserve a single candidate snapshot, source-loss guard, per-source coverage, bounded Retry-After/resume and durable provenance; do not treat incomplete queries as successful.
+- [ ] TR-44 (A): Reconcile authorized TR public source inventory from v2/reports/DEVIR_2026-11-01.md and task21-evidence-handoff; check public official YouTube live metadata and sustainable authorized URLs without sign-in/geo bypass or stream requests.
+- [ ] TR-45 (C): Verify active TR logo identity using publisher branding and trusted catalog ID mapping; preserve uncertain fields; verify legacy EPG dependency before any migration (no legacy repository deletion).
+- [ ] TR-46 (D): Reconcile #693 current owner count confirmation against current canonical SHA; keep device playback acceptance separate; reconcile final source coverage and evidence ledger.
+Cross-audit sources: v2/WORK_PLAN.md, v2/README.md, v2/OPERATIONS.md, v2/docs/ runbooks, v2/tasks/ 12-stage and work-order plans, v2/reports/ DEVIR, task21, Stage C, logo, AV and checkpoint handoffs. Historical archive recovery, foreign scope and old manual batch instructions stay excluded; real media/device playback and new independent restore acceptance remain deferred to Section 2. One report pr391-logo-reconciliation_20261119.md returned 404; exhaustive non-Markdown audit not yet proven. Do not mark audit complete until remaining task-bearing records and missing file are reconciled. No playlist changes.
+
+
+### 2026-12-04 — Sahip emri: dünya çapında Türk TV web keşfi
+- [ ] TR-47 (Bölüm 1 A): Add bounded general web search discovery for authorized public Turkish TV metadata worldwide, across countries, languages and domains, using approved search APIs and public publisher/index pages. No geographic restriction on source location; only independently identified catalogue country TR television candidates. Search for Turkish TV, Türkiye canlı TV, IPTV/M3U/M3U8 and equivalent multilingual terms. Track query coverage, provenance, source authorization, deduplication, throttling/resume, and incomplete coverage. Never claim exhaustive internet coverage; no access-control bypass, stream requests, radio, DRM or foreign-channel admission. Integrate with TR-37–44 and existing hourly metadata-only pipeline; preserve existing protections and Section 2 lock. Implementation and actual provider acceptance remain pending.
+
+
+### 2026-12-04 — Son sahip emri: dünya çapında Türk/Türkî kaynak grupları
+Bölüm 1 A otomatik keşif kapsamı önceki yalnız TR kuralının yerine Türkiye, KKTC (CY-NORTH), Azerbaycan, Türkmenistan, Kazakistan, Özbekistan, Kırgızistan katalog TV kimlikleridir. Yabancı/radyo/şifreli/DRM/mükerrer URL hariç; yalnız izinli açık yayın metadata, büyük harf, geçici YEDEKLER sonu, AV doğrulanmamış etiketi. Logo/EPG kapsamı önceki aktif TR kuralında kalır. Çalışan tarama ve arşivlere dokunma. Bölüm 2 kapalı.
+- [ ] TR-48: official broadcaster websites and official public YouTube live metadata for target origins.
+- [ ] TR-49: GitHub, Gist, GitLab/snippets, Codeberg, Gitea/Forgejo (gitea.com, codefloe.com, notabug.org, git.disroot.org), Bitbucket, SourceForge, SourceHut (git.sr.ht), static *.github.io, *.gitlab.io, *.codeberg.page, *.pages.dev.
+- [ ] TR-50: authorized public IPTV/M3U/M3U8/TR/Türkiye lists, community repositories, pastebin.com, rentry.co, dpaste.org and equivalent public text boards.
+- [ ] TR-51: worldwide general live-TV websites and approved search APIs; authorized public metadata only, no stream fetching or access-control bypass.
+- [ ] TR-52: connect each adapter to hourly Section 1 A; per-source coverage, provenance, independent catalogue identity, exclusions, bounded retry/resume, uppercase provisional append, same-head CI and actual acceptance. Existing six adapters retained; additional adapter implementation and live provider metadata evidence are pending. No claim of complete internet coverage.
+
+
+### 2026-12-04 — Ek sahip emri: açık depolar ve izinli CDN aynaları
+- [ ] TR-53 (Bölüm 1 A): Add Hugging Face (huggingface.co), GitFlic (gitflic.ru), GitVerse (gitverse.ru), Framagit (framagit.org), GitGud (gitgud.io), Launchpad (launchpad.net), Pagure (pagure.io), Gitee (gitee.com), Internet Archive (archive.org) to authorized public metadata source discovery inventory.
+- [ ] TR-54: Verify authorized public list mirrors on githubusercontent.com (including raw.githubusercontent.com), cdn.jsdelivr.net and cdn.statically.io; respect provider quotas, access rules, provenance, freshness and canonical source identity. No promise of unlimited access or rate-limit bypass.
+- [ ] TR-55: Evaluate iptv-org/iptv TR and AZ lists, Free-TV/IPTV, UzunMuhalefet/Legal-IPTV and SphinxRoot/IPTV for actual current availability, authorization and exact catalogue identity. Names are owner-supplied candidates, not verified endorsements. Do not fetch media or publish unknown/unauthorized streams.
+- [ ] TR-56: Integrate verified sources into existing Section 1 A hourly metadata pipeline with bounded retries, source coverage, URL deduplication, uppercase provisional YEDEKLER append and existing exclusions. Target catalogue TV origins TR, CY-NORTH, AZ, TM, KZ, UZ, KG; foreign/radio/known encrypted/DRM excluded; unknown encryption is not verified clear. Section 2 remains disabled; no running scan, archive, or schedule changes. New adapters and actual acceptance remain pending.
+
+<!-- CI checkpoint: PR #967 retargeted to main; require both exact-head gates before merge. No operational change. -->
+
+### 2026-12-04 — Sahip emri: diaspora Türkçe TV keşfi
+- [ ] TR-57 (Bölüm 1 A): Search worldwide foreign-country lists/sites for Turkish-language television, especially DE, NL, FR, BE, AT, CH, GB/UK, US, BG, GR, MK, XK, RU and other countries. Search EURO D, EURO STAR, SHOW TÜRK, ATV AVRUPA, KANAL 7 AVRUPA, TV8 INT, TRT TÜRK, TRT AVAZ, TGRT EU, YOL TV, CAN TV, ARTI TV, TÜRKSHOW, RUMELİ TV, BALKAN TÜRK; Turkish characters and TR/TURK/TURKISH/TÜRKÇE/AVRUPA/EURO are discovery hints. A foreign catalogue country is not itself a rejection reason. Exact catalogue URL and unique identity plus explicit Turkish language metadata or exact owner-named channel identity required for provisional admission; ambiguous name-only hints remain pending, not verified language. No actual speech/media checks before Section 2.
+- [ ] TR-58: Apply same radio/known encrypted/DRM exclusions, authenticated URL block and duplicate protection, uppercase provisional YEDEKLER append; preserve archives, existing scans and schedule. Verify real authorized metadata coverage before closing. Section 2 remains disabled.
+
+<!-- CI checkpoint: PR #968 retargeted to main; require both exact-head gates before merge. No operational change. -->
+
+
+### 2026-12-04 — Bölüm 1 A: metadata entegrasyonu, doğrulanmış CI kanıtları
+- #970 merged `b39127cec8351f5191eec9cff2dcc4810f3cc2f5`: TR/AZ fixed public list document adapter. PR Offline CI 47382864574, Production Security Gate 47382864572; main Offline CI 47383674035, Production Security Gate 47383674154: PASS.
+- #971 merged `bf8ed412b75eb28bc3e64cd3d57a7227268edf55`: seven fixed list documents (TR/AZ/TM/KZ/UZ/KG and Turkish language); PR Offline CI 47384703799, Production Security Gate 47384704112; main Offline CI 47385520194, Production Security Gate 47385520174: PASS.
+- #972 merged `89795087a71a2de13d564a6ab45d46b4a27a54ea`: exact feed language metadata join; PR Offline CI 47387710432, Production Security Gate 47387710387; main Offline CI 47388811074, Production Security Gate 47388811009: PASS.
+- TR-38/55/56/57/58 remain open: authorized live metadata access, feed schema evidence, remaining source adapters and actual acceptance not established by offline CI. CY-NORTH remains with existing providers. No media or playlist changes in these PRs; Section 2 remains disabled.
+
+### 2026-12-04 — Free-TV Türkiye metadata kanıtı
+[PR #975](https://github.com/Madsc55/MADSC55-TV-V2/pull/975). Kaynak Git blobları: Free-TV/IPTV lists/turkey.md `0d82b9af90d38668c0c8ed7bfcea8a8a3f1e3c29`, iptv-org/api gh-pages streams.json `67ae5d770eacc9c25488bb25cc51679f386138c2`, iptv-org/database data/feeds.csv `77d2055e347c2fd8716df7bf809d5b806d44c609`. Gerçek kaynak içerikleri yerel adaptörle işlendi: 16 etkin satır, 13 tam katalog URL eşleşmesi, yalnız Türkçe feed metadata kontrolünü geçen 10 aday. 21 regresyon testi geçti. Üretim çalıştırıcısında ham kaynağa erişim ve nihai aday kabulü açık. UzunMuhalefet liste gövdesi doğrulanamadı; SphinxRoot için GitHub 403. TR-38/55–58 açık.
+
+
+### 2026-12-04 — Bölüm 1 A: kaynak hata ve şema doğrulama kanıtı
+- [#982](https://github.com/Madsc55/MADSC55-TV-V2/pull/982) merge `db4a0fafdf47c352f4384c903573ec6b0f832b98`: güvenli sağlayıcı hata kodları korunur, hassas exception ayrıntıları rapora alınmaz. PR CI 47419436352/47419436310 PASS; main CI 47420006504/47420006643 PASS.
+- [#983](https://github.com/Madsc55/MADSC55-TV-V2/pull/983) merge `38b985adfc279f8a6b37a878556c76dcbd1a23e7`: açık proje ve Archive.org metadata şema doğrulaması, hatalı manifest izolasyonu regresyonu. PR CI 47420805079/47420805118 PASS; main güvenlik 47421109789 PASS, Offline CI 47421109791 son sorguda devam ediyor.
+- TR-38/55–58 gerçek üretim erişimi, kaynak yetkisi ve aday kabulü açık; offline CI bunların kanıtı değildir. Bölüm 2 kapalı; playlist ve otomasyon değişmedi.
+
+
+### 2026-12-04 — Son sahip emri: tek toplu Bölüm 1 PR
+Mikro-PR yasak. #985 iki kapı PASS ile main'e `2a1477e7f64443e8a4e965dcbdcf490c03b39a95` olarak birleştirildi. Kalan tüm Bölüm 1 teknik değişiklikleri tek çalışma dalında birleştir: TR-37–58 yetkili kaynak erişimi ve metadata, OWNER/arşiv koruma bağlantıları, aktif TR logo/tvg-id/XMLTV fiziksel eşleştirme, #693 İBO biçim/sayaç ve canonical playlist/parts bütünlüğü, görev mutabakatı. Aynı PR'da kod ve regresyonları tamamla; iki exact-head kapı PASS olmadan merge etme. Merge sonrası gerçek metadata keşfi ve yetkili fiziksel logo/EPG yayımını doğrula. Bölüm 2 kapalı, tek ana playlist ve mevcut taramalar korunur. Bu başlangıç kaydı teknik tamamlanma kanıtı değildir; toplu PR hazır olana dek draft kalır.
+
+
+## 2026-12-05 — Son OWNER emri: 60 maddelik yürütme planı
+Bu plan önceki çelişen iş sıralarına üstündür; güvenlik kuralları ve tarihsel kanıtlar korunur. #991 GitHub API ile kapatıldı; bu yalnız kilitli PR engelinin kaldırılmasıdır, kalan kod/playlist ve kabul işleri açık. Workflow değişikliği yasak. 1–45 sırasıyla yürütülür; 46–60 açık OWNER emrine kadar kilitli. Tek toplu PR üzerinde ilerle.
+
+# MADSC55 TV V2 — KALAN BÜTÜN İŞLER
+
+5 Aralık 2026 — Kalıcı çalışma programı
+
+## 1. BÖLÜM — SİSTEM KURULUMU
+
+### A — Otomasyon ve sistem
+
+1. ✅ PR #991 kilitlenme sorununu gider.
+2. ✅ Workflow dosyalarını değiştirme görevini iptal et.
+3. ✅ Mevcut saatlik otomasyonu kullan.
+4. Başarısız testlerin nedenlerini bul ve düzelt.
+5. Kalan teknik eksikleri tek toplu PR altında tamamla.
+6. Offline CI, Production Security Gate, merge ve fiziksel yayın zincirini doğrula.
+
+### B — Arama kaynakları
+
+7. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): GitHub, Gist, GitLab, Snippets ve Codeberg kaynaklarının erişim eksiklerini gider.
+8. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): Resmî YouTube canlı yayın kaynaklarını tamamla.
+9. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): Resmî TV sitelerindeki 55/193 erişim sorununu gider.
+10. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): Genel canlı TV sitelerini, IPTV, M3U ve M3U8 liste sitelerini sisteme bağla.
+11. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): Dünya çapındaki izinli internet arama motorlarını ve arama API'lerini entegre et.
+12. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): Gitea, Forgejo, Codefloe, NotABug, Disroot, Bitbucket, SourceForge ve SourceHut kaynaklarını tamamla.
+13. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): Hugging Face, GitFlic, GitVerse, Framagit, GitGud, Launchpad, Pagure, Gitee ve Internet Archive kaynaklarını tamamla.
+14. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): GitHub Pages, GitLab Pages, Codeberg Pages ve Cloudflare Pages kaynaklarını tamamla.
+15. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): Pastebin, Rentry ve Dpaste kaynaklarını tamamla.
+16. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): Raw GitHub, GitHubusercontent, jsDelivr ve Statically CDN kaynaklarını tamamla.
+17. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): IPTV-ORG, Free-TV/IPTV, UzunMuhalefet/Legal-IPTV ve SphinxRoot/IPTV kaynaklarını doğrula.
+18. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): Bütün yeni kaynakların gerçek metadata erişimini doğrula ve mevcut saatlik keşif sistemine bağla.
+
+### C — Türk ve Türkî kanal keşfi
+
+19. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): Türkiye, KKTC, Azerbaycan, Türkmenistan, Kazakistan, Özbekistan ve Kırgızistan TV kanallarının keşfini tamamla.
+20. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): Dünya çapında Türkçe yayın yapan diaspora TV kanallarını bul.
+21. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): Almanya, Hollanda, Fransa, Belçika, Avusturya, İsviçre, İngiltere, ABD, Balkanlar, Rusya ve diğer ülkelerdeki Türkçe yayın kaynaklarını araştır.
+22. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): EURO D, EURO STAR, SHOW TÜRK, ATV AVRUPA, KANAL 7 AVRUPA, TV8 INT, TRT TÜRK, TRT AVAZ, TGRT EU, YOL TV, CAN TV, ARTI TV, TÜRKSHOW, RUMELİ TV ve BALKAN TÜRK gibi kanalların kaynak kapsamını tamamla.
+23. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): Yabancı isim taşıyan Türkçe TV kanallarının kimlik tespitini ve belirsiz aday inceleme sistemini tamamla.
+
+### D — Otomatik kanal ekleme
+
+24. Kaynak yetkisi, kanal kimliği, kaynak güncelliği, mükerrer kayıt, URL ve kapsam filtrelerini tamamla.
+25. Kaynak kaybı koruması, kontrollü yeniden deneme, kaldığı yerden devam etme ve tek aday havuzu sistemlerini doğrula.
+26. ✅ Yabancı dildeki yayınları, radyo, şifreli ve DRM yayınlarını keşif aşamasında ele.
+27. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): Uygun yeni kanalları BÜYÜK HARF isimleriyle, görüntü ve ses doğrulaması bekliyor işaretiyle YEDEKLER kategorisinin sonuna fiziksel olarak ekle.
+28. ↪ Bölüm 2'ye aktarıldı (teknik kabul açık): Saatlik otomatik keşif ve kanal ekleme sisteminin gerçek üretim kabulünü tamamla.
+
+### E — İsimlendirme ve OWNER komutları
+
+29. Yetkili kapsamdaki kanal isimlerini BÜYÜK HARF yap, gereksiz karakterleri ve biçim hatalarını düzelt.
+30. ✅ Çözünürlük etiketleme altyapısını tamamla. Ölçülmemiş kalite etiketi verme.
+31. ✅ M3U, EXTINF ve ayrıştırılamayan tek kanal kaydını düzelt.
+32. OWNER kanal ekleme, silme, taşıma, kopyalama, isim, URL, logo, EPG ve sıra değiştirme komutlarının fiziksel kabulünü tamamla.
+33. Kategori oluşturma, gizleme, sıralama, geri yükleme ve sıra aralığıyla işlem yapma komutlarını tamamla.
+34. OWNER hızlı komutlarının gereksiz onay almadan tek ana playliste fiziksel uygulanmasını ve İBO Player görünürlüğünü doğrula.
+
+### F — Logo, TVG-ID ve EPG
+
+35. Aktif Türk TV kanallarının eksik ve yanlış logolarını düzelt. Doğru logoları ana playliste fiziksel yaz.
+36. Bekleyen 25 tvg-id eşleşmesini doğrula ve uygun olanları fiziksel olarak ana playliste yaz.
+37. Eksik ve yanlış tvg-id değerlerini, SD/HD kimlik uyuşmazlıklarını düzelt.
+38. Aktif Türk TV kanallarının güncel XMLTV program rehberlerini tamamla.
+39. EPG kaynak erişimi, saat dilimi, program zaman aralıkları ve eski EPG bağımlılığı sorunlarını gider.
+40. Süresi geçmiş programların temizlenmesini, yeni programların eklenmesini ve saatlik logo/EPG güncellemelerini doğrula.
+
+### G — İBO Player ve sistem bütünlüğü
+
+41. İBO Player #693 kanal görünürlüğü, önbellek, filtreleme, eksik kanal, kimlik çakışması ve kategori sayısı sorunlarını çöz. Gerçek cihaz kanıtıyla doğrula.
+42. ✅ Tek ana playlist ile parts dosyalarının fiziksel bütünlüğünü doğrula.
+43. ✅ Eski 34 görev, 63 maddelik görev defteri, yeni TR-37–58 görevleri ve eksik tarihsel raporları uzlaştır. Bitmiş işleri tekrarlama.
+44. Kalan bütün birinci bölüm işlerini tamamla. Testleri geçir, main dalına merge et, fiziksel sonucu doğrula ve üç kalıcı görev defterine kanıtları yaz.
+45. Birinci bölüm tamamen bitince kurulum otomasyonunu beklemeye al ve kullanıcıya ikinci bölüm için emir beklediğini bildir.
+
+## 2. BÖLÜM — GERÇEK YAYIN KONTROLLERİ
+
+KULLANICININ AÇIK EMRİ GELMEDEN BAŞLATILMAYACAK.
+
+46. Yetkili kapsamdaki Türk ve Türkî TV kanallarını ve YEDEKLER kategorisindeki uygun kanalları ayrı ayrı gerçek yayın testinden geçir.
+47. Gerçek görüntü, ses, görüntü-ses uyumu, siyah ekran, donma, kesinti, açılış süresi ve yayın kararlılığını kontrol et.
+48. HLS, DASH ve FFmpeg analizlerini tamamla. Gerektiğinde üç ayrı doğrulama turu gerçekleştir.
+49. Yanlış kanal yayını, yalnız görüntü, yalnız ses, radyo, TV dışı, şifreli ve DRM yayınlarını tespit et.
+50. Gerçek Türkçe ve Türkî yayın dillerini, çoklu ses dillerini, ASR, OCR, Türkçe altyazı ve WebVTT kontrollerini tamamla.
+51. Gerçek çözünürlük, bitrate, kare hızı, görüntü ve ses kalitesini ölç.
+52. Kanal isimlerine ölçülen gerçek çözünürlük etiketlerini ekle: 4K UHD, 1080P FHD, 720P HD, 576P SD, 480P SD ve diğer gerçek çözünürlükler.
+53. Aynı kanalın bütün farklı yayın alternatiflerini bağımsız test et. En kaliteli ve kararlı yayını ilgili ana kategoriye taşı, diğer çalışan alternatifleri YEDEKLER'de koru.
+54. Birebir aynı kanal ve akışa ait mükerrer URL kayıtlarını tekilleştir. Ortak URL veya sunucu kullanan farklı kanalları bağımsız değerlendir. Toplu engelleme yapma.
+55. Ana kanalın tvg-id değerini koru. YEDEKLER'deki alternatiflere benzersiz tvg-id ver. İBO Player favori çakışmalarını gider.
+56. Yayın kalitesi sorunlu, yalnız görüntü, yalnız ses, radyo, TV dışı ve ek inceleme gereken kanallara uygun işaretleri koy.
+57. Ek inceleme gereken kayıtları sonuçlandır. Çalışmadığı kesinleşen yetkili kayıtları tek tek DELETED_BROKEN_ARCHIVE içine al. Silme nedenlerini ve kanıtlarını sakla.
+58. Gerçek görüntü, ses ve özgün kaynak satırı kanıtlarını tamamla. Bağımsız S3 yedekleme ve geri yükleme kabulünü gerçekleştir.
+59. Saatlik yayın sağlık kontrolü, otomatik kalite yönetimi, kesinti sonrası devam ve İBO Player gerçek cihaz oynatma kabulünü tamamla.
+60. Nihai regresyon testlerini, fiziksel playlist bütünlüğünü, görev kayıtlarını ve #905 nihai sistem kabulünü tamamla.
+
+## DEĞİŞMEZ ÇALIŞMA KURALLARI
+
+- Yalnız MADSC55-TV-V2 üzerinde çalış.
+- Tek ana playlist kullanılacak. İkinci playlist oluşturulmayacak.
+- YABANCI ARŞİVİ'ne dokunulmayacak.
+- Yabancı kanallar otomatik işlem kapsamına alınmayacak.
+- Mevcut koruma kuralları sessizce uygulanacak.
+- Workflow dosyalarına dokunulmayacak.
+- Çalışan taramalara müdahale edilmeyecek.
+- Boş tur yapılmayacak.
+- Bitmiş işler tekrar yapılmayacak.
+- İptal edilen işler yeniden başlatılmayacak.
+- Mikro ve mükerrer PR açılmayacak.
+- Düzeltilebilir eksikler aynı çalışma turunda giderilecek.
+- Yetkili işlemlerde tekrar kullanıcı onayı beklenmeyecek.
+- İki zorunlu test kapısı PASS olmadan merge yapılmayacak.
+- Fiziksel uygulama kanıtı olmadan iş tamamlandı denmeyecek.
+- Gerçek dışı test ve tamamlanma raporu verilmeyecek.
+- Her turda güncel main ve üç kalıcı görev defteri kontrol edilecek.
+- Yeni eklenen görevler kalıcı çalışma programına kaydedilecek.
+- Birinci bölüm tamamlanmadan ikinci bölüm başlatılmayacak.
+
+TOPLAM: 60 ANA GÖREV
+1. Bölüm: 45 ana görev.
+2. Bölüm: 15 ana görev.
+
+Bu program önceki 210 maddelik ayrıntılı çalışma ve kabul kontrol listesinin birleştirilmiş sürümüdür. Tarihsel dosyalarda henüz doğrulanmamış eksikler tespit edilirse programa eklenecektir.
+
+ÇALIŞMA EMRİ: Bu sohbetten manuel olarak birinci bölümün kapsam içi eksiklerini tamamla. Saatlik otomasyon kapalı; ikinci bölüm kapalı.
+
+PR #992: #991 dalındaki İBO sayaç karşılaştırması ve kayıt konumu denetimi regresyonlarıyla aktarıldı. Yeni tvg-id atamaları verilen XMLTV rehberinde ilgili kimliğe bağlı, geçerli zaman aralığı olan program gerektiriyor. Fiziksel logo/tvg-id yayımı ve güncel cihaz doğrulaması açık.
+
+2026-12-05 — #992, 35–37. Ana playlistin ilk 12 kategori parçasındaki 868 kayıtta 257 boş tvg-id ve bir boş logo bulundu (09.KANAL 7 TÜRKNET). İncelenen Free-TV katalog kesitinde boş kimliklerden yalnız TRT COCUK 1440P QHD tam URL ile eşleşti; katalog feed etiketi SD. Bu sınırlı kesit, tarihsel 25 adayın listesi değildir. Yayıncı ve rehber doğrulaması açık. XMLTV ad eşleştirmesinde aynı kaynak kanalın çelişkili SD/HD etiketleri artık aday üretmez. İlgili 19 test geçti. Playliste yazılan logo/kimlik: 0.
+
+2026-12-05 — #992 toplu Bölüm 1 doğrulaması. #991 kapalı, workflow değişikliği görevden çıkarıldı ve saatlik görev #992 / 1–45 sırasına bağlı (1–3). Ana dosya SHA-256 981ce3ff2c70e9c8f419ef046524f9e2fa9b46fdef7ff1d7dca8f19fbd0da7a4: 18.519 kayıt, 0 bozuk kayıt ve 22 parça birebir doğrulandı (31, 42). Resmî site dizini iki gerçek API yanıtıyla 298 katalog sitesi döndürdü. Bu sayı sitelerin tek tek erişilebilirliğini göstermez. Kaynak katalog Git blobları: channels.csv dee06378874f977f2a2a1842b80c995758caceaa ve feeds.csv 9546ba3a03ff06a04480c3d4e680d9c1cd7dc6dd. YouTube sorguları hedef ülkeler ve diasporaya uyarlandı, açık radyo ve şifreli adaylar elendi. 35 odak testi geçti. Fiziksel metadata hazırlığında DNS_UNVERIFIED; yeni logo/tvg-id yayımı ve güncel İBO cihaz gözlemi açık.
+
+## 2026-12-05 — Bölüm 1: defter mutabakatı (43)
+
+- ✅ 1–3, 31 ve 42: #992 kanıtı, doğrulanan taban `cbf737c32d771e62795abdc9a1d22c9935e77b7e`. ✅ 43: tarihsel kayıtlar ve güncel açık işler aşağıdaki eşleştirmeyle ayrıldı.
+- 29 açık: #989 yalnız altı fiziksel ad düzeltmesi; tüm yetkili kapsamın biçim temizliğini kanıtlamaz.
+- Eski 1/7–10/24–26/34; 63’lük 29–36; TR-37–40/43–44/47–58 → Bölüm 1 B–D (8–28). #995 yalnız kaynak grup tanımları; erişim, köken ve fiziksel üretim kabulü açık.
+- Eski 14/22/27; 63’lük 15–28; TR-42/58 → 32–34 ve 42. Doğrulanan playlist bütünlüğü işlem kapsamı, arşiv geri yüklemesi veya cihaz kabulü yerine geçmez.
+- Eski 10/19; 63’lük 49–54; TR-41/45 → 35–40. #988 rehber yayımı, #993 aday kanıtı, #994 geri alınan 23 atama ve önceden dolu 2 aday ayrı kaydedildi. Fiziksel Kanal 7 logosu ve TVG-ID yayımı bu uzlaştırmada yapılmadı.
+- Eski 3–6/28–33; 63’lük 57–59; TR-42/46 → 31, 41–42. #992 ve güncel taban: 18.519 kayıt, sıfır ayrıştırma hatası, 22 parça birebir. Eski İBO sayımları değişen playlist için yeni cihaz kanıtı değildir.
+- MASTER_TODO ve v2/reports altındaki kaynak devir, task21, issue497 ve 1000/2000 paket kanıtları tarihsel olarak korunur. 34/34 eski kapanış (14 teknik/kapsam, 20 kısmi/idari) ve 4/63 onaylı tarihsel kapanış güncel teknik kabule taşınmaz. Eksik/erişilemeyen tarihsel kanıtlar ilgili açık maddelerde izlenir.
+- Eski 12/13/15–21/28–33; 63’lük 37–48/55–56 → tarihsel kanıt ve kalan canlı/restore kontrolleri ayrı. Bölüm 2 (46–60) açık yeni emir gelene kadar kapalı; #994 içindeki izin notu güncel kilidi değiştirmez.
+
+## OWNER — Kalıcı fiziksel manifest kuralı
+
+OWNER KALICI KURAL: Her yetkili fiziksel ana playlist güncellemesinde (Türk/Türkî kanal ekleme, logo/EPG/TVG-ID, büyük harf ve OWNER işlemleri) aynı PR ve aynı commit içinde v2/ibo_authorized_change.json mevcut şemaya uygun gerçek base_sha256, result_sha256, operation, request ve channels ile üretilir. Güvenlik kodu ve workflow değişmez; aynı head Offline CI ve Production Security Gate PASS zorunludur. Manifest tek başına PASS garantisi değildir. Bölüm 2 kapalı.
+
+TARİHSEL (saatlik görev iptal edildi; yürütme talimatı değildir) — TOPLU TEK SEFERDE BİTİRME: Her :52 turunda kanıtlı ve uygulanabilir TÜM hazır Bölüm 1 maddelerini aynı çalıştırmada topluca uygula; logo, büyük harf, yetkili kanal ekleme ve defter güncellemeleri dahil. Her fiziksel işlemde mevcut şemaya uygun gerçek önceki/sonraki SHA-256 manifestini aynı commit içinde üret; farklı işlem türleri gerekiyorsa aynı PR içinde ayrı geçerli işlem commitleri kullan, mevcut gate koşullarını koru. Aynı head iki zorunlu test PASS olmadan merge etme. Main sonucunu doğrula. 45/45 gerçek kabulde dur ve '1. Bölüm tamamen bitti, 2. Bölüm (46–60) için emrini bekliyorum' yaz. Bölüm 2 kapalı.
+
+
+## OWNER — 2026-12-05 kapsam değişikliği
+KANAL 7 TÜRKNET logo işi #1000 ile zaten main üzerinde tamamlandı (f494c697; CI 47571276608 ve 47571276613 PASS). Tekrar işlem yapılmayacak. Tarihsel 25 TVG-ID adayının fiziksel ataması OWNER emriyle kapsam dışıdır; mevcut değerler korunacak, bu adaylar için yeniden arama veya düzeltme yapılmayacak. Bu idari kapsam muafiyetidir, doğrulanmış eşleşme değildir. Diğer kalan Bölüm 1 işleri, özellikle 37–41 ve kaynak/OWNER işleri, devam eder; genel TVG-ID çalışması bu 25 adayın yeniden açılmasını gerektirmez. Bölüm 2 kapalı.
+
+
+## OWNER — EPG kapsam muafiyeti (2026-12-05)
+EPG/XMLTV ve EPG amaçlı TVG-ID işleri (37–40; 36 önceki muafiyet) OWNER emriyle kapsam dışıdır. Mevcut rehber ve kimlikler korunur; bu işler için yeni araştırma, düzeltme veya PR açılmaz. İdari kapsam kapanışı, teknik kabul değildir. #1008 kod düzeltmesi main üzerinde (1008c72c; CI 47573237246 ve 47573237179 PASS). İBO #693 (41) ve diğer kalan Bölüm 1 işleri devam eder; favori kimlik çakışması gibi EPG dışı İBO işleri muafiyet kapsamına girmez. Mevcut workflow ve playlist değiştirilmez; Bölüm 2 kapalı.
+
+
+## OWNER — Zorunlu logo ve keşif kapsamı (2026-12-05)
+35. madde zorunludur: yalnız yetkili Türk, KKTC, Azerbaycan, Türkî ve diaspora Türkçe TV kanallarının eksik, yanlış veya bozuk logoları doğrulanıp fiziksel ana playliste yazılır; yeni uygun kanallarda logo zorunludur. EPG/XMLTV ve EPG amaçlı TVG-ID işleri kapalı kalır. Yabancı dilde TV, radyo, şifreli/DRM yayın keşfi, eklenmesi ve logo işlemleri kapsam dışıdır. Yabancı arşiv değişmez. İBO #693 ve diğer kalan işler devam eder. Bölüm 2 kapalı.
+
+
+## OWNER — 2026-12-06 manuel yürütme
+Saatlik ChatGPT otomasyonu OWNER emriyle durduruldu; çalışmalar bu sohbetten manuel turlarla yürütülür. Otomasyon yeniden başlatılmaz. Önceki saatlik ve EPG talimatları tarihsel olup yürütme yetkisi değildir. EPG/XMLTV ve EPG amaçlı TVG-ID tamamen kapsam dışıdır. Logo zorunluluğu ve hedef kanal filtreleri korunur. #1012 ve #1013 main üzerinde iki zorunlu test PASS ile birleşti (47575443896/47575443984 ve 47575750970/47575751020); bu kod kabulü fiziksel logo kabulü değildir. #1014 fiziksel olmayan logo düzeltme hazırlığıdır; CI sonucu bekleniyor. Bölüm 2 kapalı; tek ana playlist, yabancı arşiv ve workflow koruması devam eder.
+
+
+## OWNER — 2026-12-06 madde 35 kapsam kapanışı
+✅ Madde 35, OWNER tarafından belirlenen Bölüm 1 kapsamıyla tamamlandı. İncelenen main: 654770bd9add7b023ac9c8987651fffe34b6f258. Aktif 868 kaydın tamamında logo alanı dolu; bu sayım mevcut logoların tek tek erişilebilirliği veya doğruluğu anlamına gelmez. YEDEKLER'de 790 logosuz kayıt bulundu; aktif kayıtlarla birebir ad ve URL eşleşmesi olan tekil logo adayı bulunmadı. Yedi ortak katalog kimliği tek başına bağımsız yayıncı kimliği kanıtı değildir. Tahminle logo atanmadı. OWNER emriyle doğrulanamayan yedeklerin logo kabulü Bölüm 2'ye ertelendi; Bölüm 2 başlatılmadı. #1000 fiziksel logo kabulü korunur; #1012–1014 kod ve CI kabulü fiziksel logo doğrulaması değildir. Bu turda playlist/parts değişmedi; yeni SHA-256 manifesti gerekmedi, mevcut manifest korundu. Kapanış sınırlı kapsam ve OWNER ertelemesidir, bütün logoların teknik doğrulaması değildir.
+
+
+## OWNER — 2026-12-06 dış erişim kapsamı aktarımı
+OWNER emriyle 7–23 ve 27–28 maddelerinin dış kaynak erişimi, canlı keşif, yeni kanal doğrulaması ve fiziksel ekleme/üretim kabulü Bölüm 2'ye aktarılmıştır. Bu maddeler Bölüm 1 için idari kapsam kapanışıdır; teknik tamamlanma değildir. Bölüm 2 başlatılmaz. 24–26 depo içi filtre, retry/resume ve kapsam regresyonları, 29–30 isim/etiket altyapısı, 32–34 OWNER ve 41 İBO işleri açık kalır. İBO cihaz kabulü kanıtsız kapatılamaz. Main ab2363eaa840a0af84b8b961ffd33acccecbbd42 üzerinde 868 aktif kayıt adında Türkçe büyük harf, baş/son boşluk ve ardışık ASCII boşluk denetiminde 0 hata görüldü. YEDEKLER'de küçük harfli kayıtlar mevcut; yetkili kayıt kimliği ve fiziksel manifest doğrulanmadan toplu değişiklik yapılmadı; 29 açık. #1016 iki zorunlu test PASS (47628722098, 47628722099) ve main merge ile 35 sınırlı kapsamda kapalıdır. Otomasyon kapalı, EPG iptal, yabancı arşiv ve workflow değişmez.
+
+
+2026-12-06 — #1024: 30. madde Bölüm 1 kod kabulü. Kaynak çözünürlük etiketinden ölçülmemiş kalite sınıfı türetilmesi engellendi. PR head 76eaaa28306dc30ca7dc6163d364c7419683c6c6: Offline CI 47640380078 ve Production Security Gate 47640380048 PASS. Main 678f6f6625f42fadc7e011b9fb8d3dcdcdb315cd: Offline CI 47640539571 ve Production Security Gate 47640539548 PASS. Gerçek yayın ölçümü Bölüm 2 kapsamındadır; playlist değiştirilmedi. 29 ve 32–34, 41 fiziksel kabulü açık.
+
+## Bölüm 1 — Tek toplu OWNER işlemi
+
+OWNER ad düzenleme ve sıralama artık ilgisiz kategori başlıklarını yeniden yazmaz; yalnız kayıt sayısı değişen kategoriler sayılır. Ad düzenlemesi CRLF satır sonunu korur; parts ve giriş manifesti SHA-256 ile doğrulandı. Bu değişiklik üretim playlistine dokunmaz; 29, 32–34 ve 41 teknik kabulü açık. 40 hedefin kesin kayıt listesi doğrulanmadan kapsam dışı kayıtlar değiştirilmez.
+
+### Madde 29 — Güvenlik kararı ve saklanan yama
+
+18 kesin YEDEKLER adı düzeltmesi eb2345e’de hazırlanıp SHA-256 ve playlist bütünlüğü doğrulandı. Production Security Gate bu sınırlı isim güncellemesini reddetti. OWNER güvenlik koduna dokunulmamasını istedi; fiziksel yama ayrı saklama dalında kaldı, main’e alınmadı. 29. madde açık. Uygulanabilir OWNER kod düzeltmesi bu PR’da bağımsız yürütülür; cihaz ve üretim kabulü iddiası yok.
+
+### Bölüm 1 — Sıralı sistem kabulü
+
+Öncelik: 24–26 → 32–34 → 41 → 44–45. 29 ayrı engelde; güvenlik kodu, workflow ve ana liste değiştirilmez. 24–26: bozuk URL/ad, yabancı dil, radyo, DRM ve engelli kayıt uygun sağlam adayı durdurmuyor; kesinti sonrası şifreli kuyruk ve tekrarlı çalıştırma yerel senaryoda doğrulandı. 32–34: taşıma manifesti sayaç değişen diğer kanalları değil, yalnız seçilen kayıtları içerir; üretilen parça ve SHA-256 yerel olarak geri okundu. Üretim işlemi, dış erişim ve İBO cihaz kabulü yapılmadı; teknik/cihaz açıkları korunur. İkinci bölüm kapalı, yürütme manuel.
+
+### Bölüm 1 — Üretim kanıtı ve OWNER kapsamı (6 Aralık 2026)
+
+- Taşıma: #943, #944 ve #990; kopyalama: #935; logo düzenleme: #1003; kategori içi sıralama: #946. Fiziksel merge ve iki zorunlu kontrol her PR için doğrulandı. Güncel main’de SDM TV, YEDEKLER’in son kaydı. Bu kanıt bütün OWNER komutlarının üretimde test edildiği anlamına gelmez.
+- OWNER kararı: Şu anda kategori gizlenmez. Gizle/geri yükle üretim uygulaması sistem tamamlandıktan sonraya ertelendi; #1019 çevrimdışı sıra ve kayıt koruma kanıtı olarak tutulur. Başka kanal veya kategori işlemi için açık komut gerekir.
+- #41 İBO cihaz karşılaştırması: SHA-256 `57007db45e96c7d9e33e483e8d169ee54914fdd780b85cc473c59b9d8e844984`; 18.519 kayıt, 22 parça, 16 kategori, 0 bozuk kayıt. Ana liste sayaçları BELGESEL 19, YEDEKLER 1.709, ANA ARŞİV 1. Bunlar cihazdan alınmış sayılar değildir; güncel cihaz görünümü ve varsa favori davranışı ayrı doğrulanır.
+- Ana playlist, İBO kimlikleri, workflow ve güvenlik kapısı değişmedi. Bölüm 2 kilitli; saatlik görev kapalı.
+
+### Madde 41 — İBO cihazında kategori sayaçları (6 Aralık 2026)
+
+Sahibin mobil oynatıcı kategori ekranlarında 16 kategorinin sayacı ve 18.519 toplam kayıt görüldü. Güncel main ana playlistinin SHA-256 `57007db45e96c7d9e33e483e8d169ee54914fdd780b85cc473c59b9d8e844984` değerine karşı tüm kategori sayıları karşılaştırıldı: fark yok. BELGESEL 19, YEDEKLER 1.709, ANA ARŞİV 1. Bu kanıt cihazda liste görünürlüğü ve sayımı doğrular; cihazın yüklediği dosyanın SHA-256 değeri, eski önbellek farkının nedeni, favori etkileşimi ve canlı oynatma kanıtı değildir. Gerçek oynatma çalıştırılmadı; 2. Bölüm kilitli. Fotoğraflar repoya eklenmedi.
+
+Madde 26, Bölüm 1 yazılım/çevrimdışı kapsamı: kaynak metadata alanında doğru/1/yes bayrakları aynı değerlendirilir; yanlış ülke/dil türü ve radyo/DRM girişleri geçerli adayı durdurmaz veya kabul edilmez. 73 odak testi geçti. Canlı kaynak erişimi, bilinmeyen DRM için gerçek medya denetimi ve fiziksel yayın kabulü Bölüm 2 kapsamındadır; başlatılmadı.
+
+Madde 24, Bölüm 1 çevrimdışı doğrulama: İki OWNER girişinde aynı kesin URL ve kanal kimliği filtresi uygulanıyor. Belirsiz, kapanmış, yerine yeni kanal geçmiş, kapsam dışı veya engellenmiş kayıtlar yayıncı kontrolüne ulaşmıyor. Tek başına kaynak metadatası yayıncı kanıtı değildir. 106 odak testi ve make test geçti. Dış kaynak güncelliği canlı olarak doğrulanmadı; 24 açık, Bölüm 2 kilitli. Ana playlist, workflow ve güvenlik kapısı değişmedi.
+
+Madde 25, Bölüm 1 çevrimdışı doğrulama: kaynak okumasında yasaklı HTTP 403, kalıcı DNS hatası ve geçersiz veri yeniden denenmiyor. Geçici hatalar mevcut bekleme sınırlarına uyularak en çok üç istekle sınırlandı. Kuyruk, devam ve kaynak kaybı fixture testleri dahil 120 odak testi ve make test geçti. Dış kaynakta canlı kabul çalıştırılmadı; 25 açık, Bölüm 2 kilitli.
+
+32–34, çevrimdışı OWNER kabulü: mevcut veya yeni kategoriye ekleme komutunda HTTPS logo adresi zorunlu. Ekleme ve silme makbuzları yalnız seçilen kanalı ve giriş/sonuç SHA-256 değerlerini içeriyor. Silinen kayıt şifreli arşivde aynı baytlarla doğrulandı; yalnız silinen kategorinin sayacı güncellendi. Fiziksel OWNER çıkışında EPG/TVG-ID değişikliği reddediliyor. 45 odak testi ve make test geçti. Üretim işlemi yapılmadı; gerçek logo erişimi, cihaz ve güvenlik kapısı kabulü doğrulanmış sayılmaz. Ana playlist, workflow ve güvenlik kodu değişmedi; Bölüm 2 kilitli.
+
+Madde 41: İBO içe aktarma denetimi virgüllü adları eksiksiz okuyor, başlık/sayaç farkını ayırıyor ve birden çok TVG-ID’yi çakışma kanıtı saymıyor. Kaydedilmiş cihaz sayıları ana listenin aynı SHA-256 sürümünde 16 kategori ve 18.519 kayıtla eşleşiyor; ayrıştırılamayan kayıt yok. YABANCI ARŞİVİ’nde iki biçim uyarısı var: 4016. kayıtta iki TVG-ID, 11404. kayıtta bitişik nitelikler. Yabancı arşiv ve ana playlist değiştirilmedi. 46 odak testi ve make test geçti. Cihazın gerçek dosya özeti, eski önbellek farkının nedeni, favori etkileşimi ve canlı oynatma doğrulanmadı; 41 açık, Bölüm 2 kilitli.
+
+44–45, salt okunur kapanış denetimi: `PYTHONPATH=v2:. python -m v2.section1_acceptance` ana listeyi 22 parçadan birebir doğruluyor; son fiziksel işlem makbuzunun SHA-256 sonucu aynı, 18.519 kayıt ve İBO’da 16 kategori sayımı eşleşiyor. 35 odak testi ve make test geçti. #1032, #1033 ve #1034 için tam PR head seviyesinde Offline CI / Production Security Gate sonuçları tekrar doğrulandı: 47661779640/47661779634, 47663540531/47663541038, 47663880270/47663880291. Denetim kapanışı engelliyor: 4, 5, 6, 24, 25, 29, 32, 33, 34 ve 41 hâlâ açık; 44–45 kapatılmadı. 19 Bölüm 2 aktarımı ve 5 EPG kapsam iptali teknik tamamlanma değildir. Ana liste ve yabancı arşiv değişmedi; saatlik otomasyon ve Bölüm 2 kapalı.
+
+OWNER (6 Aralık 2026): mevcut SDM TV kaydının YEDEKLER’de 1709. sıradan 1. sıraya taşınması. URL, diğer kayıt baytları ve kategori sayıları aynı. Önce: 57007db45e96c7d9e33e483e8d169ee54914fdd780b85cc473c59b9d8e844984; sonra: 7f068db20b07024c1b37a545d4d3027368bd53a49423829c949342f11aa9b88b. Yayıncının https://sdmtv.com.tr/logo.png görüntüsü doğrulandı ancak logo ve sıra değişikliğini birleştiren aday zorunlu güvenlik kontrolünden geçmedi. Bu işlem yalnız sıralamayı içerir; logo uygulanmadı. 22 parçanın yerel bütünlüğü doğrulandı. Canlı test yapılmadı.
+
+OWNER 6 Aralık: Kalıcı logo kuralına izin verildi. Yalnız ana dalda önceden onaylanmış, kesin kayıt ve yayın URL’si SHA-256 ile eşleşen Türk/Türkî/Türkçe TV kayıtlarının boş logo alanı doldurulur. Logo aynı resmî yayıncı sitesinde doğrulanır; kayıt sırası, kanal adı, yayın adresi, TVG-ID ve yabancı arşiv değişmez. Doğrulama kaydı ve fiziksel yayın ayrı PR’larda ele alınır; değişiklik kendi yetkisini ekleyemez. İlk doğrulanmış kaynak SDM TV’nin resmî logosu; bu PR logo yazmaz. 39 güvenlik testi ve make test geçti; workflow ve 2. Bölüm değişmedi.
+
+İlk fiziksel logo uygulaması: SDM TV’nin boş logo alanı, ana dalda önceden onaylanmış https://sdmtv.com.tr/logo.png ile dolduruldu. YEDEKLER birinci sırası, yayın URL’si, kanal kimliği, 18.519 toplam kayıt ve diğer kayıtların baytları korundu. Önce: 7f068db20b07024c1b37a545d4d3027368bd53a49423829c949342f11aa9b88b; sonra: 217bad9a4c1b3e62114e09b7d469f9bac4b2e5b2862ca209ca0c33bcbc1dc44c. 22 parçanın yerel bütünlüğü doğrulandı. Cihaz oynatma ve Bölüm 2 çalıştırılmadı.
+
+YEDEKLER logo çalışması, ilk toplu yayın: TRT 2, TRT AVAZ, TRT GENC, TRT SPOR, TRT SPOR YILDIZ (iki ayrı yayın kaydı) ve TRT TÜRK. TRT’nin resmî logo galerisindeki 6 PNG ile 7 boş logo alanı dolduruldu. Önce: 217bad9a4c1b3e62114e09b7d469f9bac4b2e5b2862ca209ca0c33bcbc1dc44c; sonra: 1ddcc3248feb5cd622d071413c806f01d39b99138db5e2cb2e81c3a90baeff2a. Ana liste 18.519, YEDEKLER 1.709 kayıt; yayın URL’leri, sıra, kimlikler, yabancı arşiv korundu. 22 parçanın yerel bütünlüğü doğrulandı; kalan logosuz kayıtlar için kimlik ve resmî logo eşleştirmesi gerekiyor. Canlı test yapılmadı.
+
+YEDEKLER logo çalışması, ikinci toplu yayın: AS TV, Lalegül (iki kayıt), TV8, Jambyl, Sport+ Qazaqstan, Cheksiz TV ve Semei. Kamuya açık katalogda kesin yayın URL’leri ve dil alanları, yayıncının kendi sitesinde sunulan 7 logo ile eşleştirildi; 8 boş logo alanı dolduruldu. Önce: 1ddcc3248feb5cd622d071413c806f01d39b99138db5e2cb2e81c3a90baeff2a; sonra: 22cb30fad20669441a4b9c885b2e4c8426bacc29be904f1e19d430227f954209. Toplam 18.519, YEDEKLER 1.709 kayıt; yayın URL’leri, sıra, kimlikler, yabancı arşiv korundu. 22 parçanın yerel bütünlüğü doğrulandı. Canlı test yapılmadı.
+
+YEDEKLER logo çalışması, üçüncü toplu yayın: Diyanet TV (iki kayıt), DMAX, Sözcü TV’nin resmî YouTube kaydı, TRT Spor, İctimai TV, BIZ Cinema ve BIZ TV. Yayıncı veya kesin katalog eşleşmesi ve gerçek logo dosyasıyla 8 boş logo alanı doğrulandı. Önce: 22cb30fad20669441a4b9c885b2e4c8426bacc29be904f1e19d430227f954209; sonra: 66ea530b07d5fd7381dd25e3805f3745b9f28dcfb70dd94e830c6146c2efb2d9. Toplam 18.519, YEDEKLER 1.709 kayıt; yayın URL’leri, sıra, kimlikler ve yabancı arşiv korundu. 22 parçanın yerel bütünlüğü doğrulandı. Gerçek oynatma veya Bölüm 2 çalıştırılmadı.
+
+OWNER: YEDEKLER’deki logo alanı boş veya yok olan 766 kaydın tamamı kategorinin ilk 766 sırasına alındı. Logosuz 766 kayıt ve logolu 943 kayıt kendi önceki sıralarını korur; SDM TV logolu grubun başında, YEDEKLER’de 767. sırada. Hiçbir kayıt baytı, logo, yayın adresi, TVG-ID veya başka kategori değişmedi; YABANCI ARŞİVİ korundu. 18.519 kayıt ve 22 parça birebir doğrulandı. Önce: 66ea530b07d5fd7381dd25e3805f3745b9f28dcfb70dd94e830c6146c2efb2d9; sonra: 41c30c1e5dd9356d4064fdf63478489491bbb11840230127f463ff86390ae177. Oynatma testi yapılmadı.
+
+YEDEKLER logo çalışması, dördüncü toplu yayın: 24 TV, Çiftçi TV (iki kayıt), Dost TV (iki kayıt), İlke TV, Kanal B, Lalegül TV, Meltem TV, Number 1 Türk, Number 1 TV, Semerkand TV ve Yol TV. Yayıncı sayfaları ve ana listedeki aynı yayın kimlikleriyle doğrulanmış 13 boş alan dolduruldu. YEDEKLER’de 753 boş alan kaldı (tümü kapsam içi değildir). Önce: 41c30c1e5dd9356d4064fdf63478489491bbb11840230127f463ff86390ae177; sonra: 5e068ef6f06126e04ad1dfde7bca2a913e2b2d59d790413e728933d79fa5fc6f. Toplam 18.519, YEDEKLER 1.709 kayıt; yayın URL’leri, sıra, kimlikler, logolu alanlar ve yabancı arşiv korundu. 22 parçanın yerel bütünlüğü doğrulandı. Canlı test yapılmadı.
+
+OWNER: YEDEKLER’de görünen adı ayrı TR önekiyle başlayan 345 kayıt TÜRK ARŞİVİ sonuna taşındı (308 `TR:`, 37 `TR `). TRT gibi TR öneki olmayan adlar seçilmedi. YEDEKLER 1.364, TÜRK ARŞİVİ 348; ana liste 18.519 kayıt ve 22 parça. Yalnız bu iki kategori ve sayaçları değişti; ad, logo, yayın adresi, TVG-ID ve diğer kategoriler byte düzeyinde korundu. Bu taşıma şifreleme sınıflandırması değildir. Önce: 5e068ef6f06126e04ad1dfde7bca2a913e2b2d59d790413e728933d79fa5fc6f; sonra: f4d754aba4dacde8aff89171f1a159767daea7940d33bab9cb9ff00983772b13.
+
+YEDEKLER logo çalışması, beşinci toplu yayın: 24 TV, Euro D (2), Eurostar, HT Spor, Sports TV (3), TLC (2), TV Den ve TV4. Yalnız yayıncı veya kurumsal yayıncı grubunun orijinal görsel dosyalarıyla 12 boş alan dolduruldu. #1048 sonrası YEDEKLER’deki 411 boş alandan 399’u kaldı (tümü kapsam içi değildir). Önce: f4d754aba4dacde8aff89171f1a159767daea7940d33bab9cb9ff00983772b13; sonra: 9059354f2485301c7cf16e9309d3de52ba0c51fee6ce2b578ee902570054ca71. Toplam 18.519, YEDEKLER 1.364 kayıt; sıra, adres, kimlikler, logolu alanlar ve bütün arşivler korundu. 22 parçanın yerel bütünlüğü doğrulandı. Canlı test yapılmadı.
+
+YEDEKLER logo çalışması, altıncı toplu yayın: Aqjaiyq, Aqtobe, Atyray, Ertis, Kokshe, Qostanai, Qyzyljar, Saryarqa, Qyzylorda ve Ontustik. Yayıncının kendi sitelerinde doğrulanan orijinal PNG marka görselleriyle 10 boş alan dolduruldu. YEDEKLER’de 389 boş alan kaldı (tümü kapsam içi değildir). Önce: 9059354f2485301c7cf16e9309d3de52ba0c51fee6ce2b578ee902570054ca71; sonra: d0db9a59a115379b0e598f276825c5bc3ac956a188ae53cb76e3594445ab0472. Toplam 18.519, YEDEKLER 1.364 kayıt; sıra, adres, kimlikler, logolu alanlar ve bütün arşivler korundu. 22 parçanın yerel bütünlüğü doğrulandı. Canlı test yapılmadı.
+
+YEDEKLER logo çalışması, son manuel tur: Number 1 TV, TV 41 (iki ayrı yayın kaydı) ve Astana TV’nin dört boş alanı, kesin katalog yayın eşleşmesi ve yayıncıya ait orijinal dosyalarla dolduruldu. YEDEKLER 1.364 kayıt, 385 boş logo alanı; bu sayı kapsam dışı ve doğrulanamayan kayıtları da içerir. Yabancı arşiv, kayıt sırası, diğer metadata, EPG ve Bölüm 2 değişmedi. Logo kabulü tamamlandı olarak işaretlenmedi.
+
+Madde 25, çevrimdışı kaynak kaybı ve toparlanma düzeltmesi: HTTP 200 ile gelen boş liste, HTML hata sayfası ve tek yayının HLS manifesti başarılı keşif kaynağı sayılmaz. Önceki sağlam rapor karşılaştırma sırasında ezilmez; kaynak geri gelince ayrı rapor üretilir. Hata, yeniden deneme sınırı ve toparlanma testleri çevrimdışı geçti. Canlı kaynak kabulü açık; ana playlist, logo ve Bölüm 2 değişmedi.
+
+Madde 32–34, çevrimdışı OWNER komutları: tek kanal, kaynak kategorisindeki kesin sırası verilerek başka kategoriye taşınabilir veya mevcut FAVORİLER kategorisine kopyalanabilir. Aynı URL’yi kullanan farklı favori kaydı taşınmaz ve ezilmez; belirsiz kopya reddedilir. Aynı URL’li iki ayrı kayıttan yalnız seçilen sıranın taşındığı, sağlam kaydın ve yabancı arşivin korunduğu, sonucun SHA-256 manifestiyle yeniden birleştiği test edildi. Üretim işlemi veya İBO cihaz testi yapılmadı; Bölüm 2 ve logo işi beklemede.
+
+Madde 33–34, çevrimdışı OWNER kategori sırası: iki mevcut kategori tek komutla yer değiştirebilir. Komut listenin tam SHA-256 sürümüne bağlanır, diğer kategorilerin göreli sırası ile kayıt içerikleri korunur. Korunan arşivi etkileyen veya doğrulanmamış kayıt içeren işlem reddedilir. SHA-bağlı playlist ve parts üretimi çevrimdışı doğrulandı. Canlı işlem, kategori gizleme, ana playlist, saatlik otomasyon ve Bölüm 2 değişmedi.
+
+Madde 24–25, manuel kaynak metadata doğrulaması ve toparlanma: 2026-12-06 18:10:59–18:11:02 UTC arasında yapılandırılmış IPTV-org Türkiye (184) ve Azerbaycan (7) katalog kaydı okundu. Aynı kontrol tekrar edildiğinde 0 yeni istekle iki kontrol noktası yeniden kullanıldı. Kesinti ve başarısız kaynak tekrarları sentetik verilerle doğrulandı. Kontrol noktası yalnız kaynak kimliği, durum, zaman ve sayıları tutar; yayın adresleri yazılmaz. Bu sonuç kanal/yeniden yayın yetkisi, canlı yayın, dil veya üretim kabulü değildir; 24–25 açık, Bölüm 2 ve saatlik otomasyon kapalı.
+
+Madde 32–34, OWNER üretim önerisi ön kontrolü: PR açılmadan önce aynen mevcut Production Security Gate, tam ana dal commit’ine bağlı ayrı yerel kopyada çalışır. --check-only PR oluşturmadan sonucu verir. Güncel ana listenin yalıtılmış kopyasında sıra değişikliği geçti, onaysız tekil ad değişikliği reddedildi. Ana playlist, arşiv, güvenlik kodu ve workflow değişmedi; fiziksel üretim kabulü açık.
+
+✅ 6. madde tamamlandı (CI → Production Security Gate → main merge → fiziksel yayın): #1048’in (0bec952) ve #1054’ün (8193277) tam PR başlarında iki zorunlu kontrol de başarılı. İki fiziksel işlemin önce/sonra SHA-256 makbuzları git içerikleriyle eşleşti; yabancı arşiv değişmedi. #1059 sonrası main (b841e73) üzerinden sunulan ana M3U8’in indirilen baytları, 18.519 kayıt ve 22 parçanın doğrulanmış bileşimiyle birebir aynı. SHA-256: 0bb95ac256c76d557fa8731546d7c69d5f7a923030996c2662524b2511fef475. Bu, İBO cihazı/içe aktarma veya canlı yayın kabulü değildir; 4, 5 ve 44–45 açık.
+
+Tarihsel kabul ayrımı (6 Aralık 2026): ilk 34 kayıt kapalı görünür ama bu etiket güncel üretim kabulü değildir. Kimlikleri değiştirmeden idari kapsam (5–6), çevrimdışı kod (2/21/25/27), tarihsel kısmi, belirli geçmiş kontroller, kayda geçen Google Drive geri yüklemesi (13/14/24) ve iptal EPG (19) olarak ayrı gösterilir. Google Drive koşuları 43117212383 ve 43241168321, AWS S3 kanıtı değildir. Tarihsel 46 çözümsüz kimlik, 1.866 inceleme kaydı, 2.643 eski kapsam kaydı, 19 eksik URL kimliği ve 26 eşleşmemiş EXTINF ayrı kümelerdir; bunlar toplanmaz veya güncel kanal açığı sayılmaz. 63 madde, TR-37–58 ve 210’dan birleşen 60 madde üst üste binen defterlerdir. #905, gerçek S3 geri yüklemesi, güncel İBO cihazı ve 1000/2000 paket kabulü açık. Bu işlem mevcut 1./2. Bölüm durumlarını, EPG iptalini, logo arasını ve arşivi değiştirmez.
+
+Madde 4 ve 25, keşif/toparlanma başlatma hatası: PYTHONPATH tanımlı değilken doğrudan çevrimdışı test, doğrudan kaynak kontrolü ve python -m ile kaynak kontrolü ModuleNotFoundError veriyordu. Script ve modül biçimlerinde aynı giriş noktaları düzeltildi ve ayrık ortamda regresyon eklendi. Türkiye metadata kataloğu standart modül çağrısıyla 184 kayıt okudu; gerçek yayın, yeniden yayın yetkisi ve canlı üretim kabulü yapılmadı. Ana playlist, güvenlik kuralı, workflow, otomasyon, logo ve Bölüm 2 değişmedi.
+
+Madde 25: manuel metadata kontrol noktası artık ayrı, yapılandırmaya bağlı sağlam bir önceki çalışmayla karşılaştırılabilir. Yarıdan fazla kaynak kaybı başarı sayılmaz; sonraki çalıştırmada yalnız etkilenen veya başarısız kaynak yenilenir. Sağlam referans yazılmaz. 10→1→10 kayıp/toparlanma çevrimdışı doğrulandı. Türkiye (184) ve Azerbaycan (7) kataloglarının iki gerçek metadata okumasında büyük kayıp görülmedi. Yayın, dağıtım yetkisi, ana playlist, workflow, güvenlik kuralı, otomasyon, logo ve Bölüm 2 değişmedi; tam üretim kabulü açık.
+
+Madde 41: İBO sayımı eski listenin SHA-256 sürümüyle ayrı, bugünkü dosya farkı ayrı gösterilir. Kaydedilen 16 cihaz kategorisi kendi eski dosyasıyla eşleşir; güncel dosyada yalnız iki kategori sayısı farklı: YEDEKLER 1.709→1.364, TÜRK ARŞİVİ 3→348. Bu farklar dosyadaki taşımanın sonucudur; güncel cihaz aktarımı, önbellek nedeni ve favori davranışı doğrulanmış değildir. Canlı test yapılmadı; üretim listesi, logo, arşiv, güvenlik kuralı ve 2. Bölüm değişmedi.
+
+Madde 24–25: keşif raporu ve özel anlık görüntü için tek aday havuzu kullanılır. Aynı URL ve kimlikte kaynak kanıtları birleştirilir; farklı kanal adları, TVG kimliği veya program seçicileri çakıştığında ilk kaynak otomatik seçilmez, iddialar yalnız incelemede tutulur. Radyo olarak işaretli grup aday değildir. Türkiye/Azerbaycan kataloglarının 191 metadata kaydı güncel listeyle karşılaştırıldı; 16 yalnız metadata adayı, 0 yayın ve 0 ekleme. 122 çevrimdışı test geçti. Yayın yetkisi ve üretim kabulü açık; ana playlist, arşiv, logo ve Bölüm 2 değişmedi.
+
+Madde 41: İBO için yalnız 1. Bölüm kategori sayımı doğrulama yolu (schema_version=2) eklendi. Kategori görünürlüğü, rapor kanıtı ve liste SHA-256’sı kontrol edilir; eksik veya eski sayım PASS olmaz. Bu akış EPG, favori etkileşimi, ses veya görüntü testi istemez ve üretim/cihaz aktarımını onaylamaz. Önceki oynatma kanıtı şeması ayrı korunur. 79 çevrimdışı test geçti. Gerçek güncel cihaz teyidi beklemede; ana playlist, workflow, güvenlik kuralı, otomasyon, logo ve 2. Bölüm değişmedi.
+
+Tarihsel İBO 1.000 ve 2.000 paketleri: üretilen yerel paketin dosya özeti artık kaynak M3U revizyonuna da bağlı. --verify-output ve --manifest ile paket baytları, kayıt sırası ve kaynak SHA-256’sı yazma yapmadan tekrar kontrol edilir; aynı sayıda ama değişik sıralı paket veya değişmiş kaynak reddedilir. Paket biçiminin atacağı yayın seçici yönergeler sessizce silinmez. İki boyut sentetik verilerle test edildi; gerçek kanal paketi yayımlanmadı ve cihaz kabulü yapılmadı. Ana playlist, arşiv, logo ve Bölüm 2 değişmedi.
+
+Madde 32–34, çevrimdışı OWNER düzenleme: yeni adres başka bir kayda aitse öneri dosyası oluşturulmaz. Farklı sorgu parametresi taşıyan alternatifler ve geçmişte mevcut ortak URL kayıtları korunur. Tekil adres düzenlemesi virgüllü kanal adını, VLC satırını ve satır sonlarını değiştirmez. Çevrimdışı testler geçti; gerçek kanal adresiyle işlem açılmadı. Ana playlist, arşiv, güvenlik kuralı, workflow, otomasyon, logo ve Bölüm 2 değişmedi; üretim kabulü açık.
+
+Madde 24/26: ortak keşif havuzu açık M3U radyo, ses-only, şifreleme ve DRM alanlarını okur. Pozitif işaret varsa kayıt aday olmaz; başka kaynak aynı URL’deki işareti görmezden gelse de aday açılmaz. Oynatıcı yönergelerinde yalnız alan adı değerlendirilir, lisans değeri tutulmaz. 124 çevrimdışı test geçti. Türkiye/Azerbaycan kataloglarının 191 metadata kaydı okundu; bu iki örnekte açık işaret bulunmaması yayınların şifresiz olduğunu kanıtlamaz. Ana playlist, arşiv, logo, workflow, güvenlik kuralı, otomasyon ve Bölüm 2 değişmedi.
+
+7, 9, 10, 14, 16–18 için salt okunur erişim kanıtı: yapılandırılmış 23 TR/AZ katalog kaynağından 21’inde M3U metadata ayrıştırıldı, Gist’te sabit tarife ait dosya 404 verdi ve bir liste 2 MB denetim sınırını aştı. GitHub/Gist/GitLab ve TRT/TRT Avaz HEAD erişimi 200; Codeberg 429 ve tekrar zorlanmadı. HEAD erişimi kaynak keşfi veya kanal/yayın yetkisi değildir. Ayrıntı: v2/reports/configured-tr-az-source-access-20261206.json. 19 ertelenmiş iş teknik olarak kapatılmadı. EPG, logo işi, otomasyon, yabancı arşiv, ana playlist ve 2. Bölüm yayını değişmedi.
+
+OWNER görseli: TÜRK ARŞİVİ 345–348 sıralarındaki TR:YOL TV HD, TR: ATV HD, TR: CINE5 ve TR: TIVI6 HD kayıtları YEDEKLER’in sonuna aynı sırayla taşındı. Üstte kısmen görünen WWE SMACKDOWN ve YABAN TV taşınmadı. YEDEKLER 1.368, TÜRK ARŞİVİ 344; 18.519 toplam kayıt ve 22 parça. Yalnız kategori ve sayaç değişti; ad, adres, logo, yabancı arşiv ve diğer kayıtlar korundu. Yayın/şifreleme/cihaz testi yapılmadı.
+
+Madde 8–9, kısmi kaynak kanıtı: TRT Haber, TRT Avaz, TRT Türk, Diyanet TV, A Haber, TGRT Haber, ATV ve SÖZCÜ TV’nin YouTube kanal bağlantısı kendi yayıncı sayfasında doğrulandı. Yalnız yayıncı HTML bağlantıları okundu; YouTube video sayfası, yayın, ses/görüntü veya yayın izni test edilmedi. Kanıt: v2/reports/official-youtube-publisher-links-20261206.json. 8 ve 9’un tamamı kapanmadı; ana playlist, logo, EPG, otomasyon ve Bölüm 2 değişmedi.
+
+OWNER sıra düzeltmesi: önce hedef kaynak sitelerinin envanteri, sonra bağlantı ve entegrasyon testleri; kanal/yayın araması sistem kurulup doğrulanana kadar çalıştırılmaz. #1073 birleştirilmedi. Madde 7/12–14/16/18 için kısmi kurulum kanıtı: kanal içermeyen sabit örneklerle 11 platform uç noktası denetlendi, 10 beklenen yanıtı verdi; Statically 301 döndürdü, yönlendirme takip edilmedi. Rapor yalnız kaynak kurulum erişimidir: v2/reports/non-tv-provider-setup-20261206.json. Codeberg sürüm uç noktasının çalışması önceki 429 arama kısıtını kaldırmış sayılmaz. Ana playlist, EPG, logo, saatlik otomasyon ve Bölüm 2 değişmedi.
+
+Kaynak envanteri (ilk adım): Mevcut plandaki 42 platform/yüzey ve yapılandırılmış 34 katalog tek envanterde ayrıldı. `python -m v2.source_platform_inventory` ağ kullanmadan mevcut entegrasyon dosyası, önceki nötr erişim sonucu ve eksik bağlantıyı ayrı gösterir. Kurulum örneğindeki 10 başarı ve bir yönlendirme, entegrasyon kabulü değildir. Önce bu envanterdeki eksik bağlantılar kurulur ve doğrulanır; kanal araması, oynatma ve ana playlist değişikliği yapılmadı.
+
+Kaynak bağlantıları, ikinci adım: Envanterdeki dokuz yeni yüzey kanal içermeyen sabit örneklerle doğrulandı. Gitee ve Internet Archive metadata; GitLab Pages ve Cloudflare Pages nötr dağıtım; Pastebin API belgesi ve Rentry ana sayfası beklenen yanıtı verdi. Bitbucket örneği 404, Framagit sürüm uç noktası 401, Dpaste belgesi 403 verdi. Rapor: v2/reports/non-tv-provider-setup-expansion-20261206.json. Entegrasyon kabulü, kanal araması, oynatma ve ana playlist değişikliği yapılmadı.
+
+Kaynak entegrasyonu: Gitee ve Internet Archive için sabit nötr örneklerle salt okunur kimlik bağdaştırıcıları eklendi. Gitee ilk bağlantı hatasından sonra açık depo kimliğini, Internet Archive koleksiyon kimliğini doğruladı. Yanlış kimlik, özel depo veya kısıtlı koleksiyon kabul edilmez. Arama bağdaştırıcılarının kabulü, kanal taraması ve oynatma yapılmadı; ana playlist değişmedi.
+
+Pages kaynak adımı: GitHub Pages, GitLab Pages, Codeberg Pages ve Cloudflare Pages üzerinde dört sabit nötr dağıtım doğrulandı. Envanter gerçek dağıtım sonucunu genel ürün sayfasından ayrı gösterir. Kontrol alt bağlantıları, formu veya medya adreslerini açmaz. Arama kabulü yapılmadı; kanal araması kapalı, ana playlist değişmedi.
+
+7 Aralık 2026 — Madde 30 çevrimdışı etiket kodu güncellendi. Güncel fiziksel yayın denetiminde `32baa83f` ana dosyasıyla ağdan indirilen dosyanın SHA-256'sı aynı. 18.515 kayıt ve 22 parça birebir. Eski cihaz sayımı bu sürüm için kabul kapsamı dışındadır. Detay ve Actions koşuları DEVAM_NOTU.md içinde.
+
+## YouTube canlı yayın aktarıcısı
+
+- [ ] Bölüm 2’de, aktarım yetkisi doğrulanmış YouTube canlı yayınları için İBO Player’a sabit HTTPS M3U/HLS adresi sunan bir aktarıcıyı değerlendir ve uygula. Docker veya Cloudflare Workers seçimini barındırma ve HLS gereksinimlerine göre yap. Süresi dolan yayın adreslerini yenileme, kesinti sonrası toparlanma ve gerçek İBO oynatma kabulünü doğrula. Çalışmaya Bölüm 1 kabulü ve Bölüm 2 için açık OWNER emrinden sonra başla.

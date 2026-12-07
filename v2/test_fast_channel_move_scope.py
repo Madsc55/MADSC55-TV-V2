@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 
 from channel_command_engine import operate, record_name, parts_for
-from fast_channel_move_scope import eligible_pr, safe_move_bytes
+from fast_channel_move_scope import eligible_pr, safe_move_bytes, safe_existing_command_bytes
 from playlist_parts_manager import checksum
 from test_channel_command_engine import SAMPLE
 
@@ -21,18 +21,21 @@ class FastMoveScopeTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.parts = self.root / "v2/playlists/parts"
         self.parts.mkdir(parents=True)
-        self.original = SAMPLE
-        command = {"action": "move", "expected_sha256": checksum(SAMPLE),
+        # Fast path remains strictly order-preserving. Use an already sorted fixture.
+        fixture = SAMPLE.replace(b",S\xc3\xb6zl\xc3\xbc TV", b",Z TV").replace(b",Turkish abroad", b",AAA abroad")
+        self.original, _, _ = operate(fixture, {"action": "recount",
+            "expected_sha256": checksum(fixture)})
+        command = {"action": "move", "expected_sha256": checksum(self.original),
                    "source": "YEDEKLER", "target": "YABANCI ARŞİVİ",
                    "range": {"start": 2, "end": 3}}
-        self.candidate, _, report = operate(SAMPLE, command)
-        payloads, manifest = parts_for(self.candidate, checksum(SAMPLE))
+        self.candidate, _, report = operate(self.original, command)
+        payloads, manifest = parts_for(self.candidate, checksum(self.original))
         for name, data in payloads.items():
             (self.parts / name).write_bytes(data)
         (self.parts / "manifest.json").write_text(
             json.dumps(manifest, ensure_ascii=False), encoding="utf-8"
         )
-        self.spec = {"base_sha256": checksum(SAMPLE),
+        self.spec = {"base_sha256": checksum(self.original),
                      "result_sha256": checksum(self.candidate), "operation": "move",
                      "request": "Move the requested two source channels to target archive",
                      "channels": report["selected"]}
@@ -73,6 +76,8 @@ class FastMoveScopeTests(unittest.TestCase):
         self.assertIn("grep -Fxq tur", section)
         self.assertIn(
             "      - name: Fail closed on changes to production trigger/write policy\n"
+            "        env:\n"
+            "          GH_TOKEN: ${{ github.token }}\n"
             "        run: PYTHONPATH=v2 python v2/main_actions_security_gate.py",
             gate)
         self.assertIn(
@@ -80,10 +85,54 @@ class FastMoveScopeTests(unittest.TestCase):
             "        run: python v2/test_playlist_invariants.py", gate)
         self.assertIn("Test channel move invariants and workflow security only", offline)
 
+    def test_historical_replays_require_full_path(self):
+        from playlist_parts_manager import ROOT
+        import yaml
+        for path, job, names in [
+            (".github/workflows/v2-main-production-safety-gate.yml", "production-lock",
+             ["Identify exact authorized 685 migration", "Build #497 preview from exact historical artifact (no scan, no playlist write)", "Generate SHA-bound 685 uncertain retry plan (offline; no network probes)"]),
+            (".github/workflows/ci.yml", "offline-tests",
+             ["Run cross-block offline acceptance", "Verify foreign archive offline batch and checkpoint", "Verify deep AV decision lock"]),
+        ]:
+            doc = yaml.safe_load((ROOT / path).read_text(encoding="utf-8"))
+            steps = {step.get("name"): step for step in doc["jobs"][job]["steps"]}
+            for name in names:
+                self.assertIn("steps.move_scope.outputs.eligible != 'true'", steps[name.split(" #", 1)[0].rstrip()]["if"] if name not in steps else steps[name]["if"])
+
     def test_one_move_passes_and_labels_are_consistent(self):
         self.assertTrue(safe_move_bytes(
             self.original, self.candidate, self.spec, self.parts))
         self.assertEqual(len(self.spec["channels"]), 2)
+
+    def test_unrelated_stale_count_still_disqualifies_fast_path(self):
+        old = self.original.replace(b"HABER (2)", b"HABER (73)")
+        new = self.candidate.replace(b"HABER (2)", b"HABER (73)")
+        self.assertNotEqual(new, self.candidate)
+        spec = {**self.spec, "base_sha256": checksum(old), "result_sha256": checksum(new)}
+        self.assertFalse(safe_move_bytes(old, new, spec, self.parts))
+
+    def test_existing_reorder_uses_same_verified_parts_and_rejects_tampering(self):
+        candidate, _, report = operate(self.original, {
+            "action": "reorder", "source": "HABER", "channels": [{"position": 2}],
+            "position": 1, "expected_sha256": checksum(self.original)})
+        # The exact reorder validator must preserve every record.
+        payloads, manifest = parts_for(candidate, checksum(self.original))
+        for p in self.parts.glob("*.m3u"):
+            p.unlink()
+        for name, data in payloads.items():
+            (self.parts / name).write_bytes(data)
+        (self.parts / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+        spec = {"base_sha256": checksum(self.original), "result_sha256": checksum(candidate),
+                "operation": "reorder", "request": "OWNER_DIRECT_COMMAND: exact reorder",
+                "channels": report["selected"]}
+        self.assertTrue(safe_existing_command_bytes(self.original, candidate, spec, self.parts))
+        self.assertFalse(safe_existing_command_bytes(self.original, candidate,
+            {**spec, "request": "not owner"}, self.parts))
+        changed = candidate.replace(b"https://sample.test/1", b"https://sample.test/invalid")
+        self.assertFalse(safe_existing_command_bytes(self.original, changed,
+            {**spec, "result_sha256": checksum(changed)}, self.parts))
+        self.assertFalse(safe_existing_command_bytes(self.original, candidate,
+            {**spec, "operation": "remove"}, self.parts))
 
     def test_denies_missing_record_or_modified_url(self):
         lost = self.candidate.replace(

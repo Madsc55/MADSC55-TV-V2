@@ -115,9 +115,9 @@ def inspect(url, playlist_ids):
                     valid_matched_programme_ids.add(channel_id)
                 if latest_programme_stop_utc is None or stop_at > latest_programme_stop_utc:
                     latest_programme_stop_utc = stop_at
-                if stop_at < now:
+                if stop_at <= now:
                     expired_programme_intervals += 1
-                if start_at <= now <= stop_at:
+                if start_at <= now < stop_at:
                     current_programmes += 1
                     if has_title and channel_id in playlist_ids and channel_counts.get(channel_id, 0) == 1:
                         current_titled_programmes += 1

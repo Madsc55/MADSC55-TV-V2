@@ -6,13 +6,20 @@ from unittest.mock import patch
 from youtube_discovery import QUERIES, query_region, search, verify_detailed
 
 class WorldwideYouTubeDiscoveryTests(unittest.TestCase):
-    def test_query_set_includes_world_regions_and_languages(self):
-        self.assertGreaterEqual(len(QUERIES), 30)
-        joined = " ".join(QUERIES).casefold()
-        for term in ("african", "asian", "european", "latin american",
-                     "arabic", "hindi", "spanish", "french", "portuguese",
-                     "japanese korean"):
-            self.assertIn(term, joined)
+    def test_queries_cover_turkic_stations_and_turkish_diaspora(self):
+        regions = {query_region(query) for query in QUERIES}
+        self.assertEqual(regions, {"TR", "AZ", "CY-NORTH", "TM", "KZ", "UZ", "KG", "WORLD"})
+        self.assertIn("Almanya Türkçe televizyon canlı yayın resmi", QUERIES)
+        self.assertNotIn("official international news TV live stream", QUERIES)
+
+    def test_radio_and_encrypted_results_are_excluded(self):
+        entries = [{"id": "abcdefghijk", "title": title}
+                   for title in ("TRT Radyo canlı", "Şifreli TV", "TRT Haber")]
+        with patch("youtube_discovery.subprocess.run", return_value=SimpleNamespace(
+                returncode=0, stdout=json.dumps({"entries": entries}), stderr="")):
+            rows, error = search(QUERIES[0])
+        self.assertIsNone(error)
+        self.assertEqual([row["title"] for row in rows], ["TRT Haber"])
 
     def test_region_mapping_preserves_tr_az_and_world(self):
         self.assertEqual(query_region("Türkiye televizyon canlı yayın resmi"), "TR")

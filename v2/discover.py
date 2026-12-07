@@ -1,13 +1,27 @@
 #!/usr/bin/env python3
 """V2 independent, read-only IPTV candidate discovery. Stdlib only."""
 import argparse
+from collections import defaultdict
 import hashlib
 import json
 import pathlib
 import re
+import socket
+import time
+import urllib.error
 import urllib.request
-from identity_metadata import identity_metadata
-from shared_url_identity import summarize_shared_urls
+if __package__:
+    from .discovery_provider_requests import MAX_ATTEMPTS, REQUEST_ERRORS, retry_delay
+    from .identity_metadata import identity_metadata
+    from .owner_metadata_filter import excluded_metadata, flagged, valid_stream_url
+    from .shared_url_identity import label, normalized_url, summarize_shared_urls
+    from .source_loss_audit import compare
+else:
+    from discovery_provider_requests import MAX_ATTEMPTS, REQUEST_ERRORS, retry_delay
+    from identity_metadata import identity_metadata
+    from owner_metadata_filter import excluded_metadata, flagged, valid_stream_url
+    from shared_url_identity import label, normalized_url, summarize_shared_urls
+    from source_loss_audit import compare
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 LIVE = ROOT / "MADSC55_TV_IBO_CALISANLAR_TEST.m3u8"
@@ -15,6 +29,12 @@ SOURCES = pathlib.Path(__file__).parent / "config" / "sources.json"
 OUTPUT = ROOT / "v2" / "reports" / "candidates.json"
 DYNAMIC = ROOT / "v2" / "reports" / "github-source-discovery.json"
 MAX_BYTES = 25_000_000
+HLS_MANIFEST = re.compile(r"(?m)^[ \t]*#EXT-X-(?:TARGETDURATION|MEDIA-SEQUENCE|STREAM-INF|I-FRAME-STREAM-INF|PART-INF):")
+
+
+class NoChannelInventory(ValueError):
+    """The source returned bytes, but not a usable channel inventory."""
+
 
 def validate_sources(sources):
     """Reject unsafe, ambiguous or duplicated configured source inventories."""
@@ -50,24 +70,89 @@ def fetch(url):
         raise ValueError("Source too large")
     return data.decode("utf-8-sig", errors="replace")
 
+def parse_inventory(content):
+    # A provider error page, empty list, or HLS manifest is not a catalogue.
+    if HLS_MANIFEST.search(content):
+        raise NoChannelInventory("HLS playback manifest is not a channel inventory")
+    parsed = list(entries(content))
+    if not parsed:
+        raise NoChannelInventory("No valid EXTINF channel records")
+    return content, parsed
+
+
+def read_local_inventory(path):
+    if not path.is_file():
+        raise ValueError("Expected a local source snapshot file")
+    with path.open("rb") as handle:
+        data = handle.read(MAX_BYTES + 1)
+    if len(data) > MAX_BYTES:
+        raise ValueError("Source too large")
+    return parse_inventory(data.decode("utf-8-sig", errors="replace"))
+
+
+def read_source(url, *, retry_rate_limits=True):
+    """Retry transient failures only, using the existing provider wait limits."""
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        try:
+            return parse_inventory(fetch(url))
+        except REQUEST_ERRORS as exc:
+            reason = exc.reason if isinstance(exc, urllib.error.URLError) else exc
+            permanent_dns = isinstance(reason, socket.gaierror) and reason.errno != socket.EAI_AGAIN
+            delay = None if permanent_dns or attempt == MAX_ATTEMPTS else retry_delay(exc, attempt)
+            if isinstance(exc, urllib.error.HTTPError):
+                if not retry_rate_limits and exc.code == 429:
+                    delay = None
+                exc.close()
+            if delay is None:
+                raise
+            time.sleep(delay)
+
+
+POLICY_FLAGS = frozenset({"radio", "tvg-radio", "is-radio", "audio-only",
+                          "encrypted", "tvg-encrypted", "drm", "drm-protected"})
+POLICY_TYPES = frozenset({"type", "tvg-type", "media-type"})
+META_ATTRIBUTE = re.compile(r'(?<![^\s"])([a-z][a-z0-9_-]*)="([^"]*)"', re.I)
+PLAYBACK_PROPERTY = re.compile(r'^#(?:KODIPROP|EXTVLCOPT):([^=]+)=', re.I)
+PROTECTED_PROPERTY = re.compile(r'license|key[-_]system|decryption|drm', re.I)
+
+
+def explicitly_excluded_header(metadata):
+    for match in META_ATTRIBUTE.finditer(metadata):
+        key_name, value = match[1].casefold(), match[2]
+        if key_name in POLICY_FLAGS and flagged(value):
+            return True
+        if key_name in POLICY_TYPES and excluded_metadata({"type": value}):
+            return True
+    return False
+
+
 def entries(data):
     """Parse adjacent EXTINF/stream pairs in linear time."""
     pending = None
     for raw in data.splitlines():
         line = raw.strip()
         if line.startswith("#EXTINF:"):
-            name = line.rsplit(",", 1)[-1].strip()
+            match = re.fullmatch(r'#EXTINF:((?:[^",]|"[^"]*")*),(.*)', line)
+            if not match or not match[2].strip():
+                pending = None
+                continue
+            name = match[2].strip()
             def field(label):
-                m = re.search(r'\b' + re.escape(label) + r'="([^"]*)"', line)
+                m = re.search(r'(?<![\w-])' + re.escape(label) + r'="([^"]*)"', match[1])
                 return m.group(1).strip() if m else ""
             pending = {"name": name, "tvg_id": field("tvg-id"), "logo": field("tvg-logo"), "group": field("group-title")}
-        elif pending is not None and line.startswith("#EXTVLCOPT:program="):
-            # VLC-specific MPEG-TS program selector: metadata only, not AV proof.
-            value = line.partition("=")[2].strip()
-            if value.isdecimal() and len(value) <= 5 and 0 <= int(value) <= 65535:
-                pending["program_number"] = int(value)
+            if explicitly_excluded_header(match[1]):
+                pending["policy_excluded"] = True
+        elif pending is not None and (directive := PLAYBACK_PROPERTY.match(line)):
+            # Only inspect the property name. Never store or report license data.
+            if PROTECTED_PROPERTY.search(directive[1]):
+                pending["policy_excluded"] = True
+            elif directive[1].casefold() == "program" and line.upper().startswith("#EXTVLCOPT:"):
+                value = line.partition("=")[2].strip()
+                if value.isdecimal() and len(value) <= 5 and 0 <= int(value) <= 65535:
+                    pending["program_number"] = int(value)
         elif line and not line.startswith("#"):
-            if pending is not None and line.startswith(("https://", "http://")):
+            if pending is not None and valid_stream_url(line):
                 yield {**pending, "url": line}
             pending = None
 
@@ -101,44 +186,98 @@ def candidate_language_hint(entry, scope):
 def key(entry):
     return (entry["tvg_id"].casefold(), entry["name"].casefold())
 
-def discover(source_texts, live_text, scopes):
-    existing_urls = {e["url"] for e in entries(live_text)}
+def excluded_claim(entry):
+    return entry.get("policy_excluded") is True or excluded_metadata({**entry, "categories": entry.get("group", "")})
+
+
+def candidate_pool(source_texts, live_text, scopes):
+    """One read-only pool; conflicting claims never inherit first-source authority."""
+    existing = {normalized_url(e["url"]) for e in entries(live_text)}
+    by_url = defaultdict(list)
+    for source, content in source_texts:
+        for entry in entries(content):
+            url = normalized_url(entry["url"])
+            by_url[url].append((source, entry))
+
+    candidates, review = [], []
+    for url, claims in by_url.items():
+        target = [(source, entry) for source, entry in claims
+                  if turkish_candidate(entry, scopes.get(source, "candidate"))
+                  and not excluded_claim(entry)]
+        if not target:
+            continue
+        review.extend({**entry, "source": source} for source, entry in claims)
+        if url in existing:
+            continue
+        identities = {(label(entry["name"]), label(entry["tvg_id"]), entry.get("program_number"))
+                      for source, entry in claims}
+        if len(identities) != 1 or any(excluded_claim(entry) for _, entry in claims):
+            continue
+        source, entry = target[0]
+        candidates.append({"source": source, "source_ids": list(dict.fromkeys(source for source, _ in target)),
+                           **entry})
+    return candidates, review
+
+
+def public_candidates(pool, live_text, scopes):
     existing_keys = {key(e) for e in entries(live_text) if e["tvg_id"]}
-    candidates, seen = [], set()
-    provenance = {}
-    for source_id, content in source_texts:
-        for e in entries(content):
-            if not turkish_candidate(e, scopes.get(source_id, 'candidate')):
-                continue
-            if e["url"] in existing_urls:
-                continue
-            digest = hashlib.sha256(e["url"].encode()).hexdigest()
-            if e["url"] in seen:
-                if source_id not in provenance[digest]:
-                    provenance[digest].append(source_id)
-                continue
-            seen.add(e["url"])
-            provenance[digest] = [source_id]
-            # Do not persist stream URLs/tokens in public reports.
-            candidates.append({"name": e["name"], "tvg_id": e["tvg_id"], "group": e["group"], "source": source_id, "source_ids": provenance[digest], "existing_channel_alternative": bool(e["tvg_id"] and key(e) in existing_keys), "language_hint": candidate_language_hint(e, scopes.get(source_id, "candidate")), "language_verified": False, "url_sha256": hashlib.sha256(e["url"].encode()).hexdigest(), "logo": e["logo"], **identity_metadata(e, scopes.get(source_id, "candidate"))})
+    candidates = []
+    for entry in pool:
+        scope = scopes.get(entry["source"], "candidate")
+        candidates.append({
+            **{name: entry[name] for name in ("name", "tvg_id", "group", "source", "source_ids", "logo")},
+            "existing_channel_alternative": bool(entry["tvg_id"] and key(entry) in existing_keys),
+            "language_hint": candidate_language_hint(entry, scope),
+            "language_verified": False,
+            "url_sha256": hashlib.sha256(entry["url"].encode()).hexdigest(),
+            **identity_metadata(entry, scope),
+        })
     return candidates
+
+
+def discover(source_texts, live_text, scopes):
+    pool, _ = candidate_pool(source_texts, live_text, scopes)
+    return public_candidates(pool, live_text, scopes)
+
 
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--offline", action="store_true", help="Do not access external sources")
+    p.add_argument("--offline-source", action="append", default=[], metavar="ID=PATH",
+                   help="Use a saved catalogue in the configured source scope without network access")
+    p.add_argument("--offline-report", type=pathlib.Path, help="New output file for local snapshot results")
     p.add_argument("--snapshot-output", action="store_true", help="Write private ephemeral playback snapshot")
     p.add_argument("--limit", type=int, default=0, help="Maximum candidate count; 0 means no limit")
     p.add_argument("--previous-report", type=pathlib.Path, help="Previous discovery JSON for source-loss audit")
     args = p.parse_args()
     if args.limit < 0:
         p.error("--limit must be zero or positive")
+    local = {}
+    if args.offline_source:
+        if not args.offline or args.offline_report is None:
+            p.error("--offline-source requires --offline and a new --offline-report")
+        for spec in args.offline_source:
+            sid, separator, path = spec.partition("=")
+            if not sid or not separator or not path or sid in local:
+                p.error("Use distinct configured source IDs as ID=PATH")
+            local[sid] = pathlib.Path(path)
+    elif args.offline_report:
+        p.error("--offline-report requires --offline-source")
     if args.offline and args.snapshot_output:
         p.error("--snapshot-output cannot be used with --offline")
-    if args.offline and args.previous_report:
-        p.error("--previous-report requires an actual network discovery run")
+    if args.offline and not local and args.previous_report:
+        p.error("--previous-report requires source data")
+    if args.previous_report:
+        output = args.offline_report or OUTPUT
+        same_path = args.previous_report.resolve() == output.resolve()
+        same_inode = args.previous_report.exists() and output.exists() and args.previous_report.samefile(output)
+        if same_path or same_inode:
+            p.error("--previous-report must be a separate saved baseline, not the current report")
+        # Freeze the comparison baseline before reading any sources.
+        previous = json.loads(args.previous_report.read_text(encoding="utf-8"))
     live = LIVE.read_text(encoding="utf-8-sig")
     sources = json.loads(SOURCES.read_text(encoding="utf-8"))["sources"]
-    if DYNAMIC.exists():
+    if DYNAMIC.exists() and not local:
         try:
             dynamic = json.loads(DYNAMIC.read_text(encoding="utf-8"))
             for item in dynamic.get("sources", [])[:240]:
@@ -148,23 +287,20 @@ def main():
         except (OSError, ValueError, TypeError) as exc:
             raise SystemExit('Dynamic discovery inventory unreadable: ' + type(exc).__name__) from exc
     validate_sources(sources)
+    if local:
+        if not set(local) <= {source["id"] for source in sources}:
+            p.error("Unknown offline source ID")
+        sources = [source for source in sources if source["id"] in local]
     loaded, errors, source_audit = [], [], []
     scopes = {source['id']: source.get('scope', 'candidate') for source in sources}
     for source in sources:
-        if args.offline:
+        if args.offline and not local:
             continue
         try:
-            last_error = None
-            for attempt in range(4):
-                try:
-                    content = fetch(source["url"])
-                    parsed = list(entries(content))
-                    last_error = None
-                    break
-                except Exception as exc:
-                    last_error = exc
-            if last_error is not None:
-                raise last_error
+            if local:
+                content, parsed = read_local_inventory(local[source["id"]])
+            else:
+                content, parsed = read_source(source["url"])
             loaded.append((source["id"], content))
             source_audit.append({"source": source["id"], "entries": len(parsed),
                                  "distinct_stream_urls": len({e["url"] for e in parsed}),
@@ -175,52 +311,28 @@ def main():
                                  "error": type(exc).__name__})
     # A private playback snapshot must never be created before source-loss review.
     if args.snapshot_output and args.previous_report:
-        from source_loss_audit import compare
-        previous = json.loads(args.previous_report.read_text(encoding="utf-8"))
         audit = compare(previous, {"source_audit": source_audit})
         if audit["findings"]:
             raise SystemExit("Snapshot blocked: source-loss regression requires review")
     if args.snapshot_output and (errors or not loaded):
         raise SystemExit("Snapshot incomplete: no successful full source set; refusing private snapshot output")
+    pool, source_claims = candidate_pool(loaded, live, scopes)
     if args.snapshot_output:
-        existing = {e["url"] for e in entries(live)}
-        seen_urls = set()
-        snapshot = []
-        snapshot_by_url = {}
-        for source_id, content in loaded:
-            for item in entries(content):
-                if not turkish_candidate(item, scopes.get(source_id, 'candidate')):
-                    continue
-                if item["url"] in existing:
-                    continue
-                if item["url"] in seen_urls:
-                    prior = snapshot_by_url[item["url"]]
-                    if source_id not in prior["source_ids"]:
-                        prior["source_ids"].append(source_id)
-                    continue
-                seen_urls.add(item["url"])
-                record = {"source": source_id, "source_ids": [source_id], **item}
-                snapshot.append(record)
-                snapshot_by_url[item["url"]] = record
         private = ROOT / "v2/reports/private-playback-snapshot.json"
         private.parent.mkdir(parents=True, exist_ok=True)
-        private.write_text(json.dumps({"schema": 1, "sources": source_audit, "candidates": snapshot}, ensure_ascii=False), encoding="utf-8")
+        private.write_text(json.dumps({"schema": 1, "sources": source_audit, "candidates": pool}, ensure_ascii=False), encoding="utf-8")
         private.chmod(0o600)
         if errors:
             raise SystemExit("Snapshot incomplete: " + str(len(errors)) + " source(s) failed; no playback permitted")
-    result = {"schema": 1, "mode": "read-only", "configured_and_discovered_sources": len(sources), "source_count": len(loaded), "errors": errors, "source_audit": source_audit, "candidates": discover(loaded, live, scopes)}
+    result = {"schema": 1, "mode": "read-only", "configured_and_discovered_sources": len(sources), "source_count": len(loaded), "errors": errors, "source_audit": source_audit, "candidates": public_candidates(pool, live, scopes)}
     # Preserve shared-URL different-label evidence in a read-only sidecar.
     # Downstream scanners still require a unique URL hash per candidate;
     # do not promote, delete or silently claim separate broadcasts.
     review_entries = [{**item, "source": "MAIN_PLAYLIST"} for item in entries(live)]
-    for source_id, content in loaded:
-        review_entries.extend({**item, "source": source_id} for item in entries(content)
-                              if turkish_candidate(item, scopes.get(source_id, "candidate")))
+    review_entries.extend(source_claims)
     result["shared_url_identity_review"] = summarize_shared_urls(review_entries)
     result["total_unique_candidates"] = len(result["candidates"])
     if args.previous_report:
-        from source_loss_audit import compare
-        previous = json.loads(args.previous_report.read_text(encoding="utf-8"))
         result["source_loss_audit"] = compare(previous, result)
         if result["source_loss_audit"]["findings"]:
             print("WARNING: source loss requires review; see source_loss_audit in report")
@@ -228,13 +340,25 @@ def main():
     result["candidates_truncated"] = args.limit > 0 and len(result["candidates"]) > args.limit
     if args.limit > 0:
         result["candidates"] = result["candidates"][:args.limit]
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + chr(10), encoding="utf-8")
+    if local:
+        result.update(mode="offline-source-snapshots", channel_search_ran=False,
+                      stream_requested=False, production_accepted=False)
+        try:
+            with args.offline_report.open("x", encoding="utf-8") as handle:
+                json.dump(result, handle, ensure_ascii=False, indent=2)
+                handle.write("\n")
+        except OSError:
+            p.error("Cannot create offline report. Use a new path in an existing directory")
+    else:
+        OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+        OUTPUT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + chr(10), encoding="utf-8")
     print(f"Sources: {len(loaded)} | Candidates: {len(result['candidates'])} | Errors: {len(errors)}")
-    if not args.offline and not loaded:
-        raise SystemExit("No sources accessible")
     if result.get("source_loss_audit", {}).get("findings"):
         raise SystemExit("Source-loss regression detected; report preserved for review")
+    if local and errors:
+        raise SystemExit("Offline source snapshots incomplete; report preserved for review")
+    if not args.offline and not loaded:
+        raise SystemExit("No sources with a usable channel inventory")
 
 if __name__ == "__main__":
     main()

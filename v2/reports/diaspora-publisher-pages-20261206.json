@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "checked_at": "2026-12-06T21:19:15+00:00",
+  "scope": "FIRST_PARTY_PAGE_TITLE_ONLY",
+  "results": [
+    {
+      "channel": "EURO D",
+      "publisher_page": "https://eurod.kanald.com.tr/euro-d-yayin-akisi",
+      "status": "PUBLISHER_PAGE_IDENTITY_MATCH",
+      "matched_field": "title"
+    },
+    {
+      "channel": "EUROSTAR",
+      "publisher_page": "https://www.eurostartv.com.tr/",
+      "status": "PUBLISHER_PAGE_IDENTITY_MATCH",
+      "matched_field": "title"
+    },
+    {
+      "channel": "SHOW TÜRK",
+      "publisher_page": "https://www.showturk.com.tr/yayin-akisi",
+      "status": "PUBLISHER_PAGE_IDENTITY_MATCH",
+      "matched_field": "title"
+    },
+    {
+      "channel": "ATV AVRUPA",
+      "publisher_page": "https://www.atvavrupa.tv/",
+      "status": "PUBLISHER_PAGE_IDENTITY_MATCH",
+      "matched_field": "title"
+    },
+    {
+      "channel": "KANAL 7 AVRUPA",
+      "publisher_page": "https://www.kanal7avrupa.com/iletisim-avrupa",
+      "status": "PUBLISHER_PAGE_IDENTITY_MATCH",
+      "matched_field": "title"
+    },
+    {
+      "channel": "TV8 INT",
+      "publisher_page": "https://www.tv8.com.tr/sayfa-tv8-international",
+      "status": "PUBLISHER_PAGE_IDENTITY_MATCH",
+      "matched_field": "title"
+    },
+    {
+      "channel": "TRT TÜRK",
+      "publisher_page": "https://www.trtturk.com.tr/frekans",
+      "status": "PUBLISHER_PAGE_IDENTITY_MATCH",
+      "matched_field": "title"
+    },
+    {
+      "channel": "TRT AVAZ",
+      "publisher_page": "https://www.trtavaz.com.tr/hakkimizda/",
+      "status": "PUBLISHER_PAGE_IDENTITY_MATCH",
+      "matched_field": "title"
+    }
+  ],
+  "stream_requested": false,
+  "language_from_playback_verified": false,
+  "redistribution_authorization_verified": false
+}

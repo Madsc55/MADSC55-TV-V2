@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "scope": "FIXED_NON_TV_PINNED_FILE_ONLY",
+  "checked_at": "2026-12-07T17:40:21+00:00",
+  "revision": "d958809c972620b94404be477168c178a5fa3fcc",
+  "file": "Global/macOS.gitignore",
+  "expected_sha256": "7f5b14d9528c1aa2bf5f5071f6ef2bf41815282b14a2f7e0b0946c6c50d99c72",
+  "results": [
+    {
+      "provider": "github-raw",
+      "endpoint": "https://raw.githubusercontent.com/github/gitignore/d958809c972620b94404be477168c178a5fa3fcc/Global/macOS.gitignore",
+      "sha256": "7f5b14d9528c1aa2bf5f5071f6ef2bf41815282b14a2f7e0b0946c6c50d99c72",
+      "status": "PINNED_BYTES_OK"
+    },
+    {
+      "provider": "jsdelivr",
+      "endpoint": "https://cdn.jsdelivr.net/gh/github/gitignore@d958809c972620b94404be477168c178a5fa3fcc/Global/macOS.gitignore",
+      "sha256": "7f5b14d9528c1aa2bf5f5071f6ef2bf41815282b14a2f7e0b0946c6c50d99c72",
+      "status": "PINNED_BYTES_OK"
+    },
+    {
+      "provider": "statically",
+      "endpoint": "https://cdn.statically.io/gh/github/gitignore@d958809c972620b94404be477168c178a5fa3fcc/Global/macOS.gitignore",
+      "sha256": "7f5b14d9528c1aa2bf5f5071f6ef2bf41815282b14a2f7e0b0946c6c50d99c72",
+      "status": "PINNED_BYTES_OK"
+    }
+  ],
+  "channel_search_ran": false,
+  "stream_requested": false,
+  "playlist_modified": false,
+  "full_provider_coverage_verified": false
+}

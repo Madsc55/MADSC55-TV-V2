@@ -5,6 +5,9 @@ URLs are untrusted playlist input. No URL or token is written to reports/logs.
 FFmpeg is never given a URL. This module does not verify broadcaster identity.
 """
 import http.client
+from contextlib import contextmanager
+from contextvars import ContextVar
+from hashlib import sha256
 import ipaddress
 import socket
 import ssl
@@ -13,6 +16,30 @@ from urllib.parse import urlsplit, urljoin
 MAX_MANIFEST = 256_000
 MAX_SAMPLE = 3_000_000
 ALLOWED_PORTS = {80, 443, 8000, 8080, 8443}
+OWNER_IPTV_PORTS = frozenset({2082, 2086, 8880, 25461})
+_owner_scope = ContextVar("owner_iptv_scope", default=None)
+
+@contextmanager
+def owner_iptv_scope(root, blocked, catalogue_urls):
+    """Opt-in only for an already selected target channel; never widen other scans."""
+    if blocked is None:
+        raise SafeFetchError("EXCLUSIONS_REQUIRED")
+    token = _owner_scope.set((root, frozenset(blocked), frozenset(catalogue_urls)))
+    try:
+        yield
+    finally:
+        _owner_scope.reset(token)
+
+def _check_owner_target(url, parsed):
+    scope = _owner_scope.get()
+    if scope is None:
+        return
+    root, blocked, catalogue_urls = scope
+    if sha256(url.encode()).hexdigest() in blocked:
+        raise SafeFetchError("PROTECTED_URL")
+    if parsed.hostname != urlsplit(root).hostname and url not in catalogue_urls:
+        raise SafeFetchError("UNVERIFIED_REDIRECT_ORIGIN")
+
 VIDEO_TYPES = {0x01, 0x02, 0x10, 0x1B, 0x24, 0x42, 0xD1}
 AUDIO_TYPES = {0x03, 0x04, 0x0F, 0x11, 0x81, 0x87}
 
@@ -32,8 +59,9 @@ def vetted_target(url):
                 or parsed.username is not None or parsed.password is not None
                 or parsed.fragment or "%" in parsed.netloc):
             raise SafeFetchError("INVALID_URL")
-        port = parsed.port or (443 if parsed.scheme == "https" else 80)
-        if port not in ALLOWED_PORTS:
+        port = parsed.port if parsed.port is not None else (443 if parsed.scheme == "https" else 80)
+        _check_owner_target(url, parsed)
+        if port not in ALLOWED_PORTS and not (_owner_scope.get() is not None and (port in OWNER_IPTV_PORTS or (1024 <= port <= 65535 and any((parsed.hostname, port) == (urlsplit(u).hostname, urlsplit(u).port) for u in (_owner_scope.get()[2] | {_owner_scope.get()[0]}))))):
             raise SafeFetchError("UNSUPPORTED_PORT")
         host = parsed.hostname
         if (host.lower() in ("localhost", "localhost.localdomain")
@@ -90,56 +118,73 @@ class PinnedHTTPS(http.client.HTTPSConnection):
             raise
 
 
-def bounded_get(url, limit=MAX_SAMPLE, timeout=6, *, report_http_status=False):
-    """Pin DNS to a vetted IP, refuse redirects and cap response bytes."""
-    scheme, host, port, ip, path = vetted_target(url)
-    connection = (PinnedHTTPS if scheme == "https" else PinnedHTTP)(
-        host, port, ip, timeout
-    )
-    try:
-        connection.request(
-            "GET", path,
-            headers={"Accept-Encoding": "identity",
-                     "Range": f"bytes=0-{limit - 1}",
-                     "User-Agent": "MADSC55-TV-V2-IdentityAudit/1.0"}
+def bounded_get(url, limit=MAX_SAMPLE, timeout=6, *, report_http_status=False, return_final=False):
+    """Pin each hop; redirects are opt-in only within the owner scope."""
+    current = url
+    for hop in range(3):
+        scheme, host, port, ip, path = vetted_target(current)
+        connection = (PinnedHTTPS if scheme == "https" else PinnedHTTP)(
+            host, port, ip, timeout
         )
-        response = connection.getresponse()
-        if response.status in (301, 302, 303, 307, 308):
-            raise SafeFetchError("REDIRECT_BLOCKED")
-        if response.status not in (200, 206):
-            if report_http_status and response.status in (404, 410):
-                raise SafeFetchError("HTTP_" + str(response.status))
-            raise SafeFetchError("HTTP_UNAVAILABLE")
-        if response.getheader("Content-Encoding", "identity").lower() != "identity":
-            raise SafeFetchError("ENCODING_BLOCKED")
-        data = response.read(limit + 1)
-        if len(data) > limit:
-            data = data[:limit]
-        if not data:
-            raise SafeFetchError("EMPTY_RESPONSE")
-        return data
-    except SafeFetchError:
-        raise
-    except (OSError, ValueError, TimeoutError, ssl.SSLError,
-            http.client.HTTPException):
-        raise SafeFetchError("FETCH_FAILED") from None
-    finally:
-        connection.close()
+        try:
+            connection.request(
+                "GET", path,
+                headers={"Accept-Encoding": "identity",
+                         "Range": f"bytes=0-{limit - 1}",
+                         "User-Agent": ("Mozilla/5.0 (compatible; MADSC55-TV-V2/1.0)" if _owner_scope.get() is not None else "MADSC55-TV-V2-IdentityAudit/1.0")}
+            )
+            response = connection.getresponse()
+            if response.status in (301, 302, 303, 307, 308):
+                if _owner_scope.get() is None:
+                    raise SafeFetchError("REDIRECT_BLOCKED")
+                location = response.getheader("Location")
+                if not location or hop == 2:
+                    raise SafeFetchError("REDIRECT_LIMIT")
+                target = urljoin(current, location)
+                next_scheme, *_ = vetted_target(target)
+                if scheme == "https" and next_scheme != "https":
+                    raise SafeFetchError("HTTPS_DOWNGRADE_BLOCKED")
+                current = target
+                continue
+            if response.status not in (200, 206):
+                if report_http_status and response.status in (404, 410):
+                    raise SafeFetchError("HTTP_" + str(response.status))
+                raise SafeFetchError("HTTP_UNAVAILABLE")
+            if response.getheader("Content-Encoding", "identity").lower() != "identity":
+                raise SafeFetchError("ENCODING_BLOCKED")
+            data = response.read(limit + 1)
+            if len(data) > limit:
+                data = data[:limit]
+            if not data:
+                raise SafeFetchError("EMPTY_RESPONSE")
+            return (data, current) if return_final else data
+        except SafeFetchError:
+            raise
+        except (OSError, ValueError, TimeoutError, ssl.SSLError,
+                http.client.HTTPException):
+            raise SafeFetchError("FETCH_FAILED") from None
+        finally:
+            connection.close()
 
+
+    raise SafeFetchError("REDIRECT_LIMIT")
 
 def sample_transport_stream(url, fetch=bounded_get):
     """Resolve at most two HLS manifests; no keys, redirects, or nested schemes."""
     current = url
     for _ in range(3):
         chunk = fetch(current, MAX_SAMPLE)
+        from v2.clear_stream_policy import manifest_status
+        if manifest_status(chunk) == "ENCRYPTED":
+            raise SafeFetchError("ENCRYPTED_HLS_UNSUPPORTED")
         if not chunk.lstrip().startswith(b"#EXTM3U"):
             return chunk
         if len(chunk) > MAX_MANIFEST:
             raise SafeFetchError("HLS_MANIFEST_TOO_LARGE")
         text = chunk.decode("utf-8-sig", errors="replace")
         lines = [line.strip() for line in text.splitlines() if line.strip()]
-        if any(line.startswith("#EXT-X-KEY:") and "METHOD=NONE" not in line
-               for line in lines):
+        from v2.clear_stream_policy import manifest_status
+        if manifest_status(chunk) == "ENCRYPTED":
             raise SafeFetchError("ENCRYPTED_HLS_UNSUPPORTED")
         if any(line.startswith("#EXT-X-MAP:") for line in lines):
             raise SafeFetchError("FMP4_UNSUPPORTED")

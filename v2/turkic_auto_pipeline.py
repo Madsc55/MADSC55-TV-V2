@@ -67,14 +67,24 @@ def archive_records(path, records, key):
 
 def discovery_allowed(candidate, blocked):
     from hashlib import sha256
-    url = str(candidate.get("url","")).strip()
-    if not url or sha256(url.encode()).hexdigest() in blocked:
+    from v2.clear_stream_policy import encrypted
+    from v2.owner_metadata_filter import excluded_metadata, valid_stream_url
+
+    url = candidate.get("url")
+    if (encrypted(candidate) or excluded_metadata(candidate) or not valid_stream_url(url)
+            or sha256(url.encode()).hexdigest() in blocked):
         return False
-    return (candidate.get("origin") in TARGET_ORIGINS or
-            candidate.get("language") in TARGET_LANGUAGES)
+    language = candidate.get("language")
+    target_speech = isinstance(language, str) and language.strip().casefold() in TARGET_LANGUAGES
+    if candidate.get("speech_review_verified") is True and not target_speech:
+        return False
+    origin = candidate.get("origin")
+    return (isinstance(origin, str) and origin in TARGET_ORIGINS) or target_speech
+
 
 def eligible_new_channel(candidate, blocked, existing_urls):
-    if not discovery_allowed(candidate,blocked) or candidate["url"] in existing_urls:
+    from v2.clear_stream_policy import clear_verified
+    if not clear_verified(candidate) or not discovery_allowed(candidate,blocked) or candidate["url"] in existing_urls:
         return False
     rounds=candidate.get("rounds",[])
     return len(rounds)==3 and all(any(e.get("full_sample") is True and e.get("video") is True

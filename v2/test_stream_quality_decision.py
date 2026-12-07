@@ -28,6 +28,24 @@ class PackageOneTests(unittest.TestCase):
         rows=[self.row("a",startup_seconds=4),self.row("b",startup_seconds=1),self.row("c",startup_seconds=0.1,identity_evidence_verified=False)]
         self.assertEqual([x["url_sha256"] for x in decide(rows)["decisions"] if x["selected"]],["b"*64])
 
+    def test_resolution_labels_require_reviewed_identity_and_measured_raster(self):
+        rows = [
+            self.row("a", width=3840, height=2160),
+            self.row("b", width=2560, height=1440),
+            self.row("c", width=1280, height=720),
+            self.row("d", width=720, height=576),
+            self.row("e", width=854, height=480),
+            self.row("f", width=640, height=360, name="TRT 1 4K UHD"),
+            self.row("1", width=1920, height=1080, identity_evidence_verified=False),
+            self.row("2", width=1920, height=1080, decoded_audio=False),
+            self.row("3", width=1920, height=1080, observed_channel_id="TRT 2"),
+            self.row("4", width="1920", height=1080),
+            self.row("5"),
+        ]
+        self.assertEqual([x["resolution_label"] for x in decide(rows)["decisions"]],
+                         ["4K UHD", "1440P QHD", "720P HD", "576P SD", "480P SD",
+                          None, None, None, None, None, "1080P FHD"])
+
     def test_throttle(self):
         for host in ("gitlab.com", "codeberg.org"):
             headers = Message()

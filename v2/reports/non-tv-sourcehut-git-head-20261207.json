@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "scope": "FIXED_NON_TV_GIT_ADVERTISEMENT_ONLY",
+  "checked_at": "2026-12-07T17:57:40+00:00",
+  "endpoint": "https://git.sr.ht/~sircmpwn/scdoc/info/refs?service=git-upload-pack",
+  "channel_search_ran": false,
+  "stream_requested": false,
+  "playlist_modified": false,
+  "full_provider_coverage_verified": false,
+  "status": "GIT_HEAD_ADVERTISED",
+  "revision": "24be30ef17d5ca0162f11b35258c8fa2413d556a",
+  "sha256": "dfcfd4025aa99b1d64e97708b455496c5a04b435ee524da2200dbb0d95c8f3cb"
+}

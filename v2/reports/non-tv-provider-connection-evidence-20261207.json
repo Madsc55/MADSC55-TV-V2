@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "checked_at": "2026-12-07T02:15:17+00:00",
+  "scope": "NON_TV_PROVIDER_SETUP_ONLY",
+  "results": [
+    {
+      "provider": "bitbucket-connection",
+      "endpoint": "https://bitbucket.org/robots.txt",
+      "check": "text-marker",
+      "status": "SETUP_FIXTURE_OK"
+    },
+    {
+      "provider": "framagit-connection",
+      "endpoint": "https://framagit.org/public/projects",
+      "check": "html-title",
+      "status": "SETUP_FIXTURE_OK"
+    },
+    {
+      "provider": "dpaste-connection",
+      "endpoint": "https://dpaste.org/",
+      "check": "html-title",
+      "status": "SETUP_FIXTURE_OK"
+    },
+    {
+      "provider": "statically-connection",
+      "endpoint": "https://cdn.statically.io/gh/github/gitignore@main/Global/macOS.gitignore",
+      "check": "text-marker",
+      "status": "SETUP_FIXTURE_OK"
+    },
+    {
+      "provider": "notabug-connection",
+      "endpoint": "https://notabug.org/robots.txt",
+      "check": "text-marker",
+      "status": "SETUP_FIXTURE_OK"
+    },
+    {
+      "provider": "gitverse-connection",
+      "endpoint": "https://gitverse.ru/docs/",
+      "check": "html-title",
+      "status": "SETUP_FIXTURE_OK"
+    },
+    {
+      "provider": "githubusercontent-connection",
+      "endpoint": "https://avatars.githubusercontent.com/u/9919?v=4",
+      "check": "png-signature",
+      "status": "SETUP_FIXTURE_OK"
+    }
+  ],
+  "channel_search_ran": false,
+  "stream_requested": false,
+  "distribution_rights_checked": false,
+  "channel_discovery_coverage_verified": false
+}

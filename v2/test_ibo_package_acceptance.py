@@ -7,7 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from ibo_package_acceptance import parse,validate,package
+from ibo_package_acceptance import parse,validate,package,verify_package
 
 def fixture(n):
     rows=[(f'#EXTINF:-1 tvg-id="id{i}",Channel {i}',f'https://example.org/{i}.m3u8') for i in range(n)]
@@ -22,6 +22,53 @@ class PackageTests(unittest.TestCase):
             out,report=package(text,target,proof)
             self.assertEqual(len(parse(out)),target)
             self.assertEqual(report["records"],target)
+    def test_readback_binds_order_bytes_and_exact_original_revision(self):
+        text, proof = fixture(2001)
+        for target in (1000, 2000):
+            with self.subTest(target=target):
+                out, manifest = package(text, target, proof)
+                matched = verify_package(text, target, proof, out.encode(), manifest)
+                self.assertEqual(matched["status"], "OFFLINE_PACKAGE_EXACT_MATCH")
+                self.assertFalse(matched["device_playback_certified"])
+                header, a, b, c, d, *rest = out.splitlines(keepends=True)
+                swapped = "".join([header, c, d, a, b, *rest]).encode()
+                with self.assertRaisesRegex(ValueError, "channel order"):
+                    verify_package(text, target, proof, swapped, manifest)
+                with self.assertRaisesRegex(ValueError, "selected source"):
+                    verify_package(text.replace("Channel 2000", "Other title"), target, proof,
+                                   out.encode(), manifest)
+
+    def test_record_directives_are_rejected_instead_of_silently_removed(self):
+        for directive in ("#EXTVLCOPT:program=42", "#KODIPROP:inputstream=fixture",
+                          "#EXTHTTP:{}", "#EXTGRP:Other", "#EXT-X-MEDIA-SEQUENCE:0"):
+            with self.subTest(directive=directive), self.assertRaisesRegex(ValueError, "discard"):
+                parse("#EXTM3U\n#EXTINF:-1,Name\n" + directive + "\nhttps://example.org/live\n")
+
+    def test_cli_build_and_readback_both_targets_without_touching_inputs(self):
+        text, proof = fixture(2000)
+        tool = pathlib.Path(__file__).with_name("ibo_package_acceptance.py")
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            playlist = root / "input.m3u"
+            evidence = root / "proof.json"
+            original = ("\ufeff" + text.replace("\n", "\r\n")).encode("utf-8")
+            playlist.write_bytes(original)
+            evidence.write_text(json.dumps(proof), encoding="utf-8")
+            for target in (1000, 2000):
+                args = [sys.executable, str(tool), "--playlist", str(playlist), "--evidence", str(evidence),
+                        "--target", str(target)]
+                output = root / f"package-{target}.m3u"
+                manifest = root / f"package-{target}.json"
+                built = subprocess.run(args + ["--output", str(output)], capture_output=True, check=True)
+                manifest.write_bytes(built.stdout)
+                self.assertEqual(json.loads(built.stdout)["source_sha256"], hashlib.sha256(original).hexdigest())
+                old_output = output.read_bytes()
+                verified = subprocess.run(args + ["--verify-output", str(output), "--manifest", str(manifest)],
+                                          capture_output=True, check=True)
+                self.assertEqual(json.loads(verified.stdout)["status"], "OFFLINE_PACKAGE_EXACT_MATCH")
+                self.assertEqual(playlist.read_bytes(), original)
+                self.assertEqual(output.read_bytes(), old_output)
+
     def test_rejects_invalid_targets_at_api_boundary(self):
         text, proof = fixture(2000)
         for target in (0, -1, 1, 999, 1001, 2001, True, "1000"):

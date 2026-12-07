@@ -1,10 +1,11 @@
 name: Offline CI
 on:
   push:
+    branches-ignore:
+      - 'command/ibo-*'
+      - 'owner/ibo-*'
   pull_request:
   workflow_dispatch:
-  schedule:
-    - cron: '17 * * * *'
 permissions:
   contents: read
 jobs:
@@ -40,8 +41,7 @@ jobs:
               --head-repo "$HEAD_REPO" --author "$PR_AUTHOR" \
               --head-ref "$HEAD_REF" >> "$GITHUB_OUTPUT"
           fi
-      - name: Install full-suite offline dependencies
-        if: steps.move_scope.outputs.eligible != 'true'
+      - name: Install offline acceptance dependencies
         run: python -m pip install 'cryptography>=42,<47' PyYAML==6.0.2
       - name: Run full offline regression suite
         if: steps.move_scope.outputs.eligible != 'true'
@@ -80,6 +80,18 @@ jobs:
           else:
               raise AssertionError("Stale request accepted")
           PY
+      - name: Package A integrated offline physical proposal regressions
+        if: steps.move_scope.outputs.eligible != 'true'
+        run: |
+          PYTHONPATH=v2:. python -m unittest -v v2.test_package_a_transaction v2.test_paket56_final v2.test_owner_physical_pr v2.test_paket3_scoped_checkpoint v2.test_paket4_sources v2.test_owner_turkic_live v2.test_owner_prefix_live
+          PYTHONPATH=v2:. python -m v2.block4_final_acceptance
+      - name: Encrypted archive lossless materialization tests
+        if: steps.move_scope.outputs.eligible != 'true'
+        run: PYTHONPATH=v2:. python -m unittest -v v2.test_encrypted_archive_materialize
+      - name: Package B final integrated offline regressions
+        if: steps.move_scope.outputs.eligible != 'true'
+        run: |
+          PYTHONPATH=v2:. python -m unittest -v v2.test_package_b_acceptance v2.test_block4_media_guard v2.test_stage2_unified_runner v2.test_shared_url_safe_probe v2.test_block3_quality_promotion v2.test_stage1_metadata_refresh v2.test_authorized_vault_external_restore_acceptance v2.test_ibo_package_acceptance v2.test_ibo_final_acceptance
       - name: Verify language threshold regression
         if: steps.move_scope.outputs.eligible != 'true'
         run: PYTHONPATH=v2:. python -c 'from foreign_archive_reorder import one_pass_language as accept; row={"language_review":[{"sample_sha256":"a"*64,"asr":{"speech_detected":True,"detected_language":"tr","language_probability":0.85}}]}; assert accept(row); row["language_review"][0]["asr"]["language_probability"]=0.84; assert not accept(row)'
@@ -109,12 +121,15 @@ jobs:
           path: ${{ runner.temp }}/dedup-audit.json
           retention-days: 90
       - name: Run cross-block offline acceptance
+        if: steps.move_scope.outputs.eligible != 'true'
         run: |
           PYTHONPATH=v2:. python -m v2.block4_final_acceptance
           PYTHONPATH=v2:. python -m unittest -v v2.test_group3_acceptance v2.test_live_acceptance_repair v2.test_final_provider_resilience
       - name: Verify foreign archive offline batch and checkpoint
+        if: steps.move_scope.outputs.eligible != 'true'
         run: PYTHONPATH=v2:. python -m unittest v2.test_foreign_archive_batch v2.test_block2_hourly_checkpoint
       - name: Verify deep AV decision lock
+        if: steps.move_scope.outputs.eligible != 'true'
         run: PYTHONPATH=v2 python -m unittest v2.test_nonforeign_deep_av
       - name: Verify system FFmpeg quality fixtures before merge
         if: steps.move_scope.outputs.eligible != 'true'
@@ -1088,221 +1103,6 @@ jobs:
           retention-days: 90
           if-no-files-found: error
 
-  foreign-archive-plan:
-    name: Foreign archive live checkpoint plan
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[foreign-archive-deep]') || contains(github.event.head_commit.message, '[foreign-live-20261127]') || contains(github.event.head_commit.message, '[foreign-archive-live]'))))
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: read
-      actions: read
-    concurrency:
-      group: foreign-archive-plan-main
-      cancel-in-progress: false
-    outputs:
-      matrix: ${{ steps.plan.outputs.matrix }}
-      revision: ${{ steps.plan.outputs.revision }}
-      model_attempt: ${{ steps.plan.outputs.model_attempt }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Restore checkpoints from preceding trusted main runs
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          mkdir -p /tmp/foreign-state
-          printf 'foreign checkpoint bundle\n' > /tmp/foreign-state/README.txt
-          git cat-file blob 9af851fa1d9bb0ff2cc2102c94ae8eb734008b15 > /tmp/foreign-baseline.m3u8
-          echo "68fcad6bdcde53fffb25de32cefbecb7758986dfd3fd866b9928084012ba5d92  /tmp/foreign-baseline.m3u8" | sha256sum --check
-          revision=68fcad6bdcde53fffb25de32cefbecb7758986dfd3fd866b9928084012ba5d92
-          for event in push schedule; do
-            gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&event=$event&per_page=100" --jq '.workflow_runs[] | .id'
-          done > /tmp/foreign-trusted-runs
-          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq '.artifacts[] | select(.expired == false and .workflow_run.head_branch == "main") | [.name,.id,.workflow_run.id] | @tsv' > /tmp/foreign-artifacts.tsv
-          while IFS=$'\t' read -r name id run; do
-            grep -Fxq -- "$run" /tmp/foreign-trusted-runs || continue
-            if [[ "$name" =~ ^foreign-${revision}-([0-9]+)-[0-9]+-[0-9]+$ ]]; then
-              n="${BASH_REMATCH[1]}"
-              [[ "$n" -lt 638 ]] || continue
-              [[ ! -f "/tmp/foreign-state/batch-$n.json" ]] || continue
-              gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > /tmp/foreign-one.zip
-              unzip -p /tmp/foreign-one.zip "batch-$n.json" > "/tmp/foreign-state/batch-$n.json"
-            fi
-          done < /tmp/foreign-artifacts.tsv
-      - id: plan
-        run: |
-          set -euo pipefail
-          matrix=$(PYTHONPATH=v2:. python v2/foreign_archive_plan.py --baseline /tmp/foreign-baseline.m3u8 --root /tmp/foreign-state --queue-output /tmp/foreign-state/queue.json)
-          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
-          echo "model_attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
-          echo "revision=$(sha256sum MADSC55_TV_IBO_CALISANLAR_TEST.m3u8 | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: foreign-plan-${{ github.run_id }}
-          path: /tmp/foreign-state/
-          retention-days: 90
-          if-no-files-found: error
-      - name: Download the reviewed Whisper model once per wave
-        if: steps.plan.outputs.matrix != '[]'
-        run: |
-          set -euo pipefail
-          dir="$RUNNER_TEMP/foreign-whisper-tiny"
-          mkdir -p "$dir"
-          revision=d90ca5fe260221311c53c58e660288d3deb8d356
-          for name in config.json model.bin tokenizer.json vocabulary.txt; do
-            curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --retry 3 --max-time 240 \
-              "https://huggingface.co/Systran/faster-whisper-tiny/resolve/$revision/$name" -o "$dir/$name"
-          done
-          (cd "$dir" && sha256sum --check "$GITHUB_WORKSPACE/v2/foreign_whisper_tiny.sha256")
-      - uses: actions/upload-artifact@v4
-        if: steps.plan.outputs.matrix != '[]'
-        with:
-          name: foreign-whisper-tiny-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/foreign-whisper-tiny/
-          retention-days: 7
-          if-no-files-found: error
-
-  foreign-archive-audit:
-    name: Foreign archive live AV batch ${{ matrix.batch }}
-    needs: foreign-archive-plan
-    if: (github.event_name == 'push' || github.event_name == 'schedule') && github.ref == 'refs/heads/main' && needs.foreign-archive-plan.result == 'success' && needs.foreign-archive-plan.outputs.matrix != '' && needs.foreign-archive-plan.outputs.matrix != '[]'
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: read
-      actions: read
-    concurrency:
-      group: foreign-archive-batch-${{ matrix.batch }}
-      cancel-in-progress: false
-    timeout-minutes: 350
-    strategy:
-      fail-fast: false
-      max-parallel: 4
-      matrix:
-        batch: ${{ fromJSON(needs.foreign-archive-plan.outputs.matrix) }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Install and check media and language dependencies
-        run: |
-          set -euo pipefail
-          sudo apt-get -o Acquire::Retries=3 update
-          sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends ffmpeg tesseract-ocr tesseract-ocr-tur tesseract-ocr-eng
-          # faster-whisper 1.1.1 uses av.open(metadata_errors=...) to decode WAV input.
-          python -m pip install av==16.0.1 -r v2/requirements-foreign-asr.txt
-          python -m pip check
-          python - <<'PY'
-          import io
-          import wave
-          from faster_whisper.audio import decode_audio
-
-          sample = io.BytesIO()
-          with wave.open(sample, "wb") as wav:
-              wav.setparams((1, 2, 16000, 0, "NONE", "not compressed"))
-              wav.writeframes(b"\x00\x20" * 16000)
-          sample.seek(0)
-          decoded = decode_audio(sample, sampling_rate=16000)
-          assert decoded.shape == (16000,) and abs(float(decoded.mean()) - 0.25) < 0.001
-          PY
-          tesseract --list-langs | grep -Fx tur
-      - uses: actions/download-artifact@v4
-        with:
-          name: foreign-whisper-tiny-${{ github.run_id }}-${{ needs.foreign-archive-plan.outputs.model_attempt }}
-          path: ${{ runner.temp }}/foreign-whisper-tiny
-      - name: Verify local model
-        run: |
-          cd "$RUNNER_TEMP/foreign-whisper-tiny"
-          sha256sum --check "$GITHUB_WORKSPACE/v2/foreign_whisper_tiny.sha256"
-      - uses: actions/download-artifact@v4
-        with:
-          name: foreign-plan-${{ github.run_id }}
-          path: /tmp/foreign-state
-      - name: Verify live decoder safety fixtures
-        run: |
-          PYTHONPATH=v2:. python -m unittest -v v2.test_shared_url_safe_probe v2.test_full_playlist_av_decode v2.test_nonforeign_deep_av v2.test_foreign_archive_batch
-          PYTHONPATH=v2:. python v2/yedekler_quality_review.py --self-test
-      - name: Run bounded read-only batch
-        id: probe
-        env:
-          BATCH: ${{ matrix.batch }}
-        run: |
-          mkdir -p /tmp/foreign-state
-          file="/tmp/foreign-state/batch-$BATCH.json"
-          args=()
-          if [[ -f "$file" ]]; then
-            if PYTHONPATH=v2:. python -c 'import json,sys; from foreign_archive_plan import needs_recheck; d=json.load(open(sys.argv[1])); sys.exit(0 if any(needs_recheck(r) for r in d["results"]) else 1)' "$file"; then
-              # Preserve immutable original artifacts; replay only this batch on the new runner.
-              args=()
-            else
-              args=(--resume "$file")
-            fi
-          fi
-          git cat-file blob 9af851fa1d9bb0ff2cc2102c94ae8eb734008b15 > /tmp/foreign-baseline.m3u8
-          PYTHONPATH=v2:. python v2/foreign_archive_batch.py --baseline /tmp/foreign-baseline.m3u8 --model-dir "$RUNNER_TEMP/foreign-whisper-tiny" --batch "$BATCH" --output "$file" "${args[@]}"
-          test "$(sha256sum MADSC55_TV_IBO_CALISANLAR_TEST.m3u8 | cut -d' ' -f1)" = "${{ needs.foreign-archive-plan.outputs.revision }}"
-      - uses: actions/upload-artifact@v4
-        if: always() && steps.probe.outcome != 'skipped'
-        with:
-          name: foreign-68fcad6bdcde53fffb25de32cefbecb7758986dfd3fd866b9928084012ba5d92-${{ matrix.batch }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: /tmp/foreign-state/batch-${{ matrix.batch }}.json
-          retention-days: 90
-          if-no-files-found: error
-
-
-  foreign-archive-wave-review:
-    name: Foreign archive completed-wave identity and reorder proposal
-    needs: [foreign-archive-plan, foreign-archive-audit]
-    if: (github.event_name == 'push' || github.event_name == 'schedule') && github.ref == 'refs/heads/main' && needs.foreign-archive-audit.result == 'success'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 120
-    permissions:
-      contents: read
-      actions: read
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - uses: actions/download-artifact@v4
-        with:
-          name: foreign-plan-${{ github.run_id }}
-          path: /tmp/foreign-state
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: foreign-68fcad6bdcde53fffb25de32cefbecb7758986dfd3fd866b9928084012ba5d92-*-${{ github.run_id }}-*
-          path: /tmp/foreign-state
-          merge-multiple: true
-      - name: Review verified identity and generate authorized reorder proposal
-        run: |
-          set -euo pipefail
-          git cat-file blob 9af851fa1d9bb0ff2cc2102c94ae8eb734008b15 > /tmp/foreign-baseline.m3u8
-          PYTHONPATH=v2:. python v2/foreign_archive_wave_review.py --playlist MADSC55_TV_IBO_CALISANLAR_TEST.m3u8 --baseline /tmp/foreign-baseline.m3u8 --root /tmp/foreign-state --output /tmp/foreign-wave-review
-      - name: Materialize and verify physical reorder in isolated temporary directory
-        run: |
-          set -euo pipefail
-          umask 077
-          PYTHONPATH=v2:. python v2/turkic_auto_pipeline.py --baseline /tmp/foreign-baseline.m3u8 --root /tmp/foreign-state --receipt /tmp/foreign-wave-review/wave-review.json --output "$RUNNER_TEMP/foreign-reorder-proposal"
-          if [ -d "$RUNNER_TEMP/foreign-reorder-proposal" ]; then
-            sha256sum "$RUNNER_TEMP/foreign-reorder-proposal/MADSC55_TV_IBO_CALISANLAR_TEST.m3u8" | cut -d' ' -f1 > /tmp/foreign-wave-review/materialized-sha256.txt
-          fi
-      - uses: actions/upload-artifact@v4
-        with:
-          name: foreign-wave-review-${{ github.run_id }}
-          path: /tmp/foreign-wave-review/
-          retention-days: 90
-          if-no-files-found: error
-
   import-reviewed-decisions:
     name: Import November 25 and 26 decision history
     if: github.event_name == 'push' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.ref == 'refs/heads/main' && github.actor == 'Madsc55' && startsWith(github.event.head_commit.message, 'Import reviewed decisions [decision-import-20261127]')
@@ -1629,3 +1429,190 @@ jobs:
         run: PYTHONPATH=v2:. python v2/import_fresh_decisions.py verify --playlist "$RUNNER_TEMP/group2-baseline" --bundle "$RUNNER_TEMP/group2-decisions"
       - name: Offline media ingress regressions
         run: PYTHONPATH=v2:. python -m unittest -v v2.test_shared_url_safe_probe v2.test_block4_media_guard v2.test_stream_probe v2.test_stream_probe_public_target v2.test_turkish_hls_safe_segments v2.test_turkish_safe_dns_capture v2.test_turkish_media_sample_capture v2.test_authorized_vault_external_restore_acceptance v2.test_block4_archive_restore v2.test_stage4_historical_restore_verify
+
+
+  package-a-metadata-evidence:
+    name: Package A six-source metadata-only evidence
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Madsc55/MADSC55-TV-V2' && contains(github.event.head_commit.message, '[package-a-metadata-only]')
+    needs: offline-tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'cryptography>=42,<47' PyYAML==6.0.2 yt-dlp
+      - uses: actions/download-artifact@v4
+        with:
+          name: v2-497-existing-audit-preview
+          run-id: 44842556117
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/locked
+      - name: Prepare metadata-only evidence with mandatory exclusions
+        env:
+          PACKAGE_A_GITHUB_READ_TOKEN: ${{ github.token }}
+          PACKAGE_A_GIST_READ_TOKEN: ${{ secrets.PACKAGE_A_GIST_READ_TOKEN }}
+          V2_ARCHIVE_PASSPHRASE: ${{ secrets.V2_ARCHIVE_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          umask 077
+          PYTHONPATH=v2:. python -m v2.final_integration --locked "$RUNNER_TEMP/locked/manifest.json" --output "$RUNNER_TEMP/package-a-proposal"
+          git diff --exit-code
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-a-metadata-receipt
+          path: |
+            ${{ runner.temp }}/package-a-proposal/receipt.json
+            ${{ runner.temp }}/package-a-proposal/delta.json
+          if-no-files-found: error
+          retention-days: 7
+
+  package-a-physical-proposal:
+    name: Package A exact physical proposal
+    needs: offline-tests
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && contains(github.event.head_commit.message, '[package-a-physical-proposal]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install PyYAML==6.0.2
+      - name: Apply pinned main receipt to isolated proposal
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          git fetch origin main
+          test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
+          gh run download 47163255077 --repo "$GITHUB_REPOSITORY" --name package-a-metadata-receipt --dir "$RUNNER_TEMP/package-a-delta"
+          PYTHONPATH=v2:. python v2/package_a_physical_publish.py "$RUNNER_TEMP/package-a-delta/delta.json"
+          python v2/test_playlist_invariants.py
+          PYTHONPATH=v2:. python v2/main_actions_security_gate.py
+          git add -- MADSC55_TV_IBO_CALISANLAR_TEST.m3u8 v2/playlists/parts/ v2/ibo_authorized_change.json
+          git diff --cached --quiet && exit 1
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "build: exact Package A provisional physical append"
+          gh auth setup-git
+          git push origin HEAD:refs/heads/bot/package-a-physical-47163255077
+
+  owner-copy-pinned-187:
+    name: Owner copy pinned 187 prefix
+    needs: offline-tests
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && contains(github.event.head_commit.message, '[owner-copy-pinned-187]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install PyYAML==6.0.2
+      - name: Copy pinned prefix to YEDEKLER on isolated proposal
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          git fetch origin main
+          test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
+          gh run download 44842556117 --repo "$GITHUB_REPOSITORY" --name v2-497-existing-audit-preview --dir "$RUNNER_TEMP/locked"
+          PYTHONPATH=v2:. python v2/owner_copy_pinned_187.py "$RUNNER_TEMP/locked/manifest.json"
+          python v2/test_playlist_invariants.py
+          PYTHONPATH=v2:. python v2/main_actions_security_gate.py
+          git add -- MADSC55_TV_IBO_CALISANLAR_TEST.m3u8 v2/playlists/parts/ v2/ibo_authorized_change.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "build: exact owner pinned prefix copy"
+          gh auth setup-git
+          git push origin HEAD:refs/heads/bot/owner-copy-pinned-187
+
+  package-b-active-metadata:
+    name: Package B active target metadata receipt
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Madsc55/MADSC55-TV-V2' && contains(github.event.head_commit.message, '[package-b-active-metadata]')
+    needs: offline-tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'cryptography>=42,<47' PyYAML==6.0.2 Pillow
+      - uses: actions/download-artifact@v4
+        with:
+          name: v2-497-existing-audit-preview
+          run-id: 44842556117
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/locked
+      - run: PYTHONPATH=v2:. python -m v2.package_b_active_metadata --locked "$RUNNER_TEMP/locked/manifest.json" --output "$RUNNER_TEMP/package-b"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-b-active-metadata-receipt
+          path: ${{ runner.temp }}/package-b/
+          if-no-files-found: error
+          retention-days: 7
+
+  package-b-physical-proposal:
+    name: Package B exact physical proposal
+    needs: offline-tests
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && contains(github.event.head_commit.message, '[package-b-physical-proposal]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install PyYAML==6.0.2 'cryptography>=42,<47' Pillow
+      - name: Apply exact pinned metadata receipt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          git fetch origin main
+          test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
+          PYTHONPATH=v2:. python -m v2.package_b_physical_publish
+          python v2/test_playlist_invariants.py
+          PYTHONPATH=v2:. python v2/main_actions_security_gate.py
+          git add -- MADSC55_TV_IBO_CALISANLAR_TEST.m3u8 v2/playlists/parts/ v2/ibo_authorized_change.json madsc-epg.xml
+          git diff --cached --quiet && exit 1
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "build: exact Package B metadata proposal"
+          gh auth setup-git
+          git push origin HEAD:refs/heads/bot/package-b-physical-47286982855

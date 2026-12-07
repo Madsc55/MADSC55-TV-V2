@@ -5,7 +5,7 @@ from v2.playlist_parts_manager import checksum
 from v2.channel_command_engine import record_name,record_url
 from v2.playlist_parts_manager import split_records
 
-def discover(adapters, blocked):
+def discover(adapters, blocked, rejected=None):
     if set(adapters)!=PROVIDERS or blocked is None:
         raise ValueError("All six scoped adapters and authenticated exclusion required")
     accepted={}
@@ -16,6 +16,11 @@ def discover(adapters, blocked):
             count=0
             for row in rows:
                 row=dict(row,provider=provider)
+                from v2.clear_stream_policy import encrypted
+                if encrypted(row):
+                    if rejected is not None:
+                        rejected.append(row)
+                    continue
                 if allowed(row,blocked):
                     accepted.setdefault(row["url"],row)
                     count+=1

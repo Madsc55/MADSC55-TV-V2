@@ -61,7 +61,7 @@ def http_error_details(exc):
     return details
 
 
-def _retry_after_seconds(raw):
+def _retry_after_seconds(raw, *, now=None):
     if raw is None:
         return None
     try:
@@ -72,26 +72,28 @@ def _retry_after_seconds(raw):
             retry_at = parsedate_to_datetime(raw)
             if retry_at.tzinfo is None:
                 retry_at = retry_at.replace(tzinfo=timezone.utc)
-            return max(0, math.ceil(retry_at.timestamp() - time.time()))
+            return max(0, math.ceil(retry_at.timestamp() - (time.time() if now is None else now)))
         except (AttributeError, OverflowError, TypeError, ValueError):
             return None
 
 
-def _rate_limit_wait(retry_after, remaining, reset):
-    delay = _retry_after_seconds(retry_after)
+def _rate_limit_wait(retry_after, remaining, reset, *, now=None):
+    now = time.time() if now is None else now
+    delay = _retry_after_seconds(retry_after, now=now)
     if delay is None or str(remaining).strip() == "0":
         try:
-            delay = max(delay or 0, math.ceil(int(reset) - time.time()))
+            delay = max(delay or 0, math.ceil(int(reset) - now))
         except (OverflowError, TypeError, ValueError):
             pass
     return delay
 
 
-def retry_not_before(details):
+def retry_not_before(details, *, now=None):
     """Record a provider cooldown for later discovery runs."""
+    now = time.time() if now is None else now
     wait = _rate_limit_wait(details.get("retry_after"), details.get("rate_limit_remaining"),
-                            details.get("rate_limit_reset"))
-    return math.ceil(time.time()) + max(30, wait if wait is not None else 60)
+                            details.get("rate_limit_reset"), now=now)
+    return math.ceil(now) + max(30, wait if wait is not None else 60)
 
 
 def retry_delay(exc, attempt):

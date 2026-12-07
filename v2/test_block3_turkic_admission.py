@@ -3,7 +3,7 @@ from v2.block3_turkic_admission import allowed,admit,quality_order
 from v2.playlist_parts_manager import checksum
 
 def candidate(url="https://example.invalid/new"):
-    return dict(url=url,url_sha256=checksum(url.encode()),provider="official_tv",origin="TR",origin_review_verified=True,identity_evidence_verified=True,name="New",classification="AV_60S_VERIFIED",rounds=[dict(started=i*200,finished=i*200+60,healthy_60s=True,evidence=[dict(full_sample=True,video=True,audio=True)]) for i in range(3)])
+    return dict(url=url,url_sha256=checksum(url.encode()),provider="official_tv",encryption_status="CLEAR",encryption_evidence_verified=True,encryption_url_sha256=checksum(url.encode()),origin="TR",origin_review_verified=True,identity_evidence_verified=True,name="New",classification="AV_60S_VERIFIED",rounds=[dict(started=i*200,finished=i*200+60,healthy_60s=True,evidence=[dict(full_sample=True,video=True,audio=True)]) for i in range(3)])
 
 class TurkicAdmissionTests(unittest.TestCase):
     def setUp(self):
@@ -21,5 +21,26 @@ class TurkicAdmissionTests(unittest.TestCase):
         self.assertFalse(allowed(dict(row,origin_review_verified=False),set()))
         self.assertEqual(admit(self.raw,[dict(row,rounds=row["rounds"][:2])],set(),checksum(self.raw))[0],self.raw)
         with self.assertRaises(ValueError): admit(self.raw,[row],None,checksum(self.raw))
+    def test_exclusion_metadata_and_url_syntax_are_checked_on_both_paths(self):
+        from v2.turkic_auto_pipeline import discovery_allowed
+        for changes in (
+            {"name": "TRT Radyo"}, {"media_type": "audio"}, {"categories": 7},
+            {"drm_protected": True}, {"name": "Şifreli TV"},
+            {"language": "en", "speech_review_verified": True},
+            {"url": "https://example.invalid:99999/live"},
+            {"url": r"https://example.invalid\@other.invalid/live"},
+            {"url": "https://example.invalid/live stream"},
+        ):
+            with self.subTest(changes=changes):
+                row = dict(candidate(), **changes)
+                self.assertFalse(allowed(row, set()))
+                self.assertFalse(discovery_allowed(row, set()))
+                self.assertEqual(admit(self.raw, [row], set(), checksum(self.raw))[0], self.raw)
+        row = dict(candidate(), encryption_status=[])
+        self.assertEqual(admit(self.raw, [row], set(), checksum(self.raw))[0], self.raw)
+        self.assertTrue(allowed(candidate("https://example.invalid:8443/live"), set()))
+        self.assertTrue(allowed(dict(candidate(), origin="DE", language="tr",
+                                     speech_review_verified=True), set()))
+
     def test_quality_mixed_rejected(self):
         with self.assertRaises(ValueError): quality_order([candidate()],set())

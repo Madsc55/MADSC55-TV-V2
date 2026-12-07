@@ -1,0 +1,761 @@
+{
+  "version": 1,
+  "records": {
+    "4350620e22d4319e3862b94fa6b1c819a3bef3fd38a057b4d2eb91f343c9336f": {
+      "name": "SDM TV",
+      "country": "TR",
+      "languages": [
+        "tr"
+      ],
+      "url_sha256": "dbcd86097ccc6cce09627b1aa261c51a3b74c80b489abe2fa388a3c3dcf2c21f",
+      "publisher_page": "https://sdmtv.com.tr/",
+      "logo_url": "https://sdmtv.com.tr/logo.png",
+      "logo_sha256": "531de687dfb30b94cee2f321eebc5d4badf11e6fb883232e60b1368966a2defe",
+      "evidence": "OWNER_IDENTIFIED_EXISTING_RECORD_AND_PUBLISHER_LOGO"
+    },
+    "b702d5257898a79055795c12a452e131aa6e8453fd44a24052d12ed9e57c2195": {
+      "name": "TRT 2",
+      "country": "TR",
+      "languages": [
+        "tr"
+      ],
+      "url_sha256": "49f7441c94edbe346773cebfb032ab649f2959bbc939234e43b4f24a58c841a8",
+      "publisher_page": "https://www.trt.net.tr/kurumsal/logolar",
+      "logo_url": "https://www.trt.net.tr/_nuxt/img/trt-2-televizyon-kanali.ca9ed7b.png",
+      "logo_sha256": "fedefaca6a01cde1e3f356ab36f9787d7dee201760307635311468b91c67ea03",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "cd22cd61c9b049f0fbc70a7aa597fcef9623c24c253ad0266c9a7237cc39c726": {
+      "name": "TRT AVAZ",
+      "country": "TR",
+      "languages": [
+        "tr"
+      ],
+      "url_sha256": "42e4f4de81592b388bf941523a279b53eae1e8ba6ebea32b398e237c95a10bd5",
+      "publisher_page": "https://www.trt.net.tr/kurumsal/logolar",
+      "logo_url": "https://www.trt.net.tr/_nuxt/img/trt-avaz-televizyon-kanali.d1a84fd.png",
+      "logo_sha256": "d97c0a9f69124cc04103a6daecfbcb6f1da30e760f3f156a5c6df6533003eb3a",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "3da25c2d56132a3d0d00967bea1bb316d42c5a510dd05bf13abbafc806f00fb8": {
+      "name": "TRT GENC",
+      "country": "TR",
+      "languages": [
+        "tr"
+      ],
+      "url_sha256": "932216f1fa57fb44655b4404bff2e3f115fddd954850b8a158153166e7bfbaf5",
+      "publisher_page": "https://www.trt.net.tr/kurumsal/logolar",
+      "logo_url": "https://www.trt.net.tr/_nuxt/img/trt-genc.fce0279.png",
+      "logo_sha256": "c0fbdec596ae69578a64128b62531d8f8c56ae98ea42744632e545831d1b5757",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "74b2466660d06813c708dc3f8be288b09af1fa7e9cd9e06e75bed417149e3259": {
+      "name": "TRT SPOR",
+      "country": "TR",
+      "languages": [
+        "tr"
+      ],
+      "url_sha256": "45ac1e79db9e998970adc20ff700e626d390a54df0d6ec8b5a5e38180cfb48f2",
+      "publisher_page": "https://www.trt.net.tr/kurumsal/logolar",
+      "logo_url": "https://www.trt.net.tr/_nuxt/img/trt-spor-televizyon-kanali.0fcf904.png",
+      "logo_sha256": "1e5d8afd21f8273ecd1008ef93fc2de1757f37659035a78286e8365ba0efb21d",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "a8aeaf0c79cd76c112247f169feb445796864a4adb19602ac9266e52cce58072": {
+      "name": "TRT SPOR YILDIZ",
+      "country": "TR",
+      "languages": [
+        "tr"
+      ],
+      "url_sha256": "921d786dfa865e6bc1ff3c361d74776e8107310eb87939ea31523972956e1ecb",
+      "publisher_page": "https://www.trt.net.tr/kurumsal/logolar",
+      "logo_url": "https://www.trt.net.tr/_nuxt/img/trt-spor-yildiz-televizyon-kanali.588596f.png",
+      "logo_sha256": "fb4adafd602a90745e2c7cee15c9585994b7cb957c5c2b5ac90f0beff568af58",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "0b5e0906f07a9323749474b582d1ebd9007713119e9978172f7070b64c847342": {
+      "name": "TRT SPOR YILDIZ YENI YEDEK ADAY",
+      "country": "TR",
+      "languages": [
+        "tr"
+      ],
+      "url_sha256": "b0be5c376a43dc128e3109eb2ab6f0b071ad6cf8d5c32022062098e5238c1620",
+      "publisher_page": "https://www.trt.net.tr/kurumsal/logolar",
+      "logo_url": "https://www.trt.net.tr/_nuxt/img/trt-spor-yildiz-televizyon-kanali.588596f.png",
+      "logo_sha256": "fb4adafd602a90745e2c7cee15c9585994b7cb957c5c2b5ac90f0beff568af58",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "c7c7dc62794e875ef272346bbe7d0f0f417a8f8adfabf45206d420129470856c": {
+      "name": "TRT TÜRK",
+      "country": "TR",
+      "languages": [
+        "tr"
+      ],
+      "url_sha256": "c0272766fa3cca10c6fcae213f8298328a57551b0d85cf8429c53eddce199ee0",
+      "publisher_page": "https://www.trt.net.tr/kurumsal/logolar",
+      "logo_url": "https://www.trt.net.tr/_nuxt/img/trt-turk-televizyon-kanali.188e2ef.png",
+      "logo_sha256": "5e1cfb27ed21cc62786168defd10a3fe431763fa0e7ad3abc098358e5f4f5f72",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "9412fe0a539d256c21411539b439f7ef3a353e04ae7133ad4979a6914e2ea21a": {
+      "name": "BURSA AS TV (720P) [GEO-BLOCKED]",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "887c8c7ad942dd3d56f798af0d67495881578c4ac95a099d31bf4f0710fc8491",
+      "publisher_page": "https://www.astv.com.tr/",
+      "logo_url": "https://www.astv.com.tr/static/2026/07/06/astv-logo-1783346167-699-x80.jpeg",
+      "logo_sha256": "6f1a48c72e955095b1a330c579be34db8b877356b76eaff7814db9716509ed21",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "b89b69cc6ad05c854efd897ec201aff439e6c3240403f5341c668f894a0a5919": {
+      "name": "LALEGÜL TV (720P) [NOT 24/7]",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "a37328dfa640d02301611af5c917e4f648e16210a34d3e592594da7e2785a87b",
+      "publisher_page": "https://lalegultv.com.tr/",
+      "logo_url": "https://lalegultv.com.tr/images/lalegul_logo@2x.png",
+      "logo_sha256": "76ba50b72d84b48158b18d8d7f24bd0c3a3c272695b46ca881b297f0a5ea0721",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "ae1409d4f188a1eef2815a138385dad8cac71c5ac4bdc17760f8f85f0f9d0b24": {
+      "name": "LALEGÜL TV (720P) [NOT 24/7]",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "bd9491da0883285cf062b0f7486305711c1f742785973151dd7f08f36ef8dd58",
+      "publisher_page": "https://lalegultv.com.tr/",
+      "logo_url": "https://lalegultv.com.tr/images/lalegul_logo@2x.png",
+      "logo_sha256": "76ba50b72d84b48158b18d8d7f24bd0c3a3c272695b46ca881b297f0a5ea0721",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "c2932fcd0776f6a0ca06d3e5e8e5f8a904fe1c7ff62b972c47b96aeef7fa578d": {
+      "name": "TV 8 (1080P) [NOT 24/7]",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "7118658a21cc200d22983727be1ca7d034b3bccc16f04807267d1ac757da22cc",
+      "publisher_page": "https://www.tv8.com.tr/",
+      "logo_url": "https://www.tv8.com.tr/assets/images/tv8-logo.png",
+      "logo_sha256": "e768f978f20530e47789f975e8bb89feced4951f7ebf2193fde0c32612a425c7",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "e2e869280391f039e51b8a3f0cc4cf383f43dd409f4a1c0ea1cb3c58f41d4953": {
+      "name": "Jambyl (360p)",
+      "country": "KZ",
+      "languages": [
+        "kaz"
+      ],
+      "url_sha256": "f8e6cc7a4a7119848fb714cb7ceb0552cd72f20a4c038aaf3d67bc82dff64df5",
+      "publisher_page": "https://jambyltv.kz/kz",
+      "logo_url": "https://jambyltv.kz/assets/images/jambyltvbig.png",
+      "logo_sha256": "9200125199c67e0e0a9a387e5e6ca51aaa6cb32eea4ac945a20c5970a089a735",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "19fba945cbea9739c48242340a76451a27dbdf9c14ae210593819318922c1a3a": {
+      "name": "Sport+ Qazaqstan (1080p)",
+      "country": "KZ",
+      "languages": [
+        "kaz"
+      ],
+      "url_sha256": "1e44447e172bc90d7f3f5a8009c1b254442aa2a49c12d693ead1539c2135b2fd",
+      "publisher_page": "https://sportplustv.kz/",
+      "logo_url": "https://sportplustv.kz/brand/logo-horizontal-header.webp",
+      "logo_sha256": "53e048b736fea9a887179cae9a4dbab79e730ff7a69cbbefef17736ff5150674",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "efdb866af6b2dd994ff6a8c86405b8bb9f84c4cf53f10fb75e3965bac99214f7": {
+      "name": "Cheksiz TV",
+      "country": "UZ",
+      "languages": [
+        "uzb"
+      ],
+      "url_sha256": "369dfc5117c47f1d2a0507ea4da241f7a36b82e5f3a6e329f2bec775b680d4fd",
+      "publisher_page": "https://cheksiztv.uz/",
+      "logo_url": "https://cheksiztv.uz/images/logo.svg",
+      "logo_sha256": "3e0d366c03c4904fccaa1b17441feeacc5a171e5b1afcc2e644948a22c26490b",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "02687a76182a0d06e1574c05ae39b41d4dc064a86cb591688d5bc4b416db1bee": {
+      "name": "Semei (1080p)",
+      "country": "KZ",
+      "languages": [
+        "kaz"
+      ],
+      "url_sha256": "f1879aa943cd107f9c63bfd2a0a0d1f692907b723772104af5b11f2472537650",
+      "publisher_page": "https://semeitv.kz/kz",
+      "logo_url": "https://semeitv.kz/assets/images/semeitvbig.png",
+      "logo_sha256": "baca311fae559fb474f1993408f15b24ee2f900b7a3aa71f111c7ecf3aa988bc",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "83794b7cf87701b7f05f32a286fc2a0a397348e56361dc8815c43a27159d2178": {
+      "name": "DIYANET TV",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "c45b4601854835c7294c8cbcba6d75eae9d3e0f9722a3429047b5ef44e455a00",
+      "publisher_page": "https://www.diyanet.tv/canli-izle",
+      "logo_url": "https://www.diyanet.tv/Diyanet-Theme/images/logo.png",
+      "logo_sha256": "420b8769ff21deecc195828a7df129d49f95f8ef8602b9cd326cfe75849061ee",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "ebdd31da69ef6db0e8109c6c1d3a9ead787d76d8400b06064a3fc3f6daa50609": {
+      "name": "DIYANET TV",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "02640e2fcbae96b9b0c91eee2d700a3a8cd8d2f0dfafc7db977df2d61fef8a32",
+      "publisher_page": "https://www.diyanet.tv/canli-izle",
+      "logo_url": "https://www.diyanet.tv/Diyanet-Theme/images/logo.png",
+      "logo_sha256": "420b8769ff21deecc195828a7df129d49f95f8ef8602b9cd326cfe75849061ee",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "c8f4b2363f8aec1bdcb7ff61a3509e408559ca03d55ff5d6a133e26d4af85ef5": {
+      "name": "DMAX",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "f88f881fbc1dae48d4b5106304809a6a330a81a76b7286ed09c8c6e436978d63",
+      "publisher_page": "https://www.dmax.com.tr/canli-izle",
+      "logo_url": "https://www.dmax.com.tr/img/logo.svg",
+      "logo_sha256": "44c74d6ecd74e8bff640b7dd402835c3d211fe5ddc5d7399f9b43f24a3012db1",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "686edb1edd56583d8c167fdf593e9659da98a43ab55355ca8229620f8a75ae61": {
+      "name": "SÖZCÜ TV YOUTUBE",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "4fd45b1a278b3f1829c510150346dcedbbe3af9f95cba8b8765198fbeb754988",
+      "publisher_page": "https://www.szctv.com.tr/canli-yayin-izle",
+      "logo_url": "https://www.szctv.com.tr/lib/img/logo.png",
+      "logo_sha256": "bbfa8861b06a9d4cb36693fda8b558086c65733338b8bcdd262ab2001bc40840",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "a900d36eda904fa376c3e7d895eb846171fc87dccf3c1d751e0c4689e9d9ca50": {
+      "name": "TRT SPOR (720P)",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "9f4960fa7af53816db5f02a5b9e95e3009c680d0ec392d0a09c2462dae864188",
+      "publisher_page": "https://www.trt.net.tr/kurumsal/logolar",
+      "logo_url": "https://www.trt.net.tr/_nuxt/img/trt-spor-televizyon-kanali.0fcf904.png",
+      "logo_sha256": "1e5d8afd21f8273ecd1008ef93fc2de1757f37659035a78286e8365ba0efb21d",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "78f1d2881cbc67a80f91abeb75e149545fa5fd20e3deb79faab445135250f0f5": {
+      "name": "Ictimai TV",
+      "country": "AZ",
+      "languages": [
+        "aze"
+      ],
+      "url_sha256": "26ba87952d7540ab69058e831c177d05036a1751d40d20b1aaeadd76be9fe951",
+      "publisher_page": "https://itv.az/",
+      "logo_url": "https://itv.az/assets/favicon/apple-touch-icon.png",
+      "logo_sha256": "818cf2326a9c6e24693c80958c202eb1b7a966cb862bad945adf4beef002879a",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "c250cb28cb819a1a0f1afcf9d6c7f8e0b7597eadfdb60e0b0b2492a08ad49144": {
+      "name": "BIZ Cinema (720p) [TEST]",
+      "country": "UZ",
+      "languages": [
+        "uzb"
+      ],
+      "url_sha256": "350497285a3b27f142e03a7a9020bcd077f5b4fc793d06fbfe7e3f5acd85e015",
+      "publisher_page": "https://biztv.uz/",
+      "logo_url": "https://biztv.uz/static/media/biz-cinema.286b83dc.png",
+      "logo_sha256": "a18bd0f2840fa22f52fe61a98e585118f4345d1b166e87de7af824d9f60bc65f",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "c0c1f96addb6f83384682880adcb55a807881fcd0c9ff506708cd9434622d61a": {
+      "name": "BIZ TV (720p) [TEST]",
+      "country": "UZ",
+      "languages": [
+        "uzb"
+      ],
+      "url_sha256": "76cd1dc13cfb4008e363d8ee308f2f9c62c759944afee2be0f40e75026562da4",
+      "publisher_page": "https://biztv.uz/",
+      "logo_url": "https://biztv.uz/static/media/logo.5f993187.png",
+      "logo_sha256": "4789ccd8e03e045676276e2d37ed4fda6fac9f4b786a266a6bf19b5f72b6c37e",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "c9eb2d105257104bd2e846fceb72d3168e1da29f38aff55668b7d32bac40f6d1": {
+      "name": "24 TV HD",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "3934636a99679f9898192f7ee37b2688ec3ab0ac43af917aecc3156fc86d1cd1",
+      "publisher_page": "https://www.yirmidort.tv/canli-yayin",
+      "logo_url": "https://www.yirmidort.tv/assets/televizyon/img/logo.png",
+      "logo_sha256": "cb417a306050c679a47244afdd43bf0df236b0df0a3f08b2baff1e512cb63c87",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "85756835153c8cced87fbeb4ef23ba1960ee06847492639f7a8bb8366ab8a659": {
+      "name": "CIFTCI TV",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "b5c98c24c3e47b44d78ddfd164ecb648bcbd1dd2b8b2b1283427724ebfb47178",
+      "publisher_page": "https://www.ciftcitv.com/",
+      "logo_url": "https://www.ciftcitv.com/assets/images/logo_dark.svg",
+      "logo_sha256": "6b7d4f67997ac2c990c365b1274688f91b4ebeaa5f31ac44ff2799ab08f588cd",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "5947d99b3b7bd262131282c82101f9cb013696bf3e2430b92a8434863f18606d": {
+      "name": "ÇİFTÇİ TV",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "0d7daf8f353d6e6d4d424c9fb6379dcf0276426833a7db0868cd4f0c3b98d6a0",
+      "publisher_page": "https://www.ciftcitv.com/",
+      "logo_url": "https://www.ciftcitv.com/assets/images/logo_dark.svg",
+      "logo_sha256": "6b7d4f67997ac2c990c365b1274688f91b4ebeaa5f31ac44ff2799ab08f588cd",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "27120a4b959c650897aaf3e4eef19ed26b1bf430372ca75e9a0f55a12fcc692b": {
+      "name": "DOST HD TV",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "40f58fdad6ce57201b981f8d26793949edd8cebf6e772da0095744982c2a9d36",
+      "publisher_page": "https://dosttv.com/canli-yayin",
+      "logo_url": "https://dosttv.com/img/640/branding/01M6167C6NT5XZT09X3XH92WTS.png",
+      "logo_sha256": "750551b55047b796b9abc2022e0d5b1b0fd9b5924b9347805271187f66b098d0",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "9747eae7aaf30b67ec529ca723dd8f5a214e2179fe641bd646ab0ac9d38ce3c8": {
+      "name": "DOST TV",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "85f07e796e73f10bdd819db77c72e1b332f1ae0644b0d466f3727ea6a503451c",
+      "publisher_page": "https://dosttv.com/canli-yayin",
+      "logo_url": "https://dosttv.com/img/640/branding/01M6167C6NT5XZT09X3XH92WTS.png",
+      "logo_sha256": "750551b55047b796b9abc2022e0d5b1b0fd9b5924b9347805271187f66b098d0",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "67d8b9dde95de5ef681c1b04336efba4e9721d7b991c45441d52c11eeba62777": {
+      "name": "ILKE TV",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "fd0c2aa03fff0e8c507675739b69583f7bacb2b9f88605f22ad4bb95baf2bbba",
+      "publisher_page": "https://ilketv.com.tr/canli-yayin/",
+      "logo_url": "https://ilketv.com.tr/wp-content/uploads/2024/06/logo.png",
+      "logo_sha256": "8d74c2b4e8403ea6446d5bd77652040cea827f1eebf93524dace0fee5b3fd7bd",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "191e3ccb345f3a2ab67fdb0cc4895280d9ecc32a5baa3a3b8d622dcc89aa9053": {
+      "name": "KANAL B",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "ff2a881b980d48c0f0f3182d263cf6563a266e0ecdb149fd9d4a6f1c33bca7e4",
+      "publisher_page": "https://www.kanalb.com.tr/",
+      "logo_url": "https://www.kanalb.com.tr/assets/images/logo/1683624355Kanal_B_logosu.png",
+      "logo_sha256": "a1b547239d37b250cdfaca4142d780cf06bd526f7cd11556898197734a3928c6",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "8edc06d730658b205b5386426827e792f58df0cdcd4b6a5c5ffbc1a507c62c77": {
+      "name": "LALEGUL TV",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "d061bb7d0b8d28255f828770ca6ffb77263b7e65234b395ca6e7fef4927f02e0",
+      "publisher_page": "https://lalegultv.com.tr/canli-tv",
+      "logo_url": "https://lalegultv.com.tr/images/lalegul_logo@2x.png",
+      "logo_sha256": "76ba50b72d84b48158b18d8d7f24bd0c3a3c272695b46ca881b297f0a5ea0721",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "0b0187df38c8e12fa25745e712032f581f7864fcd06b90733e986ca3af18400a": {
+      "name": "MELTEM TV",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "0037344a8fe94cf61611dbbd6a636932f1ff52c4792d074a71154fd640293274",
+      "publisher_page": "https://meltemtv.com.tr/canli-yayin",
+      "logo_url": "https://meltemtv.com.tr/uploads/logo.png",
+      "logo_sha256": "7f99a0aec9a62b0dfb524a5b3ac63321256908d86d58ffe11db7f25d9717f3be",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "1faa0ee303097d952c98be01c82a7c19dcf8ede36467a903cc37dd89dc8ec181": {
+      "name": "NR 1 TURK",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "87a943a4568ab0634674f087e31833a5f86f5214b1b9bdc1a5f9defda963f984",
+      "publisher_page": "https://www.numberone.com.tr/",
+      "logo_url": "https://www.numberone.com.tr/wp-content/uploads/2015/12/turk-tv-logo.jpg",
+      "logo_sha256": "06360cba41a8f79add5b27bc03f8e53a8ab6e5fe3446cbdfae1abb88dfc16343",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "7ab274fff6f4c3aa0228b6bc1fb95af769fab433228db37d05b9258852455329": {
+      "name": "NUMBER 1 TV",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "26e0108d385da8f9bf116fb7831e54e10fd4be81fdc7a12174bd0bcd681b8360",
+      "publisher_page": "https://www.numberone.com.tr/",
+      "logo_url": "https://www.numberone.com.tr/wp-content/uploads/2015/12/nr1-tv-logo.jpg",
+      "logo_sha256": "56fd73f4f7d9c990a19369f94083e113e2fe0a423545f9c2c9adb4b70af5b12a",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "95f464664e588000a218c5b29eba72ce935a03bfa61511961e4d3a5ff33ee803": {
+      "name": "SEMERKAND TV",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "281cf3bd3dedd57b6c34b4b1e3073b880d6f525265c69b2b6c31d889c187bafd",
+      "publisher_page": "https://www.semerkandtv.com.tr/canli-yayin",
+      "logo_url": "https://www.semerkandtv.com.tr/Content/img/logo.png",
+      "logo_sha256": "e1dd997be0d7fa6e6c0e4e9dd1cabf7e18d0bba68d9629de2cfe87da32738503",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "06dddf8efad9ab1e978dfb651f9196b5899192ca1d599b6ca03b99e6dd5f089d": {
+      "name": "YOL TV",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "ef9d2c1fe562005d230fa27e3599aacf89278bb7ff075324dcf21b5ffbcdf882",
+      "publisher_page": "https://www.yoltv.com/",
+      "logo_url": "https://www.yoltv.com/wp-content/uploads/2025/02/yol-logo-png.webp",
+      "logo_sha256": "63451db5c103aaa6d40024d81aa11b2b452bfeb3430a3331c9a53df437775c89",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "e9af37213163912b5f47167d3d86e2b60fdc0c390dfe98c3898e13856b1a521a": {
+      "name": "24 TV",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "2f7b7edefb1a5153e44cc176a6b9d876da62beb8f363564731d3864c668ef567",
+      "publisher_page": "https://www.turkmedya.com.tr/",
+      "logo_url": "https://www.turkmedya.com.tr/assets/img/logo/logo_24tv.png",
+      "logo_sha256": "2314d82845b7467d82568a5050291006c2a0082d7907a2cf2d4eb8e79ab8a146",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "09b81f90a8974c31c6dca2b45dfbf66011b758fc57ba6379bcc5ba5f5dcffea5": {
+      "name": "EURO D",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "9123aba03b3146be669688b9f9368b3774cf9ec423153358a619f1014e3d145f",
+      "publisher_page": "https://eurod.kanald.com.tr/",
+      "logo_url": "https://eurod.kanald.com.tr/assets/img/logo.v5.png",
+      "logo_sha256": "8417b01da255b49dbeebb4b91c9242bcff9d37ad4f4e4bc98a246942252054db",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "a2e0936f61f5f998b2d7d280bfcd21282b53c8bb10551fc2cbf6438785364638": {
+      "name": "EURO D",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "56d9c38f091d9365d2f433bfaa0c0fed2b7fb9cdad7dc5765a059f6cd7516beb",
+      "publisher_page": "https://eurod.kanald.com.tr/",
+      "logo_url": "https://eurod.kanald.com.tr/assets/img/logo.v5.png",
+      "logo_sha256": "8417b01da255b49dbeebb4b91c9242bcff9d37ad4f4e4bc98a246942252054db",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "4a638c17ff5b54158b42f869a624ac49c9d78e95f725f3bdc5a3cb023a9d013d": {
+      "name": "EUROSTAR",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "f02c2291c77b1fb57254e33015db9fa357d34063c9c7a8da971a3ba71af4385d",
+      "publisher_page": "https://www.eurostartv.com.tr/",
+      "logo_url": "https://www.eurostartv.com.tr/img/logo.png",
+      "logo_sha256": "22493eadfb74ca9aca8e218ef876a4ce17086fc37ec36d64a555c8affec3ca58",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "f16b3db2a3ac80ca1bdf6eadfb279390f2bf14f67e95f97f3ab85c0bd589b168": {
+      "name": "HT SPOR",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "2ac2082264643c433841a27dd05b609648a3c566831afdeccab9b65c5bf2f8ca",
+      "publisher_page": "https://www.htspor.com/",
+      "logo_url": "https://www.htspor.com/images/manifest/social-share-logo.png",
+      "logo_sha256": "57784e12bdddfe7b44b7029dbc18e04942c7effa8f0e00be46f3897dd4422590",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "9c60d8cd7613f345fe432c68b2c30770b78d9298923e488aafc28fbcf8435703": {
+      "name": "SPORTS TV",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "2b57312ca873439b1a2083ffe91ffcadb6be0d62ee614c80a316ec2f69d142da",
+      "publisher_page": "https://www.sportsnet.com.tr/sportstv",
+      "logo_url": "https://www.sportsnet.com.tr/img/logo_sportstv_large.png",
+      "logo_sha256": "a0676ffe692cea7455360630d5571d0cb063c93edd6b0cbe36a99f3c63ec019c",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "a655e930dd7ffe1f5926c26543c9485ca23f1bad693a2cacf96f78afdd0fb17a": {
+      "name": "SPORTS TV",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "c5a44c88ba0c752f9a365973e78fe0c630ecdd11e51dfae35495f0871d8f70d8",
+      "publisher_page": "https://www.sportsnet.com.tr/sportstv",
+      "logo_url": "https://www.sportsnet.com.tr/img/logo_sportstv_large.png",
+      "logo_sha256": "a0676ffe692cea7455360630d5571d0cb063c93edd6b0cbe36a99f3c63ec019c",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "68e78589c3f85817614dfdb66499304b34d062b77b405afd1a451edd6c4e2e1c": {
+      "name": "SPORTS TV (720P) [GEO-BLOCKED]",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "0308ca62163f1083acdb27283cefd2543c028850cc15efc2cb040f10dc6cfe50",
+      "publisher_page": "https://www.sportsnet.com.tr/sportstv",
+      "logo_url": "https://www.sportsnet.com.tr/img/logo_sportstv_large.png",
+      "logo_sha256": "a0676ffe692cea7455360630d5571d0cb063c93edd6b0cbe36a99f3c63ec019c",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "9d310f75c677534b05cfdba369eb68d36b25be0e23f7291e8c0e72cd3926e83d": {
+      "name": "TLC",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "800286c3dab081134375ee1d121e0074164bdc75a8f14f403ebf67c2bf022aa2",
+      "publisher_page": "https://www.dmax.com.tr/",
+      "logo_url": "https://www.dmax.com.tr/img/logo-tlc.png",
+      "logo_sha256": "cc381081ace166d5aec054245657bbfb85ef2246c2ba907c9b0d519c46113d64",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "ff08aa1012a7dba8cfa6327037e924b0385d9599dc59fa09233c2512d03f4aea": {
+      "name": "TLC YENI YEDEK ADAY",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "4119cfbe529ccafce60bb42e6596e5a1cc9b850222dc032063a234296c910c11",
+      "publisher_page": "https://www.dmax.com.tr/",
+      "logo_url": "https://www.dmax.com.tr/img/logo-tlc.png",
+      "logo_sha256": "cc381081ace166d5aec054245657bbfb85ef2246c2ba907c9b0d519c46113d64",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "9c65585fa34ad824ecfc865b005d032b91c224fd396af7f3fca4442f40e9b0e7": {
+      "name": "TV DEN",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "fcc52062205039940facabf76a189537240b95491a281e9571d0c075ffb3e998",
+      "publisher_page": "https://tvden.com.tr/",
+      "logo_url": "https://tvden.com.tr/media/denge/TUolmqfbupYWUDOymOenfreAjISJQPJZMLIXrvbXshdupHCh.png",
+      "logo_sha256": "7d377ce9bb36ac001e1a20acdfed06e5add108a4991b30ec5d31e41289c7a9ff",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "0110bce4268559618c6d18ea10da8968a41fa3ba24249394e9a415c594160692": {
+      "name": "TV4",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "6125790aaff74e0d5c6242597e7b232d167d3c8aab73e4b397de3f1777fe994b",
+      "publisher_page": "https://www.turkmedya.com.tr/",
+      "logo_url": "https://www.turkmedya.com.tr/assets/img/logo/logo_tv4_yeni_2.png",
+      "logo_sha256": "39e171555dc3d7fcc125b08cc2c428bcb64388bf080a1cba754e93aefc845682",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "5cb361deea6c354518143ee10ae52444c04c74c4b48c9a98f99037c1575db045": {
+      "name": "Aqjaiyq (576p)",
+      "country": "KZ",
+      "languages": [
+        "kaz"
+      ],
+      "url_sha256": "444b65ec601bd7f0b356e6715bcada2a02e6bf3e23b05afad57f5ab6eec6710f",
+      "publisher_page": "https://aqjaiyqtv.kz/kz/live",
+      "logo_url": "https://aqjaiyqtv.kz/assets/images/aqjaiyqtvbig.png",
+      "logo_sha256": "73e304fd2fc9333b33d1ba7a6dca5de09e46620833256a02450077a5a9524451",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "8118646526f300c1158a8d2a4a54b1d59db23358ff32a95d05574abac98e87df": {
+      "name": "Aqtobe (576p)",
+      "country": "KZ",
+      "languages": [
+        "kaz"
+      ],
+      "url_sha256": "63c14da0fde5f13218ac26802b0f76ef99c3276752da41778c1075d3f86f3449",
+      "publisher_page": "https://aqtobetv.kz/kz/live",
+      "logo_url": "https://aqtobetv.kz/assets/images/aqtobetvbig.png",
+      "logo_sha256": "7d5d7577fc9be7a05aa34c2692440bf08a9c7b3076de066cbb50f914556893fd",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "673e0492b9c45563422f0ef65ba948721311d6c1e6ee9ffda6abd2fe481248af": {
+      "name": "Atyray (720p)",
+      "country": "KZ",
+      "languages": [
+        "kaz"
+      ],
+      "url_sha256": "caffda0b402a6e58a048c86ba25a395f7f55b79c93475cff77b50d63980fb22d",
+      "publisher_page": "https://atyrautv.kz/kz/live",
+      "logo_url": "https://atyrautv.kz/assets/images/atyrautvbig.png",
+      "logo_sha256": "c541ab1313592566b5c633a82f7c19b97a6284faa6fc351ba30fa6cd8a3f543d",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "13682621657ac08a91fc392bf420837a6ee8b02db0ad00155632b2d1afbe116f": {
+      "name": "Ertis (1080p)",
+      "country": "KZ",
+      "languages": [
+        "kaz"
+      ],
+      "url_sha256": "4a7679a990808afe1accf9f36cdda5e2b96989ede2b7b633d1c9d023c2ca7d24",
+      "publisher_page": "https://ertistv.kz/kz/live",
+      "logo_url": "https://ertistv.kz/assets/images/ertistvbig.png",
+      "logo_sha256": "bc8ae9bca4848c0ce849d79a26337c15e3ada3258306ceaaf38378ab388e44e8",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "14fdaa3943b732d53fdd8eac2500f2f3b41e105cf957b34060baf2be4b309784": {
+      "name": "Kokshe (720p)",
+      "country": "KZ",
+      "languages": [
+        "kaz"
+      ],
+      "url_sha256": "8e66c0e557d0e05089669ae064d9409322f9add0e5aaee68269acdcae29e783e",
+      "publisher_page": "https://kokshetv.kz/kz/live",
+      "logo_url": "https://kokshetv.kz/assets/images/kokshetvbig.png",
+      "logo_sha256": "f067f374678fbcd67cb67012a2d7701337f638182dcd67e91c886cd4c2183043",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "4ea776a207589858e6e7a4b71a6985ccc62737ac4509d3a63ac36b151bee65f8": {
+      "name": "Qostanai (576p)",
+      "country": "KZ",
+      "languages": [
+        "kaz"
+      ],
+      "url_sha256": "a44c094a0440669dcdb942b2c016068f519d153537dc97fe40cbad70b29822fa",
+      "publisher_page": "https://qostanaitv.kz/kz/live",
+      "logo_url": "https://qostanaitv.kz/assets/images/qostanaitvbig.png",
+      "logo_sha256": "2a1374b0a0fffd4575633dffb5e36162af1fe03f04cac5eb8777d9fc0b7ba5a3",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "8560e2b55c79c406436e45301c7db939a39a49e7e37b810fec307475279f5b1c": {
+      "name": "Qyzyljar (720p)",
+      "country": "KZ",
+      "languages": [
+        "kaz"
+      ],
+      "url_sha256": "5b6495655a1aa632989c627e9c3b7b0aaa2547ebe7070f5628695ff30a45472c",
+      "publisher_page": "https://qyzyljartv.kz/kz/live",
+      "logo_url": "https://qyzyljartv.kz/assets/images/qyzyljartvbig.png",
+      "logo_sha256": "9561ee8a8ee9ccfe49186361569a52234edeba30b2f2a673ef5c8b026b7a910c",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "6926e505d0d9096d0b07c085859dae6772c4e4e356f654bf25e02cd720790dfe": {
+      "name": "Saryarqa (720p)",
+      "country": "KZ",
+      "languages": [
+        "kaz"
+      ],
+      "url_sha256": "008593810c33ceac9ab5cde748e63ad823f9d43dde42dd42e7207a2ce9bb8222",
+      "publisher_page": "https://saryarqatv.kz/kz/live",
+      "logo_url": "https://saryarqatv.kz/assets/images/saryarqatvbig.png",
+      "logo_sha256": "91a7e11c5d3848dbd448c93ade603d7e95c10ce01c41436bb2335c5d270e2af0",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "b796d5154ccc5953b6fbc25a48d67d9a617775f06f8022490308249fad27d05c": {
+      "name": "Qyzylorda (720p)",
+      "country": "KZ",
+      "languages": [
+        "kaz"
+      ],
+      "url_sha256": "0653237fd229f4c2495e5cf1439c15a385d3b41dbe3b797e14690268d9a29e91",
+      "publisher_page": "https://qyzylordatv.kz/kz/live",
+      "logo_url": "https://qyzylordatv.kz/assets/images/qyzylordatvbig.png",
+      "logo_sha256": "be52dd7fa4fa8fb035e588fa557128bc10ce9c6b653ef6eaaacbcbc967c03abf",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "c44a74540160b08af50154d9a90c27fb1d9ddb550f56d60dca05240121b2731e": {
+      "name": "Ontustik (360p)",
+      "country": "KZ",
+      "languages": [
+        "kaz"
+      ],
+      "url_sha256": "ab609a8c759e3f4976b902a3a7edd223fedd25006bebd1c3dba1fc1bf7650f4c",
+      "publisher_page": "https://ontustiktv.kz/kz/live",
+      "logo_url": "https://ontustiktv.kz/assets/images/ontustiktvbig.png",
+      "logo_sha256": "e41bebda527a470172d296207b17f02a479c96985bccbe5fa953d6c3fca8ace2",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "c45a938a17147faaf7f9665df513cd345b6d84a501af010f40534cecf69fe343": {
+      "name": "NUMBER 1 TV (720P)",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "6d2f88914850dacffc40a770754436be9f2b64c74c2c99492eb417c0dfcd7795",
+      "publisher_page": "https://www.numberone.com.tr/",
+      "logo_url": "https://www.numberone.com.tr/wp-content/uploads/2015/12/nr1-tv-logo.jpg",
+      "logo_sha256": "56fd73f4f7d9c990a19369f94083e113e2fe0a423545f9c2c9adb4b70af5b12a",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "ae1bed2b635a728752f859663bfed5f176bb1d521fb6b20e34dc68ee22c3f51a": {
+      "name": "TV 41 (720P) [NOT 24/7]",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "f4de5bbd0afaa4bd693b141cf2f9739bc3cd865d4f2a601ca60c407930433654",
+      "publisher_page": "https://www.tv41.com.tr/",
+      "logo_url": "https://www.tv41.com.tr/wp-content/uploads/2024/01/footer_logo.png",
+      "logo_sha256": "37506db7d0c94a566a6fe6210ded0652212d76e7076b292630279b603e0544c7",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "91866c0c4c132a67ab942c678a994da2e019c42354cbbc4ea78f16b85b739888": {
+      "name": "TV 41 (720P) [NOT 24/7]",
+      "country": "TR",
+      "languages": [
+        "tur"
+      ],
+      "url_sha256": "6d8d38503d1f8453fcf920a833a56abd0a75586d9786f45930fea19632b1d3af",
+      "publisher_page": "https://www.tv41.com.tr/",
+      "logo_url": "https://www.tv41.com.tr/wp-content/uploads/2024/01/footer_logo.png",
+      "logo_sha256": "37506db7d0c94a566a6fe6210ded0652212d76e7076b292630279b603e0544c7",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "2912e143cbb7f283a274f8769f5da8604c90d308445582716b00e82d5d030010": {
+      "name": "Astana TV (576p)",
+      "country": "KZ",
+      "languages": [
+        "kaz"
+      ],
+      "url_sha256": "d0b7765186937334a310c2d3ef2f6f44e520d9470fe858ac2bf9d310a61214b1",
+      "publisher_page": "https://astanatv.kz/ru/goszakup",
+      "logo_url": "https://astanatv.kz/build/static/astanatv-logo.png",
+      "logo_sha256": "49a7d91dcbdf763af3901aa2e90b5fe8ee9c850f6f7c2fdf556646559d2c50bb",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    }
+  }
+}

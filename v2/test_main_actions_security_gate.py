@@ -10,6 +10,93 @@ def fixture(events="  workflow_dispatch:\n", perms="  contents: read\n",
     return "name: test\non:\n"+events+"permissions:\n"+perms+"jobs:\n  verify:\n"+job
 
 class MainActionsGateTests(unittest.TestCase):
+    def test_national_combined_copy_sort_preserves_other_records(self):
+        from main_actions_security_gate import safe_national_copy
+        from channel_command_engine import operate
+        from playlist_parts_manager import split_records, checksum
+        from test_channel_command_engine import SAMPLE
+        raw = SAMPLE.replace(b'#EXTM3U\n', '#EXTM3U\n#EXTINF:-1 group-title="ULUSAL-HEPSİ (1)",Z Existing\nhttps://sample.test/national\n'.encode())
+        request = "OWNER_DIRECT_COMMAND: copy and sort"
+        out, _, _ = operate(raw,dict(action="copy",source="HABER",target="ULUSAL-HEPSİ",channels=["News B","News A"],sort_after=True,request=request,expected_sha256=checksum(raw)))
+        old, new = split_records(raw)[1], split_records(out)[1]
+        spec = dict(request=request,channels=["News B","News A"])
+        self.assertTrue(safe_national_copy(old,new,spec))
+        self.assertFalse(safe_national_copy(old,new[:-1],spec))
+        self.assertFalse(safe_national_copy(old,new,dict(spec,channels=["Wrong","News A"])))
+
+    def test_national_copy_gate_exact_active_append(self):
+        from main_actions_security_gate import safe_national_copy
+        from channel_command_engine import operate
+        from playlist_parts_manager import split_records, checksum
+        from test_channel_command_engine import SAMPLE
+        raw = SAMPLE.replace(b'#EXTM3U\n', '#EXTM3U\n#EXTINF:-1 group-title="ULUSAL-HEPSİ (1)",Existing\nhttps://sample.test/national\n'.encode())
+        out, _, _ = operate(raw,dict(action="copy",source="HABER",target="ULUSAL-HEPSİ",channels=["News A"],expected_sha256=checksum(raw)))
+        old, new = split_records(raw)[1], split_records(out)[1]
+        spec = dict(request="OWNER_DIRECT_COMMAND: copy News A",channels=["News A"])
+        self.assertTrue(safe_national_copy(old,new,spec))
+        self.assertFalse(safe_national_copy(old,new[:-1],spec))
+        self.assertFalse(safe_national_copy(old,new,dict(spec,channels=["Wrong"])))
+
+    def test_bein_iz_exact_archive_consolidation(self):
+        from main_actions_security_gate import safe_exact_bein_iz_archive_copy_removal
+        def row(group, name="BEIN IZ HD TR", url="selected"):
+            return f'#EXTINF:-1 group-title="{group}",{name}\nhttps://example.invalid/{url}\n'.encode()
+        retain = row("TÜRK ARŞİVİ (1)")
+        variant = row("BELGESEL (2)", url="alternate")
+        other = row("YEDEKLER (2)", name="Other")
+        foreign = row("YABANCI ARŞİVİ (1)", url="different")
+        old = [row("BELGESEL (2)"), variant, row("YEDEKLER (2)"), other, retain, foreign]
+        result = [variant.replace(b"(2)", b"(1)"), other.replace(b"(2)", b"(1)"), retain, foreign]
+        self.assertTrue(safe_exact_bein_iz_archive_copy_removal(old, result))
+        self.assertFalse(safe_exact_bein_iz_archive_copy_removal(old, result[:-1]))
+        self.assertFalse(safe_exact_bein_iz_archive_copy_removal(old, result[:2] + [foreign, foreign]))
+        self.assertFalse(safe_exact_bein_iz_archive_copy_removal(old, result[:1] + [other] + result[2:]))
+        self.assertFalse(safe_exact_bein_iz_archive_copy_removal(old, [result[1], result[0]] + result[2:]))
+        self.assertFalse(safe_exact_bein_iz_archive_copy_removal(old[:2] + [row("YEDEKLER (2)", url="alternate")] + old[3:], result))
+
+    def test_exact_cgtn_duplicate_removal_preserves_foreign_copy_and_all_other_records(self):
+        from main_actions_security_gate import safe_exact_cgtn_archive_copy_removal
+        def row(group, name, url):
+            return f'#EXTINF:-1 group-title="{group}",{name}\nhttps://example.invalid/{url}\n'.encode()
+        group = "TÜRK ARŞİVİ (31)"
+        others = [row(group, f"Channel {i}", i) for i in range(29)]
+        cgtn = row(group, "CGTN DOCUMENTARY 576P SD", "cgtn")
+        foreign = row("YABANCI ARŞİVİ (1)", "CGTN DOCUMENTARY 576P SD", "cgtn")
+        old = others + [cgtn, cgtn, foreign]
+        new = [r.replace(b"(31)", b"(29)") for r in others] + [foreign]
+        self.assertTrue(safe_exact_cgtn_archive_copy_removal(old, new))
+        self.assertFalse(safe_exact_cgtn_archive_copy_removal(old, new[:-1]))
+        self.assertFalse(safe_exact_cgtn_archive_copy_removal(old, new[:-1] + [foreign.replace(b"/cgtn", b"/changed")]))
+        self.assertFalse(safe_exact_cgtn_archive_copy_removal(old[:-1] + [foreign.replace(b"/cgtn", b"/changed")], new))
+        self.assertFalse(safe_exact_cgtn_archive_copy_removal(old, [new[1], new[0]] + new[2:]))
+
+    def test_exact_kanal7_name_can_only_change_its_display_suffix(self):
+        from main_actions_security_gate import safe_exact_kanal7_turknet_name
+        other = b'#EXTINF:-1 group-title="HABER (1)",Other\nhttps://example.invalid/other\n'
+        old = '#EXTINF:-1 tvg-name="Kanal 7" group-title="YEDEKLER (1)",09.KANAL 7 TÜRKNET\nhttps://example.invalid/stream\n'.encode()
+        new = old.replace(",09.KANAL 7 TÜRKNET".encode(), b",KANAL 7")
+        self.assertTrue(safe_exact_kanal7_turknet_name([other, old], [other, new]))
+        for candidate in ([new, other], [other, new.replace(b"/stream", b"/changed")],
+                          [other, new.replace(b'tvg-name="Kanal 7"', b'tvg-name="KANAL 7"')],
+                          [other, new.replace(b",KANAL 7", b",KANAL 7 720P")],
+                          [other.replace(b",Other", b",Renamed"), new]):
+            self.assertFalse(safe_exact_kanal7_turknet_name([other, old], candidate))
+        self.assertFalse(safe_exact_kanal7_turknet_name([old.replace(b"YEDEKLER", b"HABER")],
+                                                     [new.replace(b"YEDEKLER", b"HABER")]))
+
+    def test_exact_kanal7_logo_preserves_every_other_byte(self):
+        from main_actions_security_gate import safe_exact_kanal7_turknet_logo
+
+        old = '#EXTINF:-1 group-title="ULUSAL",09.KANAL 7 TÜRKNET\nhttps://example.invalid/stream\n'.encode()
+        logo = b' tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/kanal-7-tr.png"'
+        new = old.replace(b",09.", logo + b",09.")
+        other = b'#EXTINF:-1,Other\nhttps://example.invalid/other\n'
+        self.assertTrue(safe_exact_kanal7_turknet_logo([old, other], [new, other]))
+        self.assertFalse(safe_exact_kanal7_turknet_logo([old, other], [other, new]))
+        self.assertFalse(safe_exact_kanal7_turknet_logo([old], [new.replace(b"/stream", b"/changed")]))
+        self.assertFalse(safe_exact_kanal7_turknet_logo([old], [new.replace(b"kanal-7-tr.png", b"alternate.png")]))
+        self.assertFalse(safe_exact_kanal7_turknet_logo([old], [new.replace(b"09.", b"10.")]))
+
     def test_production_gate_uses_dynamic_owner_archive_counts(self):
         from main_actions_security_gate import ROOT, GATE
         workflow = (ROOT / ".github/workflows" / GATE).read_text(encoding="utf-8")
@@ -34,6 +121,14 @@ class MainActionsGateTests(unittest.TestCase):
         untrusted = source.replace("    branches: [main, 'command/ibo-*']", "    branches: [main, unsafe]")
         self.assertIn("PARTS_BUILD_UNAPPROVED_TRIGGER",
                       audit_one(PARTS_BUILD, untrusted))
+
+    def test_owner_aliases_are_allowed_on_command_branch(self):
+        from main_actions_security_gate import ROOT, PARTS_BUILD, audit_one
+        source = (ROOT / ".github/workflows" / PARTS_BUILD).read_text(encoding="utf-8")
+        self.assertIn('"recount", "add", "restore"', source)
+        self.assertEqual(audit_one(PARTS_BUILD, source), [])
+        self.assertIn("PARTS_BUILD_COMMAND_BRANCH_VALIDATION_CHANGED",
+                      audit_one(PARTS_BUILD, source.replace('"recount", "add", "restore"', '"recount"')))
 
     def test_single_pr_command_branch_requires_owner_and_sha_preflight(self):
         from main_actions_security_gate import ROOT, PARTS_BUILD
@@ -65,10 +160,10 @@ class MainActionsGateTests(unittest.TestCase):
     def test_backup_display_cleanup_is_strictly_name_only(self):
         from main_actions_security_gate import safe_backup_display_rename
         old = '#EXTINF:-1 group-title="🗂️ YEDEKLER (2)",Sözlü TV (1080p) [TEST]\nhttps://sample.test/tv\n'.encode()
-        new = '#EXTINF:-1 group-title="🗂️ YEDEKLER (2)",SÖZLÜ TV 1080P FHD\nhttps://sample.test/tv\n'.encode()
+        new = '#EXTINF:-1 group-title="🗂️ YEDEKLER (2)",SÖZLÜ TV 1080P\nhttps://sample.test/tv\n'.encode()
         self.assertTrue(safe_backup_display_rename([old], [new]))
         self.assertFalse(safe_backup_display_rename([old], [new.replace(b"/tv", b"/other")]))
-        self.assertFalse(safe_backup_display_rename([old], [new.replace(b"FHD", b"HD")]))
+        self.assertFalse(safe_backup_display_rename([old], [new.replace(b"1080P", b"1080P FHD")]))
         self.assertFalse(safe_backup_display_rename([old], [old]))
 
     def test_category_reorder_counts_are_not_deleted(self):
@@ -88,7 +183,17 @@ class MainActionsGateTests(unittest.TestCase):
                 "      - run: "+command+"\n      - name: Upload prepared proposal for connector review")
             self.assertTrue(audit_one(OFFLINE_CI,altered))
         self.assertIn("CI_PUBLISHER_FORBIDDEN",audit_one(OFFLINE_CI,
-            source+"\n# V2_PLAYLIST_PUBLISH_TOKEN\n"))
+            source.replace("name: Offline CI", "name: Offline CI\n# V2_PLAYLIST_PUBLISH_TOKEN", 1)))
+
+    def test_stage2_publisher_retired(self):
+        from main_actions_security_gate import ROOT, OFFLINE_CI
+        source=(ROOT/".github/workflows/ci.yml").read_text(encoding="utf-8")
+        for job in ("foreign-archive-plan", "foreign-archive-audit", "foreign-archive-wave-review",
+                    "stage2-owner-publication", "stage2-pinned-wave-materialization",
+                    "encrypted-foreign-audit", "encrypted-archive-materialization"):
+            self.assertNotIn("\n  "+job+":",source)
+        self.assertNotIn("schedule:",source)
+        self.assertEqual(audit_one(OFFLINE_CI,source),[])
 
     def test_manual_readonly_allowed(self):
         self.assertEqual(audit_one("v2-world-discovery.yml",fixture()),[])
@@ -155,6 +260,16 @@ class MainActionsGateTests(unittest.TestCase):
         writer = held.replace("  contents: read", "  contents: write")
         self.assertIn("WORKFLOW_HAS_WRITE_PERMISSION",
                       audit_one("full_autonomous_pipeline.yml", writer))
+
+    def test_owner_clear_discovery_exact_workflow(self):
+        from main_actions_security_gate import ROOT
+        source=(ROOT/".github/workflows/full_autonomous_pipeline.yml").read_text(encoding="utf-8")
+        self.assertEqual(audit_one("full_autonomous_pipeline.yml",source),[])
+        for changed in (source.replace("github.actor == 'Madsc55'","true"),
+                        source.replace("v2.owner_turkic_live","v2.full_autonomous_pipeline"),
+                        source.replace("contents: read","contents: write")):
+            self.assertNotEqual(changed,source)
+            self.assertIn("AUTONOMOUS_PIPELINE_SECURITY_HOLD_REQUIRED",audit_one("full_autonomous_pipeline.yml",changed))
 
     def test_685_retry_requires_explicit_security_hold(self):
         held = """name: YEDEKLER uncertain AV retry (SECURITY HOLD)
@@ -256,6 +371,169 @@ class ExactMcTvPairRemovalTest(unittest.TestCase):
         self.assertFalse(safe_exact_mc_tv_pair_removal(original, [a, c], hashes))
         self.assertFalse(safe_exact_mc_tv_pair_removal(original, after, hashes[::-1]))
         self.assertFalse(safe_exact_mc_tv_pair_removal(original, after, (hashes[0], hashes[0])))
+
+
+class OwnerPrefixPushTest(unittest.TestCase):
+    def test_exact_owner_prefix_suspended(self):
+        from main_actions_security_gate import ROOT, audit_one
+        source=(ROOT/".github/workflows/owner-turkic-prefix-live.yml").read_text(encoding="utf-8")
+        self.assertEqual(audit_one("owner-turkic-prefix-live.yml",source),[])
+        for changed in (source.replace("  workflow_dispatch:", "  workflow_dispatch:\n  push:\n    branches: [main]"),
+                        source.replace("contents: read","contents: write"),
+                        source.replace("${{ false }}","true"),
+                        source.replace("  workflow_dispatch:","  schedule:\n    - cron: '0 * * * *'\n  workflow_dispatch:")):
+            self.assertNotEqual(source, changed)
+            self.assertTrue(audit_one("owner-turkic-prefix-live.yml",changed))
+
+
+class ProvisionalMetadataAppendTests(unittest.TestCase):
+    def test_exact_append_and_exclusions(self):
+        import hashlib, json
+        from unittest.mock import patch
+        from main_actions_security_gate import safe_provisional_metadata_append
+        sha = lambda data: hashlib.sha256(data).hexdigest()
+        old = b'#EXTINF:-1 group-title="YEDEKLER (1)",Old\nhttps://example.invalid/old\n'
+        other = b'#EXTINF:-1 group-title="ANA ARSIV (1)",Archive\nhttps://example.invalid/archive\n'
+        extra = b'#EXTINF:-1 group-title="YEDEKLER (2)" x-av-status="UNVERIFIED",New\nhttps://example.invalid/new\n'
+        candidate = [old.replace(b"(1)",b"(2)"),extra,other]
+        locked = json.dumps({"retry_queue":[{"url_sha256":sha(str(i).encode())} for i in range(685)]}).encode()
+        quarantine = json.dumps({"entries":[{"url":"https://example.invalid/blocked/"+str(i)} for i in range(48)]}).encode()
+        proof = dict(added=1,deleted=0,live_tests=0,live_accepted=False,published=False,base_sha256="base",result_sha256="result",candidate_evidence=[dict(name="New",origin="TR",provider="github",url_sha256=sha(b"https://example.invalid/new"),record_sha256=sha(extra))])
+        spec = dict(base_sha256="base",result_sha256="result",channels=["New"])
+        self.assertFalse(safe_provisional_metadata_append([old,other],candidate,proof,locked,quarantine,spec))
+        real_sha = hashlib.sha256
+        def pinned(data=b""):
+            if data == locked:
+                from unittest.mock import Mock
+                return Mock(hexdigest=lambda:"b001bf48f07437e9ae67ed9f73b12ea9cfcab653523973435cf3b1cee3c31fcc")
+            return real_sha(data)
+        with patch("main_actions_security_gate.hashlib.sha256",side_effect=pinned):
+            self.assertTrue(safe_provisional_metadata_append([old,other],candidate,proof,locked,quarantine,spec))
+            self.assertFalse(safe_provisional_metadata_append([old,other],candidate[::-1],proof,locked,quarantine,spec))
+            self.assertFalse(safe_provisional_metadata_append([old,other],candidate[:-1],proof,locked,quarantine,spec))
+            bad = json.dumps({"entries":[{"url":"https://example.invalid/new"}]+[{"url":"https://example.invalid/blocked/"+str(i)} for i in range(47)]}).encode()
+            self.assertFalse(safe_provisional_metadata_append([old,other],candidate,proof,locked,bad,spec))
+            proof["candidate_evidence"][0]["origin"]="US"
+            self.assertFalse(safe_provisional_metadata_append([old,other],candidate,proof,locked,quarantine,spec))
+
+
+class OwnerPinnedPrefixCopyTests(unittest.TestCase):
+    def test_copy_only_eligible_unique_records_and_preserve_sources(self):
+        import hashlib
+        from main_actions_security_gate import build_pinned_prefix_copy
+        def rec(group,name,url,attrs=""):
+            return ('#EXTINF:-1 group-title="'+group+'"'+attrs+','+name+'\n'+url+'\n').encode()
+        old=rec("YEDEKLER (1)","Old","https://example.invalid/old")
+        group="YABANCI ARŞİVİ (6)"
+        good=rec(group,"TRT 1","https://example.invalid/tv")
+        radio=rec(group,"TRT Radyo","https://example.invalid/radio")
+        locked=rec(group,"TRT Haber","https://example.invalid/blocked")
+        dup=rec(group,"TRT 2","https://example.invalid/old")
+        drm=rec(group,"TRT Spor","https://example.invalid/drm",' encrypted="true"')
+        same=rec(group,"TRT 1 HD","https://example.invalid/tv")
+        prefix=[good,radio,locked,dup,drm,same]
+        original=[old]+prefix
+        updated,names=build_pinned_prefix_copy(original,prefix,{hashlib.sha256(b"https://example.invalid/blocked").hexdigest()})
+        self.assertEqual(names,["TRT 1"])
+        self.assertEqual(updated[2:],prefix)
+        self.assertEqual(updated[1],good.replace(group.encode(),b"YEDEKLER (2)"))
+    def test_metadata_exclusions(self):
+        from owner_metadata_filter import excluded_metadata
+        self.assertTrue(excluded_metadata({"name":"Radyo 1"}))
+        self.assertTrue(excluded_metadata({"name":"A","categories":["radio"]}))
+        self.assertTrue(excluded_metadata({"name":"A","drm":True}))
+        self.assertFalse(excluded_metadata({"name":"TRT 1","categories":["general"]}))
+
+
+class ApprovedLogoFillTests(unittest.TestCase):
+    def setUp(self):
+        import json
+        from v2.approved_logo_fill import approved_entries, blank_logo_record
+        from v2.playlist_parts_manager import checksum
+
+        self.row = ('#EXTINF:-1 tvg-logo="" group-title="YEDEKLER (2)",Fixture, TV\r\n'
+                    'https://example.invalid/fixture\r\n').encode()
+        self.other = self.row.replace(b"Fixture, TV", b"Other")
+        self.entry = dict(name="Fixture, TV", country="TR", languages=["tr"],
+            url_sha256=checksum(b"https://example.invalid/fixture"),
+            publisher_page="https://publisher.example/channel",
+            logo_url="https://publisher.example/logo.png", logo_sha256="b" * 64,
+            evidence="PUBLISHER_CONFIRMED_RECORD_AND_LOGO")
+        self.registry = json.dumps({"version": 1, "records": {checksum(self.row): self.entry}}).encode()
+        self.entries = approved_entries(self.registry)
+        self.result = blank_logo_record(self.row, self.entry)
+        self.spec = dict(operation="metadata", request="OWNER_LOGO_FILL: Fixture", channels=["Fixture, TV"])
+
+    def test_only_logo_changes_without_altering_display_name_or_crlf(self):
+        from v2.approved_logo_fill import validate_logo_fill
+
+        self.assertEqual(self.result, self.row.replace(b'tvg-logo=""',
+                                                       b'tvg-logo="https://publisher.example/logo.png"'))
+        self.assertTrue(validate_logo_fill([self.row, self.other], [self.result, self.other],
+                                           self.spec, self.entries))
+
+    def test_logo_change_does_not_authorize_order_url_name_or_other_records(self):
+        from v2.approved_logo_fill import validate_logo_fill
+
+        for rows in ([self.other, self.result],
+                     [self.result.replace(b"/fixture", b"/changed"), self.other],
+                     [self.result.replace(b"Fixture, TV", b"Changed"), self.other],
+                     [self.result, self.other.replace(b"/fixture", b"/changed")],
+                     [self.result]):
+            with self.subTest(rows=rows):
+                self.assertFalse(validate_logo_fill([self.row, self.other], rows, self.spec, self.entries))
+        self.assertFalse(validate_logo_fill([self.row, self.row], [self.result, self.row],
+                                           self.spec, self.entries))
+        self.assertFalse(validate_logo_fill([self.row], [self.result],
+                                           dict(self.spec, channels=["Not selected"]), self.entries))
+        self.assertFalse(validate_logo_fill([self.row], [self.result], self.spec, {}))
+
+    def test_logo_is_not_overwritten_and_protected_groups_are_excluded(self):
+        from v2.approved_logo_fill import blank_logo_record
+
+        for row in (self.result,
+                    self.row.replace(b"YEDEKLER (2)", "YABANCI ARŞİVİ".encode()),
+                    self.row.replace(b"YEDEKLER (2)", "ANA ARŞİV".encode()),
+                    self.row.replace(b'group-title=', b'group-title="YEDEKLER" group-title=')):
+            with self.subTest(row=row), self.assertRaises(ValueError):
+                blank_logo_record(row, self.entry)
+
+    def test_absent_logo_is_inserted_without_rewriting_other_fields(self):
+        from v2.approved_logo_fill import blank_logo_record
+
+        row = self.row.replace(b' tvg-logo=""', b"")
+        self.assertEqual(blank_logo_record(row, self.entry),
+                         row.replace(b',Fixture, TV', b' tvg-logo="https://publisher.example/logo.png",Fixture, TV'))
+
+    def test_head_registry_cannot_authorize_itself(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from v2.approved_logo_fill import REGISTRY, trusted_logo_fill
+
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            path = root / REGISTRY
+            path.parent.mkdir()
+            path.write_bytes(self.registry)
+            with patch("v2.approved_logo_fill.subprocess.check_output", return_value=self.registry):
+                self.assertTrue(trusted_logo_fill(root, [self.row], [self.result], self.spec))
+            with patch("v2.approved_logo_fill.subprocess.check_output",
+                       return_value=b'{"version":1,"records":{}}'):
+                self.assertFalse(trusted_logo_fill(root, [self.row], [self.result], self.spec))
+
+    def test_non_target_and_non_publisher_assets_cannot_enter_registry(self):
+        import json
+        from v2.approved_logo_fill import approved_entries
+        from v2.playlist_parts_manager import checksum
+
+        for changes in ({"country": "DE", "languages": ["en"]},
+                        {"country": "TR", "languages": ["en"]},
+                        {"logo_url": "https://not-publisher.example/logo.png"},
+                        {"logo_url": "https://publisher.example/logo.png?token=private"}):
+            doc = {"version":1, "records": {checksum(self.row): dict(self.entry, **changes)}}
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                approved_entries(json.dumps(doc).encode())
 
 
 if __name__=="__main__":

@@ -206,5 +206,71 @@
       "url": "https://iptv-org.github.io/iptv/regions/oce.m3u",
       "scope": "world"
     }
+  ],
+  "discovery_groups": [
+    {
+      "task": 11,
+      "id": "public-search-api",
+      "kind": "search_api",
+      "providers": [
+        {
+          "id": "github",
+          "endpoint": "https://api.github.com/search/repositories",
+          "query_parameter": "q"
+        },
+        {
+          "id": "gitlab",
+          "endpoint": "https://gitlab.com/api/v4/projects",
+          "query_parameter": "search"
+        },
+        {
+          "id": "codeberg",
+          "endpoint": "https://codeberg.org/api/v1/repos/search",
+          "query_parameter": "q"
+        },
+        {
+          "id": "iptv-org",
+          "endpoint": "https://iptv-org.github.io/api/streams.json"
+        },
+        {
+          "id": "brave",
+          "endpoint": "https://api.search.brave.com/res/v1/web/search",
+          "query_parameter": "q",
+          "requires_configured_api_key": true
+        }
+      ],
+      "scope": "TR,CY-NORTH,AZ,TM,KZ,UZ,KG,diaspora-tr",
+      "status": "configured_pending_adapter_and_access_validation",
+      "metadata_only": true
+    },
+    {
+      "task": 14,
+      "id": "public-static-pages",
+      "kind": "search_domain",
+      "domains": [
+        "github.io",
+        "gitlab.io",
+        "codeberg.page",
+        "pages.dev"
+      ],
+      "include_subdomains": true,
+      "scope": "TR,CY-NORTH,AZ,TM,KZ,UZ,KG,diaspora-tr",
+      "status": "configured_pending_adapter_and_access_validation",
+      "metadata_only": true
+    },
+    {
+      "task": 15,
+      "id": "public-text-pastes",
+      "kind": "search_domain",
+      "domains": [
+        "pastebin.com",
+        "rentry.co",
+        "dpaste.org"
+      ],
+      "public_only": true,
+      "scope": "TR,CY-NORTH,AZ,TM,KZ,UZ,KG,diaspora-tr",
+      "status": "configured_pending_adapter_and_access_validation",
+      "metadata_only": true
+    }
   ]
 }

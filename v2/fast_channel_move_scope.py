@@ -91,6 +91,10 @@ def safe_move_bytes(original, candidate, spec, parts_dir=PARTS):
             if not match or int(match.group(1)) != len(records) or key(label) != group:
                 return False
 
+    return verified_candidate_parts(original, candidate, h1, r1, parts_dir)
+
+
+def verified_candidate_parts(original, candidate, h1, r1, parts_dir):
     manifest = json.loads((parts_dir / "manifest.json").read_text(encoding="utf-8"))
     if (manifest.get("version") != 1 or manifest.get("source_sha256") != checksum(original)
             or manifest.get("total_records") != len(r1)
@@ -115,9 +119,59 @@ def safe_move_bytes(original, candidate, spec, parts_dir=PARTS):
             and h1 + b"".join(parts) == candidate)
 
 
+def safe_existing_command_bytes(original, candidate, spec, parts_dir=PARTS):
+    """Reuse reviewed exact validators; unknown or mixed changes get full CI."""
+    from main_actions_security_gate import (
+        safe_category_reorder, safe_archive_status_cleanup,
+        safe_exact_four_backup_duplicates, safe_backup_display_rename,
+        safe_favorite_copy, safe_national_copy,
+    )
+    if not isinstance(spec, dict) or set(spec) != {
+        "base_sha256", "result_sha256", "operation", "request", "channels"
+    }:
+        return False
+    if not isinstance(spec["request"], str) or not spec["request"].startswith("OWNER_DIRECT_COMMAND:"):
+        return False
+    selected = spec["channels"]
+    if not isinstance(selected, list) or not 1 <= len(selected) <= 2500 or not all(
+        isinstance(v, str) and v.strip() for v in selected
+    ):
+        return False
+    if spec["base_sha256"] != checksum(original) or spec["result_sha256"] != checksum(candidate):
+        return False
+    h0, r0 = split_records(original)
+    h1, r1 = split_records(candidate)
+    if h0 != h1 or not r1 or original == candidate:
+        return False
+    _, groups0, labels0 = grouped(original)
+    _, groups1, labels1 = grouped(candidate)
+    if list(groups0) != list(groups1) or labels0 != labels1:
+        return False
+    for group, records in groups1.items():
+        for rec in records:
+            label = category(rec)
+            match = COUNT_TITLE.search(label)
+            if not match or int(match.group(1)) != len(records) or key(label) != group:
+                return False
+    operation = spec["operation"]
+    if operation in {"reorder", "category"}:
+        valid = safe_category_reorder(r0, r1)
+    elif operation == "rename":
+        valid = (safe_archive_status_cleanup(r0, r1, spec)
+                 or safe_backup_display_rename(r0, r1))
+    elif operation == "remove":
+        valid = safe_exact_four_backup_duplicates(r0, r1, spec)
+    elif operation == "copy":
+        valid = len(r1) > len(r0) and (safe_favorite_copy(r0, r1)
+                                     or safe_national_copy(r0, r1, spec))
+    else:
+        return False
+    return valid and verified_candidate_parts(original, candidate, h1, r1, parts_dir)
+
+
 def eligible_pr(base, repo, head_repo, author, head_ref, root=ROOT):
     if not (FULL_SHA.fullmatch(base or "") and repo == head_repo and author == "Madsc55"
-            and head_ref.startswith("command/ibo-")):
+            and head_ref.startswith(("command/ibo-", "owner/ibo-"))):
         return False
     raw = subprocess.check_output(
         ["git", "diff", "--name-only", "-z", "--no-renames", base, "HEAD"], cwd=root
@@ -131,7 +185,8 @@ def eligible_pr(base, repo, head_repo, author, head_ref, root=ROOT):
     original = subprocess.check_output(["git", "show", base + ":" + PLAYLIST], cwd=root)
     candidate = (root / PLAYLIST).read_bytes()
     spec = json.loads((root / AUTHORIZATION).read_text(encoding="utf-8"))
-    return safe_move_bytes(original, candidate, spec, root / PARTS)
+    return (safe_move_bytes(original, candidate, spec, root / PARTS)
+            or safe_existing_command_bytes(original, candidate, spec, root / PARTS))
 
 
 def main():

@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "checked_at": "2026-12-07T02:18:03+00:00",
+  "scope": "FIXED_PUBLIC_SOURCE_METADATA_IDENTITIES_ONLY",
+  "results": [
+    {
+      "provider": "iptv-org",
+      "status": "METADATA_IDENTITY_OK",
+      "metadata": {
+        "kind": "public_repository",
+        "identifier": "iptv-org/iptv",
+        "repository_id": 157616880
+      }
+    },
+    {
+      "provider": "free-tv",
+      "status": "METADATA_IDENTITY_OK",
+      "metadata": {
+        "kind": "public_repository",
+        "identifier": "Free-TV/IPTV",
+        "repository_id": 357492304
+      }
+    },
+    {
+      "provider": "legal-iptv",
+      "status": "METADATA_IDENTITY_OK",
+      "metadata": {
+        "kind": "public_repository",
+        "identifier": "UzunMuhalefet/Legal-IPTV",
+        "repository_id": 750553387
+      }
+    },
+    {
+      "provider": "sphinxroot-iptv",
+      "status": "HTTP_403"
+    }
+  ],
+  "channel_search_ran": false,
+  "stream_requested": false,
+  "search_adapter_acceptance_complete": false
+}

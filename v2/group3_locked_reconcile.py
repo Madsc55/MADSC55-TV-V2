@@ -17,7 +17,8 @@ def reconcile(raw, plan):
     counts=Counter()
     for rec in split_records(raw)[1]:
         lines=rec.splitlines()
-        urls=[l.strip() for l in lines[1:] if l.startswith((b"http://",b"https://"))]
+        urls=[line for line in (line.strip() for line in lines[1:])
+              if line.startswith((b"http://", b"https://"))]
         if len(urls)==1: counts[sha(urls[0])]+=1
     result=Counter("missing" if not counts[r["url_sha256"]] else "unique" if counts[r["url_sha256"]]==1 else "multiple" for r in rows)
     return {"playlist_sha256":sha(raw),"locked":685,"unique":result["unique"],"multiple":result["multiple"],"missing":result["missing"],"live_retry_authorized":False,"playlist_modified":False}
@@ -27,6 +28,7 @@ def reconcile(raw, plan):
 PLAN_ZIP_SHA="31a44e42cb1a7175d87bd3277e1f4a82c0f55d1e823707afc8448e1ab1d8d25c"
 
 def load_pinned_plan(archive):
+    """Read the exact historical plan; never substitute the original AV report."""
     import io
     import zipfile
     if sha(archive)!=PLAN_ZIP_SHA:
@@ -43,6 +45,7 @@ def load_pinned_plan(archive):
     if plan.get("source_run_id")!=44640007709 or plan.get("source_artifact_id")!=14587983768:
         raise ValueError("Historical provenance mismatch")
     return plan
+
 
 def reconcile_artifact(raw, archive):
     plan=load_pinned_plan(archive)

@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "checked_at": "2026-12-06T21:10:34+00:00",
+  "scope": "FIRST_PARTY_CHANNEL_LINK_METADATA_ONLY",
+  "results": [
+    {
+      "channel": "TRT Haber",
+      "publisher_page": "https://www.trthaber.com/takip-edin/",
+      "youtube_channel_page": "https://www.youtube.com/@trthaber",
+      "status": "PUBLISHER_LINK_CONFIRMED"
+    },
+    {
+      "channel": "TRT Avaz",
+      "publisher_page": "https://www.trtavaz.com.tr/",
+      "youtube_channel_page": "https://www.youtube.com/user/trtavaz",
+      "status": "PUBLISHER_LINK_CONFIRMED"
+    },
+    {
+      "channel": "TRT Türk",
+      "publisher_page": "https://www.trtturk.com.tr/",
+      "youtube_channel_page": "https://www.youtube.com/user/trtturktv",
+      "status": "PUBLISHER_LINK_CONFIRMED"
+    },
+    {
+      "channel": "Diyanet TV",
+      "publisher_page": "https://www.diyanet.tv/",
+      "youtube_channel_page": "https://www.youtube.com/user/diyanettv",
+      "status": "PUBLISHER_LINK_CONFIRMED"
+    },
+    {
+      "channel": "A Haber",
+      "publisher_page": "https://www.ahaber.com.tr/",
+      "youtube_channel_page": "https://www.youtube.com/c/aHaber",
+      "status": "PUBLISHER_LINK_CONFIRMED"
+    },
+    {
+      "channel": "TGRT Haber",
+      "publisher_page": "https://www.tgrthaber.com/",
+      "youtube_channel_page": "https://www.youtube.com/channel/UCzgrZ-CndOoylh2_e72nSBQ",
+      "status": "PUBLISHER_LINK_CONFIRMED"
+    },
+    {
+      "channel": "ATV",
+      "publisher_page": "https://www.atv.com.tr/",
+      "youtube_channel_page": "https://www.youtube.com/channel/UCUVZ7T_kwkxDOGFcDlFI-hg",
+      "status": "PUBLISHER_LINK_CONFIRMED"
+    },
+    {
+      "channel": "SÖZCÜ TV",
+      "publisher_page": "https://www.sozcu.com.tr/sozcu-tv-youtube-da-2-milyonu-asti-p193177",
+      "youtube_channel_page": "https://www.youtube.com/@Sozcutelevizyonu",
+      "status": "PUBLISHER_LINK_CONFIRMED"
+    }
+  ],
+  "youtube_pages_requested": false,
+  "live_status_verified": false,
+  "device_playback_tested": false,
+  "redistribution_authorization_verified": false
+}

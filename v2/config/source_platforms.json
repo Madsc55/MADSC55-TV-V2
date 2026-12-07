@@ -1,0 +1,294 @@
+{
+  "schema": 1,
+  "platforms": [
+    {
+      "id": "github",
+      "family": "repository",
+      "target": "github.com",
+      "existing_adapter_file": "v2/github_source_discovery.py",
+      "fixture_id": "github-api",
+      "metadata_identity_adapter_file": "v2/source_metadata_adapters.py"
+    },
+    {
+      "id": "gist",
+      "family": "repository",
+      "target": "gist.github.com",
+      "existing_adapter_file": "v2/paket4_sources.py",
+      "fixture_id": "github-gist-api"
+    },
+    {
+      "id": "gitlab",
+      "family": "repository",
+      "target": "gitlab.com",
+      "existing_adapter_file": "v2/federated_m3u_source_discovery.py",
+      "fixture_id": "gitlab-api",
+      "metadata_identity_adapter_file": "v2/source_metadata_adapters.py"
+    },
+    {
+      "id": "gitlab-snippets",
+      "fixture_id": "gitlab-snippets-docs",
+      "family": "repository",
+      "target": "gitlab.com"
+    },
+    {
+      "id": "codeberg",
+      "family": "repository",
+      "target": "codeberg.org",
+      "existing_adapter_file": "v2/federated_m3u_source_discovery.py",
+      "fixture_id": "codeberg-api",
+      "setup_limit": "SEARCH_RATE_LIMIT_REPORTED_SEPARATELY",
+      "metadata_identity_adapter_file": "v2/source_metadata_adapters.py",
+      "connection_fixture_id": "codeberg-repository"
+    },
+    {
+      "id": "gitea",
+      "family": "repository",
+      "target": "gitea.com",
+      "fixture_id": "gitea-api",
+      "metadata_identity_adapter_file": "v2/source_metadata_adapters.py",
+      "connection_fixture_id": "gitea-repository"
+    },
+    {
+      "id": "codefloe",
+      "fixture_id": "codefloe-public-page",
+      "family": "repository",
+      "target": "codefloe.com"
+    },
+    {
+      "id": "notabug",
+      "connection_fixture_id": "notabug-connection",
+      "family": "repository",
+      "target": "notabug.org"
+    },
+    {
+      "id": "disroot",
+      "fixture_id": "disroot-forgejo-version",
+      "family": "repository",
+      "target": "git.disroot.org"
+    },
+    {
+      "id": "bitbucket",
+      "connection_fixture_id": "bitbucket-connection",
+      "family": "repository",
+      "target": "bitbucket.org",
+      "fixture_id": "bitbucket",
+      "fixture_scope": "PUBLIC_REPOSITORY_METADATA",
+      "metadata_identity_adapter_file": "v2/source_metadata_adapters.py"
+    },
+    {
+      "id": "sourceforge",
+      "fixture_id": "sourceforge-public-page",
+      "family": "repository",
+      "target": "sourceforge.net"
+    },
+    {
+      "id": "sourcehut",
+      "fixture_id": "sourcehut-scdoc",
+      "family": "repository",
+      "target": "git.sr.ht"
+    },
+    {
+      "id": "hugging-face",
+      "family": "repository",
+      "target": "huggingface.co",
+      "fixture_id": "hugging-face-api",
+      "metadata_identity_adapter_file": "v2/source_metadata_adapters.py"
+    },
+    {
+      "id": "gitflic",
+      "fixture_id": "gitflic-public-page",
+      "family": "repository",
+      "target": "gitflic.ru",
+      "official_docs": "https://docs.gitflic.ru/latest/en/api/project/",
+      "setup_limit": "FIXED_PROJECT_API_HTTP_403"
+    },
+    {
+      "id": "gitverse",
+      "connection_fixture_id": "gitverse-connection",
+      "family": "repository",
+      "target": "gitverse.ru",
+      "official_docs": "https://gitverse.ru/docs/developers/public-api/repositories/api-get-repo-info",
+      "setup_limit": "REPOSITORY_READ_TOKEN_REQUIRED"
+    },
+    {
+      "id": "framagit",
+      "connection_fixture_id": "framagit-connection",
+      "family": "repository",
+      "target": "framagit.org",
+      "fixture_id": "framagit",
+      "fixture_scope": "VERSION_ENDPOINT_ONLY"
+    },
+    {
+      "id": "gitgud",
+      "fixture_id": "gitgud-public-page",
+      "family": "repository",
+      "target": "gitgud.io"
+    },
+    {
+      "id": "launchpad",
+      "fixture_id": "launchpad-ubuntu-identity",
+      "family": "repository",
+      "target": "launchpad.net",
+      "metadata_identity_adapter_file": "v2/source_metadata_adapters.py"
+    },
+    {
+      "id": "pagure",
+      "fixture_id": "pagure-public-page",
+      "family": "repository",
+      "target": "pagure.io"
+    },
+    {
+      "id": "gitee",
+      "family": "repository",
+      "target": "gitee.com",
+      "fixture_id": "gitee",
+      "fixture_scope": "PUBLIC_REPOSITORY_METADATA",
+      "metadata_identity_adapter_file": "v2/source_metadata_adapters.py"
+    },
+    {
+      "id": "internet-archive",
+      "family": "repository",
+      "target": "archive.org",
+      "fixture_id": "internet-archive",
+      "fixture_scope": "ITEM_METADATA_ONLY",
+      "metadata_identity_adapter_file": "v2/source_metadata_adapters.py"
+    },
+    {
+      "id": "github-pages",
+      "family": "pages",
+      "target": "*.github.io",
+      "fixture_id": "github-pages",
+      "setup_limit": "PRODUCT_PAGE_FIXTURE_ONLY"
+    },
+    {
+      "id": "gitlab-pages",
+      "family": "pages",
+      "target": "*.gitlab.io",
+      "fixture_id": "gitlab-pages",
+      "fixture_scope": "NEUTRAL_PAGES_DEPLOYMENT"
+    },
+    {
+      "id": "codeberg-pages",
+      "family": "pages",
+      "target": "*.codeberg.page",
+      "fixture_id": "codeberg-pages"
+    },
+    {
+      "id": "cloudflare-pages",
+      "family": "pages",
+      "target": "*.pages.dev",
+      "fixture_id": "cloudflare-pages",
+      "fixture_scope": "NEUTRAL_PAGES_DEPLOYMENT"
+    },
+    {
+      "id": "pastebin",
+      "family": "paste",
+      "target": "pastebin.com",
+      "fixture_id": "pastebin",
+      "fixture_scope": "API_DOCUMENTATION_ONLY"
+    },
+    {
+      "id": "rentry",
+      "family": "paste",
+      "target": "rentry.co",
+      "fixture_id": "rentry",
+      "fixture_scope": "HOMEPAGE_ONLY"
+    },
+    {
+      "id": "dpaste",
+      "connection_fixture_id": "dpaste-connection",
+      "family": "paste",
+      "target": "dpaste.org",
+      "fixture_id": "dpaste",
+      "fixture_scope": "API_DOCUMENTATION_ONLY"
+    },
+    {
+      "id": "github-raw",
+      "family": "raw_cdn",
+      "target": "raw.githubusercontent.com",
+      "fixture_id": "github-raw"
+    },
+    {
+      "id": "githubusercontent",
+      "connection_fixture_id": "githubusercontent-connection",
+      "family": "raw_cdn",
+      "target": "*.githubusercontent.com"
+    },
+    {
+      "id": "jsdelivr",
+      "family": "raw_cdn",
+      "target": "cdn.jsdelivr.net",
+      "fixture_id": "jsdelivr"
+    },
+    {
+      "id": "statically",
+      "connection_fixture_id": "statically-connection",
+      "family": "raw_cdn",
+      "target": "cdn.statically.io",
+      "fixture_id": "statically"
+    },
+    {
+      "id": "official-broadcasters",
+      "family": "publisher",
+      "target": null,
+      "existing_adapter_file": "v2/paket4_sources.py",
+      "setup_limit": "PUBLISHER_ROSTER_NOT_COMPLETE"
+    },
+    {
+      "id": "youtube",
+      "family": "publisher",
+      "target": "youtube.com",
+      "existing_adapter_file": "v2/youtube_discovery.py",
+      "setup_limit": "ADVISORY_EXISTING_ONLY"
+    },
+    {
+      "id": "iptv-org",
+      "family": "public_catalogue",
+      "target": "iptv-org.github.io",
+      "existing_adapter_file": "v2/configured_source_access.py"
+    },
+    {
+      "id": "free-tv",
+      "family": "public_catalogue",
+      "target": "github.com/Free-TV/IPTV",
+      "existing_adapter_file": "v2/paket4_sources.py"
+    },
+    {
+      "id": "legal-iptv",
+      "family": "public_catalogue",
+      "target": "github.com/UzunMuhalefet/Legal-IPTV",
+      "existing_adapter_file": "v2/paket4_sources.py"
+    },
+    {
+      "id": "sphinxroot-iptv",
+      "family": "public_catalogue",
+      "target": "github.com/SphinxRoot/IPTV"
+    },
+    {
+      "id": "other-authorized-tv-directories",
+      "family": "public_catalogue",
+      "target": null
+    },
+    {
+      "id": "brave-search",
+      "family": "web_search",
+      "target": "api.search.brave.com",
+      "official_docs": "https://api-dashboard.search.brave.com/documentation/services/web-search",
+      "setup_limit": "API_KEY_REQUIRED"
+    },
+    {
+      "id": "searxng",
+      "family": "web_search",
+      "target": null,
+      "official_docs": "https://docs.searxng.org/dev/search_api.html",
+      "setup_limit": "NO_APPROVED_INSTANCE"
+    },
+    {
+      "id": "google-custom-search",
+      "family": "web_search",
+      "target": "customsearch.googleapis.com",
+      "official_docs": "https://developers.google.com/custom-search/v1/overview",
+      "setup_limit": "CLOSED_TO_NEW_CUSTOMERS"
+    }
+  ]
+}

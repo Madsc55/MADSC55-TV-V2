@@ -166,8 +166,12 @@ def main():
     if sha(raw)!=sha(committed):
         raise ValueError("Playlist checkpoint changed")
     report=analyze(raw)
-    if report["total_records"]!=18330:
-        raise ValueError("Unexpected record count")
+    # Count against the committed canonical parts, not a stale fixed total.
+    from v2.playlist_parts_manager import MANIFEST, PARTS, checksum
+    manifest = json.loads(MANIFEST.read_text())
+    payloads = [(PARTS/e["file"]).read_bytes() for e in manifest["entries"]]
+    if any(checksum(b)!=e["sha256"] for b,e in zip(payloads,manifest["entries"])) or bytes.fromhex(manifest["header_hex"])+b"".join(payloads)!=raw or report["total_records"]!=len(split_records(committed)[1]):
+        raise ValueError("Canonical record count or parts mismatch")
     atomic_write(a.output,json.dumps(report,ensure_ascii=False,indent=2).encode())
     if PLAYLIST.read_bytes()!=raw:
         raise RuntimeError("Playlist changed")

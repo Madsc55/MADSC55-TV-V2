@@ -1,4 +1,2 @@
-#EXTINF:-1 tvg-name="Yalan" group-title="ANA ARŞİV (2)",YALAN
-http://45.159.95.10:8880/STORE/DIZI.SON.BOLUMLER/Yalan.SON.mkv
-#EXTINF:-1 tvg-name="Yalı Çapkını" group-title="ANA ARŞİV (2)",YALI ÇAPKINI
-http://45.159.95.10:8880/STORE/DIZI.SON.BOLUMLER/Yali.Capkini.SON.mkv
+#EXTINF:-1 tvg-logo="https://i.imgur.com/n6vITLu.png" group-title="ANA ARŞİV (1)",TURKMENİSTAN SPORT (406P) [NOT 24/7]
+https://alpha.tv.online.tm/hls/ch004.m3u8

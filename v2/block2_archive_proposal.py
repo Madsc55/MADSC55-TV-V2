@@ -35,10 +35,11 @@ def archive_selection(raw, spec, secret, previous=None):
     if not remaining:
         raise ValueError("Cannot archive entire playlist")
     # Retag existing category counts, retaining all other record fields.
-    from channel_command_engine import grouped, _retag_and_recount
+    from channel_command_engine import grouped, key, _retag_and_recount
+    touched_groups = {key(category(records[p-1])) for p in selected}
     interim = header+b"".join(remaining)
     _,buckets,labels = grouped(interim)
-    rebuilt,_ = _retag_and_recount(buckets,labels)
+    rebuilt,_ = _retag_and_recount(buckets,labels,groups=touched_groups)
     result = header+b"".join(rebuilt)
     if Counter(map(record_url,remaining))!=Counter(map(record_url,rebuilt)):
         raise ValueError("Archive conservation failure")
@@ -56,6 +57,10 @@ def exclusion_index(encrypted,secret):
     if doc.get("schema")!=1 or not isinstance(doc.get("entries"),dict):
         raise ValueError("Invalid ledger")
     blocked=set()
+    policy=doc.get("stream_policy_blocks",{})
+    if not isinstance(policy,dict) or any(not isinstance(h,str) or len(h)!=64 or any(c not in "0123456789abcdef" for c in h) or reason!="ENCRYPTED_STREAM" for h,reason in policy.items()):
+        raise ValueError("Invalid stream policy blacklist")
+    blocked.update(policy)
     for entry in doc["entries"].values():
         record=base64.b64decode(entry["record_b64"],validate=True)
         urlhash=hashlib.sha256(record_url(record).encode()).hexdigest()

@@ -1,7 +1,8 @@
 import copy
+import hashlib
 import unittest
 
-from ibo_device_acceptance import validate_report
+from ibo_device_acceptance import validate_category_report, validate_report
 
 def fixture():
     return {
@@ -84,6 +85,42 @@ class DeviceEvidenceTests(unittest.TestCase):
         report["stream_url"] = "https://example.invalid/live"
         with self.assertRaisesRegex(ValueError, "unexpected"):
             validate_report(report)
+
+class CategoryReadbackTests(unittest.TestCase):
+    def setUp(self):
+        self.raw = (b'#EXTM3U\n#EXTINF:-1 group-title="YEDEKLER (1)",One\nhttps://example.invalid/1\n'
+                    b'#EXTINF:-1 group-title="HABER (1)",Two\nhttps://example.invalid/2\n')
+        self.report = fixture()
+        del self.report["channel_results"]
+        del self.report["ui_checks"]["favorites_visible"]
+        del self.report["ui_checks"]["epg_visible"]
+        self.report.update(schema_version=2, playlist_sha256=hashlib.sha256(self.raw).hexdigest(),
+                           category_counts={"YEDEKLER": 1, "HABER": 1})
+
+    def test_complete_readback_needs_neither_playback_nor_epg_and_cannot_accept_production(self):
+        result = validate_category_report(self.report, self.raw)
+        self.assertEqual(result["status"], "CATEGORY_COUNTS_MATCH_REQUIRES_HUMAN_REVIEW")
+        self.assertEqual(result["category_observation"]["status"], "FULL_INVENTORY_COUNT_MATCH")
+        for key in ("production_accepted", "device_payload_digest_verified", "device_playback_certified",
+                    "epg_tested", "favorites_interaction_tested", "player_cache_cause_verified"):
+            self.assertFalse(result[key], key)
+
+    def test_partial_and_stale_observations_do_not_pass(self):
+        del self.report["category_counts"]["HABER"]
+        self.assertEqual(validate_category_report(self.report, self.raw)["status"], "PARTIAL_CATEGORY_MATCH")
+        self.assertEqual(validate_category_report(self.report, self.raw + b"\n")["status"],
+                         "STALE_PLAYLIST_SHA256")
+
+    def test_errors_and_invisible_categories_do_not_pass(self):
+        self.report["ui_checks"]["categories_visible"] = False
+        self.assertEqual(validate_category_report(self.report, self.raw)["status"],
+                         "CATEGORY_READBACK_RECORDED_WITH_FAILURES")
+
+    def test_schema_cannot_mix_legacy_playback_data_into_category_only_report(self):
+        self.report["channel_results"] = fixture()["channel_results"]
+        with self.assertRaisesRegex(ValueError, "unexpected"):
+            validate_category_report(self.report, self.raw)
+
 
 if __name__ == "__main__":
     unittest.main()
