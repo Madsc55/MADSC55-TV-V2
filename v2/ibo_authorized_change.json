@@ -1,9 +1,12 @@
 {
-  "base_sha256": "99b6fa76def69ddee13e3b4873379a1bfe874ba9fbbdd4f268e2f4d6475befed",
-  "result_sha256": "afd7a0bb81dbc1781eb7a6f33d5e5f37725b81f558dc1b049eb9c614d9db7b18",
-  "operation": "rename",
-  "request": "OWNER_DIRECT_COMMAND: remove colored status prefixes and sort all four archives, numeric names first then A-Z; preserve records, URLs, logos and category membership",
+  "base_sha256": "afd7a0bb81dbc1781eb7a6f33d5e5f37725b81f558dc1b049eb9c614d9db7b18",
+  "result_sha256": "c53f62eba2241c09e743e9e3429ad146d62d215f91eb3307e8632ecb7ebe57bc",
+  "operation": "remove",
+  "request": "OWNER_DIRECT_COMMAND: remove one byte-identical copy of each of the four confirmed YEDEKLER duplicates",
   "channels": [
-    "All four archive categories: remove status prefixes and sort"
+    "BRÜKSEL TÜRK",
+    "LUYS TV (1080P)",
+    "MinikaGo",
+    "YOL TV"
   ]
 }
