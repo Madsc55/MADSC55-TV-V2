@@ -94,6 +94,20 @@ class ChannelCommandEngineTests(unittest.TestCase):
         self.assertEqual(sorted(range(len(rows)), key=lambda i: archive_sort_key(rows[i])),
                          [6, 7, 5, 4, 2, 3, 1, 8, 0])
 
+    def test_status_markers_do_not_affect_order_or_record_bytes(self):
+        from channel_command_engine import foreign_archive_sort_key
+        names = ["❌ Zulu", "🟠 Alpha", "🔵 Beta", "Alpha", "🟡 9 Test"]
+        records = [f'#EXTINF:-1 group-title="YEDEKLER (5)",{name}\nhttps://sample.test/m{i}\n'.encode() for i, name in enumerate(names)]
+        self.assertEqual(sorted(range(4), key=lambda i: archive_sort_key(records[i])), [1, 3, 2, 0])
+        self.assertEqual(sorted(range(5), key=lambda i: foreign_archive_sort_key(records[i])), [4, 1, 3, 2, 0])
+        raw = SAMPLE.replace(b"https://sample.test/4\n", b"https://sample.test/4\n" + b"".join(records))
+        out, _, _ = run(raw, "reorder", source="YEDEKLER", sort_alphabetical=True)
+        self.assertEqual(Counter(split_records(raw)[1]), Counter(split_records(out)[1]))
+        self.assertEqual(grouped(out)[1][key("YEDEKLER")], sorted(grouped(raw)[1][key("YEDEKLER")], key=archive_sort_key))
+        for group in ("ANA ARŞİV", "TÜRK ARŞİVİ", "YABANCI ARŞİVİ"):
+            result, _, _ = run(raw, "reorder", source=group, sort_alphabetical=True)
+            self.assertEqual(Counter(split_records(raw)[1]), Counter(split_records(result)[1]))
+
     def test_sorting_repairs_only_managed_archive_order(self):
         extra = '#EXTINF:-1 group-title="TÜRK ARŞİVİ (424)",A Kanal\nhttps://sample.test/z\n'.encode()
         raw = SAMPLE.replace(b"https://sample.test/t\n", b"https://sample.test/t\n"+extra)
@@ -222,7 +236,7 @@ class ChannelCommandEngineTests(unittest.TestCase):
         out, _, report = run(raw, "move", source="YABANCI ARŞİVİ",
                              target="YEDEKLER", channels=["Turkish abroad"])
         self.assertEqual(names_in(out, "YEDEKLER"), ["Sözlü TV", "TRT 1", "TRT 2", "TRT 3", "Turkish abroad"])
-        self.assertEqual(names_in(out, "YABANCI ARŞİVİ"), ["Alpha", "9 Test"])
+        self.assertEqual(names_in(out, "YABANCI ARŞİVİ"), ["9 Test", "Alpha"])
         self.assertEqual(report["before_total"], report["after_total"])
         self.assertEqual(Counter(map(record_url, split_records(raw)[1])),
                          Counter(map(record_url, split_records(out)[1])))
