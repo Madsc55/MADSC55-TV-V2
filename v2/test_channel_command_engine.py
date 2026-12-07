@@ -184,7 +184,7 @@ class ChannelCommandEngineTests(unittest.TestCase):
     def test_move_consecutive_backup_range_to_archive_without_loss(self):
         out, _, report = run(SAMPLE, "move", source="YEDEKLER",
                              target="ANA ARŞİV", range={"start": 2, "end": 3})
-        self.assertEqual(names_in(out, "YEDEKLER"), ["TRT 1", "Sözlü TV"])
+        self.assertEqual(names_in(out, "YEDEKLER"), ["Sözlü TV", "TRT 1"])
         self.assertEqual(names_in(out, "ANA ARŞİV"), ["Archived A", "TRT 2", "TRT 3"])
         self.assertEqual(report["before_total"], report["after_total"])
         self.assertEqual(report["deleted"], 0)
@@ -215,6 +215,18 @@ class ChannelCommandEngineTests(unittest.TestCase):
                          target="TÜRK ARŞİVİ", channels=["Turkish abroad"])
         self.assertEqual(names_in(out, "TÜRK ARŞİVİ"), ["Turkish A", "Turkish abroad"])
         self.assertEqual(names_in(out, "YABANCI ARŞİVİ"), ["Foreign B"])
+
+    def test_transfer_sorts_backups_and_foreign_in_same_transaction(self):
+        raw = SAMPLE + ('#EXTINF:-1 group-title="YABANCI ARŞİVİ (284)",9 Test\nhttps://sample.test/x2\n'
+                        '#EXTINF:-1 group-title="YABANCI ARŞİVİ (284)",Alpha\nhttps://sample.test/x3\n').encode()
+        out, _, report = run(raw, "move", source="YABANCI ARŞİVİ",
+                             target="YEDEKLER", channels=["Turkish abroad"])
+        self.assertEqual(names_in(out, "YEDEKLER"), ["Sözlü TV", "TRT 1", "TRT 2", "TRT 3", "Turkish abroad"])
+        self.assertEqual(names_in(out, "YABANCI ARŞİVİ"), ["Alpha", "9 Test"])
+        self.assertEqual(report["before_total"], report["after_total"])
+        self.assertEqual(Counter(map(record_url, split_records(raw)[1])),
+                         Counter(map(record_url, split_records(out)[1])))
+        self.assertEqual(grouped(raw)[1][key("FAVORİLER 1")], grouped(out)[1][key("FAVORİLER 1")])
 
     def test_archive_from_news_preserves_url_and_count(self):
         out, _, report = run(SAMPLE, "archive", source="HABER",
