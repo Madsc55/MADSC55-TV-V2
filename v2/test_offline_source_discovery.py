@@ -48,3 +48,25 @@ class OfflineSourceDiscoveryTests(unittest.TestCase):
             self.assertEqual(degraded["source_loss_audit"]["findings"][0]["source"], "iptv-org-az")
             self.assertEqual(degraded["errors"][0]["error"], "NoChannelInventory")
             self.assertEqual(live.read_text(), "#EXTM3U\n")
+
+
+class FixedProviderIdentityTests(unittest.TestCase):
+    def test_gitlab_and_bitbucket_public_identity_checks(self):
+        from v2.source_metadata_adapters import verify
+        from v2.source_provider_setup import FIXTURES
+        cases = (
+            ("gitlab-api", {"path_with_namespace": "gitlab-org/gitlab",
+                            "visibility": "public", "archived": False, "id": 123},
+             "visibility", "private"),
+            ("bitbucket", {"full_name": "tutorials/tutorials.bitbucket.org",
+                           "is_private": False, "type": "repository", "uuid": "{fixture}"},
+             "is_private", True),
+        )
+        for provider, doc, field, invalid in cases:
+            with self.subTest(provider=provider):
+                def read(url):
+                    self.assertEqual(url, FIXTURES[provider][0])
+                    return "application/json", json.dumps(doc).encode()
+                self.assertEqual(verify(provider, read)["status"], "METADATA_IDENTITY_OK")
+                doc[field] = invalid
+                self.assertEqual(verify(provider, read)["status"], "UNEXPECTED_METADATA")

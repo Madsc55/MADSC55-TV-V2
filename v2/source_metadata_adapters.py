@@ -49,7 +49,28 @@ def github_catalogue_repository(doc, identity):
     return {"kind": "public_repository", "identifier": identity, "repository_id": repo_id}
 
 
-ADAPTERS = {"gitee": gitee_repository, "internet-archive": archive_collection,
+def gitlab_repository(doc, identity):
+    if (doc.get("path_with_namespace") != identity or doc.get("visibility") != "public"
+            or doc.get("archived") is not False):
+        raise ValueError("GitLab public repository identity mismatch")
+    repo_id = doc.get("id")
+    if type(repo_id) is not int or repo_id <= 0:
+        raise ValueError("Missing GitLab repository ID")
+    return {"kind": "public_repository", "identifier": identity, "repository_id": repo_id}
+
+
+def bitbucket_repository(doc, identity):
+    if (doc.get("full_name") != identity or doc.get("is_private") is not False
+            or doc.get("type") != "repository"):
+        raise ValueError("Bitbucket public repository identity mismatch")
+    uuid = doc.get("uuid")
+    if not isinstance(uuid, str) or not uuid:
+        raise ValueError("Missing Bitbucket repository identity")
+    return {"kind": "public_repository", "identifier": identity, "repository_uuid": uuid}
+
+
+ADAPTERS = {"gitlab-api": gitlab_repository, "bitbucket": bitbucket_repository,
+            "gitee": gitee_repository, "internet-archive": archive_collection,
             **dict.fromkeys(CATALOGUE_REPOSITORIES, github_catalogue_repository)}
 
 

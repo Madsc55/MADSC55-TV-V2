@@ -20,7 +20,8 @@
       "family": "repository",
       "target": "gitlab.com",
       "existing_adapter_file": "v2/federated_m3u_source_discovery.py",
-      "fixture_id": "gitlab-api"
+      "fixture_id": "gitlab-api",
+      "metadata_identity_adapter_file": "v2/source_metadata_adapters.py"
     },
     {
       "id": "gitlab-snippets",
@@ -66,7 +67,8 @@
       "family": "repository",
       "target": "bitbucket.org",
       "fixture_id": "bitbucket",
-      "fixture_scope": "PUBLIC_REPOSITORY_METADATA"
+      "fixture_scope": "PUBLIC_REPOSITORY_METADATA",
+      "metadata_identity_adapter_file": "v2/source_metadata_adapters.py"
     },
     {
       "id": "sourceforge",
