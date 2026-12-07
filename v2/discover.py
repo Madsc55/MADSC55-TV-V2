@@ -70,19 +70,31 @@ def fetch(url):
         raise ValueError("Source too large")
     return data.decode("utf-8-sig", errors="replace")
 
+def parse_inventory(content):
+    # A provider error page, empty list, or HLS manifest is not a catalogue.
+    if HLS_MANIFEST.search(content):
+        raise NoChannelInventory("HLS playback manifest is not a channel inventory")
+    parsed = list(entries(content))
+    if not parsed:
+        raise NoChannelInventory("No valid EXTINF channel records")
+    return content, parsed
+
+
+def read_local_inventory(path):
+    if not path.is_file():
+        raise ValueError("Expected a local source snapshot file")
+    with path.open("rb") as handle:
+        data = handle.read(MAX_BYTES + 1)
+    if len(data) > MAX_BYTES:
+        raise ValueError("Source too large")
+    return parse_inventory(data.decode("utf-8-sig", errors="replace"))
+
+
 def read_source(url):
     """Retry transient failures only, using the existing provider wait limits."""
     for attempt in range(1, MAX_ATTEMPTS + 1):
         try:
-            content = fetch(url)
-            # HTTP 200 is not source coverage: provider error pages, empty
-            # inventories and individual HLS manifests cannot count as sources.
-            if HLS_MANIFEST.search(content):
-                raise NoChannelInventory("HLS playback manifest is not a channel inventory")
-            parsed = list(entries(content))
-            if not parsed:
-                raise NoChannelInventory("No valid EXTINF channel records")
-            return content, parsed
+            return parse_inventory(fetch(url))
         except REQUEST_ERRORS as exc:
             reason = exc.reason if isinstance(exc, urllib.error.URLError) else exc
             permanent_dns = isinstance(reason, socket.gaierror) and reason.errno != socket.EAI_AGAIN
@@ -229,26 +241,41 @@ def discover(source_texts, live_text, scopes):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--offline", action="store_true", help="Do not access external sources")
+    p.add_argument("--offline-source", action="append", default=[], metavar="ID=PATH",
+                   help="Use a saved catalogue in the configured source scope without network access")
+    p.add_argument("--offline-report", type=pathlib.Path, help="New output file for local snapshot results")
     p.add_argument("--snapshot-output", action="store_true", help="Write private ephemeral playback snapshot")
     p.add_argument("--limit", type=int, default=0, help="Maximum candidate count; 0 means no limit")
     p.add_argument("--previous-report", type=pathlib.Path, help="Previous discovery JSON for source-loss audit")
     args = p.parse_args()
     if args.limit < 0:
         p.error("--limit must be zero or positive")
+    local = {}
+    if args.offline_source:
+        if not args.offline or args.offline_report is None:
+            p.error("--offline-source requires --offline and a new --offline-report")
+        for spec in args.offline_source:
+            sid, separator, path = spec.partition("=")
+            if not sid or not separator or not path or sid in local:
+                p.error("Use distinct configured source IDs as ID=PATH")
+            local[sid] = pathlib.Path(path)
+    elif args.offline_report:
+        p.error("--offline-report requires --offline-source")
     if args.offline and args.snapshot_output:
         p.error("--snapshot-output cannot be used with --offline")
-    if args.offline and args.previous_report:
-        p.error("--previous-report requires an actual network discovery run")
+    if args.offline and not local and args.previous_report:
+        p.error("--previous-report requires source data")
     if args.previous_report:
-        same_path = args.previous_report.resolve() == OUTPUT.resolve()
-        same_inode = args.previous_report.exists() and OUTPUT.exists() and args.previous_report.samefile(OUTPUT)
+        output = args.offline_report or OUTPUT
+        same_path = args.previous_report.resolve() == output.resolve()
+        same_inode = args.previous_report.exists() and output.exists() and args.previous_report.samefile(output)
         if same_path or same_inode:
             p.error("--previous-report must be a separate saved baseline, not the current report")
         # Freeze the comparison baseline before reading any sources.
         previous = json.loads(args.previous_report.read_text(encoding="utf-8"))
     live = LIVE.read_text(encoding="utf-8-sig")
     sources = json.loads(SOURCES.read_text(encoding="utf-8"))["sources"]
-    if DYNAMIC.exists():
+    if DYNAMIC.exists() and not local:
         try:
             dynamic = json.loads(DYNAMIC.read_text(encoding="utf-8"))
             for item in dynamic.get("sources", [])[:240]:
@@ -258,13 +285,20 @@ def main():
         except (OSError, ValueError, TypeError) as exc:
             raise SystemExit('Dynamic discovery inventory unreadable: ' + type(exc).__name__) from exc
     validate_sources(sources)
+    if local:
+        if not set(local) <= {source["id"] for source in sources}:
+            p.error("Unknown offline source ID")
+        sources = [source for source in sources if source["id"] in local]
     loaded, errors, source_audit = [], [], []
     scopes = {source['id']: source.get('scope', 'candidate') for source in sources}
     for source in sources:
-        if args.offline:
+        if args.offline and not local:
             continue
         try:
-            content, parsed = read_source(source["url"])
+            if local:
+                content, parsed = read_local_inventory(local[source["id"]])
+            else:
+                content, parsed = read_source(source["url"])
             loaded.append((source["id"], content))
             source_audit.append({"source": source["id"], "entries": len(parsed),
                                  "distinct_stream_urls": len({e["url"] for e in parsed}),
@@ -304,11 +338,23 @@ def main():
     result["candidates_truncated"] = args.limit > 0 and len(result["candidates"]) > args.limit
     if args.limit > 0:
         result["candidates"] = result["candidates"][:args.limit]
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + chr(10), encoding="utf-8")
+    if local:
+        result.update(mode="offline-source-snapshots", channel_search_ran=False,
+                      stream_requested=False, production_accepted=False)
+        try:
+            with args.offline_report.open("x", encoding="utf-8") as handle:
+                json.dump(result, handle, ensure_ascii=False, indent=2)
+                handle.write("\n")
+        except OSError:
+            p.error("Cannot create offline report. Use a new path in an existing directory")
+    else:
+        OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+        OUTPUT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + chr(10), encoding="utf-8")
     print(f"Sources: {len(loaded)} | Candidates: {len(result['candidates'])} | Errors: {len(errors)}")
     if result.get("source_loss_audit", {}).get("findings"):
         raise SystemExit("Source-loss regression detected; report preserved for review")
+    if local and errors:
+        raise SystemExit("Offline source snapshots incomplete; report preserved for review")
     if not args.offline and not loaded:
         raise SystemExit("No sources with a usable channel inventory")
 
