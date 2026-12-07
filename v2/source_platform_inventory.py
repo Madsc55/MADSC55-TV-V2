@@ -16,7 +16,8 @@ REPORTS = ROOT / "v2" / "reports"
 RECEIPTS = (REPORTS / "non-tv-provider-setup-20261206.json",
             REPORTS / "non-tv-provider-setup-expansion-20261206.json",
             REPORTS / "non-tv-provider-site-connections-20261207.json",
-            REPORTS / "non-tv-provider-public-pages-20261207.json")
+            REPORTS / "non-tv-provider-public-pages-20261207.json",
+            REPORTS / "non-tv-provider-connection-evidence-20261207.json")
 PAGES_RECEIPT = REPORTS / "non-tv-pages-deployments-20261206.json"
 PHASES = ("source_inventory", "source_adapter_setup_and_verification",
           "channel_discovery_after_system_completion")
@@ -70,16 +71,18 @@ def inventory(platforms=None, catalogues=None, receipts=None):
     for row in platforms:
         key = row["id"]
         fixture = row.get("fixture_id")
-        if key in ids or (fixture and fixture in fixtures):
+        connection = row.get("connection_fixture_id")
+        bindings = [value for value in (fixture, connection) if value]
+        if key in ids or len(set(bindings)) != len(bindings) or fixtures.intersection(bindings):
             raise ValueError("Duplicate platform or fixture binding")
         ids.add(key)
-        if fixture:
-            fixtures.add(fixture)
+        fixtures.update(bindings)
         rows.append({
             **row,
             "adapter_status": "EXISTING_UNVERIFIED" if row.get("existing_adapter_file") else "NO_ADAPTER_LISTED",
             "setup_fixture_status": facts.get(fixture, "NOT_CHECKED"),
             **({"pages_deployment_status": pages.get(key, "NOT_CHECKED")} if row["family"] == "pages" else {}),
+            **({"connection_fixture_status": facts.get(connection, "NOT_CHECKED")} if connection else {}),
             "channel_search_verified": False,
         })
     if set(pages) - {row["id"] for row in rows if row["family"] == "pages"}:
