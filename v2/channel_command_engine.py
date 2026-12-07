@@ -263,6 +263,17 @@ def operate(data, command, statuses=None):
     if command.get("expected_sha256") != checksum(data):
         raise ValueError("Playlist SHA changed; refuse stale operation")
     action = command.get("action")
+    # Existing records may be added to a category by relocation. External
+    # streams must use the existing evidence-gated ingestion path.
+    if action in {"add", "restore"}:
+        if "url" in command or "record" in command:
+            raise ValueError("New external streams require approved ingestion")
+        if action == "restore" and key(command.get("source", "")) not in MANAGED_ARCHIVES:
+            raise ValueError("Restore requires a managed archive source")
+        if action == "add" and not command.get("source"):
+            raise ValueError("Add existing channel requires its source category")
+        command = {**command, "action": "move"}
+        action = "move"
     if action not in VALID_ACTIONS:
         raise ValueError("Unsupported command")
     if "format_backup_names" in command and (action != "recount" or command["format_backup_names"] is not True):
@@ -505,7 +516,7 @@ def run_cli():
         authorized = {
             "base_sha256": checksum(old), "result_sha256": checksum(updated),
             "operation": ("rename" if request["action"] == "recount" and request.get("format_backup_names") is True
-                          else {"recount": "category", "archive": "move", "remove": "move", "reorder": "reorder"}.get(
+                          else {"recount": "category", "archive": "move", "remove": "move", "add": "move", "restore": "move", "reorder": "reorder"}.get(
                               request["action"], request["action"])),
             "request": request_text,
             "channels": report["selected"][:2000] or ["All category count labels"],
