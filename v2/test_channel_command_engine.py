@@ -34,6 +34,17 @@ def names_in(raw, group):
 
 
 class ChannelCommandEngineTests(unittest.TestCase):
+    def test_national_copy_preserves_source_and_appends_only_missing(self):
+        raw = SAMPLE.replace(b'#EXTM3U\n', '#EXTM3U\n#EXTINF:-1 group-title="ULUSAL-HEPSİ (1)",Existing\nhttps://sample.test/national\n'.encode())
+        out, _, report = run(raw, "copy", source="HABER", target="ULUSAL-HEPSİ", channels=["News A", "News B"])
+        self.assertEqual(names_in(out,"ULUSAL-HEPSİ"), ["Existing","News A","News B"])
+        self.assertEqual(names_in(out,"HABER"), ["News A","News B"])
+        self.assertEqual(report["after_total"], report["before_total"]+2)
+        with self.assertRaisesRegex(ValueError,"missing URLs"):
+            run(out,"copy",source="HABER",target="ULUSAL-HEPSİ",channels=["News A"])
+        with self.assertRaisesRegex(ValueError,"active category"):
+            run(raw,"copy",source="YEDEKLER",target="ULUSAL-HEPSİ",channels=["TRT 1"])
+
     def test_owner_add_existing_and_restore_preserve_inventory(self):
         out, _, report = run(SAMPLE, "add", source="YEDEKLER", target="HABER", channels=["TRT 1"])
         self.assertIn("TRT 1", names_in(out, "HABER"))
