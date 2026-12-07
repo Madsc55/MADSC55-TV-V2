@@ -5,6 +5,7 @@ or access-control bypass; no foreign stream probes or automatic main writes.
 import json
 import re
 from collections import defaultdict, Counter
+from hashlib import sha256
 import os
 import time
 from urllib.parse import quote, urlencode, urlsplit, urljoin
@@ -306,6 +307,7 @@ def official_tv(index):
     failed = 0
     retries = 0
     failures = Counter()
+    failed_pages = []
     cooldown = {}
     cooldown_deferred = 0
     for site, candidates in sorted(pages.items())[:200]:
@@ -348,7 +350,10 @@ def official_tv(index):
                         wait = max(1, delay if delay is not None else 60)
                         cooldown[publisher] = time.monotonic() + min(wait, 86400)
                         failed += 1
-                        failures["API_HTTP_" + str(res.status)] += 1
+                        reason = f"API_HTTP_{res.status}"
+                        failures[reason] += 1
+                        failed_pages.append({"host": publisher, "page_sha256": sha256(site.encode()).hexdigest(),
+                                             "reason": reason})
                         break
                 kind = res.getheader("Content-Type","").split(";",1)[0].strip().lower()
                 if res.status != 200 or kind not in ("text/html","application/xhtml+xml") or res.getheader("Content-Encoding","identity").lower() != "identity":
@@ -392,6 +397,8 @@ def official_tv(index):
                     continue
                 failed += 1
                 failures[reason] += 1
+                failed_pages.append({"host": publisher, "page_sha256": sha256(site.encode()).hexdigest(),
+                                     "reason": reason})
                 break
             finally:
                 if conn is not None:
@@ -399,7 +406,7 @@ def official_tv(index):
     deferred = max(0, len(pages) - 200) + cooldown_deferred
     return confirmed, {"status":"OBSERVED" if attempted and not failed and not deferred else "INCOMPLETE",
                        "pages_attempted":attempted,"pages_failed":failed,"transient_retries":retries,
-                       "errors":dict(failures),"pages_deferred":deferred,
+                       "errors":dict(failures),"failed_pages":failed_pages,"pages_deferred":deferred,
                        "publisher_cooldown_deferred":cooldown_deferred}
 
 
