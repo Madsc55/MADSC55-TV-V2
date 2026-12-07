@@ -465,6 +465,23 @@ class ProviderSetupFixtureTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Unregistered"):
             check_provider("https://example.invalid/search", read)
 
+    def test_gist_setup_rejects_nonpublic_and_malformed_records(self):
+        import json
+        if __package__:
+            from .source_provider_setup import check_provider
+        else:
+            from source_provider_setup import check_provider
+        valid = {"id": "abc123", "public": True, "files": {"example.txt": {}}}
+        for row, expected in (
+                (valid, "SETUP_FIXTURE_OK"),
+                (dict(valid, public=False), "UNEXPECTED_RESPONSE"),
+                (dict(valid, id=""), "UNEXPECTED_RESPONSE"),
+                (dict(valid, files={}), "UNEXPECTED_RESPONSE"),
+                (dict(valid, files={"example.txt": None}), "UNEXPECTED_RESPONSE")):
+            with self.subTest(row=row):
+                read = Mock(return_value=("application/json", json.dumps([row]).encode()))
+                self.assertEqual(check_provider("github-gist-api", read)["status"], expected)
+
     def test_no_retry_for_access_denial_and_no_success_on_generic_html(self):
         import urllib.error
         if __package__:
