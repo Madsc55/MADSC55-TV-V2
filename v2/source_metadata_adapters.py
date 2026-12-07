@@ -69,7 +69,30 @@ def bitbucket_repository(doc, identity):
     return {"kind": "public_repository", "identifier": identity, "repository_uuid": uuid}
 
 
-ADAPTERS = {"gitlab-api": gitlab_repository, "bitbucket": bitbucket_repository,
+def github_fixed_repository(doc, identity):
+    return github_catalogue_repository(doc, identity)
+
+
+def huggingface_model(doc, identity):
+    if (doc.get("id") != identity or doc.get("private") is not False
+            or doc.get("gated") is not False):
+        raise ValueError("Hugging Face public model identity mismatch")
+    return {"kind": "public_model", "identifier": identity}
+
+
+def forge_repository(doc, identity):
+    if (doc.get("full_name") != identity or doc.get("private") is not False
+            or doc.get("archived") is not False):
+        raise ValueError("Forge public repository identity mismatch")
+    repo_id = doc.get("id")
+    if type(repo_id) is not int or repo_id <= 0:
+        raise ValueError("Missing forge repository ID")
+    return {"kind": "public_repository", "identifier": identity, "repository_id": repo_id}
+
+
+ADAPTERS = {"github-api": github_fixed_repository, "hugging-face-api": huggingface_model,
+            "codeberg-repository": forge_repository, "gitea-repository": forge_repository,
+            "gitlab-api": gitlab_repository, "bitbucket": bitbucket_repository,
             "gitee": gitee_repository, "internet-archive": archive_collection,
             **dict.fromkeys(CATALOGUE_REPOSITORIES, github_catalogue_repository)}
 
