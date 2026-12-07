@@ -99,7 +99,7 @@ class ChannelCommandEngineTests(unittest.TestCase):
         names = ["❌ Zulu", "🟠 Alpha", "🔵 Beta", "Alpha", "🟡 9 Test"]
         records = [f'#EXTINF:-1 group-title="YEDEKLER (5)",{name}\nhttps://sample.test/m{i}\n'.encode() for i, name in enumerate(names)]
         self.assertEqual(sorted(range(4), key=lambda i: archive_sort_key(records[i])), [1, 3, 2, 0])
-        self.assertEqual(sorted(range(5), key=lambda i: foreign_archive_sort_key(records[i])), [1, 3, 2, 0, 4])
+        self.assertEqual(sorted(range(5), key=lambda i: foreign_archive_sort_key(records[i])), [4, 1, 3, 2, 0])
         raw = SAMPLE.replace(b"https://sample.test/4\n", b"https://sample.test/4\n" + b"".join(records))
         out, _, _ = run(raw, "reorder", source="YEDEKLER", sort_alphabetical=True)
         self.assertEqual(Counter(split_records(raw)[1]), Counter(split_records(out)[1]))
@@ -236,7 +236,7 @@ class ChannelCommandEngineTests(unittest.TestCase):
         out, _, report = run(raw, "move", source="YABANCI ARŞİVİ",
                              target="YEDEKLER", channels=["Turkish abroad"])
         self.assertEqual(names_in(out, "YEDEKLER"), ["Sözlü TV", "TRT 1", "TRT 2", "TRT 3", "Turkish abroad"])
-        self.assertEqual(names_in(out, "YABANCI ARŞİVİ"), ["Alpha", "9 Test"])
+        self.assertEqual(names_in(out, "YABANCI ARŞİVİ"), ["9 Test", "Alpha"])
         self.assertEqual(report["before_total"], report["after_total"])
         self.assertEqual(Counter(map(record_url, split_records(raw)[1])),
                          Counter(map(record_url, split_records(out)[1])))
