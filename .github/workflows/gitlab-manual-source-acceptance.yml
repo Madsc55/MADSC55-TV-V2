@@ -1,0 +1,20 @@
+name: GitLab manual source acceptance
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: a037103e115b4f0d4eaddf7a72874d02046dcfb3
+          persist-credentials: false
+      - name: Verify authorized public listing
+        env:
+          GITLAB_READ_API_TOKEN: ${{ secrets.GITLAB_READ_API_TOKEN }}
+        run: |
+          python3 -m v2.gitlab_snippets_acceptance
