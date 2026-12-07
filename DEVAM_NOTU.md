@@ -32,6 +32,12 @@ Sahibin açık yeni emri olmadan başlamaz. Gerçek video/ses/dil/altyazı ASR/O
 
 ---
 
+## 7 Aralık 2026 — Madde 30 ve güncel fiziksel yayın kontrolü
+
+Çözünürlük etiketleri, doğrulanmış kimliğe ve ölçülen desteklenen video boyutlarına dayanır. 480P SD ve 1440P QHD dahil desteklenen biçimler tek uygulamadan kullanılır; ad veya ölçülemediği bilinen boyut etiket üretmez. 46 odak testi ve toplu test geçti. Daha önce kapatılan 30. maddenin çevrimdışı kapsamı korunur; listeye etiket yazılmadı.
+
+Main `32baa83f` üzerinde yayımdan bağımsız indirilen 18.515 kayıt, depodaki 22 parça ve son işlem makbuzuyla birebir eşleşti. SHA-256 `5f555cd7ffa87b7d3d8fbbd697e06adfb28cce475323cabcbe75fc136c02d06c`. #1095 birleştirme sonrası Offline CI 47724301052, Production Security Gate 47724300932, liste bütünlüğü 47724300897 ve parça derleme 47724300901 başarılı. Bölüm 1 denetiminde 4, 5, 24, 25, 29, 32, 33, 34, 41, 44 ve 45 açık. Kaydedilmiş cihaz sayımı eski SHA-256 sürümüne ait; güncel cihaz kabulü açık. Bölüm 2 kapalı.
+
 ## 6 Aralık 2026 — Maddeler 32–34: OWNER önerisi ve GitHub geri okuması
 
 OWNER önerisinin ana liste, parçalar ve yetki manifesti diske yazılmadan önce doğrulanır. GitHub dalı açılmadan önce oluşturulan commit ile dosya ağacı hazırlanan öneriyle karşılaştırılır. PR geri okuması, şifreli arşivler dahil tüm öneri dosyalarını bayt düzeyinde kontrol eder; dosya modu farkını, fazladan dosyayı ve kaldırılması gereken parçanın kalmasını reddeder. 52 odak testi ve toplu test geçti. Üretim OWNER komutu veya İBO cihaz gözlemi yapılmadı; 32–34 fiziksel kabulü açık.

@@ -4,6 +4,8 @@ import math
 import re
 from collections import defaultdict
 
+from v2.stream_quality_decision import measured_resolution_label as resolution
+
 def require_enabled(state, section1_complete, owner_order):
     if (state.get("permanent_memory_constitution", {}).get("section2_enabled") is not True
             or section1_complete is not True or owner_order != "START_SECTION_2"):
@@ -13,12 +15,6 @@ def record_key(position, record):
     if type(position) is not int or position < 1:
         raise ValueError("Invalid record position")
     return position, hashlib.sha256(record).hexdigest()
-
-def resolution(width, height):
-    if type(width) is not int or type(height) is not int:
-        return None
-    return {(3840,2160):"4K UHD",(1920,1080):"1080P FHD",(1280,720):"720P HD",
-            (720,576):"576P SD",(704,576):"576P SD",(768,576):"576P SD"}.get((width,height))
 
 def backup_id(record, position, occupied):
     pos, digest = record_key(position, record)
