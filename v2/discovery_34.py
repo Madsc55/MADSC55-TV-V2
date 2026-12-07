@@ -16,7 +16,8 @@ from discovery_provider_requests import (
     retry_delay, retry_not_before, _indicates_throttling,
 )
 
-QUERIES = ("turkiye.m3u", "tr.m3u8", "turkish-iptv", "canli-tv", "yerel-tv", "iptv-turkiye")
+TARGET_IPTV_QUERIES = ("Türk IPTV", "Turk IPTV", "IPTV Türk", "TR IPTV", "IPTV TR", "IPTV Türkiye")
+QUERIES = ("turkiye.m3u", "tr.m3u8", "turkish-iptv", "canli-tv", "yerel-tv", "iptv-turkiye") + TARGET_IPTV_QUERIES
 SOURCES = ("github", "gitlab", "codeberg", "official", "youtube", "m3u")
 REPOSITORY_SOURCES = ("github", "gitlab", "codeberg")
 MAX_BYTES = 2_000_000

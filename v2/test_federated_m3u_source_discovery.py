@@ -19,6 +19,16 @@ class FederatedM3UDiscoveryTests(unittest.TestCase):
         for term in ("iptv", "m3u", "m3u8", "playlist", "live tv", "television"):
             self.assertNotIn(term, FEDERATED_QUERIES)
         self.assertEqual(len(FEDERATED_QUERIES), len(set(FEDERATED_QUERIES)))
+    def test_turkish_iptv_aliases_are_kept_without_unscoped_iptv(self):
+        from v2.discovery_34 import QUERIES as base
+        from v2.github_source_discovery import QUERIES as github
+        from v2.paket4_sources import QUERIES as package
+        expected = {"Türk IPTV", "Turk IPTV", "IPTV Türk", "TR IPTV", "IPTV TR", "IPTV Türkiye"}
+        for queries in (base, github, FEDERATED_QUERIES, package):
+            self.assertTrue(expected.issubset(queries))
+            self.assertNotIn("iptv", {q.strip().casefold() for q in queries})
+            self.assertEqual(len(queries), len({q.casefold() for q in queries}))
+
     def test_http_200_provider_error_objects_fail_closed(self):
         cases = (("gitlab", {"message": "rate limit exceeded"}),
                  ("gitlab", None),
