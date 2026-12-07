@@ -1,4 +1,14 @@
 {
+  "gitlab_public_project_snippet_acceptance_20261207": {
+    "number": 2,
+    "status": "partial",
+    "scope": "Fixed public project snippet metadata and pinned raw bytes",
+    "public_project_snippet": "verified",
+    "authenticated_global_snippets_verified": false,
+    "evidence": "v2/reports/non-tv-gitlab-public-project-snippet-20261207.json",
+    "channel_discovery_acceptance": "deferred",
+    "playlist_modified": false
+  },
   "gitlab_snippets_operational_acceptance_20261207": {
     "number": 2,
     "status": "blocked",

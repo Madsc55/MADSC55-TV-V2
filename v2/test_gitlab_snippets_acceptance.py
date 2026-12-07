@@ -91,3 +91,29 @@ class GitLabAcceptanceTests(unittest.TestCase):
                 self.assertEqual(self.run_proof()["status"], "BLOCKED")
                 self.assertEqual(self.calls, [(m.PROJECT, None)])
                 self.docs[m.PROJECT] = old
+
+    def test_project_fixture_proves_only_the_fixed_public_route(self):
+        self.docs[m.PROJECT_FIXTURE] = {"id": 1717978, "project_id": 13083, "visibility": "public",
+                                         "file_name": "hello-world.html", "raw_url": "https://example.invalid"}
+        self.docs[m.PROJECT_RAW] = self.body
+        with patch.object(m, "PROJECT_FIXTURE_SHA256", self.digest):
+            report = m.observe_public_project_fixture(reader=self.read)
+        self.assertEqual(report["status"], "PASS")
+        self.assertFalse(report["global_snippet_listing_verified"])
+        self.assertEqual(self.calls, [(m.PROJECT_FIXTURE, None), (m.PROJECT_RAW, None)])
+        self.assertEqual(m.observe_public_project_fixture(reader=self.read)["status"], "BLOCKED")
+
+    def test_project_document_denial_or_wrong_identity_stops_before_raw(self):
+        for value in (HTTPError(m.PROJECT_FIXTURE, 401, "denied", {}, None),
+                      {"id": 1717978, "project_id": 4, "visibility": "public", "file_name": "hello-world.html"}):
+            self.docs[m.PROJECT_FIXTURE] = value
+            self.calls.clear()
+            self.assertEqual(m.observe_public_project_fixture(reader=self.read)["status"], "BLOCKED")
+            self.assertEqual(self.calls, [(m.PROJECT_FIXTURE, None)])
+
+    @patch.object(m, "build_opener")
+    def test_project_routes_refuse_credentials(self, opener):
+        for url in (m.PROJECT_FIXTURE, m.PROJECT_RAW):
+            with self.assertRaises(ValueError):
+                m.read_endpoint(url, token="test-token")
+        opener.assert_not_called()

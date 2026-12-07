@@ -1,5 +1,8 @@
 # DEĞİŞTİRİLEMEZ KALICI HAFIZA ANAYASASI
 
+**Paket 1, madde 2 (GitLab Snippets):** GitLab’ın el kitabındaki açık proje örneği için canlı API kimliği ve ham dosyanın SHA-256 eşitliği geçti. Bu, kimlik isteyen genel Snippets API listesinin kabulü değildir; madde 2 bundan dolayı açık. [Açık proje kanıtı](../reports/non-tv-gitlab-public-project-snippet-20261207.json).
+
+
 **Paket 1, madde 2 (GitLab ve GitLab Snippets): açık.** Gerçek kamuya açık GitLab depo kimliği doğrulandı. Snippets için yalnız GitLab.com API’ye yetkili salt okunur istek, sabit kamuya açık örnek kimliği ve ham içerik SHA-256 doğrulaması hazır. Kimliksiz Snippets isteği HTTP 401 döndürdü; yetkili uçtan uca kabul yapılmadı ve 3. maddeye geçilmedi. Kanal keşfi ve ana playlist değişikliği yok. [Kabul kaydı](../reports/non-tv-gitlab-snippets-acceptance-20261207.json).
 
 
