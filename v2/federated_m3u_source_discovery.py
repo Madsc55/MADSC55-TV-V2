@@ -20,7 +20,9 @@ MAX_PROJECTS = 60
 MAX_FILES = 160
 MAX_FILE_BYTES = 2_000_000
 FEDERATED_QUERIES = tuple(dict.fromkeys(QUERIES + (
-    "iptv", "m3u", "m3u8", "playlist", "live tv", "television",
+    "turkish iptv", "Türkçe m3u", "Türkiye m3u8", "KKTC canlı TV",
+    "Azərbaycan TV", "Türkmenistan TV", "Қазақстан TV",
+    "O‘zbekiston TV", "Кыргызстан TV", "Turkish diaspora TV",
 )))
 UA = "MADSC55-TV-V2-Discovery/1.0"
 
@@ -140,6 +142,9 @@ def discover_provider(provider, fetch_json_fn=fetch_json, fetch_text_fn=_raw_fet
         for item in rows:
             if not isinstance(item, dict):
                 errors.append({"error": "InvalidProjectRow"})
+                continue
+            if (item.get("private") is True or item.get("archived") is True
+                    or (provider == "gitlab" and item.get("visibility") not in (None, "public"))):
                 continue
             identity = _project_identity(provider, item)
             if identity:
