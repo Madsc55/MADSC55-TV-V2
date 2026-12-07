@@ -330,6 +330,22 @@ class SixSourceTests(unittest.TestCase):
                 self.assertEqual(report["status"], "INCOMPLETE" if limited else "OBSERVED")
 
 
+    def test_gist_bad_files_preserve_valid_siblings(self):
+        from unittest.mock import patch
+        from v2.paket4_sources import gist
+        items = [{"description": "Turkish TV", "files": {
+            "bad.m3u": None, "missing.m3u": {},
+            "valid.m3u": {"raw_url": "https://gist.githubusercontent.com/example/raw/valid.m3u"}
+        }}]
+        with patch("v2.paket4_sources.get_json", return_value=items), patch(
+                "v2.paket4_sources.feed_urls", return_value={"https://example.invalid/good"}) as feed:
+            urls, receipt = gist()
+        self.assertEqual(urls, {"https://example.invalid/good"})
+        self.assertEqual(receipt["status"], "INCOMPLETE")
+        self.assertEqual(receipt["errors"]["list:INVALID_GIST_FILE"], 1)
+        self.assertEqual(receipt["errors"]["feed:INVALID_GIST_FILE_URL"], 1)
+        feed.assert_called_once()
+
     def test_gist_distinguishes_throttling_and_authorization(self):
         from unittest.mock import patch
         from v2.paket4_sources import get_json, error_reason

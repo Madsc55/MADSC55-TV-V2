@@ -229,10 +229,16 @@ def gist():
             failures["list:INVALID_GIST_ROW"] += 1
             continue
         for name,f in item.get("files",{}).items():
+            if not isinstance(name, str) or not isinstance(f, dict):
+                failures["list:INVALID_GIST_FILE"] += 1
+                continue
             if re.search(r"(?i)(turk|türk|trt|türkiye|azer|azər|kktc|kazak|қазақ|uzbek|o‘zbek|kyrgyz|кыргыз|(?:^|[^a-z0-9])tr(?:[^a-z0-9]|$))",name+" "+str(item.get("description") or "")) and re.search(r"(?i)\.(m3u8?|txt)$",name):
                 attempted += 1
                 try:
-                    urls.update(feed_urls(f["raw_url"],"gist.githubusercontent.com"))
+                    raw_url = f.get("raw_url")
+                    if not isinstance(raw_url, str) or not raw_url:
+                        raise ValueError("INVALID_GIST_FILE_URL")
+                    urls.update(feed_urls(raw_url,"gist.githubusercontent.com"))
                 except Exception as exc:
                     failures["feed:" + error_reason(exc)] += 1
     return observation(urls, failures, attempted)
