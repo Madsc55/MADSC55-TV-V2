@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "scope": "GITLAB_PUBLIC_PROJECT_SNIPPET_FIXTURE_ONLY",
+  "checked_at": "2026-12-07T15:54:32+00:00",
+  "status": "PASS",
+  "results": [
+    {
+      "check": "public_project_snippet_identity",
+      "status": "PASS",
+      "sha256": "796a12bc3cf614842fd71c2704f9ab4eaa653722a2acf9465d17537bc4d70fae"
+    },
+    {
+      "check": "project_raw_matches_pinned_sha256",
+      "status": "PASS",
+      "sha256": "dd0190ca4cb241e43ec48d4e1b0d4ff4ebbde5b9e552376e536317cacf36efda"
+    }
+  ],
+  "global_snippet_listing_verified": false,
+  "channel_discovery_ran": false,
+  "media_requested": false,
+  "playlist_modified": false
+}
