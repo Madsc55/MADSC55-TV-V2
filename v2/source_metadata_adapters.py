@@ -90,7 +90,14 @@ def forge_repository(doc, identity):
     return {"kind": "public_repository", "identifier": identity, "repository_id": repo_id}
 
 
-ADAPTERS = {"github-api": github_fixed_repository, "hugging-face-api": huggingface_model,
+def launchpad_distribution(doc, identity):
+    if (doc.get("self_link") != identity or doc.get("name") != "ubuntu"
+            or doc.get("resource_type_link") != "https://api.launchpad.net/1.0/#distribution"):
+        raise ValueError("Launchpad distribution identity mismatch")
+    return {"kind": "public_distribution", "identifier": identity}
+
+
+ADAPTERS = {"launchpad-ubuntu-identity": launchpad_distribution, "github-api": github_fixed_repository, "hugging-face-api": huggingface_model,
             "codeberg-repository": forge_repository, "gitea-repository": forge_repository,
             "gitlab-api": gitlab_repository, "bitbucket": bitbucket_repository,
             "gitee": gitee_repository, "internet-archive": archive_collection,
@@ -130,7 +137,9 @@ def main():
     parser.add_argument("--provider", action="append", choices=sorted(ADAPTERS))
     args = parser.parse_args()
     providers = tuple(dict.fromkeys(args.provider or ("gitee", "internet-archive")))
-    scope = ("FIXED_PUBLIC_SOURCE_METADATA_IDENTITIES_ONLY" if any(p in CATALOGUE_REPOSITORIES for p in providers)
+    catalogue_count = sum(p in CATALOGUE_REPOSITORIES for p in providers)
+    scope = ("FIXED_PUBLIC_SOURCE_METADATA_IDENTITIES_ONLY" if catalogue_count == len(providers)
+             else "MIXED_FIXED_METADATA_IDENTITIES_ONLY" if catalogue_count
              else "NON_TV_SOURCE_METADATA_IDENTITIES_ONLY")
     results = [verify(provider) for provider in providers]
     report = {"schema": 1, "checked_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),

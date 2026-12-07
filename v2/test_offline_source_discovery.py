@@ -92,3 +92,21 @@ class FixedProviderIdentityTests(unittest.TestCase):
                 self.assertEqual(verify(provider, read)["status"], "METADATA_IDENTITY_OK")
                 doc["private"] = True
                 self.assertEqual(verify(provider, read)["status"], "UNEXPECTED_METADATA")
+
+
+    def test_launchpad_fixed_distribution_and_mixed_scope(self):
+        from v2.source_metadata_adapters import verify, main
+        from io import StringIO
+        doc = {"self_link": "https://api.launchpad.net/1.0/ubuntu",
+               "name": "ubuntu", "resource_type_link": "https://api.launchpad.net/1.0/#distribution"}
+        def read(url):
+            self.assertEqual(url, doc["self_link"])
+            return "application/json", json.dumps(doc).encode()
+        self.assertEqual(verify("launchpad-ubuntu-identity", read)["status"], "METADATA_IDENTITY_OK")
+        doc["name"] = "other"
+        self.assertEqual(verify("launchpad-ubuntu-identity", read)["status"], "UNEXPECTED_METADATA")
+        with patch("sys.argv", ["verify", "--provider", "iptv-org", "--provider", "launchpad-ubuntu-identity"]), patch(
+                "v2.source_metadata_adapters.verify", return_value={"status": "METADATA_IDENTITY_OK"}), patch(
+                "sys.stdout", new_callable=StringIO) as output:
+            self.assertEqual(main(), 0)
+            self.assertEqual(json.loads(output.getvalue())["scope"], "MIXED_FIXED_METADATA_IDENTITIES_ONLY")
