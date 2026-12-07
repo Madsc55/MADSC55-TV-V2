@@ -594,3 +594,23 @@ class SixSourceTests(unittest.TestCase):
             self.assertEqual(receipt["diaspora_review_url_sha256"], [expected])
         _, blocked_status = collect(index, adapters, blocked={expected})
         self.assertTrue(all(v["diaspora_review_count"] == 0 for v in blocked_status.values()))
+
+
+class OfficialPublisherAddressTests(unittest.TestCase):
+    def test_exact_tgrt_page_is_updated_without_general_cross_host_redirects(self):
+        from v2.paket4_sources import official_publisher_pages
+
+        stream = "https://streams.example/tgrt.m3u8"
+        for path, expected in (
+            ("/", "https://www.tgrthaber.com/"),
+            ("/other", "https://www.tgrthaber.com.tr/other"),
+        ):
+            with self.subTest(path=path):
+                index = directory_index(
+                    [{"id": "TGRTHaber.tr", "country": "TR", "name": "TGRT Haber",
+                      "website": "https://www.tgrthaber.com.tr" + path}],
+                    [{"channel": "TGRTHaber.tr", "url": stream}], [],
+                )
+                pages = official_publisher_pages(index)
+                self.assertEqual(list(pages), [expected])
+                self.assertEqual(pages[expected][0][0], stream)
