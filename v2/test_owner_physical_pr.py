@@ -178,6 +178,33 @@ class OwnerPhysicalPRTests(unittest.TestCase):
                         build_proposal(raw, text, checksum(raw), b"locked", rows, {}, "", out)
                     self.assertFalse(out.exists())
 
+    def test_category_swap_rejects_unterminated_record_before_output(self):
+        raw = ('#EXTM3U\r\n#EXTINF:-1 group-title="HABER (1)",Haber\r\nhttps://example.invalid/news\r\n'
+               '#EXTINF:-1 group-title="SPOR (1)",Spor\r\nhttps://example.invalid/sport').encode()
+        evidence = [candidate(f"https://example.invalid/{suffix}") for suffix in ("news", "sport")]
+        command = '"HABER" ve "SPOR" kategorilerinin yerini değiştir'
+        with (tempfile.TemporaryDirectory() as tmp,
+              patch("v2.owner_physical_pr.mandatory_category_blocks", return_value=set()),
+              patch("v2.package_a_transaction.mandatory_category_blocks", return_value=set())):
+            out = Path(tmp) / "rejected"
+            with self.assertRaisesRegex(ValueError, "merge or split playlist records"):
+                build_proposal(raw, command, checksum(raw), b"locked", evidence, {}, "", out)
+            self.assertFalse(out.exists())
+
+    def test_add_after_unterminated_record_is_rejected_before_output(self):
+        raw = (b'#EXTM3U\n#EXTINF:-1 group-title="HABER (1)",Haber\nhttps://example.invalid/news\n'
+               b'#EXTINF:-1 group-title="YEDEKLER (1)",Backup\nhttps://example.invalid/backup')
+        evidence = [candidate(f"https://example.invalid/{suffix}") for suffix in ("backup", "new")]
+        command = ('"New" kanalını "https://example.invalid/new" adresiyle ve '
+                   '"https://images.example.invalid/new.png" logosuyla "YEDEKLER" kategorisine ekle')
+        with (tempfile.TemporaryDirectory() as tmp,
+              patch("v2.owner_physical_pr.mandatory_category_blocks", return_value=set()),
+              patch("v2.package_a_transaction.mandatory_category_blocks", return_value=set())):
+            out = Path(tmp) / "rejected"
+            with self.assertRaisesRegex(ValueError, "merge or split playlist records"):
+                build_proposal(raw, command, checksum(raw), b"locked", evidence, {}, "", out)
+            self.assertFalse(out.exists())
+
     def test_add_requires_logo_and_binds_exact_channel_in_both_categories(self):
         raw = (b'#EXTM3U\n#EXTINF:-1 group-title="HABER (1)",One\nhttps://example.invalid/1\n'
                b'#EXTINF:-1 group-title="YEDEKLER (1)",Existing\nhttps://example.invalid/2\n')

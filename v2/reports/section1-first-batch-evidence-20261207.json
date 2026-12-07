@@ -1,0 +1,403 @@
+{
+  "schema": 1,
+  "base_commit": "d8af3ed0f1156a3d2d80ca9c7fbce5e53402c283",
+  "playlist_sha256": "c53f62eba2241c09e743e9e3429ad146d62d215f91eb3307e8632ecb7ebe57bc",
+  "scope": "PHYSICAL_FILE_READBACK_AND_OFFLINE_SETUP_ACCEPTANCE",
+  "package_1": {
+    "items_2_to_10": [
+      {
+        "item": 2,
+        "status": "OPEN",
+        "remaining": "AUTHORIZED_GLOBAL_SNIPPET_ACCEPTANCE_DEFERRED",
+        "providers": {
+          "gitlab": {
+            "setup_fixture_status": "SETUP_FIXTURE_OK"
+          },
+          "gitlab-snippets": {
+            "setup_fixture_status": "SETUP_FIXTURE_OK"
+          }
+        },
+        "operation_receipts": {
+          "gitlab": {
+            "public_repository_identity": "PASS",
+            "bind_file_revision_and_digest": "PASS",
+            "read_pinned_repository_file": "PASS"
+          },
+          "gitlab-project-snippet": {
+            "public_project_snippet_identity": "PASS",
+            "project_raw_matches_pinned_sha256": "PASS"
+          },
+          "gitlab-global-snippet": {
+            "public_repository_identity": "PASS",
+            "public_snippets_listing": "BLOCKED"
+          }
+        }
+      },
+      {
+        "item": 3,
+        "status": "OPEN",
+        "remaining": "SEARCH_ACCEPTANCE_OPEN",
+        "providers": {
+          "codeberg": {
+            "setup_fixture_status": "SETUP_FIXTURE_OK",
+            "connection_fixture_status": "NOT_CHECKED",
+            "fixed_metadata_operation": {
+              "operation": "METADATA_SEARCH",
+              "status": "RATE_LIMITED",
+              "http_status": 429,
+              "retry_not_before": 1796662677
+            },
+            "fixed_access_recheck": {
+              "operation": "METADATA_SEARCH",
+              "status": "RATE_LIMITED",
+              "http_status": 429,
+              "retry_not_before": 1796670033
+            }
+          }
+        },
+        "operation_receipts": {}
+      },
+      {
+        "item": 4,
+        "status": "OPEN",
+        "remaining": "OTHER_FORGE_ADAPTER_OPERATIONS_OPEN",
+        "providers": {
+          "gitea": {
+            "setup_fixture_status": "SETUP_FIXTURE_OK",
+            "connection_fixture_status": "NOT_CHECKED",
+            "fixed_metadata_operation": {
+              "operation": "METADATA_SEARCH",
+              "status": "EXPECTED_IDENTITY_NOT_OBSERVED"
+            },
+            "repository_setup_operation": {
+              "operation": "OWNER_SCOPED_SEARCH",
+              "status": "FIXED_SEARCH_OK"
+            }
+          },
+          "codefloe": {
+            "setup_fixture_status": "SETUP_FIXTURE_OK"
+          },
+          "notabug": {
+            "setup_fixture_status": "NOT_CHECKED",
+            "connection_fixture_status": "SETUP_FIXTURE_OK"
+          },
+          "disroot": {
+            "setup_fixture_status": "SETUP_FIXTURE_OK",
+            "repository_setup_operation": {
+              "operation": "OWNER_SCOPED_SEARCH",
+              "status": "FIXED_SEARCH_OK"
+            }
+          }
+        },
+        "operation_receipts": {}
+      },
+      {
+        "item": 5,
+        "status": "OPEN",
+        "remaining": "FULL_REPOSITORY_API_ACCEPTANCE_OPEN",
+        "providers": {
+          "bitbucket": {
+            "setup_fixture_status": "HTTP_404",
+            "connection_fixture_status": "SETUP_FIXTURE_OK",
+            "fixed_access_recheck": {
+              "operation": "PROJECT_IDENTITY",
+              "status": "FIXED_PROJECT_IDENTITY_OK"
+            }
+          },
+          "sourceforge": {
+            "setup_fixture_status": "SETUP_FIXTURE_OK",
+            "fixed_metadata_operation": {
+              "operation": "PROJECT_IDENTITY",
+              "status": "FIXED_PROJECT_IDENTITY_OK"
+            }
+          },
+          "sourcehut": {
+            "setup_fixture_status": "SETUP_FIXTURE_OK",
+            "fixed_git_advertisement_status": "GIT_HEAD_ADVERTISED"
+          }
+        },
+        "operation_receipts": {}
+      },
+      {
+        "item": 6,
+        "status": "OPEN",
+        "remaining": "REMAINING_PROJECT_ENDPOINTS_OPEN",
+        "providers": {
+          "hugging-face": {
+            "setup_fixture_status": "SETUP_FIXTURE_OK"
+          },
+          "gitflic": {
+            "setup_fixture_status": "SETUP_FIXTURE_OK"
+          },
+          "gitverse": {
+            "setup_fixture_status": "NOT_CHECKED",
+            "connection_fixture_status": "SETUP_FIXTURE_OK"
+          },
+          "framagit": {
+            "setup_fixture_status": "HTTP_401",
+            "connection_fixture_status": "SETUP_FIXTURE_OK",
+            "repository_setup_operation": {
+              "operation": "PROJECT_IDENTITY",
+              "status": "FIXED_PROJECT_IDENTITY_OK"
+            }
+          },
+          "gitgud": {
+            "setup_fixture_status": "SETUP_FIXTURE_OK"
+          },
+          "launchpad": {
+            "setup_fixture_status": "SETUP_FIXTURE_OK"
+          },
+          "pagure": {
+            "setup_fixture_status": "SETUP_FIXTURE_OK",
+            "fixed_metadata_operation": {
+              "operation": "PROJECT_IDENTITY",
+              "status": "HTTP_BLOCKED",
+              "http_status": 404
+            },
+            "fixed_access_recheck": {
+              "operation": "PROJECT_IDENTITY",
+              "status": "RETIRED_STATIC"
+            }
+          }
+        },
+        "operation_receipts": {}
+      },
+      {
+        "item": 7,
+        "status": "OPEN",
+        "remaining": "FULL_SEARCH_ACCEPTANCE_OPEN",
+        "providers": {
+          "gitee": {
+            "setup_fixture_status": "SETUP_FIXTURE_OK",
+            "fixed_metadata_operation": {
+              "operation": "METADATA_SEARCH",
+              "status": "RESPONSE_NOT_VERIFIED"
+            }
+          },
+          "internet-archive": {
+            "setup_fixture_status": "SETUP_FIXTURE_OK",
+            "fixed_metadata_operation": {
+              "operation": "METADATA_SEARCH",
+              "status": "FIXED_SEARCH_OK"
+            }
+          }
+        },
+        "operation_receipts": {}
+      },
+      {
+        "item": 8,
+        "status": "OPEN",
+        "remaining": "PAGES_SEARCH_ORCHESTRATION_OPEN",
+        "providers": {
+          "github-pages": {
+            "setup_fixture_status": "SETUP_FIXTURE_OK",
+            "pages_deployment_status": "PAGES_DEPLOYMENT_OK"
+          },
+          "gitlab-pages": {
+            "setup_fixture_status": "SETUP_FIXTURE_OK",
+            "pages_deployment_status": "PAGES_DEPLOYMENT_OK"
+          },
+          "codeberg-pages": {
+            "setup_fixture_status": "SETUP_FIXTURE_OK",
+            "pages_deployment_status": "PAGES_DEPLOYMENT_OK"
+          },
+          "cloudflare-pages": {
+            "setup_fixture_status": "SETUP_FIXTURE_OK",
+            "pages_deployment_status": "PAGES_DEPLOYMENT_OK"
+          }
+        },
+        "operation_receipts": {}
+      },
+      {
+        "item": 9,
+        "status": "OPEN",
+        "remaining": "PASTE_RETRIEVAL_ACCEPTANCE_OPEN",
+        "providers": {
+          "pastebin": {
+            "setup_fixture_status": "SETUP_FIXTURE_OK"
+          },
+          "rentry": {
+            "setup_fixture_status": "SETUP_FIXTURE_OK"
+          },
+          "dpaste": {
+            "setup_fixture_status": "HTTP_403",
+            "connection_fixture_status": "SETUP_FIXTURE_OK"
+          }
+        },
+        "operation_receipts": {}
+      },
+      {
+        "item": 10,
+        "status": "OPEN",
+        "remaining": "GENERAL_MIRROR_ACCEPTANCE_OPEN",
+        "providers": {
+          "github-raw": {
+            "setup_fixture_status": "SETUP_FIXTURE_OK",
+            "pinned_file_status": "PINNED_BYTES_OK"
+          },
+          "githubusercontent": {
+            "setup_fixture_status": "NOT_CHECKED",
+            "connection_fixture_status": "SETUP_FIXTURE_OK"
+          },
+          "jsdelivr": {
+            "setup_fixture_status": "SETUP_FIXTURE_OK",
+            "pinned_file_status": "PINNED_BYTES_OK"
+          },
+          "statically": {
+            "setup_fixture_status": "HTTP_301",
+            "connection_fixture_status": "SETUP_FIXTURE_OK",
+            "pinned_file_status": "PINNED_BYTES_OK"
+          }
+        },
+        "operation_receipts": {}
+      }
+    ],
+    "items_11_to_16": {
+      "11": {
+        "brave_synthetic_query_contracts": 6,
+        "live_search": "NOT_RUN",
+        "google_custom_search": "LEGACY_ONLY"
+      },
+      "12": {
+        "known_publisher_links": 8,
+        "channel_metadata_plans": 4,
+        "legacy_links_needing_identity": 4,
+        "youtube_requested": false
+      },
+      "13": {
+        "historical_roster": 193,
+        "reachable_in_base_receipt": 161,
+        "followup_checks": 24,
+        "full_source_acceptance": false
+      },
+      "14": {
+        "m3u_inventory_and_hls_distinguished_offline": true
+      },
+      "15": {
+        "replayed_catalogue_repository_identity_status": {
+          "iptv-org": "METADATA_IDENTITY_OK",
+          "free-tv": "METADATA_IDENTITY_OK",
+          "legal-iptv": "METADATA_IDENTITY_OK",
+          "sphinxroot-iptv": "HTTP_403"
+        }
+      },
+      "16": {
+        "synthetic_catalogue_rows": 3,
+        "synthetic_metadata_hints": 1,
+        "source_failure_isolated": true,
+        "admitted_or_written_rows": 0
+      }
+    },
+    "full_provider_coverage_verified": false,
+    "paste_recheck": "v2/reports/non-tv-paste-provider-access-20261207.json"
+  },
+  "package_2": {
+    "items_17_to_22": "OFFLINE_REGRESSIONS_ONLY",
+    "23": "PROPOSAL_READBACK_ONLY_NO_NEW_CHANNELS",
+    "24": "MANUAL_ONLY_SCHEDULE_DISABLED"
+  },
+  "special": {
+    "1154": {
+      "status": "PHYSICAL_WORK_SUPERSEDED_BY_1157",
+      "historical_markers": 69,
+      "current_markers": 0,
+      "before_sha256": "99b6fa76def69ddee13e3b4873379a1bfe874ba9fbbdd4f268e2f4d6475befed",
+      "publication_sha256": "afd7a0bb81dbc1781eb7a6f33d5e5f37725b81f558dc1b049eb9c614d9db7b18"
+    },
+    "1149": {
+      "status": "SAME_PR_REFRESHED_WITH_LOCAL_RECORD_BOUNDARY_REGRESSIONS"
+    },
+    "1073": {
+      "status": "EIGHT_HISTORICAL_FIRST_PARTY_TITLES_ONLY",
+      "report_sha256": "e69d86df2545f26b76dc2b49c1c74c445f94a4f99b975f151d2500a8392b2a66"
+    },
+    "903": {
+      "status": "EXISTING_DNS_ISOLATION_REPRODUCED_OFFLINE_NO_PLAYBACK"
+    },
+    "880": {
+      "status": "EPG_EXCLUDED_HISTORICAL_PROTECTION_OPEN",
+      "historical_artifact_id": 14587983768,
+      "artifact_download_http_status": 401,
+      "live_retry_authorized": false
+    },
+    "860": {
+      "status": "HISTORICAL_PIN_CONFIRMED_NO_RUNNER_REPIN_WHILE_LOCKED",
+      "proposed_pin_sha256": "d46e7a14d2af0c06759c6bdb95d8bb28b870f2ab08d22a05beb9b50fe8452cc7",
+      "matches_current_main": false
+    },
+    "961": {
+      "status": "EPG_ONLY_NO_IN_SCOPE_PATCH"
+    },
+    "872": {
+      "status": "NON_EPG_PUBLISHER_DIAGNOSTICS_VERIFIED_OFFLINE"
+    },
+    "869": {
+      "status": "XMLTV_VARIANT_HINTS_EXCLUDED_EXACT_STREAM_DISTINCTION_VERIFIED_OFFLINE"
+    },
+    "864": {
+      "status": "NON_EPG_TRANSPORT_DIAGNOSTICS_VERIFIED_OFFLINE_EPG_SOURCES_EXCLUDED"
+    },
+    "GS_TV_KANAL_D2": {
+      "status": "HISTORICAL_MANIFEST_ONLY_FOR_CORRECTION_PHYSICAL_ACCEPTANCE_OPEN",
+      "853_playlist_unchanged_from_852": true,
+      "852_file": [
+        {
+          "name": "GS TV (576P)",
+          "category": "YABANCI ARŞİVİ (15940)",
+          "position": 12
+        },
+        {
+          "name": "KANAL D2 (360P)",
+          "category": "YABANCI ARŞİVİ (15940)",
+          "position": 902
+        }
+      ],
+      "main_file": [
+        {
+          "name": "GS TV (576P)",
+          "category": "YABANCI ARŞİVİ (15867)",
+          "position": 5591
+        },
+        {
+          "name": "KANAL D2 (360P)",
+          "category": "YABANCI ARŞİVİ (15867)",
+          "position": 6707
+        }
+      ]
+    },
+    "four_archives": {
+      "status": "PHYSICAL_FILE_VERIFIED",
+      "sorted": true,
+      "markers_remaining": 0,
+      "record_counts": {
+        "ana arşi̇v": 1,
+        "türk arşi̇vi̇": 444,
+        "yabanci arşi̇vi̇": 15867,
+        "yedekler": 1375
+      }
+    },
+    "YEDEKLER": {
+      "status": "PHYSICAL_FILE_VERIFIED_DEVICE_NOT_VERIFIED",
+      "records": 1375,
+      "1159_removed_exact_copies": 4
+    },
+    "1160": {
+      "status": "VERIFIED_MERGED_CHAIN",
+      "merge_commit": "d8af3ed0f1156a3d2d80ca9c7fbce5e53402c283",
+      "pull_request_success": [
+        47943484141,
+        47943484320
+      ],
+      "main_success": [
+        47943910675,
+        47943910725
+      ]
+    }
+  },
+  "parts": 22,
+  "total_records": 18484,
+  "channel_search_ran": false,
+  "stream_requested": false,
+  "playlist_changed": false,
+  "first_section_production_acceptance": false
+}

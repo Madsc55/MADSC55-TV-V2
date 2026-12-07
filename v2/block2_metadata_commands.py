@@ -119,6 +119,8 @@ def prepare_edit(raw,spec,blocked):
     expected=len(split_records(raw)[1])+(action=="add")
     if len(records)!=expected:
         raise ValueError("Unexpected record count")
+    if split_records(result) != (header, records):
+        raise ValueError("Metadata command would merge or split playlist records")
     parts,manifest=parts_for(result,checksum(raw))
     if bytes.fromhex(manifest["header_hex"])+b"".join(parts[e["file"]] for e in manifest["entries"])!=result:
         raise ValueError("Parts mismatch")

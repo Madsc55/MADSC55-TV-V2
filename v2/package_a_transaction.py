@@ -136,7 +136,10 @@ def scoped_category_order(raw, spec, blocked, observations, locked_inventory):
         for g, record in (old, new):
             if not active_metadata_group(labels[g]) or checksum(record_url(record).encode()) not in evidence:
                 raise ValueError("Category order would affect a protected or unverified record")
-    result = header + b"".join(record for _, record in after)
+    records = [record for _, record in after]
+    result = header + b"".join(records)
+    if split_records(result) != (header, records):
+        raise ValueError("Category order would merge or split playlist records")
     parts, manifest = parts_for(result, checksum(raw))
     return result, parts, manifest
 
