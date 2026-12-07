@@ -1,4 +1,8 @@
 {
+  "version": 1,
+  "header_hex": "234558544d33550a",
+  "source_sha256": "1eb873ed2efe6b3f9498b0ee646c4a09df2b6a6f778b5e4734af2344e34a1680",
+  "total_records": 18515,
   "entries": [
     {
       "file": "0000.m3u",
@@ -44,9 +48,9 @@
     },
     {
       "file": "0007.m3u",
-      "group": "🌍 BELGESEL (12)",
-      "records": 12,
-      "sha256": "47874ee7f62d541535cde74eb08f1f0f0f20a835b08e3344ab4279d22678ac69"
+      "group": "🌍 BELGESEL (11)",
+      "records": 11,
+      "sha256": "88b36815f155b619c1c93d0298a1cd22f2fd071237daf253d7fe2a6fc41f0097"
     },
     {
       "file": "0008.m3u",
@@ -75,8 +79,8 @@
     {
       "file": "0012.m3u",
       "group": "YEDEKLER",
-      "records": 1356,
-      "sha256": "070e9441ba1bea38458acdaded54920a3cf1eade3381097703ce6bc1dfa5cd1a"
+      "records": 1355,
+      "sha256": "e4a39972730917f36b38028b94b805c07ec538c56aa3e618b7478b92942dfaa1"
     },
     {
       "file": "0013.m3u",
@@ -132,9 +136,5 @@
       "records": 973,
       "sha256": "127bf0dad8be4fbf9035dcfb3a99bd7286338659466a03f2a255aa5ac19e46da"
     }
-  ],
-  "header_hex": "234558544d33550a",
-  "source_sha256": "be18668c88529918e8a342f096c631d4981cebd15f6ae32bac49605e0b2702f3",
-  "total_records": 18517,
-  "version": 1
+  ]
 }

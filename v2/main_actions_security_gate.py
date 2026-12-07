@@ -392,6 +392,37 @@ def safe_exact_cgtn_archive_copy_removal(original, candidate):
         return False
 
 
+def safe_exact_bein_iz_archive_copy_removal(original, candidate):
+    """Retain the archive record and remove its two exact active copies only."""
+    from channel_command_engine import COUNT_SUFFIX, key, record_name, set_label
+    from playlist_parts_manager import category
+    if len(candidate) != len(original) - 2:
+        return False
+    try:
+        labels = [category(row) for row in original]
+        groups = [key(label) for label in labels]
+        sources = {key("BELGESEL"), key("YEDEKLER")}
+        archive = key("TÜRK ARŞİVİ")
+        matching = [i for i, row in enumerate(original)
+                    if groups[i] == archive and record_name(row) == "BEIN IZ HD TR"]
+        if len(matching) != 1:
+            return False
+        exact = set_label(original[matching[0]], "")
+        twins = [i for i, row in enumerate(original) if set_label(row, "") == exact]
+        if len(twins) != 3 or {groups[i] for i in twins} != sources | {archive}:
+            return False
+        selected = {i for i in twins if groups[i] in sources}
+        counts = {group: groups.count(group) - 1 for group in sources}
+        expected = [
+            set_label(row, f"{COUNT_SUFFIX.sub('', labels[i]).strip()} ({counts[groups[i]]})")
+            if groups[i] in sources else row
+            for i, row in enumerate(original) if i not in selected
+        ]
+        return candidate == expected
+    except (ValueError, UnicodeError, TypeError):
+        return False
+
+
 def safe_exact_flash_haber_removal(original, candidate):
     """Owner-authorized removal of only the broken ULUSAL #43 URL and its copies."""
     try:
@@ -1209,6 +1240,11 @@ def audit(root=ROOT):
                               spec["base_sha256"]=="9595c08c5238e13868e49ff1c454b87d5de208506f5634c2e4050e97f09ab861" and
                               spec["result_sha256"]=="7a47f7e9d075d2b98ff8bc06ac0e3780f42d0468e3b461f72a09cdf315681fa5" and
                               safe_exact_cgtn_archive_copy_removal(r0, r1)) or
+                             # Exact one-time owner authorization for the two BEIN IZ copies.
+                             (spec["operation"]=="remove" and spec["channels"]==["BEIN IZ HD TR", "BEIN IZ HD TR"] and
+                              spec["request"]=="OWNER: BEIN IZ HD TR yalnızca TÜRK ARŞİVİ’nde kalsın; BELGESEL ve YEDEKLER’deki iki birebir kopyayı kaldır." and
+                              spec["base_sha256"]=="1eb873ed2efe6b3f9498b0ee646c4a09df2b6a6f778b5e4734af2344e34a1680" and spec["result_sha256"]=="5f555cd7ffa87b7d3d8fbbd697e06adfb28cce475323cabcbe75fc136c02d06c" and
+                              safe_exact_bein_iz_archive_copy_removal(r0, r1)) or
                              # Exact owner-authorized broken FLASH HABER URL removal.
                              (spec["operation"]=="remove" and spec["channels"]==["FLASH HABER 720P HD", "FLASH HABER 1 720P HD"] and spec["base_sha256"]=="6ab2646f111213b38f0f0c061e771b9fb163368e72b5d5951b0e3090b33a97b6" and spec["result_sha256"]=="103a5f8bd4677742d48ef633a0af4d3f665312d5763ace8a2758e2dde7eabf53" and safe_exact_flash_haber_removal(r0, r1)) or
                              # One-time explicit owner removal: original ANA #151, GEM Sport.

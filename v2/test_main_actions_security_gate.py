@@ -10,6 +10,23 @@ def fixture(events="  workflow_dispatch:\n", perms="  contents: read\n",
     return "name: test\non:\n"+events+"permissions:\n"+perms+"jobs:\n  verify:\n"+job
 
 class MainActionsGateTests(unittest.TestCase):
+    def test_bein_iz_exact_archive_consolidation(self):
+        from main_actions_security_gate import safe_exact_bein_iz_archive_copy_removal
+        def row(group, name="BEIN IZ HD TR", url="selected"):
+            return f'#EXTINF:-1 group-title="{group}",{name}\nhttps://example.invalid/{url}\n'.encode()
+        retain = row("TÜRK ARŞİVİ (1)")
+        variant = row("BELGESEL (2)", url="alternate")
+        other = row("YEDEKLER (2)", name="Other")
+        foreign = row("YABANCI ARŞİVİ (1)", url="different")
+        old = [row("BELGESEL (2)"), variant, row("YEDEKLER (2)"), other, retain, foreign]
+        result = [variant.replace(b"(2)", b"(1)"), other.replace(b"(2)", b"(1)"), retain, foreign]
+        self.assertTrue(safe_exact_bein_iz_archive_copy_removal(old, result))
+        self.assertFalse(safe_exact_bein_iz_archive_copy_removal(old, result[:-1]))
+        self.assertFalse(safe_exact_bein_iz_archive_copy_removal(old, result[:2] + [foreign, foreign]))
+        self.assertFalse(safe_exact_bein_iz_archive_copy_removal(old, result[:1] + [other] + result[2:]))
+        self.assertFalse(safe_exact_bein_iz_archive_copy_removal(old, [result[1], result[0]] + result[2:]))
+        self.assertFalse(safe_exact_bein_iz_archive_copy_removal(old[:2] + [row("YEDEKLER (2)", url="alternate")] + old[3:], result))
+
     def test_exact_cgtn_duplicate_removal_preserves_foreign_copy_and_all_other_records(self):
         from main_actions_security_gate import safe_exact_cgtn_archive_copy_removal
         def row(group, name, url):
