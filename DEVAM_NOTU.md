@@ -1682,3 +1682,7 @@ Kaynak bağlantıları, ikinci adım: Envanterdeki dokuz yeni yüzey kanal içer
 Kaynak entegrasyonu: Gitee ve Internet Archive için sabit nötr örneklerle salt okunur kimlik bağdaştırıcıları eklendi. Gitee ilk bağlantı hatasından sonra açık depo kimliğini, Internet Archive koleksiyon kimliğini doğruladı. Yanlış kimlik, özel depo veya kısıtlı koleksiyon kabul edilmez. Arama bağdaştırıcılarının kabulü, kanal taraması ve oynatma yapılmadı; ana playlist değişmedi.
 
 Pages kaynak adımı: GitHub Pages, GitLab Pages, Codeberg Pages ve Cloudflare Pages üzerinde dört sabit nötr dağıtım doğrulandı. Envanter gerçek dağıtım sonucunu genel ürün sayfasından ayrı gösterir. Kontrol alt bağlantıları, formu veya medya adreslerini açmaz. Arama kabulü yapılmadı; kanal araması kapalı, ana playlist değişmedi.
+
+## Bölüm 1 — Ortak kaynak akışının çevrimdışı doğrulaması
+
+Madde 24–25. Yapılandırılmış kataloglardan saklanan yerel M3U dosyaları, ortak aday havuzu ve kaynak kaybı denetiminden aynı komutla geçer. İki kaynaktan gelen eşleşen adayın kökenleri korunur. İkinci kaynak geçersiz HLS içeriğiyle yanıt verdiğinde rapor korunur ve komut hata verir. Bu kontrol kanal araması, oynatma veya üretim kabulü sayılmaz. Tekil yayıncı erişim incelemeleri toplu sistem kontrolünden sonraya bırakıldı.
