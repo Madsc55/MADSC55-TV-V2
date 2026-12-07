@@ -21,6 +21,29 @@ class SixSourceTests(unittest.TestCase):
         self.assertEqual(receipts["github"]["status"], "INCOMPLETE")
         self.assertEqual(receipts["youtube"]["status"], "OBSERVED")
 
+    def test_interrupted_provider_cannot_leak_candidates_or_provenance(self):
+        channel = dict(id="fixture.tr", country="TR", name="Fixture")
+        shared, interrupted, partial = ("https://pool.invalid/" + name for name in
+                                         ("shared", "interrupted", "partial"))
+        index = directory_index([channel], [dict(channel=channel["id"], url=url)
+                               for url in (shared, interrupted, partial)], [])
+
+        def broken():
+            yield interrupted
+            yield shared
+            raise TimeoutError("fixture-only failure")
+
+        adapters = {provider: lambda: [] for provider in PROVIDERS}
+        adapters["github"] = broken
+        adapters["gist"] = lambda: {"wrong": shared}
+        adapters["official_tv"] = lambda: [shared]
+        adapters["codeberg"] = lambda: ([partial], {"status": "INCOMPLETE", "attempted": 2})
+        rows, statuses = collect(index, adapters)
+        self.assertEqual(rows, [(partial, ["codeberg"]), (shared, ["official_tv"])])
+        self.assertEqual(statuses["github"], {"status": "INCOMPLETE", "error": "TimeoutError"})
+        self.assertEqual(statuses["gist"], {"status": "INCOMPLETE", "error": "TypeError"})
+        self.assertEqual(statuses["codeberg"]["target_hints"], 1)
+
     def test_six_sources_exact_target_only_and_failure(self):
         good="https://example.invalid/clear.m3u8"
         foreign="https://example.invalid/foreign.m3u8"
@@ -58,6 +81,16 @@ class SixSourceTests(unittest.TestCase):
         self.assertEqual(status["github"]["status"], "OBSERVED")
         self.assertEqual(status["github"]["target_hints"], 1)
 
+    def test_metadata_admission_requires_target_category_before_fetching(self):
+        from unittest.mock import patch
+        from v2.final_integration import prepare_metadata_discovery
+        raw = b'#EXTM3U\n#EXTINF:-1 group-title="OTHER (1)",Fixture\nhttps://fixture.invalid/x\n'
+        with patch("v2.package_a_transaction.mandatory_category_blocks", return_value=set()), \
+                patch("v2.stage1_metadata_refresh.fetch") as fetch:
+            with self.assertRaisesRegex(ValueError, "canonical (backup category|category structure)"):
+                prepare_metadata_discovery(raw, b"fixture")
+        fetch.assert_not_called()
+
     def test_metadata_admission_uses_existing_exclusions_and_preserves_other_groups(self):
         from unittest.mock import patch
         from v2.final_integration import prepare_metadata_discovery
@@ -66,10 +99,13 @@ class SixSourceTests(unittest.TestCase):
         raw = ('#EXTM3U\n#EXTINF:-1 group-title="YEDEKLER (1)",Old\nhttps://example.invalid/old\n'
                '#EXTINF:-1 group-title="ANA ARŞİV (1)",Archive\nhttps://example.invalid/archive\n'
                '#EXTINF:-1 group-title="YABANCI ARŞİVİ (1)",Foreign\nhttps://example.invalid/foreign\n').encode()
-        good = "https://example.invalid/good"
+        good = "https://example.invalid/old?variant=fixture"
         deleted = "https://example.invalid/deleted"
         blocked = "https://example.invalid/blocked"
-        urls = [good, deleted, blocked]
+        # These URLs already belong to the canonical list, including its
+        # archives. They must not count as new hints in any provider receipt.
+        urls = [good, deleted, blocked, "https://example.invalid/old", "https://example.invalid/archive",
+                "https://example.invalid/foreign"]
         index = directory_index([dict(id="A.tr",country="TR",name="A")],
                                 [dict(channel="A.tr",url=u) for u in urls], [])
         adapters = {p:lambda:set(urls) for p in PROVIDERS}
@@ -78,6 +114,7 @@ class SixSourceTests(unittest.TestCase):
                 raw,b"fixture",index=index,adapters=adapters,archives={"deleted":b"fixture"},secret="fixture")
             ledger.assert_called_once_with({"deleted":b"fixture"},"fixture")
             self.assertEqual(report["added"],1)
+            self.assertTrue(all(row["target_hints"] == 1 for row in report["providers"].values()))
             self.assertEqual(report["live_tests"],0)
             self.assertFalse(report["published"])
             old = split_records(raw)[1]

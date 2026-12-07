@@ -1,4 +1,17 @@
 {
+  "package2_candidate_pool_isolation_20261207": {
+    "items": [20, 21, 22],
+    "status": "offline_regression_passed",
+    "evidence": "v2/test_paket4_sources.py",
+    "aborted_adapter_cannot_contribute_candidates_or_provenance": true,
+    "existing_and_blocked_exact_urls_excluded_before_pool": true,
+    "different_url_variants_preserved": true,
+    "provider_live_acceptance_complete": false,
+    "channel_search_ran": false,
+    "stream_requested": false,
+    "scheduler_enabled": false,
+    "playlist_changed": false
+  },
   "package2_catalogue_cooldown_resume_20261207": {
     "items": [18, 19],
     "status": "offline_regression_passed",

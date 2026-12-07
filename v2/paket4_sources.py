@@ -616,6 +616,8 @@ def collect(index, adapters=None, *, blocked=None, excluded_urls=None, feed_meta
                 urls, details = observation
             else:
                 urls, details = observation, {"status": "OBSERVED"}
+            if isinstance(urls, (str, bytes, dict)):
+                raise TypeError("Provider results must be an iterable of URLs")
             review=set()
             accepted_urls = set()
             invalid_urls = 0
@@ -635,15 +637,19 @@ def collect(index, adapters=None, *, blocked=None, excluded_urls=None, feed_meta
                     if diaspora_hint(channel):
                         review.add(sha256(url.encode()).hexdigest())
                     continue
-                sources[url].add(name)
                 accepted_urls.add(url)
             status[name]={**details,"target_hints":len(accepted_urls),
                           "invalid_url_rows":invalid_urls,
                           "diaspora_review_count":len(review),
                           "diaspora_review_url_sha256":sorted(review)[:200],
                           "diaspora_review_deferred":max(0,len(review)-200)}
+            # Publish this provider's contribution only after it has returned
+            # a complete iterable and a receipt. A generator that raises
+            # midway must not leave candidate identities or provenance behind.
+            for url in accepted_urls:
+                sources[url].add(name)
         except Exception as exc:
             status[name]={"status":"INCOMPLETE","error":error_reason(exc)}
-    # Round-robin priority to candidates discovered via non-catalogue providers.
+    # Prioritize candidates seen outside the official catalogue, then by corroboration.
     ordered=sorted(sources,key=lambda u:(len(sources[u]-{"official_tv"})==0,-len(sources[u]),u))
     return [(u,sorted(sources[u])) for u in ordered],status

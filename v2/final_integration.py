@@ -68,6 +68,12 @@ def prepare_metadata_discovery(raw, locked_inventory, *, index=None, adapters=No
     from v2.clear_stream_policy import encrypted
     from channel_command_engine import grouped, parts_for, set_label
     blocked = mandatory_category_blocks(locked_inventory) | optional_owner_blocks(archives or {}, secret)
+    header, buckets, labels = grouped(raw)
+    target = key("YEDEKLER")
+    if target not in buckets:
+        raise ValueError("Missing canonical backup category")
+    before = Counter(record_url(r) for r in split_records(raw)[1])
+    known = set(before)
     encrypted_urls = set()
     feed_metadata, feed_status = {}, {"status": "NOT_REQUESTED"}
     if index is None:
@@ -83,13 +89,8 @@ def prepare_metadata_discovery(raw, locked_inventory, *, index=None, adapters=No
             feed_status = {"status": "OBSERVED", "matched_urls": len(feed_metadata)}
         except Exception as exc:
             feed_status = {"status": "INCOMPLETE", "error": type(exc).__name__}
-    candidates, status = collect(index, adapters, blocked=blocked, excluded_urls=encrypted_urls, feed_metadata=feed_metadata)
-    header, buckets, labels = grouped(raw)
-    target = key("YEDEKLER")
-    if target not in buckets:
-        raise ValueError("Missing canonical backup category")
-    before = Counter(record_url(r) for r in split_records(raw)[1])
-    known = set(before)
+    candidates, status = collect(index, adapters, blocked=blocked,
+                                 excluded_urls=encrypted_urls | known, feed_metadata=feed_metadata)
     added = []
     evidence = []
     for url, providers in candidates:
