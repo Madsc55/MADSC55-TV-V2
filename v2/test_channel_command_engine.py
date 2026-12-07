@@ -34,6 +34,19 @@ def names_in(raw, group):
 
 
 class ChannelCommandEngineTests(unittest.TestCase):
+    def test_owner_add_existing_and_restore_preserve_inventory(self):
+        out, _, report = run(SAMPLE, "add", source="YEDEKLER", target="HABER", channels=["TRT 1"])
+        self.assertIn("TRT 1", names_in(out, "HABER"))
+        self.assertEqual(report["before_total"], report["after_total"])
+        moved, _, _ = run(out, "move", source="YEDEKLER", target="TÜRK ARŞİVİ", channels=["TRT 2"])
+        restored, _, _ = run(moved, "restore", source="TÜRK ARŞİVİ", target="YEDEKLER", channels=["TRT 2"])
+        self.assertIn("TRT 2", names_in(restored, "YEDEKLER"))
+        self.assertEqual(Counter(map(record_url, split_records(SAMPLE)[1])), Counter(map(record_url, split_records(restored)[1])))
+        with self.assertRaisesRegex(ValueError, "approved ingestion"):
+            run(SAMPLE, "add", source="YEDEKLER", target="HABER", url="https://sample.test/new")
+        with self.assertRaisesRegex(ValueError, "managed archive"):
+            run(SAMPLE, "restore", source="YEDEKLER", target="HABER", channels=["TRT 1"])
+
     def test_prepare_owner_command_locks_current_bytes_and_previews_exact_result(self):
         from channel_command_engine import prepare_owner_command
         request = {"action": "move", "source": "HABER", "target": "TÜRK ARŞİVİ",
