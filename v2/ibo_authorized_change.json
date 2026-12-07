@@ -1,10 +1,10 @@
 {
-  "base_sha256": "1eb873ed2efe6b3f9498b0ee646c4a09df2b6a6f778b5e4734af2344e34a1680",
-  "result_sha256": "5f555cd7ffa87b7d3d8fbbd697e06adfb28cce475323cabcbe75fc136c02d06c",
+  "base_sha256": "5f555cd7ffa87b7d3d8fbbd697e06adfb28cce475323cabcbe75fc136c02d06c",
+  "result_sha256": "084b87db5094bdd5715967615652a8001c1443acc5ddf2d0971169a0d848a523",
   "operation": "remove",
-  "request": "OWNER: BEIN IZ HD TR yalnızca TÜRK ARŞİVİ’nde kalsın; BELGESEL ve YEDEKLER’deki iki birebir kopyayı kaldır.",
+  "request": "OWNER: BELGESEL ve ULUSAL-HEPSİ kategorilerinde doğrulanan LOVE NATURE HTTP 404 kayıtlarını arşivle ve kaldır.",
   "channels": [
-    "BEIN IZ HD TR",
-    "BEIN IZ HD TR"
+    "LOVE NATURE 1080P FHD",
+    "LOVE NATURE 1080P FHD"
   ]
 }
