@@ -73,19 +73,11 @@ def archive_sort_key(record):
 
 
 def foreign_archive_sort_key(record):
-    header = record.split(b"\n", 1)[0].rstrip(b"\r")
-    match = _ARCHIVE_DISPLAY.match(header)
-    if not match:
-        raise ValueError("Archive record has no display name")
-    title = _STATUS_PREFIX.sub("", match[1].decode("utf-8")).strip()
-    folded = "".join(c for c in unicodedata.normalize("NFKD", title.casefold()) if not unicodedata.combining(c))
-    first = next((c for c in folded if c.isalnum()), "")
-    rank = 2 if first.isdigit() else (0 if first and first.isalpha() else 1)
-    return rank, archive_sort_key(record)
+    return archive_sort_key(record)
 
 
 def category_sort_key(group):
-    return foreign_archive_sort_key if group == key("YABANCI ARŞİVİ") else archive_sort_key
+    return archive_sort_key
 
 
 def sort_managed_archive_buckets(buckets, touched):
