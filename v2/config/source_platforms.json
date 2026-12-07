@@ -6,7 +6,8 @@
       "family": "repository",
       "target": "github.com",
       "existing_adapter_file": "v2/github_source_discovery.py",
-      "fixture_id": "github-api"
+      "fixture_id": "github-api",
+      "metadata_identity_adapter_file": "v2/source_metadata_adapters.py"
     },
     {
       "id": "gist",
@@ -35,13 +36,17 @@
       "target": "codeberg.org",
       "existing_adapter_file": "v2/federated_m3u_source_discovery.py",
       "fixture_id": "codeberg-api",
-      "setup_limit": "SEARCH_RATE_LIMIT_REPORTED_SEPARATELY"
+      "setup_limit": "SEARCH_RATE_LIMIT_REPORTED_SEPARATELY",
+      "metadata_identity_adapter_file": "v2/source_metadata_adapters.py",
+      "connection_fixture_id": "codeberg-repository"
     },
     {
       "id": "gitea",
       "family": "repository",
       "target": "gitea.com",
-      "fixture_id": "gitea-api"
+      "fixture_id": "gitea-api",
+      "metadata_identity_adapter_file": "v2/source_metadata_adapters.py",
+      "connection_fixture_id": "gitea-repository"
     },
     {
       "id": "codefloe",
@@ -86,7 +91,8 @@
       "id": "hugging-face",
       "family": "repository",
       "target": "huggingface.co",
-      "fixture_id": "hugging-face-api"
+      "fixture_id": "hugging-face-api",
+      "metadata_identity_adapter_file": "v2/source_metadata_adapters.py"
     },
     {
       "id": "gitflic",

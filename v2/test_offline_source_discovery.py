@@ -70,3 +70,25 @@ class FixedProviderIdentityTests(unittest.TestCase):
                 self.assertEqual(verify(provider, read)["status"], "METADATA_IDENTITY_OK")
                 doc[field] = invalid
                 self.assertEqual(verify(provider, read)["status"], "UNEXPECTED_METADATA")
+
+
+    def test_fixed_github_forge_and_model_identity_checks(self):
+        from v2.source_metadata_adapters import verify
+        from v2.source_provider_setup import FIXTURES
+        cases = (
+            ("github-api", {"full_name": "github/gitignore", "private": False,
+                            "visibility": "public", "archived": False, "disabled": False, "id": 123}),
+            ("codeberg-repository", {"full_name": "forgejo/forgejo", "private": False,
+                                     "archived": False, "id": 123}),
+            ("gitea-repository", {"full_name": "gitea/helm-chart", "private": False,
+                                  "archived": False, "id": 123}),
+            ("hugging-face-api", {"id": "openai-community/gpt2", "private": False, "gated": False}),
+        )
+        for provider, doc in cases:
+            with self.subTest(provider=provider):
+                def read(url):
+                    self.assertEqual(url, FIXTURES[provider][0])
+                    return "application/json", json.dumps(doc).encode()
+                self.assertEqual(verify(provider, read)["status"], "METADATA_IDENTITY_OK")
+                doc["private"] = True
+                self.assertEqual(verify(provider, read)["status"], "UNEXPECTED_METADATA")
