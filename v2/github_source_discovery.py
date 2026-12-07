@@ -114,7 +114,7 @@ def main(argv=()):
             if incomplete_repository_response("github", payload):
                 errors.append({"query": query, "error": "incomplete_repository_response"})
             for item in items:
-                if not isinstance(item, dict) or item.get("fork") or item.get("archived"):
+                if not isinstance(item, dict) or item.get("fork") or item.get("archived") or item.get("private") or item.get("disabled"):
                     continue
                 name, branch = item.get("full_name"), item.get("default_branch") or "main"
                 if (isinstance(name, str) and re.fullmatch(r"[\w.-]+/[\w.-]+", name)
