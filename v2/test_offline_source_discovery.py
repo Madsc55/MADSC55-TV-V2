@@ -275,3 +275,60 @@ class GroupedPackageOneSetupTests(unittest.TestCase):
         with patch.object(setup, "_receipt", side_effect=read):
             with self.assertRaisesRegex(ValueError, "cannot prove global"):
                 setup.acceptance()
+
+
+class PackageOneFinalSourceContractTests(unittest.TestCase):
+    def test_scoped_web_search_rejects_generic_queries_and_drops_urls(self):
+        from v2 import package1_source_contracts as setup
+        for query in ("IPTV", "M3U8", "Türk IPTV site:example.invalid"):
+            with self.assertRaises(ValueError):
+                setup.brave_plan(query)
+        query = "TR IPTV"
+        self.assertEqual(setup.brave_plan(query)["params"]["offset"], 0)
+        doc = {"type": "search", "query": {"original": query},
+               "web": {"results": [{"url": "https://example.invalid/synthetic"}]}}
+        result = setup.brave_fixture(query, json.dumps(doc).encode())
+        self.assertEqual(result, {"unverified_result_count": 1, "candidate_urls_emitted": 0})
+        doc["query"]["original"] = "IPTV"
+        with self.assertRaises(ValueError):
+            setup.brave_fixture(query, json.dumps(doc).encode())
+
+    def test_youtube_official_handle_or_id_and_no_playback_claim(self):
+        from v2 import package1_source_contracts as setup
+        receipt = json.loads(setup.PUBLISHER_RECEIPT.read_bytes())
+        name = "TRT Haber"
+        self.assertEqual(setup.youtube_metadata_plan(receipt, name)["params"], {"part": "snippet", "forHandle": "@trthaber"})
+        self.assertIsNone(setup.youtube_metadata_plan(receipt, "A Haber"))
+        doc = {"kind": "youtube#channelListResponse",
+               "items": [{"id": "UC" + "A" * 22, "snippet": {"customUrl": "@trthaber"}}]}
+        self.assertFalse(setup.youtube_metadata_fixture(receipt, name, json.dumps(doc).encode())["live_status_verified"])
+        doc["items"][0]["snippet"]["customUrl"] = "@not-the-broadcaster"
+        with self.assertRaises(ValueError):
+            setup.youtube_metadata_fixture(receipt, name, json.dumps(doc).encode())
+
+    def test_empty_adapter_mapping_never_enables_default_network_adapters(self):
+        from v2.paket4_sources import collect
+        with (patch("v2.paket4_sources.github", side_effect=AssertionError("network requested")),
+              self.assertRaisesRegex(ValueError, "Required metadata providers missing")):
+            collect(({}, {}, {}), {})
+
+    def test_integrated_preflight_is_reproducible_without_network_or_writes(self):
+        from v2 import package1_source_contracts as setup
+        with patch("urllib.request.OpenerDirector.open", side_effect=AssertionError("network requested")):
+            report = setup.preflight()
+        self.assertEqual(sorted(report["items"]), list(range(11, 17)))
+        self.assertEqual(report["items"][16]["synthetic_metadata_hints"], 1)
+        self.assertEqual(report["items"][13]["historical_roster"], 193)
+        self.assertEqual(report["items"][15]["replayed_catalogue_repository_identity_status"]["sphinxroot-iptv"], "HTTP_403")
+        self.assertEqual(report["task_closures"], [])
+        self.assertFalse(report["channel_search_ran"])
+        self.assertFalse(report["playlist_modified"])
+        expected = json.loads((setup.REPORTS / "non-tv-package1-source-contracts-20261207.json").read_bytes())
+        self.assertEqual(json.loads(json.dumps(report)), expected)
+
+    def test_publisher_followup_cannot_be_applied_to_another_roster(self):
+        from v2 import package1_source_contracts as setup
+        raw = (setup.REPORTS / setup.ROSTER).read_bytes()
+        followup = (setup.REPORTS / setup.FOLLOWUP).read_bytes()
+        with self.assertRaisesRegex(ValueError, "prior roster"):
+            setup.publisher_headers(raw + b"\n", followup)
