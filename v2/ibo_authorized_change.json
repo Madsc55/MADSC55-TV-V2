@@ -1,15 +1,22 @@
 {
-  "base_sha256": "5baedce05aa50cf52413496f2d5996f60cf19a39da04b95ad7788d95e481aad7",
-  "result_sha256": "80adf89602a53af0657d2bbaf377268cf4e3785c9025697184e6b67c7fd3a210",
+  "base_sha256": "80adf89602a53af0657d2bbaf377268cf4e3785c9025697184e6b67c7fd3a210",
+  "result_sha256": "e84cb99ac8452949a95c69731fbade1f632d75777405a78de1eaa928a7337b32",
   "operation": "move",
-  "request": "OWNER_DIRECT_COMMAND: MÜZİK kategorisinde 35, 36, 37, 38, 39, 40, 41. kanalı Türk arşivine taşı",
+  "request": "OWNER_DIRECT_COMMAND: YEDEKLER kategorisindeki 151–164. sıralardaki 14 kanalı TÜRK ARŞİVİ'ne taşı",
   "channels": [
-    "NR1 TURK HD TR",
-    "POWER HD TR",
-    "POWER TURK HD TR",
-    "TRT MUZİK TR",
-    "TRT MUZİK HD TR",
-    "DREAM TURK HD TR",
-    "NR1 HD TR"
+    "beIN Box Office 1",
+    "BEIN BOX OFFİCE 1 HD TR",
+    "beIN Box Office 2",
+    "BEIN BOX OFFİCE 2 HD TR",
+    "beIN Box Office 3",
+    "BEIN BOX OFFİCE 3 HD TR",
+    "BEIN MOVİES PREMİERE 2 HD TR",
+    "BEIN MOVİES PREMİERE HD TR",
+    "beIN Movies Stars",
+    "BEIN SERİES 2 HD TR",
+    "BEIN SERİES DRAMA HD TR",
+    "Beinbox Office 3",
+    "Bein Movies premiere",
+    "Bein Movies Stars"
   ]
 }
