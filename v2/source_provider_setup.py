@@ -74,7 +74,13 @@ def response_matches(mode, key, expected, kind, body):
         if mode == "gist-shape":
             return (isinstance(doc, list) and 0 < len(doc) <= 1
                     and all(isinstance(row, dict) and isinstance(row.get("files"), dict)
-                            and isinstance(row.get("id"), str) for row in doc))
+                            and bool(row["files"]) and row.get("public") is True
+                            and isinstance(row.get("id"), str)
+                            and re.fullmatch(r"[0-9a-fA-F]{1,64}", row["id"])
+                            and all(isinstance(name, str) and bool(name)
+                                    and isinstance(file, dict)
+                                    for name, file in row["files"].items())
+                            for row in doc))
         if not isinstance(doc, dict):
             return False
         if mode == "archive-item":
