@@ -1,0 +1,55 @@
+"""Offline regression for the single-PR OWNER path; no network or publication."""
+import hashlib
+import unittest
+
+from owner_command_proposal import allowed_paths, preflight, required_checks_pass, REQUIRED
+from test_channel_command_engine import SAMPLE
+from playlist_parts_manager import checksum
+
+
+class OwnerCommandProposalTests(unittest.TestCase):
+    def setUp(self):
+        self.blob = hashlib.sha1(b"blob " + str(len(SAMPLE)).encode() + b"\0" + SAMPLE).hexdigest()
+        self.command = {"action": "move", "source": "HABER", "target": "TÜRK ARŞİVİ",
+                        "range": {"start": 2, "end": 2},
+                        "expected_git_blob_sha": self.blob,
+                        "request": "OWNER_DIRECT_COMMAND: move News B"}
+
+    def test_exact_command_preview(self):
+        bound, report, result = preflight(SAMPLE, self.command)
+        self.assertEqual(bound["expected_sha256"], checksum(SAMPLE))
+        self.assertEqual(report["selected"], ["News B"])
+        self.assertEqual(report["before_total"], report["after_total"])
+        self.assertNotEqual(result, checksum(SAMPLE))
+
+    def test_no_stale_or_unauthorized_command(self):
+        for command in ({**self.command, "expected_git_blob_sha": "0"*40},
+                        {**self.command, "expected_sha256": "0"*64},
+                        {**self.command, "request": "not an owner command"}):
+            with self.assertRaises(ValueError):
+                preflight(SAMPLE, command)
+
+    def test_allow_only_canonical_playlist_files(self):
+        self.assertTrue(allowed_paths(["MADSC55_TV_IBO_CALISANLAR_TEST.m3u8",
+                                      "v2/playlists/parts/0009.m3u", "v2/ibo_authorized_change.json"]))
+        for path in (".github/workflows/ci.yml", "v2/playlists/parts/pending_command.json",
+                     "v2/playlists/parts/../other", "madsc-epg.xml"):
+            self.assertFalse(allowed_paths([path]))
+        self.assertFalse(allowed_paths([]))
+
+    def test_both_latest_exact_head_checks_required(self):
+        head = "a"*40
+        rows = [dict(name=name, head_sha=head, event="pull_request", run_number=1,
+                     run_attempt=1, status="completed", conclusion="success")
+                for name in sorted(REQUIRED)]
+        self.assertTrue(required_checks_pass(rows, head))
+        self.assertFalse(required_checks_pass(rows[:1], head))
+        self.assertFalse(required_checks_pass(rows, "b"*40))
+        self.assertFalse(required_checks_pass([*rows, dict(rows[0], run_attempt=2,
+                            status="completed", conclusion="failure")], head))
+        self.assertFalse(required_checks_pass([*rows, dict(rows[0], run_number=2,
+                            status="in_progress", conclusion=None)], head))
+
+
+if __name__ == "__main__":
+    unittest.main()
