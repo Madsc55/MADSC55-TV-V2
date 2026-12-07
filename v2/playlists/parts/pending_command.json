@@ -1,6 +1,0 @@
-{
-  "action": "recount",
-  "remove_four_exact_backup_duplicates": true,
-  "expected_git_blob_sha": "3d724ea48dd825cc432443048c622d7e69d677a8",
-  "request": "OWNER_DIRECT_COMMAND: remove one byte-identical copy of each of the four confirmed YEDEKLER duplicates"
-}
