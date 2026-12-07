@@ -108,6 +108,26 @@ class ChannelCommandEngineTests(unittest.TestCase):
             result, _, _ = run(raw, "reorder", source=group, sort_alphabetical=True)
             self.assertEqual(Counter(split_records(raw)[1]), Counter(split_records(result)[1]))
 
+    def test_owner_status_cleanup_preserves_metadata_and_sorts_all_archives(self):
+        from main_actions_security_gate import safe_archive_status_cleanup
+        from channel_command_engine import clean_and_sort_archive_records
+        raw = SAMPLE.replace(b",TRT 1", ",❌ TRT 1".encode()).replace(b",TRT 2", ",🟠 TRT 2".encode()).replace(b",TRT 3", ",🔵 TRT 3".encode())
+        raw = raw.replace(b",Turkish abroad", ",🟡 9 Test".encode())
+        out, statuses, report = run(raw, "reorder", clean_archive_status_prefixes=True,
+                                   request="OWNER_DIRECT_COMMAND: remove colored status prefixes")
+        self.assertEqual(names_in(out, "YEDEKLER"), ["Sözlü TV", "TRT 1", "TRT 2", "TRT 3"])
+        self.assertEqual(names_in(out, "YABANCI ARŞİVİ"), ["9 Test"])
+        before, after = split_records(raw)[1], split_records(out)[1]
+        spec = {"request": "OWNER_DIRECT_COMMAND: cleanup", "channels": report["selected"]}
+        self.assertTrue(safe_archive_status_cleanup(before, after, spec))
+        self.assertFalse(safe_archive_status_cleanup(before, after[:-1], spec))
+        self.assertFalse(safe_archive_status_cleanup(before, after, {**spec, "request": "other"}))
+        self.assertEqual(clean_and_sort_archive_records(after), after)
+        self.assertEqual(Counter(map(record_url, before)), Counter(map(record_url, after)))
+        self.assertEqual(statuses, {})
+        with self.assertRaises(ValueError):
+            run(raw, "reorder", clean_archive_status_prefixes=True)
+
     def test_sorting_repairs_only_managed_archive_order(self):
         extra = '#EXTINF:-1 group-title="TÜRK ARŞİVİ (424)",A Kanal\nhttps://sample.test/z\n'.encode()
         raw = SAMPLE.replace(b"https://sample.test/t\n", b"https://sample.test/t\n"+extra)
