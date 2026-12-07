@@ -80,6 +80,32 @@ def category_sort_key(group):
     return archive_sort_key
 
 
+_REMOVABLE_STATUS_PREFIX = re.compile(r"^(?:[ \t]*[❌❎🔴🟠🟡🔵🟥🟨🟦]\ufe0f?)+[ \t]*")
+
+
+def remove_display_status_prefix(record):
+    head, sep, tail = record.partition(b"\n")
+    match = _ARCHIVE_DISPLAY.match(head.rstrip(b"\r"))
+    if not match:
+        raise ValueError("Missing channel name")
+    title = match[1].decode("utf-8")
+    cleaned = _REMOVABLE_STATUS_PREFIX.sub("", title)
+    if not cleaned.strip():
+        raise ValueError("Empty channel name after status removal")
+    return head[:match.start(1)] + cleaned.encode("utf-8") + head[match.end(1):] + sep + tail
+
+
+def clean_and_sort_archive_records(records):
+    buckets = {}
+    for record in records:
+        group = key(category(record))
+        if group in ALPHABETICAL_TRANSFER_GROUPS:
+            buckets.setdefault(group, []).append(remove_display_status_prefix(record))
+    ordered = {group: iter(sorted(rows, key=archive_sort_key)) for group, rows in buckets.items()}
+    return [next(ordered[group]) if group in ordered else record
+            for record in records for group in [key(category(record))]]
+
+
 def sort_managed_archive_buckets(buckets, touched):
     for group in MANAGED_ARCHIVES.intersection(touched, buckets):
         buckets[group] = sorted(buckets[group], key=archive_sort_key)
@@ -296,6 +322,18 @@ def operate(data, command, statuses=None):
                 or key(command.get("target", "")) != key("ULUSAL-HEPSİ")
                 or not command.get("request", "").startswith("OWNER_DIRECT_COMMAND:")):
             raise ValueError("Combined sort requires an explicit owner national copy or move")
+    if "clean_archive_status_prefixes" in command:
+        if (action != "reorder" or command["clean_archive_status_prefixes"] is not True
+                or any(k in command for k in ("source", "target", "channels", "range", "position", "sort_alphabetical"))
+                or not command.get("request", "").startswith("OWNER_DIRECT_COMMAND:")):
+            raise ValueError("Explicit owner authorization required for archive status cleanup")
+        _, records = split_records(data)
+        updated = clean_and_sort_archive_records(records)
+        return header + b"".join(updated), dict(statuses or {}), {
+            "action": action, "selected": ["All four archive categories: remove status prefixes and sort"],
+            "before": before, "after": before, "before_total": len(records),
+            "after_total": len(updated), "deleted": 0,
+        }
     if "sort_alphabetical" in command:
         if action != "reorder" or command["sort_alphabetical"] is not True:
             raise ValueError("Invalid alphabetical reorder")
@@ -536,7 +574,7 @@ def run_cli():
         PLAYLIST.write_bytes(updated)
         authorized = {
             "base_sha256": checksum(old), "result_sha256": checksum(updated),
-            "operation": ("rename" if request["action"] == "recount" and request.get("format_backup_names") is True
+            "operation": ("rename" if request.get("clean_archive_status_prefixes") is True or (request["action"] == "recount" and request.get("format_backup_names") is True)
                           else {"recount": "category", "archive": "move", "remove": "move", "add": "move", "restore": "move", "reorder": "reorder"}.get(
                               request["action"], request["action"])),
             "request": request_text,
