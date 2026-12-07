@@ -6,12 +6,17 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import re
+from urllib.error import HTTPError
 from urllib.parse import unquote, urljoin, urlsplit
+from urllib.request import ProxyHandler, Request, build_opener, getproxies
+
+from .configured_source_access import NoRedirect
 
 from .official_youtube_links import PUBLISHERS
 from .package2_evidence import https_asset
 from .shared_url_safe_probe import PinnedHTTPS, SafeFetchError, vetted_target
 
+FIXED_PAGES = tuple(page for _, page, _ in PUBLISHERS)
 MAX_PAGES = 200
 REDIRECTS = {301, 302, 303, 307, 308}
 PAGE_TYPES = {"text/html", "application/xhtml+xml"}
@@ -43,6 +48,26 @@ def page_headers(url):
         return response.status, kind, response.getheader("Location")
     finally:
         connection.close()
+
+
+def fixed_proxy_headers(url):
+    if url not in FIXED_PAGES:
+        raise ValueError("UNREGISTERED_PROXY_PUBLISHER_PAGE")
+    proxy = getproxies().get("https")
+    if not proxy:
+        raise ValueError("HTTPS_PROXY_NOT_CONFIGURED")
+    request = Request(url, headers={
+        "Accept": "text/html, application/xhtml+xml",
+        "User-Agent": "MADSC55-TV-V2-Metadata/1.0",
+    })
+    opener = build_opener(ProxyHandler({"https": proxy}), NoRedirect())
+    try:
+        with opener.open(request, timeout=10) as response:
+            return response.status, response.headers.get_content_type(), response.headers.get("Location")
+    except HTTPError as error:
+        with error:
+            # The proxy path is only for fixed exact URLs and never follows redirects.
+            return error.code, error.headers.get_content_type(), None
 
 
 def check(page, headers=page_headers):
@@ -86,7 +111,7 @@ def observe(pages, headers=page_headers):
     return {
         "schema": 1,
         "scope": "EXISTING_PUBLISHER_PAGE_HEADERS_ONLY",
-        "transport": "DIRECT_PINNED_HTTPS",
+        "transport": ("CONFIGURED_HTTPS_PROXY" if headers is fixed_proxy_headers else "DIRECT_PINNED_HTTPS"),
         "results": results,
         "page_bodies_read": False,
         "channel_search_ran": False,
@@ -97,9 +122,13 @@ def observe(pages, headers=page_headers):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--roster", type=Path, help="Local JSON array of existing publisher page URLs")
+    parser.add_argument("--fixed-https-proxy", action="store_true",
+                        help="Use the configured HTTPS proxy for the built-in exact URLs only")
     args = parser.parse_args()
-    pages = json.loads(args.roster.read_text(encoding="utf-8")) if args.roster else [page for _, page, _ in PUBLISHERS]
-    result = observe(pages)
+    if args.fixed_https_proxy and args.roster:
+        parser.error("--fixed-https-proxy requires the built-in publisher roster")
+    pages = json.loads(args.roster.read_text(encoding="utf-8")) if args.roster else FIXED_PAGES
+    result = observe(pages, headers=fixed_proxy_headers if args.fixed_https_proxy else page_headers)
     print(json.dumps(result, indent=2, ensure_ascii=False))
     return 0 if all(row["status"] == "PUBLISHER_HTML_REACHABLE" for row in result["results"]) else 2
 

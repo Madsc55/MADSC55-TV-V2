@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "scope": "EXISTING_PUBLISHER_PAGE_HEADERS_ONLY",
+  "transport": "CONFIGURED_HTTPS_PROXY",
+  "results": [
+    {
+      "host": "trthaber.com",
+      "page_sha256": "fc9689b6155ba82ac8f85c262c234460b965dea2b5330dac8cbdd7258904691a",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "host": "trtavaz.com.tr",
+      "page_sha256": "35b79ec012620a8c86b1d4348db4f6f062eb1360abcf9f0635de7818d65a54bd",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "host": "trtturk.com.tr",
+      "page_sha256": "daccbb3ae678db99690c8c2ae439330a63e06d3f9f5a5c304721f4bb949f2867",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "host": "diyanet.tv",
+      "page_sha256": "a589f5e75787fa7ad2d3b81de2d93f7a91619bcf4f1e911ce01de08327e84276",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "host": "ahaber.com.tr",
+      "page_sha256": "4deb8ce6009cc07107a2e2d69673bdcf4cd09d9232451ff9445ed3c338861557",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "host": "tgrthaber.com",
+      "page_sha256": "49fa4046affca5e928353e107c252266247852fc99ae3a4302cf82d8b70245dc",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "host": "atv.com.tr",
+      "page_sha256": "2b9a31e7d466b7d9198ae0cd3d255044eb51406a06427d7f775ee367a7a46c48",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "host": "sozcu.com.tr",
+      "page_sha256": "619788ab2b448b0042429e2ca95688d9c2011c5bca57228f6804d4dd2b0e92a7",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    }
+  ],
+  "page_bodies_read": false,
+  "channel_search_ran": false,
+  "stream_requested": false
+}
