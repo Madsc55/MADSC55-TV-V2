@@ -142,6 +142,60 @@ def prepare_metadata_discovery(raw, locked_inventory, *, index=None, adapters=No
                                      base_sha256=checksum(raw),result_sha256=checksum(result),
                                      candidate_evidence=evidence)
 
+def metadata_proposal_delta(raw, result, parts, manifest, report):
+    """Check that the offline proposal can be reconstructed before export."""
+    from channel_command_engine import grouped, record_name, set_label
+
+    base_sha = checksum(raw)
+    if (report["base_sha256"] != base_sha or report["result_sha256"] != checksum(result)
+            or manifest["source_sha256"] != base_sha):
+        raise ValueError("Proposal digest mismatch")
+    header, before = split_records(raw)
+    after_header, after = split_records(result)
+    entries = manifest["entries"]
+    files = [entry["file"] for entry in entries]
+    if (len(files) != len(set(files)) or set(files) != set(parts)
+            or any(checksum(parts[entry["file"]]) != entry["sha256"] for entry in entries)
+            or bytes.fromhex(manifest["header_hex"]) + b"".join(parts[name] for name in files) != result
+            or manifest["total_records"] != len(after)):
+        raise ValueError("Proposal parts do not reconstruct the result")
+
+    evidence = report["candidate_evidence"]
+    added = report["added"]
+    if type(added) is not int or added < 0 or len(evidence) != added or len(after) != len(before) + added:
+        raise ValueError("Proposal candidate count mismatch")
+    if added == 0:
+        if result != raw:
+            raise ValueError("Empty proposal changed the playlist")
+        return []
+
+    target = key("YEDEKLER")
+    positions = [i for i, record in enumerate(before) if key(category(record)) == target]
+    if not positions:
+        raise ValueError("Missing canonical backup category")
+    insertion = positions[-1] + 1
+    extra = after[insertion:insertion + added]
+    label = category(extra[0])
+    expected_label = f"{grouped(raw)[2][target]} ({len(positions) + added})"
+    if label != expected_label or any(category(record) != label for record in extra):
+        raise ValueError("Proposal candidates are not all in YEDEKLER")
+    original_positions = set(positions)
+    expected = [set_label(record, label) if i in original_positions else record
+                for i, record in enumerate(before)]
+    if (header != after_header or after[:insertion] != expected[:insertion]
+            or after[insertion + added:] != expected[insertion:]):
+        raise ValueError("Proposal changed an existing record")
+
+    urls = {record_url(record) for record in before}
+    for record, proof in zip(extra, evidence):
+        url = record_url(record)
+        if (not url or url in urls or checksum(url.encode()) != proof["url_sha256"]
+                or checksum(record) != proof["record_sha256"] or record_name(record) != proof["name"]):
+            raise ValueError("Proposal candidate evidence mismatch")
+        urls.add(url)
+    return [record.hex() for record in extra]
+
+
 def main():
     import argparse,json,os
     from pathlib import Path
@@ -159,14 +213,13 @@ def main():
                 (("deleted", a.deleted_index), ("dedup", a.dedup_index)) if path is not None}
     result,parts,manifest,report=prepare_metadata_discovery(
         raw,a.locked.read_bytes(),archives=archives,secret=os.environ.get("V2_ARCHIVE_PASSPHRASE"))
+    delta = metadata_proposal_delta(raw, result, parts, manifest, report)
     run_id = os.environ.get("GITHUB_RUN_ID", "0")
     receipt=dict(operation="add",request="OWNER_DIRECT_COMMAND: provisional metadata-only Turkish/Turkic YEDEKLER admission run "+run_id,base_sha256=checksum(raw),result_sha256=checksum(result),channels=[e["name"] for e in report["candidate_evidence"]])
     report["run_id"] = run_id
     materialize(a.output,(result,receipt,parts,manifest))
     (a.output/"receipt.json").write_text(json.dumps(report,sort_keys=True))
     # Only the appended records, not another playlist, are exported for connector review.
-    hashes = {e["record_sha256"] for e in report["candidate_evidence"]}
-    delta = [r.hex() for r in split_records(result)[1] if checksum(r) in hashes]
     (a.output/"delta.json").write_text(json.dumps({"authorization":receipt,"records_hex":delta},sort_keys=True))
     print(json.dumps(report,sort_keys=True))
 

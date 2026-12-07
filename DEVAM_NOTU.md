@@ -1,5 +1,7 @@
 Warning: truncated output (original token count: 88279)
 
+**Paket 2, madde 23 (çevrimdışı):** Dışa aktarılan öneri, ana listeye yazılmadan önce kaynak ve sonuç SHA-256 değerleri, parça bütünlüğü ve yalnızca YEDEKLER sonuna eklenen kayıtlar üzerinden yeniden doğrulanır. Boş öneri, mevcut listeyi değiştiremez. Bu test gerçek kanal ekleme veya yayın kabulü değildir; madde 24 kapsamında zamanlama açılmadı.
+
 **Paket 2, maddeler 20–22 (çevrimdışı):** Sonuç üretirken kesilen sağlayıcı ortak havuza aday veya kaynak kaydı bırakamaz. Sağlayıcının açıkça raporladığı tamamlanmış kısmi sonuçlar ayrı tutulur. Ana listedeki ve arşivlerdeki mevcut URL’ler ile engelli kayıtlar yeni aday sayılmaz; farklı URL varyantı korunur. Kanal araması, yayın testi, zamanlama ve playlist değişikliği yok.
 
 **Paket 2, maddeler 18–19 (çevrimdışı):** Elle çalıştırılan katalog denetimi kota bekleme süresini kontrol noktasına yazar. Aynı sunucudaki kaynaklar süre dolana kadar bekler; bağımsız kaynaklar durmaz. Sonraki çalıştırma önceki denetimden devam eder. Engelli kaynaklar başarılı veya boş sayılmaz. Paket 1 erişim engelleri açık; canlı arama, yayın testi, zamanlama ve playlist değişikliği yok.
