@@ -7,7 +7,6 @@ import time
 from pathlib import Path
 from urllib.error import HTTPError
 
-from v2.discovery_34 import repository_items, search_url
 from v2.discovery_provider_requests import (
     _indicates_throttling, http_error_details, provider_rate_limited, retry_not_before,
 )
@@ -16,7 +15,7 @@ from v2.source_provider_setup import read_fixture
 LIMIT = 256 * 1024
 SCOPE = "FIXED_NON_TV_SOURCE_METADATA_OPERATIONS"
 FIXTURES = {
-    "codeberg": (3, search_url("codeberg", "forgejo"), "forgejo/forgejo"),
+    "codeberg": (3, "https://codeberg.org/api/v1/repos/search?q=forgejo&limit=20", "forgejo/forgejo"),
     "gitea": (4, "https://gitea.com/api/v1/repos/search?q=helm-chart&limit=10", "gitea/helm-chart"),
     "sourceforge": (5, "https://sourceforge.net/rest/p/sevenzip", "sevenzip"),
     "pagure": (6, "https://pagure.io/api/0/pagure", "pagure"),
@@ -25,14 +24,61 @@ FIXTURES = {
 }
 
 
+DEFAULT_PROVIDERS = tuple(FIXTURES)
+OWNER_SEARCH = {
+    # provider alias: (numeric owner ID, repository ID)
+    "gitea-owned": (3, 1285),
+    "disroot-owned": (10, 22),
+}
+FIXTURES.update({
+    "gitea-owned": (4, "https://gitea.com/api/v1/repos/search?q=awesome-gitea&uid=3&exclusive=true&private=false&archived=false&limit=5", "gitea/awesome-gitea"),
+    "disroot-owned": (4, "https://git.disroot.org/api/v1/repos/search?q=Disroot-Privacy-Policy&uid=10&exclusive=true&private=false&archived=false&limit=5", "Disroot/Disroot-Privacy-Policy"),
+    "framagit-project": (6, "https://framagit.org/api/v4/projects/framasoft%2Fframaforms", "framasoft/framaforms"),
+})
+REPOSITORY_SETUP_PROVIDERS = {"gitea-owned": "gitea", "disroot-owned": "disroot", "framagit-project": "framagit"}
+
+
+def operation_for(provider):
+    if provider in ("sourceforge", "pagure", "framagit-project"):
+        return "PROJECT_IDENTITY"
+    return "OWNER_SCOPED_SEARCH" if provider in OWNER_SEARCH else "METADATA_SEARCH"
+
+
+def outcome_for(provider):
+    return "FIXED_PROJECT_IDENTITY_OK" if operation_for(provider) == "PROJECT_IDENTITY" else "FIXED_SEARCH_OK"
+
+
+def forge_rows(doc, *, require_ok=False):
+    if (not isinstance(doc, dict) or doc.get("ok", not require_ok) is not True
+            or "error" in doc or "message" in doc or not isinstance(doc.get("data"), list)):
+        raise ValueError("Invalid forge search response")
+    return doc["data"]
+
+
 def exact_metadata(provider, doc, expected):
+    if provider in OWNER_SEARCH:
+        rows = forge_rows(doc, require_ok=True)
+        if len(rows) > 5 or any(not isinstance(row, dict) for row in rows):
+            raise ValueError("Invalid owner-scoped search response")
+        matches = [row for row in rows if row.get("full_name") == expected]
+        if len(matches) != 1:
+            return False
+        row = matches[0]
+        owner = row.get("owner")
+        owner_id, repo_id = OWNER_SEARCH[provider]
+        return (row.get("id") == repo_id and isinstance(owner, dict) and owner.get("id") == owner_id
+                and owner.get("login") == expected.split("/")[0]
+                and row.get("private") is False and row.get("archived") is False)
+    if provider == "framagit-project":
+        return (isinstance(doc, dict) and doc.get("path_with_namespace") == expected
+                and doc.get("id") == 74147 and doc.get("visibility") == "public")
     if provider == "sourceforge":
         return isinstance(doc, dict) and doc.get("shortname") == expected and doc.get("name") == "7-Zip"
     if provider == "pagure":
         return (isinstance(doc, dict) and doc.get("fullname") == expected
                 and doc.get("name") == expected and doc.get("private") is False)
     if provider in {"gitea", "codeberg"}:
-        rows = repository_items("codeberg", doc)
+        rows = forge_rows(doc)
         field = "full_name"
     elif provider == "gitee":
         rows, field = doc, "full_name"
@@ -51,17 +97,22 @@ def exact_metadata(provider, doc, expected):
 
 
 def observe(providers=None, *, cooldowns=None, reader=read_fixture, clock=time.time):
-    selected = tuple(dict.fromkeys(FIXTURES if providers is None else providers))
+    selected = tuple(dict.fromkeys(DEFAULT_PROVIDERS if providers is None else providers))
     if not selected or any(p not in FIXTURES for p in selected):
         raise ValueError("Unknown metadata search fixture")
+    families = {p: REPOSITORY_SETUP_PROVIDERS.get(p, p) for p in FIXTURES}
+    if len({families[p] for p in selected}) != len(selected):
+        raise ValueError("Select one fixture per provider")
     results = []
     for provider in selected:
         item, url, expected = FIXTURES[provider]
         row = dict(provider=provider, item=item, endpoint=url, expected_identity=expected,
-                   operation="PROJECT_IDENTITY" if provider in {"sourceforge", "pagure"} else "METADATA_SEARCH")
-        until = (cooldowns or {}).get(provider, 0)
-        if type(until) is not int or until < 0:
+                   operation=operation_for(provider))
+        deadlines = [(cooldowns or {}).get(key, 0) for key, family in families.items()
+                     if family == families[provider]]
+        if any(type(deadline) is not int or deadline < 0 for deadline in deadlines):
             raise ValueError("Invalid provider cooldown")
+        until = max(deadlines)
         if until > clock():
             results.append(dict(row, status="COOLDOWN_ACTIVE", retry_not_before=until, requests=0))
             continue
@@ -77,8 +128,7 @@ def observe(providers=None, *, cooldowns=None, reader=read_fixture, clock=time.t
             if throttled_payload:
                 row.update(status="RATE_LIMITED", retry_not_before=retry_not_before({}))
             elif exact_metadata(provider, doc, expected):
-                row.update(status=("FIXED_PROJECT_IDENTITY_OK" if row["operation"] == "PROJECT_IDENTITY"
-                                   else "FIXED_SEARCH_OK"), sha256=hashlib.sha256(body).hexdigest())
+                row.update(status=outcome_for(provider), sha256=hashlib.sha256(body).hexdigest())
             else:
                 row.update(status="EXPECTED_IDENTITY_NOT_OBSERVED")
         except HTTPError as exc:

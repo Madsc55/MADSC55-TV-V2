@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "scope": "FIXED_NON_TV_SOURCE_METADATA_OPERATIONS",
+  "checked_at": "2026-12-07T17:47:27+00:00",
+  "results": [
+    {
+      "provider": "gitea-owned",
+      "item": 4,
+      "endpoint": "https://gitea.com/api/v1/repos/search?q=awesome-gitea&uid=3&exclusive=true&private=false&archived=false&limit=5",
+      "expected_identity": "gitea/awesome-gitea",
+      "operation": "OWNER_SCOPED_SEARCH",
+      "requests": 1,
+      "status": "FIXED_SEARCH_OK",
+      "sha256": "0a126cdec136cf16cd7cdb4154731f535f45c41228b75f43ab0632b38f448955"
+    },
+    {
+      "provider": "disroot-owned",
+      "item": 4,
+      "endpoint": "https://git.disroot.org/api/v1/repos/search?q=Disroot-Privacy-Policy&uid=10&exclusive=true&private=false&archived=false&limit=5",
+      "expected_identity": "Disroot/Disroot-Privacy-Policy",
+      "operation": "OWNER_SCOPED_SEARCH",
+      "requests": 1,
+      "status": "FIXED_SEARCH_OK",
+      "sha256": "3bc9fe1de6c7306f03e57492ed93030039e64d3d60285c0563df569936cc1ac3"
+    },
+    {
+      "provider": "framagit-project",
+      "item": 6,
+      "endpoint": "https://framagit.org/api/v4/projects/framasoft%2Fframaforms",
+      "expected_identity": "framasoft/framaforms",
+      "operation": "PROJECT_IDENTITY",
+      "requests": 1,
+      "status": "FIXED_PROJECT_IDENTITY_OK",
+      "sha256": "98f5398db6b8c5d8ebb8a2c5bd74146a2a56429630cec21264a5905330bc49ee"
+    }
+  ],
+  "channel_search_ran": false,
+  "media_requested": false,
+  "playlist_modified": false,
+  "full_provider_coverage_verified": false
+}

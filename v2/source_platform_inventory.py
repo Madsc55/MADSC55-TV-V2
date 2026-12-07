@@ -4,6 +4,7 @@ Run with python -m v2.source_platform_inventory. Inventory is not authorization,
 provider search coverage, or a switch for enabling any discovery path.
 """
 import json
+import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -11,7 +12,10 @@ from .official_youtube_links import PUBLISHERS
 from .source_provider_setup import FIXTURES
 from .source_metadata_adapters import CATALOGUE_REPOSITORIES
 from .source_pages_setup import FIXTURES as PAGES_FIXTURES
-from .source_setup_metadata_search import FIXTURES as METADATA_FIXTURES, SCOPE as METADATA_SCOPE
+from .source_setup_metadata_search import (
+    FIXTURES as METADATA_FIXTURES, SCOPE as METADATA_SCOPE, REPOSITORY_SETUP_PROVIDERS,
+    operation_for, outcome_for,
+)
 from .source_setup_pinned_file import validated_statuses as verified_pinned_file
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,6 +30,7 @@ CATALOGUE_RECEIPT = REPORTS / "public-catalogue-site-identities-20261207.json"
 PUBLISHER_RECEIPT = REPORTS / "official-youtube-publisher-links-20261207.json"
 PAGES_RECEIPT = REPORTS / "non-tv-pages-deployments-20261206.json"
 METADATA_OPERATIONS_RECEIPT = REPORTS / "non-tv-package1-metadata-20261207.json"
+REPOSITORY_SETUP_RECEIPT = REPORTS / "non-tv-repository-source-checks-20261207.json"
 PINNED_FILE_RECEIPT = REPORTS / "non-tv-pinned-file-mirrors-20261207.json"
 PHASES = ("source_inventory", "source_adapter_setup_and_verification",
           "channel_discovery_after_system_completion")
@@ -107,9 +112,13 @@ def verified_metadata_operations(receipt):
         provider = row["provider"]
         expected = METADATA_FIXTURES.get(provider)
         identity = row["item"], row["endpoint"], row["expected_identity"]
-        operation = "PROJECT_IDENTITY" if provider in {"sourceforge", "pagure"} else "METADATA_SEARCH"
+        operation = operation_for(provider)
         if provider in outcomes or expected != identity or row["operation"] != operation:
             raise ValueError("Receipt does not match configured source operation")
+        if (row["status"] in {"FIXED_PROJECT_IDENTITY_OK", "FIXED_SEARCH_OK"}
+                and (row["status"] != outcome_for(provider)
+                     or not re.fullmatch(r"[a-f0-9]{64}", str(row.get("sha256"))))):
+            raise ValueError("Successful source receipt must match its operation and digest")
         outcomes[provider] = {
             "operation": operation, "status": row["status"],
             **({"http_status": row["http_status"]} if "http_status" in row else {}),
@@ -143,6 +152,10 @@ def inventory(platforms=None, catalogues=None, receipts=None):
     publisher_links = verified_publisher_links(read(PUBLISHER_RECEIPT))
     catalogue_sites = verified_catalogue_sites(read(CATALOGUE_RECEIPT))
     metadata_operations = verified_metadata_operations(read(METADATA_OPERATIONS_RECEIPT))
+    repository_setup = verified_metadata_operations(read(REPOSITORY_SETUP_RECEIPT))
+    if repository_setup.keys() != REPOSITORY_SETUP_PROVIDERS.keys():
+        raise ValueError("Wrong bounded repository setup fixtures")
+    repository_setup = {REPOSITORY_SETUP_PROVIDERS[key]: value for key, value in repository_setup.items()}
     pinned_file = verified_pinned_file(read(PINNED_FILE_RECEIPT))
     ids, fixtures, rows = set(), set(), []
     for row in platforms:
@@ -166,6 +179,7 @@ def inventory(platforms=None, catalogues=None, receipts=None):
             **({"catalogue_site_status": catalogue_sites[key]} if key in catalogue_sites else {}),
             **({"publisher_link_evidence": publisher_links} if key in {"official-broadcasters", "youtube"} else {}),
             **({"fixed_metadata_operation": metadata_operations[key]} if key in metadata_operations else {}),
+            **({"repository_setup_operation": repository_setup[key]} if key in repository_setup else {}),
             **({"pinned_file_status": pinned_file[key]} if key in pinned_file else {}),
             "channel_search_verified": False,
         })
