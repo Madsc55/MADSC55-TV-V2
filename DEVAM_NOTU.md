@@ -1,5 +1,8 @@
 Warning: truncated output (original token count: 88279)
 
+**Paket 1, madde 2 (GitLab ve GitLab Snippets): açık.** Gerçek kamuya açık GitLab depo kimliği doğrulandı. Snippets için yalnız GitLab.com API’ye yetkili salt okunur istek, sabit kamuya açık örnek kimliği ve ham içerik SHA-256 doğrulaması hazır. Kimliksiz Snippets isteği HTTP 401 döndürdü; yetkili uçtan uca kabul yapılmadı ve 3. maddeye geçilmedi. Kanal keşfi ve ana playlist değişikliği yok. [Kabul kaydı](v2/reports/non-tv-gitlab-snippets-acceptance-20261207.json).
+
+
 **Paket 1, madde 1 (GitHub/Gist kaynak bağlantısı): tamamlandı.** Sabit yayın dışı örneklerle gerçek GitHub depo araması, tam Git ağacı, ham dosya/Git blob eşitliği; Gist liste şeması, kamuya açık Gist kimliği ve sürüme sabitlenmiş ham içeriğin API ile bayt eşitliği doğrulandı (6/6). Türk/Türkî kanal keşfi, yayın kabulü, İBO ve ikinci bölüm açılmadı; ana playlist değişmedi. Kanıt: [kabul kaydı](v2/reports/non-tv-github-gist-operational-acceptance-20261207.json).
 
 Total output lines: 2163
