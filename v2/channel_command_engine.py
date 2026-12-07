@@ -420,6 +420,28 @@ def parts_for(data, old_sha):
     return payloads, manifest
 
 
+def prepare_owner_command(data, command):
+    """Validate an owner command against current bytes before staging a branch.
+
+    The parts manifest source_sha256 describes the previous source, not the
+    current playlist. Always derive both revision locks from canonical bytes.
+    Preview uses the same engine as the production command, without writes.
+    """
+    if not isinstance(command, dict):
+        raise ValueError("Command must be a JSON object")
+    if not isinstance(command.get("request"), str) or len(command["request"].strip()) < 12:
+        raise ValueError("Original user authorization must be recorded (12+ chars)")
+    actual = hashlib.sha1(b"blob " + str(len(data)).encode("ascii") +
+                          bytes([0]) + data).hexdigest()
+    if command.get("expected_git_blob_sha") not in (None, actual):
+        raise ValueError("Git blob SHA mismatch: main playlist changed")
+    if command.get("expected_sha256") not in (None, checksum(data)):
+        raise ValueError("SHA256 and Git blob revision disagree")
+    bound = {**command, "expected_git_blob_sha": actual, "expected_sha256": checksum(data)}
+    updated, _, report = operate(data, bound)
+    return bound, report, checksum(updated)
+
+
 def bind_git_blob_revision(data, command):
     """Allow chat-created requests bound to GitHub's exact canonical blob SHA.
 
@@ -446,10 +468,16 @@ def bind_git_blob_revision(data, command):
 def run_cli():
     parser = argparse.ArgumentParser(description="Review a no-deletion playlist command")
     parser.add_argument("--request", type=Path, required=True, help="JSON command file")
-    parser.add_argument("--apply", action="store_true", help="write a reviewable local PR diff")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--apply", action="store_true", help="write a reviewable local PR diff")
+    mode.add_argument("--prepare", action="store_true", help="validate and emit a canonical revision-bound command without writing")
     args = parser.parse_args()
     request = json.loads(args.request.read_text(encoding="utf-8"))
     old = PLAYLIST.read_bytes()
+    if args.prepare:
+        bound, report, result_sha = prepare_owner_command(old, request)
+        print(json.dumps({"command": bound, "preview": report, "result_sha256": result_sha}, ensure_ascii=False, indent=2))
+        return
     status = json.loads(STATUS_PATH.read_text(encoding="utf-8")) if STATUS_PATH.exists() else {}
     if not isinstance(status, dict):
         raise ValueError("Bad status index")
