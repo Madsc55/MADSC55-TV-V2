@@ -10,6 +10,19 @@ def fixture(events="  workflow_dispatch:\n", perms="  contents: read\n",
     return "name: test\non:\n"+events+"permissions:\n"+perms+"jobs:\n  verify:\n"+job
 
 class MainActionsGateTests(unittest.TestCase):
+    def test_national_copy_gate_exact_active_append(self):
+        from main_actions_security_gate import safe_national_copy
+        from channel_command_engine import operate
+        from playlist_parts_manager import split_records, checksum
+        from test_channel_command_engine import SAMPLE
+        raw = SAMPLE.replace(b'#EXTM3U\n', '#EXTM3U\n#EXTINF:-1 group-title="ULUSAL-HEPSİ (1)",Existing\nhttps://sample.test/national\n'.encode())
+        out, _, _ = operate(raw,dict(action="copy",source="HABER",target="ULUSAL-HEPSİ",channels=["News A"],expected_sha256=checksum(raw)))
+        old, new = split_records(raw)[1], split_records(out)[1]
+        spec = dict(request="OWNER_DIRECT_COMMAND: copy News A",channels=["News A"])
+        self.assertTrue(safe_national_copy(old,new,spec))
+        self.assertFalse(safe_national_copy(old,new[:-1],spec))
+        self.assertFalse(safe_national_copy(old,new,dict(spec,channels=["Wrong"])))
+
     def test_bein_iz_exact_archive_consolidation(self):
         from main_actions_security_gate import safe_exact_bein_iz_archive_copy_removal
         def row(group, name="BEIN IZ HD TR", url="selected"):
