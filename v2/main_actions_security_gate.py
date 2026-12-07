@@ -126,6 +126,7 @@ def audit_one(filename,source):
             "git merge-base origin/main HEAD",
             "A\\tv2/playlists/parts/pending_command.json",
             "expected_git_blob_sha",
+            "assert request.get(\"action\") in {\"move\", \"copy\", \"reorder\", \"archive\", \"remove\", \"mark\", \"recount\", \"add\", \"restore\"}",
             "python v2/channel_command_engine.py --request v2/playlists/parts/pending_command.json --apply",
             "rm -- v2/playlists/parts/pending_command.json",
             "python v2/playlist_parts_manager.py auto",

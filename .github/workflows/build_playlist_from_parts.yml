@@ -94,7 +94,7 @@ jobs:
           assert isinstance(request.get("expected_git_blob_sha"), str)
           assert re.fullmatch(r"[0-9a-f]{40}", request["expected_git_blob_sha"])
           assert isinstance(request.get("request"), str) and len(request["request"].strip()) >= 12
-          assert request.get("action") in {"move", "copy", "reorder", "archive", "remove", "mark", "recount"}
+          assert request.get("action") in {"move", "copy", "reorder", "archive", "remove", "mark", "recount", "add", "restore"}
           PY
       - name: Apply and validate authorized command
         run: |
