@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "checked_at": "2026-12-07T02:08:39+00:00",
+  "scope": "NON_TV_PROVIDER_SETUP_ONLY",
+  "results": [
+    {
+      "provider": "sourceforge-public-page",
+      "endpoint": "https://sourceforge.net/projects/sevenzip/",
+      "check": "html-title",
+      "status": "SETUP_FIXTURE_OK"
+    },
+    {
+      "provider": "pagure-public-page",
+      "endpoint": "https://pagure.io/pagure/",
+      "check": "html-title",
+      "status": "SETUP_FIXTURE_OK"
+    },
+    {
+      "provider": "codefloe-public-page",
+      "endpoint": "https://codefloe.com/",
+      "check": "html-title",
+      "status": "SETUP_FIXTURE_OK"
+    },
+    {
+      "provider": "gitflic-public-page",
+      "endpoint": "https://gitflic.ru/",
+      "check": "html-title",
+      "status": "SETUP_FIXTURE_OK"
+    },
+    {
+      "provider": "gitgud-public-page",
+      "endpoint": "https://about.gitgud.io/",
+      "check": "html-title",
+      "status": "SETUP_FIXTURE_OK"
+    }
+  ],
+  "channel_search_ran": false,
+  "stream_requested": false,
+  "distribution_rights_checked": false,
+  "channel_discovery_coverage_verified": false
+}

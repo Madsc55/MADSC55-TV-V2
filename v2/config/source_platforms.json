@@ -44,6 +44,7 @@
     },
     {
       "id": "codefloe",
+      "fixture_id": "codefloe-public-page",
       "family": "repository",
       "target": "codefloe.com"
     },
@@ -67,6 +68,7 @@
     },
     {
       "id": "sourceforge",
+      "fixture_id": "sourceforge-public-page",
       "family": "repository",
       "target": "sourceforge.net"
     },
@@ -84,6 +86,7 @@
     },
     {
       "id": "gitflic",
+      "fixture_id": "gitflic-public-page",
       "family": "repository",
       "target": "gitflic.ru"
     },
@@ -101,6 +104,7 @@
     },
     {
       "id": "gitgud",
+      "fixture_id": "gitgud-public-page",
       "family": "repository",
       "target": "gitgud.io"
     },
@@ -112,6 +116,7 @@
     },
     {
       "id": "pagure",
+      "fixture_id": "pagure-public-page",
       "family": "repository",
       "target": "pagure.io"
     },
