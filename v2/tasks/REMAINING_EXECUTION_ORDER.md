@@ -1,5 +1,7 @@
 # DEĞİŞTİRİLEMEZ KALICI HAFIZA ANAYASASI
 
+**2026-12-07 OWNER güncel yürütme emri:** [72 maddelik öncelikli toplu PR planı](OWNER_72_PRIORITY_PLAN.md). GitLab yetkili kabulü ertelendi; bağımsız kurulum işleri madde 3'ten sürer. Önceki kabul kayıtları tarihsel kanıttır; tamamlanmış alt işler tekrarlanmaz.
+
 **Paket 1, madde 2 (GitLab depo tarafı):** Açık depo kimliği, dosya revizyonu ve o revizyona ait ham dosyanın SHA-256 eşitliği 3/3 canlı kontrolde doğrulandı. Açık proje Snippet’i ayrıca doğrulanmıştı. Kimlik isteyen genel Snippets listesi kabul edilmedi; 2. madde açık. [Depo kabul kanıtı](../reports/non-tv-gitlab-public-repository-20261207.json).
 
 
