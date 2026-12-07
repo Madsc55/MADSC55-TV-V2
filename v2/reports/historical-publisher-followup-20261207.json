@@ -1,0 +1,175 @@
+{
+  "scope": "EXISTING_PUBLISHER_CONNECTION_FOLLOWUP",
+  "prior_report_sha256": "4c1654b0cd87beee232aacea1061227dc17e9db05b031d5b14f71540895e3844",
+  "counts": {
+    "PUBLISHER_CROSS_HOST_REDIRECT": 6,
+    "HTTP_521": 1,
+    "HTTP_503": 7,
+    "DNS_UNVERIFIED": 6,
+    "PUBLISHER_HTML_REACHABLE": 1,
+    "UNSAFE_PUBLISHER_REDIRECT": 2,
+    "PUBLISHER_TRANSPORT_FAILED": 1
+  },
+  "results": [
+    {
+      "page_sha256": "1710d86bb4cbd18b0a22ea0cbab225de54d1b7e1f850e09157f1e88b9d152f62",
+      "host": "alzahra.tv",
+      "prior_status": "PUBLISHER_CROSS_HOST_REDIRECT",
+      "status": "PUBLISHER_CROSS_HOST_REDIRECT",
+      "redirect_host": "imamhusseintv.com",
+      "known_fixed_publisher_page": false
+    },
+    {
+      "page_sha256": "53e869a9291cf38d3be3a9d76188de71e783d7037cd29c2724b4a5fe6bfe93bd",
+      "host": "flashhabertv.com",
+      "prior_status": "HTTP_521",
+      "status": "HTTP_521"
+    },
+    {
+      "page_sha256": "869c4036ad26d9a8e75c311a9b6dfcc55f51167bc77e211d9cb811c833ee3a95",
+      "host": "kanal34.tv",
+      "prior_status": "HTTP_503",
+      "status": "HTTP_503"
+    },
+    {
+      "page_sha256": "9766ae12b0877c057e5e039353f8ad6c3684bf82255fe14893c4b9fa4f733b41",
+      "host": "makon.tv",
+      "prior_status": "PUBLISHER_CROSS_HOST_REDIRECT",
+      "status": "DNS_UNVERIFIED"
+    },
+    {
+      "page_sha256": "2f245e8ab069da16153c90f4206e59cfced583dc3df26682318a72edbbe7f5d5",
+      "host": "pyramida.kg",
+      "prior_status": "TARGET_REJECTED",
+      "status": "DNS_UNVERIFIED"
+    },
+    {
+      "page_sha256": "ddd00a469b286657086dd88f3e383a4b07e46acc7716d6e4b0f36919adce7cf5",
+      "host": "showplus.az",
+      "prior_status": "TARGET_REJECTED",
+      "status": "DNS_UNVERIFIED"
+    },
+    {
+      "page_sha256": "04968cd9242eff84cfe23422877728843d902a4d8ef6f35a73b469bb0e7efeea",
+      "host": "spacetv.az",
+      "prior_status": "TARGET_REJECTED",
+      "status": "DNS_UNVERIFIED"
+    },
+    {
+      "page_sha256": "3a7ff16e63f2f0a3c8f0421f71fce31336185cb3da232a04f515325d34db2387",
+      "host": "taraqqiyot.tv",
+      "prior_status": "TARGET_REJECTED",
+      "status": "DNS_UNVERIFIED"
+    },
+    {
+      "page_sha256": "9094e7299cffec24c42055592a62b6db28f6da8c4df7c8fa26eaf6023fd10939",
+      "host": "tivi6.com.tr",
+      "prior_status": "HTTP_503",
+      "status": "HTTP_503"
+    },
+    {
+      "page_sha256": "15ec77328f23208e7d596a921785367585fdde93abd52817bf34042d724a32a9",
+      "host": "tv.haberturk.com",
+      "prior_status": "PUBLISHER_TRANSPORT_FAILED",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "ffe2c124f0ee8a34d968f32e8e7ab74a2222e6b39f657dce87fb45961c2eb58e",
+      "host": "tv.sia.az",
+      "prior_status": "PUBLISHER_CROSS_HOST_REDIRECT",
+      "status": "PUBLISHER_CROSS_HOST_REDIRECT",
+      "redirect_host": "sestv.az",
+      "known_fixed_publisher_page": false
+    },
+    {
+      "page_sha256": "36b72f760ce0131e670c4aeca24920884567ec00d86e97e3006fb921742ab79f",
+      "host": "viasathd.com.tr",
+      "prior_status": "HTTP_503",
+      "status": "HTTP_503"
+    },
+    {
+      "page_sha256": "e0d9749df1cf8ce417a6ad14b6524b194065d1db49a4cd01b25bcf0c8c2f0df3",
+      "host": "denizpostasi.com",
+      "prior_status": "PUBLISHER_CROSS_HOST_REDIRECT",
+      "status": "PUBLISHER_CROSS_HOST_REDIRECT",
+      "redirect_host": "kayserihaber.com",
+      "known_fixed_publisher_page": false
+    },
+    {
+      "page_sha256": "6ccb976e39e2cd23b0ce8925dbe1eefb9e4c138192f0e7cb15fd1b69dbd87420",
+      "host": "fxturkiye.com.tr",
+      "prior_status": "HTTP_503",
+      "status": "HTTP_503"
+    },
+    {
+      "page_sha256": "54310672641d713724c78708f0e772b2700d73309a7967af764221598a88dbd9",
+      "host": "haberglobal.com.tr",
+      "prior_status": "PUBLISHER_CROSS_HOST_REDIRECT",
+      "status": "PUBLISHER_CROSS_HOST_REDIRECT",
+      "redirect_host": "haberglobal.com",
+      "known_fixed_publisher_page": false
+    },
+    {
+      "page_sha256": "1396b4a545b05e6acf811ef838688f8980866fff619eecb7fcff2353c53d28a5",
+      "host": "kentturktv.com",
+      "prior_status": "UNSAFE_PUBLISHER_REDIRECT",
+      "status": "UNSAFE_PUBLISHER_REDIRECT"
+    },
+    {
+      "page_sha256": "dc2fc5144a36b9bbe20bad4dce14bbe87d9b904a51e12043e3c65dcc1ab2dd38",
+      "host": "konyaolaytv.com",
+      "prior_status": "UNSAFE_PUBLISHER_REDIRECT",
+      "status": "UNSAFE_PUBLISHER_REDIRECT"
+    },
+    {
+      "page_sha256": "afd88788e054e3e1731de6a397cc254304eda3fb778dff29e5d545f02b44913a",
+      "host": "ktk.kz",
+      "prior_status": "HTTP_503",
+      "status": "HTTP_503"
+    },
+    {
+      "page_sha256": "9d210c3b0830ed84bd32a5356b77fe15aa16e7c3c9a087429218a85e04df819a",
+      "host": "mekameleen.tv",
+      "prior_status": "TARGET_REJECTED",
+      "status": "DNS_UNVERIFIED"
+    },
+    {
+      "page_sha256": "2b198b20c7d797f94d910978b538e68fbde8ccf3a6cafec77ae9fe095a7d1c98",
+      "host": "qaf.tv",
+      "prior_status": "PUBLISHER_TRANSPORT_FAILED",
+      "status": "PUBLISHER_TRANSPORT_FAILED"
+    },
+    {
+      "page_sha256": "fbe2155d1b113a19ba1e65104ce8eabab8fecc866dddec4a447e4a533015db46",
+      "host": "sevimlitv.uz",
+      "prior_status": "HTTP_503",
+      "status": "HTTP_503"
+    },
+    {
+      "page_sha256": "13857fdc230e4a5b3103a8e4f9a70d986b8c266744b0e30386692e0ac4f6b2fd",
+      "host": "ssport.tv",
+      "prior_status": "HTTP_503",
+      "status": "HTTP_503"
+    },
+    {
+      "page_sha256": "685794800691c3271c1d948fae6153e9a5f9456397988fcd1d733b0267b791ec",
+      "host": "tgrthaber.com.tr",
+      "prior_status": "PUBLISHER_CROSS_HOST_REDIRECT",
+      "status": "PUBLISHER_CROSS_HOST_REDIRECT",
+      "redirect_host": "tgrthaber.com",
+      "known_fixed_publisher_page": true
+    },
+    {
+      "page_sha256": "adaabca9a2a74f5f79a80b2c6c31cbf5e949a6ca8ba88ea960508e64c547ab29",
+      "host": "ulketv.com.tr",
+      "prior_status": "PUBLISHER_CROSS_HOST_REDIRECT",
+      "status": "PUBLISHER_CROSS_HOST_REDIRECT",
+      "redirect_host": "ulketv.com",
+      "known_fixed_publisher_page": false
+    }
+  ],
+  "cross_host_redirects_followed": false,
+  "page_bodies_read": false,
+  "channel_search_ran": false,
+  "stream_requested": false
+}
