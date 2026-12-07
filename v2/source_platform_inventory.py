@@ -131,6 +131,9 @@ def inventory(platforms=None, catalogues=None, receipts=None):
         rows.append({
             **row,
             "adapter_status": "EXISTING_UNVERIFIED" if row.get("existing_adapter_file") else "NO_ADAPTER_LISTED",
+            "identity_adapter_status": ("EXISTING_UNVERIFIED"
+                                        if row.get("metadata_identity_adapter_file")
+                                        else "NO_ADAPTER_LISTED"),
             "setup_fixture_status": facts.get(fixture, "NOT_CHECKED"),
             **({"pages_deployment_status": pages.get(key, "NOT_CHECKED")} if row["family"] == "pages" else {}),
             **({"connection_fixture_status": facts.get(connection, "NOT_CHECKED")} if connection else {}),

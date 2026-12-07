@@ -13,11 +13,12 @@ from v2.stage1_metadata_refresh import fetch, directory_match, PublisherPage, no
 from v2.discovery_provider_requests import _retry_after_seconds
 from v2.discover import entries
 from v2.federated_m3u_source_discovery import discover_provider
+from v2.discovery_34 import TARGET_IPTV_QUERIES
 from v2.youtube_discovery import search
 from v2.block3_turkic_admission import PROVIDERS
 from v2.shared_url_safe_probe import vetted_target, PinnedHTTPS, SafeFetchError
 
-QUERIES=("turkish tv m3u","Türkiye TV m3u","TRT canlı yayın m3u","Türkiye IPTV M3U8","Türkiye TR IPTV playlist","turkish live TV m3u8","KKTC TV m3u","Azərbaycan TV m3u","Türkmenistan TV m3u","Қазақстан TV m3u","O‘zbekiston TV m3u","Кыргызстан TV m3u","Turkish diaspora TV M3U","Türkçe Avrupa TV IPTV","EURO D EURO STAR SHOW TÜRK ATV AVRUPA TV")
+QUERIES=("turkish tv m3u","Türkiye TV m3u","TRT canlı yayın m3u","Türkiye IPTV M3U8","Türkiye TR IPTV playlist","turkish live TV m3u8","KKTC TV m3u","Azərbaycan TV m3u","Türkmenistan TV m3u","Қазақстан TV m3u","O‘zbekiston TV m3u","Кыргызстан TV m3u","Turkish diaspora TV M3U","Türkçe Avrupa TV IPTV","EURO D EURO STAR SHOW TÜRK ATV AVRUPA TV") + TARGET_IPTV_QUERIES
 from v2.owner_metadata_filter import TARGET, TURKISH_LANGUAGES, only_target_languages, target_channel
 SOURCE_GROUPS = {
     "official_tv": ("official broadcaster pages",),

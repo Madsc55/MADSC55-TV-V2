@@ -92,3 +92,29 @@ class FixedProviderIdentityTests(unittest.TestCase):
                 self.assertEqual(verify(provider, read)["status"], "METADATA_IDENTITY_OK")
                 doc["private"] = True
                 self.assertEqual(verify(provider, read)["status"], "UNEXPECTED_METADATA")
+
+
+class ConsolidatedProviderScopeTests(unittest.TestCase):
+    def test_explicit_private_and_archived_projects_are_not_read(self):
+        from v2.federated_m3u_source_discovery import discover_provider
+        for provider, payload in (
+                ("gitlab", [{"id": 1, "path_with_namespace": "a/b", "visibility": "private"},
+                            {"id": 2, "path_with_namespace": "a/c", "archived": True}]),
+                ("codeberg", {"data": [{"full_name": "a/b", "private": True},
+                                       {"full_name": "a/c", "archived": True}]})):
+            with self.subTest(provider=provider):
+                calls = []
+                def api(url):
+                    calls.append(url)
+                    return payload
+                result = discover_provider(provider, fetch_json_fn=api,
+                                           queries=("turkish tv",),
+                                           fetch_text_fn=lambda *a: self.fail("unexpected file fetch"))
+                self.assertEqual(len(calls), 1)
+                self.assertEqual(result["projects_discovered"], 0)
+
+    def test_federated_additions_do_not_use_generic_search_terms(self):
+        from v2.federated_m3u_source_discovery import FEDERATED_QUERIES
+        from v2.discovery_34 import QUERIES
+        additions = set(FEDERATED_QUERIES) - set(QUERIES)
+        self.assertFalse(additions.intersection({"iptv", "m3u", "m3u8", "playlist", "live tv", "television"}))

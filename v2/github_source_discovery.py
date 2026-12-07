@@ -7,13 +7,13 @@ import urllib.error
 import urllib.parse
 from discover import ROOT, entries, fetch
 from discovery_34 import (
-    fetch_json as api, fetch_with_retry, incomplete_repository_response, repository_items,
+    fetch_json as api, fetch_with_retry, incomplete_repository_response, repository_items, TARGET_IPTV_QUERIES,
 )
 from discovery_provider_requests import REQUEST_ERRORS, http_error_details, provider_rate_limited
 
 CONFIG = ROOT / "v2/config/sources.json"
 OUT = ROOT / "v2/reports/github-source-discovery.json"
-QUERIES = ["turkish iptv m3u", "turkiye m3u", "tr iptv playlist", "turkish tv playlist", "türkçe canlı tv m3u", "turk kanallari m3u", "turkish channels iptv", "iptv tr m3u8", "türk televizyon m3u", "turkish live tv playlist", "azerbaijan iptv m3u", "azerbaycan tv m3u", "azeri iptv playlist", "turk azeri iptv", "free turkish tv m3u", "turkish live channels m3u8", "türk iptv ücretsiz", "canlı tv izle m3u", "turkish diaspora iptv", "tr az channels playlist", "güneş tv canlı yayın m3u", "rec tv canlı yayın m3u", "gopik tv canlı yayın m3u", "azerbaycan türkçe canlı tv m3u", "turkish television germany m3u", "turkish tv netherlands m3u"]
+QUERIES = ["turkish iptv m3u", "turkiye m3u", "tr iptv playlist", "turkish tv playlist", "türkçe canlı tv m3u", "turk kanallari m3u", "turkish channels iptv", "iptv tr m3u8", "türk televizyon m3u", "turkish live tv playlist", "azerbaijan iptv m3u", "azerbaycan tv m3u", "azeri iptv playlist", "turk azeri iptv", "free turkish tv m3u", "turkish live channels m3u8", "türk iptv ücretsiz", "canlı tv izle m3u", "turkish diaspora iptv", "tr az channels playlist", "güneş tv canlı yayın m3u", "rec tv canlı yayın m3u", "gopik tv canlı yayın m3u", "azerbaycan türkçe canlı tv m3u", "turkish television germany m3u", "turkish tv netherlands m3u", *TARGET_IPTV_QUERIES]
 MAX_REPOS = 320
 MAX_FILES = 320
 MAX_GIST_PAGES = 10
@@ -114,7 +114,7 @@ def main(argv=()):
             if incomplete_repository_response("github", payload):
                 errors.append({"query": query, "error": "incomplete_repository_response"})
             for item in items:
-                if not isinstance(item, dict) or item.get("fork") or item.get("archived"):
+                if not isinstance(item, dict) or item.get("fork") or item.get("archived") or item.get("private") or item.get("disabled"):
                     continue
                 name, branch = item.get("full_name"), item.get("default_branch") or "main"
                 if (isinstance(name, str) and re.fullmatch(r"[\w.-]+/[\w.-]+", name)

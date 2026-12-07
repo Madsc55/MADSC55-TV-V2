@@ -375,7 +375,7 @@ class Discovery34Tests(unittest.TestCase):
                     fetch.assert_called_once_with(search_url("github", "turkiye.m3u"))
                 report = json.loads(output.read_text())
                 self.assertEqual(original.read_bytes(), original_data)
-        self.assertEqual(report["queries_reused"], 17)
+        self.assertEqual(report["queries_reused"], 3 * len(discovery_34.QUERIES) - 1)
         self.assertEqual(report["queries_attempted_this_run"], 1)
         self.assertEqual(len(report["candidates"]), 1)
         self.assertEqual(report["errors"], [])
@@ -412,9 +412,9 @@ class Discovery34Tests(unittest.TestCase):
                     self.assertEqual(failed.exception.code, 1)
                     fetch.assert_not_called()
                 report = json.loads(output.read_text())
-        self.assertEqual(report["queries_reused"], 12)
+        self.assertEqual(report["queries_reused"], 2 * len(discovery_34.QUERIES))
         self.assertEqual(report["queries_attempted_this_run"], 0)
-        self.assertEqual(len(report["errors"]), 6)
+        self.assertEqual(len(report["errors"]), len(discovery_34.QUERIES))
         self.assertTrue(all(row["retry_not_before"] == 1600 for row in report["errors"]))
 
     def test_official_and_m3u(self):
