@@ -1,6 +1,9 @@
 name: Offline CI
 on:
   push:
+    branches-ignore:
+      - 'command/ibo-*'
+      - 'owner/ibo-*'
   pull_request:
   workflow_dispatch:
 permissions:
