@@ -1,4 +1,25 @@
 {
+  "section1_880_historical_lock_readback_20261207": {
+    "pr": 880,
+    "evidence": "v2/reports/historical-lock-readback-20261207.json",
+    "items": [
+      21,
+      22,
+      37,
+      38
+    ],
+    "locked": 685,
+    "unique": 562,
+    "multiple": 118,
+    "missing": 5,
+    "source_artifact_id": 14587983768,
+    "plan_artifact_id": 14702596056,
+    "historical_readback_verified": true,
+    "archive_restore_verified": false,
+    "live_retry_authorized": false,
+    "playlist_changed": false,
+    "epg_work_ran": false
+  },
   "section1_first_bulk_acceptance_20261207": {
     "base_commit": "d8af3ed0f1156a3d2d80ca9c7fbce5e53402c283",
     "batch_pr": 1149,

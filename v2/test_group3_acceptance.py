@@ -27,6 +27,32 @@ class Group3Tests(unittest.TestCase):
         with self.assertRaises(ValueError): reconcile(raw,dict(plan,items=rows[:-1]))
 
 
+    def test_exact_url_alternatives_and_incomplete_records_keep_locks(self):
+        urls = [f"https://fixture.invalid/{i}".encode() for i in range(685)]
+        plan = {"live_retry_authorized": False, "items": [
+            {"channel_sha256": sha(str(i).encode()), "url_sha256": sha(url),
+             "live_retry_authorized": False} for i, url in enumerate(urls)
+        ]}
+        record = b'#EXTINF:-1 group-title="YEDEKLER",Fixture\r\n'
+        raw = (b"#EXTM3U\r\n" + record + b"  " + urls[0] + b" \r\n" +
+               record.replace(b"YEDEKLER", b"HABER") + urls[0] + b"\r\n" +
+               record + urls[1] + b"\r\n" +
+               record + urls[2] + b"\r\nhttps://fixture.invalid/ambiguous\r\n")
+        report = reconcile(raw, plan)
+        self.assertEqual((report["unique"], report["multiple"], report["missing"]), (1, 1, 683))
+        self.assertEqual(report["playlist_sha256"], sha(raw))
+        self.assertFalse(report["live_retry_authorized"])
+        self.assertFalse(report["playlist_modified"])
+
+    def test_historical_plan_hash_mismatch_never_reconciles(self):
+        from unittest.mock import patch
+        from v2.group3_locked_reconcile import reconcile_artifact
+        with patch("v2.group3_locked_reconcile.reconcile") as compare:
+            with self.assertRaisesRegex(ValueError, "Historical artifact digest mismatch"):
+                reconcile_artifact(b"fixture", b"unrelated ZIP")
+            compare.assert_not_called()
+
+
     def test_final_four_requires_authorization_and_revision(self):
         from v2.final_four_integrations import prepare
         raw=b'#EXTM3U\n#EXTINF:-1 group-title="A",Fixture\nhttps://example.org/a\n'
