@@ -16,6 +16,11 @@ else:
 MAX_BYTES = 192_000
 # Fixed public setup endpoints, not provider search routes or channel pages.
 FIXTURES = {
+    "sourceforge-public-page": ("https://sourceforge.net/projects/sevenzip/", "html-title", "", "7-Zip download"),
+    "pagure-public-page": ("https://pagure.io/pagure/", "html-title", "", "Overview - pagure - Pagure.io"),
+    "codefloe-public-page": ("https://codefloe.com/", "html-title", "", "CodeFloe"),
+    "gitflic-public-page": ("https://gitflic.ru/", "html-title", "", "GitFlic"),
+    "gitgud-public-page": ("https://about.gitgud.io/", "html-title", "", "GitGud.io"),
     "gitlab-snippets-docs": ("https://docs.gitlab.com/api/snippets/", "html-title", "", "Snippets API | GitLab Docs"),
     "disroot-forgejo-version": ("https://git.disroot.org/api/v1/version", "version", "version", ""),
     "launchpad-ubuntu-identity": ("https://api.launchpad.net/1.0/ubuntu", "identity", "self_link", "https://api.launchpad.net/1.0/ubuntu"),
