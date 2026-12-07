@@ -117,3 +117,30 @@ class GitLabAcceptanceTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 m.read_endpoint(url, token="test-token")
         opener.assert_not_called()
+
+    def test_public_repository_fetch_is_pinned_and_content_matches(self):
+        target = m.REPOSITORY_FILE + "/raw?ref=" + "a" * 40
+        self.docs[m.REPOSITORY_METADATA] = {"file_path": "README.md", "commit_id": "a" * 40,
+                                             "content_sha256": self.digest, "size": len(self.body)}
+        self.docs[target] = self.body
+        report = m.observe_public_repository(reader=self.read)
+        self.assertEqual(report["status"], "PASS")
+        self.assertFalse(report["global_snippet_listing_verified"])
+        self.assertEqual(self.calls, [(m.PROJECT, None), (m.REPOSITORY_METADATA, None), (target, None)])
+        self.docs[target] = self.body + b"\n"
+        self.assertEqual(m.observe_public_repository(reader=self.read)["status"], "BLOCKED")
+
+    def test_invalid_repo_revision_never_becomes_a_request(self):
+        self.docs[m.REPOSITORY_METADATA] = {"file_path": "README.md", "commit_id": "master&extra=1",
+                                             "content_sha256": self.digest, "size": len(self.body)}
+        self.assertEqual(m.observe_public_repository(reader=self.read)["status"], "BLOCKED")
+        self.assertEqual(self.calls, [(m.PROJECT, None), (m.REPOSITORY_METADATA, None)])
+
+    @patch.object(m, "build_opener")
+    def test_repo_file_never_sends_a_token_or_accepts_unpinned_raw(self, opener):
+        for url in (m.REPOSITORY_METADATA, m.REPOSITORY_FILE + "/raw?ref=" + "a" * 40):
+            with self.assertRaises(ValueError):
+                m.read_endpoint(url, token="test-token")
+        with self.assertRaises(ValueError):
+            m.read_endpoint(m.REPOSITORY_FILE + "/raw?ref=master")
+        opener.assert_not_called()

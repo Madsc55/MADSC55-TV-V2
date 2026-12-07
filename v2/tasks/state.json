@@ -1,4 +1,14 @@
 {
+  "gitlab_public_repository_acceptance_20261207": {
+    "number": 2,
+    "status": "partial",
+    "scope": "Fixed public GitLab repository identity, file commit and raw SHA-256 verified",
+    "public_repository": "verified",
+    "authenticated_global_snippets_verified": false,
+    "evidence": "v2/reports/non-tv-gitlab-public-repository-20261207.json",
+    "channel_discovery_acceptance": "deferred",
+    "playlist_modified": false
+  },
   "gitlab_public_project_snippet_acceptance_20261207": {
     "number": 2,
     "status": "partial",
