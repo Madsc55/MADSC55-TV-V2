@@ -199,6 +199,24 @@ class SixSourceTests(unittest.TestCase):
         self.assertEqual(report["status"], "INCOMPLETE")
         self.assertGreater(report["errors"]["feed:ASSET_HTTP_404"], 0)
 
+    def test_github_reports_deferred_feeds_and_malformed_rows(self):
+        from unittest.mock import patch
+        from v2.paket4_sources import github
+        def api(url):
+            if "/search/repositories?" in url:
+                return {"items": [None, {"full_name": 7}, {"full_name": "a/b"}]}
+            return {"tree": [{"type": "blob", "path": name + ".m3u"}
+                             for name in ("one", "two", "three")]}
+        with patch("v2.paket4_sources.QUERIES", ("turkish tv",)), patch(
+                "v2.paket4_sources.get_json", side_effect=api), patch(
+                "v2.paket4_sources.feed_urls", return_value={"https://example.invalid/good"}) as feed:
+            urls, receipt = github()
+        self.assertEqual(urls, {"https://example.invalid/good"})
+        self.assertEqual(receipt["status"], "INCOMPLETE")
+        self.assertEqual(receipt["errors"]["tree:SOURCE_COVERAGE_DEFERRED"], 1)
+        self.assertEqual(receipt["errors"]["search:INVALID_REPOSITORY_ROW"], 1)
+        self.assertEqual(feed.call_count, 2)
+
     def test_github_rate_limit_is_classified_and_bounded(self):
         from unittest.mock import patch
         from v2.paket4_sources import github

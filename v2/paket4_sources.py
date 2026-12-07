@@ -173,8 +173,11 @@ def github():
                 break
             continue
         for item in items:
+            if not isinstance(item, dict):
+                failures["search:INVALID_REPOSITORY_ROW"] += 1
+                continue
             name = item.get("full_name", "")
-            if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+",name) or item.get("private") or item.get("archived"):
+            if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+",name) or item.get("private") or item.get("archived"):
                 continue
             branch = quote(item.get("default_branch") or "main",safe="")
             attempted += 1
@@ -188,6 +191,8 @@ def github():
                 if error_reason(exc) in ("API_HTTP_403", "API_HTTP_429", "API_RATE_LIMITED"):
                     return observation(urls, failures, attempted)
                 continue
+            if len(paths) > 2:
+                failures["tree:SOURCE_COVERAGE_DEFERRED"] += 1
             for path in paths[:2]:
                 attempted += 1
                 try:
