@@ -1,0 +1,6 @@
+{
+  "action": "reorder",
+  "clean_archive_status_prefixes": true,
+  "expected_git_blob_sha": "33be2b2c58222415350b7da821b9a006ba4cfb5a",
+  "request": "OWNER_DIRECT_COMMAND: remove colored status prefixes and sort all four archives, numeric names first then A-Z; preserve records, URLs, logos and category membership"
+}
