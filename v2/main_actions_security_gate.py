@@ -695,6 +695,17 @@ def safe_exact_kanal7_turknet_name(original, candidate):
         return False
 
 
+def safe_exact_four_backup_duplicates(original, candidate, spec):
+    try:
+        from channel_command_engine import (remove_four_exact_backup_duplicates,
+            OWNER_FOUR_DUPLICATES_REQUEST, OWNER_FOUR_DUPLICATES_NAMES)
+        return (spec["request"] == OWNER_FOUR_DUPLICATES_REQUEST
+                and spec["channels"] == OWNER_FOUR_DUPLICATES_NAMES
+                and candidate == remove_four_exact_backup_duplicates(original))
+    except (ValueError, TypeError, KeyError, UnicodeError):
+        return False
+
+
 def safe_archive_status_cleanup(original, candidate, spec):
     """Allow only the owner's exact deterministic prefix cleanup and archive sort."""
     try:
@@ -1302,6 +1313,7 @@ def audit(root=ROOT):
                               spec["result_sha256"]=="15496807e710b4df4311d934a572ae28fceb42e7af6f72cf046adaf312c21276" and
                               safe_exact_kanal7_turknet_name(r0, r1)) or
                              (spec["operation"]=="rename" and safe_archive_status_cleanup(r0, r1, spec)) or
+                             (spec["operation"]=="remove" and safe_exact_four_backup_duplicates(r0, r1, spec)) or
                              (spec["operation"]=="rename" and safe_backup_display_rename(r0, r1)) or
                              (spec["operation"]=="rename" and spec["base_sha256"]=="0271e2cdddd09fcf06c5af33fcf0a17282b85eabfa1e0f9b42528213554f3e42" and spec["result_sha256"]=="579f18135e66dbb74cc340fc6665e6a4d48c21a9de454ac9f98691613488ac55" and safe_exact_turk_archive_uppercase(r0, r1)) or
                              (spec["operation"]=="rename" and spec["channels"]==["ערוץ 13"] and spec["base_sha256"]=="8f9ac2757e8c14c6ebbdd8a9fb39eb6dc3328196950ec48f9739905d47f7399e" and spec["result_sha256"]=="f973fd58558920a1a2fba76bde7ebf1be2a690c1115aa8cc03999595c0d6417f" and safe_exact_ana_566_move_uppercase(r0, r1)) or
