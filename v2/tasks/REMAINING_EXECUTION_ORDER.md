@@ -1,5 +1,7 @@
 # DEĞİŞTİRİLEMEZ KALICI HAFIZA ANAYASASI
 
+**Paket 3, maddeler 25–26 (salt okunur):** `PYTHONPATH=v2:. python -m v2.owner_name_review` YEDEKLER’deki ad biçimi sorunlarını sayar. İsteğe bağlı tek kayıt önizlemesi için playlist SHA-256 ve kategori içi kesin sıra gerekir. Türkçe büyük harf önizlemesi dil veya ad değiştirme yetkisi kanıtı değildir. Mevcut kaynakta 1.341 kayıt kontrol edildi; başında veya sonunda boşluk olan 1 ad bulundu. Adlar, URL’ler, logolar ve arşivler değiştirilmedi.
+
 **Paket 2, madde 23 (çevrimdışı):** Dışa aktarılan öneri, ana listeye yazılmadan önce kaynak ve sonuç SHA-256 değerleri, parça bütünlüğü ve yalnızca YEDEKLER sonuna eklenen kayıtlar üzerinden yeniden doğrulanır. Boş öneri, mevcut listeyi değiştiremez. Bu test gerçek kanal ekleme veya yayın kabulü değildir; madde 24 kapsamında zamanlama açılmadı.
 
 **Paket 2, maddeler 20–22 (çevrimdışı):** Sonuç üretirken kesilen sağlayıcı ortak havuza aday veya kaynak kaydı bırakamaz. Sağlayıcının açıkça raporladığı tamamlanmış kısmi sonuçlar ayrı tutulur. Ana listedeki ve arşivlerdeki mevcut URL’ler ile engelli kayıtlar yeni aday sayılmaz; farklı URL varyantı korunur. Kanal araması, yayın testi, zamanlama ve playlist değişikliği yok.
