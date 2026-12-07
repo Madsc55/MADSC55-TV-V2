@@ -12,6 +12,7 @@ from .source_provider_setup import FIXTURES
 from .source_metadata_adapters import CATALOGUE_REPOSITORIES
 from .source_pages_setup import FIXTURES as PAGES_FIXTURES
 from .source_setup_metadata_search import FIXTURES as METADATA_FIXTURES, SCOPE as METADATA_SCOPE
+from .source_setup_pinned_file import validated_statuses as verified_pinned_file
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "v2" / "config"
@@ -25,6 +26,7 @@ CATALOGUE_RECEIPT = REPORTS / "public-catalogue-site-identities-20261207.json"
 PUBLISHER_RECEIPT = REPORTS / "official-youtube-publisher-links-20261207.json"
 PAGES_RECEIPT = REPORTS / "non-tv-pages-deployments-20261206.json"
 METADATA_OPERATIONS_RECEIPT = REPORTS / "non-tv-package1-metadata-20261207.json"
+PINNED_FILE_RECEIPT = REPORTS / "non-tv-pinned-file-mirrors-20261207.json"
 PHASES = ("source_inventory", "source_adapter_setup_and_verification",
           "channel_discovery_after_system_completion")
 
@@ -141,6 +143,7 @@ def inventory(platforms=None, catalogues=None, receipts=None):
     publisher_links = verified_publisher_links(read(PUBLISHER_RECEIPT))
     catalogue_sites = verified_catalogue_sites(read(CATALOGUE_RECEIPT))
     metadata_operations = verified_metadata_operations(read(METADATA_OPERATIONS_RECEIPT))
+    pinned_file = verified_pinned_file(read(PINNED_FILE_RECEIPT))
     ids, fixtures, rows = set(), set(), []
     for row in platforms:
         key = row["id"]
@@ -163,6 +166,7 @@ def inventory(platforms=None, catalogues=None, receipts=None):
             **({"catalogue_site_status": catalogue_sites[key]} if key in catalogue_sites else {}),
             **({"publisher_link_evidence": publisher_links} if key in {"official-broadcasters", "youtube"} else {}),
             **({"fixed_metadata_operation": metadata_operations[key]} if key in metadata_operations else {}),
+            **({"pinned_file_status": pinned_file[key]} if key in pinned_file else {}),
             "channel_search_verified": False,
         })
     if set(pages) - {row["id"] for row in rows if row["family"] == "pages"}:

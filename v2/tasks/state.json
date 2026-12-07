@@ -1,4 +1,17 @@
 {
+  "package1_pinned_source_acceptance_20261207": {
+    "items": [
+      6,
+      10
+    ],
+    "status": "partial",
+    "launchpad_identity": "v2/reports/non-tv-launchpad-identity-20261207.json",
+    "pinned_file_mirrors": "v2/reports/non-tv-pinned-file-mirrors-20261207.json",
+    "checks_passed": 4,
+    "full_provider_coverage_verified": false,
+    "channel_search_ran": false,
+    "playlist_modified": false
+  },
   "package1_source_metadata_operations_20261207": {
     "items": [
       3,
