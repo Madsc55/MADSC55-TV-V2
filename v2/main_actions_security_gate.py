@@ -326,6 +326,41 @@ def category_count_normalized(record):
     return head[:match.start(2)] + label + head[match.end(2):] + sep + rest
 
 
+def safe_national_copy(original, candidate, spec):
+    """Only exact missing active records may be appended to ULUSAL-HEPSİ."""
+    from channel_command_engine import key, record_url, record_name, set_label
+    from playlist_parts_manager import category
+    from collections import Counter
+    try:
+        if not spec["request"].startswith("OWNER_DIRECT_COMMAND:"):
+            return False
+        target = key("ULUSAL-HEPSİ")
+        allowed = {key(n) for n in ("FAVORİLER", "FAVORİLER 1", "FAVORİLER 2",
+                   "SİNEMA", "HABER", "SPOR", "BELGESEL", "ÇOCUK", "MÜZİK", "YEREL", "DİNİ")}
+        positions = [i for i, r in enumerate(original) if key(category(r)) == target]
+        n = len(candidate) - len(original)
+        if not positions or not 1 <= n <= 2000 or positions != list(range(positions[0], positions[-1]+1)):
+            return False
+        end = positions[-1]+1
+        additions = candidate[end:end+n]
+        existing = {record_url(original[i]) for i in positions}
+        eligible = {set_label(r, "") for r in original if key(category(r)) in allowed}
+        urls = [record_url(r) for r in additions]
+        if len(set(urls)) != n or existing.intersection(urls):
+            return False
+        if any(set_label(r, "") not in eligible for r in additions):
+            return False
+        if spec["channels"] != [record_name(r) for r in additions]:
+            return False
+        label = re.sub(r"\\s*\\(\\d+\\)\\s*$", "", category(original[positions[0]])).strip() + f" ({len(positions)+n})"
+        if any(category(r) != label for r in additions):
+            return False
+        expected = [set_label(r,label) if key(category(r)) == target else r for r in original]
+        return candidate == expected[:end] + additions + expected[end:]
+    except (ValueError, KeyError, TypeError, UnicodeError, IndexError):
+        return False
+
+
 def safe_favorite_copy(original, candidate):
     """No missing channels; additions may only copy existing streams to FAVORİLER."""
     from collections import Counter
@@ -1222,7 +1257,7 @@ def audit(root=ROOT):
                              (spec["operation"]=="add" and trusted_package_a_append(root,r0,r1,spec)) or
                              (spec["operation"] in {"move","category"} and safe_channel_move(r0, r1)) or
                              (spec["operation"]=="move" and spec["channels"]==["SOZCU TV 1080P FHD"] and spec["base_sha256"]=="5c63569e27487e282c05a83366156963fee7ac83b826deab524f8f4303131eec" and spec["result_sha256"]=="c173c590f8bd1fd76f5dd3fea507d4602402777e1e329cea49d67463550eaef2" and safe_exact_sozcu_dual_move(r0, r1)) or
-                             (spec["operation"]=="copy" and (safe_favorite_copy(r0, r1) or pinned_prefix_copy(root,r0,r1,spec))) or
+                             (spec["operation"]=="copy" and (safe_favorite_copy(r0, r1) or safe_national_copy(r0,r1,spec) or pinned_prefix_copy(root,r0,r1,spec))) or
                              (spec["operation"]=="reorder" and safe_category_reorder(r0, r1)) or
                              (spec["operation"]=="rename" and spec["base_sha256"]=="527f623b6e628d4712dda9caa8f789d8234c7be8de8972b7b014348a87451e9e" and spec["result_sha256"]=="cae52b3780c4c65c7727b6a240f33058187c0f39a62131f1adcb247882c1c642" and safe_exact_yedekler_failed_prefix(r0, r1)) or
                              (spec["operation"]=="rename" and spec["base_sha256"]=="67443efce853bb09793df69dc9c46ad36c47990df0c1d546daa14ea3b25e0cbc" and spec["result_sha256"]=="2e3565a4db92dfdc84208bb9926f5af501bb534f5c68e13be6f2acb8d8e9af90" and safe_exact_yedekler_quality_prefix(r0, r1)) or
