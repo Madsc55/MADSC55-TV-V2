@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "scope": "FIXED_NON_TV_SOURCE_METADATA_OPERATIONS",
+  "checked_at": "2026-12-07T16:57:20+00:00",
+  "results": [
+    {
+      "provider": "codeberg",
+      "item": 3,
+      "endpoint": "https://codeberg.org/api/v1/repos/search?q=forgejo&limit=20",
+      "expected_identity": "forgejo/forgejo",
+      "requests": 1,
+      "http_status": 429,
+      "status": "RATE_LIMITED",
+      "retry_not_before": 1796662677,
+      "operation": "METADATA_SEARCH"
+    },
+    {
+      "provider": "gitea",
+      "item": 4,
+      "endpoint": "https://gitea.com/api/v1/repos/search?q=helm-chart&limit=10",
+      "expected_identity": "gitea/helm-chart",
+      "requests": 1,
+      "status": "EXPECTED_IDENTITY_NOT_OBSERVED",
+      "operation": "METADATA_SEARCH"
+    },
+    {
+      "provider": "sourceforge",
+      "item": 5,
+      "endpoint": "https://sourceforge.net/rest/p/sevenzip",
+      "expected_identity": "sevenzip",
+      "operation": "PROJECT_IDENTITY",
+      "requests": 1,
+      "status": "FIXED_PROJECT_IDENTITY_OK",
+      "sha256": "629d58847d570168c2ae5ccdea6d7f72753497580ae4d5d5b45711eecf6eea41"
+    },
+    {
+      "provider": "pagure",
+      "item": 6,
+      "endpoint": "https://pagure.io/api/0/pagure",
+      "expected_identity": "pagure",
+      "operation": "PROJECT_IDENTITY",
+      "requests": 1,
+      "http_status": 404,
+      "status": "HTTP_BLOCKED"
+    },
+    {
+      "provider": "gitee",
+      "item": 7,
+      "endpoint": "https://gitee.com/api/v5/search/repositories?q=openharmony%2Fdocs&per_page=5",
+      "expected_identity": "openharmony/docs",
+      "requests": 1,
+      "status": "RESPONSE_NOT_VERIFIED",
+      "operation": "METADATA_SEARCH"
+    },
+    {
+      "provider": "internet-archive",
+      "item": 7,
+      "endpoint": "https://archive.org/advancedsearch.php?q=identifier%3Aopensource&fl%5B%5D=identifier&rows=1&page=1&output=json",
+      "expected_identity": "opensource",
+      "requests": 1,
+      "status": "FIXED_SEARCH_OK",
+      "sha256": "553e10c86b1d40270dacfa3caaffb4e2a389f975f88e7535c1b73fa329cb0b33",
+      "operation": "METADATA_SEARCH"
+    }
+  ],
+  "channel_search_ran": false,
+  "media_requested": false,
+  "playlist_modified": false,
+  "full_provider_coverage_verified": false,
+  "batch_ended_at": "2026-12-07T16:58:14+00:00"
+}
