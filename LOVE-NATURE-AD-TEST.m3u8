@@ -1,0 +1,5 @@
+#EXTM3U
+#EXTINF:-1 tvg-id="" tvg-name="TEST BELGESEL A" tvg-logo="https://www.google.com/s2/favicons?domain=lovenature.com&sz=256" group-title="🌍 IBO TEST (2)",TEST BELGESEL A
+https://aegis-cloudfront-1.tubi.video/6d6d0f24-8445-4b4c-bdf6-44f9e38beaa4/playlist.m3u8
+#EXTINF:-1 tvg-name="LOVE NATURE HD" tvg-logo="https://tv.lovenature.com/wp-content/uploads/2024/10/LoveNature2024_Logo_full_colour-copy.png" group-title="🌍 IBO TEST (2)",LOVE NATURE HD 1080P FHD
+https://mumbai-edge.smartplaytv.in/LoveNature/index.m3u8
