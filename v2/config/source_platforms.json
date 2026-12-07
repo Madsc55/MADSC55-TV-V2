@@ -50,6 +50,7 @@
     },
     {
       "id": "notabug",
+      "connection_fixture_id": "notabug-connection",
       "family": "repository",
       "target": "notabug.org"
     },
@@ -61,6 +62,7 @@
     },
     {
       "id": "bitbucket",
+      "connection_fixture_id": "bitbucket-connection",
       "family": "repository",
       "target": "bitbucket.org",
       "fixture_id": "bitbucket",
@@ -92,11 +94,13 @@
     },
     {
       "id": "gitverse",
+      "connection_fixture_id": "gitverse-connection",
       "family": "repository",
       "target": "gitverse.ru"
     },
     {
       "id": "framagit",
+      "connection_fixture_id": "framagit-connection",
       "family": "repository",
       "target": "framagit.org",
       "fixture_id": "framagit",
@@ -179,6 +183,7 @@
     },
     {
       "id": "dpaste",
+      "connection_fixture_id": "dpaste-connection",
       "family": "paste",
       "target": "dpaste.org",
       "fixture_id": "dpaste",
@@ -192,6 +197,7 @@
     },
     {
       "id": "githubusercontent",
+      "connection_fixture_id": "githubusercontent-connection",
       "family": "raw_cdn",
       "target": "*.githubusercontent.com"
     },
@@ -203,6 +209,7 @@
     },
     {
       "id": "statically",
+      "connection_fixture_id": "statically-connection",
       "family": "raw_cdn",
       "target": "cdn.statically.io",
       "fixture_id": "statically"

@@ -16,6 +16,13 @@ else:
 MAX_BYTES = 192_000
 # Fixed public setup endpoints, not provider search routes or channel pages.
 FIXTURES = {
+    "bitbucket-connection": ("https://bitbucket.org/robots.txt", "text-marker", "", "Disallow: /api/"),
+    "framagit-connection": ("https://framagit.org/public/projects", "html-title", "", "Explore projects"),
+    "dpaste-connection": ("https://dpaste.org/", "html-title", "", "dpaste"),
+    "statically-connection": ("https://cdn.statically.io/gh/github/gitignore@main/Global/macOS.gitignore", "text-marker", "", ".DS_Store"),
+    "notabug-connection": ("https://notabug.org/robots.txt", "text-marker", "", "User-agent: SemrushBot"),
+    "gitverse-connection": ("https://gitverse.ru/docs/", "html-title", "", "GitVerse"),
+    "githubusercontent-connection": ("https://avatars.githubusercontent.com/u/9919?v=4", "png-signature", "", ""),
     "sourceforge-public-page": ("https://sourceforge.net/projects/sevenzip/", "html-title", "", "7-Zip download"),
     "pagure-public-page": ("https://pagure.io/pagure/", "html-title", "", "Overview - pagure - Pagure.io"),
     "codefloe-public-page": ("https://codefloe.com/", "html-title", "", "CodeFloe"),
@@ -51,7 +58,7 @@ FIXTURES = {
 def read_fixture(url, *, max_bytes=MAX_BYTES):
     request = urllib.request.Request(url, headers={
         "User-Agent": "MADSC55-TV-V2 source setup check",
-        "Accept": "application/json, text/plain, text/html",
+        "Accept": "application/json, text/plain, text/html, image/png",
     })
     with urllib.request.build_opener(NoRedirect()).open(request, timeout=10) as response:
         return response.headers.get_content_type(), response.read(max_bytes + 1)
@@ -74,6 +81,8 @@ def response_matches(mode, key, expected, kind, body):
         if mode == "version":
             return isinstance(doc.get(key), str) and re.fullmatch(r"[vV]?\d+\.\d+[^\s]*", doc[key]) is not None
         return doc.get(key) == expected
+    if mode == "png-signature":
+        return kind == "image/png" and body.startswith(b"\x89PNG\r\n\x1a\n")
     text = body.decode("utf-8")
     if mode == "text-marker":
         return kind in {"text/plain", "application/octet-stream"} and expected in text.splitlines()
