@@ -1,6 +1,6 @@
 """Public repository/collection identity lookups for the source setup phase.
 
-The manual smoke command uses fixed non-TV examples. No search, file listing,
+The manual smoke command uses fixed public identities. No search, file listing,
 file downloads, channel metadata or media requests are implemented here.
 """
 import argparse
@@ -30,13 +30,37 @@ def archive_collection(doc, identity):
     return {"kind": "collection", "identifier": identity}
 
 
-ADAPTERS = {"gitee": gitee_repository, "internet-archive": archive_collection}
+CATALOGUE_REPOSITORIES = {
+    "iptv-org": "iptv-org/iptv",
+    "free-tv": "Free-TV/IPTV",
+    "legal-iptv": "UzunMuhalefet/Legal-IPTV",
+    "sphinxroot-iptv": "SphinxRoot/IPTV",
+}
+
+
+def github_catalogue_repository(doc, identity):
+    if (doc.get("full_name") != identity or doc.get("private") is not False
+            or doc.get("visibility") != "public" or doc.get("archived") is not False
+            or doc.get("disabled") is not False):
+        raise ValueError("GitHub catalogue repository identity or availability mismatch")
+    repo_id = doc.get("id")
+    if type(repo_id) is not int or repo_id <= 0:
+        raise ValueError("Missing GitHub catalogue repository ID")
+    return {"kind": "public_repository", "identifier": identity, "repository_id": repo_id}
+
+
+ADAPTERS = {"gitee": gitee_repository, "internet-archive": archive_collection,
+            **dict.fromkeys(CATALOGUE_REPOSITORIES, github_catalogue_repository)}
 
 
 def verify(provider, read=read_fixture):
     if provider not in ADAPTERS:
         raise ValueError("Unregistered metadata adapter")
-    endpoint, _, _, identity = FIXTURES[provider]
+    if provider in CATALOGUE_REPOSITORIES:
+        identity = CATALOGUE_REPOSITORIES[provider]
+        endpoint = "https://api.github.com/repos/" + identity
+    else:
+        endpoint, _, _, identity = FIXTURES[provider]
     try:
         kind, body = read(endpoint)
         if len(body) > MAX_BYTES:
@@ -61,10 +85,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--provider", action="append", choices=sorted(ADAPTERS))
     args = parser.parse_args()
-    providers = tuple(dict.fromkeys(args.provider or ADAPTERS))
+    providers = tuple(dict.fromkeys(args.provider or ("gitee", "internet-archive")))
+    scope = ("FIXED_PUBLIC_SOURCE_METADATA_IDENTITIES_ONLY" if any(p in CATALOGUE_REPOSITORIES for p in providers)
+             else "NON_TV_SOURCE_METADATA_IDENTITIES_ONLY")
     results = [verify(provider) for provider in providers]
     report = {"schema": 1, "checked_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
-              "scope": "NON_TV_SOURCE_METADATA_IDENTITIES_ONLY", "results": results,
+              "scope": scope, "results": results,
               "channel_search_ran": False, "stream_requested": False,
               "search_adapter_acceptance_complete": False}
     print(json.dumps(report, indent=2, ensure_ascii=False))

@@ -69,6 +69,8 @@ class SourcePlatformInventoryContract(unittest.TestCase):
         self.assertEqual(rows["statically"]["connection_fixture_status"], "SETUP_FIXTURE_OK")
         self.assertEqual(rows["bitbucket"]["setup_fixture_status"], "HTTP_404")
         self.assertEqual(rows["bitbucket"]["connection_fixture_status"], "SETUP_FIXTURE_OK")
+        self.assertEqual(rows["free-tv"]["catalogue_site_status"], "METADATA_IDENTITY_OK")
+        self.assertEqual(rows["sphinxroot-iptv"]["catalogue_site_status"], "HTTP_403")
         self.assertEqual(rows["codeberg"]["adapter_status"], "EXISTING_UNVERIFIED")
         self.assertEqual(rows["gitlab-pages"]["setup_fixture_status"], "SETUP_FIXTURE_OK")
         self.assertEqual(rows["github-pages"]["pages_deployment_status"], "PAGES_DEPLOYMENT_OK")
