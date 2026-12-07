@@ -34,6 +34,24 @@ def names_in(raw, group):
 
 
 class ChannelCommandEngineTests(unittest.TestCase):
+    def test_prepare_owner_command_locks_current_bytes_and_previews_exact_result(self):
+        from channel_command_engine import prepare_owner_command
+        request = {"action": "move", "source": "HABER", "target": "TÜRK ARŞİVİ",
+                   "channels": [{"position": 2}], "request": "OWNER_DIRECT_COMMAND: move News B"}
+        bound, report, result_sha = prepare_owner_command(SAMPLE, request)
+        self.assertEqual(bound["expected_sha256"], checksum(SAMPLE))
+        self.assertEqual(bind_git_blob_revision(SAMPLE, bound), bound)
+        actual, _, expected_report = operate(SAMPLE, bound)
+        self.assertEqual(report, expected_report)
+        self.assertEqual(result_sha, checksum(actual))
+        self.assertEqual(report["selected"], ["News B"])
+        with self.assertRaisesRegex(ValueError, "disagree"):
+            prepare_owner_command(SAMPLE, {**request, "expected_sha256": "0"*64})
+        with self.assertRaisesRegex(ValueError, "main playlist changed"):
+            prepare_owner_command(SAMPLE, {**request, "expected_git_blob_sha": "0"*40})
+        with self.assertRaisesRegex(ValueError, "authorization"):
+            prepare_owner_command(SAMPLE, {**request, "request": ""})
+
     def test_turkish_collation_uses_full_display_name_and_stable_duplicates(self):
         names = ["TR: 10 TV", "TR: 2 TV", "Işık", "İleri", "Çağrı", "Candan", "A, Z", "B, A", "tr: 2 tv"]
         rows = [f'#EXTINF:-1 tvg-name="x,y",{name}\nhttps://sample.test/{i}\n'.encode()
