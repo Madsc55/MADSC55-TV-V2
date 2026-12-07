@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "checked_at": "2026-12-07T02:05:56+00:00",
+  "scope": "NON_TV_PROVIDER_SETUP_ONLY",
+  "results": [
+    {
+      "provider": "gitlab-snippets-docs",
+      "endpoint": "https://docs.gitlab.com/api/snippets/",
+      "check": "html-title",
+      "status": "SETUP_FIXTURE_OK"
+    },
+    {
+      "provider": "disroot-forgejo-version",
+      "endpoint": "https://git.disroot.org/api/v1/version",
+      "check": "version",
+      "status": "SETUP_FIXTURE_OK"
+    },
+    {
+      "provider": "launchpad-ubuntu-identity",
+      "endpoint": "https://api.launchpad.net/1.0/ubuntu",
+      "check": "identity",
+      "status": "SETUP_FIXTURE_OK"
+    },
+    {
+      "provider": "sourcehut-scdoc",
+      "endpoint": "https://git.sr.ht/~sircmpwn/scdoc",
+      "check": "html-title",
+      "status": "SETUP_FIXTURE_OK"
+    }
+  ],
+  "channel_search_ran": false,
+  "stream_requested": false,
+  "distribution_rights_checked": false,
+  "channel_discovery_coverage_verified": false
+}

@@ -24,6 +24,7 @@
     },
     {
       "id": "gitlab-snippets",
+      "fixture_id": "gitlab-snippets-docs",
       "family": "repository",
       "target": "gitlab.com"
     },
@@ -53,6 +54,7 @@
     },
     {
       "id": "disroot",
+      "fixture_id": "disroot-forgejo-version",
       "family": "repository",
       "target": "git.disroot.org"
     },
@@ -70,6 +72,7 @@
     },
     {
       "id": "sourcehut",
+      "fixture_id": "sourcehut-scdoc",
       "family": "repository",
       "target": "git.sr.ht"
     },
@@ -103,6 +106,7 @@
     },
     {
       "id": "launchpad",
+      "fixture_id": "launchpad-ubuntu-identity",
       "family": "repository",
       "target": "launchpad.net"
     },

@@ -16,6 +16,10 @@ else:
 MAX_BYTES = 192_000
 # Fixed public setup endpoints, not provider search routes or channel pages.
 FIXTURES = {
+    "gitlab-snippets-docs": ("https://docs.gitlab.com/api/snippets/", "html-title", "", "Snippets API | GitLab Docs"),
+    "disroot-forgejo-version": ("https://git.disroot.org/api/v1/version", "version", "version", ""),
+    "launchpad-ubuntu-identity": ("https://api.launchpad.net/1.0/ubuntu", "identity", "self_link", "https://api.launchpad.net/1.0/ubuntu"),
+    "sourcehut-scdoc": ("https://git.sr.ht/~sircmpwn/scdoc", "html-title", "", "~sircmpwn/scdoc"),
     "github-api": ("https://api.github.com/repos/github/gitignore", "identity", "full_name", "github/gitignore"),
     "github-gist-api": ("https://api.github.com/gists/public?per_page=1", "gist-shape", "", ""),
     "gitlab-api": ("https://gitlab.com/api/v4/projects/gitlab-org%2Fgitlab", "identity", "path_with_namespace", "gitlab-org/gitlab"),

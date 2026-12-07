@@ -14,7 +14,8 @@ ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "v2" / "config"
 REPORTS = ROOT / "v2" / "reports"
 RECEIPTS = (REPORTS / "non-tv-provider-setup-20261206.json",
-            REPORTS / "non-tv-provider-setup-expansion-20261206.json")
+            REPORTS / "non-tv-provider-setup-expansion-20261206.json",
+            REPORTS / "non-tv-provider-site-connections-20261207.json")
 PAGES_RECEIPT = REPORTS / "non-tv-pages-deployments-20261206.json"
 PHASES = ("source_inventory", "source_adapter_setup_and_verification",
           "channel_discovery_after_system_completion")
