@@ -1,8 +1,8 @@
 {
   "version": 1,
   "header_hex": "234558544d33550a",
-  "source_sha256": "80adf89602a53af0657d2bbaf377268cf4e3785c9025697184e6b67c7fd3a210",
-  "total_records": 18480,
+  "source_sha256": "e84cb99ac8452949a95c69731fbade1f632d75777405a78de1eaa928a7337b32",
+  "total_records": 18488,
   "entries": [
     {
       "file": "0000.m3u",
@@ -24,9 +24,9 @@
     },
     {
       "file": "0003.m3u",
-      "group": "🇹🇷 ULUSAL-HEPSİ (386)",
-      "records": 386,
-      "sha256": "21916146f7eda44e19c15ef45fadeb34fa8f902316e76dd10fe160e060153858"
+      "group": "🇹🇷 ULUSAL-HEPSİ (394)",
+      "records": 394,
+      "sha256": "f74dff1825b05d2bbbf326086142bff9e02e386eb078de0f42a1851ac5bf95d4"
     },
     {
       "file": "0004.m3u",
