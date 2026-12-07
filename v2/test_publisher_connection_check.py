@@ -1,7 +1,7 @@
 import unittest
-from unittest.mock import Mock, call
+from unittest.mock import Mock, call, patch
 
-from v2.publisher_connection_check import observe
+from v2.publisher_connection_check import fixed_proxy_headers, observe
 
 
 class PublisherConnectionCheckTests(unittest.TestCase):
@@ -34,3 +34,10 @@ class PublisherConnectionCheckTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "UNSAFE_PUBLISHER_PAGE"):
             observe(["https://example.org/", "http://example.org/"], headers)
         headers.assert_not_called()
+
+
+    def test_proxy_rejects_unregistered_paths_before_network(self):
+        with patch("v2.publisher_connection_check.build_opener") as opener:
+            with self.assertRaisesRegex(ValueError, "UNREGISTERED_PROXY_PUBLISHER_PAGE"):
+                fixed_proxy_headers("https://www.atv.com.tr/watch")
+            opener.assert_not_called()
