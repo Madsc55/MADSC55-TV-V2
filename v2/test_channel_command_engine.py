@@ -34,6 +34,32 @@ def names_in(raw, group):
 
 
 class ChannelCommandEngineTests(unittest.TestCase):
+    def test_exact_four_backup_duplicate_removal(self):
+        from channel_command_engine import OWNER_FOUR_DUPLICATES_REQUEST, OWNER_FOUR_DUPLICATES_NAMES
+        from main_actions_security_gate import safe_exact_four_backup_duplicates
+        label = "🗂️ YEDEKLER (1379)"
+        def row(name, suffix):
+            return f'#EXTINF:-1 group-title="{label}",{name}\nhttps://sample.test/{suffix}\n'.encode()
+        rows = [row(name, i) for i, name in enumerate(OWNER_FOUR_DUPLICATES_NAMES)]
+        unique = [row(f"Unique {i}", i+10) for i in range(1371)]
+        other = split_records(SAMPLE)[1][0]
+        raw = b"#EXTM3U\n" + other + b"".join(rows + rows + unique)
+        out, statuses, report = run(raw, "recount", remove_four_exact_backup_duplicates=True,
+                                    request=OWNER_FOUR_DUPLICATES_REQUEST)
+        before, after = split_records(raw)[1], split_records(out)[1]
+        spec = {"request": OWNER_FOUR_DUPLICATES_REQUEST, "channels": OWNER_FOUR_DUPLICATES_NAMES}
+        self.assertEqual(report["deleted"], 4)
+        self.assertEqual(len(after), 1376)
+        self.assertEqual(after[0], other)
+        self.assertEqual(set(map(record_url, before)), set(map(record_url, after)))
+        self.assertTrue(safe_exact_four_backup_duplicates(before, after, spec))
+        self.assertFalse(safe_exact_four_backup_duplicates(before, after[:-1], spec))
+        self.assertFalse(safe_exact_four_backup_duplicates(before, after, {**spec, "request": "other"}))
+        with self.assertRaises(ValueError):
+            run(raw, "recount", remove_four_exact_backup_duplicates=True, request="other")
+        with self.assertRaises(ValueError):
+            run(out, "recount", remove_four_exact_backup_duplicates=True, request=OWNER_FOUR_DUPLICATES_REQUEST)
+
     def test_owner_copy_and_sort_one_transaction(self):
         raw = SAMPLE.replace(b'#EXTM3U\n', '#EXTM3U\n#EXTINF:-1 group-title="ULUSAL-HEPSİ (1)",Z Existing\nhttps://sample.test/national\n'.encode())
         out, _, report = run(raw, "copy", source="HABER", target="ULUSAL-HEPSİ",

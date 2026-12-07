@@ -106,6 +106,38 @@ def clean_and_sort_archive_records(records):
             for record in records for group in [key(category(record))]]
 
 
+OWNER_FOUR_DUPLICATES_REQUEST = "OWNER_DIRECT_COMMAND: remove one byte-identical copy of each of the four confirmed YEDEKLER duplicates"
+OWNER_FOUR_DUPLICATES_NAMES = ["BRÜKSEL TÜRK", "LUYS TV (1080P)", "MinikaGo", "YOL TV"]
+
+def remove_four_exact_backup_duplicates(records):
+    """One-time owner scope: exactly four redundant byte-identical records."""
+    old_label = "🗂️ YEDEKLER (1379)"
+    new_label = "🗂️ YEDEKLER (1375)"
+    backups = [r for r in records if key(category(r)) == key("YEDEKLER")]
+    if len(backups) != 1379 or any(category(r) != old_label for r in backups):
+        raise ValueError("Unexpected backup inventory")
+    counts = Counter(backups)
+    duplicates = [r for r, count in counts.items() if count > 1]
+    if (len(duplicates) != 4 or any(counts[r] != 2 for r in duplicates)
+            or Counter(map(record_name, duplicates)) != Counter(OWNER_FOUR_DUPLICATES_NAMES)):
+        raise ValueError("Exact duplicate scope changed")
+    seen = set()
+    output = []
+    for r in records:
+        if category(r) == old_label:
+            if r in seen and r in duplicates:
+                continue
+            seen.add(r)
+            head, sep, tail = r.partition(b"\n")
+            head = head.replace(('group-title="' + old_label + '"').encode(),
+                                ('group-title="' + new_label + '"').encode(), 1)
+            r = head + sep + tail
+        output.append(r)
+    if len(output) != len(records) - 4:
+        raise ValueError("Unexpected deletion count")
+    return output
+
+
 def sort_managed_archive_buckets(buckets, touched):
     for group in MANAGED_ARCHIVES.intersection(touched, buckets):
         buckets[group] = sorted(buckets[group], key=archive_sort_key)
@@ -317,6 +349,20 @@ def operate(data, command, statuses=None):
     header, buckets, labels = grouped(data)
     original_counts = {k: len(v) for k, v in buckets.items()}
     before = {labels[k]: count for k, count in original_counts.items()}
+    if "remove_four_exact_backup_duplicates" in command:
+        if (action != "recount" or command["remove_four_exact_backup_duplicates"] is not True
+                or command.get("request") != OWNER_FOUR_DUPLICATES_REQUEST
+                or set(command) - {"action", "remove_four_exact_backup_duplicates", "request", "expected_sha256", "expected_git_blob_sha"}):
+            raise ValueError("Exact owner authorization required")
+        _, records = split_records(data)
+        updated = remove_four_exact_backup_duplicates(records)
+        after = dict(before)
+        after[labels[key("YEDEKLER")]] = 1375
+        return header + b"".join(updated), dict(statuses or {}), {
+            "action": action, "selected": OWNER_FOUR_DUPLICATES_NAMES,
+            "before": before, "after": after, "before_total": len(records),
+            "after_total": len(updated), "deleted": 4,
+        }
     if "sort_after" in command:
         if (command["sort_after"] is not True or action not in {"copy", "move", "archive", "remove"}
                 or key(command.get("target", "")) != key("ULUSAL-HEPSİ")
@@ -574,7 +620,7 @@ def run_cli():
         PLAYLIST.write_bytes(updated)
         authorized = {
             "base_sha256": checksum(old), "result_sha256": checksum(updated),
-            "operation": ("rename" if request.get("clean_archive_status_prefixes") is True or (request["action"] == "recount" and request.get("format_backup_names") is True)
+            "operation": ("remove" if request.get("remove_four_exact_backup_duplicates") is True else "rename" if request.get("clean_archive_status_prefixes") is True or (request["action"] == "recount" and request.get("format_backup_names") is True)
                           else {"recount": "category", "archive": "move", "remove": "move", "add": "move", "restore": "move", "reorder": "reorder"}.get(
                               request["action"], request["action"])),
             "request": request_text,
