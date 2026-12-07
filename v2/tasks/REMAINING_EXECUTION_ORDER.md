@@ -1,5 +1,7 @@
 # DEĞİŞTİRİLEMEZ KALICI HAFIZA ANAYASASI
 
+**Paket 1, maddeler 11–16:** Hedefli Brave sorgu biçimi, kayıtlı yayıncı YouTube bağlantıları, yayıncı erişim kanıtları, M3U/HLS ayrımı, katalog depo kimlikleri ve ortak motor tek çevrimdışı testte birleştirildi. Açık adaptör haritası boşsa canlı varsayılanlara düşmez; bir sağlayıcının hata vermesi diğerlerini durdurmaz. [Toplu kayıt](../reports/non-tv-package1-source-contracts-20261207.json). Canlı erişim ve tam kaynak kabulü açık; kanal araması yok.
+
 **Paket 1, maddeler 1–10:** Kaynak kurulum kanıtları tek çevrimdışı kabul komutunda birleştirildi: `python -m v2.package1_setup_acceptance`. SourceHut üzerinde açık bir deponun Git HEAD ilanı doğrulandı; Git paketi indirilmedi. Sabit örnek kanıtları tam arama kabulü sayılmaz; madde kapatılmadı. [SourceHut kanıtı](../reports/non-tv-sourcehut-git-head-20261207.json).
 
 **Paket 1, maddeler 4 ve 6:** Gitea ve Disroot Forgejo’da sabit, kuruluşla sınırlı depo araması; Framagit’te sabit açık proje kimliği doğrulandı. Bu üç kontrol kaynak kurulum kanıtıdır; genel kaynak kabulü veya kanal araması değildir. [Doğrulama kaydı](../reports/non-tv-repository-source-checks-20261207.json).

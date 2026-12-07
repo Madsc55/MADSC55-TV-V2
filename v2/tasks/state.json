@@ -1,4 +1,20 @@
 {
+  "package1_integrated_source_contracts_20261207": {
+    "items": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "status": "partial",
+    "offline_entrypoint": "PYTHONPATH=v2:. python -m v2.package1_source_contracts",
+    "evidence": "v2/reports/non-tv-package1-source-contracts-20261207.json",
+    "task_closures": [],
+    "channel_search_ran": false,
+    "playlist_modified": false
+  },
   "package1_grouped_setup_20261207": {
     "items": [
       1,

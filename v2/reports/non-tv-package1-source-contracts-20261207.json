@@ -1,0 +1,43 @@
+{
+  "scope": "PACKAGE_1_ITEMS_11_TO_16_OFFLINE_SETUP_CONTRACTS",
+  "items": {
+    "11": {
+      "brave_synthetic_query_contracts": 6,
+      "live_search": "NOT_RUN",
+      "google_custom_search": "LEGACY_ONLY"
+    },
+    "12": {
+      "known_publisher_links": 8,
+      "channel_metadata_plans": 4,
+      "legacy_links_needing_identity": 4,
+      "youtube_requested": false
+    },
+    "13": {
+      "historical_roster": 193,
+      "reachable_in_base_receipt": 161,
+      "followup_checks": 24,
+      "full_source_acceptance": false
+    },
+    "14": {
+      "m3u_inventory_and_hls_distinguished_offline": true
+    },
+    "15": {
+      "replayed_catalogue_repository_identity_status": {
+        "iptv-org": "METADATA_IDENTITY_OK",
+        "free-tv": "METADATA_IDENTITY_OK",
+        "legal-iptv": "METADATA_IDENTITY_OK",
+        "sphinxroot-iptv": "HTTP_403"
+      }
+    },
+    "16": {
+      "synthetic_catalogue_rows": 3,
+      "synthetic_metadata_hints": 1,
+      "source_failure_isolated": true,
+      "admitted_or_written_rows": 0
+    }
+  },
+  "channel_search_ran": false,
+  "streams_requested": false,
+  "playlist_modified": false,
+  "task_closures": []
+}
