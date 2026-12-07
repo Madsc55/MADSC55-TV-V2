@@ -24,6 +24,8 @@ FIXTURES = {
 }
 
 
+PAGURE_ARCHIVE = "https://docs.pagure.org/"
+RECHECK_RECEIPT = Path(__file__).parent / "reports" / "non-tv-source-access-recheck-20261207.json"
 DEFAULT_PROVIDERS = tuple(FIXTURES)
 OWNER_SEARCH = {
     # provider alias: (numeric owner ID, repository ID)
@@ -33,13 +35,15 @@ OWNER_SEARCH = {
 FIXTURES.update({
     "gitea-owned": (4, "https://gitea.com/api/v1/repos/search?q=awesome-gitea&uid=3&exclusive=true&private=false&archived=false&limit=5", "gitea/awesome-gitea"),
     "disroot-owned": (4, "https://git.disroot.org/api/v1/repos/search?q=Disroot-Privacy-Policy&uid=10&exclusive=true&private=false&archived=false&limit=5", "Disroot/Disroot-Privacy-Policy"),
+    "bitbucket-project": (5, "https://api.bitbucket.org/2.0/repositories/atlassianlabs/atlassian-connect-play-scala", "atlassianlabs/atlassian-connect-play-scala"),
     "framagit-project": (6, "https://framagit.org/api/v4/projects/framasoft%2Fframaforms", "framasoft/framaforms"),
 })
+ACCESS_RECHECK_PROVIDERS = {"codeberg": "codeberg", "bitbucket-project": "bitbucket", "pagure": "pagure"}
 REPOSITORY_SETUP_PROVIDERS = {"gitea-owned": "gitea", "disroot-owned": "disroot", "framagit-project": "framagit"}
 
 
 def operation_for(provider):
-    if provider in ("sourceforge", "pagure", "framagit-project"):
+    if provider in ("sourceforge", "pagure", "framagit-project", "bitbucket-project"):
         return "PROJECT_IDENTITY"
     return "OWNER_SCOPED_SEARCH" if provider in OWNER_SEARCH else "METADATA_SEARCH"
 
@@ -72,6 +76,11 @@ def exact_metadata(provider, doc, expected):
     if provider == "framagit-project":
         return (isinstance(doc, dict) and doc.get("path_with_namespace") == expected
                 and doc.get("id") == 74147 and doc.get("visibility") == "public")
+    if provider == "bitbucket-project":
+        return (isinstance(doc, dict) and doc.get("full_name") == expected
+                and doc.get("uuid") == "{fcd3fec5-1530-49d5-a0fc-df847e4c18b6}"
+                and doc.get("is_private") is False and doc.get("type") == "repository"
+                and doc.get("scm") == "git")
     if provider == "sourceforge":
         return isinstance(doc, dict) and doc.get("shortname") == expected and doc.get("name") == "7-Zip"
     if provider == "pagure":
@@ -108,6 +117,9 @@ def observe(providers=None, *, cooldowns=None, reader=read_fixture, clock=time.t
         item, url, expected = FIXTURES[provider]
         row = dict(provider=provider, item=item, endpoint=url, expected_identity=expected,
                    operation=operation_for(provider))
+        if provider == "pagure":
+            results.append(dict(row, status="RETIRED_STATIC", requests=0, archive_reference=PAGURE_ARCHIVE))
+            continue
         deadlines = [(cooldowns or {}).get(key, 0) for key, family in families.items()
                      if family == families[provider]]
         if any(type(deadline) is not int or deadline < 0 for deadline in deadlines):
@@ -165,11 +177,20 @@ def read_cooldowns(path):
     return known
 
 
+def combined_cooldowns(paths):
+    known = {}
+    for path in paths:
+        for provider, deadline in read_cooldowns(path).items():
+            known[provider] = max(deadline, known.get(provider, 0))
+    return known
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--provider", action="append", choices=tuple(FIXTURES))
-    parser.add_argument("--prior-receipt", type=Path)
+    parser.add_argument("--prior-receipt", type=Path, action="append", default=[])
     args = parser.parse_args()
-    report = observe(args.provider, cooldowns=read_cooldowns(args.prior_receipt) if args.prior_receipt else None)
+    baselines = [RECHECK_RECEIPT] if RECHECK_RECEIPT.is_file() else []
+    report = observe(args.provider, cooldowns=combined_cooldowns([*baselines, *args.prior_receipt]))
     print(json.dumps(report, indent=2, ensure_ascii=False))
     raise SystemExit(0 if all(row["status"] in {"FIXED_SEARCH_OK", "FIXED_PROJECT_IDENTITY_OK"} for row in report["results"]) else 2)

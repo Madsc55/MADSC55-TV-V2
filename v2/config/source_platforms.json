@@ -98,13 +98,17 @@
       "id": "gitflic",
       "fixture_id": "gitflic-public-page",
       "family": "repository",
-      "target": "gitflic.ru"
+      "target": "gitflic.ru",
+      "official_docs": "https://docs.gitflic.ru/latest/en/api/project/",
+      "setup_limit": "FIXED_PROJECT_API_HTTP_403"
     },
     {
       "id": "gitverse",
       "connection_fixture_id": "gitverse-connection",
       "family": "repository",
-      "target": "gitverse.ru"
+      "target": "gitverse.ru",
+      "official_docs": "https://gitverse.ru/docs/developers/public-api/repositories/api-get-repo-info",
+      "setup_limit": "REPOSITORY_READ_TOKEN_REQUIRED"
     },
     {
       "id": "framagit",

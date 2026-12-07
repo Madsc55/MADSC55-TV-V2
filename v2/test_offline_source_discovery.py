@@ -332,3 +332,38 @@ class PackageOneFinalSourceContractTests(unittest.TestCase):
         followup = (setup.REPORTS / setup.FOLLOWUP).read_bytes()
         with self.assertRaisesRegex(ValueError, "prior roster"):
             setup.publisher_headers(raw + b"\n", followup)
+
+
+class RepositoryAccessRecheckTests(unittest.TestCase):
+    def test_bitbucket_fixed_public_identity_and_wrong_uuid(self):
+        from v2 import source_setup_metadata_search as setup
+        key = "bitbucket-project"
+        _, endpoint, expected = setup.FIXTURES[key]
+        payload = {"full_name": expected, "uuid": "{fcd3fec5-1530-49d5-a0fc-df847e4c18b6}",
+                   "is_private": False, "type": "repository", "scm": "git"}
+        def reader(url, *, max_bytes):
+            self.assertEqual(url, endpoint)
+            return "application/json", json.dumps(payload).encode()
+        self.assertEqual(setup.observe((key,), reader=reader)["results"][0]["status"], "FIXED_PROJECT_IDENTITY_OK")
+        payload["uuid"] = "{bad}"
+        self.assertEqual(setup.observe((key,), reader=reader)["results"][0]["status"],
+                         "EXPECTED_IDENTITY_NOT_OBSERVED")
+
+    def test_retired_pagure_and_current_codeberg_cooldown_never_request(self):
+        from v2 import source_setup_metadata_search as setup
+        def reader(*args, **kwargs):
+            self.fail("unexpected provider request")
+        deadlines = setup.combined_cooldowns([setup.RECHECK_RECEIPT])
+        self.assertGreater(deadlines["codeberg"], 0)
+        receipt = setup.observe(("pagure", "codeberg"), reader=reader, cooldowns=deadlines,
+                                clock=lambda: deadlines["codeberg"] - 1)
+        self.assertEqual([(r["status"], r["requests"]) for r in receipt["results"]],
+                         [("RETIRED_STATIC", 0), ("COOLDOWN_ACTIVE", 0)])
+
+    def test_historical_and_latest_access_are_kept_separate(self):
+        from v2.source_platform_inventory import inventory
+        rows = {r["id"]: r for r in inventory()["platforms"]}
+        self.assertEqual(rows["bitbucket"]["setup_fixture_status"], "HTTP_404")
+        self.assertEqual(rows["bitbucket"]["fixed_access_recheck"]["status"], "FIXED_PROJECT_IDENTITY_OK")
+        self.assertEqual(rows["pagure"]["fixed_access_recheck"]["status"], "RETIRED_STATIC")
+        self.assertFalse(rows["bitbucket"]["channel_search_verified"])

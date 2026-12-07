@@ -1,5 +1,7 @@
 Warning: truncated output (original token count: 88279)
 
+**Paket 1, maddeler 3, 5 ve 6:** Sabit Bitbucket depo kimliği canlı API’de doğrulandı; eski 404 kaydı korunur. Codeberg HTTP 429 verdi ve yeni bekleme kaydı tutuldu. [Pagure’un salt okunur arşiv duyurusu](https://docs.pagure.org/) nedeniyle eski API çağrısı devreden çıkarıldı, yerine ağ isteği açılmadı. GitFlic proje API’si HTTP 403 verdi; [GitVerse REST dokümanı](https://gitverse.ru/docs/developers/public-api/repositories/api-get-repo-info) okuma belirteci istiyor. Kimlik bilgisi kullanılmadı. [Erişim kanıtı](v2/reports/non-tv-source-access-recheck-20261207.json).
+
 **Paket 1, maddeler 11–16:** Hedefli Brave sorgu biçimi, kayıtlı yayıncı YouTube bağlantıları, yayıncı erişim kanıtları, M3U/HLS ayrımı, katalog depo kimlikleri ve ortak motor tek çevrimdışı testte birleştirildi. Açık adaptör haritası boşsa canlı varsayılanlara düşmez; bir sağlayıcının hata vermesi diğerlerini durdurmaz. [Toplu kayıt](v2/reports/non-tv-package1-source-contracts-20261207.json). Canlı erişim ve tam kaynak kabulü açık; kanal araması yok.
 
 **Paket 1, maddeler 1–10:** Kaynak kurulum kanıtları tek çevrimdışı kabul komutunda birleştirildi: `python -m v2.package1_setup_acceptance`. SourceHut üzerinde açık bir deponun Git HEAD ilanı doğrulandı; Git paketi indirilmedi. Sabit örnek kanıtları tam arama kabulü sayılmaz; madde kapatılmadı. [SourceHut kanıtı](v2/reports/non-tv-sourcehut-git-head-20261207.json).
