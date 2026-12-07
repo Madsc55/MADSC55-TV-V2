@@ -31,8 +31,9 @@ def compare(previous, current, threshold=0.5):
         if after is None:
             findings.append({"source": source, "reason": "SOURCE_MISSING", "previous": prior, "current": None})
             continue
-        if after.get("status") == "FETCH_FAILED":
-            findings.append({"source": source, "reason": "FETCH_FAILED", "previous": prior, "current": None})
+        status = after.get("status")
+        if status in ("FETCH_FAILED", "COOLDOWN_PENDING"):
+            findings.append({"source": source, "reason": status, "previous": prior, "current": None})
             continue
         now = after.get("distinct_stream_urls", after.get("entries", 0))
         if type(now) is not int or now < 0:

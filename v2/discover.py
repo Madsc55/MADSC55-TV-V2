@@ -90,7 +90,7 @@ def read_local_inventory(path):
     return parse_inventory(data.decode("utf-8-sig", errors="replace"))
 
 
-def read_source(url):
+def read_source(url, *, retry_rate_limits=True):
     """Retry transient failures only, using the existing provider wait limits."""
     for attempt in range(1, MAX_ATTEMPTS + 1):
         try:
@@ -100,6 +100,8 @@ def read_source(url):
             permanent_dns = isinstance(reason, socket.gaierror) and reason.errno != socket.EAI_AGAIN
             delay = None if permanent_dns or attempt == MAX_ATTEMPTS else retry_delay(exc, attempt)
             if isinstance(exc, urllib.error.HTTPError):
+                if not retry_rate_limits and exc.code == 429:
+                    delay = None
                 exc.close()
             if delay is None:
                 raise
