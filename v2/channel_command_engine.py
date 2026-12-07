@@ -56,19 +56,36 @@ _TURKISH_ORDER = {c: i for i, c in enumerate("abcçdefgğhıijklmnoöpqrsştuüv
 _ARCHIVE_DISPLAY = re.compile(rb'^(?:[^",]|"[^"]*")*,(.*)$')
 
 
+_STATUS_PREFIX = re.compile(r"^[\s❌❎✅🔴🟠🟡🔵🟢🟣🟤⚪⚫🟥🟨🟦\ufe0f]+")
+
+
 def archive_sort_key(record):
     header = record.split(b"\n", 1)[0].rstrip(b"\r")
     match = _ARCHIVE_DISPLAY.match(header)
     if not match:
         raise ValueError("Archive record has no display name")
-    title = unicodedata.normalize("NFC", match[1].decode("utf-8"))
+    title = _STATUS_PREFIX.sub("", unicodedata.normalize("NFC", match[1].decode("utf-8")))
     title = title.translate(str.maketrans({"I": "ı", "İ": "i"})).casefold()
-    # Ignore punctuation/case and compare digit runs numerically. Stable
-    # sorting preserves relative position when two displayed keys are equal.
     tokens = re.findall(r"\d+|[^\W\d_]", title)
     return tuple((0, int(token)) if token.isdecimal() else
                  (1, _TURKISH_ORDER[token]) if token in _TURKISH_ORDER else
                  (2, token) for token in tokens)
+
+
+def foreign_archive_sort_key(record):
+    header = record.split(b"\n", 1)[0].rstrip(b"\r")
+    match = _ARCHIVE_DISPLAY.match(header)
+    if not match:
+        raise ValueError("Archive record has no display name")
+    title = _STATUS_PREFIX.sub("", match[1].decode("utf-8")).strip()
+    folded = "".join(c for c in unicodedata.normalize("NFKD", title.casefold()) if not unicodedata.combining(c))
+    first = next((c for c in folded if c.isalnum()), "")
+    rank = 2 if first.isdigit() else (0 if first and first.isalpha() else 1)
+    return rank, archive_sort_key(record)
+
+
+def category_sort_key(group):
+    return foreign_archive_sort_key if group == key("YABANCI ARŞİVİ") else archive_sort_key
 
 
 def sort_managed_archive_buckets(buckets, touched):
@@ -290,19 +307,11 @@ def operate(data, command, statuses=None):
     if "sort_alphabetical" in command:
         if action != "reorder" or command["sort_alphabetical"] is not True:
             raise ValueError("Invalid alphabetical reorder")
-        if key(command.get("source", "")) != key("YABANCI ARŞİVİ") or "channels" in command or "range" in command or "position" in command or "target" in command:
-            raise ValueError("Alphabetical reorder requires only the foreign archive source")
-        def sort_key(record):
-            name = record_name(record).strip()
-            folded = "".join(c for c in unicodedata.normalize("NFKD", name.casefold()) if not unicodedata.combining(c))
-            folded = folded.lstrip()
-            first = next((c for c in folded if c.isalnum()), "")
-            rank = 2 if first.isdigit() else (0 if first and first.isalpha() else 1)
-            natural = tuple((1, int(x)) if x.isdecimal() else (0, x) for x in re.split(r"(\d+)", folded) if x)
-            return rank, natural
+        if key(command.get("source", "")) not in ALPHABETICAL_TRANSFER_GROUPS or any(k in command for k in ("channels", "range", "position", "target")):
+            raise ValueError("Alphabetical reorder requires one archive or backup source")
         target_id = lookup_category(command["source"], buckets)
         original = list(buckets[target_id])
-        buckets[target_id] = sorted(original, key=sort_key)
+        buckets[target_id] = sorted(original, key=category_sort_key(target_id))
         output = header + b"".join(record for records in buckets.values() for record in records)
         if Counter(split_records(data)[1]) != Counter(split_records(output)[1]):
             raise ValueError("Alphabetical reorder changed records")
@@ -400,17 +409,7 @@ def operate(data, command, statuses=None):
     if action in {"move", "archive", "remove"}:
         touched = {target_id, *(g for g, _, _ in selected)}
         for group in ALPHABETICAL_TRANSFER_GROUPS.intersection(touched, buckets):
-            if group == key("YABANCI ARŞİVİ"):
-                def foreign_key(record):
-                    title = record_name(record).strip()
-                    folded = "".join(c for c in unicodedata.normalize("NFKD", title.casefold()) if not unicodedata.combining(c))
-                    first = next((c for c in folded if c.isalnum()), "")
-                    rank = 2 if first.isdigit() else (0 if first and first.isalpha() else 1)
-                    natural = tuple((1, int(x)) if x.isdecimal() else (0, x) for x in re.split(r"(\d+)", folded) if x)
-                    return rank, natural
-                buckets[group] = sorted(buckets[group], key=foreign_key)
-            else:
-                buckets[group] = sorted(buckets[group], key=archive_sort_key)
+            buckets[group] = sorted(buckets[group], key=category_sort_key(group))
     if command.get("sort_after") is True:
         buckets[target_id] = sorted(buckets[target_id], key=archive_sort_key)
     rebuilt, after = _retag_and_recount(
