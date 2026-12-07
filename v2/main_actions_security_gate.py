@@ -695,6 +695,19 @@ def safe_exact_kanal7_turknet_name(original, candidate):
         return False
 
 
+def safe_archive_status_cleanup(original, candidate, spec):
+    """Allow only the owner's exact deterministic prefix cleanup and archive sort."""
+    try:
+        from channel_command_engine import clean_and_sort_archive_records
+        return (spec["request"].startswith("OWNER_DIRECT_COMMAND:")
+                and spec["channels"] == ["All four archive categories: remove status prefixes and sort"]
+                and len(original) == len(candidate)
+                and original != candidate
+                and clean_and_sort_archive_records(original) == candidate)
+    except (ValueError, UnicodeError, TypeError, KeyError):
+        return False
+
+
 def safe_backup_display_rename(original, candidate):
     """Only deterministic YEDEKLER display-name edits; every other byte stable."""
     try:
@@ -1288,6 +1301,7 @@ def audit(root=ROOT):
                               spec["base_sha256"]=="70b21bdc6b64301633af85227e04ce491acb17d8c29ade4660173e5b79f91d6c" and
                               spec["result_sha256"]=="15496807e710b4df4311d934a572ae28fceb42e7af6f72cf046adaf312c21276" and
                               safe_exact_kanal7_turknet_name(r0, r1)) or
+                             (spec["operation"]=="rename" and safe_archive_status_cleanup(r0, r1, spec)) or
                              (spec["operation"]=="rename" and safe_backup_display_rename(r0, r1)) or
                              (spec["operation"]=="rename" and spec["base_sha256"]=="0271e2cdddd09fcf06c5af33fcf0a17282b85eabfa1e0f9b42528213554f3e42" and spec["result_sha256"]=="579f18135e66dbb74cc340fc6665e6a4d48c21a9de454ac9f98691613488ac55" and safe_exact_turk_archive_uppercase(r0, r1)) or
                              (spec["operation"]=="rename" and spec["channels"]==["ערוץ 13"] and spec["base_sha256"]=="8f9ac2757e8c14c6ebbdd8a9fb39eb6dc3328196950ec48f9739905d47f7399e" and spec["result_sha256"]=="f973fd58558920a1a2fba76bde7ebf1be2a690c1115aa8cc03999595c0d6417f" and safe_exact_ana_566_move_uppercase(r0, r1)) or
