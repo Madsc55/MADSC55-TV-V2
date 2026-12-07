@@ -34,6 +34,17 @@ def names_in(raw, group):
 
 
 class ChannelCommandEngineTests(unittest.TestCase):
+    def test_owner_copy_and_sort_one_transaction(self):
+        raw = SAMPLE.replace(b'#EXTM3U\n', '#EXTM3U\n#EXTINF:-1 group-title="ULUSAL-HEPSİ (1)",Z Existing\nhttps://sample.test/national\n'.encode())
+        out, _, report = run(raw, "copy", source="HABER", target="ULUSAL-HEPSİ",
+                             channels=["News B", "News A"], sort_after=True,
+                             request="OWNER_DIRECT_COMMAND: copy and sort")
+        self.assertEqual(names_in(out,"ULUSAL-HEPSİ"), ["News A","News B","Z Existing"])
+        self.assertEqual(names_in(out,"HABER"), ["News A","News B"])
+        self.assertEqual(report["after_total"], report["before_total"]+2)
+        with self.assertRaises(ValueError):
+            run(raw,"copy",source="HABER",target="ULUSAL-HEPSİ",channels=["News A"],sort_after=True)
+
     def test_national_copy_preserves_source_and_appends_only_missing(self):
         raw = SAMPLE.replace(b'#EXTM3U\n', '#EXTM3U\n#EXTINF:-1 group-title="ULUSAL-HEPSİ (1)",Existing\nhttps://sample.test/national\n'.encode())
         out, _, report = run(raw, "copy", source="HABER", target="ULUSAL-HEPSİ", channels=["News A", "News B"])
