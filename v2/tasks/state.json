@@ -1,4 +1,25 @@
 {
+  "package1_source_metadata_operations_20261207": {
+    "items": [
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "status": "partial",
+    "evidence": "v2/reports/non-tv-package1-metadata-20261207.json",
+    "results": {
+      "codeberg": "RATE_LIMITED",
+      "gitea": "EXPECTED_IDENTITY_NOT_OBSERVED",
+      "sourceforge": "FIXED_PROJECT_IDENTITY_OK",
+      "pagure": "HTTP_BLOCKED",
+      "gitee": "RESPONSE_NOT_VERIFIED",
+      "internet-archive": "FIXED_SEARCH_OK"
+    },
+    "channel_search_ran": false,
+    "playlist_modified": false
+  },
   "owner_72_priority_plan_20261207": {
     "date": "2026-12-07",
     "basis_pr": 1125,

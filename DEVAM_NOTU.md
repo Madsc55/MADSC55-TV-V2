@@ -1,5 +1,8 @@
 Warning: truncated output (original token count: 88279)
 
+**Paket 1, maddeler 3–7 (sabit yayın dışı kaynak kontrolleri):** Codeberg arama HTTP 429; bekleme kaydı tutuldu. Gitea beklenen depoyu döndürmedi, Gitee yanıtı doğrulanmadı, Pagure proje API’si HTTP 404. SourceForge 7-Zip proje kimliği ve Internet Archive sabit koleksiyon araması geçti. Bu kanıt sağlayıcıların tam kabulü veya kanal araması değildir. [Toplu kaynak kanıtı](v2/reports/non-tv-package1-metadata-20261207.json).
+
+
 **Paket 1, madde 2 (GitLab depo tarafı):** Açık depo kimliği, dosya revizyonu ve o revizyona ait ham dosyanın SHA-256 eşitliği 3/3 canlı kontrolde doğrulandı. Açık proje Snippet’i ayrıca doğrulanmıştı. Kimlik isteyen genel Snippets listesi kabul edilmedi; 2. madde açık. [Depo kabul kanıtı](v2/reports/non-tv-gitlab-public-repository-20261207.json).
 
 
