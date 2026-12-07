@@ -1,4 +1,14 @@
 {
+  "package3_exact_transfer_membership_20261207": {
+    "items": [28],
+    "status": "offline_regression_passed",
+    "evidence": "v2/test_owner_transfer_membership.py",
+    "only_exact_selected_category_membership_changed": true,
+    "same_url_variants_preserved": true,
+    "production_acceptance_complete": false,
+    "channel_search_ran": false,
+    "playlist_changed": false
+  },
   "package3_backup_display_name_review_20261207": {
     "items": [25, 26],
     "status": "read_only_audit_completed",
