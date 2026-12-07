@@ -1,0 +1,1044 @@
+{
+  "scope": "RECONSTRUCTED_HISTORICAL_PUBLISHER_PAGE_HEADERS_ONLY",
+  "catalogue_commit": "a5d4f4f4c6b9f9194a7d576bacbf5f2fefd9f453",
+  "historical_run": 47320060045,
+  "historical_snapshot_exact_match": false,
+  "roster_sha256": "44ce06d1ee1515b4ad6cceb0493f60278ca687c5e8ed532ae5f8a7edc4e96342",
+  "counts": {
+    "PUBLISHER_HTML_REACHABLE": 138,
+    "HTTP_301": 22,
+    "HTTP_302": 11,
+    "HTTP_521": 1,
+    "HTTP_503": 7,
+    "HTTP_403": 5,
+    "TARGET_REJECTED": 5,
+    "PUBLISHER_TRANSPORT_FAILED": 2,
+    "HTTP_404": 2
+  },
+  "results": [
+    {
+      "page_sha256": "06a0391e0691cfef8f32a164ff25d6ee5448c7ea8a27463a85accbd06ba4666e",
+      "host": "1tv.kz",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "d8f1d0a9829a9fb9e3d573a720da1da0776d31bfc886a2e597bafaf5dc23c6ca",
+      "host": "24.kz",
+      "status": "HTTP_301",
+      "same_publisher_recheck": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "68ae1b76407c1184140197d839dcee6d4796ec258f7f12d971ac5fdc54db9678",
+      "host": "31.kz",
+      "status": "HTTP_302",
+      "same_publisher_recheck": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "c66ceddc064ca2c0bef175a1f8c4bc70948eb06663a943ff5abae56c466840a9",
+      "host": "4utv.tv",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "bad1c493982091e06cb749b3680e05ae17018c101bfcddb9eba01b37c0e8a6c1",
+      "host": "abaitv.kz",
+      "status": "HTTP_302",
+      "same_publisher_recheck": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "c6a4eb74f73f2c56148c1978a0296d1df2ceb35b0619e653a6de666d4e51a7a5",
+      "host": "afroturktv.com",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "65b9c37fb71d134487c341a6876b243a110a3d91f62658e7e5575b531960daa9",
+      "host": "almahriah.net",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "188dc2db82ee90c79f30a0efd5a23a0c882905fea3e1209ac3b9ebe029ed912c",
+      "host": "almaty.tv",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "63fefdd47e343b792ad704166a8fd52fdd3ac52842c6919ba2102395fab65b20",
+      "host": "alrafidain.tv",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "1710d86bb4cbd18b0a22ea0cbab225de54d1b7e1f850e09157f1e88b9d152f62",
+      "host": "alzahra.tv",
+      "status": "HTTP_301",
+      "same_publisher_recheck": "PUBLISHER_CROSS_HOST_REDIRECT"
+    },
+    {
+      "page_sha256": "97e3eb5c2b120c32eb80bd709be3155a46d234b5dbf730bd0832ee630f36d6d6",
+      "host": "anewz.tv",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "ce98df6553451105c1ffd7b967aa6aebb9660f045f690df26cdeb392afadaa69",
+      "host": "aqlvoy.uz",
+      "status": "HTTP_301",
+      "same_publisher_recheck": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "0ef095f3251c2cbd9c779a165be59c7c05467911315f2ef669e39a10fbe124e7",
+      "host": "astanatv.kz",
+      "status": "HTTP_302",
+      "same_publisher_recheck": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "e8583c2e20645156b80cb17200df72b2b70b4a8005c108d500b6814052e3b104",
+      "host": "astv.com.tr",
+      "status": "HTTP_301",
+      "same_publisher_recheck": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "7d30a46a028b5b228127614297abd428f3c68e6f8dd007e610a660fcce6077d8",
+      "host": "baku.tv",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "342b4bff5145152f0ecbfbee74d404aab435e5693c5b7e48f7428e91301671b9",
+      "host": "balapan.tv",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "060c2cd518924ea85edb17e5f5ffb548aa95dec892f2c65e4ab7a472314950ae",
+      "host": "birtv.tv",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "22516c4044706b1823583badf819d880a70d46b05dd62444a7657d74e273d37e",
+      "host": "biztv.uz",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "90a1be6a869e898c87895675998658d43635fece625916cb43a6b6fc675e8ed3",
+      "host": "cheksiztv.uz",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "9ffe4b4832b40c7994720c0cf99fe5b523e38bbed1f2615df4c75012a3bcaa45",
+      "host": "cnbce.com",
+      "status": "HTTP_301",
+      "same_publisher_recheck": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "d1ebf39cce6ca1f6038d44c0257ca0400950c1b1619b14067bacdff12a0fb5fc",
+      "host": "dunyatv.az",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "a92f25b3b88fffe52a7780fc64b5bab39e6b3879b1614e7dfd7a0770d1c37ef0",
+      "host": "eba.gov.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "266866403323c7aa33ef95609a02e284040c53bafbfccb3ea2d8824ece256650",
+      "host": "eltr.kg",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "6a38796e91b444711632bda2535ef6c52c508737742da4f10db44651961a3597",
+      "host": "eltr.kg",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "7527f4ce48ae2c0ce0ffc564433989fb6ee86381f5a7e616898d6ec7488e2489",
+      "host": "erzurumwebtv.com",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "53e869a9291cf38d3be3a9d76188de71e783d7037cd29c2724b4a5fe6bfe93bd",
+      "host": "flashhabertv.com",
+      "status": "HTTP_521"
+    },
+    {
+      "page_sha256": "a75449368eab198cc9677f7e139511c14fe7c7d4c244aa1c1b0842e680760822",
+      "host": "futboltv.uz",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "40f893c6e68b1a4d657f05bf3212ce154efe441e9b771e32c04f8d977e7cc958",
+      "host": "grandcinema.wns.live",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "915539320bc74920d2888d34644f83efdc827a54d31dfda9ecfe0699e6290267",
+      "host": "halktv.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "b02cec0c5959952f35c9f41b73736095344f6a65dd46da9e0ac035a171bb0657",
+      "host": "hunattv.com",
+      "status": "HTTP_301",
+      "same_publisher_recheck": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "7f5629192ee87e3dbfe936f30590807519eaee1ae8a82d6b40065edc124d751c",
+      "host": "inbusiness.kz",
+      "status": "HTTP_302",
+      "same_publisher_recheck": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "f3a553f985932fbb372ce187b8f5737cb6c5ca648e11aee3dc16fcd7298d12fd",
+      "host": "itv.az",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "a25cc752d330cbddf0d14804df04f1bdae52e9082e8d26fa2c2847d6630885c7",
+      "host": "jambyltv.kz",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "68a535a01732a3d53050d303ec89908669fd9a1ddc234ab444e75f53695780d7",
+      "host": "jjtv.kz",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "869c4036ad26d9a8e75c311a9b6dfcc55f51167bc77e211d9cb811c833ee3a95",
+      "host": "kanal34.tv",
+      "status": "HTTP_503"
+    },
+    {
+      "page_sha256": "3ec6a4902e9c92357814a599c1ccdc51f8bd471aedf40e7e6ee8766595fb83ce",
+      "host": "kanal58.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "d7f05564b4e7383cdc81b3bc4cf3237d1c4e108443d522fec961745259cc95fe",
+      "host": "kanalddrama.com",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "cea8cf820aa25230f4b1cd8e039151d785568dcdb3cf9a40a98066d022c5b922",
+      "host": "kanalfirat.com.tr",
+      "status": "HTTP_301",
+      "same_publisher_recheck": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "5d79e68eb12532acbc5d8f6a71bb63155b890a1be9430119869d6959d7749caf",
+      "host": "khabar.kz",
+      "status": "HTTP_301",
+      "same_publisher_recheck": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "de82c4ae9c5878a32e8ff731a2537de61893db6f21303969313963f2871bc733",
+      "host": "lalegultv.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "e1b12570ce6c11c54cc88df469a6f725d653ec4a8ba1c1065137e58ac5f8b2ba",
+      "host": "linehaber.com.tr",
+      "status": "HTTP_301",
+      "same_publisher_recheck": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "9766ae12b0877c057e5e039353f8ad6c3684bf82255fe14893c4b9fa4f733b41",
+      "host": "makon.tv",
+      "status": "HTTP_302",
+      "same_publisher_recheck": "PUBLISHER_CROSS_HOST_REDIRECT"
+    },
+    {
+      "page_sha256": "0d11edd85d649158820cb78445bf9d21fd0f41130cd309a237aa88a8c393e84a",
+      "host": "mangystautv.kz",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "6f9aa8e884896ff5bcc88d19f0091e4191eab6b693f83788d2cafbbd2c59707e",
+      "host": "mimitv.uz",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "377ff9893ec891a5d7f1162a9c08886c2c1e494eefd7e9b8cb85c2d0170472d0",
+      "host": "mojtv.wns.live",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "2cc69f5ff90407ef3526d91b4ead8add557b9c047631543c72cd3964cc377aea",
+      "host": "mtrk.kz",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "a140e98b0857f4723052dcb69f340e7fff4540d49ca79278f38083d3a4c43f1e",
+      "host": "muzzone.tv",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "82c8c481e0a2058b733dbc3838080897449cae8ed40ecc7af3c243b2aec33cc7",
+      "host": "my5.media",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "492933716406269ea9fe70fcb439094158d1e56c7a06c54332e3ae135a9aba92",
+      "host": "novoetv.kz",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "e8b07bdb906e5e2940f314c64cb0bdd9ae75b0ea2e6136e294cb6d9b8e9e1374",
+      "host": "oshpirim.kg",
+      "status": "HTTP_403"
+    },
+    {
+      "page_sha256": "2f245e8ab069da16153c90f4206e59cfced583dc3df26682318a72edbbe7f5d5",
+      "host": "pyramida.kg",
+      "status": "TARGET_REJECTED"
+    },
+    {
+      "page_sha256": "71c6dbe8a249e892abd28f2ad22b0d140e228efce0276e7561047be3f8c36347",
+      "host": "qazaqstan.tv",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "a8796140e7ac3aeb3f7b7ee1e1cf64e0d193b9f765eeca5256b828ad3bf574aa",
+      "host": "qazaqstan.tv",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "d72b182a96a13c32dc4e75a4bf9b6773d9f5f7381cef5a9b25e43fc68ef15b46",
+      "host": "qazsporttv.kz",
+      "status": "HTTP_302",
+      "same_publisher_recheck": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "5151f282a3182fbe65f58a9804dce3d9d3986220f74bd1682aea3c23955fb7d6",
+      "host": "qonaevtv.kz",
+      "status": "HTTP_301",
+      "same_publisher_recheck": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "7f3469a0db91500996d88ae0a1a2da9b6fe87428c186cf045c2cff09d2397bd9",
+      "host": "semeitv.kz",
+      "status": "HTTP_302",
+      "same_publisher_recheck": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "7e10a118624f8d712d4d1c414d98c64db114b2ce634ab3b8b49c7ab5c7e8ff3c",
+      "host": "sercemtv.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "ddd00a469b286657086dd88f3e383a4b07e46acc7716d6e4b0f36919adce7cf5",
+      "host": "showplus.az",
+      "status": "TARGET_REJECTED"
+    },
+    {
+      "page_sha256": "da0872cb7ffec2d640a259e1799f821af45118f2b90512f906acbcbe0b8b59fd",
+      "host": "silkwaycinema.tv",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "df56c15f9bfbf87fdd2b7499fc419728096fe9d7b36a1f4c024124b163f60580",
+      "host": "silkwaytv.kz",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "d3be7e92cf7d8d78dc96f988d2ae723868a01c01dd6be162902c0dd32c4c57e1",
+      "host": "spacetoon.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "04968cd9242eff84cfe23422877728843d902a4d8ef6f35a73b469bb0e7efeea",
+      "host": "spacetv.az",
+      "status": "TARGET_REJECTED"
+    },
+    {
+      "page_sha256": "3a7ff16e63f2f0a3c8f0421f71fce31336185cb3da232a04f515325d34db2387",
+      "host": "taraqqiyot.tv",
+      "status": "TARGET_REJECTED"
+    },
+    {
+      "page_sha256": "73d8dc4c77a7212c93a78e8432d00cadc70cd95876948fec28f475462e77ac45",
+      "host": "tele1.com.tr",
+      "status": "HTTP_301",
+      "same_publisher_recheck": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "9094e7299cffec24c42055592a62b6db28f6da8c4df7c8fa26eaf6023fd10939",
+      "host": "tivi6.com.tr",
+      "status": "HTTP_503"
+    },
+    {
+      "page_sha256": "7397a4052f3f6cb2b62f5a26dd167a75f926b3035fa048c4b6b639592d92fc87",
+      "host": "trtkurdi.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "15ec77328f23208e7d596a921785367585fdde93abd52817bf34042d724a32a9",
+      "host": "tv.haberturk.com",
+      "status": "PUBLISHER_TRANSPORT_FAILED"
+    },
+    {
+      "page_sha256": "ffe2c124f0ee8a34d968f32e8e7ab74a2222e6b39f657dce87fb45961c2eb58e",
+      "host": "tv.sia.az",
+      "status": "HTTP_301",
+      "same_publisher_recheck": "PUBLISHER_CROSS_HOST_REDIRECT"
+    },
+    {
+      "page_sha256": "1e404d01f140e972452f65f0119fa8b7b569eb86a008b91928a6e2304a3e47b6",
+      "host": "tv264.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "f0a5d1762039095b6b89931817f5b62be455224dd6be87ececaf7463c9ae94c0",
+      "host": "tv7.kz",
+      "status": "HTTP_302",
+      "same_publisher_recheck": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "a6618b5d16cb7999b47ee80f77617b919fe1877af3644535282586b1e149df85",
+      "host": "tvden.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "9da6284baffbaf31bf6e03d10f0d81377c415e1bb764b988dc72577597d80e4d",
+      "host": "ulytau.tv",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "799b94e1fcc2581a61be24381fcb774f3487cb8dad7a6f360a8989698cab0c3f",
+      "host": "urfanatiktv.com",
+      "status": "HTTP_301",
+      "same_publisher_recheck": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "77591ce44db4fae68653fca334fb0f0af95ebd486d2b637e18326208429a1351",
+      "host": "uzreport.news",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "7b304d3510ae2b9f6dbdd8ea2a5c645accd2f18415eba0f5228003ca46e586ca",
+      "host": "van65tv.com",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "36b72f760ce0131e670c4aeca24920884567ec00d86e97e3006fb921742ab79f",
+      "host": "viasathd.com.tr",
+      "status": "HTTP_503"
+    },
+    {
+      "page_sha256": "9dd8094b67fd7bda5055698133ba5185a9b644c6cdf61d5ee7e0b1e81b880f95",
+      "host": "vilayet.tv",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "30c85762ee8198459772a60f63f5a91aa6cf7d2723f82700c5c7ad232494b6a3",
+      "host": "aksutv.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "1e8c110afbe04b09b1899df2c92b42b86b21f3290a0f71b8e93fdefbb1e8bc12",
+      "host": "alanyapostatv.com",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "7e7cfccc44bce2c8f854d5f8dd8e61c11988744cdae143e2899c019921c20d15",
+      "host": "alanyatelevizyonu.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "a4dcf1ea1175e04776aa4e9c7d7750073024f893194788887be6576d04a872b3",
+      "host": "anadolunettv.com",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "ddbf300da0f4830d1df81fd35205319861365079f4aeeaeb4841df7b9d9d6638",
+      "host": "aspor.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "2b9a31e7d466b7d9198ae0cd3d255044eb51406a06427d7f775ee367a7a46c48",
+      "host": "atv.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "73bebb655e9046f989e6bc9932b3effa6f57785939bc8242fe0f45242d5b774e",
+      "host": "atv.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "225a5b8df039ae9f86d8baf2ec59c8514394748f80c72dcfe36152df497384b0",
+      "host": "atvavrupa.tv",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "3a97263e23081dda2dfde9a6882a49699eb518b44652b7d868b61a3936d30757",
+      "host": "ayaztv.com",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "99d983f9b6f9fca0006560c5e9b639bbfa54e80eb19d7f61667b2775c6de38af",
+      "host": "azernews.az",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "d52f9abb0d48987b0ee6249c8214d06c23bd6db50738457412f839c92a6916c6",
+      "host": "benguturk.com",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "eed583114b98393d31f1c65d8ca46828dc76390556d8d72b89e714bde2261f11",
+      "host": "bikanal.com",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "c19bf252eb45cedf608defb77638b722dd75709f6ab40917b46a674d32a975cf",
+      "host": "bloomberght.com",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "88ae09d99cca47219e40d8799e5526d3ceca07d0b2ffa7abdfc73df59af9be51",
+      "host": "brtv.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "7addcef4e30fe2e0e6e6ecd03257b86fae22ad187f5e4aeab14363937bba072f",
+      "host": "bursatv.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "9f4cb79521358f1af5075b333500f98b2524a32b067953cbbb272b746fda0c59",
+      "host": "caytv.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "06b865953173f99c1d0f8eec2c82c2dd208fe049bb11b454e936a2628cc52983",
+      "host": "cekmekoy.bel.tr",
+      "status": "HTTP_301",
+      "same_publisher_recheck": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "0c7e5668d5a404a8cac809033f004feca6ad5221ce2907bbf47e16948428dafb",
+      "host": "ciftcitv.com",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "44d271dae66805194672aa4e9c1a3b1bfcabf120670254024a1f197560993293",
+      "host": "cine1.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "56f929a14f0a672b217140be68fcee6e277cd921ce6039d06bb8a5355de046e7",
+      "host": "cnnturk.com",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "e0d9749df1cf8ce417a6ad14b6524b194065d1db49a4cd01b25bcf0c8c2f0df3",
+      "host": "denizpostasi.com",
+      "status": "HTTP_301",
+      "same_publisher_recheck": "PUBLISHER_CROSS_HOST_REDIRECT"
+    },
+    {
+      "page_sha256": "06260b6714ba24a6a0660451be250bba707cc87b5ff3b97f3ed9835a6e029766",
+      "host": "dha.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "a589f5e75787fa7ad2d3b81de2d93f7a91619bcf4f1e911ce01de08327e84276",
+      "host": "diyanet.tv",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "9c9e25954245306919a65c95323859d058ceccd4e13d243e6da5f04595b3210e",
+      "host": "diyartv.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "bee9579c406f462484e233c586cd8e95be5e6b8cb80b2959cfd018f85dbead9d",
+      "host": "dosttv.com",
+      "status": "HTTP_301",
+      "same_publisher_recheck": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "6064b94f873c45b0c4d05e0021a1d3ac46b502565a3701558218d928d3b7eaae",
+      "host": "dreamturk.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "b2eb6b872875a4a98602e08e4c4d050c392f294c953fa7a21ac9184c5dfee007",
+      "host": "dsmart.com.tr",
+      "status": "HTTP_403"
+    },
+    {
+      "page_sha256": "230db8f5923468842685883f818be17e5c91c55966780006a2bde135c08d454e",
+      "host": "ekoturk.com",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "7f27f89c95dfe27a39e816db28a79821143c77d7145efcf7bcad90d2533b4df2",
+      "host": "etvkayseri.com",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "d2904c334ffd9647c98f5e5a3ea9e2fd4911653517b1a96c328fb169c722260d",
+      "host": "etvmanisa.com",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "e14895ea41ac757ae5ce79db2a4467c6adcbe432aa268e61d05bba0be15a5f8c",
+      "host": "fenerbahce.org",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "6ccb976e39e2cd23b0ce8925dbe1eefb9e4c138192f0e7cb15fd1b69dbd87420",
+      "host": "fxturkiye.com.tr",
+      "status": "HTTP_503"
+    },
+    {
+      "page_sha256": "b28bc506c4dcc11fa5d7538809ab00596fc0bd1b2e6006609fd59f496d87c200",
+      "host": "gemgroup.tv",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "75b5046b2480ba4a82a36233ce4782b5e3d8c2810bfc847e037da536347f0bf6",
+      "host": "gzt.com",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "54310672641d713724c78708f0e772b2700d73309a7967af764221598a88dbd9",
+      "host": "haberglobal.com.tr",
+      "status": "HTTP_301",
+      "same_publisher_recheck": "PUBLISHER_CROSS_HOST_REDIRECT"
+    },
+    {
+      "page_sha256": "258d141790db183f57409a936650d096b9761d25d344373f2588a7a2a846321f",
+      "host": "htspor.com",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "edc2d41cc5a34de0d3ba3ae002a2e2761e0b529f2005bbe0b2da4ddff36d8b9a",
+      "host": "ilketv.com.tr",
+      "status": "HTTP_301",
+      "same_publisher_recheck": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "6cbd1b5ec7b81fb86763f500928fcc60251d289c929584007f970b7580adb681",
+      "host": "kanal-s.az",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "cceef2f3290c7810d4fe9a38b8fe315289bed20d6d56e1b961405dc68f147724",
+      "host": "kanal12.net",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "c3fb70a8117f6e59805fd71a699be8cbb9b6c0cf5e34d11bc7e364578ab4fc64",
+      "host": "kanal15.com.tr",
+      "status": "HTTP_301",
+      "same_publisher_recheck": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "11e65740c589b095fc1b67d0bc4457ced6a484c533490448eaa648b4ef1f28f0",
+      "host": "kanal23.com",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "c3c5abd123ec9eb7f0d82483cd54a48365047c4e1108915d51fbccc4089f87c5",
+      "host": "kanal7.com",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "b026edfe426d3c7bdf53c97dde03fda80e150fd58fbde9253d752bd1dca934f4",
+      "host": "kanal7avrupa.com",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "12e4d71f613ce5b4378ff3200dbb15246a282f6897b5b6aafbe41a514532f7b9",
+      "host": "kanald.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "106271b873864c29097807bd488bc45189d7c8653b95a4bb8ee5416a6328f02e",
+      "host": "kanalv.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "225d201cd9e4fa8c680ff527219309c4a95bc677f454297563fc45788bfe2d07",
+      "host": "kayitv.tv",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "17c3c51eea251156188ebd083edb833924b3e674e5379aefe24c7eb9de809ed5",
+      "host": "kaytv.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "1396b4a545b05e6acf811ef838688f8980866fff619eecb7fcff2353c53d28a5",
+      "host": "kentturktv.com",
+      "status": "HTTP_302",
+      "same_publisher_recheck": "UNSAFE_PUBLISHER_REDIRECT"
+    },
+    {
+      "page_sha256": "245a4b19a0ef76793c00377f9109d15d6ad818eb086dfb1d6dd3ce14cba67204",
+      "host": "kocaelitv.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "dc2fc5144a36b9bbe20bad4dce14bbe87d9b904a51e12043e3c65dcc1ab2dd38",
+      "host": "konyaolaytv.com",
+      "status": "HTTP_302",
+      "same_publisher_recheck": "UNSAFE_PUBLISHER_REDIRECT"
+    },
+    {
+      "page_sha256": "06e864748b1311b585e1b8d99f61c0d82d1e99be69f23a078dec8eb6cd12592a",
+      "host": "kralmuzik.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "afd88788e054e3e1731de6a397cc254304eda3fb778dff29e5d545f02b44913a",
+      "host": "ktk.kz",
+      "status": "HTTP_503"
+    },
+    {
+      "page_sha256": "a4e9c1a5dc9388e75c638bd046805d0fcc32a224f77c0e6037b05b5a67166768",
+      "host": "live.knmusictv.com",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "9d210c3b0830ed84bd32a5356b77fe15aa16e7c3c9a087429218a85e04df819a",
+      "host": "mekameleen.tv",
+      "status": "TARGET_REJECTED"
+    },
+    {
+      "page_sha256": "4132eedd0ed6a72955ac2e311975a5d84f11f4697f50e616f8ddbc62c5115895",
+      "host": "mtrk.uz",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "b4fb3ba905e5be91086b256d53683b1b2d44ab87ea30e657492b6cf6333bf98a",
+      "host": "mtrk.uz",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "0290ce3d1b15482ff4ec043e46d851319aca3399b95baf8460a7c140f31a6179",
+      "host": "mtrk.uz",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "41b57af393a55ecbce6f9417dbfaf5f5f29d38bad3244938a8e2fa50b0478288",
+      "host": "mtrk.uz",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "38dc2397facd87a09805f20726bcb1b3e83416c5ed1963a63abc9f639a0ecbf9",
+      "host": "mtrk.uz",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "93efd76733f3ca13744ec5d4d66e4339b5abc434a6a71fcdd07a5ee9aafc8835",
+      "host": "mtrk.uz",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "1dbf1175a91944e7cbb321f8190aca2e215a91cc7ba3bf1b98063fc01e82d5e7",
+      "host": "mtrk.uz",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "2958c280096b9531bd5ad5116e9d9ef1f05cd9441a47ee10b61e26b333558127",
+      "host": "mtrk.uz",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "a823239561f77cf685260b5b026b674a294570f05c39f3084ffe7d23b70d43f9",
+      "host": "mtrk.uz",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "f0b627d676809dc2de818e5d2cde45dfc906d8e7e30794d1ed378afde5d88cbf",
+      "host": "mtrk.uz",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "89beb6cee1b42a9fbed9d4a8be9b38eba137c543253fc2e5cb6becbc44557ca5",
+      "host": "mturktv.com",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "48fab4481cd4ced154bcb2abfa96df2067ae79e23881883b5f58ae3d97c5d76a",
+      "host": "nowtv.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "9594fc54c490d23ec95f4ae20b49ef7494565623d1d0a558143012b844ab0cdc",
+      "host": "ntv.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "48fb3550e8be9400c20f092ab5b19ce2590d80b5fef6239add92aae39863ce13",
+      "host": "numberone.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "fe735a47d63dc9fcfd94cd113310696510bdfd8d9d2aa97b1f0e21315c93cdb2",
+      "host": "powerapp.com.tr",
+      "status": "HTTP_302",
+      "same_publisher_recheck": "HTTP_404"
+    },
+    {
+      "page_sha256": "6128320026d23363efe04245a5c18ea47105321fb681a8c800f87a0d3b571520",
+      "host": "powerapp.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "cfd25f88d8365d83507dca9bfdc967d897ee5d04d16e064bc83f068b2d3cad4c",
+      "host": "powerapp.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "25484b09887012b5478d8e4b5bff6f101c5542613b1fd00853c9d6adf2bcd048",
+      "host": "powerapp.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "5ae50a66a13f23b7a2af42df26e35a8f0b50eb5d19bb3be19ae221645d77a3e5",
+      "host": "powerapp.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "cc9f0a185c372d180deafbab10bc27bbd4a3ad72e4207c7bcb6fa5643fd82e86",
+      "host": "powerapp.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "cfb26a5fda34139171cc59938c671f85df12bd2c21a6bf65dd61f71ac56ebdfd",
+      "host": "powerapp.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "2b198b20c7d797f94d910978b538e68fbde8ccf3a6cafec77ae9fe095a7d1c98",
+      "host": "qaf.tv",
+      "status": "PUBLISHER_TRANSPORT_FAILED"
+    },
+    {
+      "page_sha256": "728f95eb7cc656282de688798afc8e220aafa4ba1208e2d9c6eba4e801ea1c50",
+      "host": "realtv.az",
+      "status": "HTTP_403"
+    },
+    {
+      "page_sha256": "fbe2155d1b113a19ba1e65104ce8eabab8fecc866dddec4a447e4a533015db46",
+      "host": "sevimlitv.uz",
+      "status": "HTTP_503"
+    },
+    {
+      "page_sha256": "2498b71ef7768fb514a4930809f30192452247612ff7e7cbe78d8062476bfad9",
+      "host": "showturk.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "5fea803fd4daa845117f67c4d000549568a3ca06febc167f479573839e24d53f",
+      "host": "showtv.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "41bc00645ec7ec33bd230676cc446da5e2d8c05580f4dab97e5be453d84c6604",
+      "host": "sportplustv.kz",
+      "status": "HTTP_301",
+      "same_publisher_recheck": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "13857fdc230e4a5b3103a8e4f9a70d986b8c266744b0e30386692e0ac4f6b2fd",
+      "host": "ssport.tv",
+      "status": "HTTP_503"
+    },
+    {
+      "page_sha256": "d336232686cbd6687a8abf183d00f23339b4c0c25089254d5a06c8654f7cea70",
+      "host": "startv.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "0c3bdabf7af6ccc201135474132f33ffc5904e289b49b035e81883bad8ccaeae",
+      "host": "szctv.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "11e756117b1a52c063c54b294fabadcdecef01d93c716122e72b61c16e8e1af6",
+      "host": "tbmm.gov.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "ed17ee642a862e0c80661f6c465caec7060e9b2b01188cff843a31a48e20f228",
+      "host": "tgrtbelgesel.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "685794800691c3271c1d948fae6153e9a5f9456397988fcd1d733b0267b791ec",
+      "host": "tgrthaber.com.tr",
+      "status": "HTTP_301",
+      "same_publisher_recheck": "PUBLISHER_CROSS_HOST_REDIRECT"
+    },
+    {
+      "page_sha256": "db02533add43de23df47230f8a6e05ed6ccd1927c0c3e2198a11ae2faa339474",
+      "host": "tjk.org",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "2e001db5e9cc15cae22900332591d4a850aa6407e6ee60b425570c1ddb7887c1",
+      "host": "tontv.com.tr",
+      "status": "HTTP_403"
+    },
+    {
+      "page_sha256": "9df198b46c6a7a7990027da19285ea413c61e8d61362d137d4ec2843eb7e5e7d",
+      "host": "trt1.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "3d5e5499b64e00cde8003648cd1faaef2572bba03d9cffb8a23c62c302eec674",
+      "host": "trt2.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "dac105a30f7dfd7913d496558186f148a9d8982a7097c4930ba5bebb9c7f1263",
+      "host": "trtarabi.com",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "35b79ec012620a8c86b1d4348db4f6f062eb1360abcf9f0635de7818d65a54bd",
+      "host": "trtavaz.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "c0c6a3b2ab729a9b1a3dd0e9616a2ce87ac9a6bb6caf2185afb427a52128ba8f",
+      "host": "trtbelgesel.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "9e18da215db0fda04def8844a6017854e855eba844abab856ec57173d7db13ba",
+      "host": "trtcocuk.net.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "5df5dd21b61e142e0c5eeccec70740e4bba7856306dfb616f8f93320eee97470",
+      "host": "trtdiyanetcocuk.net.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "7de1b4fe05c9b62ab023213e88589e668680a54ead7c8f5db81856438c89c916",
+      "host": "trtgenc.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "1d83217bcf8b9d167c296145fe58603f0d5fa9f5401e9a5a74513a15ee8f7d57",
+      "host": "trthaber.com",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "fcd6ac2f791bbc3690acee4cf61c7d14325db34f308d34bac7fcb3e5cd9d4240",
+      "host": "trtmuzik.net.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "72acc9263ddc7077b21db25964a841fd7efaec9aa2c61d738a0a53240827dce1",
+      "host": "trtspor.com.tr",
+      "status": "HTTP_403"
+    },
+    {
+      "page_sha256": "daccbb3ae678db99690c8c2ae439330a63e06d3f9f5a5c304721f4bb949f2867",
+      "host": "trtturk.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "845cd261040c68871c7234d127dc29c4aebc4a1f4650e860f9a3ad4000a2ef56",
+      "host": "trtworld.com",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "f2f7f705c23542a55715757123392ff07c6191d10145e945c2172ef8e2222ef3",
+      "host": "turkhabertv.com",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "15078dcfd7df7dd8d58e6337b8de0e7584f5a0fbd6f8097676f3fc690e85fbbe",
+      "host": "tv360.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "81ba0e10f4c30c1c83d275242af7048e83077c7089b74925270dba95b5a246eb",
+      "host": "tv4.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "87dda938c7ccde43cc9cbfc7876bc2fe90bf84d7f42e2438516a0d66fb76de5e",
+      "host": "tv42.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "ea31ce7f674b2a2f1fcb4599a38aad5375ce8eb0c1d8b8570c591cda741bf136",
+      "host": "tv8.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "498667ef45098893be262f7cb97134c94d09d731a8163975052d8da81cb2cb3d",
+      "host": "tvnet.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "adaabca9a2a74f5f79a80b2c6c31cbf5e949a6ca8ba88ea960508e64c547ab29",
+      "host": "ulketv.com.tr",
+      "status": "HTTP_301",
+      "same_publisher_recheck": "PUBLISHER_CROSS_HOST_REDIRECT"
+    },
+    {
+      "page_sha256": "818956e3c3a551e9e2e49460abc1f1a63396f86e997e455abe3aba9bb6ed389a",
+      "host": "uzreport.news",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "a0453347b84ddc1a804b6b74882f578716955a95251d297abea5cbc45c6a3e9f",
+      "host": "uztv.tv",
+      "status": "HTTP_404"
+    },
+    {
+      "page_sha256": "15a4eed8b82d0dd23864aa248841e5ace548dfd4a876bf181a1bb2eba822a9c2",
+      "host": "uztv.tv",
+      "status": "HTTP_404"
+    },
+    {
+      "page_sha256": "0a20a6b2611c9be49753bcada90c783e58277d1647a692d14e065d30fca61902",
+      "host": "vavtv.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "01214302efde2d5cb9fb6129132edf682c5d6c0b7a917fc00b56ebcfec1225db",
+      "host": "yirmidort.tv",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "6ae1fd0db8eb65d03855181aaa31175b2ee626acf5407833803ed8a37d3fdbcc",
+      "host": "zaroktv.com.tr",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    },
+    {
+      "page_sha256": "9ff1098456a5101752d4700d6bfe12b1070ccc5e05d69fa7fdc845a4df77324e",
+      "host": "zortv.uz",
+      "status": "PUBLISHER_HTML_REACHABLE"
+    }
+  ],
+  "page_bodies_read": false,
+  "channel_search_ran": false,
+  "stream_requested": false,
+  "same_publisher_redirect_recheck_counts": {
+    "PUBLISHER_HTML_REACHABLE": 23,
+    "PUBLISHER_CROSS_HOST_REDIRECT": 7,
+    "UNSAFE_PUBLISHER_REDIRECT": 2,
+    "HTTP_404": 1
+  },
+  "catalogue_inputs_sha256": {
+    "channels.json": "68321ce6a8cb55b00f15f48498e4187ca1237ec7c933903efaa59fb106522957",
+    "streams.json": "b4ad4f801ec0a6735139b82d289b2db82f39670a568d3866268af83f7ef2e0f6"
+  },
+  "initial_redirects_followed": false,
+  "same_publisher_redirects_rechecked": true,
+  "final_counts": {
+    "PUBLISHER_HTML_REACHABLE": 161,
+    "PUBLISHER_CROSS_HOST_REDIRECT": 7,
+    "HTTP_521": 1,
+    "HTTP_503": 7,
+    "HTTP_403": 5,
+    "TARGET_REJECTED": 5,
+    "PUBLISHER_TRANSPORT_FAILED": 2,
+    "UNSAFE_PUBLISHER_REDIRECT": 2,
+    "HTTP_404": 3
+  }
+}
