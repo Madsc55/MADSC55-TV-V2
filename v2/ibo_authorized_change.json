@@ -1,17 +1,10 @@
 {
-  "base_sha256": "be18668c88529918e8a342f096c631d4981cebd15f6ae32bac49605e0b2702f3",
+  "base_sha256": "1eb873ed2efe6b3f9498b0ee646c4a09df2b6a6f778b5e4734af2344e34a1680",
+  "result_sha256": "5f555cd7ffa87b7d3d8fbbd697e06adfb28cce475323cabcbe75fc136c02d06c",
+  "operation": "remove",
+  "request": "OWNER: BEIN IZ HD TR yalnızca TÜRK ARŞİVİ’nde kalsın; BELGESEL ve YEDEKLER’deki iki birebir kopyayı kaldır.",
   "channels": [
-    "MİNİKA GO HD TR",
-    "DİSNEY JR. HD TR",
-    "DİSNEY JR. TR",
-    "NİCKELODEON HD TR",
-    "TRT EBA TV ILKOKUL HD TR",
-    "TRT EBA TV ILKOKUL TR",
-    "TRT EBA TV LİSE HD TR",
-    "TRT EBA TV LİSE TR",
-    "TRT EBA TV ORTAOKUL HD TR"
-  ],
-  "operation": "move",
-  "request": "OWNER: ÇOCUK kategorisindeki 21–29. sıradaki dokuz kaydı (iki uç dahil), A–Z sırası korunarak TÜRK ARŞİVİ’ne taşı.",
-  "result_sha256": "1eb873ed2efe6b3f9498b0ee646c4a09df2b6a6f778b5e4734af2344e34a1680"
+    "BEIN IZ HD TR",
+    "BEIN IZ HD TR"
+  ]
 }
