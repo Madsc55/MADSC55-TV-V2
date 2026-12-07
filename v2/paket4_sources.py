@@ -284,8 +284,8 @@ def youtube(index):
             urls.add(url)
     return observation(urls,failures,len(queries))
 
-def official_tv(index):
-    """Observe bounded publisher HTML only; never request a candidate stream."""
+def official_publisher_pages(index):
+    """Index existing publisher pages without issuing any network requests."""
     pages = defaultdict(list)
     from v2.owner_metadata_filter import excluded_metadata
     for url, claims in index[1].items():
@@ -302,6 +302,12 @@ def official_tv(index):
         if site in index[1] or not public_asset(site) or re.search(r"(?i)\.(m3u8?|mpd|ts|mp4|mkv|aac|mp3)(?:$|/)", urlsplit(site).path):
             continue
         pages[site].append((url, labels))
+    return pages
+
+
+def official_tv(index):
+    """Observe bounded publisher HTML only; never request a candidate stream."""
+    pages = official_publisher_pages(index)
     confirmed = set()
     attempted = 0
     failed = 0
