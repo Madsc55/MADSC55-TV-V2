@@ -129,6 +129,8 @@ def main(argv=()):
                 errors.extend({"query": skipped, "error": "provider_rate_limit_skipped"}
                               for skipped in QUERIES[index + 1:])
                 break
+    if len(repos) > MAX_REPOS:
+        errors.append({"error": "repository_budget_deferred", "count": len(repos) - MAX_REPOS})
     for name, branch in sorted(repos.items(), key=lambda item: item[0].casefold())[:MAX_REPOS]:
         if rate_limited or len(found) >= MAX_FILES:
             break
@@ -142,6 +144,8 @@ def main(argv=()):
             paths = [row["path"] for row in tree["tree"] if isinstance(row, dict)
                      and row.get("type") == "blob" and isinstance(row.get("path"), str)
                      and re.search(r"(?i)\.(m3u8?|txt)$", row["path"])]
+            if len(paths) > 8:
+                errors.append({"repository": name, "error": "tree_file_budget_deferred", "count": len(paths) - 8})
             for path in sorted(paths, key=str.casefold)[:8]:
                 if len(found) >= MAX_FILES:
                     break
