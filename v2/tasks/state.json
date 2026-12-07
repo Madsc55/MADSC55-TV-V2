@@ -1,4 +1,63 @@
 {
+  "owner_72_priority_plan_20261207": {
+    "date": "2026-12-07",
+    "basis_pr": 1125,
+    "plan": "v2/tasks/OWNER_72_PRIORITY_PLAN.md",
+    "task_count": 72,
+    "execution_groups": [
+      [
+        1,
+        16
+      ],
+      [
+        17,
+        24
+      ],
+      [
+        25,
+        32
+      ],
+      [
+        33,
+        41
+      ],
+      [
+        61,
+        66
+      ],
+      [
+        42,
+        46
+      ],
+      [
+        47,
+        60
+      ],
+      [
+        61,
+        66
+      ],
+      [
+        72,
+        72
+      ]
+    ],
+    "next_independent_task": 3,
+    "task_1_setup": "verified_6_of_6_final_scope_pending",
+    "task_2_setup": "partial_authenticated_acceptance_deferred_by_owner",
+    "task_2_secret_added_by_owner": true,
+    "task_2_authenticated_acceptance_verified": false,
+    "epg_deferred": [
+      67,
+      68,
+      69,
+      70,
+      71
+    ],
+    "channel_search_enabled": false,
+    "section2_enabled": false,
+    "new_scheduled_automation": false
+  },
   "gitlab_public_repository_acceptance_20261207": {
     "number": 2,
     "status": "partial",
