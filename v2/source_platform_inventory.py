@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from .official_youtube_links import PUBLISHERS
 from .source_provider_setup import FIXTURES
 from .source_metadata_adapters import CATALOGUE_REPOSITORIES
 from .source_pages_setup import FIXTURES as PAGES_FIXTURES
@@ -20,6 +21,7 @@ RECEIPTS = (REPORTS / "non-tv-provider-setup-20261206.json",
             REPORTS / "non-tv-provider-public-pages-20261207.json",
             REPORTS / "non-tv-provider-connection-evidence-20261207.json")
 CATALOGUE_RECEIPT = REPORTS / "public-catalogue-site-identities-20261207.json"
+PUBLISHER_RECEIPT = REPORTS / "official-youtube-publisher-links-20261207.json"
 PAGES_RECEIPT = REPORTS / "non-tv-pages-deployments-20261206.json"
 PHASES = ("source_inventory", "source_adapter_setup_and_verification",
           "channel_discovery_after_system_completion")
@@ -69,6 +71,29 @@ def verified_catalogue_sites(receipt):
     return results
 
 
+def verified_publisher_links(receipt):
+    if (receipt.get("scope") != "FIRST_PARTY_CHANNEL_LINK_METADATA_ONLY"
+            or any(receipt.get(flag) is not False for flag in (
+                "youtube_pages_requested", "live_status_verified", "device_playback_tested",
+                "redistribution_authorization_verified"))):
+        raise ValueError("Receipt is not a first-party publisher link check")
+    expected = {name: (page, youtube) for name, page, youtube in PUBLISHERS}
+    observed = {}
+    for row in receipt["results"]:
+        name = row["channel"]
+        pair = row["publisher_page"], row["youtube_channel_page"]
+        if name in observed or expected.get(name) != pair:
+            raise ValueError("Publisher link receipt does not match the fixed site and channel")
+        observed[name] = row["status"]
+    return {
+        "configured_publisher_pages": len(expected),
+        "checked_publisher_pages": len(observed),
+        "confirmed_first_party_links": sum(status == "PUBLISHER_LINK_CONFIRMED" for status in observed.values()),
+        "publisher_roster_complete": False,
+        "youtube_pages_requested": False,
+    }
+
+
 def inventory(platforms=None, catalogues=None, receipts=None):
     if platforms is None:
         platforms = read(CONFIG / "source_platforms.json")["platforms"]
@@ -91,6 +116,7 @@ def inventory(platforms=None, catalogues=None, receipts=None):
                 raise ValueError("Receipt does not match the fixed endpoint and check")
             facts[provider] = result["status"]
     pages = verified_pages(read(PAGES_RECEIPT))
+    publisher_links = verified_publisher_links(read(PUBLISHER_RECEIPT))
     catalogue_sites = verified_catalogue_sites(read(CATALOGUE_RECEIPT))
     ids, fixtures, rows = set(), set(), []
     for row in platforms:
@@ -109,6 +135,7 @@ def inventory(platforms=None, catalogues=None, receipts=None):
             **({"pages_deployment_status": pages.get(key, "NOT_CHECKED")} if row["family"] == "pages" else {}),
             **({"connection_fixture_status": facts.get(connection, "NOT_CHECKED")} if connection else {}),
             **({"catalogue_site_status": catalogue_sites[key]} if key in catalogue_sites else {}),
+            **({"publisher_link_evidence": publisher_links} if key in {"official-broadcasters", "youtube"} else {}),
             "channel_search_verified": False,
         })
     if set(pages) - {row["id"] for row in rows if row["family"] == "pages"}:
