@@ -1,4 +1,16 @@
 {
+  "package2_catalogue_cooldown_resume_20261207": {
+    "items": [18, 19],
+    "status": "offline_regression_passed",
+    "evidence": "v2/test_discovery_offline_regressions.py",
+    "manual_checkpoint_retains_rate_limit": true,
+    "same_origin_deferred_independent_origins_continue": true,
+    "provider_live_acceptance_complete": false,
+    "channel_search_ran": false,
+    "stream_requested": false,
+    "scheduler_enabled": false,
+    "playlist_changed": false
+  },
   "package1_access_recheck_20261207": {
     "items": [
       3,

@@ -4,22 +4,29 @@ Only catalogue URLs are fetched. Checkpoints contain aggregate metadata, never
 stream URLs, authorization decisions, or evidence of playback.
 """
 import argparse
+from functools import partial
 import hashlib
 import json
 import os
 from pathlib import Path
 import tempfile
 import time
+import urllib.error
+from urllib.parse import urlsplit
 
 if __package__:
     from .discover import SOURCES, read_source, validate_sources
     from .source_loss_audit import compare
+    from .discovery_provider_requests import header, provider_rate_limited, retry_not_before
 else:
     from discover import SOURCES, read_source, validate_sources
     from source_loss_audit import compare
+    from discovery_provider_requests import header, provider_rate_limited, retry_not_before
 
 
 MAX_AGE = 30 * 60
+MAX_CHECKPOINT_BYTES = 1024 * 1024
+read_catalogue = partial(read_source, retry_rate_limits=False)
 
 
 def digest(sources):
@@ -42,7 +49,11 @@ def select_sources(config, ids):
 def checkpoint_rows(path, sources):
     if not path.exists():
         return {}
-    doc = json.loads(path.read_text(encoding="utf-8"))
+    with path.open("rb") as handle:
+        raw = handle.read(MAX_CHECKPOINT_BYTES + 1)
+    if len(raw) > MAX_CHECKPOINT_BYTES:
+        raise ValueError("Source checkpoint exceeds size limit")
+    doc = json.loads(raw)
     if (not isinstance(doc, dict) or set(doc) != {"version", "configuration_sha256", "checks"}
             or type(doc["version"]) is not int or doc["version"] != 1
             or doc["configuration_sha256"] != digest(sources) or not isinstance(doc["checks"], dict)):
@@ -58,19 +69,27 @@ def checkpoint_rows(path, sources):
                     or type(row["entries"]) is not int or type(row["distinct_stream_urls"]) is not int
                     or not 1 <= row["distinct_stream_urls"] <= row["entries"]):
                 raise ValueError("Invalid checkpoint inventory")
-        elif row.get("status") != "FETCH_FAILED" or set(row) != {"status", "checked_at"}:
+        elif row.get("status") == "FETCH_FAILED":
+            if set(row) not in ({"status", "checked_at"}, {"status", "checked_at", "retry_not_before"}):
+                raise ValueError("Invalid checkpoint failure")
+            if "retry_not_before" in row and (
+                    type(row["retry_not_before"]) is not int or row["retry_not_before"] <= row["checked_at"]):
+                raise ValueError("Invalid source cooldown")
+        else:
             raise ValueError("Invalid checkpoint status")
     return rows
 
 
 def save(path, doc):
     """Replace only after the new JSON is flushed, so interruption keeps a complete checkpoint."""
-    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent,
+    raw = (json.dumps(doc, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    if len(raw) > MAX_CHECKPOINT_BYTES:
+        raise ValueError("Source checkpoint exceeds size limit")
+    with tempfile.NamedTemporaryFile(mode="wb", dir=path.parent,
                                      prefix=".source-check-", delete=False) as handle:
         temp = Path(handle.name)
         try:
-            json.dump(doc, handle, ensure_ascii=False, indent=2)
-            handle.write("\n")
+            handle.write(raw)
             handle.flush()
             os.fsync(handle.fileno())
             handle.close()
@@ -83,7 +102,12 @@ def as_report(rows):
     return {"source_audit": [{"source": name, **row} for name, row in rows.items()]}
 
 
-def audit(sources, path, *, baseline=None, reader=read_source, clock=time.time):
+def source_origin(url):
+    parsed = urlsplit(url)
+    return parsed.scheme, parsed.hostname, parsed.port or 443
+
+
+def audit(sources, path, *, baseline=None, reader=read_catalogue, clock=time.time):
     path = Path(path)
     if path.suffix != ".json":
         raise ValueError("Use a separate .json checkpoint file")
@@ -98,17 +122,27 @@ def audit(sources, path, *, baseline=None, reader=read_source, clock=time.time):
                 or any(row["status"] != "METADATA_PARSED" for row in reference.values())):
             raise ValueError("The baseline must contain a successful result for every selected source")
     rows = checkpoint_rows(path, sources)
-    done, resumed = 0, []
+    origins = {source["id"]: source_origin(source["url"]) for source in sources}
+    cooldowns = {}
+    for name, row in rows.items():
+        origin = origins[name]
+        cooldowns[origin] = max(cooldowns.get(origin, 0), row.get("retry_not_before", 0))
+    done, resumed, deferred = 0, [], []
     for source in sources:
         name = source["id"]
         prior = rows.get(name, {})
-        now = int(clock())
+        now = clock()
         if (prior.get("status") == "METADATA_PARSED"
                 and 0 <= now - prior["checked_at"] < MAX_AGE
                 and (not reference or not compare(
                     as_report({name: reference[name]}), as_report({name: prior}))["findings"])):
             resumed.append(name)
             continue
+        origin = origins[name]
+        if cooldowns.get(origin, 0) > now:
+            deferred.append(name)
+            continue
+        throttle = None
         try:
             _, entries = reader(source["url"])
             count = len(entries)
@@ -116,20 +150,40 @@ def audit(sources, path, *, baseline=None, reader=read_source, clock=time.time):
             if not 1 <= unique <= count:
                 raise ValueError("Source has no channel inventory")
             row = {"status": "METADATA_PARSED", "entries": count, "distinct_stream_urls": unique}
+        except urllib.error.HTTPError as exc:
+            row = {"status": "FETCH_FAILED"}
+            try:
+                details = {"http_status": exc.code, "http_reason": exc.reason,
+                           "retry_after": header(exc, "Retry-After"),
+                           "rate_limit_remaining": header(exc, "X-RateLimit-Remaining"),
+                           "rate_limit_reset": header(exc, "X-RateLimit-Reset")}
+                if provider_rate_limited(details):
+                    throttle = details
+            finally:
+                exc.close()
         except (OSError, ValueError):
             row = {"status": "FETCH_FAILED"}
-        rows[name] = dict(row, checked_at=int(clock()))
+        finished = clock()
+        if throttle is not None:
+            cooldowns[origin] = row["retry_not_before"] = retry_not_before(throttle, now=finished)
+        rows[name] = dict(row, checked_at=int(finished))
         save(path, {"version": 1, "configuration_sha256": digest(sources), "checks": rows})
         done += 1
-    current = as_report({source["id"]: rows[source["id"]] for source in sources})
+    # Do not present an old result as a new observation for a skipped source.
+    deferred_set = set(deferred)
+    current = as_report({
+        name: ({"status": "COOLDOWN_PENDING", "retry_not_before": cooldowns[origins[name]]}
+               if name in deferred_set else rows[name])
+        for name in origins
+    })
     comparison = compare(as_report(reference), current) if reference else None
     dropped = {finding["source"] for finding in comparison["findings"]} if comparison else set()
-    failed = {name for name, row in rows.items() if row["status"] != "METADATA_PARSED"}
+    failed = {row["source"] for row in current["source_audit"] if row["status"] != "METADATA_PARSED"}
     pending = [source["id"] for source in sources if source["id"] in failed | dropped]
     status = ("RETRY_REQUIRED" if failed else "SOURCE_LOSS_REVIEW_REQUIRED" if dropped
               else "METADATA_COVERAGE_COMPLETE")
     return {"status": status, "checked_this_run": done, "reused_recent_metadata": resumed,
-            "retry_sources": pending, **current, "source_loss_audit": comparison,
+            "retry_sources": pending, "deferred_by_origin_cooldown": deferred, **current, "source_loss_audit": comparison,
             "stream_playback_tested": False, "redistribution_authorization_verified": False}
 
 

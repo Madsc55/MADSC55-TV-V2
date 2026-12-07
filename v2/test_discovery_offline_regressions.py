@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Offline fixtures for V2 discovery regressions. No network or playlist writes."""
+import email.message
 import hashlib
+import io
 import json
 import os
 import subprocess
@@ -8,6 +10,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+import urllib.error
 from unittest.mock import Mock, call, patch
 if __package__:
     from . import discover as module, source_metadata_checkpoint as checkpoint_module
@@ -349,6 +352,72 @@ class SourceMetadataCheckpointTests(unittest.TestCase):
         self.assertEqual(recovered["reused_recent_metadata"], ["az"])
         self.assertEqual(recovered["source_loss_audit"]["status"], "NO_LARGE_REGRESSION")
         self.assertEqual(baseline.read_bytes(), pristine)
+
+    def test_origin_throttle_is_reused_and_other_origins_continue(self):
+        same_origin = dict(SOURCES[1], url="https://EXAMPLE.invalid:443/az")
+        independent = dict(SOURCES[0], id="independent", url="https://other.invalid/tr")
+        sources = [SOURCES[0], same_origin, independent]
+        baseline = self.path.with_name("known-good.json")
+        audit(sources, baseline, reader=Mock(return_value=CONTENT), clock=lambda: 99)
+        pristine = baseline.read_bytes()
+        body = io.BytesIO(b"private provider response")
+        headers = email.message.Message()
+        headers["Retry-After"] = "120"
+        error = urllib.error.HTTPError(SOURCES[0]["url"], 429, "Too Many Requests", headers, body)
+        read = Mock(side_effect=[error, CONTENT])
+        first = audit(sources, self.path, baseline=baseline, reader=read, clock=lambda: 100.25)
+        self.assertTrue(body.closed)
+        self.assertEqual(read.call_args_list, [call(sources[0]["url"]), call(independent["url"])])
+        self.assertEqual(first["checked_this_run"], 2)
+        self.assertEqual(first["retry_sources"], ["tr", "az"])
+        self.assertEqual(first["deferred_by_origin_cooldown"], ["az"])
+        self.assertEqual([x["status"] for x in first["source_audit"]],
+                         ["FETCH_FAILED", "COOLDOWN_PENDING", "METADATA_PARSED"])
+        self.assertEqual(first["source_audit"][0]["retry_not_before"], 221)
+        self.assertEqual({x["reason"] for x in first["source_loss_audit"]["findings"]},
+                         {"FETCH_FAILED", "COOLDOWN_PENDING"})
+        self.assertNotIn("private provider response", self.path.read_text())
+        self.assertNotIn("fixture-only", self.path.read_text())
+        interrupted = Mock(return_value=CONTENT)
+        prior = self.path.read_bytes()
+        resume = audit(sources, self.path, baseline=baseline, reader=interrupted, clock=lambda: 220.9)
+        interrupted.assert_not_called()
+        self.assertEqual(resume["deferred_by_origin_cooldown"], ["tr", "az"])
+        self.assertEqual(resume["reused_recent_metadata"], ["independent"])
+        self.assertEqual(self.path.read_bytes(), prior)
+        recovered = audit(sources, self.path, baseline=baseline, reader=interrupted, clock=lambda: 221)
+        self.assertEqual(interrupted.call_args_list, [call(src["url"]) for src in sources[:2]])
+        self.assertEqual(recovered["status"], "METADATA_COVERAGE_COMPLETE")
+        self.assertEqual(baseline.read_bytes(), pristine)
+
+    def test_malformed_cooldown_rejected_before_fetch(self):
+        doc = {"version": 1, "configuration_sha256": checkpoint_module.digest(SOURCES),
+               "checks": {"tr": {"status": "FETCH_FAILED", "checked_at": 100}}}
+        read = Mock(return_value=CONTENT)
+        for deadline in [True, -1, 100, "200", 100.5]:
+            with self.subTest(deadline=deadline):
+                doc["checks"]["tr"]["retry_not_before"] = deadline
+                self.path.write_text(json.dumps(doc))
+                with self.assertRaisesRegex(ValueError, "Invalid source cooldown"):
+                    audit(SOURCES, self.path, reader=read)
+        read.assert_not_called()
+
+    def test_checkpoint_reader_does_not_retry_rate_limit_in_process(self):
+        headers = email.message.Message()
+        headers["Retry-After"] = "60"
+        error = urllib.error.HTTPError(SOURCES[0]["url"], 429, "Too Many Requests", headers, io.BytesIO())
+        with patch.object(module, "fetch", side_effect=error) as fetch, patch.object(module.time, "sleep") as sleep:
+            with self.assertRaises(urllib.error.HTTPError):
+                checkpoint_module.read_catalogue(SOURCES[0]["url"])
+            fetch.assert_called_once_with(SOURCES[0]["url"])
+            sleep.assert_not_called()
+
+    def test_cooldown_history_is_bounded_before_fetch(self):
+        self.path.write_bytes(b"x" * (checkpoint_module.MAX_CHECKPOINT_BYTES + 1))
+        read = Mock(return_value=CONTENT)
+        with self.assertRaisesRegex(ValueError, "exceeds size limit"):
+            audit(SOURCES, self.path, reader=read)
+        read.assert_not_called()
 
     def test_baseline_must_be_complete_and_cannot_alias_the_output(self):
         baseline = self.path.with_name("prior.json")
