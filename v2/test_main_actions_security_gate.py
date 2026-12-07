@@ -95,6 +95,14 @@ class MainActionsGateTests(unittest.TestCase):
         self.assertIn("PARTS_BUILD_UNAPPROVED_TRIGGER",
                       audit_one(PARTS_BUILD, untrusted))
 
+    def test_owner_aliases_are_allowed_on_command_branch(self):
+        from main_actions_security_gate import ROOT, PARTS_BUILD, audit_one
+        source = (ROOT / ".github/workflows" / PARTS_BUILD).read_text(encoding="utf-8")
+        self.assertIn('"recount", "add", "restore"', source)
+        self.assertEqual(audit_one(PARTS_BUILD, source), [])
+        self.assertIn("PARTS_BUILD_COMMAND_BRANCH_VALIDATION_CHANGED",
+                      audit_one(PARTS_BUILD, source.replace('"recount", "add", "restore"', '"recount"')))
+
     def test_single_pr_command_branch_requires_owner_and_sha_preflight(self):
         from main_actions_security_gate import ROOT, PARTS_BUILD
         source = (ROOT / ".github/workflows" / PARTS_BUILD).read_text(encoding="utf-8")
