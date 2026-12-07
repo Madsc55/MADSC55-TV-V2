@@ -1,5 +1,7 @@
 # DEĞİŞTİRİLEMEZ KALICI HAFIZA ANAYASASI
 
+**Paket 1, maddeler 1–10:** Kaynak kurulum kanıtları tek çevrimdışı kabul komutunda birleştirildi: `python -m v2.package1_setup_acceptance`. SourceHut üzerinde açık bir deponun Git HEAD ilanı doğrulandı; Git paketi indirilmedi. Sabit örnek kanıtları tam arama kabulü sayılmaz; madde kapatılmadı. [SourceHut kanıtı](../reports/non-tv-sourcehut-git-head-20261207.json).
+
 **Paket 1, maddeler 4 ve 6:** Gitea ve Disroot Forgejo’da sabit, kuruluşla sınırlı depo araması; Framagit’te sabit açık proje kimliği doğrulandı. Bu üç kontrol kaynak kurulum kanıtıdır; genel kaynak kabulü veya kanal araması değildir. [Doğrulama kaydı](../reports/non-tv-repository-source-checks-20261207.json).
 
 **Paket 1, maddeler 6 ve 10:** Launchpad Ubuntu dağıtım kimliği doğrulandı. Aynı sabit yayın dışı dosya GitHub Raw, jsDelivr ve Statically üzerinden SHA-256 ile birebir doğrulandı. Bu, genel arama veya kanal keşfi kabulü değildir. Kanıt: [Launchpad](../reports/non-tv-launchpad-identity-20261207.json), [CDN karşılaştırması](../reports/non-tv-pinned-file-mirrors-20261207.json).

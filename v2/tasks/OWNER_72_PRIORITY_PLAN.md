@@ -36,6 +36,8 @@ Bu kayıt sahibin 72 maddelik güncel listesini ve toplu PR emrini uygular. Eski
 
 ## Uygulama
 
+Aynı sonuca hizmet eden açık PR’ların yalnızca güncel, kapsam içi değişiklikleri ortak dala alınır ve tek PR üzerinde birlikte test edilir. Önceki PR ancak değişikliğinin yeni PR’da eksiksiz karşılandığı doğrulandıktan sonra kapatılır. Sayı hedefi, ilgisiz veya kilitli işleri pakete katma gerekçesi değildir.
+
 Aynı paket içindeki bağımsız eksikler ortak dalda toplanır; tek toplu PR hedeflenir. İki zorunlu kontrol aynı head üzerinde PASS vermeden merge yok. MAIN üzerindeki merge sonrası kontroller de doğrulanır. Erişim engeli kanıtla kaydedilir; kısıt aşılmaz. Geçici engeller diğer bağımsız kurulum işlerini durdurmaz. Eski durum kayıtları tarihsel kanıt olarak kalır; bu plan sıralama açısından güncel OWNER emridir.
 
 Kanal araması ve medya istekleri kurulum tamamlanmadan başlatılmaz. Yalnız Türk/Türkî/diaspora Türkçe kapsam; genel IPTV sorgusu yok, hedefli Türk IPTV/TR IPTV/IPTV TR/Türkiye M3U/M3U8 sorguları korunur. Yabancı/radyo/şifreli/DRM hariç. Tek ana playlist, YEDEKLER sonu, Türk kanalı logosu zorunlu. Mevcut otomasyon korunur; yeni zamanlanmış otomasyon yok. Bölüm 2 kilidi korunur. Kurulum, bağlantı kabulü ve yayın kabulü ayrı kaydedilir.
