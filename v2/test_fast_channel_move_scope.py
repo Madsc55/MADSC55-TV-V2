@@ -24,7 +24,7 @@ class FastMoveScopeTests(unittest.TestCase):
         # Fast path remains strictly order-preserving. Use an already sorted fixture.
         fixture = SAMPLE.replace(b",S\xc3\xb6zl\xc3\xbc TV", b",Z TV").replace(b",Turkish abroad", b",AAA abroad")
         self.original, _, _ = operate(fixture, {"action": "recount",
-            "expected_sha256": checksum(SAMPLE)})
+            "expected_sha256": checksum(fixture)})
         command = {"action": "move", "expected_sha256": checksum(self.original),
                    "source": "YEDEKLER", "target": "YABANCI ARŞİVİ",
                    "range": {"start": 2, "end": 3}}
