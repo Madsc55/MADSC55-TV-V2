@@ -352,7 +352,7 @@ def safe_national_copy(original, candidate, spec):
             return False
         if spec["channels"] != [record_name(r) for r in additions]:
             return False
-        label = re.sub(r"\\s*\\(\\d+\\)\\s*$", "", category(original[positions[0]])).strip() + f" ({len(positions)+n})"
+        label = re.sub(r"\s*\(\d+\)\s*$", "", category(original[positions[0]])).strip() + f" ({len(positions)+n})"
         if any(category(r) != label for r in additions):
             return False
         expected = [set_label(r,label) if key(category(r)) == target else r for r in original]
