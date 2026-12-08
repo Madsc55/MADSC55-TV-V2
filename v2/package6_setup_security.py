@@ -1,0 +1,113 @@
+"""Read-only setup acceptance and recovery guard for the 89-item OWNER plan.
+
+A passing fixture suite is not evidence of live source, S3, or device acceptance.
+No network probes, scheduler changes or playlist publication are performed here.
+"""
+import json
+import re
+from pathlib import Path
+from v2.playlist_parts_manager import PLAYLIST, checksum, verified_parts, MAX_BYTES
+from v2.secure_archive import atomic_write, encrypt, decrypt
+from v2.shared_url_identity import normalized_url, url_hashes
+from v2.package_a_transaction import authenticated_blocks
+
+REQUIRED_CHECKS = {"Offline CI", "V2 Main Production Security Gate"}
+SHA = re.compile(r"[a-f0-9]{64}")
+
+
+def exact_head_checks(head, runs):
+    if not isinstance(head, str) or not re.fullmatch(r"[a-f0-9]{40}", head):
+        raise ValueError("Invalid commit identity")
+    selected = {}
+    for run in runs:
+        name = run.get("name")
+        if name not in REQUIRED_CHECKS or run.get("head_sha") != head:
+            continue
+        order = (run.get("run_number", 0), run.get("run_attempt", 0), run.get("id", 0))
+        if name not in selected or order > selected[name][0]:
+            selected[name] = (order, run)
+    return set(selected) == REQUIRED_CHECKS and all(
+        r.get("status") == "completed" and r.get("conclusion") == "success"
+        for _, r in selected.values())
+
+
+def playlist_integrity(root, *, expected_parts=22):
+    root = Path(root)
+    playlist = root / PLAYLIST.name
+    parts = root / "v2/playlists/parts"
+    if any(p.is_symlink() for p in (playlist, parts, parts / "manifest.json", *parts.glob("*.m3u"))):
+        raise ValueError("Symlinked playlist input")
+    raw = playlist.read_bytes()
+    restored, manifest = verified_parts(parts)
+    if restored != raw or len(manifest["entries"]) != expected_parts:
+        raise ValueError("Canonical playlist/parts mismatch")
+    if any((parts / e["file"]).stat().st_size > MAX_BYTES for e in manifest["entries"]):
+        raise ValueError("Oversized playlist part")
+    receipt = json.loads((root / "v2/ibo_authorized_change.json").read_text())
+    if receipt.get("result_sha256") != checksum(raw):
+        raise ValueError("Authorization receipt not bound to playlist")
+    return {"playlist_sha256": checksum(raw), "records": manifest["total_records"],
+            "parts": len(manifest["entries"]), "playlist_modified": False}
+
+
+def guarded_candidates(rows, existing_urls, *, deleted, dedup, secret):
+    """Common last-mile exclusion; no row can grant itself publication authority."""
+    from v2.block3_turkic_admission import verified
+    blocked = authenticated_blocks(deleted, dedup, secret)
+    known = {normalized_url(url) for url in existing_urls}
+    accepted = []
+    for row in rows:
+        identity = normalized_url(row.get("url"))
+        if identity is None or identity in known or url_hashes(row["url"]) & blocked:
+            continue
+        if not verified(row, blocked):
+            continue
+        known.add(identity)
+        accepted.append(row)
+    return accepted
+
+
+def save_recovery(raw, destination, secret, expected_sha):
+    if checksum(raw) != expected_sha:
+        raise ValueError("Stale recovery source")
+    path = Path(destination)
+    if path.name != "setup-recovery.enc" or any(p.is_symlink() for p in (path, *path.parents)):
+        raise ValueError("Unsafe recovery path")
+    atomic_write(path, encrypt(raw, secret))
+    if decrypt(path.read_bytes(), secret) != raw:
+        raise ValueError("Recovery roundtrip mismatch")
+    return {"source_sha256": expected_sha, "recovery_sha256": checksum(path.read_bytes())}
+
+
+def recover_to_isolated_file(source, destination, secret, receipt):
+    source, destination = Path(source), Path(destination)
+    if source.name != "setup-recovery.enc" or destination.name != "setup-recovered.m3u8":
+        raise ValueError("Only dedicated isolated recovery paths allowed")
+    if any(p.is_symlink() for p in (source, destination, *source.parents, *destination.parents)):
+        raise ValueError("Symlinked recovery path")
+    from v2.secure_archive import _read_regular_bounded, MAX_INPUT
+    blob = _read_regular_bounded(source, MAX_INPUT + 128)
+    if checksum(blob) != receipt["recovery_sha256"]:
+        raise ValueError("Recovery ciphertext mismatch")
+    raw = decrypt(blob, secret)
+    if checksum(raw) != receipt["source_sha256"]:
+        raise ValueError("Recovery source mismatch")
+    atomic_write(destination, raw)
+    if destination.read_bytes() != raw:
+        raise ValueError("Recovery readback mismatch")
+    return {"restored_sha256": checksum(raw), "live_playlist_modified": False}
+
+
+def review_setup(state):
+    plan = state["owner_system_first_plan_20261208"]
+    rows = plan["items"]
+    if sorted(r["id"] for r in rows) != list(range(1, 90)):
+        raise ValueError("Incomplete or duplicate task ledger")
+    if any(plan.get(k) is not False for k in ("channel_search_enabled", "channel_transfer_enabled",
+                                            "section2_enabled", "scheduler_enabled")):
+        raise ValueError("Setup scope unlocked")
+    if any(r["status"] != "locked" for r in rows if r["id"] > 62):
+        raise ValueError("Section 2 task unlocked")
+    open_ids = [r["id"] for r in rows if r["id"] <= 62 and r["status"] != "completed"]
+    return {"open_ids": open_ids, "setup_complete": not open_ids,
+            "section2_enabled": False, "production_accepted": False}
