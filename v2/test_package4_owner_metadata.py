@@ -34,13 +34,14 @@ class PackageFourTests(unittest.TestCase):
             self.assertTrue(publish.call_args.kwargs["check_only"])
 
     def test_publisher_logo_bytes_and_foreign_no_fetch(self):
-        import io
-        from PIL import Image
+        import struct
+        import zlib
         from v2.package4_owner_metadata import prepare_reviewed_new_channel
         from v2.playlist_parts_manager import checksum
-        output = io.BytesIO()
-        Image.new("RGB", (4, 4)).save(output, format="PNG")
-        data = output.getvalue()
+        def chunk(kind, payload):
+            return struct.pack(">I", len(payload)) + kind + payload + struct.pack(">I", zlib.crc32(kind + payload))
+        data = (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB",4,4,8,2,0,0,0))
+                + chunk(b"IDAT", zlib.compress(bytes(13 * 4))) + chunk(b"IEND", b""))
         row = {"country":"TR", "channel_id":"fixture.tr", "name":"istanbul tv",
                "url":"https://example.invalid/live"}
         logo = "https://example.invalid/logo.png"

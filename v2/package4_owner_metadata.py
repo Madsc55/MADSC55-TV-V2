@@ -91,14 +91,7 @@ def discover_reviewed_logo(candidate, evidence_rows, *, read_asset):
         raise ValueError("Invalid logo bytes")
     if checksum(data) != row["logo"]["content_sha256"]:
         raise ValueError("Publisher logo digest mismatch")
-    import io
-    from PIL import Image
-    with Image.open(io.BytesIO(data)) as image:
-        if image.format not in {"PNG", "JPEG", "WEBP", "GIF"} or not (
-            1 <= image.width <= 4096 and 1 <= image.height <= 4096
-        ):
-            raise ValueError("Invalid logo image")
-        image.verify()
+    verify_logo_image(data)
     return logo
 
 
@@ -106,3 +99,66 @@ def prepare_reviewed_new_channel(candidate, evidence_rows, *, read_asset):
     """Return reviewed metadata, not a publication authorization."""
     logo = discover_reviewed_logo(candidate, evidence_rows, read_asset=read_asset)
     return dict(candidate, name=clean_new_name(candidate["name"]), logo=logo)
+
+
+def verify_logo_image(data):
+    """Dependency-free, bounded PNG validation. Other formats require Pillow."""
+    if not data.startswith(b"\x89PNG\r\n\x1a\n"):
+        import io
+        try:
+            from PIL import Image
+        except ImportError as exc:
+            raise ValueError("Non-PNG logo decoder unavailable") from exc
+        with Image.open(io.BytesIO(data)) as image:
+            if image.format not in {"JPEG", "WEBP", "GIF"} or not (
+                1 <= image.width <= 4096 and 1 <= image.height <= 4096
+            ):
+                raise ValueError("Invalid logo image")
+            image.verify()
+        return
+    import struct
+    import zlib
+    offset = 8
+    chunks = []
+    width = height = stride = 0
+    ended = False
+    while offset + 12 <= len(data):
+        size, kind = struct.unpack_from(">I4s", data, offset)
+        end = offset + 12 + size
+        if end > len(data):
+            raise ValueError("Truncated PNG chunk")
+        payload = data[offset + 8:end - 4]
+        if zlib.crc32(kind + payload) != struct.unpack_from(">I", data, end - 4)[0]:
+            raise ValueError("PNG CRC mismatch")
+        if offset == 8 and kind != b"IHDR":
+            raise ValueError("Missing PNG header")
+        if kind == b"IHDR":
+            if offset != 8 or size != 13:
+                raise ValueError("Invalid PNG header")
+            width, height, depth, color, compression, filtering, interlace = struct.unpack(">IIBBBBB", payload)
+            channels = {0: 1, 2: 3, 4: 2, 6: 4}.get(color)
+            if not (1 <= width <= 4096 and 1 <= height <= 4096 and channels and depth == 8
+                    and compression == filtering == interlace == 0):
+                raise ValueError("Unsupported PNG encoding")
+            stride = width * channels + 1
+        elif kind == b"IDAT":
+            chunks.append(payload)
+        elif kind == b"IEND":
+            if size or end != len(data):
+                raise ValueError("Invalid PNG end")
+            ended = True
+            break
+        elif kind[0] & 32 == 0:
+            raise ValueError("Unsupported critical PNG chunk")
+        offset = end
+    if not ended or not chunks or not stride:
+        raise ValueError("Incomplete PNG")
+    decoder = zlib.decompressobj()
+    expected = stride * height
+    try:
+        pixels = decoder.decompress(b"".join(chunks), expected + 1)
+    except zlib.error as exc:
+        raise ValueError("Invalid PNG compression") from exc
+    if (len(pixels) != expected or not decoder.eof or decoder.unused_data
+            or decoder.unconsumed_tail or any(pixels[i] > 4 for i in range(0, expected, stride))):
+        raise ValueError("Invalid PNG pixels")
