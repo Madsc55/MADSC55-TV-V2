@@ -712,3 +712,8 @@ Paket 1: #1170 main 93bcea26; Offline CI 48048617868 ve Production Security Gate
 ### 8 Aralık 2026 — Paket 3 ortak motor altyapısı
 
 28–37 için ortak yapılandırılmış katalog motoru, şifreli revizyon bağlı checkpoint, HTTP/DNS/timeout yönetimi, kaynak kaybında aday çıkışını durdurma, kalıcı ret defteri okuması ve OWNER onaylı yayın önerisi bağlantısı eklendi. Birim testleri eklendi; Actions sonucu bekleniyor. Tüm eski sağlayıcı yolları ve bağımsız dağıtım/yayıncı kanıtı kabulü henüz tamamlanmadı. 28–37 açık; canlı arama, fiziksel yayın, zamanlama ve Bölüm 2 kapalı.
+
+
+### 8 Aralık 2026 — Paket 3 ve 4
+
+#1172 main a1d8fac; Offline CI 48052857385 ve Production Security Gate 48052857327 PASS. Paket 3 bağımsız kaynak/yayıncı kabulü ve eski sağlayıcıların tam bağlantısı açık. Paket 4: OWNER yeni ad normalizasyonu, kategori kaldırma için kayıpsız gizleme yolu, normalize arşiv hash engeli, doğrulanmış logo hazırlığı ve güvenli sohbet komutu preflight bağlantısı eklendi. Gerçek üretim kabulü ve bütün logo kaynaklarının keşif entegrasyonu açık. Playlist ve otomasyon değişmedi, Bölüm 2 kapalı.

@@ -5,7 +5,7 @@ from collections import Counter
 from channel_command_engine import grouped, lookup_category, resolve_selectors, key, set_label, _retag_and_recount, record_url, parts_for, sort_managed_archive_buckets
 from owner_metadata_filter import valid_stream_url
 from playlist_parts_manager import checksum, split_records
-from shared_url_identity import normalized_url
+from shared_url_identity import normalized_url, url_hashes
 from turkic_auto_pipeline import require_owner
 
 EXTINF_HEADER = re.compile(rb'^(#EXTINF:(?:[^",]|"[^"]*")*),(.*)$')
@@ -79,7 +79,7 @@ def prepare_edit(raw,spec,blocked):
         changed=edit_record(old,spec["changes"])
         changed_url = record_url(changed)
         if changed_url != record_url(old):
-            if checksum(changed_url.encode()) in blocked:
+            if url_hashes(changed_url) & blocked:
                 raise ValueError("Archived URL")
             if _url_in_other_record(buckets, changed_url, skip=(g, p)):
                 raise ValueError("Replacement URL already belongs to another record")
@@ -97,7 +97,7 @@ def prepare_edit(raw,spec,blocked):
         if "," in name:
             raise ValueError("Ambiguous display name")
         address=url(spec["url"])
-        if checksum(address.encode()) in blocked or _url_in_other_record(buckets, address):
+        if url_hashes(address) & blocked or _url_in_other_record(buckets, address):
             raise ValueError("Archived or duplicate URL")
         record=f'#EXTINF:-1 group-title="{labels[g]}",{name}\n{address}\n'.encode()
         record=edit_record(record,{k:spec[k] for k in ("tvg-id","tvg-logo") if k in spec})
