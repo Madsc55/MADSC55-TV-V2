@@ -69,6 +69,9 @@ def run_catalogues(sources, adapters, raw, *, deleted, dedup, secret, checkpoint
     blocked = authenticated_blocks(deleted, dedup, secret)
     if not isinstance(backup_raw, bytes):
         raise ValueError("Independent YEDEKLER inventory required")
+    if not isinstance(raw,bytes):
+        raise ValueError("Canonical inventory required")
+    parse_inventory(raw.decode("utf-8-sig"))
     parse_inventory(backup_raw.decode("utf-8-sig"))
     if set(adapters) != {s["id"] for s in sources}:
         raise ValueError("Incomplete adapter inventory")
@@ -198,7 +201,11 @@ def prepare_owner_publication(raw, candidates, expected_sha, output, connector, 
     from v2.turkic_auto_pipeline import require_owner
     from v2.block3_publish_transaction import publish
     from v2.block3_turkic_admission import verified
+    from v2.package6_setup_security import guarded_inventory_candidates
     require_owner(owner_spec)
+    if digest(raw)!=expected_sha:
+        raise ValueError("Stale publication source")
+    candidates=guarded_inventory_candidates(candidates,raw,backup_raw,deleted=deleted,dedup=dedup,secret=secret)
     blocked = authenticated_blocks(deleted, dedup, secret)
     accepted = []
     for row in candidates:

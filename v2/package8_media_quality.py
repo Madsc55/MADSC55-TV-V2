@@ -86,7 +86,7 @@ def assess(row, captures, catalogue, *, historical_playable):
 
 
 def review_stream(row, catalogue, exe, model, history, blocked, *, reviewer=review,
-                  clear=clear_hls_tree, observer=observe_local, subtitle=observe_rendition):
+                  clear=clear_hls_tree, observer=observe_local, subtitle=observe_rendition, dash_reviewer=None):
     """One bounded target-only HLS path. Unsupported DASH remains unverified."""
     url = row.get("url")
     if (blocked is None or not normalized_url(url) or url_hashes(url) & blocked
@@ -95,6 +95,13 @@ def review_stream(row, catalogue, exe, model, history, blocked, *, reviewer=revi
             or row.get("publisher_url_confirmed") is not True
             or row.get("url_sha256") != checksum(url.encode()) or not catalogue):
         raise ValueError("Unreviewed target or protected URL")
+    from urllib.parse import urlsplit
+    if urlsplit(url).path.lower().endswith(".mpd"):
+        from v2.safe_dash_review import review_dash
+        observation=(dash_reviewer or review_dash)(url,blocked)
+        return {"url_sha256":row["url_sha256"],"status":"REVIEW_REQUIRED",
+                "dash_observation":observation,"archive_eligible":False,"quality_label":None,
+                "playlist_modified":False,"scheduler_enabled":False}
     captures = []
     def collect(data, fmt):
         sample = observer(data, fmt, exe, model, identity_labels=catalogue[1])

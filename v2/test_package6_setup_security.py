@@ -114,5 +114,17 @@ class PackageSixTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_bundle(files,checksum(raw))
 
+    def test_individual_evidence_bytes_and_exact_head(self):
+        from v2.package6_setup_security import verify_item_evidence
+        state=json.loads((ROOT/"v2/tasks/state.json").read_text())
+        head="a"*40
+        runs=[dict(name=n,head_sha=head,status="completed",conclusion="success") for n in ("Offline CI","V2 Main Production Security Gate")]
+        data=b"fixture evidence"
+        evidence={"1":{"scope":"TECHNICAL_ACCEPTANCE","head_sha":head,"artifacts":[{"ref":"fixture","sha256":checksum(data)}]}}
+        result=verify_item_evidence(state,evidence,read_artifact=lambda _:data,read_runs=lambda _:runs)
+        self.assertEqual(result["verified_bytes_count"],1)
+        self.assertFalse(result["technical_closure"])
+        self.assertEqual(verify_item_evidence(state,evidence,read_artifact=lambda _:b"wrong",read_runs=lambda _:runs)["items"]["1"],"INVALID_EVIDENCE")
+
 if __name__ == "__main__":
     unittest.main()

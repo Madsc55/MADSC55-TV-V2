@@ -14,7 +14,7 @@ SECRET = "offline-common-engine-fixture"
 SOURCES = [{"id": "a", "url": "https://example.invalid/a.m3u", "scope": "TR"},
            {"id": "b", "url": "https://example.invalid/b.m3u", "scope": "TR"}]
 TEXT = '#EXTM3U\n#EXTINF:-1 tvg-country="TR",Türk Fixture\nhttps://example.invalid/live\n'
-RAW = b"#EXTM3U\n"
+RAW = TEXT.replace("/live", "/existing-main").encode()
 
 
 class CommonEngineTests(unittest.TestCase):
@@ -43,6 +43,11 @@ class CommonEngineTests(unittest.TestCase):
         self.assertEqual(self.run_engine(adapters)["status"], "METADATA_COMPLETE")
         self.assertEqual(calls, ["a", "b"])
         self.assertFalse(prepare_hourly_receipt(result)["scheduler_enabled"])
+
+    def test_empty_main_before_io(self):
+        with self.assertRaises(ValueError):
+            run_catalogues(SOURCES,dict(a=lambda _:self.fail("network"),b=lambda _:self.fail("network")),b"#EXTM3U\n",deleted=self.deleted,dedup=self.dedup,secret=SECRET,checkpoint=self.path,decisions={},backup_raw=TEXT.encode())
+        self.assertFalse(self.path.exists())
 
     def test_missing_backup_before_io(self):
         with self.assertRaisesRegex(ValueError, "YEDEKLER"):
