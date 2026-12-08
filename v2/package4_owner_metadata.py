@@ -64,3 +64,45 @@ def prepare_chat_command(client, command, expected_sha, locked, observations, se
     if type(submit) is not bool:
         raise ValueError("Explicit submit flag required")
     return publish(client, command, expected_sha, locked, observations, secret, output, check_only=not submit)
+
+
+def discover_reviewed_logo(candidate, evidence_rows, *, read_asset):
+    """Select one independently reviewed publisher image and verify exact bytes.
+    No unreviewed publisher URLs are fetched. The supplied reader must enforce
+    public HTTPS, bounded reads and no redirects.
+    """
+    if not target_channel(candidate) or excluded_metadata(candidate):
+        raise ValueError("Channel outside logo scope")
+    matching = [row for row in evidence_rows
+                if row.get("observed_channel_id") == candidate.get("channel_id")
+                and row.get("url_sha256") == digest_url(candidate["url"])]
+    if len(matching) != 1:
+        raise ValueError("Missing or conflicting publisher evidence")
+    row = matching[0]
+    logo = reviewed_logo(candidate, row)
+    from v2.stage1_metadata_refresh import public_asset
+    from urllib.parse import urlsplit
+    if not public_asset(logo) or not public_asset(row["logo"]["official_source_url"]):
+        raise ValueError("Unsafe logo source")
+    if urlsplit(logo).hostname != urlsplit(row["logo"]["official_source_url"]).hostname:
+        raise ValueError("Publisher host mismatch")
+    data = read_asset(logo, 2_000_000, 8)
+    if not isinstance(data, bytes) or not 0 < len(data) <= 2_000_000:
+        raise ValueError("Invalid logo bytes")
+    if checksum(data) != row["logo"]["content_sha256"]:
+        raise ValueError("Publisher logo digest mismatch")
+    import io
+    from PIL import Image
+    with Image.open(io.BytesIO(data)) as image:
+        if image.format not in {"PNG", "JPEG", "WEBP", "GIF"} or not (
+            1 <= image.width <= 4096 and 1 <= image.height <= 4096
+        ):
+            raise ValueError("Invalid logo image")
+        image.verify()
+    return logo
+
+
+def prepare_reviewed_new_channel(candidate, evidence_rows, *, read_asset):
+    """Return reviewed metadata, not a publication authorization."""
+    logo = discover_reviewed_logo(candidate, evidence_rows, read_asset=read_asset)
+    return dict(candidate, name=clean_new_name(candidate["name"]), logo=logo)

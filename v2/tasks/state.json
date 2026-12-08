@@ -4074,6 +4074,12 @@
     "category_remove_alias": true,
     "tests_added": true,
     "production_accepted": false,
-    "section2_enabled": false
+    "section2_enabled": false,
+    "previous_head_checks": [
+      48054510552,
+      48054510443
+    ],
+    "publisher_logo_byte_verification": true,
+    "owner_grammar_regressions": true
   }
 }
