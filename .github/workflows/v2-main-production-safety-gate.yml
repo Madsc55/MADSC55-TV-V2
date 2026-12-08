@@ -331,7 +331,7 @@ jobs:
           python -m py_compile v2/identity_metadata.py v2/recovery_queue.py v2/stage2_integration.py v2/stage3_identity_recovery.py v2/stage3_metadata_acceptance.py v2/stage3_recovery_queue.py v2/real_ibo_scan.py v2/discover.py v2/consolidate_inventory.py
       - name: Ensure FFmpeg is available for real local decoded-media regression
         if: steps.move_scope.outputs.eligible != 'true'
-        timeout-minutes: 8
+        timeout-minutes: 30
         run: |
           set -euo pipefail
           # Ubuntu package mirrors previously timed out after 4+ minutes.
@@ -362,7 +362,7 @@ jobs:
             else
               echo "Pinned release unavailable; using signed Ubuntu packages"
               timeout --kill-after=15s 90s sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=20 update
-              timeout --kill-after=15s 240s sudo env DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 install -y --no-install-recommends ffmpeg
+              timeout --kill-after=15s 1200s sudo env DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 install -y --no-install-recommends ffmpeg
             fi
           fi
           command -v ffprobe
