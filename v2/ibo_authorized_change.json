@@ -1,198 +1,72 @@
 {
-  "base_sha256": "fcb582ec4533d677b66f4501d53c9406ea3dce655361969584079e5a71c1b002",
-  "result_sha256": "19ed9beabb78e00e5c9dc1347386a53d4f0530ed9104d0c77f043b1e6f3d2e62",
+  "base_sha256": "19ed9beabb78e00e5c9dc1347386a53d4f0530ed9104d0c77f043b1e6f3d2e62",
+  "result_sha256": "78260357d5fda59fbefe5a52f542c85462f74f05cbffb89f46d2e6a7045d062f",
   "operation": "move",
-  "request": "OWNER_DIRECT_COMMAND: Onaylanan 30 YEDEKLER kaydını, gösterilen 24 Yabancı Arşivi ve 6 Türk Arşivi hedefine taşı. Aynı ad ve aynı URL kopyaları yalnız hedefte tek kayıt olarak kalsın.",
+  "request": "OWNER_DIRECT_COMMAND: İBO fotoğraflarından adları doğrulanan dokuz YEDEKLER kaydının tamamını YABANCI ARŞİVİ’ne taşı.",
   "channels": [
-    "4U TV (720P)",
-    "31 KANAL (576P)",
-    "312 KINO (406P)",
-    "312 TV (406P)",
-    "ALMAHRİAH TV (576P)",
-    "ALMATY TV (576P) [TEST]",
-    "AL-ZAHRA TV TURKİC 720P HD",
-    "APA TV 1080P FHD",
-    "AQJAIYQ (576P)",
-    "AQLVOY",
-    "AQTOBE (576P)",
-    "ARKADAG",
-    "ARKADAG TV (406P)",
-    "ASGABAT (406P)",
-    "ASHGABAT",
-    "AYAZ TV 1080P FHD",
-    "AZAD TV 1080P FHD",
-    "AZ STAR TV 1080P FHD",
-    "AZ STAR TV 1080P FHD",
-    "AZ TV",
-    "AZ TV (1080P)",
-    "BAKU.TV",
-    "BALAPAN (1080P)",
-    "BALAPAN INTERNATIONAL (1080P)",
-    "15.DHA 2 [TEKNIK TEST - KANAL KIMLIGI DOGRULANMADI]",
-    "15.DHA CANLI 1 [TEKNIK TEST - KANAL KIMLIGI DOGRULANMADI]",
-    "15.DHA CANLI 2 [TEKNIK TEST - KANAL KIMLIGI DOGRULANMADI]",
-    "BEIN SPORTS 3 HD TR",
-    "BEIN SPORTS HABER (720P)",
-    "BEIN SPORTS MAX 1 HD TR"
+    "V TV (720P)",
+    "XEZER TV",
+    "XEZER TV (720P)",
+    "YASLYK",
+    "YASLYK (406P)",
+    "YOSHLAR (1080P)",
+    "ZAROK TV",
+    "ZAROK TV 720P HD",
+    "ZO'R TV (576P)"
   ],
   "owner_override": true,
   "command": {
     "action": "move",
     "owner_override": true,
-    "request": "OWNER_DIRECT_COMMAND: Onaylanan 30 YEDEKLER kaydını, gösterilen 24 Yabancı Arşivi ve 6 Türk Arşivi hedefine taşı. Aynı ad ve aynı URL kopyaları yalnız hedefte tek kayıt olarak kalsın.",
+    "request": "OWNER_DIRECT_COMMAND: İBO fotoğraflarından adları doğrulanan dokuz YEDEKLER kaydının tamamını YABANCI ARŞİVİ’ne taşı.",
     "archive_moves": [
       {
-        "position": 1,
-        "name": "4U TV (720P)",
+        "position": 1328,
+        "name": "V TV (720P)",
         "target": "YABANCI ARŞİVİ"
       },
       {
-        "position": 19,
-        "name": "31 KANAL (576P)",
+        "position": 1330,
+        "name": "XEZER TV",
         "target": "YABANCI ARŞİVİ"
       },
       {
-        "position": 20,
-        "name": "312 KINO (406P)",
+        "position": 1331,
+        "name": "XEZER TV (720P)",
         "target": "YABANCI ARŞİVİ"
       },
       {
-        "position": 21,
-        "name": "312 TV (406P)",
+        "position": 1333,
+        "name": "YASLYK",
         "target": "YABANCI ARŞİVİ"
       },
       {
-        "position": 72,
-        "name": "ALMAHRİAH TV (576P)",
+        "position": 1334,
+        "name": "YASLYK (406P)",
         "target": "YABANCI ARŞİVİ"
       },
       {
-        "position": 73,
-        "name": "ALMATY TV (576P) [TEST]",
+        "position": 1338,
+        "name": "YOSHLAR (1080P)",
         "target": "YABANCI ARŞİVİ"
       },
       {
-        "position": 77,
-        "name": "AL-ZAHRA TV TURKİC 720P HD",
+        "position": 1339,
+        "name": "ZAROK TV",
         "target": "YABANCI ARŞİVİ"
       },
       {
-        "position": 88,
-        "name": "APA TV 1080P FHD",
+        "position": 1340,
+        "name": "ZAROK TV 720P HD",
         "target": "YABANCI ARŞİVİ"
       },
       {
-        "position": 89,
-        "name": "AQJAIYQ (576P)",
+        "position": 1341,
+        "name": "ZO'R TV (576P)",
         "target": "YABANCI ARŞİVİ"
-      },
-      {
-        "position": 90,
-        "name": "AQLVOY",
-        "target": "YABANCI ARŞİVİ"
-      },
-      {
-        "position": 91,
-        "name": "AQTOBE (576P)",
-        "target": "YABANCI ARŞİVİ"
-      },
-      {
-        "position": 94,
-        "name": "ARKADAG",
-        "target": "YABANCI ARŞİVİ"
-      },
-      {
-        "position": 95,
-        "name": "ARKADAG TV (406P)",
-        "target": "YABANCI ARŞİVİ"
-      },
-      {
-        "position": 97,
-        "name": "ASGABAT (406P)",
-        "target": "YABANCI ARŞİVİ"
-      },
-      {
-        "position": 98,
-        "name": "ASHGABAT",
-        "target": "YABANCI ARŞİVİ"
-      },
-      {
-        "position": 142,
-        "name": "AYAZ TV 1080P FHD",
-        "target": "YABANCI ARŞİVİ"
-      },
-      {
-        "position": 143,
-        "name": "AZAD TV 1080P FHD",
-        "target": "YABANCI ARŞİVİ"
-      },
-      {
-        "position": 144,
-        "name": "AZ STAR TV 1080P FHD",
-        "target": "YABANCI ARŞİVİ"
-      },
-      {
-        "position": 145,
-        "name": "AZ STAR TV 1080P FHD",
-        "target": "YABANCI ARŞİVİ"
-      },
-      {
-        "position": 146,
-        "name": "AZ TV",
-        "target": "YABANCI ARŞİVİ"
-      },
-      {
-        "position": 147,
-        "name": "AZ TV (1080P)",
-        "target": "YABANCI ARŞİVİ"
-      },
-      {
-        "position": 148,
-        "name": "BAKU.TV",
-        "target": "YABANCI ARŞİVİ"
-      },
-      {
-        "position": 149,
-        "name": "BALAPAN (1080P)",
-        "target": "YABANCI ARŞİVİ"
-      },
-      {
-        "position": 150,
-        "name": "BALAPAN INTERNATIONAL (1080P)",
-        "target": "YABANCI ARŞİVİ"
-      },
-      {
-        "position": 2,
-        "name": "15.DHA 2 [TEKNIK TEST - KANAL KIMLIGI DOGRULANMADI]",
-        "target": "TÜRK ARŞİVİ"
-      },
-      {
-        "position": 3,
-        "name": "15.DHA CANLI 1 [TEKNIK TEST - KANAL KIMLIGI DOGRULANMADI]",
-        "target": "TÜRK ARŞİVİ"
-      },
-      {
-        "position": 4,
-        "name": "15.DHA CANLI 2 [TEKNIK TEST - KANAL KIMLIGI DOGRULANMADI]",
-        "target": "TÜRK ARŞİVİ"
-      },
-      {
-        "position": 156,
-        "name": "BEIN SPORTS 3 HD TR",
-        "target": "TÜRK ARŞİVİ"
-      },
-      {
-        "position": 157,
-        "name": "BEIN SPORTS HABER (720P)",
-        "target": "TÜRK ARŞİVİ"
-      },
-      {
-        "position": 158,
-        "name": "BEIN SPORTS MAX 1 HD TR",
-        "target": "TÜRK ARŞİVİ"
       }
     ],
-    "expected_git_blob_sha": "f0083dd47023eafce5856a578310fe88df004b42",
-    "expected_sha256": "fcb582ec4533d677b66f4501d53c9406ea3dce655361969584079e5a71c1b002"
+    "expected_git_blob_sha": "4ffaf4061193a33625f89ebb61fa83661ec347dd",
+    "expected_sha256": "19ed9beabb78e00e5c9dc1347386a53d4f0530ed9104d0c77f043b1e6f3d2e62"
   }
 }
