@@ -7,6 +7,8 @@ import argparse
 import datetime as dt
 import json
 import urllib.error
+import http.client
+from v2.shared_url_safe_probe import SafeFetchError
 
 from .source_provider_setup import FIXTURES, MAX_BYTES, read_fixture
 
@@ -59,6 +61,19 @@ def gitlab_repository(doc, identity):
     return {"kind": "public_repository", "identifier": identity, "repository_id": repo_id}
 
 
+def gitlab_runner_public(doc, identity):
+    # Anonymous project API responses can omit privileged fields.
+    if (doc.get("id") != 250833 or doc.get("path_with_namespace") != identity
+            or doc.get("visibility","public") != "public"
+            or doc.get("archived",False) is not False):
+        raise ValueError("GitLab runner identity mismatch")
+    if doc.get("web_url") != "https://gitlab.com/gitlab-org/gitlab-runner":
+        raise ValueError("GitLab runner URL mismatch")
+    return {"kind":"public_repository_identity","identifier":identity,"repository_id":250833,
+            "visibility_field_verified":doc.get("visibility")=="public",
+            "archive_field_verified":doc.get("archived") is False}
+
+
 def bitbucket_repository(doc, identity):
     if (doc.get("full_name") != identity or doc.get("is_private") is not False
             or doc.get("type") != "repository"):
@@ -100,13 +115,13 @@ def launchpad_distribution(doc, identity):
 # Keep historical receipt identities stable. New live diagnostics use distinct IDs.
 SETUP_DIAGNOSTIC_REPOSITORIES = {
     "gitlab-runner-diagnostic": (
-        "https://gitlab.com/api/v4/projects/gitlab-org%2Fgitlab-runner",
+        "https://gitlab.com/api/v4/projects/250833",
         "gitlab-org/gitlab-runner",
-        gitlab_repository,
+        gitlab_runner_public,
     ),
     "bitbucket-python-diagnostic": (
-        "https://api.bitbucket.org/2.0/repositories/atlassian/python-bitbucket",
-        "atlassian/python-bitbucket",
+        "https://api.bitbucket.org/2.0/repositories/atlassian/atlassian-frontend-mirror",
+        "atlassian/atlassian-frontend-mirror",
         bitbucket_repository,
     ),
 }
@@ -140,10 +155,16 @@ def verify(provider, read=read_fixture):
             raise ValueError("Expected metadata object")
         metadata = ADAPTERS[provider](doc, identity)
     except urllib.error.HTTPError as error:
+        headers = error.headers or {}
+        remaining = headers.get("X-RateLimit-Remaining", headers.get("x-ratelimit-remaining"))
+        retry_after = headers.get("Retry-After", headers.get("retry-after"))
         error.close()
-        return {"provider": provider, "status": f"HTTP_{error.code}"}
-    except OSError:
-        return {"provider": provider, "status": "READ_ERROR"}
+        result = {"provider": provider, "status": f"HTTP_{error.code}"}
+        if error.code in (403, 429):
+            result["diagnostic"] = ("RATE_LIMIT" if remaining == "0" or retry_after else "ACCESS_DENIED_OR_SECONDARY_LIMIT")
+        return result
+    except (OSError, http.client.HTTPException, SafeFetchError) as error:
+        return {"provider": provider, "status": "READ_ERROR", "diagnostic": type(error).__name__}
     except ValueError:
         return {"provider": provider, "status": "UNEXPECTED_METADATA"}
     return {"provider": provider, "status": "METADATA_IDENTITY_OK", "metadata": metadata}
