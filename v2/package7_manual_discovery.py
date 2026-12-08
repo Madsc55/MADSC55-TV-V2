@@ -42,6 +42,12 @@ def decode_archive(value):
 
 
 def archive_inputs(env):
+    mode = env.get("V2_ARCHIVE_INPUT_MODE", "base64")
+    if mode == "s3":
+        from v2.private_source_clients import load_s3_archives
+        return load_s3_archives(env)
+    if mode != "base64":
+        raise ValueError("Unknown archive input mode")
     deleted = decode_archive(env.get("DELETED_BROKEN_ARCHIVE_B64"))
     dedup = decode_archive(env.get("DEDUP_ARCHIVE_B64"))
     verify_archives(deleted, dedup,
