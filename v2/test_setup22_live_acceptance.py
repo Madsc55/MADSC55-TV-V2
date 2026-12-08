@@ -1,4 +1,5 @@
 import io
+import json
 import hashlib
 import unittest
 from unittest.mock import Mock
@@ -55,3 +56,26 @@ class Setup22Tests(unittest.TestCase):
         self.assertEqual(result["distinct_stream_id_collision_groups"],1)
         self.assertFalse(result["packages"]["1000"]["exact_target"])
         self.assertNotIn("example.org",str(result))
+
+
+    def test_new_fixed_diagnostics_keep_historical_receipt_identities(self):
+        from v2.setup22_live_acceptance import FIXED
+        from v2.source_metadata_adapters import verify
+        from v2.source_provider_setup import FIXTURES
+
+        self.assertEqual(FIXTURES["gitlab-api"][0], "https://gitlab.com/api/v4/projects/gitlab-org%2Fgitlab")
+        self.assertEqual(FIXTURES["bitbucket"][0], "https://api.bitbucket.org/2.0/repositories/tutorials/tutorials.bitbucket.org")
+        cases = (
+            (14, "gitlab-runner-diagnostic", "https://gitlab.com/api/v4/projects/gitlab-org%2Fgitlab-runner",
+             {"path_with_namespace": "gitlab-org/gitlab-runner", "visibility": "public", "archived": False, "id": 42}, "path_with_namespace"),
+            (17, "bitbucket-python-diagnostic", "https://api.bitbucket.org/2.0/repositories/atlassian/python-bitbucket",
+             {"full_name": "atlassian/python-bitbucket", "is_private": False, "type": "repository", "uuid": "{fixture}"}, "full_name"),
+        )
+        for item, provider, url, payload, identity_key in cases:
+            with self.subTest(provider=provider):
+                self.assertEqual(FIXED[item], (provider,))
+                reader = Mock(return_value=("application/json", json.dumps(payload).encode()))
+                self.assertEqual(verify(provider, read=reader)["status"], "METADATA_IDENTITY_OK")
+                reader.assert_called_once_with(url)
+                reader.return_value = ("application/json", json.dumps(dict(payload, **{identity_key: "unexpected/repo"})).encode())
+                self.assertEqual(verify(provider, read=reader)["status"], "UNEXPECTED_METADATA")
