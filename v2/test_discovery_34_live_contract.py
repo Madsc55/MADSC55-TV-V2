@@ -480,7 +480,7 @@ class ProviderScopedDiagnosticTests(unittest.TestCase):
                 return {"status": "ok", "queries_total": 6, "queries_checked": 6,
                         "queries_ok": 6, "queries_failed": 0, "queries_skipped": 0,
                         "query_results": []}
-            with patch.object(module, "probe_queries", side_effect=fake_probe) as probe_calls, \
+            with patch("v2.package7_manual_discovery.require_owner_context"), patch.object(module, "probe_queries", side_effect=fake_probe) as probe_calls, \
                  patch("sys.argv", ["probe", "--provider", "codeberg", "--output", str(output)]):
                 module.main()
             self.assertEqual(probe_calls.call_count, 1)
@@ -491,7 +491,7 @@ class ProviderScopedDiagnosticTests(unittest.TestCase):
     def test_unknown_provider_is_rejected_before_network(self):
         from unittest.mock import patch
         import discovery_34_live_contract as module
-        with patch.object(module, "probe_queries") as probe_calls, \
+        with patch("v2.package7_manual_discovery.require_owner_context"), patch.object(module, "probe_queries") as probe_calls, \
              patch("sys.argv", ["probe", "--provider", "unknown"]):
             with self.assertRaises(SystemExit) as error:
                 module.main()
@@ -509,7 +509,7 @@ class LiveDiagnosticReportTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "diagnostic.json"
             failing = {"status": "error", "query_results": []}
-            with patch.object(module, "probe_queries", return_value=failing), patch("sys.argv", ["probe", "--output", str(output)]):
+            with patch("v2.package7_manual_discovery.require_owner_context"), patch.object(module, "probe_queries", return_value=failing), patch("sys.argv", ["probe", "--output", str(output)]):
                 with self.assertRaises(SystemExit) as error:
                     module.main()
             self.assertEqual(error.exception.code, 1)
@@ -517,7 +517,7 @@ class LiveDiagnosticReportTests(unittest.TestCase):
             self.assertEqual(report["verified_av"], 0)
             self.assertEqual(set(report["providers"]), {"github", "gitlab", "codeberg"})
             original = output.read_bytes()
-            with patch.object(module, "probe_queries", return_value=failing), patch("sys.argv", ["probe", "--output", str(output)]):
+            with patch("v2.package7_manual_discovery.require_owner_context"), patch.object(module, "probe_queries", return_value=failing), patch("sys.argv", ["probe", "--output", str(output)]):
                 with self.assertRaises(FileExistsError):
                     module.main()
             self.assertEqual(output.read_bytes(), original)
