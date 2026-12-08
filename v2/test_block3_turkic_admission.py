@@ -15,6 +15,12 @@ class TurkicAdmissionTests(unittest.TestCase):
         self.assertEqual(m["total_records"],3)
         self.assertTrue(result.endswith(b"https://example.invalid/new\n"))
         self.assertEqual(admit(self.raw,[row],{row["url_sha256"]},checksum(self.raw))[0],self.raw)
+    def test_independent_backup_alias_blocks_final_admission(self):
+        backup=b"#EXTM3U\n#EXTINF:-1,Backup\nhttps://example.invalid/new\n"
+        rows=[candidate("https://EXAMPLE.invalid:443/new"),candidate("https://example.invalid/new?program=2")]
+        result,_,_,report=admit(self.raw,rows,set(),checksum(self.raw),backup_raw=backup)
+        self.assertEqual(report["added"],1)
+        self.assertIn(b"new?program=2",result)
     def test_scope_and_av(self):
         row=candidate()
         self.assertFalse(allowed(dict(row,origin="US"),set()))

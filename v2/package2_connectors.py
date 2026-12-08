@@ -71,14 +71,17 @@ def inspect_configured(provider, url, *, reader, cooldowns, clock=time.time):
         return {"status": "INCOMPLETE", "requests": 1}
 
 
-def approved_catalogue_hints(provider, url, text, live_text, scope, blocked_hashes):
+def approved_catalogue_hints(provider, url, text, live_text, scope, blocked_hashes, *, backup_text=None):
     """Use the common candidate policy, never publish or assert clear AV."""
     from v2.discover import candidate_pool, parse_inventory
     from v2.shared_url_identity import url_hashes
     if not allowed_source(provider, url) or blocked_hashes is None:
         raise ValueError("Approved source and authenticated exclusion index required")
+    if backup_text is None:
+        raise ValueError("Independent YEDEKLER inventory required")
+    parse_inventory(backup_text)
     parse_inventory(text)
-    candidates, _ = candidate_pool([(provider, text)], live_text, {provider: scope}, blocked=blocked_hashes)
+    candidates, _ = candidate_pool([(provider, text)], live_text, {provider: scope}, blocked=blocked_hashes, backup_text=backup_text)
     return [row for row in candidates if not (url_hashes(row["url"]) & blocked_hashes)]
 
 

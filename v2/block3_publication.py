@@ -30,8 +30,8 @@ def discover(adapters, blocked, rejected=None):
             status[provider]={"status":"INCOMPLETE","error":type(exc).__name__}
     return list(accepted.values()),status
 
-def prepare_publication(raw,candidates,blocked,expected_sha256,output):
-    result,parts,manifest,report=admit(raw,candidates,blocked,expected_sha256)
+def prepare_publication(raw,candidates,blocked,expected_sha256,output, *, backup_raw=None):
+    result,parts,manifest,report=admit(raw,candidates,blocked,expected_sha256,backup_raw=backup_raw)
     if result==raw:
         return report
     original={record_url(r) for r in split_records(raw)[1]}

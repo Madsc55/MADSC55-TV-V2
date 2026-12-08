@@ -339,7 +339,7 @@ def main():
                 from v2.package2_connectors import read_catalogue
                 content, parsed = read_catalogue(source["connector"], source["url"], cooldowns=connector_cooldowns)
             else:
-                content, parsed = read_source(source["url"])
+                raise ValueError("Approved source connector required")
             loaded.append((source["id"], content))
             source_audit.append({"source": source["id"], "entries": len(parsed),
                                  "distinct_stream_urls": len({e["url"] for e in parsed}),
