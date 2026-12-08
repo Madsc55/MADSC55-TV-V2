@@ -6,6 +6,7 @@ import json
 import re
 import urllib.error
 import urllib.request
+import http.client
 from urllib.parse import urlsplit, urljoin
 
 if __package__:
@@ -99,7 +100,7 @@ def read_fixture(url, *, max_bytes=MAX_BYTES):
                 url=approved_redirect(url,location)
                 continue
             if response.status != 200:
-                raise urllib.error.HTTPError(url,response.status,"Metadata request failed",dict(response.getheaders()),None)
+                raise urllib.error.HTTPError(url,response.status,"Metadata request failed",response.headers,None)
             if response.getheader("Content-Encoding","identity").lower()!="identity":
                 raise ValueError("Unsupported encoding")
             length=response.getheader("Content-Length")
@@ -163,7 +164,7 @@ def check_provider(name, read=read_fixture):
     except urllib.error.HTTPError as error:
         error.close()
         return dict(result, status=f"HTTP_{error.code}")
-    except (OSError, UnicodeError, ValueError):
+    except (OSError, UnicodeError, ValueError, http.client.HTTPException):
         return dict(result, status="READ_OR_DECODE_ERROR")
 
 
