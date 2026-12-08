@@ -4307,6 +4307,8 @@
     "manifest_parts": 22,
     "main_checks_verified": false,
     "section2_enabled": false,
-    "production_accepted": false
+    "production_accepted": false,
+    "media_guard_legacy_short_decode_pipe_only": true,
+    "dash_fail_closed": true
   }
 }

@@ -7,6 +7,7 @@ import re
 from pathlib import Path
 import shutil
 import subprocess
+from v2.shared_url_safe_probe import sample_transport_stream, SafeFetchError
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,20 +28,23 @@ def decode(item):
     url = item["url"]
     cmd = ["ffmpeg", "-hide_banner", "-nostdin", "-v", "info",
            "-rw_timeout", "6000000", "-analyzeduration", "2000000",
-           "-probesize", "65536", "-i", url,
+           "-probesize", "65536", "-protocol_whitelist", "pipe", "-f", "mpegts", "-i", "pipe:0",
            "-map", "0:v:0", "-map", "0:a:0",
            "-vf", "showinfo", "-af", "ashowinfo",
            "-t", "3", "-f", "null", "-"]
     try:
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=18)
+        sample = sample_transport_stream(url)
+        result = subprocess.run(cmd, input=sample, capture_output=True, timeout=18)
         stderr = result.stderr or ""
+        if isinstance(stderr, bytes):
+            stderr = stderr.decode("utf-8", errors="replace")
         video_decoded = bool(VIDEO_FRAME.search(stderr))
         audio_decoded = bool(AUDIO_FRAME.search(stderr))
         verified = result.returncode == 0 and video_decoded and audio_decoded
         return {"channel_id": item["channel_id"],
                 "status": "SHORT_DECODE_VERIFIED" if verified else "DECODE_UNVERIFIED",
                 "media_types": ["audio", "video"] if verified else []}
-    except (OSError, ValueError, subprocess.TimeoutExpired):
+    except (OSError, ValueError, subprocess.TimeoutExpired, SafeFetchError):
         return {"channel_id": item["channel_id"], "status": "DECODE_UNVERIFIED",
                 "media_types": []}
 

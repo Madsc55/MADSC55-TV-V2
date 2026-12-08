@@ -729,3 +729,5 @@ Paket 1: #1170 main 93bcea26; Offline CI 48048617868 ve Production Security Gate
 ### 8 Aralık 2026 — Paket 6 / 89 maddelik plan mutabakatı
 
 #1170–#1174 MAIN birleşimleri ve PR üzerindeki iki PASS kayıtları state.json içinde ilişkilendirildi. 1–62 maddeler için kapsam kanıtı eklendi; eksik canlı kaynak, dağıtım, cihaz, dış restore ve eski yol entegrasyonu teknik tamamlanmış sayılmadı. 56–60 için ortak aday kapısı, izole şifreli recovery, ana playlist/22 parça ve tam head kontrolü eklendi. MAIN #1174 sonrası ayrı workflow sonucu bulunamadı; yeni PR kapıları ve merge sonrası kontrol açık. 63–89 kilitli, saatlik otomasyon kapalı.
+
+#1175: Eski kısa FFmpeg çözümleyici artık uzak URL yerine güvenli sınırlı örnek ve pipe protokolü kullanır; DASH/XML manifestleri kapalı reddedilir. Ağ izolasyonu regresyon testi güncellendi. Canlı DASH kabulü ve tüm eski yolların bağımsız denetimi açık; 1–62 tamamlanmış ilan edilmedi.
