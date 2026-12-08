@@ -35,7 +35,8 @@ def _check_owner_target(url, parsed):
     if scope is None:
         return
     root, blocked, catalogue_urls = scope
-    if sha256(url.encode()).hexdigest() in blocked:
+    from v2.shared_url_identity import url_hashes
+    if url_hashes(url) & blocked:
         raise SafeFetchError("PROTECTED_URL")
     if parsed.hostname != urlsplit(root).hostname and url not in catalogue_urls:
         raise SafeFetchError("UNVERIFIED_REDIRECT_ORIGIN")
@@ -327,3 +328,21 @@ def inspect_url(url, fetch=bounded_get):
             "distinct_broadcasters_verified": False,
             "audio_video_decoded_verified": False,
         }
+
+
+def review_selected_media(row,blocked,*,protocol,review_hls,review_dash=None):
+    """Dispatch only independently reviewed selected media; never accept it for publication."""
+    from v2.block3_turkic_admission import ORIGINS
+    from v2.shared_url_identity import url_hashes,normalized_url
+    if (blocked is None or not normalized_url(row.get("url")) or url_hashes(row["url"]) & blocked
+            or row.get("origin") not in ORIGINS or any(row.get(k) is not True for k in
+            ("origin_review_verified","identity_evidence_verified","distribution_rights_verified"))):
+        raise ValueError("Unreviewed media")
+    if protocol=="dash":
+        if review_dash is None:
+            from v2.safe_dash_review import review_selected_dash
+            review_dash=review_selected_dash
+        return review_dash(row,blocked)
+    if protocol=="hls":
+        return review_hls(row,blocked)
+    raise ValueError("Unsupported media protocol")

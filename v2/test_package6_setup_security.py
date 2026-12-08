@@ -54,5 +54,65 @@ class PackageSixTests(unittest.TestCase):
         self.assertFalse(result["section2_enabled"])
         self.assertFalse(result["production_accepted"])
 
+    def test_independent_inventory_guard(self):
+        from v2.package6_setup_security import guarded_inventory_candidates
+        secret="offline-candidate-secret"
+        args=dict(deleted=encrypt(b'{"schema":1,"entries":{}}',secret),dedup=encrypt(json.dumps({"schema":SCHEMA,"entries":{}}).encode(),secret),secret=secret)
+        row=candidate()
+        raw=b'#EXTM3U\n#EXTINF:-1,Other\nhttps://example.invalid/other\n'
+        backup=('#EXTM3U\n#EXTINF:-1,Existing\n'+row["url"]+'\n').encode()
+        self.assertEqual(guarded_inventory_candidates([row],raw,backup,**args),[])
+        with self.assertRaises(ValueError):
+            guarded_inventory_candidates([row],raw,None,**args)
+
+    def test_normalized_owner_scope_blocks_before_dns(self):
+        from unittest.mock import patch
+        from v2.shared_url_safe_probe import owner_iptv_scope,vetted_target,SafeFetchError
+        from v2.shared_url_identity import url_hashes
+        url="https://example.invalid/live"
+        with owner_iptv_scope(url,url_hashes(url),{url}),patch("v2.shared_url_safe_probe.socket.getaddrinfo") as dns:
+            with self.assertRaises(SafeFetchError):
+                vetted_target("https://EXAMPLE.invalid:443/live")
+            dns.assert_not_called()
+
+    def test_unreviewed_dash_stops_before_read(self):
+        from unittest.mock import Mock
+        from v2.safe_dash_review import review_selected_dash
+        read=Mock()
+        with self.assertRaises(ValueError):
+            review_selected_dash({"url":"https://example.invalid/live.mpd"},set(),read=read)
+        read.assert_not_called()
+
+    def test_missing_closure_evidence(self):
+        from v2.package6_setup_security import review_closure_evidence
+        state=json.loads((ROOT/"v2/tasks/state.json").read_text())
+        result=review_closure_evidence(state,{})
+        self.assertEqual(result["missing_evidence"],list(range(1,63)))
+        self.assertFalse(result["closure_allowed"])
+
+    def test_selected_media_dispatch_fail_closed(self):
+        from unittest.mock import Mock
+        from v2.shared_url_safe_probe import review_selected_media
+        row=dict(candidate(),origin="TR",origin_review_verified=True,identity_evidence_verified=True,distribution_rights_verified=True)
+        hls=Mock(return_value={"status":"fixture"})
+        dash=Mock(return_value={"production_accepted":False})
+        self.assertEqual(review_selected_media(row,set(),protocol="dash",review_hls=hls,review_dash=dash),{"production_accepted":False})
+        hls.assert_not_called()
+        dash.assert_called_once_with(row,set())
+        with self.assertRaises(ValueError):
+            review_selected_media(dict(row,distribution_rights_verified=False),set(),protocol="hls",review_hls=hls,review_dash=dash)
+        hls.assert_not_called()
+
+    def test_bundle_rejects_invalid_authorization_on_readback(self):
+        from v2.production_payload_bundle import build_payloads,validate_bundle
+        from v2.owner_physical_pr import AUTH
+        raw=b'#EXTM3U\n#EXTINF:-1 group-title="A (1)",One\nhttps://example.invalid/a\n'
+        result=raw.replace(b",One",b",Two")
+        auth=dict(operation="rename",request="explicit fixture rename",channels=["One"],base_sha256=checksum(raw),result_sha256=checksum(result))
+        files=build_payloads(raw,result,auth)
+        files[AUTH]=json.dumps(dict(auth,operation="unknown")).encode()
+        with self.assertRaises(ValueError):
+            validate_bundle(files,checksum(raw))
+
 if __name__ == "__main__":
     unittest.main()

@@ -144,6 +144,8 @@ def review_dash(url, blocked, *, read=fetch_complete, runner=subprocess.run, sec
     if blocked is None:
         raise ValueError("Authenticated exclusions required")
     same_origin(url,url,blocked)
+    if type(seconds) is not int or not 1<=seconds<=60:
+        raise ValueError("Invalid sample duration")
     plan = plan_mpd(read(url,MAX_MPD),url,blocked)
     budget = MAX_TOTAL
     evidence = {}
@@ -160,3 +162,15 @@ def review_dash(url, blocked, *, read=fetch_complete, runner=subprocess.run, sec
         evidence[kind]=decode_track(b"".join(chunks),kind,seconds=seconds,runner=runner)
     return {"status":"LOCAL_DASH_TRACKS_OBSERVED","tracks":evidence,
             "av_sync_verified":False,"production_accepted":False}
+
+
+def review_selected_dash(row,blocked,*,read=fetch_complete,runner=subprocess.run,seconds=60):
+    """Require independent target and rights evidence before DASH network access."""
+    from v2.block3_turkic_admission import ORIGINS
+    from v2.shared_url_identity import normalized_url
+    if (blocked is None or not normalized_url(row.get("url"))
+            or row.get("origin") not in ORIGINS
+            or any(row.get(k) is not True for k in ("origin_review_verified","identity_evidence_verified","distribution_rights_verified"))
+            or url_hashes(row["url"]) & blocked):
+        raise ValueError("Unreviewed DASH source")
+    return review_dash(row["url"],blocked,read=read,runner=runner,seconds=seconds)

@@ -40,6 +40,11 @@ def validate_bundle(files, expected_sha, *, expected_parts=None):
     manifest = json.loads(files[PARTS+"manifest.json"])
     if manifest.get("version") != 1 or not count:
         raise ValueError("Invalid parts manifest version")
+    auth=json.loads(files[AUTH])
+    if not isinstance(auth,dict) or set(auth)!={"operation","request","channels","base_sha256","result_sha256"} or auth["operation"] not in {"add","metadata","move","rename","reorder","remove","copy","category"} or not isinstance(auth["request"],str) or len(auth["request"].strip())<12 or not isinstance(auth["channels"],list) or not 1<=len(auth["channels"])<=2500 or any(not isinstance(n,str) or not n.strip() for n in auth["channels"]):
+        raise ValueError("Invalid bundle authorization")
+    if auth["base_sha256"]==auth["result_sha256"]:
+        raise ValueError("No-change bundle")
     return verify_payloads(files,expected_sha)
 
 def materialize_bundle(output, files, expected_sha, *, expected_parts=None):
@@ -48,10 +53,15 @@ def materialize_bundle(output, files, expected_sha, *, expected_parts=None):
     if any(p.is_symlink() for p in (output,*output.parents)):
         raise ValueError("Unsafe output path")
     output.mkdir(mode=0o700,parents=False,exist_ok=False)
-    for name,data in files.items():
-        atomic_write(output/name,data)
-    if load_bundle(output,expected_sha,expected_parts=expected_parts)!=files:
-        raise ValueError("Proposal readback mismatch")
+    try:
+        for name,data in files.items():
+            atomic_write(output/name,data)
+        if load_bundle(output,expected_sha,expected_parts=expected_parts)!=files:
+            raise ValueError("Proposal readback mismatch")
+    except Exception:
+        import shutil
+        shutil.rmtree(output)
+        raise
 
 def load_bundle(output, expected_sha, *, expected_parts=None):
     output=Path(output)
