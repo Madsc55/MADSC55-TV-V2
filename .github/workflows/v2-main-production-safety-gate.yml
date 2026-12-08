@@ -347,9 +347,9 @@ jobs:
             archive="$RUNNER_TEMP/ffmpeg-full-gpl.tar.xz"
             if curl --fail --location --silent --show-error \
               --connect-timeout 10 --max-time 180 --retry 1 --retry-delay 2 \
-              'https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-11-23-12-43/ffmpeg-n9.0.2-62-gac1c6e003f-linux64-gpl-9.0.tar.xz' \
+              'https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-12-08-12-40/ffmpeg-n8.1.4-6-gb017be31ff-linux64-gpl-8.1.tar.xz' \
               --output "$archive"; then
-            echo "17cf42701de208afbf8de9ae4cd016122c875d95beedc6c4b37894d35a523063  $archive" | sha256sum -c -
+            echo "b979d3dc0e574da03186e30704e220a12118ea631adb5cdaf5f26704c9c3a019  $archive" | sha256sum -c -
             mkdir -p "$RUNNER_TEMP/ffmpeg-extract" "$RUNNER_TEMP/ffmpeg-bin"
             tar -xJf "$archive" -C "$RUNNER_TEMP/ffmpeg-extract" --no-same-owner
             ffmpeg_path="$(find "$RUNNER_TEMP/ffmpeg-extract" -type f -name ffmpeg -print -quit)"
