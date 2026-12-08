@@ -1,20 +1,20 @@
 {
-  "base_sha256": "18daa5a4ef7894200de2cda11df337e8fbc136a8a17b5a9032a1db4907caf0f3",
-  "result_sha256": "da16d117a082cc544fd8a828e7e1862e4c160046a51eae427aca05b2af506a2b",
-  "operation": "remove",
-  "request": "OWNER_DIRECT_COMMAND: YEDEKLER grubundaki A SPOR, HT SPOR ve SPORTS TV büyük harfli üç URL kopyasını kalıcı sil; küçük harfli URL kayıtlarını koru.",
+  "base_sha256": "da16d117a082cc544fd8a828e7e1862e4c160046a51eae427aca05b2af506a2b",
+  "result_sha256": "fcb582ec4533d677b66f4501d53c9406ea3dce655361969584079e5a71c1b002",
+  "operation": "metadata",
+  "request": "OWNER_DIRECT_COMMAND: İBO Player isimsiz CBC SPORT, V TV (720P), XEZER TV kayıtlarına yalnızca mevcut görünen adlarını tvg-name olarak ekle; URL ve diğer kayıtları koru.",
   "channels": [
-    "A SPOR",
-    "HT SPOR",
-    "SPORTS TV"
+    "CBC SPORT",
+    "V TV (720P)",
+    "XEZER TV"
   ],
   "owner_override": true,
   "command": {
-    "action": "remove",
-    "remove_exact_backup_case_copies": true,
+    "action": "metadata",
+    "repair_exact_backup_display_metadata": true,
     "owner_override": true,
-    "request": "OWNER_DIRECT_COMMAND: YEDEKLER grubundaki A SPOR, HT SPOR ve SPORTS TV büyük harfli üç URL kopyasını kalıcı sil; küçük harfli URL kayıtlarını koru.",
-    "expected_git_blob_sha": "9a139f17f46d91a1c70e9ae0969e12a9cc9e3628",
-    "expected_sha256": "18daa5a4ef7894200de2cda11df337e8fbc136a8a17b5a9032a1db4907caf0f3"
+    "request": "OWNER_DIRECT_COMMAND: İBO Player isimsiz CBC SPORT, V TV (720P), XEZER TV kayıtlarına yalnızca mevcut görünen adlarını tvg-name olarak ekle; URL ve diğer kayıtları koru.",
+    "expected_git_blob_sha": "9d9530ee62a94790760e18d61854dfd344f6c440",
+    "expected_sha256": "da16d117a082cc544fd8a828e7e1862e4c160046a51eae427aca05b2af506a2b"
   }
 }

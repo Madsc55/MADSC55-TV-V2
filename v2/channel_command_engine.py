@@ -331,6 +331,40 @@ def operate(data, command, statuses=None):
     if command.get("expected_sha256") != checksum(data):
         raise ValueError("Playlist SHA changed; refuse stale operation")
     action = command.get("action")
+    if "repair_exact_backup_display_metadata" in command:
+        if (action != "metadata" or command["repair_exact_backup_display_metadata"] is not True
+                or command.get("owner_override") is not True
+                or command.get("request") != "OWNER_DIRECT_COMMAND: İBO Player isimsiz CBC SPORT, V TV (720P), XEZER TV kayıtlarına yalnızca mevcut görünen adlarını tvg-name olarak ekle; URL ve diğer kayıtları koru."
+                or set(command) != {"action", "repair_exact_backup_display_metadata", "owner_override",
+                                    "request", "expected_git_blob_sha", "expected_sha256"}):
+            raise ValueError("Exact owner authorization required for display metadata repair")
+        header, records = split_records(data)
+        names = ["CBC SPORT","V TV (720P)","XEZER TV"]
+        urls = ["https://cbcsports-live.lg.mncdn.com/cbcsports_live/cbcsports/playlist.m3u8","https://serdar.tiviplayer.com/player/m3u8/65aae71c9b93f0965aaed3a92660d98b/65aae71c9b93f0965aaed3a92660d98b.m3u8","https://xezer.tvstream.az/hls/stream/index.m3u8"]
+        targets = dict(zip(urls, names))
+        changed = []
+        updated = []
+        for record in records:
+            if key(category(record)) != key("YEDEKLER"):
+                updated.append(record)
+                continue
+            url = record_url(record)
+            if url not in targets:
+                updated.append(record)
+                continue
+            head, sep, tail = record.partition(b"\n")
+            name = targets[url]
+            if (category(record) != "🗂️ YEDEKLER (1371)" or record_name(record) != name
+                    or b'tvg-name=' in head or not head.startswith(b"#EXTINF:-1 ") or not sep):
+                raise ValueError("Exact display metadata scope changed")
+            updated.append(head.replace(b"#EXTINF:-1 ", ('#EXTINF:-1 tvg-name="' + name + '" ').encode("utf-8"), 1) + sep + tail)
+            changed.append(name)
+        if changed != names:
+            raise ValueError("Expected exactly three ordered metadata repairs")
+        return header + b"".join(updated), dict(statuses or {}), {
+            "action": action, "selected": names,
+            "before_total": len(records), "after_total": len(updated), "deleted": 0,
+        }
     if "remove_exact_backup_case_copies" in command:
         if (action != "remove" or command["remove_exact_backup_case_copies"] is not True
                 or command.get("owner_override") is not True
