@@ -65,7 +65,7 @@ def inspect_configured(provider, url, *, reader, cooldowns, clock=time.time, pro
             raise
         details = http_error_details(exc)
         if provider_rate_limited(details):
-            deadline = retry_not_before(details)
+            deadline = retry_not_before(details, now=int(clock()))
             cooldowns[provider] = deadline
             return {"status": "RATE_LIMITED", "requests": 1, "retry_not_before": deadline}
         return {"status": "HTTP_" + str(exc.code), "requests": 1}
