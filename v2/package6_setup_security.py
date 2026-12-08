@@ -126,6 +126,10 @@ def merged_setup_readback(root,*,head,runs,expected_playlist_sha,expected_parts=
     """Read-only exact revision acceptance; never treats fixtures as live acceptance."""
     if not exact_head_checks(head,runs):
         raise ValueError("Both exact-head checks required")
+    import subprocess
+    actual=subprocess.check_output(["git","rev-parse","HEAD"],cwd=root,timeout=10).decode().strip()
+    if actual!=head:
+        raise ValueError("Checkout revision mismatch")
     result=playlist_integrity(root,expected_parts=expected_parts)
     if result["playlist_sha256"]!=expected_playlist_sha:
         raise ValueError("Unexpected canonical playlist change")
@@ -146,3 +150,19 @@ def review_closure_evidence(state,evidence):
         if not isinstance(proof,dict) or proof.get("verified") is not True or not proof.get("refs") or proof.get("scope")!="TECHNICAL_ACCEPTANCE":
             missing.append(row["id"])
     return dict(scope,missing_evidence=missing,closure_allowed=not missing and not scope["open_ids"])
+
+
+def verify_setup_inventory(root,*,deleted,dedup,secret):
+    from v2.discover import parse_inventory
+    from v2.secure_archive import _read_regular_bounded
+    root=Path(root)
+    report=playlist_integrity(root)
+    main=_read_regular_bounded(root/PLAYLIST.name,64*1024*1024)
+    backup=_read_regular_bounded(root/"YEDEKLER_PLAYLISTESI.m3u8",64*1024*1024)
+    if checksum(main)!=report["playlist_sha256"]:
+        raise ValueError("Inventory changed during readback")
+    parse_inventory(main.decode("utf-8-sig"))
+    _,rows=parse_inventory(backup.decode("utf-8-sig"))
+    blocked=authenticated_blocks(deleted,dedup,secret)
+    return dict(report,backup_sha256=checksum(backup),backup_records=len(rows),
+                deleted_sha256=checksum(deleted),dedup_sha256=checksum(dedup),excluded_hashes=len(blocked))

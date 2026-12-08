@@ -93,5 +93,7 @@ def common_hourly_preflight(state,report,*,head,runs,archive_verified,device_ver
 def setup_readiness(root,state,evidence,*,head,runs,expected_playlist_sha):
     from v2.package6_setup_security import merged_setup_readback,review_closure_evidence
     readback=merged_setup_readback(root,head=head,runs=runs,expected_playlist_sha=expected_playlist_sha)
+    if state!=json.loads((Path(root)/"v2/tasks/state.json").read_text()):
+        raise ValueError("Setup state does not match checkout")
     closure=review_closure_evidence(state,evidence)
     return {"readback":readback,"closure":closure,"scheduler_enabled":False,"production_accepted":False}

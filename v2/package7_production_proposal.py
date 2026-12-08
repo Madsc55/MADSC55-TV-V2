@@ -129,10 +129,19 @@ def collect(root,env,blocked,rights, *, deleted, dedup):
             if not logo.get("content_verified") or not logo.get("official_origin_verified"):
                 continue
             row=dict(url=url,url_sha256=digest,name=channel["name"],provider="official_tv",origin=channel["country"],origin_review_verified=True,identity_evidence_verified=True,distribution_rights_verified=True,logo=logo["url"])
-            with owner_iptv_scope(url,blocked,{url}):
-                clear_hls_tree(url)
-                measured=review(row,exe,set())
-                clear_hls_tree(url)
+            from v2.shared_url_safe_probe import review_selected_media
+            def hls_review(selected,exclusions):
+                with owner_iptv_scope(selected["url"],exclusions,{selected["url"]}):
+                    clear_hls_tree(selected["url"])
+                    result=review(selected,exe,set())
+                    clear_hls_tree(selected["url"])
+                    return result
+            from urllib.parse import urlsplit
+            protocol="dash" if urlsplit(url).path.lower().endswith(".mpd") else "hls"
+            measured=review_selected_media(row,blocked,protocol=protocol,review_hls=hls_review)
+            if protocol=="dash":
+                # Independent track decode is not synchronized AV acceptance.
+                continue
             measured.update(row,encryption_status="CLEAR",encryption_evidence_verified=True,encryption_url_sha256=digest)
             if verified(measured,blocked):
                 rows.append(measured)

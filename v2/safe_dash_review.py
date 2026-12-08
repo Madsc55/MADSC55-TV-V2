@@ -144,6 +144,8 @@ def review_dash(url, blocked, *, read=fetch_complete, runner=subprocess.run, sec
     if blocked is None:
         raise ValueError("Authenticated exclusions required")
     same_origin(url,url,blocked)
+    if type(seconds) is not int or not 1<=seconds<=60:
+        raise ValueError("Invalid sample duration")
     plan = plan_mpd(read(url,MAX_MPD),url,blocked)
     budget = MAX_TOTAL
     evidence = {}

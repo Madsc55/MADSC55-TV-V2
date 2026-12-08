@@ -742,3 +742,7 @@ Paket 7: OWNER main-only workflow_dispatch, iki şifreli base64 arşiv ve bağı
 Paket 8: güvenli HLS/yerel FFmpeg üç tur, ASR/OCR/WebVTT gözlem bağlantısı, fps ölçümü, kanıtlı kalite planı ve TVG-ID önerisi ile relay yetki önkoşulu eklendi. DASH canlı decode, tüm üretim yolları, fiziksel promotion/arşiv/relay ve gerçek kabul açık. Paket 7 canlı kabulü tamamlanmadı; zamanlama kapalı.
 
 Paket 9: #1178 iki kapı PASS ile MAIN 02a4a6231a3bc385a4d48a2344b9a86af5d1ee4f. İBO cihaz kanıtı doğrulama, saatlik hazırlık (cron kapalı), izole kesinti/restore ve #905 kanıt şablonu eklendi. Gerçek cihaz, harici restore ve 89 madde nihai kabulü açık. DEVAM_NOTU.md tam içerik erişimi kesildiğinden korunmuştur.
+
+## 2026-12-08 — Package 6 PR #1192
+
+Code integration and offline fixtures submitted; exact-head CI and individual technical evidence pending. No 1–62 completion assertion. Section 2 remains locked. DEVAM_NOTU.md is not rewritten from a truncated read.

@@ -40,6 +40,11 @@ def validate_bundle(files, expected_sha, *, expected_parts=None):
     manifest = json.loads(files[PARTS+"manifest.json"])
     if manifest.get("version") != 1 or not count:
         raise ValueError("Invalid parts manifest version")
+    auth=json.loads(files[AUTH])
+    if not isinstance(auth,dict) or set(auth)!={"operation","request","channels","base_sha256","result_sha256"} or auth["operation"] not in {"add","metadata","move","rename","reorder","remove","copy","category"} or not isinstance(auth["request"],str) or len(auth["request"].strip())<12 or not isinstance(auth["channels"],list) or not 1<=len(auth["channels"])<=2500 or any(not isinstance(n,str) or not n.strip() for n in auth["channels"]):
+        raise ValueError("Invalid bundle authorization")
+    if auth["base_sha256"]==auth["result_sha256"]:
+        raise ValueError("No-change bundle")
     return verify_payloads(files,expected_sha)
 
 def materialize_bundle(output, files, expected_sha, *, expected_parts=None):
