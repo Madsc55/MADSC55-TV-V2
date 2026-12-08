@@ -18,6 +18,13 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+import sys
+
+# Direct script and legacy Stage 2 imports also need the repository package.
+# Resolve from this file, not from the caller's working directory.
+_REPO_ROOT = str(pathlib.Path(__file__).resolve().parents[1])
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
 from stream_probe import probe, verify_decoded_av
 from v2.shared_url_identity import normalized_url, url_hashes
 from v2.clear_stream_policy import manifest_status
