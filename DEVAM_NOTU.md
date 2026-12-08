@@ -1748,3 +1748,8 @@ Paket 1–5 kod ve çevrimdışı test altyapısı main dalında; Paket 6 PR #11
 - 🟡 **22/62 Canlı Ortam Kabulü Bekliyor** — 13–27, 46–49, 52–54.
 - Doğrulanan paket PR'ları: #1170, #1171, #1172, #1173, #1174, #1192, #1194, #1195; #1195 main `4498b459ff5ac4a7555f3b5e63aa7123ed9a2194`, Offline CI 48162011795, Production Security Gate 48162011783 PASS.
 - Bu sınıflandırma bağımsız madde bazlı teknik kapanış veya yalnızca canlı kabul kaldığının kanıtı değildir; mevcut teknik açık durumları korunur. Legacy statik CLI denetimi tüm çağrılabilir üretim yollarını kanıtlamaz. Bölüm 2, kanal araması, yayın taraması ve saatlik otomasyon kapalı; playlist değişmedi.
+
+
+## OWNER — 89 madde + dört issue kanıt ayrımı (toplu kurulum)
+
+Her madde için `kod_kaniti`, `test_kaniti`, `uretim_kaniti`, `kabul_kaniti` alanları state.json içindeki `owner_system_first_plan_20261208.items` ve `issue_evidence` altında tutulur. Boş değer bağımsız kanıtın bu kayıtta kurulmadığını belirtir; eski kanıtlar ve durumlar korunur. Paket CI geçmişi tekil teknik kabul değildir. #880, #693, #853, #905 aynı dört alanla izlenir. Kanal araması, yayın ve mevcut kanal testi, playlist/arşiv yazımı, saatlik otomasyon ve Bölüm 2 kapalı; EPG iptal. Yeni PR testleri doğrulanmadan PASS kaydedilmez.
