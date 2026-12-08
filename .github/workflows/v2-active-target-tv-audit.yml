@@ -7,8 +7,9 @@ on:
         required: true
         type: string
       playlist_sha256:
-        description: 'Exact canonical playlist SHA-256'
+        description: 'Exact canonical playlist SHA-256 (leave default for current revision)'
         required: true
+        default: 'd306fec4e7d9ea2740f61390c49ab7e62b4ce0501208981f7943de1f100346f4'
         type: string
 permissions:
   contents: read
