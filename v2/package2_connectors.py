@@ -9,7 +9,7 @@ from v2.discovery_provider_requests import http_error_details, provider_rate_lim
 from v2.shared_url_identity import normalized_url
 
 CONFIG = Path(__file__).parent / "config/package2_connectors.json"
-LIMIT = 2_000_000
+LIMIT = 25_000_000
 
 
 def registry():
@@ -78,7 +78,7 @@ def approved_catalogue_hints(provider, url, text, live_text, scope, blocked_hash
     if not allowed_source(provider, url) or blocked_hashes is None:
         raise ValueError("Approved source and authenticated exclusion index required")
     parse_inventory(text)
-    candidates, _ = candidate_pool([(provider, text)], live_text, {provider: scope})
+    candidates, _ = candidate_pool([(provider, text)], live_text, {provider: scope}, blocked=blocked_hashes)
     return [row for row in candidates if not (url_hashes(row["url"]) & blocked_hashes)]
 
 

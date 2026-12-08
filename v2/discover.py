@@ -29,6 +29,7 @@ LIVE = ROOT / "MADSC55_TV_IBO_CALISANLAR_TEST.m3u8"
 SOURCES = pathlib.Path(__file__).parent / "config" / "sources.json"
 OUTPUT = ROOT / "v2" / "reports" / "candidates.json"
 DYNAMIC = ROOT / "v2" / "reports" / "github-source-discovery.json"
+BACKUPS = ROOT / "YEDEKLER_PLAYLISTESI.m3u8"
 MAX_BYTES = 25_000_000
 HLS_MANIFEST = re.compile(r"(?m)^[ \t]*#EXT-X-(?:TARGETDURATION|MEDIA-SEQUENCE|STREAM-INF|I-FRAME-STREAM-INF|PART-INF):")
 
@@ -204,9 +205,13 @@ def excluded_claim(entry):
     return entry.get("policy_excluded") is True or excluded_metadata({**entry, "categories": entry.get("group", "")})
 
 
-def candidate_pool(source_texts, live_text, scopes, *, blocked=frozenset()):
+def candidate_pool(source_texts, live_text, scopes, *, blocked=frozenset(), backup_text=None):
     """One read-only pool; conflicting claims never inherit first-source authority."""
+    if blocked is None:
+        raise ValueError("Missing authenticated exclusion index")
     existing = {normalized_url(e["url"]) for e in entries(live_text)}
+    if backup_text is not None:
+        existing.update(normalized_url(e["url"]) for e in entries(backup_text))
     by_url = defaultdict(list)
     for source, content in source_texts:
         for entry in entries(content):
@@ -301,6 +306,11 @@ def main():
                                        args.dedup_archive.read_bytes(),
                                        os.environ.get("V2_ARCHIVE_PASSPHRASE"))
     live = LIVE.read_text(encoding="utf-8-sig")
+    backup_text = None
+    if not args.offline:
+        from v2.secure_archive import _read_regular_bounded
+        backup_text = _read_regular_bounded(BACKUPS, MAX_BYTES).decode("utf-8-sig")
+        parse_inventory(backup_text)  # Missing or malformed backup stops before network I/O.
     sources = json.loads(SOURCES.read_text(encoding="utf-8"))["sources"]
     if DYNAMIC.exists() and not local:
         try:
@@ -345,7 +355,7 @@ def main():
             raise SystemExit("Snapshot blocked: source-loss regression requires review")
     if args.snapshot_output and (errors or not loaded):
         raise SystemExit("Snapshot incomplete: no successful full source set; refusing private snapshot output")
-    pool, source_claims = candidate_pool(loaded, live, scopes, blocked=blocked)
+    pool, source_claims = candidate_pool(loaded, live, scopes, blocked=blocked, backup_text=backup_text)
     if args.snapshot_output:
         private = ROOT / "v2/reports/private-playback-snapshot.json"
         private.parent.mkdir(parents=True, exist_ok=True)

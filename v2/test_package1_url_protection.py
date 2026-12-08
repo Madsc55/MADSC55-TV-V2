@@ -162,5 +162,33 @@ class PackageOneURLProtection(unittest.TestCase):
             apply({"records_hex": ["00"]})
 
 
+    def test_backup_pool_exclusion_preserves_distinct_alternatives(self):
+        from v2.discover import candidate_pool
+        def catalogue(url):
+            return '#EXTM3U\n#EXTINF:-1 tvg-country="TR",TEST TV\n'+url+'\n'
+        backup=catalogue("https://example.invalid/a")
+        candidate=catalogue("https://EXAMPLE.INVALID:443/a")+catalogue("https://example.invalid/a?program=2")
+        rows,_=candidate_pool([("fixture",candidate)],"#EXTM3U\n",{"fixture":"TR"},backup_text=backup)
+        self.assertEqual([r["url"] for r in rows],["https://example.invalid/a?program=2"])
+        with self.assertRaises(ValueError):
+            candidate_pool([], "#EXTM3U\n", {}, blocked=None)
+
+    def test_online_backup_failure_precedes_source_requests(self):
+        from unittest.mock import patch
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from v2 import discover
+        with TemporaryDirectory() as work:
+            root=Path(work)
+            main=root/"main.m3u"
+            main.write_text("#EXTM3U\n")
+            a,b=root/"a.enc",root/"b.enc"
+            a.write_bytes(b"fixture")
+            b.write_bytes(b"fixture")
+            with patch.object(discover,"LIVE",main), patch.object(discover,"BACKUPS",root/"missing.m3u"), patch("v2.package_a_transaction.authenticated_blocks",return_value=set()), patch.object(discover,"read_source",side_effect=AssertionError("network")), patch("sys.argv",["discover","--deleted-broken-archive",str(a),"--dedup-archive",str(b)]):
+                with self.assertRaises((OSError,ValueError)):
+                    discover.main()
+
+
 if __name__ == "__main__":
     unittest.main()
