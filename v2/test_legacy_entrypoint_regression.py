@@ -27,6 +27,7 @@ REVIEW_ONLY = {
         "discovery_34_integrate", "discovery_archive_readiness",
         "discovery_metadata_queue", "rediscover_historical_candidates",
         "package7_manual_discovery", "source_setup_metadata_search",
+        "restore_discovery_queue",  # Existing encrypted artifact retrieval, not discovery.
     )
 }
 
