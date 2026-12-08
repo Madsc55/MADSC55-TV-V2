@@ -240,7 +240,7 @@ class FederatedM3UDiscoveryTests(unittest.TestCase):
         ]
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            with (patch.object(discovery, "ROOT", root),
+            with (patch("v2.package7_manual_discovery.require_owner_context"), patch.object(discovery, "ROOT", root),
                   patch.object(discovery, "discover_provider", side_effect=reports) as discover):
                 with self.assertRaises(SystemExit) as failed:
                     discovery.main()
