@@ -6,163 +6,190 @@
       "id": "iptv-org",
       "kind": "m3u",
       "url": "https://iptv-org.github.io/iptv/index.m3u",
-      "scope": "world"
+      "scope": "world",
+      "connector": "iptv-org"
     },
     {
       "id": "iptv-org-tr",
       "kind": "m3u",
       "url": "https://iptv-org.github.io/iptv/countries/tr.m3u",
-      "scope": "TR"
+      "scope": "TR",
+      "connector": "iptv-org"
     },
     {
       "id": "iptv-org-se",
       "kind": "m3u",
       "url": "https://iptv-org.github.io/iptv/countries/se.m3u",
-      "scope": "SE"
+      "scope": "SE",
+      "connector": "iptv-org"
     },
     {
       "id": "free-tv-independent",
       "kind": "m3u",
       "url": "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8",
-      "scope": "world"
+      "scope": "world",
+      "connector": "github-raw"
     },
     {
       "id": "turkiye-community-independent",
       "kind": "m3u",
       "url": "https://raw.githubusercontent.com/omerdenizhan/IPTV-M3U/refs/heads/main/m3u/turkiye.m3u",
-      "scope": "TR"
+      "scope": "TR",
+      "connector": "github-raw"
     },
     {
       "id": "hayatiptv-tr",
       "kind": "m3u",
       "url": "https://raw.githubusercontent.com/discevisita/hayatiptv/master/TRDECesitlikanallar.m3u",
-      "scope": "TR"
+      "scope": "TR",
+      "connector": "github-raw"
     },
     {
       "id": "akan1970-newlisttr",
       "kind": "m3u",
       "url": "https://gist.githubusercontent.com/akan1970/040f6a07995df715c74ef1268b57c92d/raw/4f491cf9bd165340f4008c64dea263d119542eeb/NewlistTR.m3u",
-      "scope": "TR"
+      "scope": "TR",
+      "connector": "githubusercontent"
     },
     {
       "id": "dearbulut-tr",
       "kind": "m3u",
       "url": "https://dearbulut.github.io/iptv/playlists/country/tr.m3u",
-      "scope": "TR"
+      "scope": "TR",
+      "connector": "github-pages"
     },
     {
       "id": "dearbulut-online",
       "kind": "m3u",
       "url": "https://dearbulut.github.io/iptv/playlists/online.m3u",
-      "scope": "TR"
+      "scope": "TR",
+      "connector": "github-pages"
     },
     {
       "id": "omerdenizhan-iptv-org-tr",
       "kind": "m3u",
       "url": "https://raw.githubusercontent.com/omerdenizhan/IPTV-M3U/main/m3u/turkiye-iptv-org.m3u",
-      "scope": "TR"
+      "scope": "TR",
+      "connector": "github-raw"
     },
     {
       "id": "hayatiptv-tr-master",
       "kind": "m3u",
       "url": "https://raw.githubusercontent.com/hayatiptv/iptv/master/TRDECesitlikanallar.m3u",
-      "scope": "TR"
+      "scope": "TR",
+      "connector": "github-raw"
     },
     {
       "id": "sayatsirinoglu-tr",
       "kind": "m3u",
       "url": "https://raw.githubusercontent.com/sayatsirinoglu/IPTV-List/main/tr.m3u",
-      "scope": "TR"
+      "scope": "TR",
+      "connector": "github-raw"
     },
     {
       "id": "iptv-turk-tr",
       "kind": "m3u",
       "url": "https://raw.githubusercontent.com/iptv-turk-tr/iptv/main/list.m3u",
-      "scope": "TR"
+      "scope": "TR",
+      "connector": "github-raw"
     },
     {
       "id": "discevisita-tr",
       "kind": "m3u",
       "url": "https://raw.githubusercontent.com/discevisita/iptv/main/tr.m3u",
-      "scope": "TR"
+      "scope": "TR",
+      "connector": "github-raw"
     },
     {
       "id": "qazim-turk",
       "kind": "m3u",
       "url": "https://qazim.github.io/IPTV/TurkAzeri.m3u",
-      "scope": "TR"
+      "scope": "TR",
+      "connector": "github-pages"
     },
     {
       "id": "iptv-org-tr-streams",
       "kind": "m3u",
       "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/tr.m3u",
-      "scope": "TR"
+      "scope": "TR",
+      "connector": "github-raw"
     },
     {
       "id": "iptv-org-az",
       "kind": "m3u",
       "url": "https://iptv-org.github.io/iptv/countries/az.m3u",
-      "scope": "AZ"
+      "scope": "AZ",
+      "connector": "iptv-org"
     },
     {
       "id": "iptv-org-aze-language",
       "kind": "m3u",
       "url": "https://iptv-org.github.io/iptv/languages/aze.m3u",
-      "scope": "AZ"
+      "scope": "AZ",
+      "connector": "iptv-org"
     },
     {
       "id": "iptv-org-az-streams",
       "kind": "m3u",
       "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/az.m3u",
-      "scope": "AZ"
+      "scope": "AZ",
+      "connector": "github-raw"
     },
     {
       "id": "iptv-org-tur-language",
       "kind": "m3u",
       "url": "https://iptv-org.github.io/iptv/languages/tur.m3u",
-      "scope": "TR"
+      "scope": "TR",
+      "connector": "iptv-org"
     },
     {
       "id": "iptv-org-region-asia",
       "kind": "m3u",
       "url": "https://iptv-org.github.io/iptv/regions/asia.m3u",
-      "scope": "world"
+      "scope": "world",
+      "connector": "iptv-org"
     },
     {
       "id": "iptv-org-region-europe",
       "kind": "m3u",
       "url": "https://iptv-org.github.io/iptv/regions/eur.m3u",
-      "scope": "world"
+      "scope": "world",
+      "connector": "iptv-org"
     },
     {
       "id": "turktv-itasli-archive",
       "kind": "m3u",
       "url": "https://itasli.github.io/TURKTV/index.m3u",
-      "scope": "TR"
+      "scope": "TR",
+      "connector": "github-pages"
     },
     {
       "id": "iptv-org-gitlab-tur",
       "kind": "m3u",
       "url": "https://iptv-org.gitlab.io/iptv/languages/tur.m3u",
-      "scope": "TR"
+      "scope": "TR",
+      "connector": "gitlab-pages"
     },
     {
       "id": "iptv-org-gitlab-tr",
       "kind": "m3u",
       "url": "https://iptv-org.gitlab.io/iptv/countries/tr.m3u",
-      "scope": "TR"
+      "scope": "TR",
+      "connector": "gitlab-pages"
     },
     {
       "id": "dearbulut-all-candidates",
       "kind": "m3u",
       "url": "https://dearbulut.github.io/iptv/playlists/index.m3u",
-      "scope": "world"
+      "scope": "world",
+      "connector": "github-pages"
     },
     {
       "id": "dearbulut-best-ranked",
       "kind": "m3u",
       "url": "https://dearbulut.github.io/iptv/playlists/best.m3u",
-      "scope": "world"
+      "scope": "world",
+      "connector": "github-pages"
     },
     {
       "id": "onureroz-turk-index",
@@ -192,19 +219,22 @@
       "id": "iptv-org-region-americas",
       "kind": "m3u",
       "url": "https://iptv-org.github.io/iptv/regions/amer.m3u",
-      "scope": "world"
+      "scope": "world",
+      "connector": "iptv-org"
     },
     {
       "id": "iptv-org-region-africa",
       "kind": "m3u",
       "url": "https://iptv-org.github.io/iptv/regions/afr.m3u",
-      "scope": "world"
+      "scope": "world",
+      "connector": "iptv-org"
     },
     {
       "id": "iptv-org-region-oceania",
       "kind": "m3u",
       "url": "https://iptv-org.github.io/iptv/regions/oce.m3u",
-      "scope": "world"
+      "scope": "world",
+      "connector": "iptv-org"
     }
   ],
   "discovery_groups": [
