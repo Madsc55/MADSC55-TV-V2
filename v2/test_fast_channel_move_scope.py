@@ -57,7 +57,11 @@ class FastMoveScopeTests(unittest.TestCase):
             "      - name: Ensure FFmpeg is available for real local decoded-media regression"
         )[1].split("      - name: Issue 497 targeted uncertain retry", 1)[0]
         self.assertIn("if: steps.move_scope.outputs.eligible != 'true'", section)
-        self.assertNotIn("apt-get update", section)
+        self.assertNotIn("--allow-unauthenticated", section)
+        self.assertNotIn("AllowInsecureRepositories", section)
+        self.assertNotIn("trusted=yes", section)
+        self.assertIn("Pinned release unavailable; using signed Ubuntu packages", section)
+        self.assertIn("timeout --kill-after=15s 1200s sudo", section)
         self.assertIn("for attempt in 1 2 3; do", section)
         self.assertIn("timeout --kill-after=15s 240s sudo", section)
         self.assertIn("Acquire::Retries=2", section)
@@ -69,8 +73,10 @@ class FastMoveScopeTests(unittest.TestCase):
         self.assertIn("tesseract-ocr", section)
         self.assertIn("sha256sum -c -", section)
         self.assertIn(
-            "17cf42701de208afbf8de9ae4cd016122c875d95beedc6c4b37894d35a523063",
+            "b979d3dc0e574da03186e30704e220a12118ea631adb5cdaf5f26704c9c3a019",
             section)
+        self.assertIn("autobuild-2026-12-08-12-40/ffmpeg-n8.1.4-6-gb017be31ff-linux64-gpl-8.1.tar.xz", section)
+        self.assertLess(section.index("sha256sum -c -"), section.index("tar -xJf"))
         self.assertIn("drawtext", section)
         self.assertIn("tesseract --list-langs", section)
         self.assertIn("grep -Fxq tur", section)
