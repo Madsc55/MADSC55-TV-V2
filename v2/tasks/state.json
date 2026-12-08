@@ -4355,5 +4355,35 @@
       "DEDUP_ARCHIVE_SHA256",
       "V2_ARCHIVE_PASSPHRASE"
     ]
+  },
+  "section2_package8_quality_20261208": {
+    "items": [
+      70,
+      71,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77,
+      78,
+      79,
+      80,
+      81,
+      82,
+      83,
+      84
+    ],
+    "status": "partial_offline_implementation",
+    "shared_review_adapter": true,
+    "three_rounds": true,
+    "local_language_measurement": true,
+    "fps_measured": true,
+    "quality_plan_only": true,
+    "relay_authorization_preflight": true,
+    "live_media_verified": false,
+    "physical_promotion_integrated": false,
+    "automatic_archive_enabled": false,
+    "scheduler_enabled": false
   }
 }

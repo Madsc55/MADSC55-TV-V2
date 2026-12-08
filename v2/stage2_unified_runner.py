@@ -304,7 +304,14 @@ def local_measurement(data,fmt):
             bitrate=packet_video_bitrate(json.loads(packet.stdout).get("packets",[]))
             if bitrate:
                 method="video_packet_bytes_per_observed_second"
-    return {"width":positive(v.get("width")),"height":positive(v.get("height")),
+    from fractions import Fraction
+    try:
+        fps = float(Fraction(v.get("avg_frame_rate", "0/1")))
+        if not 0 < fps <= 240:
+            fps = 0
+    except (ValueError, TypeError, ZeroDivisionError, OverflowError):
+        fps = 0
+    return {"width":positive(v.get("width")),"height":positive(v.get("height")),"fps":fps,
             "video_bitrate":bitrate,"bitrate_method":method,
             "subtitle_tracks":sum(x.get("codec_type")=="subtitle" for x in streams)}
 
