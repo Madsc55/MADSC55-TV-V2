@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ITEMS = tuple(range(13,28)) + (46,47,48,49,52,53,54)
 FIXED = {
     13: ("github-api",), 14: ("gitlab-runner-diagnostic",), 15: ("codeberg-repository",),
-    16: ("gitea-repository",), 17: ("bitbucket-python-diagnostic",),
+    16: ("gitea-repository","gitea-version-diagnostic"), 17: ("bitbucket-python-diagnostic",),
     18: ("hugging-face-api","launchpad-ubuntu-identity"),
     19: ("gitee","internet-archive"),
     27: ("iptv-org","free-tv","legal-iptv","sphinxroot-iptv"),
@@ -143,17 +143,16 @@ def local_encrypted(root, name, digest, limit=64*1024*1024):
     return found
 
 def secret_archive_evidence(tmp,kind,env):
-    import base64
-    from v2.package5_archive_ibo import MAX_BYTES
+    # Reuse the production decoder, never its discovery entrypoint.
+    from v2.package7_manual_discovery import decode_archive
     if kind not in ("DELETED_BROKEN_ARCHIVE","DEDUP_ARCHIVE"):
         raise ValueError("Unsupported archive")
     if missing(env,(kind+"_B64",kind+"_SHA256","V2_ARCHIVE_PASSPHRASE")):
         raise ValueError("Missing encrypted archive configuration")
-    encoded=env[kind+"_B64"]
     digest=env[kind+"_SHA256"]
-    if len(encoded)>4*((MAX_BYTES+2)//3) or not re.fullmatch(r"[a-f0-9]{64}",digest):
-        raise ValueError("Invalid archive bound or digest")
-    blob=base64.b64decode(encoded,validate=True)
+    if not re.fullmatch(r"[a-f0-9]{64}",digest):
+        raise ValueError("Invalid archive digest")
+    blob=decode_archive(env[kind+"_B64"])
     receipt=restore_independent(kind,blob,tmp/(kind+".enc"),digest,env["V2_ARCHIVE_PASSPHRASE"])
     return {"secret_archive_verified":True,"isolated_restore":receipt["isolated_restore_verified"],
             "external_storage_verified":False,"archive_source":"GITHUB_SECRETS"}
@@ -191,13 +190,17 @@ def run(root, env):
     rows={i:{"status":"BLOCKED","reason":"No independently approved evidence for full item"} for i in ITEMS}
     for item, providers in FIXED.items():
         results={}
+        diagnostics={}
         for provider in providers:
             try:
-                results[provider]=verify(provider)["status"]
+                result=verify(provider)
+                results[provider]=result["status"]
+                if result.get("diagnostic"):
+                    diagnostics[provider]=result["diagnostic"]
             except Exception:
                 results[provider]="READ_FAILED"
         rows[item]={"status":"PARTIAL" if any(v=="METADATA_IDENTITY_OK" for v in results.values()) else "BLOCKED",
-                    "fixed_identity_checks":results,"full_api_acceptance":False}
+                    "fixed_identity_checks":results,"provider_diagnostics":diagnostics,"full_api_acceptance":False}
     raw=(root/"MADSC55_TV_IBO_CALISANLAR_TEST.m3u8").read_bytes()
     try:
         evidence=inventory_evidence(raw,before)
