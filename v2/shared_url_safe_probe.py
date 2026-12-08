@@ -178,6 +178,10 @@ def sample_transport_stream(url, fetch=bounded_get):
         if manifest_status(chunk) == "ENCRYPTED":
             raise SafeFetchError("ENCRYPTED_HLS_UNSUPPORTED")
         if not chunk.lstrip().startswith(b"#EXTM3U"):
+            # DASH is not a local MPEG-TS sample. Do not follow MPD BaseURL or
+            # templates, and never hand a manifest to a network-enabled decoder.
+            if chunk.lstrip().startswith(b"<") or b"<MPD" in chunk[:4096]:
+                raise SafeFetchError("XML_OR_DASH_UNSUPPORTED")
             return chunk
         if len(chunk) > MAX_MANIFEST:
             raise SafeFetchError("HLS_MANIFEST_TOO_LARGE")
