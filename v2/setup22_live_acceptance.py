@@ -105,6 +105,68 @@ def inventory_evidence(raw, integrity):
         "distinct_stream_id_collision_groups":sum(len(v)>1 for v in ids.values()),
         "missing_tvg_id_records":empty,"ambiguous_records":ambiguous,"packages":packages}
 
+# Fixed local locations only; no recursive discovery or arbitrary path input.
+LOCAL_DIRS=("", "v2", "v2/archives", "v2/private", "archives", "private")
+
+def local_encrypted(root, name, digest, limit=64*1024*1024):
+    import stat
+    if name not in ("DELETED_BROKEN_ARCHIVE.enc","DEDUP_ARCHIVE.enc","AUTHORIZED_TURKISH_VAULT.enc"):
+        raise ValueError("Unregistered encrypted input")
+    if not re.fullmatch(r"[a-f0-9]{64}",digest or ""):
+        raise ValueError("Independent pinned digest required")
+    root=Path(root)
+    candidates=[]
+    for directory in LOCAL_DIRS:
+        path=root/directory/name
+        if any(p.is_symlink() for p in (path,*path.parents)):
+            raise ValueError("Symlink encrypted input")
+        if path.exists():
+            candidates.append(path)
+    if not candidates:
+        raise FileNotFoundError("No approved local encrypted file")
+    found=None
+    for path in candidates:
+        fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
+        try:
+            info=os.fstat(fd)
+            if not stat.S_ISREG(info.st_mode) or not 0<info.st_size<=limit:
+                raise ValueError("Invalid encrypted input")
+            with os.fdopen(fd,"rb",closefd=False) as stream:
+                raw=stream.read(limit+1)
+            if len(raw)!=info.st_size or hashlib.sha256(raw).hexdigest()!=digest:
+                raise ValueError("Local digest mismatch")
+            if found is not None and found!=raw:
+                raise ValueError("Conflicting local encrypted files")
+            found=raw
+        finally:
+            os.close(fd)
+    return found
+
+def local_archive_evidence(root,tmp,kind,env):
+    digest=env.get(kind+"_SHA256","")
+    secret=env.get("V2_ARCHIVE_PASSPHRASE","")
+    if not secret:
+        raise ValueError("Missing archive key")
+    blob=local_encrypted(root,kind+".enc",digest)
+    receipt=restore_independent(kind,blob,tmp/(kind+".enc"),digest,secret)
+    return {"local_restore_verified":receipt["isolated_restore_verified"],
+            "external_storage_verified":False}
+
+def local_vault_evidence(root,tmp,env):
+    digest=env.get("V2_AUTHORIZED_VAULT_SHA256","")
+    key=env.get("V2_AUTHORIZED_VAULT_FERNET_KEY","")
+    if not key:
+        raise ValueError("Missing vault key")
+    blob=local_encrypted(root,"AUTHORIZED_TURKISH_VAULT.enc",digest)
+    paths=(tmp/"local-vault-source.enc",tmp/"local-vault-copy.enc")
+    for path in paths:
+        with path.open("xb") as stream:
+            os.fchmod(stream.fileno(),0o600)
+            stream.write(blob)
+    receipt=verify_retrieved_vault(*paths,digest,key)
+    return {"local_restore_verified":receipt["isolated_restore_contents_identical"],
+            "external_storage_verified":False}
+
 def run(root, env):
     root=Path(root)
     require_manual(env,json.loads((root/"v2/tasks/state.json").read_text()))
@@ -176,6 +238,17 @@ def run(root, env):
             rows[48]={"status":"VERIFIED","isolated_restore":True,"versioned_s3_readback_verified":True}
         except Exception as error:
             rows[48]["diagnostic"]=diagnostic(error)
+        # A local cryptographic restore is useful evidence, not S3/provider proof.
+        for item,kind in ((46,"DELETED_BROKEN_ARCHIVE"),(47,"DEDUP_ARCHIVE"),(48,"AUTHORIZED_TURKISH_VAULT")):
+            if rows[item]["status"]=="VERIFIED":
+                continue
+            try:
+                with tempfile.TemporaryDirectory(prefix="local-archive-",dir=tmp) as local:
+                    evidence=(local_vault_evidence(root,Path(local),env) if item==48
+                              else local_archive_evidence(root,Path(local),kind,env))
+                rows[item].update(evidence,status="PARTIAL",reason="Local cryptographic restore verified; external acceptance pending")
+            except Exception as error:
+                rows[item]["local_diagnostic"]=diagnostic(error)
         # Device observation must come from an actual device. A runner cannot
         # manufacture evidence of cache behavior or favorite interaction.
         try:
