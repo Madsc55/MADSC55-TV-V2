@@ -72,6 +72,7 @@ class DiscoveryOutputTests(unittest.TestCase):
             config = pathlib.Path(temp) / "sources.json"
             config.write_text('{"sources": []}', encoding="utf-8")
             with (
+                patch("v2.package7_manual_discovery.require_owner_context"),
                 patch.object(discovery, "OUT", report),
                 patch.object(discovery, "CONFIG", config),
                 patch.object(discovery, "QUERIES", []),
@@ -102,7 +103,7 @@ class DiscoveryOutputTests(unittest.TestCase):
             report = pathlib.Path(temp) / "github-source-discovery.json"
             config = pathlib.Path(temp) / "sources.json"
             config.write_text('{"sources": []}', encoding="utf-8")
-            with (patch.object(discovery, "OUT", report),
+            with (patch("v2.package7_manual_discovery.require_owner_context"), patch.object(discovery, "OUT", report),
                   patch.object(discovery, "CONFIG", config),
                   patch.object(discovery, "QUERIES", ["tr"]),
                   patch.object(discovery, "api", side_effect=api),

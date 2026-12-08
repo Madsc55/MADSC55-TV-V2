@@ -97,6 +97,10 @@ def discover_gists(api_fn=api, fetch_fn=fetch, configured_urls=None):
 
 
 def main(argv=()):
+    from v2.package7_manual_discovery import require_owner_context
+    import os
+    from pathlib import Path
+    require_owner_context(os.environ, json.loads((Path(__file__).resolve().parent / "tasks/state.json").read_text(encoding="utf-8")))
     import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument("--skip-gists", action="store_true", help="Gists already checked separately by the caller")

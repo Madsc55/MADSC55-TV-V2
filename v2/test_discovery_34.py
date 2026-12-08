@@ -75,7 +75,7 @@ class Discovery34Tests(unittest.TestCase):
             output = Path(directory) / "candidates.json"
             with patch.object(discovery_34, "fetch_json", side_effect=fake_fetch), \
                  patch.object(discovery_34.time, "sleep", return_value=None), \
-                 patch("prescan_readiness_gate.inspect", return_value={"ready": True}), \
+                 patch("prescan_readiness_gate.inspect", return_value={"ready": True}), patch("v2.package7_manual_discovery.require_owner_context"), \
                  patch("sys.argv", ["discovery_34.py", "--network", "--output", str(output)]):
                 with self.assertRaises(SystemExit) as exit_result:
                     discovery_34.main()
@@ -107,7 +107,7 @@ class Discovery34Tests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "candidates.json"
             with patch.object(discovery_34, "fetch_json", side_effect=fake_fetch), \
-                 patch("prescan_readiness_gate.inspect", return_value={"ready": True}), \
+                 patch("prescan_readiness_gate.inspect", return_value={"ready": True}), patch("v2.package7_manual_discovery.require_owner_context"), \
                  patch("sys.argv", ["discovery_34.py", "--network", "--output", str(output)]):
                 with self.assertRaises(SystemExit) as exit_result:
                     discovery_34.main()
@@ -145,7 +145,7 @@ class Discovery34Tests(unittest.TestCase):
                             [] if "gitlab.com" in url else {"data": []})
                 output = Path(directory) / "candidates.json"
                 with patch.object(discovery_34, "fetch_json", side_effect=fake_fetch), \
-                     patch("prescan_readiness_gate.inspect", return_value={"ready": True}), \
+                     patch("prescan_readiness_gate.inspect", return_value={"ready": True}), patch("v2.package7_manual_discovery.require_owner_context"), \
                      patch("sys.argv", ["discovery_34.py", "--network", "--output", str(output)]):
                     with self.assertRaises(SystemExit) as result:
                         discovery_34.main()
@@ -185,7 +185,7 @@ class Discovery34Tests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "candidates.json"
             with patch.object(discovery_34, "fetch_json", side_effect=fake_fetch), \
-                 patch("prescan_readiness_gate.inspect", return_value={"ready": True}), \
+                 patch("prescan_readiness_gate.inspect", return_value={"ready": True}), patch("v2.package7_manual_discovery.require_owner_context"), \
                  patch("sys.argv", ["discovery_34.py", "--network", "--output", str(output)]):
                 with self.assertRaises(SystemExit) as result:
                     discovery_34.main()
@@ -361,7 +361,7 @@ class Discovery34Tests(unittest.TestCase):
             original = Path(directory) / "original.json"
             output = Path(directory) / "resumed.json"
             options = ["discovery_34.py", "--network"]
-            with patch("prescan_readiness_gate.inspect", return_value={"ready": True}):
+            with patch("prescan_readiness_gate.inspect", return_value={"ready": True}), patch("v2.package7_manual_discovery.require_owner_context"):
                 with (patch.object(sys, "argv", options + ["--output", str(original)]),
                       patch.object(discovery_34, "fetch_with_retry", side_effect=first_fetch)):
                     with self.assertRaises(SystemExit) as failed:
@@ -399,7 +399,7 @@ class Discovery34Tests(unittest.TestCase):
             original = Path(directory) / "original.json"
             output = Path(directory) / "resumed.json"
             options = ["discovery_34.py", "--network"]
-            with (patch("prescan_readiness_gate.inspect", return_value={"ready": True}),
+            with (patch("prescan_readiness_gate.inspect", return_value={"ready": True}), patch("v2.package7_manual_discovery.require_owner_context"),
                   patch.object(discovery_34.time, "time", return_value=1000)):
                 with (patch.object(sys, "argv", options + ["--output", str(original)]),
                       patch.object(discovery_34, "fetch_with_retry", side_effect=first_fetch)):

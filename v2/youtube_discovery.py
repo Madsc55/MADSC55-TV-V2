@@ -135,6 +135,10 @@ def verify(item):
     return verify_detailed(item)[0]
 
 def main():
+    from v2.package7_manual_discovery import require_owner_context
+    import os
+    from pathlib import Path
+    require_owner_context(os.environ, json.loads((Path(__file__).resolve().parent / "tasks/state.json").read_text(encoding="utf-8")))
     if not shutil.which("yt-dlp"):
         raise SystemExit("yt-dlp required")
     results, errors, seen = [], [], set()
