@@ -4384,6 +4384,31 @@
     "live_media_verified": false,
     "physical_promotion_integrated": false,
     "automatic_archive_enabled": false,
-    "scheduler_enabled": false
+    "scheduler_enabled": false,
+    "merged_pr": 1178,
+    "merge_sha": "02a4a6231a3bc385a4d48a2344b9a86af5d1ee4f",
+    "required_workflow_runs": [
+      48075757073,
+      48075757452
+    ]
+  },
+  "section2_package9_final_acceptance_20261208": {
+    "items": [
+      85,
+      86,
+      87,
+      88,
+      89
+    ],
+    "status": "partial_offline_implementation",
+    "device_evidence_validation": true,
+    "hourly_readiness": true,
+    "isolated_interruption_restore": true,
+    "issue905_template": true,
+    "production_accepted": false,
+    "real_device_verified": false,
+    "external_restore_verified": false,
+    "scheduler_enabled": false,
+    "issue_closed": false
   }
 }
