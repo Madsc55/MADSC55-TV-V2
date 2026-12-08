@@ -24,10 +24,21 @@ class PublicationTransactionTests(unittest.TestCase):
         deleted, dedup = (encrypt(json.dumps({"schema": schema, "entries": {}}).encode(), secret)
                           for schema in (1, SCHEMA))
         with patch("v2.block3_publish_transaction.prepare_publication",return_value={"added":0}):
-            self.assertEqual(publish(b"x", [], checksum(b"x"), None, c,
+            raw=b"#EXTM3U\n#EXTINF:-1,Main\nhttps://example.invalid/main\n"
+            self.assertEqual(publish(raw, [], checksum(raw), None, c,
                                      deleted=deleted, dedup=dedup, secret=secret, backup_raw=b'#EXTM3U\n#EXTINF:-1,Fixture\nhttps://example.invalid/backup\n')["status"], "NO_CHANGE")
         c.open_proposal.assert_not_called()
 
+
+    def test_malformed_main_stops_before_proposal(self):
+        c=Mock()
+        secret="local-regression-archives-only"
+        deleted,dedup=(encrypt(json.dumps({"schema":schema,"entries":{}}).encode(),secret) for schema in (1,SCHEMA))
+        with patch("v2.block3_publish_transaction.prepare_publication") as prepare:
+            with self.assertRaises(ValueError):
+                publish(b"x",[],checksum(b"x"),None,c,deleted=deleted,dedup=dedup,secret=secret,backup_raw=b"#EXTM3U\n#EXTINF:-1,Backup\nhttps://example.invalid/backup\n")
+            prepare.assert_not_called()
+        c.open_proposal.assert_not_called()
 
     def test_missing_archive_stops_before_proposal_or_connector(self):
         c = Mock()
