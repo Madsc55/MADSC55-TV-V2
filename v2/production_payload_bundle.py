@@ -48,10 +48,15 @@ def materialize_bundle(output, files, expected_sha, *, expected_parts=None):
     if any(p.is_symlink() for p in (output,*output.parents)):
         raise ValueError("Unsafe output path")
     output.mkdir(mode=0o700,parents=False,exist_ok=False)
-    for name,data in files.items():
-        atomic_write(output/name,data)
-    if load_bundle(output,expected_sha,expected_parts=expected_parts)!=files:
-        raise ValueError("Proposal readback mismatch")
+    try:
+        for name,data in files.items():
+            atomic_write(output/name,data)
+        if load_bundle(output,expected_sha,expected_parts=expected_parts)!=files:
+            raise ValueError("Proposal readback mismatch")
+    except Exception:
+        import shutil
+        shutil.rmtree(output)
+        raise
 
 def load_bundle(output, expected_sha, *, expected_parts=None):
     output=Path(output)

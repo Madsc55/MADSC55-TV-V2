@@ -111,3 +111,38 @@ def review_setup(state):
     open_ids = [r["id"] for r in rows if r["id"] <= 62 and r["status"] != "completed"]
     return {"open_ids": open_ids, "setup_complete": not open_ids,
             "section2_enabled": False, "production_accepted": False}
+
+
+def guarded_inventory_candidates(rows,raw,backup_raw,*,deleted,dedup,secret):
+    """Both production inventories and both archives must be readable before admission."""
+    from v2.discover import parse_inventory
+    if not isinstance(raw,bytes) or not isinstance(backup_raw,bytes):
+        raise ValueError("Both independent inventories required")
+    _,main=parse_inventory(raw.decode("utf-8-sig"))
+    _,backup=parse_inventory(backup_raw.decode("utf-8-sig"))
+    return guarded_candidates(rows,[r["url"] for r in main+backup],deleted=deleted,dedup=dedup,secret=secret)
+
+def merged_setup_readback(root,*,head,runs,expected_playlist_sha,expected_parts=22):
+    """Read-only exact revision acceptance; never treats fixtures as live acceptance."""
+    if not exact_head_checks(head,runs):
+        raise ValueError("Both exact-head checks required")
+    result=playlist_integrity(root,expected_parts=expected_parts)
+    if result["playlist_sha256"]!=expected_playlist_sha:
+        raise ValueError("Unexpected canonical playlist change")
+    state=json.loads((Path(root)/"v2/tasks/state.json").read_text())
+    scope=review_setup(state)
+    return dict(result,head_sha=head,scope=scope,live_acceptance=False)
+
+def review_closure_evidence(state,evidence):
+    """Do not close tasks merely because their implementation PR passed CI."""
+    scope=review_setup(state)
+    if not isinstance(evidence,dict):
+        raise ValueError("Task evidence mapping required")
+    missing=[]
+    for row in state["owner_system_first_plan_20261208"]["items"]:
+        if row["id"]>62:
+            continue
+        proof=evidence.get(str(row["id"]),{})
+        if not isinstance(proof,dict) or proof.get("verified") is not True or not proof.get("refs") or proof.get("scope")!="TECHNICAL_ACCEPTANCE":
+            missing.append(row["id"])
+    return dict(scope,missing_evidence=missing,closure_allowed=not missing and not scope["open_ids"])

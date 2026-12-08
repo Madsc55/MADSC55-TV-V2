@@ -35,7 +35,8 @@ def _check_owner_target(url, parsed):
     if scope is None:
         return
     root, blocked, catalogue_urls = scope
-    if sha256(url.encode()).hexdigest() in blocked:
+    from v2.shared_url_identity import url_hashes
+    if url_hashes(url) & blocked:
         raise SafeFetchError("PROTECTED_URL")
     if parsed.hostname != urlsplit(root).hostname and url not in catalogue_urls:
         raise SafeFetchError("UNVERIFIED_REDIRECT_ORIGIN")

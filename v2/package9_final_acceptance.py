@@ -88,3 +88,10 @@ def common_hourly_preflight(state,report,*,head,runs,archive_verified,device_ver
               and report.get("publication_allowed") is False)
     return dict(receipt,manual_preflight_ready=receipt["manual_preflight_ready"] and complete and locked,
                 requires_explicit_owner_release=True, scheduler_enabled=False)
+
+
+def setup_readiness(root,state,evidence,*,head,runs,expected_playlist_sha):
+    from v2.package6_setup_security import merged_setup_readback,review_closure_evidence
+    readback=merged_setup_readback(root,head=head,runs=runs,expected_playlist_sha=expected_playlist_sha)
+    closure=review_closure_evidence(state,evidence)
+    return {"readback":readback,"closure":closure,"scheduler_enabled":False,"production_accepted":False}

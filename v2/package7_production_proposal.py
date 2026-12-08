@@ -150,7 +150,11 @@ def prepare(root,env):
     blocked=authenticated_blocks(a,b,env["V2_ARCHIVE_PASSPHRASE"])|historical_blocks(root,temp)
     rights=rights_registry(env)
     raw,rows=collect(root,env,blocked,rights,deleted=a,dedup=b)
-    proposal=append_verified(raw,rows,blocked)
+    from v2.package6_setup_security import guarded_inventory_candidates
+    guarded=guarded_inventory_candidates(rows,raw,(root/"YEDEKLER_PLAYLISTESI.m3u8").read_bytes(),deleted=a,dedup=b,secret=env["V2_ARCHIVE_PASSPHRASE"])
+    if guarded!=rows:
+        raise ValueError("Common last-mile admission mismatch")
+    proposal=append_verified(raw,guarded,blocked)
     if proposal:
         result,receipt,_,_=proposal
         files=build_payloads(raw,result,receipt,expected_parts=22)
