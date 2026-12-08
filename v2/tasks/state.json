@@ -4081,5 +4081,30 @@
     ],
     "publisher_logo_byte_verification": true,
     "owner_grammar_regressions": true
+  },
+  "section1_package5_archive_ibo_20261208": {
+    "status": "partial_offline_implementation",
+    "items": [
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55
+    ],
+    "independent_ledger_restore": true,
+    "s3_versioned_connector": true,
+    "historical_hash_reconciliation": true,
+    "favorite_plan": true,
+    "package_2500": true,
+    "live_s3_restore_verified": false,
+    "live_vault_restore_verified": false,
+    "device_verified": false,
+    "production_accepted": false,
+    "section2_enabled": false
   }
 }

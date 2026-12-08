@@ -719,3 +719,8 @@ Paket 1: #1170 main 93bcea26; Offline CI 48048617868 ve Production Security Gate
 #1172 main a1d8fac; Offline CI 48052857385 ve Production Security Gate 48052857327 PASS. Paket 3 bağımsız kaynak/yayıncı kabulü ve eski sağlayıcıların tam bağlantısı açık. Paket 4: OWNER yeni ad normalizasyonu, kategori kaldırma için kayıpsız gizleme yolu, normalize arşiv hash engeli, doğrulanmış logo hazırlığı ve güvenli sohbet komutu preflight bağlantısı eklendi. Gerçek üretim kabulü ve bütün logo kaynaklarının keşif entegrasyonu açık. Playlist ve otomasyon değişmedi, Bölüm 2 kapalı.
 
 #1173: İlk head 4237087 iki zorunlu kapı PASS (48054510552, 48054510443). Türk/Türkî hedef kimliği, bağımsız yayıncı logo kanıtı, SHA-256 ve görüntü biçimi kontrolü ile yeni ad standardı için testler eklendi. OWNER komut grameri kapsam testi eklendi. Yeni head testleri ve canlı üretim kabulü açık; 28–45 tam kapanmadı.
+
+
+### 8 Aralık 2026 — Paket 5 arşiv/İBO altyapısı
+
+46–55: iki arşiv için SHA-256 ve kimlik doğrulamalı ayrı dosyaya restore, sürümlü S3 bağlantı sözleşmesi, eski hash mutabakatı, doğrulanmış alternatif favori kimliği planı ve 2500 kayıt paket desteği eklendi. Mevcut kasa restore ve #693 sayaç denetimi korunur. Canlı AWS/secret/cihaz kanıtı, tarihsel tam mutabakat ve üretim kabulü açık. Playlist ve otomasyon değişmedi.
