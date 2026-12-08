@@ -66,10 +66,10 @@ class Setup22Tests(unittest.TestCase):
         self.assertEqual(FIXTURES["gitlab-api"][0], "https://gitlab.com/api/v4/projects/gitlab-org%2Fgitlab")
         self.assertEqual(FIXTURES["bitbucket"][0], "https://api.bitbucket.org/2.0/repositories/tutorials/tutorials.bitbucket.org")
         cases = (
-            (14, "gitlab-runner-diagnostic", "https://gitlab.com/api/v4/projects/gitlab-org%2Fgitlab-runner",
-             {"path_with_namespace": "gitlab-org/gitlab-runner", "visibility": "public", "archived": False, "id": 42}, "path_with_namespace"),
-            (17, "bitbucket-python-diagnostic", "https://api.bitbucket.org/2.0/repositories/atlassian/python-bitbucket",
-             {"full_name": "atlassian/python-bitbucket", "is_private": False, "type": "repository", "uuid": "{fixture}"}, "full_name"),
+            (14, "gitlab-runner-diagnostic", "https://gitlab.com/api/v4/projects/250833",
+             {"path_with_namespace": "gitlab-org/gitlab-runner", "visibility": "public", "archived": False, "id": 250833, "web_url":"https://gitlab.com/gitlab-org/gitlab-runner"}, "path_with_namespace"),
+            (17, "bitbucket-python-diagnostic", "https://api.bitbucket.org/2.0/repositories/atlassian/atlassian-frontend-mirror",
+             {"full_name": "atlassian/atlassian-frontend-mirror", "is_private": False, "type": "repository", "uuid": "{fixture}"}, "full_name"),
         )
         for item, provider, url, payload, identity_key in cases:
             with self.subTest(provider=provider):
@@ -79,3 +79,44 @@ class Setup22Tests(unittest.TestCase):
                 reader.assert_called_once_with(url)
                 reader.return_value = ("application/json", json.dumps(dict(payload, **{identity_key: "unexpected/repo"})).encode())
                 self.assertEqual(verify(provider, read=reader)["status"], "UNEXPECTED_METADATA")
+
+    def test_public_gitlab_runner_limited_metadata(self):
+        from v2.source_metadata_adapters import gitlab_runner_public
+        doc={"id":250833,"path_with_namespace":"gitlab-org/gitlab-runner",
+             "web_url":"https://gitlab.com/gitlab-org/gitlab-runner"}
+        result=gitlab_runner_public(doc,"gitlab-org/gitlab-runner")
+        self.assertFalse(result["visibility_field_verified"])
+        self.assertFalse(result["archive_field_verified"])
+        with self.assertRaises(ValueError):
+            gitlab_runner_public(dict(doc,visibility="private"),"gitlab-org/gitlab-runner")
+
+    def test_provider_http_rate_limit_is_not_acceptance(self):
+        from v2.source_metadata_adapters import verify
+        from urllib.error import HTTPError
+        def read(url):
+            raise HTTPError(url,403,"Forbidden",{"x-ratelimit-remaining":"0"},None)
+        result=verify("sphinxroot-iptv",read)
+        self.assertEqual(result["status"],"HTTP_403")
+        self.assertEqual(result["diagnostic"],"RATE_LIMIT")
+
+    def test_local_encrypted_requires_pinned_digest_and_regular_file(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from v2.setup22_live_acceptance import local_encrypted
+        with TemporaryDirectory() as directory:
+            root=Path(directory)
+            name="DEDUP_ARCHIVE.enc"
+            raw=b"encrypted fixture"
+            digest=hashlib.sha256(raw).hexdigest()
+            with self.assertRaises(FileNotFoundError):
+                local_encrypted(root,name,digest)
+            (root/name).write_bytes(raw)
+            self.assertEqual(local_encrypted(root,name,digest),raw)
+            with self.assertRaises(ValueError):
+                local_encrypted(root,name,"0"*64)
+            with self.assertRaises(ValueError):
+                local_encrypted(root,name,"")
+            (root/"v2").mkdir()
+            (root/"v2"/name).symlink_to(root/name)
+            with self.assertRaises(ValueError):
+                local_encrypted(root,name,digest)
