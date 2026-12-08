@@ -231,6 +231,10 @@ def run_readonly_source_adapters(limit):
     return results
 
 def main():
+    from v2.package7_manual_discovery import require_owner_context
+    import os
+    from pathlib import Path
+    require_owner_context(os.environ, json.loads((Path(__file__).resolve().parent / "tasks/state.json").read_text(encoding="utf-8")))
     raw = PLAYLIST.read_bytes()
     _, original = parse(raw)
     source = os.environ.get("SOURCE_FEED", "").strip()
