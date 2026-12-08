@@ -98,5 +98,69 @@ class PackageOneURLProtection(unittest.TestCase):
                     legacy.main()
 
 
+    def test_hash_only_policy_records_cannot_certify_complete_exclusion(self):
+        import json
+        from v2.dedup_archive import SCHEMA
+        from v2.package_a_transaction import authenticated_blocks
+        from v2.secure_archive import encrypt
+        secret = "local-regression-archives-only"
+        old = encrypt(json.dumps({"schema": 1, "entries": {},
+                                  "stream_policy_blocks": {"a" * 64: "ENCRYPTED_STREAM"}}).encode(), secret)
+        dedup = encrypt(json.dumps({"schema": SCHEMA, "entries": {}}).encode(), secret)
+        with self.assertRaisesRegex(ValueError, "lack verified normalized"):
+            authenticated_blocks(old, dedup, secret)
+
+    def test_explicit_foreign_row_cannot_inherit_target_feed_scope(self):
+        from v2.discover import candidate_pool
+        text = ('#EXTM3U\n'
+                '#EXTINF:-1 tvg-country="US" tvg-language="eng",Foreign\n'
+                'https://example.invalid/foreign\n'
+                '#EXTINF:-1 tvg-country="DE" tvg-language="tur",Diaspora\n'
+                'https://example.invalid/diaspora\n'
+                '#EXTINF:-1 tvg-country="KZ" tvg-language="kaz",Turkic\n'
+                'https://example.invalid/turkic\n')
+        rows, _ = candidate_pool([("fixture", text)], "#EXTM3U\n", {"fixture": "TR"})
+        self.assertEqual({row["name"] for row in rows}, {"Diaspora", "Turkic"})
+
+    def test_legacy_av_probe_is_not_called_for_encrypted_or_partial_manifest(self):
+        from unittest.mock import Mock, patch
+        from v2 import real_ibo_scan
+        for status, data in (
+            (200, b'#EXTM3U\n#EXT-X-KEY:METHOD=AES-128,URI="ignored"\n#EXTINF:6,\nclip.ts\n'),
+            (206, b'#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXTINF:6,\nclip.ts\n'),
+            (200, b'#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=100\nchild.m3u8\n'),
+        ):
+            with self.subTest(status=status, data=data):
+                response = Mock(status=status, headers={}, **{"read.return_value": data})
+                import contextlib
+                with (patch.object(real_ibo_scan.urllib.request, "urlopen", return_value=contextlib.nullcontext(response)),
+                      patch.object(real_ibo_scan, "probe") as probe):
+                    self.assertIsNone(real_ibo_scan.check_hls({"url": "https://example.invalid/live.m3u8"}, 1))
+                    probe.assert_not_called()
+
+
+    def test_archive_readiness_receipt_never_claims_external_restore(self):
+        import json
+        from v2.dedup_archive import SCHEMA
+        from v2.discovery_archive_readiness import verify_archives
+        from v2.playlist_parts_manager import checksum
+        from v2.secure_archive import encrypt
+        secret = "local-regression-archives-only"
+        deleted, dedup = (encrypt(json.dumps({"schema": schema, "entries": {}}).encode(), secret)
+                          for schema in (1, SCHEMA))
+        params = dict(deleted_sha256=checksum(deleted), dedup_sha256=checksum(dedup), secret=secret)
+        receipt = verify_archives(deleted, dedup, **params)
+        self.assertEqual(receipt["status"], "ARCHIVE_INPUTS_AUTHENTICATED")
+        self.assertFalse(receipt["storage_provenance_verified"])
+        self.assertFalse(receipt["playlist_modified"])
+        with self.assertRaisesRegex(ValueError, "reviewed SHA-256"):
+            verify_archives(deleted, dedup + b"bad", **params)
+
+    def test_retired_provisional_writer_refuses_any_delta(self):
+        from v2.package_a_physical_publish import apply
+        with self.assertRaisesRegex(ValueError, "Metadata-only publication disabled"):
+            apply({"records_hex": ["00"]})
+
+
 if __name__ == "__main__":
     unittest.main()

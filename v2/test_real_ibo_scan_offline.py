@@ -9,6 +9,15 @@ import unittest
 from unittest.mock import patch
 import real_ibo_scan as scanner
 
+def archive_inputs(root, secret):
+    from v2.dedup_archive import SCHEMA
+    from v2.secure_archive import encrypt
+    deleted, dedup = root / "deleted.enc", root / "dedup.enc"
+    for path, schema in ((deleted, 1), (dedup, SCHEMA)):
+        path.write_bytes(encrypt(json.dumps({"schema": schema, "entries": {}}).encode(), secret))
+    return ["--deleted-broken-archive", str(deleted), "--dedup-archive", str(dedup)]
+
+
 class ScannerOfflineTests(unittest.TestCase):
     def test_rate_limited_feed_honors_bounded_retry_after(self):
         import urllib.error
@@ -325,7 +334,8 @@ class ScannerOfflineTests(unittest.TestCase):
             urls[name], None, {"last_http_status": status}, checked_at=old, recovery_attempts=attempts)
                 for name, (status, attempts) in failures.items()}
         for name, stamp in (("recent-av", recent), ("expired-av", old)):
-            rows[urls[name]] = scan_checkpoint.checkpoint_row(urls[name], good, {}, checked_at=stamp)
+            diagnostics = {"clear_manifest_url_sha256": scanner.url_sha256(urls[name])}
+            rows[urls[name]] = scan_checkpoint.checkpoint_row(urls[name], good, diagnostics, checked_at=stamp)
 
         attached = {"historical-run/2": {"date": "2026-11-26"}}
         absent = "https://example.org/archived-history.m3u8"
@@ -364,7 +374,7 @@ class ScannerOfflineTests(unittest.TestCase):
                         "--resume-checkpoint", str(resume), "--retry-failed-limit", str(budget),
                         "--checkpoint-every", "1", "--inventory", str(inventory),
                         "--output", str(output), "--report", str(report)]
-                with (patch.object(scanner, "ROOT", root), patch("sys.argv", args),
+                with (patch.object(scanner, "ROOT", root), patch("sys.argv", args + archive_inputs(root, secret)),
                       patch.dict("os.environ", {"V2_ARCHIVE_PASSPHRASE": secret}),
                       patch.object(scanner, "fetch", return_value=manifest.encode()),
                       patch.object(scanner, "check_hls", side_effect=probe) as network,
@@ -528,7 +538,7 @@ class ScannerOfflineTests(unittest.TestCase):
                   patch.object(scanner, "parse_m3u", return_value=iter(historic)),
                   patch.object(scanner, "fetch", side_effect=ValueError("Not M3U")) as fetch,
                   patch.object(scanner, "check_hls") as av_probe,
-                  patch.object(sys, "argv", argv),
+                  patch.object(sys, "argv", argv + archive_inputs(root, "offline-passphrase-123456")),
                   patch.dict(os.environ, {"V2_ARCHIVE_PASSPHRASE": "offline-passphrase-123456"})):
                 scanner.main()
                 fetch.assert_called_once()
@@ -575,7 +585,7 @@ class ScannerOfflineTests(unittest.TestCase):
                   patch.object(scanner, "parse_m3u", return_value=iter(historical)),
                   patch.object(scanner, "fetch", side_effect=ValueError("Not an M3U")) as fetch,
                   patch.object(scanner, "check_hls") as av_probe,
-                  patch.object(sys, "argv", args),
+                  patch.object(sys, "argv", args + archive_inputs(root, "offline-passphrase-123456")),
                   patch.dict(os.environ, {"V2_ARCHIVE_PASSPHRASE": "offline-passphrase-123456"})):
                 with self.assertRaises(SystemExit) as stopped:
                     scanner.main()
@@ -620,7 +630,7 @@ class ScannerOfflineTests(unittest.TestCase):
             with (patch.object(scanner, "ROOT", root),
                   patch.object(scanner, "parse_m3u", return_value=iter(records)),
                   patch.object(scanner, "fetch") as fetch,
-                  patch.object(sys, "argv", argv),
+                  patch.object(sys, "argv", argv + archive_inputs(root, "offline-only-secret-12345")),
                   patch.dict(os.environ, {"V2_ARCHIVE_PASSPHRASE": "offline-only-secret-12345"}),
                   patch("sys.stderr", new_callable=io.StringIO) as error_output):
                 with self.assertRaises(SystemExit) as failure:
@@ -641,14 +651,14 @@ class ScannerOfflineTests(unittest.TestCase):
         self.assertEqual(len(entries), 2)
         self.assertEqual(len({x["url"] for x in entries}), 1)
 
-    def test_worldwide_mode_includes_entries_without_tr_az_hints(self):
+    def test_worldwide_mode_never_relaxes_channel_scope(self):
         record = {"name": "International News", "group": "World", "tvg_id": "news.int"}
         self.assertFalse(scanner.eligible_entry(record, "candidate", worldwide=False))
-        self.assertTrue(scanner.eligible_entry(record, "candidate", worldwide=True))
-        # Explicit TR/AZ exclusions remain active only in the default filtered mode.
+        self.assertFalse(scanner.eligible_entry(record, "candidate", worldwide=True))
+        # Explicit exclusions apply in both source modes.
         excluded = {"name": "TRT World", "group": "", "tvg_id": ""}
         self.assertFalse(scanner.eligible_entry(excluded, "TR", worldwide=False))
-        self.assertTrue(scanner.eligible_entry(excluded, "TR", worldwide=True))
+        self.assertFalse(scanner.eligible_entry(excluded, "TR", worldwide=True))
 
     def test_integrated_discovery_admits_only_new_https_m3u_sources(self):
         report = {"candidates": [

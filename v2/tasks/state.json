@@ -2,7 +2,7 @@
   "section1_package1_policy_20261208": {
     "status": "partial_offline_implementation",
     "pr": 1170,
-    "offline_tests": 425,
+    "offline_tests": 463,
     "canonical_records_unchanged": 18435,
     "parts_unchanged": 22,
     "live_discovery_started": false,
@@ -11,6 +11,9 @@
     "section2_enabled": false,
     "closed_legacy_direct_entrypoints": ["turkish_discovery.py", "import_all_available_candidates.py"],
     "publisher_requires_both_authenticated_archives": true,
+    "legacy_metadata_publication_disabled": true,
+    "legacy_worldwide_channel_scope_override_disabled": true,
+    "archive_preflight": "sha256 + authenticated ledgers; no URL output, no network",
     "open": [
       "dedup and deleted archive production inputs and restore acceptance",
       "full inventory of legacy discovery and import entrypoints",

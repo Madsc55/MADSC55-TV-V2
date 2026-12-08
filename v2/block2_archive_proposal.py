@@ -61,6 +61,8 @@ def exclusion_index(encrypted, secret, *, all_records=False):
     policy=doc.get("stream_policy_blocks",{})
     if not isinstance(policy,dict) or any(not isinstance(h,str) or len(h)!=64 or any(c not in "0123456789abcdef" for c in h) or reason!="ENCRYPTED_STREAM" for h,reason in policy.items()):
         raise ValueError("Invalid stream policy blacklist")
+    if all_records and policy and doc.get("stream_policy_url_identity_version") != 1:
+        raise ValueError("Archived policy hashes lack verified normalized URL identities")
     blocked.update(policy)
     for entry in doc["entries"].values():
         record=base64.b64decode(entry["record_b64"],validate=True)

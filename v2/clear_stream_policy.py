@@ -59,6 +59,10 @@ def reject_encrypted_candidates(rows, ledger, secret):
     if doc.get("schema")!=1 or not isinstance(doc.get("entries"),dict):
         raise ValueError("Invalid archive")
     blocked=doc.setdefault("stream_policy_blocks",{})
+    # The old hash-only ledger cannot be upgraded by guessing URLs. Only
+    # a new or already normalized index can certify complete alias coverage.
+    if not blocked:
+        doc["stream_policy_url_identity_version"] = 1
     for row in rows:
         if not encrypted(row):
             continue

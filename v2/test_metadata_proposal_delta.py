@@ -22,7 +22,21 @@ def fixture():
          patch("v2.stage1_metadata_refresh.fetch") as fetch:
         out = prepare_metadata_discovery(raw, b"fixture", index=index, adapters=adapters)
     fetch.assert_not_called()
-    return (raw, *out)
+    # Build a historical receipt fixture to keep validating the old decoder
+    # without invoking a production metadata-only writer.
+    report = out[3]
+    assert out[0] == raw and report["added"] == 0 and len(report["review_candidates"]) == 2
+    new = [
+        f'#EXTINF:-1 group-title="YEDEKLER (3)",FIXTURE\n{url}\n'.encode() for url in urls
+    ]
+    header, records = split_records(raw)
+    result = header + records[0].replace(b"YEDEKLER (1)", b"YEDEKLER (3)") + b"".join(new) + b"".join(records[1:])
+    parts, manifest = parts_for(result, checksum(raw))
+    historic = dict(report, added=2, result_sha256=checksum(result), candidate_evidence=[
+        dict(name="FIXTURE", url_sha256=checksum(url.encode()), record_sha256=checksum(record))
+        for url, record in zip(urls, new)
+    ])
+    return raw, result, parts, manifest, historic
 
 
 class MetadataProposalDeltaTests(unittest.TestCase):
