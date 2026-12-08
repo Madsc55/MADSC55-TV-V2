@@ -1,0 +1,79 @@
+"""Package 9: evidence-bound final acceptance, no scheduler or live mutation."""
+import json
+import re
+import tempfile
+from pathlib import Path
+from v2.playlist_parts_manager import checksum, split_records, verified_parts
+from v2.package6_setup_security import save_recovery, recover_to_isolated_file, exact_head_checks
+from v2.ibo_device_acceptance import validate_category_report
+from v2.stage1_metadata_refresh import attr
+from v2.secure_archive import atomic_write
+
+def device_review(raw, report, playback, *, read_evidence):
+    """Validate device assertions and retrieve exact evidence bytes; human signoff remains required."""
+    category = validate_category_report(report, raw)
+    records = {checksum(r): r for r in split_records(raw)[1]}
+    if not isinstance(playback, dict) or playback.get("playlist_sha256") != checksum(raw):
+        raise ValueError("Stale device playback evidence")
+    if playback.get("session_id") != report["session_id"]:
+        raise ValueError("Device session mismatch")
+    rows = playback.get("channels")
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("Missing real device samples")
+    seen=set()
+    ids=set()
+    for row in rows:
+        h=row.get("entry_sha256")
+        if h not in records or h in seen:
+            raise ValueError("Unknown or duplicate device record")
+        seen.add(h)
+        tvg=attr(records[h].splitlines()[0].decode(),"tvg-id")
+        if not tvg or tvg!=row.get("tvg_id") or tvg in ids:
+            raise ValueError("Ambiguous favorite identity")
+        ids.add(tvg)
+        if not all(row.get(k) is True for k in ("video_observed","audio_observed","favorite_roundtrip_observed")) or type(row.get("seconds")) is not int or row["seconds"]<60:
+            raise ValueError("Incomplete device observation")
+        evidence=row.get("evidence")
+        if not isinstance(evidence,dict) or not isinstance(evidence.get("ref"),str) or not evidence["ref"]:
+            raise ValueError("Missing device evidence")
+        data=read_evidence(evidence["ref"])
+        if not isinstance(data,bytes) or not data or len(data)>64*1024*1024 or checksum(data)!=evidence.get("sha256"):
+            raise ValueError("Evidence bytes mismatch")
+    return {"status":"HUMAN_REVIEW_REQUIRED" if category["status"]=="CATEGORY_COUNTS_MATCH_REQUIRES_HUMAN_REVIEW" else "CATEGORY_REVIEW_FAILED",
+            "samples":len(rows),"playlist_sha256":checksum(raw),"production_accepted":False,"epg_tested":False}
+
+def hourly_readiness(state, *, head, runs, archive_verified, device_verified):
+    plan=state["owner_system_first_plan_20261208"]
+    if plan.get("scheduler_enabled") is not False:
+        raise ValueError("Scheduler must remain off")
+    return {"manual_preflight_ready":exact_head_checks(head,runs) and archive_verified is True and device_verified is True,
+            "scheduler_enabled":False,"health_interval_minutes":60,"live_run_executed":False}
+
+def interruption_restore(raw, parts, secret):
+    """Simulated interruption and isolated recovery with complete part reconstruction."""
+    reconstructed, manifest=verified_parts(Path(parts))
+    if reconstructed!=raw:
+        raise ValueError("Parts mismatch")
+    with tempfile.TemporaryDirectory(prefix="package9-recovery-") as directory:
+        path=Path(directory)
+        receipt=save_recovery(raw,path/"setup-recovery.enc",secret,checksum(raw))
+        # An incomplete output is never accepted as a canonical file.
+        partial=path/"interrupted.tmp"
+        atomic_write(partial,raw[:len(raw)//2])
+        if checksum(partial.read_bytes())==checksum(raw):
+            raise ValueError("Invalid interruption simulation")
+        result=recover_to_isolated_file(path/"setup-recovery.enc",path/"setup-recovered.m3u8",secret,receipt)
+        if result["restored_sha256"]!=checksum(raw):
+            raise ValueError("Restore mismatch")
+    return {"status":"ISOLATED_RESTORE_VERIFIED","playlist_sha256":checksum(raw),
+            "parts":len(manifest["entries"]),"external_restore_verified":False,"live_playlist_modified":False}
+
+def final_evidence_template(head, raw):
+    if not isinstance(head,str) or not re.fullmatch(r"[a-f0-9]{40}",head):
+        raise ValueError("Invalid main revision")
+    return {"issue":905,"head_sha":head,"playlist_sha256":checksum(raw),
+            "items":{str(i):{"status":"PENDING","evidence_refs":[]} for i in range(85,90)},
+            "required":["device AV and favorite roundtrip","device package integrity",
+                        "hourly health production evidence","independent external restore",
+                        "all 89 item evidence reconciliation and OWNER signoff"],
+            "production_accepted":False,"issue_closed":False,"scheduler_enabled":False}

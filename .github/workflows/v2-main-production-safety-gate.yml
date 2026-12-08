@@ -331,7 +331,7 @@ jobs:
           python -m py_compile v2/identity_metadata.py v2/recovery_queue.py v2/stage2_integration.py v2/stage3_identity_recovery.py v2/stage3_metadata_acceptance.py v2/stage3_recovery_queue.py v2/real_ibo_scan.py v2/discover.py v2/consolidate_inventory.py
       - name: Ensure FFmpeg is available for real local decoded-media regression
         if: steps.move_scope.outputs.eligible != 'true'
-        timeout-minutes: 8
+        timeout-minutes: 30
         run: |
           set -euo pipefail
           # Ubuntu package mirrors previously timed out after 4+ minutes.
@@ -345,11 +345,11 @@ jobs:
           done
           if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
             archive="$RUNNER_TEMP/ffmpeg-full-gpl.tar.xz"
-            curl --fail --location --silent --show-error \
+            if curl --fail --location --silent --show-error \
               --connect-timeout 10 --max-time 180 --retry 1 --retry-delay 2 \
-              'https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-11-23-12-43/ffmpeg-n9.0.2-62-gac1c6e003f-linux64-gpl-9.0.tar.xz' \
-              --output "$archive"
-            echo "17cf42701de208afbf8de9ae4cd016122c875d95beedc6c4b37894d35a523063  $archive" | sha256sum -c -
+              'https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-12-08-12-40/ffmpeg-n8.1.4-6-gb017be31ff-linux64-gpl-8.1.tar.xz' \
+              --output "$archive"; then
+            echo "b979d3dc0e574da03186e30704e220a12118ea631adb5cdaf5f26704c9c3a019  $archive" | sha256sum -c -
             mkdir -p "$RUNNER_TEMP/ffmpeg-extract" "$RUNNER_TEMP/ffmpeg-bin"
             tar -xJf "$archive" -C "$RUNNER_TEMP/ffmpeg-extract" --no-same-owner
             ffmpeg_path="$(find "$RUNNER_TEMP/ffmpeg-extract" -type f -name ffmpeg -print -quit)"
@@ -359,6 +359,11 @@ jobs:
             install -m 0755 "$ffprobe_path" "$RUNNER_TEMP/ffmpeg-bin/ffprobe"
             export PATH="$RUNNER_TEMP/ffmpeg-bin:$PATH"
             echo "$RUNNER_TEMP/ffmpeg-bin" >> "$GITHUB_PATH"
+            else
+              echo "Pinned release unavailable; using signed Ubuntu packages"
+              timeout --kill-after=15s 90s sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=20 update
+              timeout --kill-after=15s 1200s sudo env DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 install -y --no-install-recommends ffmpeg
+            fi
           fi
           command -v ffprobe
           command -v ffmpeg
@@ -395,10 +400,10 @@ jobs:
           fc-match -f '%{family}' 'DejaVu Sans' | grep -qi DejaVu
           if ! tesseract --list-langs 2>/dev/null | grep -Fxq tur; then
             model="$RUNNER_TEMP/tur.traineddata"
-            curl --fail --location --silent --show-error \
+            if curl --fail --location --silent --show-error \
               --connect-timeout 10 --max-time 45 --retry 1 --retry-delay 2 \
               'https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/tur.traineddata' \
-              --output "$model"
+              --output "$model"; then
             if [ "$(git hash-object "$model")" != '1f0b331ef29f50ceb7c44da58e38c7ec42314d0a' ]; then
               echo '::error::Turkish OCR traineddata integrity failure'
               exit 1
@@ -409,6 +414,11 @@ jobs:
               exit 1
             fi
             sudo install -m 0644 "$model" "$tessdata/tur.traineddata"
+            else
+              echo "Pinned OCR model unavailable; using signed Ubuntu language package"
+              timeout --kill-after=15s 90s sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=20 update
+              timeout --kill-after=15s 180s sudo env DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 install -y --no-install-recommends tesseract-ocr-tur
+            fi
           fi
           tesseract --list-langs 2>/dev/null | grep -Fxq tur
       - name: Issue 497 targeted uncertain retry offline regressions (no live scan)
