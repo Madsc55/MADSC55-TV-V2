@@ -52,6 +52,59 @@ def pinned_object(client, bucket, key, version, digest, limit=64*1024*1024):
     finally:
         body.close()
 
+ARCHIVE_KEYS=("AWS_REGION","AWS_ACCESS_KEY_ID","AWS_SECRET_ACCESS_KEY","V2_ARCHIVE_S3_BUCKET","V2_ARCHIVE_S3_PREFIX","V2_ARCHIVE_PASSPHRASE")
+VAULT_KEYS=("V2_AUTHORIZED_VAULT_SHA256","V2_AUTHORIZED_VAULT_S3_VERSION_ID","V2_AUTHORIZED_VAULT_SOURCE_B64","V2_AUTHORIZED_VAULT_FERNET_KEY")
+
+def missing(env, keys):
+    return [k for k in keys if not env.get(k,"").strip()]
+
+def diagnostic(error):
+    # Never emit exception strings, URLs, credentials or plaintext.
+    response=getattr(error,"response",{})
+    code=response.get("Error",{}).get("Code") if isinstance(response,dict) else None
+    return code if code in {"AccessDenied","NoSuchKey","NoSuchVersion","InvalidAccessKeyId","ExpiredToken","SignatureDoesNotMatch","NoSuchBucket"} else type(error).__name__
+
+def inventory_evidence(raw, integrity):
+    from collections import defaultdict
+    from v2.playlist_parts_manager import split_records
+    from v2.ibo_import_visibility_audit import audit, record_fields
+    from v2.channel_command_engine import record_url
+    from v2.shared_url_identity import normalized_url
+    _,records=split_records(raw)
+    result=audit(raw)
+    ids=defaultdict(set)
+    empty=0
+    ambiguous=0
+    for record in records:
+        try:
+            attrs,_,_=record_fields(record)
+            values=attrs.get(b"tvg-id",[])
+            if len(values)>1:
+                ambiguous+=1
+                continue
+            if not values or not values[0].strip():
+                empty+=1
+                continue
+            url=normalized_url(record_url(record))
+            if not url:
+                ambiguous+=1
+                continue
+            ids[values[0].decode("utf-8").strip().casefold()].add(url)
+        except (ValueError,UnicodeError):
+            ambiguous+=1
+    packages={}
+    for target in (1000,2000,2500):
+        subset=records[:target]
+        packages[str(target)]={"records":len(subset),"exact_target":len(subset)==target,
+            "unique_record_count":len(set(subset)),
+            "record_sequence_sha256":hashlib.sha256(b"".join(subset)).hexdigest(),
+            "av_evidence_verified":False}
+    return {"playlist_sha256":integrity["playlist_sha256"],"parts":integrity["parts"],
+        "physical_records":len(records),"category_count":len(result["categories"]),
+        "category_header_mismatches":sum(v["header_matches_records"] is not True for v in result["categories"].values()),
+        "distinct_stream_id_collision_groups":sum(len(v)>1 for v in ids.values()),
+        "missing_tvg_id_records":empty,"ambiguous_records":ambiguous,"packages":packages}
+
 def run(root, env):
     root=Path(root)
     require_manual(env,json.loads((root/"v2/tasks/state.json").read_text()))
@@ -66,18 +119,42 @@ def run(root, env):
                 results[provider]="READ_FAILED"
         rows[item]={"status":"PARTIAL" if any(v=="METADATA_IDENTITY_OK" for v in results.values()) else "BLOCKED",
                     "fixed_identity_checks":results,"full_api_acceptance":False}
+    raw=(root/"MADSC55_TV_IBO_CALISANLAR_TEST.m3u8").read_bytes()
+    try:
+        evidence=inventory_evidence(raw,before)
+        rows[52]={"status":"PARTIAL","file_records":evidence["physical_records"],"category_count":evidence["category_count"],"category_header_mismatches":evidence["category_header_mismatches"],"device_origin_review_required":True}
+        rows[53]={"status":"PARTIAL","distinct_stream_id_collision_groups":evidence["distinct_stream_id_collision_groups"],"missing_tvg_id_records":evidence["missing_tvg_id_records"],"ambiguous_records":evidence["ambiguous_records"],"device_verified":False}
+        rows[54]={"status":"PARTIAL","parts":evidence["parts"],"packages":evidence["packages"],"device_verified":False}
+    except Exception as error:
+        for i in (52,53,54):
+            rows[i]["diagnostic"]=diagnostic(error)
     with tempfile.TemporaryDirectory(prefix="setup22-") as directory:
         tmp=Path(directory)
+        for item,kind in ((46,"DELETED_BROKEN_ARCHIVE"),(47,"DEDUP_ARCHIVE")):
+            absent=missing(env,ARCHIVE_KEYS+(kind+"_SHA256",kind+"_S3_VERSION_ID"))
+            if absent:
+                rows[item]["missing_configuration"]=absent
+            else:
+                try:
+                    _,bucket,prefix=s3_settings(env)
+                    client=create_s3_client(env)
+                    if client.get_bucket_versioning(Bucket=bucket).get("Status")!="Enabled":
+                        raise ValueError("Versioning required")
+                    digest=env[kind+"_SHA256"]
+                    blob=pinned_object(client,bucket,prefix+"/"+kind+"/"+digest+".enc",env[kind+"_S3_VERSION_ID"],digest)
+                    receipt=restore_independent(kind,blob,tmp/(kind+".enc"),digest,env["V2_ARCHIVE_PASSPHRASE"])
+                    rows[item]={"status":"VERIFIED","isolated_restore":receipt["isolated_restore_verified"]}
+                except Exception as error:
+                    rows[item]["diagnostic"]=diagnostic(error)
+        rows[49]={"status":"PARTIAL" if all(rows[i]["status"]=="VERIFIED" for i in (46,47)) else "BLOCKED",
+                  "versioned_s3_readback_verified":all(rows[i]["status"]=="VERIFIED" for i in (46,47)),
+                  "new_backup_created":False,"missing_configuration":missing(env,ARCHIVE_KEYS),
+                  "reason":"Read-only check cannot certify a new S3 write"}
         try:
-            a,b=load_s3_archives(env)
-            for item,kind,blob in ((46,"DELETED_BROKEN_ARCHIVE",a),(47,"DEDUP_ARCHIVE",b)):
-                receipt=restore_independent(kind,blob,tmp/(kind+".enc"),env[kind+"_SHA256"],env["V2_ARCHIVE_PASSPHRASE"])
-                rows[item]={"status":"VERIFIED","isolated_restore":receipt["isolated_restore_verified"]}
-            rows[49]={"status":"PARTIAL","versioned_s3_readback_verified":True,
-                      "new_backup_created":False,"reason":"Read-only check cannot certify a new S3 write"}
-        except Exception:
-            pass
-        try:
+            absent=missing(env,ARCHIVE_KEYS+VAULT_KEYS)
+            if absent:
+                rows[48]["missing_configuration"]=absent
+                raise ValueError("Missing vault configuration")
             _,bucket,prefix=s3_settings(env)
             client=create_s3_client(env)
             if client.get_bucket_versioning(Bucket=bucket).get("Status")!="Enabled":
@@ -97,8 +174,8 @@ def run(root, env):
                     f.write(blob)
             verify_retrieved_vault(source,copy,digest,env["V2_AUTHORIZED_VAULT_FERNET_KEY"])
             rows[48]={"status":"VERIFIED","isolated_restore":True,"versioned_s3_readback_verified":True}
-        except Exception:
-            pass
+        except Exception as error:
+            rows[48]["diagnostic"]=diagnostic(error)
         # Device observation must come from an actual device. A runner cannot
         # manufacture evidence of cache behavior or favorite interaction.
         try:
@@ -106,10 +183,10 @@ def run(root, env):
             raw=(root/"MADSC55_TV_IBO_CALISANLAR_TEST.m3u8").read_bytes()
             report=json.loads(env["V2_SETUP_IBO_CATEGORY_REPORT_JSON"])
             result=validate_category_report(report,raw)
-            rows[52]={"status":"PARTIAL","category_status":result["status"],
-                      "device_origin_review_required":True}
-        except Exception:
-            pass
+            rows[52].update(category_status=result["status"],device_origin_review_required=True)
+        except Exception as error:
+            rows[52]["missing_configuration"]=missing(env,("V2_SETUP_IBO_CATEGORY_REPORT_JSON",))
+            rows[52]["device_diagnostic"]=diagnostic(error)
         rows[53]["reason"]="Existing device favorite interaction evidence and independent review required"
         rows[54]["reason"]="Existing 1000/2000/2500 package bytes and independently bound evidence required"
     after=playlist_integrity(root)
