@@ -126,5 +126,29 @@ class PackageSixTests(unittest.TestCase):
         self.assertFalse(result["technical_closure"])
         self.assertEqual(verify_item_evidence(state,evidence,read_artifact=lambda _:b"wrong",read_runs=lambda _:runs)["items"]["1"],"INVALID_EVIDENCE")
 
+
+    def test_corrupt_recovery_receipt_never_creates_output(self):
+        raw=b"#EXTM3U\n#EXTINF:-1,Fixture\nhttps://example.invalid/live\n"
+        secret="offline-recovery-secret"
+        with tempfile.TemporaryDirectory() as tmp:
+            src=Path(tmp)/"setup-recovery.enc"
+            dst=Path(tmp)/"setup-recovered.m3u8"
+            receipt=save_recovery(raw,src,secret,checksum(raw))
+            for key in ("source_sha256","recovery_sha256"):
+                with self.assertRaises(ValueError):
+                    recover_to_isolated_file(src,dst,secret,dict(receipt,**{key:"0"*64}))
+                self.assertFalse(dst.exists())
+
+    def test_dash_decoder_uses_pipe_only_fixture(self):
+        from unittest.mock import Mock
+        from v2.safe_dash_review import decode_track
+        for kind in ("video","audio"):
+            runner=Mock(return_value=Mock(returncode=0,stderr=b""))
+            decode_track(b"synthetic fixture",kind,runner=runner)
+            cmd=runner.call_args.args[0]
+            self.assertEqual(cmd[cmd.index("-protocol_whitelist")+1],"pipe")
+            self.assertEqual(cmd[cmd.index("-i")+1],"pipe:0")
+            self.assertEqual(runner.call_args.kwargs["input"],b"synthetic fixture")
+
 if __name__ == "__main__":
     unittest.main()

@@ -37,13 +37,17 @@ def playlist_integrity(root, *, expected_parts=22):
     parts = root / "v2/playlists/parts"
     if any(p.is_symlink() for p in (playlist, parts, parts / "manifest.json", *parts.glob("*.m3u"))):
         raise ValueError("Symlinked playlist input")
-    raw = playlist.read_bytes()
+    from v2.secure_archive import _read_regular_bounded
+    receipt_path = root / "v2/ibo_authorized_change.json"
+    if any(p.is_symlink() for p in (receipt_path, *receipt_path.parents)):
+        raise ValueError("Symlinked authorization receipt")
+    raw = _read_regular_bounded(playlist, 64*1024*1024)
     restored, manifest = verified_parts(parts)
     if restored != raw or len(manifest["entries"]) != expected_parts:
         raise ValueError("Canonical playlist/parts mismatch")
     if any((parts / e["file"]).stat().st_size > MAX_BYTES for e in manifest["entries"]):
         raise ValueError("Oversized playlist part")
-    receipt = json.loads((root / "v2/ibo_authorized_change.json").read_text())
+    receipt = json.loads(_read_regular_bounded(receipt_path, 2*1024*1024))
     if receipt.get("result_sha256") != checksum(raw):
         raise ValueError("Authorization receipt not bound to playlist")
     return {"playlist_sha256": checksum(raw), "records": manifest["total_records"],

@@ -128,7 +128,7 @@ def favorite_plan(rows):
         from v2.owner_metadata_filter import target_channel, excluded_metadata
         if any(not target_channel(r) or excluded_metadata(r) for r in group):
             raise ValueError("Favorite collision outside target scope")
-        for row in group:
+        for row in sorted(group, key=lambda r: normalized_url(r["url"])):
             if row is mains[0]:
                 continue
             h = digest(normalized_url(row["url"]).encode())
@@ -182,7 +182,16 @@ def restore_archive_pair(sources, retrieved, expected, destination, secret):
 def reconcile_decisions(old_rows,current_rows,decision_blob,secret):
     """Preserve historical rejections and add matched canonical hashes only."""
     from v2.secure_archive import encrypt
-    doc=json.loads(decrypt(decision_blob,secret))
+    def unique_object(pairs):
+        result={}
+        for key,value in pairs:
+            if key in result:
+                raise ValueError("Duplicate decision ledger key")
+            result[key]=value
+        return result
+    doc=json.loads(decrypt(decision_blob,secret),object_pairs_hook=unique_object)
+    if not isinstance(doc,dict):
+        raise ValueError("Invalid decision ledger")
     if doc.get("schema")!="MADSC55-COMMON-DECISIONS-1":
         raise ValueError("Invalid decision ledger schema")
     decisions=doc.get("decisions")

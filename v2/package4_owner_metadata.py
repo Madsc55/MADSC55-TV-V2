@@ -97,8 +97,9 @@ def discover_reviewed_logo(candidate, evidence_rows, *, read_asset):
 
 def prepare_reviewed_new_channel(candidate, evidence_rows, *, read_asset):
     """Return reviewed metadata, not a publication authorization."""
+    name = clean_new_name(candidate["name"])
     logo = discover_reviewed_logo(candidate, evidence_rows, read_asset=read_asset)
-    return dict(candidate, name=clean_new_name(candidate["name"]), logo=logo)
+    return dict(candidate, name=name, logo=logo)
 
 
 def verify_logo_image(data):

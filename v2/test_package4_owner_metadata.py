@@ -131,5 +131,22 @@ class PackageFourTests(unittest.TestCase):
             self.assertEqual(require_original_logo(address,logo,[row],read_asset=read),logo)
             verify.assert_called_once()
 
+
+    def test_invalid_new_name_rejected_before_logo_fetch(self):
+        from v2.package4_owner_metadata import prepare_reviewed_new_channel
+        from unittest.mock import Mock
+        read=Mock()
+        with self.assertRaises(ValueError):
+            prepare_reviewed_new_channel({"name":"bad\nname"}, [], read_asset=read)
+        read.assert_not_called()
+
+    def test_owner_range_limits_before_transform(self):
+        for first,last in ((0,1),(3,2),(1,2501)):
+            command=f'"A" kategorisinin {first}. sırasından {last}. sırasına kadar olan kanalları "B" kategorisinin sonuna taşı'
+            with self.subTest(first=first,last=last),self.assertRaises(ValueError):
+                parse_command(command,"a"*64)
+        command='"A" kategorisinin 1. sırasından 2500. sırasına kadar olan kanalları "B" kategorisinin sonuna taşı'
+        self.assertEqual(parse_command(command,"a"*64)["range"],{"start":1,"end":2500})
+
 if __name__ == "__main__":
     unittest.main()
