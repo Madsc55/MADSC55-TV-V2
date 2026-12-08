@@ -67,12 +67,20 @@ class PackageATransactionTests(unittest.TestCase):
         from block2_owner_integration import parse_command
         from channel_command_engine import grouped,key
         raw=self.raw
+        missing=parse_command('"New" kanalını "https://example.invalid/new" adresiyle yeni "NEW GROUP" kategorisine ekle',checksum(raw))
+        with self.assertRaisesRegex(ValueError,"Original publisher logo evidence required"):
+            self.owner(raw,missing,self.archives)
         for command in ('"A" kategorisinin 1. sırasındaki kanalın adını "Renamed" olarak değiştir',
-                        '"New" kanalını "https://example.invalid/new" adresiyle yeni "NEW GROUP" kategorisine ekle',
+                        '"New" kanalını "https://example.invalid/new" adresiyle ve "https://example.invalid/logo.png" logosuyla yeni "NEW GROUP" kategorisine ekle',
                         '"NEW GROUP" kategorisini gizle',
                         '"NEW GROUP" kategorisini geri yükle'):
             spec=parse_command(command,checksum(raw))
-            raw,_,_,archives=self.owner(raw,spec,locals().get("archives",self.archives))
+            with patch("v2.package4_owner_metadata.require_original_logo",return_value="https://example.invalid/logo.png") as original_logo:
+                raw,_,_,archives=self.owner(raw,spec,locals().get("archives",self.archives))
+                if spec["action"]=="add":
+                    original_logo.assert_called_once()
+                else:
+                    original_logo.assert_not_called()
         self.assertIn(b",Renamed\n",raw)
         self.assertIn(key("NEW GROUP"),grouped(raw)[1])
         spec=parse_command('"New" kanalını "https://example.invalid/foreign" adresiyle "YABANCI ARŞİVİ" kategorisine ekle',checksum(raw))
