@@ -66,10 +66,10 @@ class Setup22Tests(unittest.TestCase):
         self.assertEqual(FIXTURES["gitlab-api"][0], "https://gitlab.com/api/v4/projects/gitlab-org%2Fgitlab")
         self.assertEqual(FIXTURES["bitbucket"][0], "https://api.bitbucket.org/2.0/repositories/tutorials/tutorials.bitbucket.org")
         cases = (
-            (14, "gitlab-runner-diagnostic", "https://gitlab.com/api/v4/projects/gitlab-org%2Fgitlab-runner",
-             {"path_with_namespace": "gitlab-org/gitlab-runner", "visibility": "public", "archived": False, "id": 42}, "path_with_namespace"),
-            (17, "bitbucket-python-diagnostic", "https://api.bitbucket.org/2.0/repositories/atlassian/python-bitbucket",
-             {"full_name": "atlassian/python-bitbucket", "is_private": False, "type": "repository", "uuid": "{fixture}"}, "full_name"),
+            (14, "gitlab-runner-diagnostic", "https://gitlab.com/api/v4/projects/250833",
+             {"path_with_namespace": "gitlab-org/gitlab-runner", "visibility": "public", "archived": False, "id": 250833, "web_url":"https://gitlab.com/gitlab-org/gitlab-runner"}, "path_with_namespace"),
+            (17, "bitbucket-python-diagnostic", "https://api.bitbucket.org/2.0/repositories/atlassian/atlassian-frontend-mirror",
+             {"full_name": "atlassian/atlassian-frontend-mirror", "is_private": False, "type": "repository", "uuid": "{fixture}"}, "full_name"),
         )
         for item, provider, url, payload, identity_key in cases:
             with self.subTest(provider=provider):
