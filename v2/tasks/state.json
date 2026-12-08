@@ -1,4 +1,552 @@
 {
+  "owner_system_first_plan_20261208": {
+    "date": "2026-12-08",
+    "plan": "v2/tasks/OWNER_SYSTEM_FIRST_PLAN_20261208.md",
+    "work_item_count": 89,
+    "setup_count": 62,
+    "locked_count": 27,
+    "channel_search_enabled": false,
+    "channel_transfer_enabled": false,
+    "section2_enabled": false,
+    "scheduler_enabled": false,
+    "epg_cancelled": true,
+    "items": [
+      {
+        "id": 1,
+        "package": 1,
+        "title": "Ortak URL normalizasyonu",
+        "status": "pending"
+      },
+      {
+        "id": 2,
+        "package": 1,
+        "title": "Ana liste URL tekrar engeli",
+        "status": "pending"
+      },
+      {
+        "id": 3,
+        "package": 1,
+        "title": "YEDEKLER URL tekrar engeli",
+        "status": "pending"
+      },
+      {
+        "id": 4,
+        "package": 1,
+        "title": "DELETED_BROKEN_ARCHIVE tüm URL engeli",
+        "status": "pending"
+      },
+      {
+        "id": 5,
+        "package": 1,
+        "title": "DEDUP_ARCHIVE tüm URL engeli",
+        "status": "pending"
+      },
+      {
+        "id": 6,
+        "package": 1,
+        "title": "Aday havuzunda tekil URL",
+        "status": "pending"
+      },
+      {
+        "id": 7,
+        "package": 1,
+        "title": "Yalnız gerçekten farklı yayın adresi alternatifleri",
+        "status": "pending"
+      },
+      {
+        "id": 8,
+        "package": 1,
+        "title": "Yabancı kanal keşfini tüm motorlarda kapat",
+        "status": "pending"
+      },
+      {
+        "id": 9,
+        "package": 1,
+        "title": "Radyo ve yalnız ses elemesi",
+        "status": "pending"
+      },
+      {
+        "id": 10,
+        "package": 1,
+        "title": "DRM/şifreli ret, bilinmeyen şifre kesin kabul değil",
+        "status": "pending"
+      },
+      {
+        "id": 11,
+        "package": 1,
+        "title": "TR/KKTC/Türkî/diaspora ortak kimlik filtresi",
+        "status": "pending"
+      },
+      {
+        "id": 12,
+        "package": 1,
+        "title": "Tüm keşif ve yazma yollarında zorunlu kontrol; arşiv yoksa fail closed",
+        "status": "pending"
+      },
+      {
+        "id": 13,
+        "package": 2,
+        "title": "GitHub/Gist tam entegrasyon kabulü",
+        "status": "pending"
+      },
+      {
+        "id": 14,
+        "package": 2,
+        "title": "GitLab/Snippets yetkili API kabulü",
+        "status": "pending"
+      },
+      {
+        "id": 15,
+        "package": 2,
+        "title": "Codeberg 429 ve erişim",
+        "status": "pending"
+      },
+      {
+        "id": 16,
+        "package": 2,
+        "title": "Gitea/Forgejo/Codefloe/NotABug/Disroot",
+        "status": "pending"
+      },
+      {
+        "id": 17,
+        "package": 2,
+        "title": "Bitbucket/SourceForge/SourceHut",
+        "status": "pending"
+      },
+      {
+        "id": 18,
+        "package": 2,
+        "title": "Hugging Face/GitFlic/GitVerse/Framagit/GitGud/Launchpad; Pagure emekli kaynak durum yönetimi",
+        "status": "pending"
+      },
+      {
+        "id": 19,
+        "package": 2,
+        "title": "Gitee/Internet Archive",
+        "status": "pending"
+      },
+      {
+        "id": 20,
+        "package": 2,
+        "title": "GitHub/GitLab/Codeberg/Cloudflare Pages",
+        "status": "pending"
+      },
+      {
+        "id": 21,
+        "package": 2,
+        "title": "Pastebin/Rentry/Dpaste",
+        "status": "pending"
+      },
+      {
+        "id": 22,
+        "package": 2,
+        "title": "Raw GitHub/GitHubusercontent/jsDelivr/Statically",
+        "status": "pending"
+      },
+      {
+        "id": 23,
+        "package": 2,
+        "title": "Brave ve onaylı arama API'leri",
+        "status": "pending"
+      },
+      {
+        "id": 24,
+        "package": 2,
+        "title": "Resmî YouTube altyapısı",
+        "status": "pending"
+      },
+      {
+        "id": 25,
+        "package": 2,
+        "title": "Resmî TV erişim ve kimlik",
+        "status": "pending"
+      },
+      {
+        "id": 26,
+        "package": 2,
+        "title": "Hedefli canlı TV/IPTV/M3U/M3U8 siteleri",
+        "status": "pending"
+      },
+      {
+        "id": 27,
+        "package": 2,
+        "title": "IPTV-ORG/Free-TV/Legal-IPTV/SphinxRoot",
+        "status": "pending"
+      },
+      {
+        "id": 28,
+        "package": 3,
+        "title": "Tek komut ortak keşif",
+        "status": "pending"
+      },
+      {
+        "id": 29,
+        "package": 3,
+        "title": "Kaynak ve dağıtım yetkisi",
+        "status": "pending"
+      },
+      {
+        "id": 30,
+        "package": 3,
+        "title": "Güncellik, köken, yayıncı kimliği",
+        "status": "pending"
+      },
+      {
+        "id": 31,
+        "package": 3,
+        "title": "403/404/429/503/DNS/timeout yönetimi",
+        "status": "pending"
+      },
+      {
+        "id": 32,
+        "package": 3,
+        "title": "Kaynak kaybı ve eksik tarama koruması",
+        "status": "pending"
+      },
+      {
+        "id": 33,
+        "package": 3,
+        "title": "Sınırlı retry/resume",
+        "status": "pending"
+      },
+      {
+        "id": 34,
+        "package": 3,
+        "title": "Tek aday snapshot",
+        "status": "pending"
+      },
+      {
+        "id": 35,
+        "package": 3,
+        "title": "Kalıcı karar hafızası entegrasyonu",
+        "status": "pending"
+      },
+      {
+        "id": 36,
+        "package": 3,
+        "title": "Yetkili otomatik ekleme ve fiziksel yayın zinciri hazırlığı",
+        "status": "pending"
+      },
+      {
+        "id": 37,
+        "package": 3,
+        "title": "Saatlik üretim kabulü hazırlığı; zamanlama kapalı",
+        "status": "pending"
+      },
+      {
+        "id": 38,
+        "package": 4,
+        "title": "Kanal komutlarının kalan üretim kabulü",
+        "status": "pending"
+      },
+      {
+        "id": 39,
+        "package": 4,
+        "title": "Ad/URL/logo/sıra komut entegrasyonu",
+        "status": "pending"
+      },
+      {
+        "id": 40,
+        "package": 4,
+        "title": "Kategori oluşturma/sıralama/gizleme",
+        "status": "pending"
+      },
+      {
+        "id": 41,
+        "package": 4,
+        "title": "Kategori kaldırma ve kayıpsız restore altyapısı",
+        "status": "pending"
+      },
+      {
+        "id": 42,
+        "package": 4,
+        "title": "Sıra/aralık komut doğrulaması",
+        "status": "pending"
+      },
+      {
+        "id": 43,
+        "package": 4,
+        "title": "Sohbet OWNER komut zinciri",
+        "status": "pending"
+      },
+      {
+        "id": 44,
+        "package": 4,
+        "title": "Zorunlu hedef kanal logo motoru",
+        "status": "pending"
+      },
+      {
+        "id": 45,
+        "package": 4,
+        "title": "Yeni kanal ad standardı",
+        "status": "pending"
+      },
+      {
+        "id": 46,
+        "package": 5,
+        "title": "DELETED_BROKEN_ARCHIVE bağımsız restore",
+        "status": "pending"
+      },
+      {
+        "id": 47,
+        "package": 5,
+        "title": "DEDUP_ARCHIVE bağımsız restore",
+        "status": "pending"
+      },
+      {
+        "id": 48,
+        "package": 5,
+        "title": "Şifreli özel kanal kasası bağımsız restore",
+        "status": "pending"
+      },
+      {
+        "id": 49,
+        "package": 5,
+        "title": "AWS S3 gerçek yedek/restore kabulü",
+        "status": "pending"
+      },
+      {
+        "id": 50,
+        "package": 5,
+        "title": "Tarihsel kimlik/karar hafızası/eksik hash mutabakatı",
+        "status": "pending"
+      },
+      {
+        "id": 51,
+        "package": 5,
+        "title": "Kayıpsız arşiv ve restore garantisi",
+        "status": "pending"
+      },
+      {
+        "id": 52,
+        "package": 5,
+        "title": "İBO #693 görünürlük/önbellek/sayaç",
+        "status": "pending"
+      },
+      {
+        "id": 53,
+        "package": 5,
+        "title": "İBO favori çakışma altyapısı",
+        "status": "pending"
+      },
+      {
+        "id": 54,
+        "package": 5,
+        "title": "1000/2000/2500 paket altyapısı kalan kabul",
+        "status": "pending"
+      },
+      {
+        "id": 55,
+        "package": 5,
+        "title": "Eski sistem/V2 tarihsel kanıt farkı mutabakatı",
+        "status": "pending"
+      },
+      {
+        "id": 56,
+        "package": 6,
+        "title": "Ortak filtre/arşiv regresyonu",
+        "status": "pending"
+      },
+      {
+        "id": 57,
+        "package": 6,
+        "title": "HLS/DASH/FFmpeg ağ izolasyonu altyapısı",
+        "status": "pending"
+      },
+      {
+        "id": 58,
+        "package": 6,
+        "title": "Yetkisiz yazma/hatalı aday/mükerrer işlem engeli",
+        "status": "pending"
+      },
+      {
+        "id": 59,
+        "package": 6,
+        "title": "Rollback ve güvenli toparlanma",
+        "status": "pending"
+      },
+      {
+        "id": 60,
+        "package": 6,
+        "title": "Yeni zincirde tek playlist/parts bütünlüğü",
+        "status": "pending"
+      },
+      {
+        "id": 61,
+        "package": 6,
+        "title": "Toplu PR, iki kapı ve merge sonrası dosya doğrulama",
+        "status": "pending"
+      },
+      {
+        "id": 62,
+        "package": 6,
+        "title": "Üç görev defterinde gerçek kanıtla kurulum kapanışı",
+        "status": "pending"
+      },
+      {
+        "id": 63,
+        "package": 7,
+        "title": "TR/KKTC tam keşif",
+        "status": "locked"
+      },
+      {
+        "id": 64,
+        "package": 7,
+        "title": "AZ/TM/KZ/UZ/KG tam keşif",
+        "status": "locked"
+      },
+      {
+        "id": 65,
+        "package": 7,
+        "title": "Avrupa Türk diasporası",
+        "status": "locked"
+      },
+      {
+        "id": 66,
+        "package": 7,
+        "title": "Dünya Türk diasporası",
+        "status": "locked"
+      },
+      {
+        "id": 67,
+        "package": 7,
+        "title": "Yabancı isimli Türkçe TV kimliği",
+        "status": "locked"
+      },
+      {
+        "id": 68,
+        "package": 7,
+        "title": "Tam yetkili kaynak kapsamı ve eksiklerin yeniden değerlendirilmesi",
+        "status": "locked"
+      },
+      {
+        "id": 69,
+        "package": 7,
+        "title": "Yeni uygun yetkili URL fiziksel kabul",
+        "status": "locked"
+      },
+      {
+        "id": 70,
+        "package": 8,
+        "title": "Bağımsız görüntü ve ses",
+        "status": "locked"
+      },
+      {
+        "id": 71,
+        "package": 8,
+        "title": "Siyah ekran/donma/kesinti/AV uyumu",
+        "status": "locked"
+      },
+      {
+        "id": 72,
+        "package": 8,
+        "title": "HLS/DASH/FFmpeg canlı kabul",
+        "status": "locked"
+      },
+      {
+        "id": 73,
+        "package": 8,
+        "title": "Üç tur gerektiğinde retry",
+        "status": "locked"
+      },
+      {
+        "id": 74,
+        "package": 8,
+        "title": "Yanlış kanal/TV dışı içerik",
+        "status": "locked"
+      },
+      {
+        "id": 75,
+        "package": 8,
+        "title": "ASR",
+        "status": "locked"
+      },
+      {
+        "id": 76,
+        "package": 8,
+        "title": "OCR",
+        "status": "locked"
+      },
+      {
+        "id": 77,
+        "package": 8,
+        "title": "WebVTT/altyazı",
+        "status": "locked"
+      },
+      {
+        "id": 78,
+        "package": 8,
+        "title": "Çözünürlük/bitrate/FPS/açılış/kalite",
+        "status": "locked"
+      },
+      {
+        "id": 79,
+        "package": 8,
+        "title": "Ölçülmüş kalite etiketi",
+        "status": "locked"
+      },
+      {
+        "id": 80,
+        "package": 8,
+        "title": "En iyi yayın seçimi ve alternatif koruma",
+        "status": "locked"
+      },
+      {
+        "id": 81,
+        "package": 8,
+        "title": "Tekil kayıt ve mükerrer ayrımı",
+        "status": "locked"
+      },
+      {
+        "id": 82,
+        "package": 8,
+        "title": "Benzersiz alternatif İBO kimliği",
+        "status": "locked"
+      },
+      {
+        "id": 83,
+        "package": 8,
+        "title": "Kesin bozukların kanıtlı arşivi",
+        "status": "locked"
+      },
+      {
+        "id": 84,
+        "package": 8,
+        "title": "Yetkili YouTube relay/yenileme",
+        "status": "locked"
+      },
+      {
+        "id": 85,
+        "package": 9,
+        "title": "Gerçek İBO AV/favori cihaz kabulü",
+        "status": "locked"
+      },
+      {
+        "id": 86,
+        "package": 9,
+        "title": "Gerçek kanıtlı paket cihaz/bütünlük kabulü",
+        "status": "locked"
+      },
+      {
+        "id": 87,
+        "package": 9,
+        "title": "Saatlik sağlık/kalite üretim kabulü",
+        "status": "locked"
+      },
+      {
+        "id": 88,
+        "package": 9,
+        "title": "Kesinti ve bağımsız restore uçtan uca",
+        "status": "locked"
+      },
+      {
+        "id": 89,
+        "package": 9,
+        "title": "Issue #905 gerçek nihai kabul",
+        "status": "locked"
+      }
+    ]
+  },
   "section1_880_historical_lock_readback_20261207": {
     "pr": 880,
     "evidence": "v2/reports/historical-lock-readback-20261207.json",
