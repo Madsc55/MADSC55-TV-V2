@@ -920,3 +920,8 @@ Her madde için `kod_kaniti`, `test_kaniti`, `uretim_kaniti`, `kabul_kaniti` ala
 | #693 | state.json | — | — | — |
 | #853 | — | — | — | — |
 | #905 | state.json | — | — | — |
+
+
+## OWNER — Paket 4–6 toplu çevrimdışı devam
+
+Mevcut kod korunarak geçersiz adın logo isteğinden önce reddi, sıra/aralık sınırı, karar JSON tekrar anahtarı reddi, 75 sentetik favori grubunun deterministik kimlik planı, DASH pipe-only regresyonu, bozuk rollback makbuzu ve sınırlı playlist/makbuz okuması eklendi. Kanıt referansları state.json içinde ilgili maddelerin dört alanına ayrıldı; yeni CI sonucu henüz doğrulanmadı. 75 gerçek üretim grubu incelenmiş sayılmaz. #853 fiziksel işlem, gerçek S3/kasa/cihaz kanıtı ve diğer eksikler kapatılmadı. Kanal araması, yayın ve kanal testi, playlist/arşiv yazımı, saatlik otomasyon ve Bölüm 2 kapalı; EPG iptal.
