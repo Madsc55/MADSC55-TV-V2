@@ -143,3 +143,13 @@ class Setup22Tests(unittest.TestCase):
                 for bad in ("", "invalid!"):
                     with self.assertRaises(ValueError):
                         secret_archive_evidence(tmp,kind,dict(env,DEDUP_ARCHIVE_B64=bad))
+
+    def test_gitea_version_diagnostic_is_not_repository_acceptance(self):
+        from v2.source_metadata_adapters import verify
+        reader=Mock(return_value=("application/json",b'{"version":"1.24.0"}'))
+        result=verify("gitea-version-diagnostic",reader)
+        reader.assert_called_once_with("https://gitea.com/api/v1/version")
+        self.assertEqual(result["status"],"METADATA_IDENTITY_OK")
+        self.assertEqual(result["metadata"]["kind"],"forge_api_version")
+        reader.return_value=("application/json",b'{"version":"invalid"}')
+        self.assertEqual(verify("gitea-version-diagnostic",reader)["status"],"UNEXPECTED_METADATA")
