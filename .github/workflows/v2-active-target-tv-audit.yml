@@ -1,0 +1,49 @@
+name: Active Turkish TV Read-only AV Audit
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: 'Type READ_ONLY_ACTIVE_TV'
+        required: true
+        type: string
+      playlist_sha256:
+        description: 'Exact canonical playlist SHA-256'
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: active-target-tv-readonly-audit
+  cancel-in-progress: false
+jobs:
+  audit:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && github.triggering_actor == 'Madsc55'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Require existing local FFmpeg
+        run: command -v ffmpeg
+      - name: Audit existing selected active records only
+        env:
+          V2_ACTIVE_AUDIT_CONFIRM: ${{ inputs.confirmation }}
+          V2_ACTIVE_AUDIT_SHA256: ${{ inputs.playlist_sha256 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          PYTHONPATH=v2:. python -m v2.active_target_tv_audit
+      - name: Verify repository unchanged
+        if: always()
+        run: git diff --exit-code && git diff --cached --exit-code && test -z "$(git status --porcelain --untracked-files=no)"
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: active-target-tv-audit
+          path: ${{ runner.temp }}/active-target-tv-audit.json
+          if-no-files-found: error
+          retention-days: 7
