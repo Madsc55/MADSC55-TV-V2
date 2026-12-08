@@ -36,7 +36,31 @@ class ResumeWorkflowTests(unittest.TestCase):
         guard = "python v2/prescan_readiness_gate.py"
         self.assertIn(guard, [step.get("run") for step in jobs["readiness"]["steps"]])
         metadata = WORKFLOW.with_name("v2-world-discovery.yml").read_text(encoding="utf-8")
-        self.assertLess(metadata.index(guard), metadata.index("python v2/discover.py"))
+        # The OWNER-approved Package 7 manual route has a separate readiness
+        # boundary: owner context plus both authenticated production archives.
+        from v2 import package7_manual_discovery as manual
+        from unittest.mock import patch, Mock
+        doc = yaml.load(metadata, Loader=yaml.BaseLoader)
+        self.assertEqual(set(doc["on"]), {"workflow_dispatch"})
+        self.assertEqual(doc["permissions"], {"contents": "read"})
+        job = doc["jobs"]["discover"]
+        for condition in ("github.ref == 'refs/heads/main'",
+                          "github.actor == 'Madsc55'",
+                          "github.triggering_actor == 'Madsc55'"):
+            self.assertIn(condition, job["if"])
+        self.assertIn("python -m v2.package7_manual_discovery", metadata)
+        self.assertNotIn("python v2/discover.py", metadata)
+        runner = Mock()
+        root = WORKFLOW.parents[2]
+        with patch.object(manual, "require_owner_context", side_effect=ValueError("not OWNER")), patch.object(manual, "archive_inputs") as archives:
+            with self.assertRaises(ValueError):
+                manual.run(root, {}, runner=runner)
+            archives.assert_not_called()
+        runner.assert_not_called()
+        with patch.object(manual, "require_owner_context"), patch.object(manual, "archive_inputs", side_effect=ValueError("missing archive")):
+            with self.assertRaises(ValueError):
+                manual.run(root, {}, runner=runner)
+        runner.assert_not_called()
 
     def test_export_follows_worldwide_adapter_acceptance(self):
         workflow = WORKFLOW.read_text(encoding="utf-8")

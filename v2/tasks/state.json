@@ -4333,7 +4333,7 @@
       69
     ],
     "owner_authorized": true,
-    "status": "blocked_preflight",
+    "status": "manual_archive_preflight_implementation",
     "section1_owner_scope_accepted": true,
     "technical_acceptance_not_inferred": true,
     "production_deleted_archive_authenticated": false,
@@ -4345,6 +4345,15 @@
     "blockers": [
       "Production exclusion archive inputs and decryption unavailable to current execution",
       "Independent publisher rights and clear stream evidence not yet obtained"
+    ],
+    "manual_workflow_archive_secret_bridge": true,
+    "manual_workflow_production_publish_enabled": false,
+    "required_secret_names": [
+      "DELETED_BROKEN_ARCHIVE_B64",
+      "DEDUP_ARCHIVE_B64",
+      "DELETED_BROKEN_ARCHIVE_SHA256",
+      "DEDUP_ARCHIVE_SHA256",
+      "V2_ARCHIVE_PASSPHRASE"
     ]
   }
 }
