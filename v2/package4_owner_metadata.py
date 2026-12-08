@@ -162,3 +162,55 @@ def verify_logo_image(data):
     if (len(pixels) != expected or not decoder.eof or decoder.unused_data
             or decoder.unconsumed_tail or any(pixels[i] > 4 for i in range(0, expected, stride))):
         raise ValueError("Invalid PNG pixels")
+
+
+def prepare_bound_chat_command(client,command,expected_sha,locked,observations,secret,output,*,submit=False,confirmation_sha=None):
+    """Explicit revision-bound chat submission; default is isolated preflight."""
+    import re
+    from v2.block2_owner_integration import parse_command
+    if not isinstance(expected_sha,str) or not re.fullmatch(r"[a-f0-9]{64}",expected_sha):
+        raise ValueError("Exact playlist digest required")
+    parse_command(command,expected_sha)
+    if type(submit) is not bool or (submit and confirmation_sha!=expected_sha):
+        raise ValueError("Explicit revision-bound confirmation required")
+    return prepare_chat_command(client,command,expected_sha,locked,observations,secret,output,submit=submit)
+
+def pinned_logo_reader(address,limit,timeout):
+    """Bounded public HTTPS image fetch without redirects or ambient credentials."""
+    from v2.shared_url_safe_probe import vetted_target,PinnedHTTPS
+    scheme,host,port,ip,path=vetted_target(address)
+    if scheme!="https" or port!=443 or not 0<limit<=2_000_000 or not 0<timeout<=8:
+        raise ValueError("Unsafe logo request")
+    conn=PinnedHTTPS(host,port,ip,timeout)
+    try:
+        conn.request("GET",path,headers={"Accept":"image/*","Accept-Encoding":"identity","User-Agent":"MADSC55-TV-V2"})
+        res=conn.getresponse()
+        length=res.getheader("Content-Length")
+        if res.status!=200 or res.getheader("Content-Encoding","identity").lower()!="identity" or (length is not None and (not length.isdecimal() or int(length)>limit)):
+            raise ValueError("Unsafe logo response")
+        data=res.read(limit+1)
+        if not 0<len(data)<=limit or (length is not None and len(data)!=int(length)):
+            raise ValueError("Incomplete logo response")
+        return data
+    finally:
+        conn.close()
+
+def production_reviewed_metadata(candidate,evidence_rows,*,read_asset=pinned_logo_reader):
+    return prepare_reviewed_new_channel(candidate,evidence_rows,read_asset=read_asset)
+
+
+def require_original_logo(address,requested,observations,*,read_asset=pinned_logo_reader):
+    """Require independent publisher identity and exact image bytes for a manual add/logo edit."""
+    matches=[r for r in observations or () if r.get("url")==address and r.get("url_sha256")==digest_url(address)
+             and r.get("identity_evidence_verified") is True]
+    if len(matches)!=1:
+        raise ValueError("Unique independently reviewed channel required for original logo")
+    row=matches[0]
+    evidence=row.get("publisher_logo_evidence")
+    if not isinstance(evidence,dict):
+        raise ValueError("Original publisher logo evidence required")
+    candidate=dict(row,country=row.get("origin"),channel_id=row.get("channel_id"))
+    # Check the requested address before fetching any bytes.
+    if reviewed_logo(candidate,evidence)!=requested:
+        raise ValueError("Requested logo differs from original publisher logo")
+    return discover_reviewed_logo(candidate,[evidence],read_asset=read_asset)

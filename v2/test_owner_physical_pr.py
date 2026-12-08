@@ -199,11 +199,13 @@ class OwnerPhysicalPRTests(unittest.TestCase):
                    '"https://images.example.invalid/new.png" logosuyla "YEDEKLER" kategorisine ekle')
         with (tempfile.TemporaryDirectory() as tmp,
               patch("v2.owner_physical_pr.mandatory_category_blocks", return_value=set()),
-              patch("v2.package_a_transaction.mandatory_category_blocks", return_value=set())):
+              patch("v2.package_a_transaction.mandatory_category_blocks", return_value=set()),
+              patch("v2.package4_owner_metadata.require_original_logo", return_value="https://images.example.invalid/new.png") as original_logo):
             out = Path(tmp) / "rejected"
             with self.assertRaisesRegex(ValueError, "merge or split playlist records"):
                 build_proposal(raw, command, checksum(raw), b"locked", evidence, {}, "", out)
             self.assertFalse(out.exists())
+            original_logo.assert_called_once_with("https://example.invalid/new","https://images.example.invalid/new.png",evidence)
 
     def test_add_requires_logo_and_binds_exact_channel_in_both_categories(self):
         raw = (b'#EXTM3U\n#EXTINF:-1 group-title="HABER (1)",One\nhttps://example.invalid/1\n'
@@ -214,7 +216,8 @@ class OwnerPhysicalPRTests(unittest.TestCase):
         header = f'"New" kanalını "{address}" adresiyle '
         with (tempfile.TemporaryDirectory() as tmp,
               patch("v2.owner_physical_pr.mandatory_category_blocks", return_value=set()),
-              patch("v2.package_a_transaction.mandatory_category_blocks", return_value=set())):
+              patch("v2.package_a_transaction.mandatory_category_blocks", return_value=set()),
+              patch("v2.package4_owner_metadata.require_original_logo", return_value="https://images.example.invalid/new.png") as original_logo):
             for i, target in enumerate(('"YEDEKLER"', 'yeni "TÜRK TEST"')):
                 with self.subTest(target=target):
                     command = header + f've "{logo}" logosuyla {target} kategorisine ekle'
@@ -226,6 +229,13 @@ class OwnerPhysicalPRTests(unittest.TestCase):
                     receipt = json.loads(files[AUTH])
                     self.assertEqual((receipt["operation"], receipt["channels"]), ("add", ["NEW"]))
                     self.assertEqual(verify_payloads(files, checksum(raw)), checksum(playlist))
+            self.assertEqual(original_logo.call_count,2)
+            original_logo.assert_called_with(address,logo,evidence)
+            original_logo.side_effect=ValueError("Original publisher logo evidence required")
+            rejected=Path(tmp)/"unverified"
+            with self.assertRaisesRegex(ValueError,"Original publisher logo evidence required"):
+                build_proposal(raw,header+f've "{logo}" logosuyla "YEDEKLER" kategorisine ekle',checksum(raw),b"locked",evidence,{},"",rejected)
+            self.assertFalse(rejected.exists())
             bad = Path(tmp) / "missing"
             for logo_clause in ("", 've "http://images.example.invalid/logo" logosuyla '):
                 command = header + logo_clause + '"YEDEKLER" kategorisine ekle'

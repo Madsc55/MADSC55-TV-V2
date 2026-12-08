@@ -91,8 +91,17 @@ def owner_preflight(raw, spec, blocked, observations):
         raise ValueError("Protected destination")
     if action == "add":
         require_url(spec["url"])
+        from v2.package4_owner_metadata import require_original_logo
+        require_original_logo(spec["url"],spec.get("tvg-logo"),observations)
     if action == "edit" and "url" in spec["changes"]:
         require_url(spec["changes"]["url"])
+    if action == "edit" and "tvg-logo" in spec["changes"]:
+        from v2.package4_owner_metadata import require_original_logo
+        selected=resolve_selectors(buckets,spec)
+        if len(selected)!=1:
+            raise ValueError("One exact logo edit required")
+        address=spec["changes"].get("url",record_url(selected[0][2]))
+        require_original_logo(address,spec["changes"]["tvg-logo"],observations)
     if action in ("hide_category","restore_category") and protected_group(spec["category"]):
         raise ValueError("Protected category")
     if action == "hide_category":
@@ -153,6 +162,11 @@ def prepare_transaction(raw, spec, secret, archives, candidates=None, *, locked_
     action = spec["action"]
     manual = action in MANUAL_ACTIONS
     if manual:
+        from v2.block2_owner_integration import bind_exact_selectors
+        spec=bind_exact_selectors(raw,spec)
+        if action=="add":
+            from v2.package4_owner_metadata import clean_new_name
+            spec=dict(spec,name=clean_new_name(spec["name"]))
         blocked = mandatory_category_blocks(locked_inventory) | optional_owner_blocks(archives,secret)
         spec,evidence = owner_preflight(raw,spec,blocked,candidates)
     else:
@@ -172,6 +186,7 @@ def prepare_transaction(raw, spec, secret, archives, candidates=None, *, locked_
         result, parts, manifest = prepare_edit(raw,spec,blocked)
     elif action in ("hide_category","restore_category"):
         result,parts,manifest,updated["categories"] = transform(raw,spec,secret,archives.get("categories"))
+        verify_category_delta(raw,result,spec,secret,archives.get("categories"),updated["categories"])
     elif action == "delete":
         result,parts,manifest,updated["deleted"] = archive_selection(raw,spec,secret,archives.get("deleted"))
     elif action == "dedup":
@@ -220,3 +235,33 @@ def materialize_transaction(raw,spec,secret,archives,output,candidates=None, *, 
     return {"base_sha256":checksum(raw),"result_sha256":checksum(actual),
             "records_before":len(split_records(raw)[1]),"records_after":len(split_records(actual)[1]),
             "parts":len(parts),"published":False}
+
+
+def verify_category_delta(raw,result,spec,secret,previous,current):
+    """Verify exact removed/restored bytes and conservation of unrelated archive entries."""
+    import base64
+    from v2.secure_archive import decrypt
+    from v2.channel_command_engine import grouped,key
+    before=json.loads(decrypt(previous,secret))["categories"] if previous else {}
+    after=json.loads(decrypt(current,secret))["categories"]
+    ident=key(spec["category"])
+    h1,b1,_=grouped(raw)
+    h2,b2,_=grouped(result)
+    if h1!=h2 or {k:v for k,v in b1.items() if k!=ident}!={k:v for k,v in b2.items() if k!=ident}:
+        raise ValueError("Unrelated category changed")
+    if {k:v for k,v in before.items() if k!=ident}!={k:v for k,v in after.items() if k!=ident}:
+        raise ValueError("Unrelated archived category changed")
+    if spec["action"]=="hide_category":
+        if ident not in b1 or ident in b2 or ident in before or ident not in after:
+            raise ValueError("Category hide mismatch")
+        saved=after[ident]
+        expected=b1[ident]
+    elif spec["action"]=="restore_category":
+        if ident in b1 or ident not in b2 or ident not in before or ident in after:
+            raise ValueError("Category restore mismatch")
+        saved=before[ident]
+        expected=b2[ident]
+    else:
+        raise ValueError("Invalid category action")
+    if [base64.b64decode(r,validate=True) for r in saved["records"]]!=expected or saved["sha256"]!=checksum(b"".join(expected)):
+        raise ValueError("Category byte conservation failure")

@@ -192,3 +192,24 @@ def pending_positions(results, eligible_positions):
         if row.get("classification") == "RECHECK_REQUIRED":
             pending.append(pos)
     return sorted(set(pending) | (allowed - seen))
+
+
+def bind_exact_selectors(raw,spec):
+    """Validate ordinal/range selections against the exact base, before any mutation."""
+    require_owner(spec)
+    if spec.get("expected_sha256")!=checksum(raw):
+        raise ValueError("Stale selector revision")
+    if spec["action"] not in {"move","copy","archive","edit","reorder","delete"}:
+        return spec
+    if spec["action"]=="delete" and "positions" in spec:
+        return spec
+    _,buckets,_=grouped(raw)
+    selected=resolve_selectors(buckets,spec)
+    if not selected or len(selected)>2500 or len({(g,p) for g,p,_ in selected})!=len(selected):
+        raise ValueError("Ambiguous or oversized selection")
+    if spec["action"]=="edit" and len(selected)!=1:
+        raise ValueError("One exact metadata occurrence required")
+    if spec["action"]=="reorder":
+        if len(selected)!=1 or type(spec.get("position")) is not int or not 1<=spec["position"]<=len(buckets[selected[0][0]]):
+            raise ValueError("Invalid reorder position")
+    return spec

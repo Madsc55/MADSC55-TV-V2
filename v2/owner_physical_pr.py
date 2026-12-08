@@ -95,6 +95,8 @@ def build_proposal(raw,command,expected_sha,locked,observations,archives,secret,
     if checksum(raw)!=expected_sha:
         raise ValueError("Stale explicit owner command")
     spec=bind_category_swap(raw,parse_command(command,expected_sha))
+    from v2.block2_owner_integration import bind_exact_selectors
+    spec=bind_exact_selectors(raw,spec)
     if spec["action"] not in MANUAL_ACTIONS:
         raise ValueError("Not a manual owner command")
     if spec["action"] == "add":
@@ -144,11 +146,14 @@ def build_proposal(raw,command,expected_sha,locked,observations,archives,secret,
             payloads[path]=updated[n]
     verify_payloads(payloads,expected_sha)
     output=Path(output)
-    output.mkdir(parents=True,exist_ok=False)
+    if any(p.is_symlink() for p in (output,*output.parents)):
+        raise ValueError("Unsafe proposal directory")
+    output.mkdir(mode=0o700,parents=True,exist_ok=False)
     for path,data in payloads.items():
         target=output/path
         target.parent.mkdir(parents=True,exist_ok=True)
-        target.write_bytes(data)
+        from v2.secure_archive import atomic_write
+        atomic_write(target,data)
         if target.read_bytes()!=data:
             raise ValueError("Physical write verification failed")
     return payloads
