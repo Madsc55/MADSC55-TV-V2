@@ -1,0 +1,146 @@
+"""Manual, existing active target-TV inventory only; no discovery or mutations."""
+import hashlib
+import json
+import os
+import re
+from collections import defaultdict, Counter
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from urllib.parse import urlsplit
+from v2.playlist_parts_manager import PLAYLIST, ROOT, split_records, category
+from v2.channel_command_engine import key, record_url
+from v2.ibo_import_visibility_audit import record_fields
+from v2.discover import entries, turkish_candidate, excluded_claim
+from v2.owner_metadata_filter import excluded_record
+from v2.shared_url_identity import normalized_url, url_hashes
+from v2.full_playlist_av_decode import decode_url, get_local_ffmpeg
+# The existing decoder imports this same top-level sampler.
+from shared_url_safe_probe import owner_iptv_scope
+
+ACTIVE={key(x) for x in ("FAVORİLER","FAVORİLER 1","FAVORİLER 2","ULUSAL-HEPSİ",
+    "SİNEMA","HABER","SPOR","BELGESEL","ÇOCUK","MÜZİK","YEREL","DİNİ")}
+BASELINE_GLOBAL_COLLISIONS=61
+BASELINE_SHA="d306fec4e7d9ea2740f61390c49ab7e62b4ce0501208981f7943de1f100346f4"
+REPO="Madsc55/MADSC55-TV-V2"
+
+def sha(value):
+    return hashlib.sha256(value).hexdigest()
+
+def select(raw):
+    selected=[]
+    skipped=Counter()
+    for pos,record in enumerate(split_records(raw)[1],1):
+        try:
+            group=key(category(record))
+        except (ValueError,UnicodeError):
+            skipped["INVALID_CATEGORY"]+=1
+            continue
+        if group not in ACTIVE:
+            skipped["OUTSIDE_ACTIVE_SCOPE"]+=1
+            continue
+        try:
+            attrs,name,_=record_fields(record)
+            if len(attrs[b"group-title"])!=1 or len(attrs.get(b"tvg-id",[]))>1:
+                raise ValueError("ambiguous metadata")
+            url=record_url(record)
+            parsed=list(entries(record.decode("utf-8")))
+            if len(parsed)!=1 or parsed[0]["url"]!=url or not normalized_url(url):
+                raise ValueError("invalid active record")
+            row=parsed[0]
+            if excluded_record(record) or excluded_claim(row):
+                skipped["NON_TV_OR_PROTECTED_METADATA"]+=1
+                continue
+            # Explicit target origin/language or recognizable target metadata;
+            # never infer nationality solely from an active category.
+            if not turkish_candidate(row,"candidate"):
+                skipped["TARGET_IDENTITY_UNVERIFIED"]+=1
+                continue
+            selected.append(dict(position=pos,category=group,name=name.decode("utf-8").strip(),
+                tvg_id=row["tvg_id"].strip().casefold(),url=url,record_sha256=sha(record)))
+        except (ValueError,UnicodeError):
+            skipped["INVALID_ACTIVE_RECORD"]+=1
+    return selected,dict(skipped)
+
+def scoped_probe(url,blocked):
+    # Prevent any cross-origin redirect or request to a protected hash.
+    with owner_iptv_scope(url,blocked,{url}):
+        return decode_url(url)
+
+def attempts(url,blocked,probe):
+    results=[]
+    for _ in range(2):
+        try:
+            row=probe(url,blocked)
+            status=row.get("status","UNVERIFIED")
+            if not isinstance(status,str) or not re.fullmatch(r"[A-Z0-9_]{1,80}",status):
+                status="UNVERIFIED"
+            results.append(dict(status=status,video=row.get("decoded_video") is True,
+                                audio=row.get("decoded_audio") is True))
+        except Exception:
+            results.append(dict(status="PROBE_ERROR",video=False,audio=False))
+    good=sum(r["video"] and r["audio"] for r in results)
+    status=("WORKING_SAMPLE" if good==2 else "INTERMITTENT" if good else
+            "NOT_WORKING_IN_SAMPLES")
+    return dict(status=status,attempts=results,permanently_broken_verified=False)
+
+def audit_active(raw,*,probe=scoped_probe):
+    selected,skipped=select(raw)
+    by_url=defaultdict(list)
+    by_id=defaultdict(list)
+    for row in selected:
+        by_url[normalized_url(row["url"])].append(row)
+        if row["tvg_id"]:
+            by_id[row["tvg_id"]].append(row)
+    # No archive URL inventory is read or probed. Scope is selected active records.
+    # Shared identities in excluded categories are not audited.
+    def inspect(pair):
+        identity,rows=pair
+        result=attempts(rows[0]["url"],frozenset(),probe)
+        return dict(url_sha256=sha(identity.encode()),**result,
+                    records=[{k:v for k,v in row.items() if k not in ("url","tvg_id")}
+                             for row in rows])
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        results=list(pool.map(inspect,sorted(by_url.items())))
+    collisions=[dict(tvg_id_sha256=sha(ident.encode()),positions=[r["position"] for r in rows],
+                     distinct_urls=len({normalized_url(r["url"]) for r in rows}))
+                for ident,rows in sorted(by_id.items())
+                if len({normalized_url(r["url"]) for r in rows})>1]
+    return dict(playlist_sha256=sha(raw),selected_records=len(selected),skipped=skipped,
+        results=results,counts=dict(Counter(r["status"] for r in results)),
+        duplicate_urls=[dict(url_sha256=r["url_sha256"],records=r["records"]) for r in results
+                        if len(r["records"])>1],active_tvg_id_collisions=collisions,
+        historical_global_collision_reference=dict(groups=BASELINE_GLOBAL_COLLISIONS,
+            playlist_sha256=BASELINE_SHA,recomputed=False),
+        archive_categories_scanned=False,playlist_modified=False,discovery_enabled=False,
+        scheduler_enabled=False,epg_enabled=False,device_verified=False,
+        permanent_failure_verified=False)
+
+def require_manual(env,state):
+    expected=dict(GITHUB_EVENT_NAME="workflow_dispatch",GITHUB_REF="refs/heads/main",
+        GITHUB_REPOSITORY=REPO,GITHUB_ACTOR="Madsc55",GITHUB_TRIGGERING_ACTOR="Madsc55",
+        V2_ACTIVE_AUDIT_CONFIRM="READ_ONLY_ACTIVE_TV")
+    if any(env.get(k)!=v for k,v in expected.items()):
+        raise ValueError("Explicit OWNER manual main dispatch required")
+    plan=state["owner_system_first_plan_20261208"]
+    if any(plan.get(k) is not False for k in ("channel_search_enabled","channel_transfer_enabled",
+                                            "section2_enabled","scheduler_enabled")):
+        raise ValueError("Required holds must remain closed")
+
+def main():
+    require_manual(os.environ,json.loads((ROOT/"v2/tasks/state.json").read_text()))
+    if not get_local_ffmpeg():
+        raise ValueError("Local FFmpeg required")
+    raw=PLAYLIST.read_bytes()
+    if sha(raw)!=os.environ.get("V2_ACTIVE_AUDIT_SHA256"):
+        raise ValueError("Explicit current playlist SHA-256 required")
+    temp=Path(os.environ["RUNNER_TEMP"]).resolve()
+    if temp==ROOT or ROOT in temp.parents or not temp.is_dir():
+        raise ValueError("External runner temp required")
+    report=audit_active(raw)
+    if PLAYLIST.read_bytes()!=raw:
+        raise ValueError("Playlist changed during audit")
+    with (temp/"active-target-tv-audit.json").open("x",encoding="utf-8") as handle:
+        json.dump(report,handle,ensure_ascii=False,indent=2)
+
+if __name__=="__main__":
+    main()
