@@ -111,5 +111,20 @@ class CommonEngineTests(unittest.TestCase):
             load_decisions(Path(self.temp.name) / "common-decisions.enc", SECRET)
 
 
+
+    def test_bounded_retry_and_resume_without_candidate_leak(self):
+        calls=[]
+        def interrupted(source):
+            calls.append(source["id"])
+            raise TimeoutError()
+        result=self.run_engine(dict(a=lambda _:TEXT,b=interrupted))
+        self.assertEqual(calls,["b","b","b"])
+        self.assertEqual(result["status"],"INCOMPLETE")
+        self.assertEqual(result["candidates"],[])
+        resumed=self.run_engine(dict(a=lambda _:self.fail("fresh checkpoint must be reused"),b=lambda _:TEXT))
+        self.assertEqual(resumed["status"],"METADATA_COMPLETE")
+        self.assertEqual(len(resumed["candidates"]),1)
+        self.assertFalse(resumed["publication_allowed"])
+
 if __name__ == "__main__":
     unittest.main()
