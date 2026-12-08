@@ -154,7 +154,7 @@ def scoped_category_order(raw, spec, blocked, observations, locked_inventory):
     return result, parts, manifest
 
 
-def prepare_transaction(raw, spec, secret, archives, candidates=None, *, locked_inventory=None):
+def prepare_transaction(raw, spec, secret, archives, candidates=None, *, locked_inventory=None, backup_raw=None):
     require_owner(spec)
     if spec.get("expected_sha256") != checksum(raw):
         raise ValueError("Stale owner request")
@@ -194,12 +194,16 @@ def prepare_transaction(raw, spec, secret, archives, candidates=None, *, locked_
     elif action == "quality":
         result,parts,manifest = promote(raw,candidates,blocked,checksum(raw))
     elif action == "admit":
+        from v2.discover import parse_inventory
+        if not isinstance(backup_raw,bytes):
+            raise ValueError("Independent YEDEKLER inventory required")
+        parse_inventory(backup_raw.decode("utf-8-sig"))
         from v2.clear_stream_policy import reject_encrypted_candidates, encrypted
         candidates=list(candidates or ())
         if any(encrypted(row) for row in candidates):
             updated["deleted"]=reject_encrypted_candidates(candidates,updated["deleted"],secret)
             blocked=authenticated_blocks(updated["deleted"],updated["dedup"],secret)
-        result,parts,manifest,_ = admit(raw,filter_discovery(candidates,blocked),blocked,checksum(raw))
+        result,parts,manifest,_ = admit(raw,filter_discovery(candidates,blocked),blocked,checksum(raw),backup_raw=backup_raw)
     else:
         raise ValueError("Unsupported owner action")
     if manifest["source_sha256"] != checksum(raw):
@@ -219,8 +223,8 @@ def prepare_transaction(raw, spec, secret, archives, candidates=None, *, locked_
         authenticated_blocks(updated["deleted"],updated["dedup"],secret)
     return result,parts,manifest,updated
 
-def materialize_transaction(raw,spec,secret,archives,output,candidates=None, *, locked_inventory=None):
-    result,parts,manifest,updated=prepare_transaction(raw,spec,secret,archives,candidates,locked_inventory=locked_inventory)
+def materialize_transaction(raw,spec,secret,archives,output,candidates=None, *, locked_inventory=None, backup_raw=None):
+    result,parts,manifest,updated=prepare_transaction(raw,spec,secret,archives,candidates,locked_inventory=locked_inventory,backup_raw=backup_raw)
     from foreign_archive_apply import materialize
     output=Path(output)
     receipt={"operation":spec["action"],"base_sha256":checksum(raw),"result_sha256":checksum(result),

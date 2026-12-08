@@ -15,6 +15,8 @@ def publish(raw, candidates, expected_sha, output, connector, *, deleted, dedup,
         raise ValueError("Independent YEDEKLER inventory required")
     from v2.discover import parse_inventory
     parse_inventory(backup_raw.decode("utf-8-sig"))
+    from v2.package6_setup_security import guarded_inventory_candidates
+    candidates=guarded_inventory_candidates(candidates,raw,backup_raw,deleted=deleted,dedup=dedup,secret=secret)
     report=prepare_publication(raw,candidates,blocked,expected_sha,output,backup_raw=backup_raw)
     if not report["added"]:
         return {"status":"NO_CHANGE","added":0}

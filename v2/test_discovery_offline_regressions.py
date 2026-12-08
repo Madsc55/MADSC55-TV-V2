@@ -113,7 +113,7 @@ class DiscoveryOfflineRegression(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             live, config, baseline, output = (root / f for f in ("live.m3u", "sources.json", "prior.json", "current.json"))
-            live.write_text("#EXTM3U\n")
+            live.write_text(playlist(("main.tr", "TR", "Main", "https://example.invalid/existing")))
             backup = root / "backup.m3u"
             backup.write_text(playlist(("backup.tr", "TR", "Backup", "https://example.invalid/backup")))
             config.write_text(json.dumps({"sources": [{"url": url, "id": "fixture", "scope": "TR", "connector": "github-pages"}]}))
@@ -125,11 +125,23 @@ class DiscoveryOfflineRegression(unittest.TestCase):
             deleted, dedup = root / "deleted.enc", root / "dedup.enc"
             for path, schema in ((deleted, 1), (dedup, SCHEMA)):
                 path.write_bytes(encrypt(json.dumps({"schema": schema, "entries": {}}).encode(), secret))
-            with (patch.object(module, "LIVE", live), patch.object(module, "BACKUPS", backup), patch.object(module, "SOURCES", config),
+            state=root/"v2/tasks/state.json"
+            state.parent.mkdir(parents=True)
+            state.write_text(json.dumps({"owner_system_first_plan_20261208":{"section2_enabled":True,"channel_search_enabled":True,"owner_section2_authorized":True,"owner_authorized_package":7,"scheduler_enabled":False}}))
+            env={"V2_ARCHIVE_PASSPHRASE":secret,"GITHUB_EVENT_NAME":"workflow_dispatch","GITHUB_REF":"refs/heads/main","GITHUB_REPOSITORY":"Madsc55/MADSC55-TV-V2","GITHUB_ACTOR":"Madsc55","GITHUB_TRIGGERING_ACTOR":"Madsc55"}
+            with (patch.object(module, "ROOT", root), patch.object(module, "LIVE", live), patch.object(module, "BACKUPS", backup), patch.object(module, "SOURCES", config),
                   patch.object(module, "DYNAMIC", root / "not-present.json"), patch.object(module, "OUTPUT", output),
-                  patch.dict(module.os.environ, {"V2_ARCHIVE_PASSPHRASE": secret}),
+                  patch.dict(module.os.environ, env),
                   patch.object(sys, "argv", ["discover.py", "--previous-report", str(baseline),
                                               "--deleted-broken-archive", str(deleted), "--dedup-archive", str(dedup)])):
+                released=state.read_text()
+                state.write_text(json.dumps({"owner_system_first_plan_20261208":{"section2_enabled":False,"channel_search_enabled":False}}))
+                with patch("v2.package2_connectors.read_catalogue") as reader:
+                    with self.assertRaisesRegex(ValueError,"hold"):
+                        module.main()
+                    reader.assert_not_called()
+                self.assertFalse(output.exists())
+                state.write_text(released)
                 with patch("v2.package2_connectors.read_catalogue", side_effect=module.NoChannelInventory("Proxy error")):
                     with self.assertRaisesRegex(SystemExit, "Source-loss regression"):
                         module.main()

@@ -20,7 +20,10 @@ class PublicationTests(unittest.TestCase):
         raw=b'#EXTM3U\n#EXTINF:-1 group-title="A (1)",One\nhttps://example.invalid/a\n#EXTINF:-1 group-title="YEDEKLER (1)",Two\nhttps://example.invalid/b\n'
         with tempfile.TemporaryDirectory() as tmp:
             out=Path(tmp)/"proposal"
-            report=prepare_publication(raw,[candidate()],set(),checksum(raw),out)
+            with self.assertRaisesRegex(ValueError,"YEDEKLER"):
+                prepare_publication(raw,[candidate()],set(),checksum(raw),out)
+            self.assertFalse(out.exists())
+            report=prepare_publication(raw,[candidate()],set(),checksum(raw),out,backup_raw=raw)
             self.assertEqual(report["added"],1)
             self.assertTrue((out/"MADSC55_TV_IBO_CALISANLAR_TEST.m3u8").read_bytes().endswith(b"https://example.invalid/new\n"))
             self.assertTrue((out/"v2/playlists/parts/manifest.json").is_file())

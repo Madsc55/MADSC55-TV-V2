@@ -299,17 +299,21 @@ def main():
         previous = json.loads(args.previous_report.read_text(encoding="utf-8"))
     blocked = frozenset()
     if not args.offline:
+        from v2.package7_manual_discovery import require_owner_context
+        require_owner_context(os.environ,json.loads((ROOT/"v2/tasks/state.json").read_text()))
         if not (args.deleted_broken_archive and args.dedup_archive):
             p.error("Both authenticated exclusion archives are required for online candidates")
         from v2.package_a_transaction import authenticated_blocks
-        blocked = authenticated_blocks(args.deleted_broken_archive.read_bytes(),
-                                       args.dedup_archive.read_bytes(),
+        from v2.secure_archive import _read_regular_bounded
+        blocked = authenticated_blocks(_read_regular_bounded(args.deleted_broken_archive,64*1024*1024),
+                                       _read_regular_bounded(args.dedup_archive,64*1024*1024),
                                        os.environ.get("V2_ARCHIVE_PASSPHRASE"))
     live = LIVE.read_text(encoding="utf-8-sig")
     backup_text = None
     if not args.offline:
         from v2.secure_archive import _read_regular_bounded
         backup_text = _read_regular_bounded(BACKUPS, MAX_BYTES).decode("utf-8-sig")
+        parse_inventory(live)
         parse_inventory(backup_text)  # Missing or malformed backup stops before network I/O.
     sources = json.loads(SOURCES.read_text(encoding="utf-8"))["sources"]
     if DYNAMIC.exists() and not local:

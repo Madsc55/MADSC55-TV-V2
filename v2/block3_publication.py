@@ -31,6 +31,10 @@ def discover(adapters, blocked, rejected=None):
     return list(accepted.values()),status
 
 def prepare_publication(raw,candidates,blocked,expected_sha256,output, *, backup_raw=None):
+    from v2.discover import parse_inventory
+    if not isinstance(backup_raw,bytes):
+        raise ValueError("Independent YEDEKLER inventory required")
+    parse_inventory(backup_raw.decode("utf-8-sig"))
     result,parts,manifest,report=admit(raw,candidates,blocked,expected_sha256,backup_raw=backup_raw)
     if result==raw:
         return report
