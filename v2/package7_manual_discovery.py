@@ -61,17 +61,9 @@ def run(root, env, *, runner=subprocess.run):
     root = Path(root)
     require_owner_context(env, json.loads((root/"v2/tasks/state.json").read_text()))
     deleted, dedup = archive_inputs(env)
-    with tempfile.TemporaryDirectory(prefix="v2-package7-") as directory:
-        a, b = Path(directory)/"deleted.enc", Path(directory)/"dedup.enc"
-        atomic_write(a, deleted)
-        atomic_write(b, dedup)
-        # Keep the archive passphrase only in the authenticated discovery process.
-        child_env = {k:v for k,v in env.items() if k not in {
-            "DELETED_BROKEN_ARCHIVE_B64", "DEDUP_ARCHIVE_B64",
-            "DELETED_BROKEN_ARCHIVE_SHA256", "DEDUP_ARCHIVE_SHA256"}}
-        runner([sys.executable, "-m", "v2.discover",
-                "--deleted-broken-archive", str(a), "--dedup-archive", str(b), "--snapshot-output"],
-               cwd=root, env=child_env, check=True, timeout=1800)
+    from v2.package3_common_engine import production_snapshot
+    return production_snapshot(root,env,deleted=deleted,dedup=dedup)
+
 
 
 if __name__ == "__main__":

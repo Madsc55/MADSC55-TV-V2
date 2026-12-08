@@ -8,7 +8,7 @@ from urllib.error import HTTPError, URLError
 from v2.discover import candidate_pool, parse_inventory, validate_sources
 from v2.discovery_provider_requests import http_error_details, provider_rate_limited, retry_not_before
 from v2.package_a_transaction import authenticated_blocks
-from v2.secure_archive import encrypt, decrypt
+from v2.secure_archive import encrypt, decrypt, _read_regular_bounded
 import os
 import tempfile
 from v2.shared_url_identity import normalized_url, url_hashes
@@ -82,13 +82,15 @@ def run_catalogues(sources, adapters, raw, *, deleted, dedup, secret, checkpoint
     if path.exists():
         if path.stat().st_size > MAX_CHECKPOINT_BYTES:
             raise ValueError("Checkpoint too large")
-        saved = json.loads(decrypt(path.read_bytes(), secret))
+        saved = json.loads(decrypt(_read_regular_bounded(path, MAX_CHECKPOINT_BYTES), secret))
         if saved.get("schema") != SCHEMA or saved.get("binding") != binding:
             raise ValueError("Checkpoint revision mismatch")
         rows, cooldowns = saved["rows"], saved["cooldowns"]
+        if not isinstance(rows,dict) or not isinstance(cooldowns,dict) or any(type(v) is not int or v<0 for v in cooldowns.values()):
+            raise ValueError("Invalid checkpoint state")
         if not set(rows) <= set(adapters):
             raise ValueError("Unexpected checkpoint source")
-    if not isinstance(decisions, dict):
+    if not isinstance(decisions, dict) or any(not isinstance(k,str) or len(k)!=64 or any(c not in "0123456789abcdef" for c in k) or v!="REJECT" for k,v in decisions.items()):
         raise ValueError("Decision index required")
     # Permanent rejections are never undone by a later successful catalogue fetch.
     rejected = {key for key, value in decisions.items() if value == "REJECT"}
@@ -156,10 +158,9 @@ def prepare_hourly_receipt(report):
 def configured_adapters(sources):
     """Reuse the configured catalogue readers; no new network path is introduced."""
     from v2.package2_connectors import read_catalogue
-    cooldowns = {}
     def read(source):
         if source.get("connector"):
-            text, _ = read_catalogue(source["connector"], source["url"], cooldowns=cooldowns)
+            text, _ = read_catalogue(source["connector"], source["url"], cooldowns={}, propagate_errors=True)
         else:
             raise ValueError("Approved source connector required")
         return text
@@ -210,3 +211,43 @@ def prepare_owner_publication(raw, candidates, expected_sha, output, connector, 
         accepted.append(row)
     return publish(raw, accepted, expected_sha, output, connector,
                    deleted=deleted, dedup=dedup, secret=secret, backup_raw=backup_raw)
+
+
+def production_snapshot(root, env, *, deleted, dedup, reader=None):
+    """Single metadata runtime, with authenticated inputs before source requests."""
+    from v2.package7_manual_discovery import require_owner_context
+    from v2.package7_production_proposal import rights_registry, historical_blocks
+    from v2.secure_archive import atomic_write
+    from v2.discover import LIVE, BACKUPS, SOURCES, MAX_BYTES
+    root=Path(root).resolve()
+    require_owner_context(env,json.loads((root/"v2/tasks/state.json").read_text()))
+    secret=env["V2_ARCHIVE_PASSPHRASE"]
+    temp=Path(env["RUNNER_TEMP"]).resolve()
+    if not temp.is_dir() or temp==root or root in temp.parents:
+        raise ValueError("Private isolated runner storage required")
+    rights=rights_registry(env)
+    historical=historical_blocks(root,temp)
+    decisions=load_decisions(temp/"common-decisions.enc",secret)
+    decisions.update({h:"REJECT" for h in historical})
+    raw=_read_regular_bounded(root/LIVE.name,MAX_BYTES)
+    backup=_read_regular_bounded(root/BACKUPS.name,MAX_BYTES)
+    parse_inventory(raw.decode("utf-8-sig"))
+    sources=json.loads((root/"v2/config/sources.json").read_text())["sources"]
+    baseline_path=temp/"common-source-baseline.enc"
+    baseline=json.loads(decrypt(_read_regular_bounded(baseline_path,MAX_CHECKPOINT_BYTES),secret))
+    audit=baseline.get("source_audit")
+    if not isinstance(audit,list) or {r.get("source") for r in audit}!={s["id"] for s in sources} or any(r.get("status")!="PARSED_NOT_PLAYBACK_VERIFIED" for r in audit):
+        raise ValueError("Complete authenticated source baseline required")
+    adapters=configured_adapters(sources) if reader is None else {s["id"]:reader for s in sources}
+    report=run_catalogues(sources,adapters,raw,deleted=deleted,dedup=dedup,secret=secret,
+                          checkpoint=temp/"common-discovery.enc",decisions=decisions,baseline=baseline,backup_raw=backup)
+    if report["status"]!="METADATA_COMPLETE":
+        raise ValueError("Incomplete common source snapshot")
+    candidates=[r for r in report["candidates"] if digest(r["url"].encode()) in rights]
+    snapshot={"schema":2,"base_sha256":digest(raw),"backup_sha256":digest(backup),
+              "deleted_sha256":digest(deleted),"dedup_sha256":digest(dedup),
+              "sources":report["source_audit"],"candidates":candidates,
+              "rights_sha256":digest(json.dumps(rights,sort_keys=True).encode()),
+              "decision_sha256":digest(json.dumps(decisions,sort_keys=True).encode())}
+    atomic_write(temp/"common-candidate-snapshot.enc",encrypt(json.dumps(snapshot,sort_keys=True).encode(),secret))
+    return {"status":"METADATA_COMPLETE","candidate_count":len(candidates),"scheduler_enabled":False,"publication_allowed":False}
