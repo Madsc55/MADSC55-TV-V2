@@ -208,3 +208,27 @@ class Setup22Tests(unittest.TestCase):
                 self.assertEqual(conn.request.call_args.args,("HEAD","/"))
                 conn.getresponse.return_value.read.assert_not_called()
                 conn.close.assert_called_once()
+
+    def test_metadata_retry_only_transport_failure(self):
+        from unittest.mock import patch
+        from v2.setup22_live_acceptance import verify_with_transport_retry
+        with patch("v2.setup22_live_acceptance.verify",side_effect=[
+            {"status":"READ_ERROR"},{"status":"METADATA_IDENTITY_OK"}]) as verify:
+            self.assertEqual(verify_with_transport_retry("hugging-face-api")["attempts"],2)
+            self.assertEqual(verify.call_count,2)
+        with patch("v2.setup22_live_acceptance.verify",return_value={"status":"HTTP_403"}) as verify:
+            self.assertEqual(verify_with_transport_retry("sphinxroot-iptv")["attempts"],1)
+            verify.assert_called_once()
+
+    def test_service_retry_bounded_and_no_http_denial_retry(self):
+        from unittest.mock import patch
+        from v2.setup22_live_acceptance import service_head
+        url="https://dpaste.org/"
+        with patch("v2.setup22_live_acceptance._service_head_once",side_effect=[
+            TimeoutError(),{"status":"HTTPS_RESPONSE","http_status":200}]) as check:
+            self.assertEqual(service_head(url)["attempts"],2)
+            self.assertEqual(check.call_count,2)
+        with patch("v2.setup22_live_acceptance._service_head_once",return_value={
+            "status":"HTTPS_RESPONSE","http_status":403,"http_success":False}) as check:
+            self.assertFalse(service_head(url)["http_success"])
+            check.assert_called_once()
