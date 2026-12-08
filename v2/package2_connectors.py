@@ -80,3 +80,40 @@ def approved_catalogue_hints(provider, url, text, live_text, scope, blocked_hash
     parse_inventory(text)
     candidates, _ = candidate_pool([(provider, text)], live_text, {provider: scope})
     return [row for row in candidates if not (url_hashes(row["url"]) & blocked_hashes)]
+
+
+def read_catalogue(provider, url, *, cooldowns, reader=None):
+    """Bounded pinned HTTPS catalogue adapter, with no redirects or partial reads."""
+    from v2.shared_url_safe_probe import vetted_target, PinnedHTTPS
+    from v2.discover import parse_inventory
+    def pinned(url, limit, timeout):
+        scheme, host, port, ip, path = vetted_target(url)
+        if scheme != "https" or port != 443:
+            raise ValueError("HTTPS required")
+        conn = PinnedHTTPS(host, port, ip, timeout)
+        try:
+            conn.request("GET", path, headers={"Accept-Encoding": "identity",
+                         "User-Agent": "MADSC55-TV-V2 source connector"})
+            res = conn.getresponse()
+            if res.status != 200:
+                raise HTTPError(url, res.status, "Source unavailable", dict(res.getheaders()), None)
+            if res.getheader("Content-Encoding", "identity").lower() != "identity":
+                raise ValueError("Unsupported encoding")
+            length = res.getheader("Content-Length")
+            if length is not None and (not length.isdecimal() or int(length) > limit):
+                raise ValueError("Invalid source length")
+            raw = res.read(limit + 1)
+            if not 0 < len(raw) <= limit or (length is not None and len(raw) != int(length)):
+                raise ValueError("Incomplete source")
+            return raw
+        finally:
+            conn.close()
+    payload = []
+    def capture(url, limit, timeout):
+        raw = (reader or pinned)(url, limit, timeout)
+        payload.append(raw)
+        return raw
+    receipt = inspect_configured(provider, url, reader=capture, cooldowns=cooldowns)
+    if receipt["status"] != "SOURCE_BYTES_OBSERVED":
+        raise ValueError(receipt["status"])
+    return parse_inventory(payload[0].decode("utf-8-sig"))

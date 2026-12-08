@@ -27,6 +27,17 @@ class PackageTwoConnectors(unittest.TestCase):
         result = inspect_configured("codeberg", "https://codeberg.org/", reader=lambda *a: self.fail("network"), cooldowns=cooldowns, clock=lambda: 101)
         self.assertEqual(result["status"], "COOLDOWN_ACTIVE")
 
+    def test_pinned_catalogue_contract_and_common_config(self):
+        from v2.package2_connectors import read_catalogue
+        from v2.discover import validate_sources
+        url = "https://example.github.io/catalogue.m3u"
+        data = b"#EXTM3U\n#EXTINF:-1,Fixture\nhttps://example.invalid/a\n"
+        _, rows = read_catalogue("github-pages", url, cooldowns={}, reader=lambda *a: data)
+        self.assertEqual(len(rows), 1)
+        validate_sources([{"id": "fixture", "url": url, "connector": "github-pages"}])
+        with self.assertRaises(ValueError):
+            validate_sources([{"id": "fixture", "url": url, "connector": "pagure"}])
+
     def test_archive_and_scope_filter(self):
         source = "https://example.github.io/catalogue.m3u"
         text = '#EXTM3U\n#EXTINF:-1 tvg-country="TR",Türk TV\nhttps://example.invalid/a\n'

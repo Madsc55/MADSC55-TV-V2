@@ -9,7 +9,10 @@
     "playlist_modified": false,
     "workflows_modified": false,
     "section2_enabled": false,
-    "closed_legacy_direct_entrypoints": ["turkish_discovery.py", "import_all_available_candidates.py"],
+    "closed_legacy_direct_entrypoints": [
+      "turkish_discovery.py",
+      "import_all_available_candidates.py"
+    ],
     "publisher_requires_both_authenticated_archives": true,
     "legacy_metadata_publication_disabled": true,
     "legacy_worldwide_channel_scope_override_disabled": true,
@@ -19,6 +22,12 @@
       "full inventory of legacy discovery and import entrypoints",
       "legacy policy-only hashes without source URLs cannot be normalized retroactively",
       "production publisher and diaspora evidence"
+    ],
+    "owner_acceptance_scope": "Live encrypted vault key test deferred to item 48; no admission without authenticated archive indices",
+    "merged_pr": 1170,
+    "required_workflow_runs": [
+      48048617868,
+      48048618033
     ]
   },
   "owner_system_first_plan_20261208": {
@@ -647,7 +656,9 @@
     "epg_cancelled": true
   },
   "package3_exact_transfer_membership_20261207": {
-    "items": [28],
+    "items": [
+      28
+    ],
     "status": "offline_regression_passed",
     "evidence": "v2/test_owner_transfer_membership.py",
     "only_exact_selected_category_membership_changed": true,
@@ -657,19 +668,26 @@
     "playlist_changed": false
   },
   "package3_backup_display_name_review_20261207": {
-    "items": [25, 26],
+    "items": [
+      25,
+      26
+    ],
     "status": "read_only_audit_completed",
     "evidence": "v2/test_owner_name_review.py",
     "playlist_sha256": "e6c34ece50ac125e0ac7ff8779d702174f0f8d2fbb6374963c2ed909d1450c0a",
     "backup_records_examined": 1341,
-    "format_findings": {"SURROUNDING_WHITESPACE": 1},
+    "format_findings": {
+      "SURROUNDING_WHITESPACE": 1
+    },
     "record_changes_authorized": false,
     "broadcast_language_verified": false,
     "channel_search_ran": false,
     "playlist_changed": false
   },
   "package2_metadata_proposal_delta_20261207": {
-    "items": [23],
+    "items": [
+      23
+    ],
     "status": "offline_regression_passed",
     "evidence": "v2/test_metadata_proposal_delta.py",
     "synchronized_parts_and_exact_append_verified": true,
@@ -680,7 +698,11 @@
     "playlist_changed": false
   },
   "package2_candidate_pool_isolation_20261207": {
-    "items": [20, 21, 22],
+    "items": [
+      20,
+      21,
+      22
+    ],
     "status": "offline_regression_passed",
     "evidence": "v2/test_paket4_sources.py",
     "aborted_adapter_cannot_contribute_candidates_or_provenance": true,
@@ -693,7 +715,10 @@
     "playlist_changed": false
   },
   "package2_catalogue_cooldown_resume_20261207": {
-    "items": [18, 19],
+    "items": [
+      18,
+      19
+    ],
     "status": "offline_regression_passed",
     "evidence": "v2/test_discovery_offline_regressions.py",
     "manual_checkpoint_retains_rate_limit": true,
@@ -3284,9 +3309,35 @@
     "section2_enabled": false,
     "note": "## OWNER — 2026-12-06 manuel yürütme\nSaatlik ChatGPT otomasyonu OWNER emriyle durduruldu; çalışmalar bu sohbetten manuel turlarla yürütülür. Otomasyon yeniden başlatılmaz. Önceki saatlik ve EPG talimatları tarihsel olup yürütme yetkisi değildir. EPG/XMLTV ve EPG amaçlı TVG-ID tamamen kapsam dışıdır. Logo zorunluluğu ve hedef kanal filtreleri korunur. #1012 ve #1013 main üzerinde iki zorunlu test PASS ile birleşti (47575443896/47575443984 ve 47575750970/47575751020); bu kod kabulü fiziksel logo kabulü değildir. #1014 fiziksel olmayan logo düzeltme hazırlığıdır; CI sonucu bekleniyor. Bölüm 2 kapalı; tek ana playlist, yabancı arşiv ve workflow koruması devam eder."
   },
-  "section1_owner_batch_byte_preservation": {"status": "offline_verified", "notes": "OWNER ad düzenleme ve sıralama artık ilgisiz kategori başlıklarını yeniden yazmaz; yalnız kayıt sayısı değişen kategoriler sayılır. Ad düzenlemesi CRLF satır sonunu korur; parts ve giriş manifesti SHA-256 ile doğrulandı. Bu değişiklik üretim playlistine dokunmaz; 29, 32–34 ve 41 teknik kabulü açık. 40 hedefin kesin kayıt listesi doğrulanmadan kapsam dışı kayıtlar değiştirilmez."},
-  "section1_item29_verified_owner_batch": {"records":18,"status":"blocked_not_published","commit":"eb2345e8a55989f3f5cf9833d0be535b3186a9b3","notes":"18 kesin YEDEKLER adı düzeltmesi eb2345e’de hazırlanıp SHA-256 ve playlist bütünlüğü doğrulandı. Production Security Gate bu sınırlı isim güncellemesini reddetti. OWNER güvenlik koduna dokunulmamasını istedi; fiziksel yama ayrı saklama dalında kaldı, main’e alınmadı. 29. madde açık. Uygulanabilir OWNER kod düzeltmesi bu PR’da bağımsız yürütülür; cihaz ve üretim kabulü iddiası yok."},
-  "section1_ordered_offline_acceptance_20261206": {"order": [24, 25, 26, 32, 33, 34, 41, 44, 45], "held": [29], "offline_verified": true, "production_accepted": false, "notes": "Öncelik: 24–26 → 32–34 → 41 → 44–45. 29 ayrı engelde; güvenlik kodu, workflow ve ana liste değiştirilmez. 24–26: bozuk URL/ad, yabancı dil, radyo, DRM ve engelli kayıt uygun sağlam adayı durdurmuyor; kesinti sonrası şifreli kuyruk ve tekrarlı çalıştırma yerel senaryoda doğrulandı. 32–34: taşıma manifesti sayaç değişen diğer kanalları değil, yalnız seçilen kayıtları içerir; üretilen parça ve SHA-256 yerel olarak geri okundu. Üretim işlemi, dış erişim ve İBO cihaz kabulü yapılmadı; teknik/cihaz açıkları korunur. İkinci bölüm kapalı, yürütme manuel."},
+  "section1_owner_batch_byte_preservation": {
+    "status": "offline_verified",
+    "notes": "OWNER ad düzenleme ve sıralama artık ilgisiz kategori başlıklarını yeniden yazmaz; yalnız kayıt sayısı değişen kategoriler sayılır. Ad düzenlemesi CRLF satır sonunu korur; parts ve giriş manifesti SHA-256 ile doğrulandı. Bu değişiklik üretim playlistine dokunmaz; 29, 32–34 ve 41 teknik kabulü açık. 40 hedefin kesin kayıt listesi doğrulanmadan kapsam dışı kayıtlar değiştirilmez."
+  },
+  "section1_item29_verified_owner_batch": {
+    "records": 18,
+    "status": "blocked_not_published",
+    "commit": "eb2345e8a55989f3f5cf9833d0be535b3186a9b3",
+    "notes": "18 kesin YEDEKLER adı düzeltmesi eb2345e’de hazırlanıp SHA-256 ve playlist bütünlüğü doğrulandı. Production Security Gate bu sınırlı isim güncellemesini reddetti. OWNER güvenlik koduna dokunulmamasını istedi; fiziksel yama ayrı saklama dalında kaldı, main’e alınmadı. 29. madde açık. Uygulanabilir OWNER kod düzeltmesi bu PR’da bağımsız yürütülür; cihaz ve üretim kabulü iddiası yok."
+  },
+  "section1_ordered_offline_acceptance_20261206": {
+    "order": [
+      24,
+      25,
+      26,
+      32,
+      33,
+      34,
+      41,
+      44,
+      45
+    ],
+    "held": [
+      29
+    ],
+    "offline_verified": true,
+    "production_accepted": false,
+    "notes": "Öncelik: 24–26 → 32–34 → 41 → 44–45. 29 ayrı engelde; güvenlik kodu, workflow ve ana liste değiştirilmez. 24–26: bozuk URL/ad, yabancı dil, radyo, DRM ve engelli kayıt uygun sağlam adayı durdurmuyor; kesinti sonrası şifreli kuyruk ve tekrarlı çalıştırma yerel senaryoda doğrulandı. 32–34: taşıma manifesti sayaç değişen diğer kanalları değil, yalnız seçilen kayıtları içerir; üretilen parça ve SHA-256 yerel olarak geri okundu. Üretim işlemi, dış erişim ve İBO cihaz kabulü yapılmadı; teknik/cihaz açıkları korunur. İkinci bölüm kapalı, yürütme manuel."
+  },
   "section1_production_owner_and_device_handoff_20261206": {
     "scope": "verified_production_subset",
     "production_prs": {
@@ -3352,43 +3403,526 @@
     "playback_tested": false,
     "favourite_interaction_tested": false
   },
-  "section1_item26_offline_acceptance_20261206": {"status": "offline_accepted", "production_accepted": false, "notes": "Madde 26, Bölüm 1 yazılım/çevrimdışı kapsamı: kaynak metadata alanında doğru/1/yes bayrakları aynı değerlendirilir; yanlış ülke/dil türü ve radyo/DRM girişleri geçerli adayı durdurmaz veya kabul edilmez. 73 odak testi geçti. Canlı kaynak erişimi, bilinmeyen DRM için gerçek medya denetimi ve fiziksel yayın kabulü Bölüm 2 kapsamındadır; başlatılmadı."},
-  "section1_item24_offline_filter_20261206": {"offline_candidate_filter_verified":true,"live_source_freshness_verified":false,"production_accepted":false,"notes":"Madde 24, Bölüm 1 çevrimdışı doğrulama: İki OWNER girişinde aynı kesin URL ve kanal kimliği filtresi uygulanıyor. Belirsiz, kapanmış, yerine yeni kanal geçmiş, kapsam dışı veya engellenmiş kayıtlar yayıncı kontrolüne ulaşmıyor. Tek başına kaynak metadatası yayıncı kanıtı değildir. 106 odak testi ve make test geçti. Dış kaynak güncelliği canlı olarak doğrulanmadı; 24 açık, Bölüm 2 kilitli. Ana playlist, workflow ve güvenlik kapısı değişmedi."},
-  "section1_item25_offline_retry_20261206": {"offline_retry_verified":true,"live_source_recovery_verified":false,"production_accepted":false,"notes":"Madde 25, Bölüm 1 çevrimdışı doğrulama: kaynak okumasında yasaklı HTTP 403, kalıcı DNS hatası ve geçersiz veri yeniden denenmiyor. Geçici hatalar mevcut bekleme sınırlarına uyularak en çok üç istekle sınırlandı. Kuyruk, devam ve kaynak kaybı fixture testleri dahil 120 odak testi ve make test geçti. Dış kaynakta canlı kabul çalıştırılmadı; 25 açık, Bölüm 2 kilitli."},
-  "section1_owner_add_delete_fixture_20261206": {"scope":[32,33,34],"offline_add_delete_verified":true,"production_accepted":false,"notes":"32–34, çevrimdışı OWNER kabulü: mevcut veya yeni kategoriye ekleme komutunda HTTPS logo adresi zorunlu. Ekleme ve silme makbuzları yalnız seçilen kanalı ve giriş/sonuç SHA-256 değerlerini içeriyor. Silinen kayıt şifreli arşivde aynı baytlarla doğrulandı; yalnız silinen kategorinin sayacı güncellendi. Fiziksel OWNER çıkışında EPG/TVG-ID değişikliği reddediliyor. 45 odak testi ve make test geçti. Üretim işlemi yapılmadı; gerçek logo erişimi, cihaz ve güvenlik kapısı kabulü doğrulanmış sayılmaz. Ana playlist, workflow ve güvenlik kodu değişmedi; Bölüm 2 kilitli."},
-  "section1_item41_format_audit_20261206": {"scope":41,"canonical_playlist_sha256":"57007db45e96c7d9e33e483e8d169ee54914fdd780b85cc473c59b9d8e844984","records":18519,"categories":16,"malformed_records":0,"format_warning_records":[4016,11404],"device_payload_digest_verified":false,"playback_tested":false,"notes":"Madde 41: İBO içe aktarma denetimi virgüllü adları eksiksiz okuyor, başlık/sayaç farkını ayırıyor ve birden çok TVG-ID’yi çakışma kanıtı saymıyor. Kaydedilmiş cihaz sayıları ana listenin aynı SHA-256 sürümünde 16 kategori ve 18.519 kayıtla eşleşiyor; ayrıştırılamayan kayıt yok. YABANCI ARŞİVİ’nde iki biçim uyarısı var: 4016. kayıtta iki TVG-ID, 11404. kayıtta bitişik nitelikler. Yabancı arşiv ve ana playlist değiştirilmedi. 46 odak testi ve make test geçti. Cihazın gerçek dosya özeti, eski önbellek farkının nedeni, favori etkileşimi ve canlı oynatma doğrulanmadı; 41 açık, Bölüm 2 kilitli."},
-  "section1_read_only_closeout_20261206": {"scope":[44,45],"status":"blocked","open_tasks":[4,5,6,24,25,29,32,33,34,41,44,45],"records":18519,"parts":22,"device_category_count":16,"verified_pull_request_heads":[{"n":1032,"head":"de07f7a35f37149ffc736034efb2def3cd7a3165","merge":"8fa23ef58f71c31d0021ad9ec4ce876e3681de9f","merged":true,"gates":[["V2 Main Production Security Gate",47661779634,"success"],["Offline CI",47661779640,"success"]]},{"n":1033,"head":"2844a7b6f22283d02e05ae6cbd4e10ea0d0b13dc","merge":"b1539e3fc13fe876e91eeb8d4ee83e6acd82212f","merged":true,"gates":[["V2 Main Production Security Gate",47663541038,"success"],["Offline CI",47663540531,"success"]]},{"n":1034,"head":"4d08c0f34082c05d15d789283d76cbb1815c2cb2","merge":"8e1c40adf9ffcb45a8a433b8d30e246d3f1433e0","merged":true,"gates":[["V2 Main Production Security Gate",47663880291,"success"],["Offline CI",47663880270,"success"]]}],"notes":"44–45, salt okunur kapanış denetimi: `PYTHONPATH=v2:. python -m v2.section1_acceptance` ana listeyi 22 parçadan birebir doğruluyor; son fiziksel işlem makbuzunun SHA-256 sonucu aynı, 18.519 kayıt ve İBO’da 16 kategori sayımı eşleşiyor. 35 odak testi ve make test geçti. #1032, #1033 ve #1034 için tam PR head seviyesinde Offline CI / Production Security Gate sonuçları tekrar doğrulandı: 47661779640/47661779634, 47663540531/47663541038, 47663880270/47663880291. Denetim kapanışı engelliyor: 4, 5, 6, 24, 25, 29, 32, 33, 34 ve 41 hâlâ açık; 44–45 kapatılmadı. 19 Bölüm 2 aktarımı ve 5 EPG kapsam iptali teknik tamamlanma değildir. Ana liste ve yabancı arşiv değişmedi; saatlik otomasyon ve Bölüm 2 kapalı."},
-  "section1_sdm_tv_owner_position_20261206": {"channel":"SDM TV","category":"YEDEKLER","before_position":1709,"after_position":1,"logo_applied":false,"device_verified":false,"notes":"OWNER (6 Aralık 2026): mevcut SDM TV kaydının YEDEKLER’de 1709. sıradan 1. sıraya taşınması. URL, diğer kayıt baytları ve kategori sayıları aynı. Önce: 57007db45e96c7d9e33e483e8d169ee54914fdd780b85cc473c59b9d8e844984; sonra: 7f068db20b07024c1b37a545d4d3027368bd53a49423829c949342f11aa9b88b. Yayıncının https://sdmtv.com.tr/logo.png görüntüsü doğrulandı ancak logo ve sıra değişikliğini birleştiren aday zorunlu güvenlik kontrolünden geçmedi. Bu işlem yalnız sıralamayı içerir; logo uygulanmadı. 22 parçanın yerel bütünlüğü doğrulandı. Canlı test yapılmadı."},
-  "section1_permanent_logo_rule_20261206": {"scope":"blank_logo_only_for_verified_target_tv","logo_write":false,"notes":"OWNER 6 Aralık: Kalıcı logo kuralına izin verildi. Yalnız ana dalda önceden onaylanmış, kesin kayıt ve yayın URL’si SHA-256 ile eşleşen Türk/Türkî/Türkçe TV kayıtlarının boş logo alanı doldurulur. Logo aynı resmî yayıncı sitesinde doğrulanır; kayıt sırası, kanal adı, yayın adresi, TVG-ID ve yabancı arşiv değişmez. Doğrulama kaydı ve fiziksel yayın ayrı PR’larda ele alınır; değişiklik kendi yetkisini ekleyemez. İlk doğrulanmış kaynak SDM TV’nin resmî logosu; bu PR logo yazmaz. 39 güvenlik testi ve make test geçti; workflow ve 2. Bölüm değişmedi."},
-  "section1_sdm_tv_logo_applied_20261206": {"channel":"SDM TV","position":1,"logo_url":"https://sdmtv.com.tr/logo.png","device_verified":false,"notes":"İlk fiziksel logo uygulaması: SDM TV’nin boş logo alanı, ana dalda önceden onaylanmış https://sdmtv.com.tr/logo.png ile dolduruldu. YEDEKLER birinci sırası, yayın URL’si, kanal kimliği, 18.519 toplam kayıt ve diğer kayıtların baytları korundu. Önce: 7f068db20b07024c1b37a545d4d3027368bd53a49423829c949342f11aa9b88b; sonra: 217bad9a4c1b3e62114e09b7d469f9bac4b2e5b2862ca209ca0c33bcbc1dc44c. 22 parçanın yerel bütünlüğü doğrulandı. Cihaz oynatma ve Bölüm 2 çalıştırılmadı."},
-  "yedekler_verified_trt_logo_batch_20261206": {"channels":6,"records":7,"logo_source":"https://www.trt.net.tr/kurumsal/logolar","device_verified":false,"notes":"YEDEKLER logo çalışması, ilk toplu yayın: TRT 2, TRT AVAZ, TRT GENC, TRT SPOR, TRT SPOR YILDIZ (iki ayrı yayın kaydı) ve TRT TÜRK. TRT’nin resmî logo galerisindeki 6 PNG ile 7 boş logo alanı dolduruldu. Önce: 217bad9a4c1b3e62114e09b7d469f9bac4b2e5b2862ca209ca0c33bcbc1dc44c; sonra: 1ddcc3248feb5cd622d071413c806f01d39b99138db5e2cb2e81c3a90baeff2a. Ana liste 18.519, YEDEKLER 1.709 kayıt; yayın URL’leri, sıra, kimlikler, yabancı arşiv korundu. 22 parçanın yerel bütünlüğü doğrulandı; kalan logosuz kayıtlar için kimlik ve resmî logo eşleştirmesi gerekiyor. Canlı test yapılmadı."},
-  "yedekler_verified_logo_second_batch_20261206": {"channels":7,"records":8,"device_verified":false,"notes":"YEDEKLER logo çalışması, ikinci toplu yayın: AS TV, Lalegül (iki kayıt), TV8, Jambyl, Sport+ Qazaqstan, Cheksiz TV ve Semei. Kamuya açık katalogda kesin yayın URL’leri ve dil alanları, yayıncının kendi sitesinde sunulan 7 logo ile eşleştirildi; 8 boş logo alanı dolduruldu. Önce: 1ddcc3248feb5cd622d071413c806f01d39b99138db5e2cb2e81c3a90baeff2a; sonra: 22cb30fad20669441a4b9c885b2e4c8426bacc29be904f1e19d430227f954209. Toplam 18.519, YEDEKLER 1.709 kayıt; yayın URL’leri, sıra, kimlikler, yabancı arşiv korundu. 22 parçanın yerel bütünlüğü doğrulandı. Canlı test yapılmadı."},
-  "yedekler_verified_logo_third_batch_20261206": {"channels":7,"records":8,"device_verified":false,"notes":"YEDEKLER logo çalışması, üçüncü toplu yayın: Diyanet TV (iki kayıt), DMAX, Sözcü TV’nin resmî YouTube kaydı, TRT Spor, İctimai TV, BIZ Cinema ve BIZ TV. Yayıncı veya kesin katalog eşleşmesi ve gerçek logo dosyasıyla 8 boş logo alanı doğrulandı. Önce: 22cb30fad20669441a4b9c885b2e4c8426bacc29be904f1e19d430227f954209; sonra: 66ea530b07d5fd7381dd25e3805f3745b9f28dcfb70dd94e830c6146c2efb2d9. Toplam 18.519, YEDEKLER 1.709 kayıt; yayın URL’leri, sıra, kimlikler ve yabancı arşiv korundu. 22 parçanın yerel bütünlüğü doğrulandı. Gerçek oynatma veya Bölüm 2 çalıştırılmadı."},
-  "yedekler_missing_logos_first_20261206": {"logo_missing_records":766,"records_with_logo":943,"sdm_position":767,"device_verified":false,"notes":"OWNER: YEDEKLER’deki logo alanı boş veya yok olan 766 kaydın tamamı kategorinin ilk 766 sırasına alındı. Logosuz 766 kayıt ve logolu 943 kayıt kendi önceki sıralarını korur; SDM TV logolu grubun başında, YEDEKLER’de 767. sırada. Hiçbir kayıt baytı, logo, yayın adresi, TVG-ID veya başka kategori değişmedi; YABANCI ARŞİVİ korundu. 18.519 kayıt ve 22 parça birebir doğrulandı. Önce: 66ea530b07d5fd7381dd25e3805f3745b9f28dcfb70dd94e830c6146c2efb2d9; sonra: 41c30c1e5dd9356d4064fdf63478489491bbb11840230127f463ff86390ae177. Oynatma testi yapılmadı."},
-  "yedekler_verified_logo_fourth_batch_20261206": {"channels":11,"records":13,"total_blank_logo_fields_remaining":753,"device_verified":false,"notes":"YEDEKLER logo çalışması, dördüncü toplu yayın: 24 TV, Çiftçi TV (iki kayıt), Dost TV (iki kayıt), İlke TV, Kanal B, Lalegül TV, Meltem TV, Number 1 Türk, Number 1 TV, Semerkand TV ve Yol TV. Yayıncı sayfaları ve ana listedeki aynı yayın kimlikleriyle doğrulanmış 13 boş alan dolduruldu. YEDEKLER’de 753 boş alan kaldı (tümü kapsam içi değildir). Önce: 41c30c1e5dd9356d4064fdf63478489491bbb11840230127f463ff86390ae177; sonra: 5e068ef6f06126e04ad1dfde7bca2a913e2b2d59d790413e728933d79fa5fc6f. Toplam 18.519, YEDEKLER 1.709 kayıt; yayın URL’leri, sıra, kimlikler, logolu alanlar ve yabancı arşiv korundu. 22 parçanın yerel bütünlüğü doğrulandı. Canlı test yapılmadı."},
-  "yedekler_tr_prefix_to_turk_archive_20261206": {"moved":345,"yedekler":1364,"turk_arsivi":348,"classification":"display_name_prefix_only","device_verified":false,"notes":"OWNER: YEDEKLER’de görünen adı ayrı TR önekiyle başlayan 345 kayıt TÜRK ARŞİVİ sonuna taşındı (308 `TR:`, 37 `TR `). TRT gibi TR öneki olmayan adlar seçilmedi. YEDEKLER 1.364, TÜRK ARŞİVİ 348; ana liste 18.519 kayıt ve 22 parça. Yalnız bu iki kategori ve sayaçları değişti; ad, logo, yayın adresi, TVG-ID ve diğer kategoriler byte düzeyinde korundu. Bu taşıma şifreleme sınıflandırması değildir. Önce: 5e068ef6f06126e04ad1dfde7bca2a913e2b2d59d790413e728933d79fa5fc6f; sonra: f4d754aba4dacde8aff89171f1a159767daea7940d33bab9cb9ff00983772b13."},
-  "yedekler_verified_logo_fifth_batch_20261206": {"channels":8,"records":12,"total_blank_logo_fields_remaining":399,"device_verified":false,"notes":"YEDEKLER logo çalışması, beşinci toplu yayın: 24 TV, Euro D (2), Eurostar, HT Spor, Sports TV (3), TLC (2), TV Den ve TV4. Yalnız yayıncı veya kurumsal yayıncı grubunun orijinal görsel dosyalarıyla 12 boş alan dolduruldu. #1048 sonrası YEDEKLER’deki 411 boş alandan 399’u kaldı (tümü kapsam içi değildir). Önce: f4d754aba4dacde8aff89171f1a159767daea7940d33bab9cb9ff00983772b13; sonra: 9059354f2485301c7cf16e9309d3de52ba0c51fee6ce2b578ee902570054ca71. Toplam 18.519, YEDEKLER 1.364 kayıt; sıra, adres, kimlikler, logolu alanlar ve bütün arşivler korundu. 22 parçanın yerel bütünlüğü doğrulandı. Canlı test yapılmadı."},
-  "yedekler_verified_logo_sixth_batch_20261206": {"channels":10,"records":10,"total_blank_logo_fields_remaining":389,"device_verified":false,"notes":"YEDEKLER logo çalışması, altıncı toplu yayın: Aqjaiyq, Aqtobe, Atyray, Ertis, Kokshe, Qostanai, Qyzyljar, Saryarqa, Qyzylorda ve Ontustik. Yayıncının kendi sitelerinde doğrulanan orijinal PNG marka görselleriyle 10 boş alan dolduruldu. YEDEKLER’de 389 boş alan kaldı (tümü kapsam içi değildir). Önce: 9059354f2485301c7cf16e9309d3de52ba0c51fee6ce2b578ee902570054ca71; sonra: d0db9a59a115379b0e598f276825c5bc3ac956a188ae53cb76e3594445ab0472. Toplam 18.519, YEDEKLER 1.364 kayıt; sıra, adres, kimlikler, logolu alanlar ve bütün arşivler korundu. 22 parçanın yerel bütünlüğü doğrulandı. Canlı test yapılmadı."},
-  "yedekler_verified_logo_final_manual_batch_20261206": {"channels": 3, "records": 4, "total_blank_logo_fields_remaining": 385, "device_verified": false, "complete": false, "notes": "YEDEKLER logo çalışması, son manuel tur: Number 1 TV, TV 41 (iki ayrı yayın kaydı) ve Astana TV’nin dört boş alanı, kesin katalog yayın eşleşmesi ve yayıncıya ait orijinal dosyalarla dolduruldu. YEDEKLER 1.364 kayıt, 385 boş logo alanı; bu sayı kapsam dışı ve doğrulanamayan kayıtları da içerir. Yabancı arşiv, kayıt sırası, diğer metadata, EPG ve Bölüm 2 değişmedi. Logo kabulü tamamlandı olarak işaretlenmedi."},
-  "section1_item25_source_baseline_recovery_20261206": {"task": 25, "offline_failure_recovery_verified": true, "live_source_recovery_verified": false, "production_accepted": false, "notes": "Madde 25, çevrimdışı kaynak kaybı ve toparlanma düzeltmesi: HTTP 200 ile gelen boş liste, HTML hata sayfası ve tek yayının HLS manifesti başarılı keşif kaynağı sayılmaz. Önceki sağlam rapor karşılaştırma sırasında ezilmez; kaynak geri gelince ayrı rapor üretilir. Hata, yeniden deneme sınırı ve toparlanma testleri çevrimdışı geçti. Canlı kaynak kabulü açık; ana playlist, logo ve Bölüm 2 değişmedi."},
-  "section1_owner_ordinal_shared_url_20261206": {"tasks": [32, 33, 34], "exact_ordinal_move_copy_offline": true, "shared_url_copy_collision_offline": true, "production_accepted": false, "notes": "Madde 32–34, çevrimdışı OWNER komutları: tek kanal, kaynak kategorisindeki kesin sırası verilerek başka kategoriye taşınabilir veya mevcut FAVORİLER kategorisine kopyalanabilir. Aynı URL’yi kullanan farklı favori kaydı taşınmaz ve ezilmez; belirsiz kopya reddedilir. Aynı URL’li iki ayrı kayıttan yalnız seçilen sıranın taşındığı, sağlam kaydın ve yabancı arşivin korunduğu, sonucun SHA-256 manifestiyle yeniden birleştiği test edildi. Üretim işlemi veya İBO cihaz testi yapılmadı; Bölüm 2 ve logo işi beklemede."},
-  "section1_owner_category_pair_swap_20261206": {"tasks": [33, 34], "exact_pair_swap_offline": true, "protected_categories_unchanged": true, "production_accepted": false, "notes": "Madde 33–34, çevrimdışı OWNER kategori sırası: iki mevcut kategori tek komutla yer değiştirebilir. Komut listenin tam SHA-256 sürümüne bağlanır, diğer kategorilerin göreli sırası ile kayıt içerikleri korunur. Korunan arşivi etkileyen veya doğrulanmamış kayıt içeren işlem reddedilir. SHA-bağlı playlist ve parts üretimi çevrimdışı doğrulandı. Canlı işlem, kategori gizleme, ana playlist, saatlik otomasyon ve Bölüm 2 değişmedi."},
-  "section1_source_metadata_checkpoint_20261206": {"tasks": [24, 25], "checked_at_utc": "2026-12-06T18:11:02Z", "catalogue_metadata_counts": {"iptv-org-tr": 184, "iptv-org-az": 7}, "new_reads_on_resume": 0, "fixture_interrupt_retry_verified": true, "redistribution_authorization_verified": false, "stream_playback_tested": false, "production_accepted": false, "notes": "Madde 24–25, manuel kaynak metadata doğrulaması ve toparlanma: 2026-12-06 18:10:59–18:11:02 UTC arasında yapılandırılmış IPTV-org Türkiye (184) ve Azerbaycan (7) katalog kaydı okundu. Aynı kontrol tekrar edildiğinde 0 yeni istekle iki kontrol noktası yeniden kullanıldı. Kesinti ve başarısız kaynak tekrarları sentetik verilerle doğrulandı. Kontrol noktası yalnız kaynak kimliği, durum, zaman ve sayıları tutar; yayın adresleri yazılmaz. Bu sonuç kanal/yeniden yayın yetkisi, canlı yayın, dil veya üretim kabulü değildir; 24–25 açık, Bölüm 2 ve saatlik otomasyon kapalı."},
-  "section1_owner_preflight_20261206": {"tasks": [32, 33, 34], "production_gate_local_preflight_verified": true, "exact_base_commit": "809e0f27d7097b15d732edc90a90613b2098c248", "isolated_reorder_passed": true, "isolated_unauthorized_rename_rejected": true, "production_accepted": false, "notes": "Madde 32–34, OWNER üretim önerisi ön kontrolü: PR açılmadan önce aynen mevcut Production Security Gate, tam ana dal commit’ine bağlı ayrı yerel kopyada çalışır. --check-only PR oluşturmadan sonucu verir. Güncel ana listenin yalıtılmış kopyasında sıra değişikliği geçti, onaysız tekil ad değişikliği reddedildi. Ana playlist, arşiv, güvenlik kodu ve workflow değişmedi; fiziksel üretim kabulü açık."},
-  "section1_publication_chain_verified_20261206": {"task": 6, "verified_main": "b841e733fe5334c33d19cc192ae1052470fbfe47", "playlist_sha256": "0bb95ac256c76d557fa8731546d7c69d5f7a923030996c2662524b2511fef475", "record_count": 18519, "part_count": 22, "served_bytes_match": true, "device_verified": false, "physical_prs": [{"number": 1048, "head": "806fbb9839026c47864bac250f4c2d12ab750202", "merge": "0bec952a9686be0b6c0f21e8a83cf70ed06768ac", "offline_run": 47672113426, "security_run": 47672113441}, {"number": 1054, "head": "141c680b7520170aaf8dd70e06bafa7491bc909e", "merge": "81932772d0110459ee5cb3faecde350f7d94aec7", "offline_run": 47676555504, "security_run": 47676555484}], "notes": "✅ 6. madde tamamlandı (CI → Production Security Gate → main merge → fiziksel yayın): #1048’in (0bec952) ve #1054’ün (8193277) tam PR başlarında iki zorunlu kontrol de başarılı. İki fiziksel işlemin önce/sonra SHA-256 makbuzları git içerikleriyle eşleşti; yabancı arşiv değişmedi. #1059 sonrası main (b841e73) üzerinden sunulan ana M3U8’in indirilen baytları, 18.519 kayıt ve 22 parçanın doğrulanmış bileşimiyle birebir aynı. SHA-256: 0bb95ac256c76d557fa8731546d7c69d5f7a923030996c2662524b2511fef475. Bu, İBO cihazı/içe aktarma veya canlı yayın kabulü değildir; 4, 5 ve 44–45 açık."},
-  "legacy_acceptance_crosswalk_20261206": {"archived_statuses_sha256": "b55839ff5bddcc7a84f1fe119149f83b00a3ba9be87974adf9b1911853f35e4f", "groups": {"administrative_scope": [5, 6], "offline_code": [2, 21, 25, 27], "historical_partial": [3, 4, 15, 16, 17, 18, 20, 28, 29, 30, 31, 32, 33, 34], "recorded_scoped_checks": [1, 7, 8, 9, 10, 11, 12, 22, 23, 26], "recorded_drive_restore": [13, 14, 24], "cancelled_epg": [19]}, "cohorts": {"unresolved_playback_identity": 46, "review_partition": 1866, "legacy_recovery_scope": 2643, "missing_url_identity": 19, "unpaired_extinf": 26}, "google_drive_restore_recorded": {"historical_ids": [13, 14, 24], "runs": [43117212383, 43241168321]}, "other_ledgers": {"historical_63": "v2/tasks/REMAINING_EXECUTION_ORDER.md", "tr_37_58": "v2/tasks/REMAINING_EXECUTION_ORDER.md", "consolidated_60": "owner_plan_20261205", "final_system_issue": 905}},
-  "section1_discovery_entrypoint_repair_20261206": {"tasks": [4, 25], "resolved_startup_failure": "ModuleNotFoundError without PYTHONPATH", "direct_and_module_verified": true, "catalogue_metadata_count": 184, "production_accepted": false, "notes": "Madde 4 ve 25, keşif/toparlanma başlatma hatası: PYTHONPATH tanımlı değilken doğrudan çevrimdışı test, doğrudan kaynak kontrolü ve python -m ile kaynak kontrolü ModuleNotFoundError veriyordu. Script ve modül biçimlerinde aynı giriş noktaları düzeltildi ve ayrık ortamda regresyon eklendi. Türkiye metadata kataloğu standart modül çağrısıyla 184 kayıt okudu; gerçek yayın, yeniden yayın yetkisi ve canlı üretim kabulü yapılmadı. Ana playlist, güvenlik kuralı, workflow, otomasyon, logo ve Bölüm 2 değişmedi."},
-  "section1_source_checkpoint_baseline_20261206": {"task": 25, "metadata_baseline_count": {"iptv-org-tr": 184, "iptv-org-az": 7}, "metadata_comparison_result": "NO_LARGE_REGRESSION", "targeted_retry_after_drop_verified_offline": true, "production_accepted": false, "notes": "Madde 25: manuel metadata kontrol noktası artık ayrı, yapılandırmaya bağlı sağlam bir önceki çalışmayla karşılaştırılabilir. Yarıdan fazla kaynak kaybı başarı sayılmaz; sonraki çalıştırmada yalnız etkilenen veya başarısız kaynak yenilenir. Sağlam referans yazılmaz. 10→1→10 kayıp/toparlanma çevrimdışı doğrulandı. Türkiye (184) ve Azerbaycan (7) kataloglarının iki gerçek metadata okumasında büyük kayıp görülmedi. Yayın, dağıtım yetkisi, ana playlist, workflow, güvenlik kuralı, otomasyon, logo ve Bölüm 2 değişmedi; tam üretim kabulü açık."},
-  "section1_ibo_archived_revision_comparison_20261206": {"task": 41, "previous_observed_sha256": "57007db45e96c7d9e33e483e8d169ee54914fdd780b85cc473c59b9d8e844984", "current_playlist_sha256": "0bb95ac256c76d557fa8731546d7c69d5f7a923030996c2662524b2511fef475", "previous_observation_against_own_file": "FULL_INVENTORY_COUNT_MATCH", "category_deltas": {"YEDEKLER": -345, "TÜRK ARŞİVİ": 345}, "current_device_verified": false, "notes": "Madde 41: İBO sayımı eski listenin SHA-256 sürümüyle ayrı, bugünkü dosya farkı ayrı gösterilir. Kaydedilen 16 cihaz kategorisi kendi eski dosyasıyla eşleşir; güncel dosyada yalnız iki kategori sayısı farklı: YEDEKLER 1.709→1.364, TÜRK ARŞİVİ 3→348. Bu farklar dosyadaki taşımanın sonucudur; güncel cihaz aktarımı, önbellek nedeni ve favori davranışı doğrulanmış değildir. Canlı test yapılmadı; üretim listesi, logo, arşiv, güvenlik kuralı ve 2. Bölüm değişmedi."},
-  "section1_source_candidate_pool_20261206": {"tasks": [24, 25], "unified_read_only_candidate_pool": true, "identity_conflict_review_verified_offline": true, "tr_az_catalogue_rows": 191, "metadata_candidates": 16, "published_candidates": 0, "production_accepted": false, "notes": "Madde 24–25: keşif raporu ve özel anlık görüntü için tek aday havuzu kullanılır. Aynı URL ve kimlikte kaynak kanıtları birleştirilir; farklı kanal adları, TVG kimliği veya program seçicileri çakıştığında ilk kaynak otomatik seçilmez, iddialar yalnız incelemede tutulur. Radyo olarak işaretli grup aday değildir. Türkiye/Azerbaycan kataloglarının 191 metadata kaydı güncel listeyle karşılaştırıldı; 16 yalnız metadata adayı, 0 yayın ve 0 ekleme. 122 çevrimdışı test geçti. Yayın yetkisi ve üretim kabulü açık; ana playlist, arşiv, logo ve Bölüm 2 değişmedi."},
-  "section1_ibo_category_readback_schema_20261206": {"task": 41, "offline_category_readback_schema": 2, "production_accepted": false, "current_device_verified": false, "device_playback_certified": false, "notes": "Madde 41: İBO için yalnız 1. Bölüm kategori sayımı doğrulama yolu (schema_version=2) eklendi. Kategori görünürlüğü, rapor kanıtı ve liste SHA-256’sı kontrol edilir; eksik veya eski sayım PASS olmaz. Bu akış EPG, favori etkileşimi, ses veya görüntü testi istemez ve üretim/cihaz aktarımını onaylamaz. Önceki oynatma kanıtı şeması ayrı korunur. 79 çevrimdışı test geçti. Gerçek güncel cihaz teyidi beklemede; ana playlist, workflow, güvenlik kuralı, otomasyon, logo ve 2. Bölüm değişmedi."},
-  "ibo_package_physical_file_readback_20261206": {"package_sizes": [1000, 2000], "offline_exact_file_readback_verified": true, "current_production_package_published": false, "device_playback_certified": false, "notes": "Tarihsel İBO 1.000 ve 2.000 paketleri: üretilen yerel paketin dosya özeti artık kaynak M3U revizyonuna da bağlı. --verify-output ve --manifest ile paket baytları, kayıt sırası ve kaynak SHA-256’sı yazma yapmadan tekrar kontrol edilir; aynı sayıda ama değişik sıralı paket veya değişmiş kaynak reddedilir. Paket biçiminin atacağı yayın seçici yönergeler sessizce silinmez. İki boyut sentetik verilerle test edildi; gerçek kanal paketi yayımlanmadı ve cihaz kabulü yapılmadı. Ana playlist, arşiv, logo ve Bölüm 2 değişmedi."},
-  "section1_owner_url_edit_conservation_20261206": {"tasks": [32, 34], "offline_single_record_url_edit_byte_preservation": true, "existing_url_collision_rejected_before_output": true, "production_accepted": false, "notes": "Madde 32–34, çevrimdışı OWNER düzenleme: yeni adres başka bir kayda aitse öneri dosyası oluşturulmaz. Farklı sorgu parametresi taşıyan alternatifler ve geçmişte mevcut ortak URL kayıtları korunur. Tekil adres düzenlemesi virgüllü kanal adını, VLC satırını ve satır sonlarını değiştirmez. Çevrimdışı testler geçti; gerçek kanal adresiyle işlem açılmadı. Ana playlist, arşiv, güvenlik kuralı, workflow, otomasyon, logo ve Bölüm 2 değişmedi; üretim kabulü açık."},
-  "section1_explicit_radio_drm_metadata_20261206": {"tasks": [24, 26], "explicit_m3u_policy_flags_verified_offline": true, "catalogue_rows_read": 191, "live_encryption_verified": false, "production_accepted": false, "notes": "Madde 24/26: ortak keşif havuzu açık M3U radyo, ses-only, şifreleme ve DRM alanlarını okur. Pozitif işaret varsa kayıt aday olmaz; başka kaynak aynı URL’deki işareti görmezden gelse de aday açılmaz. Oynatıcı yönergelerinde yalnız alan adı değerlendirilir, lisans değeri tutulmaz. 124 çevrimdışı test geçti. Türkiye/Azerbaycan kataloglarının 191 metadata kaydı okundu; bu iki örnekte açık işaret bulunmaması yayınların şifresiz olduğunu kanıtlamaz. Ana playlist, arşiv, logo, workflow, güvenlik kuralı, otomasyon ve Bölüm 2 değişmedi."},
-  "configured_tr_az_source_access_20261206": {"partial_tasks": [7, 9, 10, 14, 16, 17, 18], "verified_source_metadata": 21, "configured_tr_az_sources": 23, "outcomes": {"METADATA_PARSED": 21, "HTTP_404": 1, "SIZE_LIMIT": 1}, "report": "v2/reports/configured-tr-az-source-access-20261206.json", "technical_tasks_closed": [], "production_accepted": false, "notes": "7, 9, 10, 14, 16–18 için salt okunur erişim kanıtı: yapılandırılmış 23 TR/AZ katalog kaynağından 21’inde M3U metadata ayrıştırıldı, Gist’te sabit tarife ait dosya 404 verdi ve bir liste 2 MB denetim sınırını aştı. GitHub/Gist/GitLab ve TRT/TRT Avaz HEAD erişimi 200; Codeberg 429 ve tekrar zorlanmadı. HEAD erişimi kaynak keşfi veya kanal/yayın yetkisi değildir. Ayrıntı: v2/reports/configured-tr-az-source-access-20261206.json. 19 ertelenmiş iş teknik olarak kapatılmadı. EPG, logo işi, otomasyon, yabancı arşiv, ana playlist ve 2. Bölüm yayını değişmedi."},
-  "owner_four_photo_channels_to_yedekler_20261206": {"moved": 4, "names": ["TR:YOL TV HD", "TR: ATV HD", "TR: CINE5", "TR: TIVI6 HD"], "yedekler": 1368, "turk_arsivi": 344, "playlist_sha256": "509fdf0270e2bef304eb182f81e822f54c94044f6ad598da2dbae0895075d986", "device_verified": false, "notes": "OWNER görseli: TÜRK ARŞİVİ 345–348 sıralarındaki TR:YOL TV HD, TR: ATV HD, TR: CINE5 ve TR: TIVI6 HD kayıtları YEDEKLER’in sonuna aynı sırayla taşındı. Üstte kısmen görünen WWE SMACKDOWN ve YABAN TV taşınmadı. YEDEKLER 1.368, TÜRK ARŞİVİ 344; 18.519 toplam kayıt ve 22 parça. Yalnız kategori ve sayaç değişti; ad, adres, logo, yabancı arşiv ve diğer kayıtlar korundu. Yayın/şifreleme/cihaz testi yapılmadı."},
-  "official_youtube_publisher_links_20261206": {"partial_tasks": [8, 9], "publisher_links_confirmed": 8, "report": "v2/reports/official-youtube-publisher-links-20261206.json", "technical_tasks_closed": [], "live_status_verified": false, "production_accepted": false, "notes": "Madde 8–9, kısmi kaynak kanıtı: TRT Haber, TRT Avaz, TRT Türk, Diyanet TV, A Haber, TGRT Haber, ATV ve SÖZCÜ TV’nin YouTube kanal bağlantısı kendi yayıncı sayfasında doğrulandı. Yalnız yayıncı HTML bağlantıları okundu; YouTube video sayfası, yayın, ses/görüntü veya yayın izni test edilmedi. Kanıt: v2/reports/official-youtube-publisher-links-20261206.json. 8 ve 9’un tamamı kapanmadı; ana playlist, logo, EPG, otomasyon ve Bölüm 2 değişmedi."},
-  "source_platform_integration_order_20261206": {"partial_tasks": [7, 12, 13, 14, 16, 18], "phase_order": ["source_inventory", "source_adapter_setup_and_verification", "channel_discovery_after_system_completion"], "channel_search_ran": false, "fixture_checks": 11, "fixture_checks_successful": 10, "report": "v2/reports/non-tv-provider-setup-20261206.json", "technical_tasks_closed": [], "notes": "OWNER sıra düzeltmesi: önce hedef kaynak sitelerinin envanteri, sonra bağlantı ve entegrasyon testleri; kanal/yayın araması sistem kurulup doğrulanana kadar çalıştırılmaz. #1073 birleştirilmedi. Madde 7/12–14/16/18 için kısmi kurulum kanıtı: kanal içermeyen sabit örneklerle 11 platform uç noktası denetlendi, 10 beklenen yanıtı verdi; Statically 301 döndürdü, yönlendirme takip edilmedi. Rapor yalnız kaynak kurulum erişimidir: v2/reports/non-tv-provider-setup-20261206.json. Codeberg sürüm uç noktasının çalışması önceki 429 arama kısıtını kaldırmış sayılmaz. Ana playlist, EPG, logo, saatlik otomasyon ve Bölüm 2 değişmedi."},
+  "section1_item26_offline_acceptance_20261206": {
+    "status": "offline_accepted",
+    "production_accepted": false,
+    "notes": "Madde 26, Bölüm 1 yazılım/çevrimdışı kapsamı: kaynak metadata alanında doğru/1/yes bayrakları aynı değerlendirilir; yanlış ülke/dil türü ve radyo/DRM girişleri geçerli adayı durdurmaz veya kabul edilmez. 73 odak testi geçti. Canlı kaynak erişimi, bilinmeyen DRM için gerçek medya denetimi ve fiziksel yayın kabulü Bölüm 2 kapsamındadır; başlatılmadı."
+  },
+  "section1_item24_offline_filter_20261206": {
+    "offline_candidate_filter_verified": true,
+    "live_source_freshness_verified": false,
+    "production_accepted": false,
+    "notes": "Madde 24, Bölüm 1 çevrimdışı doğrulama: İki OWNER girişinde aynı kesin URL ve kanal kimliği filtresi uygulanıyor. Belirsiz, kapanmış, yerine yeni kanal geçmiş, kapsam dışı veya engellenmiş kayıtlar yayıncı kontrolüne ulaşmıyor. Tek başına kaynak metadatası yayıncı kanıtı değildir. 106 odak testi ve make test geçti. Dış kaynak güncelliği canlı olarak doğrulanmadı; 24 açık, Bölüm 2 kilitli. Ana playlist, workflow ve güvenlik kapısı değişmedi."
+  },
+  "section1_item25_offline_retry_20261206": {
+    "offline_retry_verified": true,
+    "live_source_recovery_verified": false,
+    "production_accepted": false,
+    "notes": "Madde 25, Bölüm 1 çevrimdışı doğrulama: kaynak okumasında yasaklı HTTP 403, kalıcı DNS hatası ve geçersiz veri yeniden denenmiyor. Geçici hatalar mevcut bekleme sınırlarına uyularak en çok üç istekle sınırlandı. Kuyruk, devam ve kaynak kaybı fixture testleri dahil 120 odak testi ve make test geçti. Dış kaynakta canlı kabul çalıştırılmadı; 25 açık, Bölüm 2 kilitli."
+  },
+  "section1_owner_add_delete_fixture_20261206": {
+    "scope": [
+      32,
+      33,
+      34
+    ],
+    "offline_add_delete_verified": true,
+    "production_accepted": false,
+    "notes": "32–34, çevrimdışı OWNER kabulü: mevcut veya yeni kategoriye ekleme komutunda HTTPS logo adresi zorunlu. Ekleme ve silme makbuzları yalnız seçilen kanalı ve giriş/sonuç SHA-256 değerlerini içeriyor. Silinen kayıt şifreli arşivde aynı baytlarla doğrulandı; yalnız silinen kategorinin sayacı güncellendi. Fiziksel OWNER çıkışında EPG/TVG-ID değişikliği reddediliyor. 45 odak testi ve make test geçti. Üretim işlemi yapılmadı; gerçek logo erişimi, cihaz ve güvenlik kapısı kabulü doğrulanmış sayılmaz. Ana playlist, workflow ve güvenlik kodu değişmedi; Bölüm 2 kilitli."
+  },
+  "section1_item41_format_audit_20261206": {
+    "scope": 41,
+    "canonical_playlist_sha256": "57007db45e96c7d9e33e483e8d169ee54914fdd780b85cc473c59b9d8e844984",
+    "records": 18519,
+    "categories": 16,
+    "malformed_records": 0,
+    "format_warning_records": [
+      4016,
+      11404
+    ],
+    "device_payload_digest_verified": false,
+    "playback_tested": false,
+    "notes": "Madde 41: İBO içe aktarma denetimi virgüllü adları eksiksiz okuyor, başlık/sayaç farkını ayırıyor ve birden çok TVG-ID’yi çakışma kanıtı saymıyor. Kaydedilmiş cihaz sayıları ana listenin aynı SHA-256 sürümünde 16 kategori ve 18.519 kayıtla eşleşiyor; ayrıştırılamayan kayıt yok. YABANCI ARŞİVİ’nde iki biçim uyarısı var: 4016. kayıtta iki TVG-ID, 11404. kayıtta bitişik nitelikler. Yabancı arşiv ve ana playlist değiştirilmedi. 46 odak testi ve make test geçti. Cihazın gerçek dosya özeti, eski önbellek farkının nedeni, favori etkileşimi ve canlı oynatma doğrulanmadı; 41 açık, Bölüm 2 kilitli."
+  },
+  "section1_read_only_closeout_20261206": {
+    "scope": [
+      44,
+      45
+    ],
+    "status": "blocked",
+    "open_tasks": [
+      4,
+      5,
+      6,
+      24,
+      25,
+      29,
+      32,
+      33,
+      34,
+      41,
+      44,
+      45
+    ],
+    "records": 18519,
+    "parts": 22,
+    "device_category_count": 16,
+    "verified_pull_request_heads": [
+      {
+        "n": 1032,
+        "head": "de07f7a35f37149ffc736034efb2def3cd7a3165",
+        "merge": "8fa23ef58f71c31d0021ad9ec4ce876e3681de9f",
+        "merged": true,
+        "gates": [
+          [
+            "V2 Main Production Security Gate",
+            47661779634,
+            "success"
+          ],
+          [
+            "Offline CI",
+            47661779640,
+            "success"
+          ]
+        ]
+      },
+      {
+        "n": 1033,
+        "head": "2844a7b6f22283d02e05ae6cbd4e10ea0d0b13dc",
+        "merge": "b1539e3fc13fe876e91eeb8d4ee83e6acd82212f",
+        "merged": true,
+        "gates": [
+          [
+            "V2 Main Production Security Gate",
+            47663541038,
+            "success"
+          ],
+          [
+            "Offline CI",
+            47663540531,
+            "success"
+          ]
+        ]
+      },
+      {
+        "n": 1034,
+        "head": "4d08c0f34082c05d15d789283d76cbb1815c2cb2",
+        "merge": "8e1c40adf9ffcb45a8a433b8d30e246d3f1433e0",
+        "merged": true,
+        "gates": [
+          [
+            "V2 Main Production Security Gate",
+            47663880291,
+            "success"
+          ],
+          [
+            "Offline CI",
+            47663880270,
+            "success"
+          ]
+        ]
+      }
+    ],
+    "notes": "44–45, salt okunur kapanış denetimi: `PYTHONPATH=v2:. python -m v2.section1_acceptance` ana listeyi 22 parçadan birebir doğruluyor; son fiziksel işlem makbuzunun SHA-256 sonucu aynı, 18.519 kayıt ve İBO’da 16 kategori sayımı eşleşiyor. 35 odak testi ve make test geçti. #1032, #1033 ve #1034 için tam PR head seviyesinde Offline CI / Production Security Gate sonuçları tekrar doğrulandı: 47661779640/47661779634, 47663540531/47663541038, 47663880270/47663880291. Denetim kapanışı engelliyor: 4, 5, 6, 24, 25, 29, 32, 33, 34 ve 41 hâlâ açık; 44–45 kapatılmadı. 19 Bölüm 2 aktarımı ve 5 EPG kapsam iptali teknik tamamlanma değildir. Ana liste ve yabancı arşiv değişmedi; saatlik otomasyon ve Bölüm 2 kapalı."
+  },
+  "section1_sdm_tv_owner_position_20261206": {
+    "channel": "SDM TV",
+    "category": "YEDEKLER",
+    "before_position": 1709,
+    "after_position": 1,
+    "logo_applied": false,
+    "device_verified": false,
+    "notes": "OWNER (6 Aralık 2026): mevcut SDM TV kaydının YEDEKLER’de 1709. sıradan 1. sıraya taşınması. URL, diğer kayıt baytları ve kategori sayıları aynı. Önce: 57007db45e96c7d9e33e483e8d169ee54914fdd780b85cc473c59b9d8e844984; sonra: 7f068db20b07024c1b37a545d4d3027368bd53a49423829c949342f11aa9b88b. Yayıncının https://sdmtv.com.tr/logo.png görüntüsü doğrulandı ancak logo ve sıra değişikliğini birleştiren aday zorunlu güvenlik kontrolünden geçmedi. Bu işlem yalnız sıralamayı içerir; logo uygulanmadı. 22 parçanın yerel bütünlüğü doğrulandı. Canlı test yapılmadı."
+  },
+  "section1_permanent_logo_rule_20261206": {
+    "scope": "blank_logo_only_for_verified_target_tv",
+    "logo_write": false,
+    "notes": "OWNER 6 Aralık: Kalıcı logo kuralına izin verildi. Yalnız ana dalda önceden onaylanmış, kesin kayıt ve yayın URL’si SHA-256 ile eşleşen Türk/Türkî/Türkçe TV kayıtlarının boş logo alanı doldurulur. Logo aynı resmî yayıncı sitesinde doğrulanır; kayıt sırası, kanal adı, yayın adresi, TVG-ID ve yabancı arşiv değişmez. Doğrulama kaydı ve fiziksel yayın ayrı PR’larda ele alınır; değişiklik kendi yetkisini ekleyemez. İlk doğrulanmış kaynak SDM TV’nin resmî logosu; bu PR logo yazmaz. 39 güvenlik testi ve make test geçti; workflow ve 2. Bölüm değişmedi."
+  },
+  "section1_sdm_tv_logo_applied_20261206": {
+    "channel": "SDM TV",
+    "position": 1,
+    "logo_url": "https://sdmtv.com.tr/logo.png",
+    "device_verified": false,
+    "notes": "İlk fiziksel logo uygulaması: SDM TV’nin boş logo alanı, ana dalda önceden onaylanmış https://sdmtv.com.tr/logo.png ile dolduruldu. YEDEKLER birinci sırası, yayın URL’si, kanal kimliği, 18.519 toplam kayıt ve diğer kayıtların baytları korundu. Önce: 7f068db20b07024c1b37a545d4d3027368bd53a49423829c949342f11aa9b88b; sonra: 217bad9a4c1b3e62114e09b7d469f9bac4b2e5b2862ca209ca0c33bcbc1dc44c. 22 parçanın yerel bütünlüğü doğrulandı. Cihaz oynatma ve Bölüm 2 çalıştırılmadı."
+  },
+  "yedekler_verified_trt_logo_batch_20261206": {
+    "channels": 6,
+    "records": 7,
+    "logo_source": "https://www.trt.net.tr/kurumsal/logolar",
+    "device_verified": false,
+    "notes": "YEDEKLER logo çalışması, ilk toplu yayın: TRT 2, TRT AVAZ, TRT GENC, TRT SPOR, TRT SPOR YILDIZ (iki ayrı yayın kaydı) ve TRT TÜRK. TRT’nin resmî logo galerisindeki 6 PNG ile 7 boş logo alanı dolduruldu. Önce: 217bad9a4c1b3e62114e09b7d469f9bac4b2e5b2862ca209ca0c33bcbc1dc44c; sonra: 1ddcc3248feb5cd622d071413c806f01d39b99138db5e2cb2e81c3a90baeff2a. Ana liste 18.519, YEDEKLER 1.709 kayıt; yayın URL’leri, sıra, kimlikler, yabancı arşiv korundu. 22 parçanın yerel bütünlüğü doğrulandı; kalan logosuz kayıtlar için kimlik ve resmî logo eşleştirmesi gerekiyor. Canlı test yapılmadı."
+  },
+  "yedekler_verified_logo_second_batch_20261206": {
+    "channels": 7,
+    "records": 8,
+    "device_verified": false,
+    "notes": "YEDEKLER logo çalışması, ikinci toplu yayın: AS TV, Lalegül (iki kayıt), TV8, Jambyl, Sport+ Qazaqstan, Cheksiz TV ve Semei. Kamuya açık katalogda kesin yayın URL’leri ve dil alanları, yayıncının kendi sitesinde sunulan 7 logo ile eşleştirildi; 8 boş logo alanı dolduruldu. Önce: 1ddcc3248feb5cd622d071413c806f01d39b99138db5e2cb2e81c3a90baeff2a; sonra: 22cb30fad20669441a4b9c885b2e4c8426bacc29be904f1e19d430227f954209. Toplam 18.519, YEDEKLER 1.709 kayıt; yayın URL’leri, sıra, kimlikler, yabancı arşiv korundu. 22 parçanın yerel bütünlüğü doğrulandı. Canlı test yapılmadı."
+  },
+  "yedekler_verified_logo_third_batch_20261206": {
+    "channels": 7,
+    "records": 8,
+    "device_verified": false,
+    "notes": "YEDEKLER logo çalışması, üçüncü toplu yayın: Diyanet TV (iki kayıt), DMAX, Sözcü TV’nin resmî YouTube kaydı, TRT Spor, İctimai TV, BIZ Cinema ve BIZ TV. Yayıncı veya kesin katalog eşleşmesi ve gerçek logo dosyasıyla 8 boş logo alanı doğrulandı. Önce: 22cb30fad20669441a4b9c885b2e4c8426bacc29be904f1e19d430227f954209; sonra: 66ea530b07d5fd7381dd25e3805f3745b9f28dcfb70dd94e830c6146c2efb2d9. Toplam 18.519, YEDEKLER 1.709 kayıt; yayın URL’leri, sıra, kimlikler ve yabancı arşiv korundu. 22 parçanın yerel bütünlüğü doğrulandı. Gerçek oynatma veya Bölüm 2 çalıştırılmadı."
+  },
+  "yedekler_missing_logos_first_20261206": {
+    "logo_missing_records": 766,
+    "records_with_logo": 943,
+    "sdm_position": 767,
+    "device_verified": false,
+    "notes": "OWNER: YEDEKLER’deki logo alanı boş veya yok olan 766 kaydın tamamı kategorinin ilk 766 sırasına alındı. Logosuz 766 kayıt ve logolu 943 kayıt kendi önceki sıralarını korur; SDM TV logolu grubun başında, YEDEKLER’de 767. sırada. Hiçbir kayıt baytı, logo, yayın adresi, TVG-ID veya başka kategori değişmedi; YABANCI ARŞİVİ korundu. 18.519 kayıt ve 22 parça birebir doğrulandı. Önce: 66ea530b07d5fd7381dd25e3805f3745b9f28dcfb70dd94e830c6146c2efb2d9; sonra: 41c30c1e5dd9356d4064fdf63478489491bbb11840230127f463ff86390ae177. Oynatma testi yapılmadı."
+  },
+  "yedekler_verified_logo_fourth_batch_20261206": {
+    "channels": 11,
+    "records": 13,
+    "total_blank_logo_fields_remaining": 753,
+    "device_verified": false,
+    "notes": "YEDEKLER logo çalışması, dördüncü toplu yayın: 24 TV, Çiftçi TV (iki kayıt), Dost TV (iki kayıt), İlke TV, Kanal B, Lalegül TV, Meltem TV, Number 1 Türk, Number 1 TV, Semerkand TV ve Yol TV. Yayıncı sayfaları ve ana listedeki aynı yayın kimlikleriyle doğrulanmış 13 boş alan dolduruldu. YEDEKLER’de 753 boş alan kaldı (tümü kapsam içi değildir). Önce: 41c30c1e5dd9356d4064fdf63478489491bbb11840230127f463ff86390ae177; sonra: 5e068ef6f06126e04ad1dfde7bca2a913e2b2d59d790413e728933d79fa5fc6f. Toplam 18.519, YEDEKLER 1.709 kayıt; yayın URL’leri, sıra, kimlikler, logolu alanlar ve yabancı arşiv korundu. 22 parçanın yerel bütünlüğü doğrulandı. Canlı test yapılmadı."
+  },
+  "yedekler_tr_prefix_to_turk_archive_20261206": {
+    "moved": 345,
+    "yedekler": 1364,
+    "turk_arsivi": 348,
+    "classification": "display_name_prefix_only",
+    "device_verified": false,
+    "notes": "OWNER: YEDEKLER’de görünen adı ayrı TR önekiyle başlayan 345 kayıt TÜRK ARŞİVİ sonuna taşındı (308 `TR:`, 37 `TR `). TRT gibi TR öneki olmayan adlar seçilmedi. YEDEKLER 1.364, TÜRK ARŞİVİ 348; ana liste 18.519 kayıt ve 22 parça. Yalnız bu iki kategori ve sayaçları değişti; ad, logo, yayın adresi, TVG-ID ve diğer kategoriler byte düzeyinde korundu. Bu taşıma şifreleme sınıflandırması değildir. Önce: 5e068ef6f06126e04ad1dfde7bca2a913e2b2d59d790413e728933d79fa5fc6f; sonra: f4d754aba4dacde8aff89171f1a159767daea7940d33bab9cb9ff00983772b13."
+  },
+  "yedekler_verified_logo_fifth_batch_20261206": {
+    "channels": 8,
+    "records": 12,
+    "total_blank_logo_fields_remaining": 399,
+    "device_verified": false,
+    "notes": "YEDEKLER logo çalışması, beşinci toplu yayın: 24 TV, Euro D (2), Eurostar, HT Spor, Sports TV (3), TLC (2), TV Den ve TV4. Yalnız yayıncı veya kurumsal yayıncı grubunun orijinal görsel dosyalarıyla 12 boş alan dolduruldu. #1048 sonrası YEDEKLER’deki 411 boş alandan 399’u kaldı (tümü kapsam içi değildir). Önce: f4d754aba4dacde8aff89171f1a159767daea7940d33bab9cb9ff00983772b13; sonra: 9059354f2485301c7cf16e9309d3de52ba0c51fee6ce2b578ee902570054ca71. Toplam 18.519, YEDEKLER 1.364 kayıt; sıra, adres, kimlikler, logolu alanlar ve bütün arşivler korundu. 22 parçanın yerel bütünlüğü doğrulandı. Canlı test yapılmadı."
+  },
+  "yedekler_verified_logo_sixth_batch_20261206": {
+    "channels": 10,
+    "records": 10,
+    "total_blank_logo_fields_remaining": 389,
+    "device_verified": false,
+    "notes": "YEDEKLER logo çalışması, altıncı toplu yayın: Aqjaiyq, Aqtobe, Atyray, Ertis, Kokshe, Qostanai, Qyzyljar, Saryarqa, Qyzylorda ve Ontustik. Yayıncının kendi sitelerinde doğrulanan orijinal PNG marka görselleriyle 10 boş alan dolduruldu. YEDEKLER’de 389 boş alan kaldı (tümü kapsam içi değildir). Önce: 9059354f2485301c7cf16e9309d3de52ba0c51fee6ce2b578ee902570054ca71; sonra: d0db9a59a115379b0e598f276825c5bc3ac956a188ae53cb76e3594445ab0472. Toplam 18.519, YEDEKLER 1.364 kayıt; sıra, adres, kimlikler, logolu alanlar ve bütün arşivler korundu. 22 parçanın yerel bütünlüğü doğrulandı. Canlı test yapılmadı."
+  },
+  "yedekler_verified_logo_final_manual_batch_20261206": {
+    "channels": 3,
+    "records": 4,
+    "total_blank_logo_fields_remaining": 385,
+    "device_verified": false,
+    "complete": false,
+    "notes": "YEDEKLER logo çalışması, son manuel tur: Number 1 TV, TV 41 (iki ayrı yayın kaydı) ve Astana TV’nin dört boş alanı, kesin katalog yayın eşleşmesi ve yayıncıya ait orijinal dosyalarla dolduruldu. YEDEKLER 1.364 kayıt, 385 boş logo alanı; bu sayı kapsam dışı ve doğrulanamayan kayıtları da içerir. Yabancı arşiv, kayıt sırası, diğer metadata, EPG ve Bölüm 2 değişmedi. Logo kabulü tamamlandı olarak işaretlenmedi."
+  },
+  "section1_item25_source_baseline_recovery_20261206": {
+    "task": 25,
+    "offline_failure_recovery_verified": true,
+    "live_source_recovery_verified": false,
+    "production_accepted": false,
+    "notes": "Madde 25, çevrimdışı kaynak kaybı ve toparlanma düzeltmesi: HTTP 200 ile gelen boş liste, HTML hata sayfası ve tek yayının HLS manifesti başarılı keşif kaynağı sayılmaz. Önceki sağlam rapor karşılaştırma sırasında ezilmez; kaynak geri gelince ayrı rapor üretilir. Hata, yeniden deneme sınırı ve toparlanma testleri çevrimdışı geçti. Canlı kaynak kabulü açık; ana playlist, logo ve Bölüm 2 değişmedi."
+  },
+  "section1_owner_ordinal_shared_url_20261206": {
+    "tasks": [
+      32,
+      33,
+      34
+    ],
+    "exact_ordinal_move_copy_offline": true,
+    "shared_url_copy_collision_offline": true,
+    "production_accepted": false,
+    "notes": "Madde 32–34, çevrimdışı OWNER komutları: tek kanal, kaynak kategorisindeki kesin sırası verilerek başka kategoriye taşınabilir veya mevcut FAVORİLER kategorisine kopyalanabilir. Aynı URL’yi kullanan farklı favori kaydı taşınmaz ve ezilmez; belirsiz kopya reddedilir. Aynı URL’li iki ayrı kayıttan yalnız seçilen sıranın taşındığı, sağlam kaydın ve yabancı arşivin korunduğu, sonucun SHA-256 manifestiyle yeniden birleştiği test edildi. Üretim işlemi veya İBO cihaz testi yapılmadı; Bölüm 2 ve logo işi beklemede."
+  },
+  "section1_owner_category_pair_swap_20261206": {
+    "tasks": [
+      33,
+      34
+    ],
+    "exact_pair_swap_offline": true,
+    "protected_categories_unchanged": true,
+    "production_accepted": false,
+    "notes": "Madde 33–34, çevrimdışı OWNER kategori sırası: iki mevcut kategori tek komutla yer değiştirebilir. Komut listenin tam SHA-256 sürümüne bağlanır, diğer kategorilerin göreli sırası ile kayıt içerikleri korunur. Korunan arşivi etkileyen veya doğrulanmamış kayıt içeren işlem reddedilir. SHA-bağlı playlist ve parts üretimi çevrimdışı doğrulandı. Canlı işlem, kategori gizleme, ana playlist, saatlik otomasyon ve Bölüm 2 değişmedi."
+  },
+  "section1_source_metadata_checkpoint_20261206": {
+    "tasks": [
+      24,
+      25
+    ],
+    "checked_at_utc": "2026-12-06T18:11:02Z",
+    "catalogue_metadata_counts": {
+      "iptv-org-tr": 184,
+      "iptv-org-az": 7
+    },
+    "new_reads_on_resume": 0,
+    "fixture_interrupt_retry_verified": true,
+    "redistribution_authorization_verified": false,
+    "stream_playback_tested": false,
+    "production_accepted": false,
+    "notes": "Madde 24–25, manuel kaynak metadata doğrulaması ve toparlanma: 2026-12-06 18:10:59–18:11:02 UTC arasında yapılandırılmış IPTV-org Türkiye (184) ve Azerbaycan (7) katalog kaydı okundu. Aynı kontrol tekrar edildiğinde 0 yeni istekle iki kontrol noktası yeniden kullanıldı. Kesinti ve başarısız kaynak tekrarları sentetik verilerle doğrulandı. Kontrol noktası yalnız kaynak kimliği, durum, zaman ve sayıları tutar; yayın adresleri yazılmaz. Bu sonuç kanal/yeniden yayın yetkisi, canlı yayın, dil veya üretim kabulü değildir; 24–25 açık, Bölüm 2 ve saatlik otomasyon kapalı."
+  },
+  "section1_owner_preflight_20261206": {
+    "tasks": [
+      32,
+      33,
+      34
+    ],
+    "production_gate_local_preflight_verified": true,
+    "exact_base_commit": "809e0f27d7097b15d732edc90a90613b2098c248",
+    "isolated_reorder_passed": true,
+    "isolated_unauthorized_rename_rejected": true,
+    "production_accepted": false,
+    "notes": "Madde 32–34, OWNER üretim önerisi ön kontrolü: PR açılmadan önce aynen mevcut Production Security Gate, tam ana dal commit’ine bağlı ayrı yerel kopyada çalışır. --check-only PR oluşturmadan sonucu verir. Güncel ana listenin yalıtılmış kopyasında sıra değişikliği geçti, onaysız tekil ad değişikliği reddedildi. Ana playlist, arşiv, güvenlik kodu ve workflow değişmedi; fiziksel üretim kabulü açık."
+  },
+  "section1_publication_chain_verified_20261206": {
+    "task": 6,
+    "verified_main": "b841e733fe5334c33d19cc192ae1052470fbfe47",
+    "playlist_sha256": "0bb95ac256c76d557fa8731546d7c69d5f7a923030996c2662524b2511fef475",
+    "record_count": 18519,
+    "part_count": 22,
+    "served_bytes_match": true,
+    "device_verified": false,
+    "physical_prs": [
+      {
+        "number": 1048,
+        "head": "806fbb9839026c47864bac250f4c2d12ab750202",
+        "merge": "0bec952a9686be0b6c0f21e8a83cf70ed06768ac",
+        "offline_run": 47672113426,
+        "security_run": 47672113441
+      },
+      {
+        "number": 1054,
+        "head": "141c680b7520170aaf8dd70e06bafa7491bc909e",
+        "merge": "81932772d0110459ee5cb3faecde350f7d94aec7",
+        "offline_run": 47676555504,
+        "security_run": 47676555484
+      }
+    ],
+    "notes": "✅ 6. madde tamamlandı (CI → Production Security Gate → main merge → fiziksel yayın): #1048’in (0bec952) ve #1054’ün (8193277) tam PR başlarında iki zorunlu kontrol de başarılı. İki fiziksel işlemin önce/sonra SHA-256 makbuzları git içerikleriyle eşleşti; yabancı arşiv değişmedi. #1059 sonrası main (b841e73) üzerinden sunulan ana M3U8’in indirilen baytları, 18.519 kayıt ve 22 parçanın doğrulanmış bileşimiyle birebir aynı. SHA-256: 0bb95ac256c76d557fa8731546d7c69d5f7a923030996c2662524b2511fef475. Bu, İBO cihazı/içe aktarma veya canlı yayın kabulü değildir; 4, 5 ve 44–45 açık."
+  },
+  "legacy_acceptance_crosswalk_20261206": {
+    "archived_statuses_sha256": "b55839ff5bddcc7a84f1fe119149f83b00a3ba9be87974adf9b1911853f35e4f",
+    "groups": {
+      "administrative_scope": [
+        5,
+        6
+      ],
+      "offline_code": [
+        2,
+        21,
+        25,
+        27
+      ],
+      "historical_partial": [
+        3,
+        4,
+        15,
+        16,
+        17,
+        18,
+        20,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34
+      ],
+      "recorded_scoped_checks": [
+        1,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        22,
+        23,
+        26
+      ],
+      "recorded_drive_restore": [
+        13,
+        14,
+        24
+      ],
+      "cancelled_epg": [
+        19
+      ]
+    },
+    "cohorts": {
+      "unresolved_playback_identity": 46,
+      "review_partition": 1866,
+      "legacy_recovery_scope": 2643,
+      "missing_url_identity": 19,
+      "unpaired_extinf": 26
+    },
+    "google_drive_restore_recorded": {
+      "historical_ids": [
+        13,
+        14,
+        24
+      ],
+      "runs": [
+        43117212383,
+        43241168321
+      ]
+    },
+    "other_ledgers": {
+      "historical_63": "v2/tasks/REMAINING_EXECUTION_ORDER.md",
+      "tr_37_58": "v2/tasks/REMAINING_EXECUTION_ORDER.md",
+      "consolidated_60": "owner_plan_20261205",
+      "final_system_issue": 905
+    }
+  },
+  "section1_discovery_entrypoint_repair_20261206": {
+    "tasks": [
+      4,
+      25
+    ],
+    "resolved_startup_failure": "ModuleNotFoundError without PYTHONPATH",
+    "direct_and_module_verified": true,
+    "catalogue_metadata_count": 184,
+    "production_accepted": false,
+    "notes": "Madde 4 ve 25, keşif/toparlanma başlatma hatası: PYTHONPATH tanımlı değilken doğrudan çevrimdışı test, doğrudan kaynak kontrolü ve python -m ile kaynak kontrolü ModuleNotFoundError veriyordu. Script ve modül biçimlerinde aynı giriş noktaları düzeltildi ve ayrık ortamda regresyon eklendi. Türkiye metadata kataloğu standart modül çağrısıyla 184 kayıt okudu; gerçek yayın, yeniden yayın yetkisi ve canlı üretim kabulü yapılmadı. Ana playlist, güvenlik kuralı, workflow, otomasyon, logo ve Bölüm 2 değişmedi."
+  },
+  "section1_source_checkpoint_baseline_20261206": {
+    "task": 25,
+    "metadata_baseline_count": {
+      "iptv-org-tr": 184,
+      "iptv-org-az": 7
+    },
+    "metadata_comparison_result": "NO_LARGE_REGRESSION",
+    "targeted_retry_after_drop_verified_offline": true,
+    "production_accepted": false,
+    "notes": "Madde 25: manuel metadata kontrol noktası artık ayrı, yapılandırmaya bağlı sağlam bir önceki çalışmayla karşılaştırılabilir. Yarıdan fazla kaynak kaybı başarı sayılmaz; sonraki çalıştırmada yalnız etkilenen veya başarısız kaynak yenilenir. Sağlam referans yazılmaz. 10→1→10 kayıp/toparlanma çevrimdışı doğrulandı. Türkiye (184) ve Azerbaycan (7) kataloglarının iki gerçek metadata okumasında büyük kayıp görülmedi. Yayın, dağıtım yetkisi, ana playlist, workflow, güvenlik kuralı, otomasyon, logo ve Bölüm 2 değişmedi; tam üretim kabulü açık."
+  },
+  "section1_ibo_archived_revision_comparison_20261206": {
+    "task": 41,
+    "previous_observed_sha256": "57007db45e96c7d9e33e483e8d169ee54914fdd780b85cc473c59b9d8e844984",
+    "current_playlist_sha256": "0bb95ac256c76d557fa8731546d7c69d5f7a923030996c2662524b2511fef475",
+    "previous_observation_against_own_file": "FULL_INVENTORY_COUNT_MATCH",
+    "category_deltas": {
+      "YEDEKLER": -345,
+      "TÜRK ARŞİVİ": 345
+    },
+    "current_device_verified": false,
+    "notes": "Madde 41: İBO sayımı eski listenin SHA-256 sürümüyle ayrı, bugünkü dosya farkı ayrı gösterilir. Kaydedilen 16 cihaz kategorisi kendi eski dosyasıyla eşleşir; güncel dosyada yalnız iki kategori sayısı farklı: YEDEKLER 1.709→1.364, TÜRK ARŞİVİ 3→348. Bu farklar dosyadaki taşımanın sonucudur; güncel cihaz aktarımı, önbellek nedeni ve favori davranışı doğrulanmış değildir. Canlı test yapılmadı; üretim listesi, logo, arşiv, güvenlik kuralı ve 2. Bölüm değişmedi."
+  },
+  "section1_source_candidate_pool_20261206": {
+    "tasks": [
+      24,
+      25
+    ],
+    "unified_read_only_candidate_pool": true,
+    "identity_conflict_review_verified_offline": true,
+    "tr_az_catalogue_rows": 191,
+    "metadata_candidates": 16,
+    "published_candidates": 0,
+    "production_accepted": false,
+    "notes": "Madde 24–25: keşif raporu ve özel anlık görüntü için tek aday havuzu kullanılır. Aynı URL ve kimlikte kaynak kanıtları birleştirilir; farklı kanal adları, TVG kimliği veya program seçicileri çakıştığında ilk kaynak otomatik seçilmez, iddialar yalnız incelemede tutulur. Radyo olarak işaretli grup aday değildir. Türkiye/Azerbaycan kataloglarının 191 metadata kaydı güncel listeyle karşılaştırıldı; 16 yalnız metadata adayı, 0 yayın ve 0 ekleme. 122 çevrimdışı test geçti. Yayın yetkisi ve üretim kabulü açık; ana playlist, arşiv, logo ve Bölüm 2 değişmedi."
+  },
+  "section1_ibo_category_readback_schema_20261206": {
+    "task": 41,
+    "offline_category_readback_schema": 2,
+    "production_accepted": false,
+    "current_device_verified": false,
+    "device_playback_certified": false,
+    "notes": "Madde 41: İBO için yalnız 1. Bölüm kategori sayımı doğrulama yolu (schema_version=2) eklendi. Kategori görünürlüğü, rapor kanıtı ve liste SHA-256’sı kontrol edilir; eksik veya eski sayım PASS olmaz. Bu akış EPG, favori etkileşimi, ses veya görüntü testi istemez ve üretim/cihaz aktarımını onaylamaz. Önceki oynatma kanıtı şeması ayrı korunur. 79 çevrimdışı test geçti. Gerçek güncel cihaz teyidi beklemede; ana playlist, workflow, güvenlik kuralı, otomasyon, logo ve 2. Bölüm değişmedi."
+  },
+  "ibo_package_physical_file_readback_20261206": {
+    "package_sizes": [
+      1000,
+      2000
+    ],
+    "offline_exact_file_readback_verified": true,
+    "current_production_package_published": false,
+    "device_playback_certified": false,
+    "notes": "Tarihsel İBO 1.000 ve 2.000 paketleri: üretilen yerel paketin dosya özeti artık kaynak M3U revizyonuna da bağlı. --verify-output ve --manifest ile paket baytları, kayıt sırası ve kaynak SHA-256’sı yazma yapmadan tekrar kontrol edilir; aynı sayıda ama değişik sıralı paket veya değişmiş kaynak reddedilir. Paket biçiminin atacağı yayın seçici yönergeler sessizce silinmez. İki boyut sentetik verilerle test edildi; gerçek kanal paketi yayımlanmadı ve cihaz kabulü yapılmadı. Ana playlist, arşiv, logo ve Bölüm 2 değişmedi."
+  },
+  "section1_owner_url_edit_conservation_20261206": {
+    "tasks": [
+      32,
+      34
+    ],
+    "offline_single_record_url_edit_byte_preservation": true,
+    "existing_url_collision_rejected_before_output": true,
+    "production_accepted": false,
+    "notes": "Madde 32–34, çevrimdışı OWNER düzenleme: yeni adres başka bir kayda aitse öneri dosyası oluşturulmaz. Farklı sorgu parametresi taşıyan alternatifler ve geçmişte mevcut ortak URL kayıtları korunur. Tekil adres düzenlemesi virgüllü kanal adını, VLC satırını ve satır sonlarını değiştirmez. Çevrimdışı testler geçti; gerçek kanal adresiyle işlem açılmadı. Ana playlist, arşiv, güvenlik kuralı, workflow, otomasyon, logo ve Bölüm 2 değişmedi; üretim kabulü açık."
+  },
+  "section1_explicit_radio_drm_metadata_20261206": {
+    "tasks": [
+      24,
+      26
+    ],
+    "explicit_m3u_policy_flags_verified_offline": true,
+    "catalogue_rows_read": 191,
+    "live_encryption_verified": false,
+    "production_accepted": false,
+    "notes": "Madde 24/26: ortak keşif havuzu açık M3U radyo, ses-only, şifreleme ve DRM alanlarını okur. Pozitif işaret varsa kayıt aday olmaz; başka kaynak aynı URL’deki işareti görmezden gelse de aday açılmaz. Oynatıcı yönergelerinde yalnız alan adı değerlendirilir, lisans değeri tutulmaz. 124 çevrimdışı test geçti. Türkiye/Azerbaycan kataloglarının 191 metadata kaydı okundu; bu iki örnekte açık işaret bulunmaması yayınların şifresiz olduğunu kanıtlamaz. Ana playlist, arşiv, logo, workflow, güvenlik kuralı, otomasyon ve Bölüm 2 değişmedi."
+  },
+  "configured_tr_az_source_access_20261206": {
+    "partial_tasks": [
+      7,
+      9,
+      10,
+      14,
+      16,
+      17,
+      18
+    ],
+    "verified_source_metadata": 21,
+    "configured_tr_az_sources": 23,
+    "outcomes": {
+      "METADATA_PARSED": 21,
+      "HTTP_404": 1,
+      "SIZE_LIMIT": 1
+    },
+    "report": "v2/reports/configured-tr-az-source-access-20261206.json",
+    "technical_tasks_closed": [],
+    "production_accepted": false,
+    "notes": "7, 9, 10, 14, 16–18 için salt okunur erişim kanıtı: yapılandırılmış 23 TR/AZ katalog kaynağından 21’inde M3U metadata ayrıştırıldı, Gist’te sabit tarife ait dosya 404 verdi ve bir liste 2 MB denetim sınırını aştı. GitHub/Gist/GitLab ve TRT/TRT Avaz HEAD erişimi 200; Codeberg 429 ve tekrar zorlanmadı. HEAD erişimi kaynak keşfi veya kanal/yayın yetkisi değildir. Ayrıntı: v2/reports/configured-tr-az-source-access-20261206.json. 19 ertelenmiş iş teknik olarak kapatılmadı. EPG, logo işi, otomasyon, yabancı arşiv, ana playlist ve 2. Bölüm yayını değişmedi."
+  },
+  "owner_four_photo_channels_to_yedekler_20261206": {
+    "moved": 4,
+    "names": [
+      "TR:YOL TV HD",
+      "TR: ATV HD",
+      "TR: CINE5",
+      "TR: TIVI6 HD"
+    ],
+    "yedekler": 1368,
+    "turk_arsivi": 344,
+    "playlist_sha256": "509fdf0270e2bef304eb182f81e822f54c94044f6ad598da2dbae0895075d986",
+    "device_verified": false,
+    "notes": "OWNER görseli: TÜRK ARŞİVİ 345–348 sıralarındaki TR:YOL TV HD, TR: ATV HD, TR: CINE5 ve TR: TIVI6 HD kayıtları YEDEKLER’in sonuna aynı sırayla taşındı. Üstte kısmen görünen WWE SMACKDOWN ve YABAN TV taşınmadı. YEDEKLER 1.368, TÜRK ARŞİVİ 344; 18.519 toplam kayıt ve 22 parça. Yalnız kategori ve sayaç değişti; ad, adres, logo, yabancı arşiv ve diğer kayıtlar korundu. Yayın/şifreleme/cihaz testi yapılmadı."
+  },
+  "official_youtube_publisher_links_20261206": {
+    "partial_tasks": [
+      8,
+      9
+    ],
+    "publisher_links_confirmed": 8,
+    "report": "v2/reports/official-youtube-publisher-links-20261206.json",
+    "technical_tasks_closed": [],
+    "live_status_verified": false,
+    "production_accepted": false,
+    "notes": "Madde 8–9, kısmi kaynak kanıtı: TRT Haber, TRT Avaz, TRT Türk, Diyanet TV, A Haber, TGRT Haber, ATV ve SÖZCÜ TV’nin YouTube kanal bağlantısı kendi yayıncı sayfasında doğrulandı. Yalnız yayıncı HTML bağlantıları okundu; YouTube video sayfası, yayın, ses/görüntü veya yayın izni test edilmedi. Kanıt: v2/reports/official-youtube-publisher-links-20261206.json. 8 ve 9’un tamamı kapanmadı; ana playlist, logo, EPG, otomasyon ve Bölüm 2 değişmedi."
+  },
+  "source_platform_integration_order_20261206": {
+    "partial_tasks": [
+      7,
+      12,
+      13,
+      14,
+      16,
+      18
+    ],
+    "phase_order": [
+      "source_inventory",
+      "source_adapter_setup_and_verification",
+      "channel_discovery_after_system_completion"
+    ],
+    "channel_search_ran": false,
+    "fixture_checks": 11,
+    "fixture_checks_successful": 10,
+    "report": "v2/reports/non-tv-provider-setup-20261206.json",
+    "technical_tasks_closed": [],
+    "notes": "OWNER sıra düzeltmesi: önce hedef kaynak sitelerinin envanteri, sonra bağlantı ve entegrasyon testleri; kanal/yayın araması sistem kurulup doğrulanana kadar çalıştırılmaz. #1073 birleştirilmedi. Madde 7/12–14/16/18 için kısmi kurulum kanıtı: kanal içermeyen sabit örneklerle 11 platform uç noktası denetlendi, 10 beklenen yanıtı verdi; Statically 301 döndürdü, yönlendirme takip edilmedi. Rapor yalnız kaynak kurulum erişimidir: v2/reports/non-tv-provider-setup-20261206.json. Codeberg sürüm uç noktasının çalışması önceki 429 arama kısıtını kaldırmış sayılmaz. Ana playlist, EPG, logo, saatlik otomasyon ve Bölüm 2 değişmedi."
+  },
   "source_platform_inventory_20261206": {
     "phase": "source_inventory",
     "inventory": "v2/config/source_platforms.json",
@@ -3446,9 +3980,51 @@
     "published_snapshot_matches": true,
     "records": 18515,
     "parts": 22,
-    "actions_success": [47724301052, 47724300932, 47724300897, 47724300901],
+    "actions_success": [
+      47724301052,
+      47724300932,
+      47724300897,
+      47724300901
+    ],
     "device_count_status": "STALE_PLAYLIST_SHA256",
-    "open_task_ids": [4, 5, 24, 25, 29, 32, 33, 34, 41, 44, 45],
+    "open_task_ids": [
+      4,
+      5,
+      24,
+      25,
+      29,
+      32,
+      33,
+      34,
+      41,
+      44,
+      45
+    ],
+    "section2_enabled": false
+  },
+  "section1_package2_connectors_20261208": {
+    "status": "partial",
+    "pr": 1171,
+    "items": [
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27
+    ],
+    "configured_catalogue_dispatch": true,
+    "provider_specific_search_acceptance": false,
+    "live_discovery_started": false,
     "section2_enabled": false
   }
 }

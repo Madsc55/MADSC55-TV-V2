@@ -56,6 +56,10 @@ def validate_sources(sources):
             raise ValueError("Unsafe source URL")
         if item.get("scope", "candidate") not in TARGET | {"SE", "world", "candidate"}:
             raise ValueError("Invalid source scope")
+        if item.get("connector") is not None:
+            from v2.package2_connectors import allowed_source, registry
+            if item["connector"] not in registry() or not allowed_source(item["connector"], url):
+                raise ValueError("Unapproved source connector")
         ids.add(sid)
         urls.add(url)
     return sources
@@ -313,6 +317,7 @@ def main():
             p.error("Unknown offline source ID")
         sources = [source for source in sources if source["id"] in local]
     loaded, errors, source_audit = [], [], []
+    connector_cooldowns = {}
     scopes = {source['id']: source.get('scope', 'candidate') for source in sources}
     for source in sources:
         if args.offline and not local:
@@ -320,6 +325,9 @@ def main():
         try:
             if local:
                 content, parsed = read_local_inventory(local[source["id"]])
+            elif source.get("connector"):
+                from v2.package2_connectors import read_catalogue
+                content, parsed = read_catalogue(source["connector"], source["url"], cooldowns=connector_cooldowns)
             else:
                 content, parsed = read_source(source["url"])
             loaded.append((source["id"], content))
