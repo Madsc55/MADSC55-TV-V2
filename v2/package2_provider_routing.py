@@ -113,7 +113,7 @@ def search_metadata(provider,query,env,state,*,cooldowns,clock=time.time,read=ap
             # Official channel identities only, never extract stream addresses.
             key=_token(env,"YOUTUBE_DATA_API_KEY")
             doc=_json_read("https://www.googleapis.com/youtube/v3/search",
-                           {"part":"snippet","type":"channel","q":query,"maxResults":50,"key":key},{},read)
+                           {"part":"snippet","type":"channel","q":query,"maxResults":50},{"X-Goog-Api-Key":key},read)
             rows=_rows(doc["items"],lambda r:isinstance(r.get("id"),dict)
                        and r["id"].get("kind")=="youtube#channel"
                        and bool(re.fullmatch(r"UC[A-Za-z0-9_-]{22}",str(r["id"].get("channelId","")))))
@@ -128,6 +128,8 @@ def search_metadata(provider,query,env,state,*,cooldowns,clock=time.time,read=ap
             cooldowns[provider]=retry_not_before(details,now=int(clock()))
             return {"status":"RATE_LIMITED","rows":[]}
         return {"status":"HTTP_"+str(exc.code),"rows":[]}
+    except (OSError, TimeoutError):
+        return {"status":"TRANSPORT_INCOMPLETE","rows":[],"publication_allowed":False,"pagination_complete":False}
     # Metadata from any API is not a trusted catalogue or stream.
     return {"status":"METADATA_PAGE_ONLY","rows":rows,"channel_acceptance":False,
             "publication_allowed":False,"pagination_complete":False}
@@ -240,6 +242,8 @@ def paginated_metadata(provider,query,env,state,*,cooldowns,max_pages=MAX_PAGES,
             else:
                 status="HTTP_"+str(exc.code)
             return {"status":status,"rows":[],"pages":pages,"pagination_complete":False}
+        except (OSError, TimeoutError):
+            return {"status":"TRANSPORT_INCOMPLETE","rows":[],"pages":pages,"pagination_complete":False,"publication_allowed":False}
         pages+=1
         if kind=="github":
             if doc.get("incomplete_results") is not False:
