@@ -1279,14 +1279,24 @@
           ]
         },
         "kod_kaniti": {
-          "scope": "OWNER command and verified logo preparation; live command and logo discovery acceptance open",
-          "pr": 1173,
-          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+          "previous": {
+            "scope": "OWNER command and verified logo preparation; live command and logo discovery acceptance open",
+            "pr": 1173,
+            "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+          },
+          "reference": "v2/package4_owner_metadata.py",
+          "scope": "Invalid name rejected before publisher-logo fetch; existing Turkish uppercase and original-logo pipeline reused.",
+          "baseline": "71dfed8b41bb95592206f4825ae6206b664fa422"
         },
         "test_kaniti": {
-          "scope": "historical package-level only",
-          "offline_ci_run": 48055844050,
-          "security_gate_run": 48055844047
+          "previous": {
+            "scope": "historical package-level only",
+            "offline_ci_run": 48055844050,
+            "security_gate_run": 48055844047
+          },
+          "reference": "v2/test_package4_owner_metadata.py",
+          "status": "authored_not_yet_verified",
+          "scope": "Invalid name rejected before publisher-logo fetch; existing Turkish uppercase and original-logo pipeline reused."
         },
         "uretim_kaniti": null,
         "kabul_kaniti": null
@@ -1375,14 +1385,24 @@
           ]
         },
         "kod_kaniti": {
-          "scope": "OWNER command and verified logo preparation; live command and logo discovery acceptance open",
-          "pr": 1173,
-          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+          "previous": {
+            "scope": "OWNER command and verified logo preparation; live command and logo discovery acceptance open",
+            "pr": 1173,
+            "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+          },
+          "reference": "v2/block2_owner_integration.py",
+          "scope": "Range boundary regression; existing parser reused.",
+          "baseline": "71dfed8b41bb95592206f4825ae6206b664fa422"
         },
         "test_kaniti": {
-          "scope": "historical package-level only",
-          "offline_ci_run": 48055844050,
-          "security_gate_run": 48055844047
+          "previous": {
+            "scope": "historical package-level only",
+            "offline_ci_run": 48055844050,
+            "security_gate_run": 48055844047
+          },
+          "reference": "v2/test_package4_owner_metadata.py",
+          "status": "authored_not_yet_verified",
+          "scope": "Range boundary regression; existing parser reused."
         },
         "uretim_kaniti": null,
         "kabul_kaniti": null
@@ -1439,14 +1459,24 @@
           ]
         },
         "kod_kaniti": {
-          "scope": "OWNER command and verified logo preparation; live command and logo discovery acceptance open",
-          "pr": 1173,
-          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+          "previous": {
+            "scope": "OWNER command and verified logo preparation; live command and logo discovery acceptance open",
+            "pr": 1173,
+            "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+          },
+          "reference": "v2/package4_owner_metadata.py",
+          "scope": "Invalid name rejected before publisher-logo fetch; existing Turkish uppercase and original-logo pipeline reused.",
+          "baseline": "71dfed8b41bb95592206f4825ae6206b664fa422"
         },
         "test_kaniti": {
-          "scope": "historical package-level only",
-          "offline_ci_run": 48055844050,
-          "security_gate_run": 48055844047
+          "previous": {
+            "scope": "historical package-level only",
+            "offline_ci_run": 48055844050,
+            "security_gate_run": 48055844047
+          },
+          "reference": "v2/test_package4_owner_metadata.py",
+          "status": "authored_not_yet_verified",
+          "scope": "Invalid name rejected before publisher-logo fetch; existing Turkish uppercase and original-logo pipeline reused."
         },
         "uretim_kaniti": null,
         "kabul_kaniti": null
@@ -1471,14 +1501,24 @@
           ]
         },
         "kod_kaniti": {
-          "scope": "OWNER command and verified logo preparation; live command and logo discovery acceptance open",
-          "pr": 1173,
-          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+          "previous": {
+            "scope": "OWNER command and verified logo preparation; live command and logo discovery acceptance open",
+            "pr": 1173,
+            "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+          },
+          "reference": "v2/package4_owner_metadata.py",
+          "scope": "Invalid name rejected before publisher-logo fetch; existing Turkish uppercase and original-logo pipeline reused.",
+          "baseline": "71dfed8b41bb95592206f4825ae6206b664fa422"
         },
         "test_kaniti": {
-          "scope": "historical package-level only",
-          "offline_ci_run": 48055844050,
-          "security_gate_run": 48055844047
+          "previous": {
+            "scope": "historical package-level only",
+            "offline_ci_run": 48055844050,
+            "security_gate_run": 48055844047
+          },
+          "reference": "v2/test_package4_owner_metadata.py",
+          "status": "authored_not_yet_verified",
+          "scope": "Invalid name rejected before publisher-logo fetch; existing Turkish uppercase and original-logo pipeline reused."
         },
         "uretim_kaniti": null,
         "kabul_kaniti": null
@@ -1631,14 +1671,24 @@
           ]
         },
         "kod_kaniti": {
-          "scope": "Independent restore contracts and IBO review; external restore/device/history acceptance open",
-          "pr": 1174,
-          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+          "previous": {
+            "scope": "Independent restore contracts and IBO review; external restore/device/history acceptance open",
+            "pr": 1174,
+            "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+          },
+          "reference": "v2/package5_archive_ibo.py",
+          "scope": "Duplicate decision JSON keys rejected; synthetic history only.",
+          "baseline": "71dfed8b41bb95592206f4825ae6206b664fa422"
         },
         "test_kaniti": {
-          "scope": "historical package-level only",
-          "offline_ci_run": 48056767699,
-          "security_gate_run": 48056767663
+          "previous": {
+            "scope": "historical package-level only",
+            "offline_ci_run": 48056767699,
+            "security_gate_run": 48056767663
+          },
+          "reference": "v2/test_package5_archive_ibo.py",
+          "status": "authored_not_yet_verified",
+          "scope": "Duplicate decision JSON keys rejected; synthetic history only."
         },
         "uretim_kaniti": null,
         "kabul_kaniti": null
@@ -1727,14 +1777,24 @@
           ]
         },
         "kod_kaniti": {
-          "scope": "Independent restore contracts and IBO review; external restore/device/history acceptance open",
-          "pr": 1174,
-          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+          "previous": {
+            "scope": "Independent restore contracts and IBO review; external restore/device/history acceptance open",
+            "pr": 1174,
+            "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+          },
+          "reference": "v2/package5_archive_ibo.py",
+          "scope": "Deterministic alternate identity plan; 75 synthetic groups, not production groups.",
+          "baseline": "71dfed8b41bb95592206f4825ae6206b664fa422"
         },
         "test_kaniti": {
-          "scope": "historical package-level only",
-          "offline_ci_run": 48056767699,
-          "security_gate_run": 48056767663
+          "previous": {
+            "scope": "historical package-level only",
+            "offline_ci_run": 48056767699,
+            "security_gate_run": 48056767663
+          },
+          "reference": "v2/test_package5_archive_ibo.py",
+          "status": "authored_not_yet_verified",
+          "scope": "Deterministic alternate identity plan; 75 synthetic groups, not production groups."
         },
         "uretim_kaniti": null,
         "kabul_kaniti": null
@@ -1791,14 +1851,24 @@
           ]
         },
         "kod_kaniti": {
-          "scope": "Independent restore contracts and IBO review; external restore/device/history acceptance open",
-          "pr": 1174,
-          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+          "previous": {
+            "scope": "Independent restore contracts and IBO review; external restore/device/history acceptance open",
+            "pr": 1174,
+            "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+          },
+          "reference": "v2/package5_archive_ibo.py",
+          "scope": "Duplicate decision JSON keys rejected; synthetic history only.",
+          "baseline": "71dfed8b41bb95592206f4825ae6206b664fa422"
         },
         "test_kaniti": {
-          "scope": "historical package-level only",
-          "offline_ci_run": 48056767699,
-          "security_gate_run": 48056767663
+          "previous": {
+            "scope": "historical package-level only",
+            "offline_ci_run": 48056767699,
+            "security_gate_run": 48056767663
+          },
+          "reference": "v2/test_package5_archive_ibo.py",
+          "status": "authored_not_yet_verified",
+          "scope": "Duplicate decision JSON keys rejected; synthetic history only."
         },
         "uretim_kaniti": null,
         "kabul_kaniti": null
@@ -1853,14 +1923,24 @@
           ]
         },
         "kod_kaniti": {
-          "scope": "Offline setup security gate, recovery verification and ledger evidence review; exact-head CI and merge readback pending",
-          "pr": null,
-          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+          "previous": {
+            "scope": "Offline setup security gate, recovery verification and ledger evidence review; exact-head CI and merge readback pending",
+            "pr": null,
+            "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+          },
+          "reference": "v2/safe_dash_review.py",
+          "scope": "Mocked DASH decoder pipe-only invocation; no media requests.",
+          "baseline": "71dfed8b41bb95592206f4825ae6206b664fa422"
         },
         "test_kaniti": {
-          "scope": "historical package-level only",
-          "offline_ci_run": 48153416756,
-          "security_gate_run": 48153416748
+          "previous": {
+            "scope": "historical package-level only",
+            "offline_ci_run": 48153416756,
+            "security_gate_run": 48153416748
+          },
+          "reference": "v2/test_package6_setup_security.py",
+          "status": "authored_not_yet_verified",
+          "scope": "Mocked DASH decoder pipe-only invocation; no media requests."
         },
         "uretim_kaniti": null,
         "kabul_kaniti": null
@@ -1915,14 +1995,24 @@
           ]
         },
         "kod_kaniti": {
-          "scope": "Offline setup security gate, recovery verification and ledger evidence review; exact-head CI and merge readback pending",
-          "pr": null,
-          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+          "previous": {
+            "scope": "Offline setup security gate, recovery verification and ledger evidence review; exact-head CI and merge readback pending",
+            "pr": null,
+            "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+          },
+          "reference": "v2/package6_setup_security.py",
+          "scope": "Corrupt recovery receipt rejected in isolated fixture.",
+          "baseline": "71dfed8b41bb95592206f4825ae6206b664fa422"
         },
         "test_kaniti": {
-          "scope": "historical package-level only",
-          "offline_ci_run": 48153416756,
-          "security_gate_run": 48153416748
+          "previous": {
+            "scope": "historical package-level only",
+            "offline_ci_run": 48153416756,
+            "security_gate_run": 48153416748
+          },
+          "reference": "v2/test_package6_setup_security.py",
+          "status": "authored_not_yet_verified",
+          "scope": "Corrupt recovery receipt rejected in isolated fixture."
         },
         "uretim_kaniti": null,
         "kabul_kaniti": null
@@ -1946,14 +2036,24 @@
           ]
         },
         "kod_kaniti": {
-          "scope": "Offline setup security gate, recovery verification and ledger evidence review; exact-head CI and merge readback pending",
-          "pr": null,
-          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+          "previous": {
+            "scope": "Offline setup security gate, recovery verification and ledger evidence review; exact-head CI and merge readback pending",
+            "pr": null,
+            "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+          },
+          "reference": "v2/package6_setup_security.py",
+          "scope": "Bounded playlist and authorization receipt read; reject receipt symlinks; existing 22-part regression.",
+          "baseline": "71dfed8b41bb95592206f4825ae6206b664fa422"
         },
         "test_kaniti": {
-          "scope": "historical package-level only",
-          "offline_ci_run": 48153416756,
-          "security_gate_run": 48153416748
+          "previous": {
+            "scope": "historical package-level only",
+            "offline_ci_run": 48153416756,
+            "security_gate_run": 48153416748
+          },
+          "reference": "v2/test_package6_setup_security.py",
+          "status": "authored_not_yet_verified",
+          "scope": "Bounded playlist and authorization receipt read; reject receipt symlinks; existing 22-part regression."
         },
         "uretim_kaniti": null,
         "kabul_kaniti": null
@@ -2784,20 +2884,38 @@
     },
     "issue_evidence": {
       "#880": {
-        "kod_kaniti": null,
+        "kod_kaniti": {
+          "previous": null,
+          "reference": "v2/package5_archive_ibo.py",
+          "scope": "Duplicate decision JSON keys rejected; synthetic history only."
+        },
         "test_kaniti": {
-          "scope": "historical readback only",
-          "reference": "v2/reports/historical-lock-readback-20261207.json"
+          "previous": {
+            "scope": "historical readback only",
+            "reference": "v2/reports/historical-lock-readback-20261207.json"
+          },
+          "reference": "v2/test_package5_archive_ibo.py",
+          "status": "authored_not_yet_verified",
+          "scope": "Duplicate decision JSON keys rejected; synthetic history only."
         },
         "uretim_kaniti": null,
         "kabul_kaniti": null
       },
       "#693": {
         "kod_kaniti": {
-          "scope": "device visibility audit infrastructure",
-          "reference": "v2/ibo_import_visibility_audit.py"
+          "previous": {
+            "scope": "device visibility audit infrastructure",
+            "reference": "v2/ibo_import_visibility_audit.py"
+          },
+          "reference": "v2/package5_archive_ibo.py",
+          "scope": "Deterministic alternate identity plan; 75 synthetic groups, not production groups."
         },
-        "test_kaniti": null,
+        "test_kaniti": {
+          "previous": null,
+          "reference": "v2/test_package5_archive_ibo.py",
+          "status": "authored_not_yet_verified",
+          "scope": "Deterministic alternate identity plan; 75 synthetic groups, not production groups."
+        },
         "uretim_kaniti": null,
         "kabul_kaniti": null
       },
@@ -2822,6 +2940,13 @@
       "scope": "1–37 offline continuation; no status upgrades",
       "null_means": "not independently established in this evidence register",
       "hold": "No discovery, media scan, playlist/archive mutation, scheduler, section 2 or EPG."
+    },
+    "bulk_38_62_review": {
+      "baseline": "71dfed8b41bb95592206f4825ae6206b664fa422",
+      "scope": "Partial offline hardening only; statuses unchanged",
+      "production_evidence": "No new real S3, vault, device or historical production acceptance",
+      "issue853": "No physical change or acceptance; held",
+      "synthetic_favorite_groups": 75
     }
   },
   "section1_880_historical_lock_readback_20261207": {
