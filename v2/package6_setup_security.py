@@ -166,3 +166,30 @@ def verify_setup_inventory(root,*,deleted,dedup,secret):
     blocked=authenticated_blocks(deleted,dedup,secret)
     return dict(report,backup_sha256=checksum(backup),backup_records=len(rows),
                 deleted_sha256=checksum(deleted),dedup_sha256=checksum(dedup),excluded_hashes=len(blocked))
+
+
+def verify_item_evidence(state, evidence, *, read_artifact, read_runs):
+    """Check individual evidence bytes and exact-head CI, without creating closure claims."""
+    import hashlib
+    scope=review_setup(state)
+    results={}
+    for item in range(1,63):
+        row=evidence.get(str(item),{})
+        status="MISSING"
+        if isinstance(row,dict) and row.get("scope")=="TECHNICAL_ACCEPTANCE":
+            head=row.get("head_sha")
+            refs=row.get("artifacts")
+            if isinstance(head,str) and re.fullmatch(r"[a-f0-9]{40}",head) and isinstance(refs,list) and refs:
+                if exact_head_checks(head,read_runs(head)):
+                    status="EVIDENCE_BYTES_VERIFIED"
+                    for ref in refs:
+                        if not isinstance(ref,dict) or not isinstance(ref.get("sha256"),str) or not SHA.fullmatch(ref["sha256"]) or not isinstance(ref.get("ref"),str) or not ref["ref"]:
+                            status="INVALID_EVIDENCE"
+                            break
+                        data=read_artifact(ref["ref"])
+                        if not isinstance(data,bytes) or not 0<len(data)<=64*1024*1024 or hashlib.sha256(data).hexdigest()!=ref["sha256"]:
+                            status="INVALID_EVIDENCE"
+                            break
+        results[str(item)]=status
+    return {"items":results,"verified_bytes_count":sum(v=="EVIDENCE_BYTES_VERIFIED" for v in results.values()),
+            "open_ids":scope["open_ids"],"technical_closure":False,"requires_independent_semantic_review":True}

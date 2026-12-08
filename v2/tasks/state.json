@@ -770,6 +770,261 @@
         61,
         62
       ]
+    },
+    "final_setup_evidence_review": {
+      "scope": "CODE_AND_OFFLINE_ONLY",
+      "merged_package6": "bd95edf5396990d871598b6ade567bf219a90fdc",
+      "items": [
+        {
+          "id": 1,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 2,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 3,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 4,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 5,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 6,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 7,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 8,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 9,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 10,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 11,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 12,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 13,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 14,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 15,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 16,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 17,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 18,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 19,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 20,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 21,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 22,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 23,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 24,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 25,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 26,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 27,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 28,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 29,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 30,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 31,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 32,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 33,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 34,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 35,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 36,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 37,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 38,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 39,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 40,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 41,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 42,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 43,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 44,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 45,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 46,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 47,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 48,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 49,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 50,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 51,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 52,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 53,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 54,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 55,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 56,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 57,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 58,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 59,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 60,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 61,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        },
+        {
+          "id": 62,
+          "technical_acceptance": "PENDING_INDEPENDENT_EVIDENCE"
+        }
+      ],
+      "technical_closure": false
     }
   },
   "section1_880_historical_lock_readback_20261207": {

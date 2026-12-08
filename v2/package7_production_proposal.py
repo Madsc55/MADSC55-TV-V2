@@ -179,6 +179,26 @@ def publish(root,env):
         raise ValueError("Invalid dispatch revision")
     expected=checksum((root/PLAYLIST).read_bytes())
     payloads=load_bundle(out,expected,expected_parts=22)
+    # Reauthenticate all inventories and the reviewed candidate snapshot immediately before writing.
+    a,b=archive_inputs(env)
+    from v2.package6_setup_security import verify_setup_inventory
+    verify_setup_inventory(root,deleted=a,dedup=b,secret=env["V2_ARCHIVE_PASSPHRASE"])
+    from v2.secure_archive import decrypt, _read_regular_bounded
+    from v2.package3_common_engine import MAX_CHECKPOINT_BYTES,load_decisions
+    temp=Path(env["RUNNER_TEMP"])
+    snapshot=json.loads(decrypt(_read_regular_bounded(temp/"common-candidate-snapshot.enc",MAX_CHECKPOINT_BYTES),env["V2_ARCHIVE_PASSPHRASE"]))
+    rights=rights_registry(env)
+    decisions=load_decisions(temp/"common-decisions.enc",env["V2_ARCHIVE_PASSPHRASE"])
+    decisions.update({h:"REJECT" for h in historical_blocks(root,temp)})
+    bindings={"schema":2,"base_sha256":expected,"backup_sha256":checksum((root/"YEDEKLER_PLAYLISTESI.m3u8").read_bytes()),"deleted_sha256":checksum(a),"dedup_sha256":checksum(b),"rights_sha256":checksum(json.dumps(rights,sort_keys=True).encode()),"decision_sha256":checksum(json.dumps(decisions,sort_keys=True).encode())}
+    if any(snapshot.get(k)!=v for k,v in bindings.items()):
+        raise ValueError("Stale publication snapshot")
+    old=Counter(normalized_url(record_url(r)) for r in split_records((root/PLAYLIST).read_bytes())[1])
+    new=Counter(normalized_url(record_url(r)) for r in split_records(payloads[PLAYLIST])[1])
+    eligible={normalized_url(r["url"]) for r in snapshot["candidates"] if checksum(r["url"].encode()) in rights and not url_hashes(r["url"]) & (authenticated_blocks(a,b,env["V2_ARCHIVE_PASSPHRASE"])|set(decisions))}
+    backup={normalized_url(record_url(r)) for r in split_records((root/"YEDEKLER_PLAYLISTESI.m3u8").read_bytes())[1]}
+    if old-new or any(n!=1 or u in old or u in backup or u not in eligible for u,n in (new-old).items()):
+        raise ValueError("Unauthorized publication delta")
     preflight_proposal(base,expected,payloads,repo_root=root)
     def cmd(*args):
         return subprocess.check_output(args,cwd=root,stderr=subprocess.PIPE,timeout=120).decode().strip()
