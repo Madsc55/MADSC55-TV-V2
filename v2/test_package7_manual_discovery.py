@@ -15,6 +15,10 @@ class ManualPackageSevenTests(unittest.TestCase):
         state = {"owner_system_first_plan_20261208": {
             "owner_section2_authorized":True, "owner_authorized_package":7, "scheduler_enabled":False}}
         require_owner_context(env,state)
+        for flag in ("channel_search_enabled", "section2_enabled"):
+            held = {"owner_system_first_plan_20261208": dict(state["owner_system_first_plan_20261208"], **{flag: False})}
+            with self.assertRaises(ValueError):
+                require_owner_context(env,held)
         for key in env:
             with self.assertRaises(ValueError):
                 require_owner_context(dict(env, **{key:"wrong"}),state)

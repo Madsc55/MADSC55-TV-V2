@@ -318,7 +318,7 @@ def main():
             for item in dynamic.get("sources", [])[:240]:
                 url = item.get("url", "")
                 if url.startswith("https://") and not any(s["url"] == url for s in sources):
-                    sources.append({"id": "github-auto-" + hashlib.sha256(url.encode("utf-8")).hexdigest()[:20], "url": url, "scope": "candidate"})
+                    sources.append({"id": "github-auto-" + hashlib.sha256(url.encode("utf-8")).hexdigest()[:20], "url": url, "scope": "candidate", "connector": "github-raw"})
         except (OSError, ValueError, TypeError) as exc:
             raise SystemExit('Dynamic discovery inventory unreadable: ' + type(exc).__name__) from exc
     validate_sources(sources)

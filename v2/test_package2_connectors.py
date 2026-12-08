@@ -16,6 +16,13 @@ class PackageTwoConnectors(unittest.TestCase):
             self.assertFalse(allowed_source("github-pages", url))
         self.assertFalse(allowed_source("free-tv", "https://github.com/Free-TV/IPTV-other"))
 
+    def test_all_static_catalogues_have_approved_connectors(self):
+        import json
+        from v2.discover import SOURCES, validate_sources
+        sources = json.loads(SOURCES.read_text())["sources"]
+        self.assertTrue(all(s.get("connector") and allowed_source(s["connector"], s["url"]) for s in sources))
+        validate_sources(sources)
+
     def test_cooldown(self):
         from unittest.mock import patch
         cooldowns = {}

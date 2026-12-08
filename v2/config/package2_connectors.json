@@ -302,6 +302,13 @@
       "target": "github.com/SphinxRoot/IPTV",
       "mode": "configured",
       "search_api": null
+    },
+    {
+      "item": 26,
+      "id": "onureroz-catalogue",
+      "target": "onureroz.com/indirmeler",
+      "mode": "configured",
+      "search_api": null
     }
   ]
 }
