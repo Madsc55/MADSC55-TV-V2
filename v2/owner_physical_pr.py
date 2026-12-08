@@ -98,6 +98,8 @@ def build_proposal(raw,command,expected_sha,locked,observations,archives,secret,
     if spec["action"] not in MANUAL_ACTIONS:
         raise ValueError("Not a manual owner command")
     if spec["action"] == "add":
+        from v2.package4_owner_metadata import clean_new_name
+        spec["name"] = clean_new_name(spec["name"])
         from v2.stage1_metadata_refresh import public_asset
         if not public_asset(spec.get("tvg-logo")):
             raise ValueError("A public HTTPS logo is required for new channels")

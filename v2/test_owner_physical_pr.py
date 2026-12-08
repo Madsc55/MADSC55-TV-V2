@@ -221,10 +221,10 @@ class OwnerPhysicalPRTests(unittest.TestCase):
                     out = Path(tmp) / str(i)
                     files = build_proposal(raw, command, checksum(raw), b"locked", evidence, {}, "", out)
                     playlist = (out / PLAYLIST).read_bytes()
-                    self.assertIn(f'tvg-logo="{logo}",New\n{address}\n'.encode(), playlist)
+                    self.assertIn(f'tvg-logo="{logo}",NEW\n{address}\n'.encode(), playlist)
                     self.assertIn(raw.splitlines()[1], playlist)
                     receipt = json.loads(files[AUTH])
-                    self.assertEqual((receipt["operation"], receipt["channels"]), ("add", ["New"]))
+                    self.assertEqual((receipt["operation"], receipt["channels"]), ("add", ["NEW"]))
                     self.assertEqual(verify_payloads(files, checksum(raw)), checksum(playlist))
             bad = Path(tmp) / "missing"
             for logo_clause in ("", 've "http://images.example.invalid/logo" logosuyla '):

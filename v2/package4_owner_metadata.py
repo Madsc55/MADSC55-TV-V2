@@ -1,0 +1,164 @@
+"""Strict new-name and trusted publisher logo preparation; no live writes."""
+import unicodedata
+from v2.owner_name_review import turkish_upper
+from v2.owner_metadata_filter import target_channel, excluded_metadata
+from v2.package2_evidence import assets, digest_url
+from v2.approved_logo_fill import blank_logo_record, approved_entries
+from v2.playlist_parts_manager import checksum, split_records
+from v2.channel_command_engine import record_url
+
+
+def clean_new_name(name):
+    if not isinstance(name, str) or any(unicodedata.category(c) in {"Cc", "Cf", "Cs"} or c in ',"' for c in name):
+        raise ValueError("Unsafe channel display name")
+    result = turkish_upper(" ".join(name.split()))
+    if not result or len(result) > 160:
+        raise ValueError("Invalid channel display name")
+    return result
+
+
+def reviewed_logo(candidate, evidence):
+    """Match independent publisher evidence to the exact channel and stream."""
+    if not target_channel(candidate) or excluded_metadata(candidate):
+        raise ValueError("Channel outside logo scope")
+    channel = candidate.get("channel_id")
+    if not isinstance(channel, str) or not channel or evidence.get("url_sha256") != digest_url(candidate["url"]):
+        raise ValueError("Unbound logo evidence")
+    logo = assets(channel, evidence)["logo"]
+    if not logo:
+        raise ValueError("Verified publisher logo required")
+    return logo
+
+
+def prepare_blank_logos(raw, registry_bytes, expected_sha):
+    """Use only the reviewed registry. Keep every other byte unchanged."""
+    if checksum(raw) != expected_sha:
+        raise ValueError("Stale playlist")
+    registry = approved_entries(registry_bytes)
+    header, records = split_records(raw)
+    from collections import Counter
+    counts = Counter(checksum(r) for r in records)
+    changed = []
+    output = []
+    for row in records:
+        identity = checksum(row)
+        entry = registry.get(identity)
+        if entry is None:
+            output.append(row)
+            continue
+        if counts[identity] != 1 or len(changed) >= 250:
+            raise ValueError("Ambiguous or oversized logo batch")
+        output.append(blank_logo_record(row, entry))
+        changed.append(entry["name"])
+    result = header + b"".join(output)
+    if split_records(result) != (header, output):
+        raise ValueError("Record reconstruction failed")
+    return result, changed
+
+
+def prepare_chat_command(client, command, expected_sha, locked, observations, secret, output, *, submit=False):
+    """Explicit foreground OWNER command through existing physical preflight.
+    Default is check-only; never merges or schedules.
+    """
+    from v2.owner_physical_pr import publish
+    if type(submit) is not bool:
+        raise ValueError("Explicit submit flag required")
+    return publish(client, command, expected_sha, locked, observations, secret, output, check_only=not submit)
+
+
+def discover_reviewed_logo(candidate, evidence_rows, *, read_asset):
+    """Select one independently reviewed publisher image and verify exact bytes.
+    No unreviewed publisher URLs are fetched. The supplied reader must enforce
+    public HTTPS, bounded reads and no redirects.
+    """
+    if not target_channel(candidate) or excluded_metadata(candidate):
+        raise ValueError("Channel outside logo scope")
+    matching = [row for row in evidence_rows
+                if row.get("observed_channel_id") == candidate.get("channel_id")
+                and row.get("url_sha256") == digest_url(candidate["url"])]
+    if len(matching) != 1:
+        raise ValueError("Missing or conflicting publisher evidence")
+    row = matching[0]
+    logo = reviewed_logo(candidate, row)
+    from v2.stage1_metadata_refresh import public_asset
+    from urllib.parse import urlsplit
+    if not public_asset(logo) or not public_asset(row["logo"]["official_source_url"]):
+        raise ValueError("Unsafe logo source")
+    if urlsplit(logo).hostname != urlsplit(row["logo"]["official_source_url"]).hostname:
+        raise ValueError("Publisher host mismatch")
+    data = read_asset(logo, 2_000_000, 8)
+    if not isinstance(data, bytes) or not 0 < len(data) <= 2_000_000:
+        raise ValueError("Invalid logo bytes")
+    if checksum(data) != row["logo"]["content_sha256"]:
+        raise ValueError("Publisher logo digest mismatch")
+    verify_logo_image(data)
+    return logo
+
+
+def prepare_reviewed_new_channel(candidate, evidence_rows, *, read_asset):
+    """Return reviewed metadata, not a publication authorization."""
+    logo = discover_reviewed_logo(candidate, evidence_rows, read_asset=read_asset)
+    return dict(candidate, name=clean_new_name(candidate["name"]), logo=logo)
+
+
+def verify_logo_image(data):
+    """Dependency-free, bounded PNG validation. Other formats require Pillow."""
+    if not data.startswith(b"\x89PNG\r\n\x1a\n"):
+        import io
+        try:
+            from PIL import Image
+        except ImportError as exc:
+            raise ValueError("Non-PNG logo decoder unavailable") from exc
+        with Image.open(io.BytesIO(data)) as image:
+            if image.format not in {"JPEG", "WEBP", "GIF"} or not (
+                1 <= image.width <= 4096 and 1 <= image.height <= 4096
+            ):
+                raise ValueError("Invalid logo image")
+            image.verify()
+        return
+    import struct
+    import zlib
+    offset = 8
+    chunks = []
+    width = height = stride = 0
+    ended = False
+    while offset + 12 <= len(data):
+        size, kind = struct.unpack_from(">I4s", data, offset)
+        end = offset + 12 + size
+        if end > len(data):
+            raise ValueError("Truncated PNG chunk")
+        payload = data[offset + 8:end - 4]
+        if zlib.crc32(kind + payload) != struct.unpack_from(">I", data, end - 4)[0]:
+            raise ValueError("PNG CRC mismatch")
+        if offset == 8 and kind != b"IHDR":
+            raise ValueError("Missing PNG header")
+        if kind == b"IHDR":
+            if offset != 8 or size != 13:
+                raise ValueError("Invalid PNG header")
+            width, height, depth, color, compression, filtering, interlace = struct.unpack(">IIBBBBB", payload)
+            channels = {0: 1, 2: 3, 4: 2, 6: 4}.get(color)
+            if not (1 <= width <= 4096 and 1 <= height <= 4096 and channels and depth == 8
+                    and compression == filtering == interlace == 0):
+                raise ValueError("Unsupported PNG encoding")
+            stride = width * channels + 1
+        elif kind == b"IDAT":
+            chunks.append(payload)
+        elif kind == b"IEND":
+            if size or end != len(data):
+                raise ValueError("Invalid PNG end")
+            ended = True
+            break
+        elif kind[0] & 32 == 0:
+            raise ValueError("Unsupported critical PNG chunk")
+        offset = end
+    if not ended or not chunks or not stride:
+        raise ValueError("Incomplete PNG")
+    decoder = zlib.decompressobj()
+    expected = stride * height
+    try:
+        pixels = decoder.decompress(b"".join(chunks), expected + 1)
+    except zlib.error as exc:
+        raise ValueError("Invalid PNG compression") from exc
+    if (len(pixels) != expected or not decoder.eof or decoder.unused_data
+            or decoder.unconsumed_tail or any(pixels[i] > 4 for i in range(0, expected, stride))):
+        raise ValueError("Invalid PNG pixels")

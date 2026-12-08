@@ -4046,10 +4046,40 @@
     "source_loss_fail_closed": true,
     "owner_proposal_wrapper": true,
     "tests_added": true,
-    "tests_verified": false,
+    "tests_verified": true,
     "all_provider_paths_integrated": false,
     "independent_production_evidence_verified": false,
     "scheduler_enabled": false,
-    "section2_enabled": false
+    "section2_enabled": false,
+    "merged_pr": 1172,
+    "required_workflow_runs": [
+      48052857385,
+      48052857327
+    ]
+  },
+  "section1_package4_owner_metadata_20261208": {
+    "status": "partial_offline_implementation",
+    "items": [
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45
+    ],
+    "new_owner_names_normalized": true,
+    "verified_logo_preparation": true,
+    "category_remove_alias": true,
+    "tests_added": true,
+    "production_accepted": false,
+    "section2_enabled": false,
+    "previous_head_checks": [
+      48054510552,
+      48054510443
+    ],
+    "publisher_logo_byte_verification": true,
+    "owner_grammar_regressions": true
   }
 }

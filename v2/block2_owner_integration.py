@@ -77,12 +77,12 @@ def parse_command(text, expected_sha256):
             if create_category:
                 spec["create_category"] = True
             return spec
-        m = re.fullmatch(r'"([^"\n]+)" kategorisini (gizle|geri yükle)', text)
+        m = re.fullmatch(r'"([^"\n]+)" kategorisini (gizle|kaldır|geri yükle)', text)
         if m:
             category, verb = m.groups()
             return dict(authority="OWNER_DIRECT_COMMAND", request=text,
                         expected_sha256=expected_sha256, category=category,
-                        action={"gizle":"hide_category","geri yükle":"restore_category"}[verb])
+                        action={"gizle":"hide_category","kaldır":"hide_category","geri yükle":"restore_category"}[verb])
         m = re.fullmatch(r'"([^"\n]+)" ve "([^"\n]+)" kategorilerinin yerini değiştir', text)
         if m:
             return dict(authority="OWNER_DIRECT_COMMAND", request=text,
