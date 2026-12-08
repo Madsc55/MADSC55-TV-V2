@@ -81,6 +81,26 @@ class CommonEngineTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Checkpoint revision mismatch"):
             self.run_engine(adapters, backup_raw=TEXT.replace("/live", "/other").encode())
 
+    def test_invalid_decision_rejected_before_io(self):
+        with self.assertRaises(ValueError):
+            self.run_engine(dict(a=lambda _: self.fail("network"),b=lambda _: self.fail("network")),decisions={"bad":"REJECT"})
+
+    def test_connector_propagates_http_status(self):
+        from v2.package2_connectors import read_catalogue
+        def reader(*args):
+            raise HTTPError("https://fixture.github.io/list.m3u",503,"unavailable",{},None)
+        with self.assertRaises(HTTPError) as error:
+            read_catalogue("github-pages","https://fixture.github.io/list.m3u",cooldowns={},reader=reader,propagate_errors=True)
+        self.assertEqual(error.exception.code,503)
+
+    def test_production_entrypoint_stops_on_hold_before_inputs(self):
+        from v2.package3_common_engine import production_snapshot
+        root=Path(self.temp.name)
+        (root/"v2/tasks").mkdir(parents=True)
+        (root/"v2/tasks/state.json").write_text(json.dumps({"owner_system_first_plan_20261208":{"section2_enabled":False}}))
+        with self.assertRaises(ValueError):
+            production_snapshot(root,{},deleted=None,dedup=None,reader=lambda _:self.fail("network"))
+
     def test_missing_decision_ledger(self):
         with self.assertRaises(ValueError):
             load_decisions(Path(self.temp.name) / "common-decisions.enc", SECRET)

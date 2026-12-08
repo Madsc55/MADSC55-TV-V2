@@ -87,8 +87,18 @@ def append_verified(raw, rows, blocked):
     receipt=dict(operation="add",request="OWNER_DIRECT_COMMAND: reviewed Package 7 append",base_sha256=checksum(raw),result_sha256=checksum(result),channels=[record_name(r) for r in additions])
     return result,receipt,parts,manifest
 
-def collect(root,env,blocked,rights):
-    snapshot=json.loads((root/"v2/reports/private-playback-snapshot.json").read_text())
+def collect(root,env,blocked,rights, *, deleted, dedup):
+    from v2.secure_archive import decrypt, _read_regular_bounded
+    from v2.package3_common_engine import load_decisions, MAX_CHECKPOINT_BYTES
+    temp=Path(env["RUNNER_TEMP"])
+    secret=env["V2_ARCHIVE_PASSPHRASE"]
+    snapshot=json.loads(decrypt(_read_regular_bounded(temp/"common-candidate-snapshot.enc",MAX_CHECKPOINT_BYTES),secret))
+    decisions=load_decisions(temp/"common-decisions.enc",secret)
+    decisions.update({h:"REJECT" for h in historical_blocks(root,temp)})
+    blocked=blocked|set(decisions)
+    bindings={"schema":2,"base_sha256":checksum((root/PLAYLIST).read_bytes()),"backup_sha256":checksum((root/"YEDEKLER_PLAYLISTESI.m3u8").read_bytes()),"deleted_sha256":checksum(deleted),"dedup_sha256":checksum(dedup),"rights_sha256":checksum(json.dumps(rights,sort_keys=True).encode()),"decision_sha256":checksum(json.dumps(decisions,sort_keys=True).encode())}
+    if any(snapshot.get(k)!=v for k,v in bindings.items()):
+        raise ValueError("Stale common snapshot")
     if not snapshot.get("sources") or any(r["status"]!="PARSED_NOT_PLAYBACK_VERIFIED" for r in snapshot["sources"]):
         raise ValueError("Incomplete source evidence")
     raw=(root/PLAYLIST).read_bytes()
@@ -139,7 +149,7 @@ def prepare(root,env):
     temp=Path(env["RUNNER_TEMP"])
     blocked=authenticated_blocks(a,b,env["V2_ARCHIVE_PASSPHRASE"])|historical_blocks(root,temp)
     rights=rights_registry(env)
-    raw,rows=collect(root,env,blocked,rights)
+    raw,rows=collect(root,env,blocked,rights,deleted=a,dedup=b)
     proposal=append_verified(raw,rows,blocked)
     if proposal:
         result,receipt,_,_=proposal

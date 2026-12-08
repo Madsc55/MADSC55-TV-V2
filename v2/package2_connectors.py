@@ -39,7 +39,7 @@ def allowed_source(provider, url):
         return False
 
 
-def inspect_configured(provider, url, *, reader, cooldowns, clock=time.time):
+def inspect_configured(provider, url, *, reader, cooldowns, clock=time.time, propagate_errors=False):
     """Inspect an explicitly reviewed source URL; reader must use pinned HTTPS.
     No credentials, response bodies or URLs are returned in public receipts.
     This is connectivity evidence, not channel or distribution acceptance.
@@ -61,6 +61,8 @@ def inspect_configured(provider, url, *, reader, cooldowns, clock=time.time):
         return {"status": "SOURCE_BYTES_OBSERVED", "requests": 1,
                 "bytes": len(raw), "channel_acceptance": False}
     except HTTPError as exc:
+        if propagate_errors:
+            raise
         details = http_error_details(exc)
         if provider_rate_limited(details):
             deadline = retry_not_before(details)
@@ -68,6 +70,8 @@ def inspect_configured(provider, url, *, reader, cooldowns, clock=time.time):
             return {"status": "RATE_LIMITED", "requests": 1, "retry_not_before": deadline}
         return {"status": "HTTP_" + str(exc.code), "requests": 1}
     except (OSError, ValueError, TypeError):
+        if propagate_errors:
+            raise
         return {"status": "INCOMPLETE", "requests": 1}
 
 
@@ -85,7 +89,7 @@ def approved_catalogue_hints(provider, url, text, live_text, scope, blocked_hash
     return [row for row in candidates if not (url_hashes(row["url"]) & blocked_hashes)]
 
 
-def read_catalogue(provider, url, *, cooldowns, reader=None):
+def read_catalogue(provider, url, *, cooldowns, reader=None, propagate_errors=False):
     """Bounded pinned HTTPS catalogue adapter, with no redirects or partial reads."""
     from v2.shared_url_safe_probe import vetted_target, PinnedHTTPS
     from v2.discover import parse_inventory
@@ -116,7 +120,7 @@ def read_catalogue(provider, url, *, cooldowns, reader=None):
         raw = (reader or pinned)(url, limit, timeout)
         payload.append(raw)
         return raw
-    receipt = inspect_configured(provider, url, reader=capture, cooldowns=cooldowns)
+    receipt = inspect_configured(provider, url, reader=capture, cooldowns=cooldowns, propagate_errors=propagate_errors)
     if receipt["status"] != "SOURCE_BYTES_OBSERVED":
         raise ValueError(receipt["status"])
     return parse_inventory(payload[0].decode("utf-8-sig"))

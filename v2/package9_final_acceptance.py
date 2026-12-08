@@ -77,3 +77,14 @@ def final_evidence_template(head, raw):
                         "hourly health production evidence","independent external restore",
                         "all 89 item evidence reconciliation and OWNER signoff"],
             "production_accepted":False,"issue_closed":False,"scheduler_enabled":False}
+
+
+def common_hourly_preflight(state,report,*,head,runs,archive_verified,device_verified):
+    """Planning only: a metadata receipt never enables a scheduler."""
+    receipt=hourly_readiness(state,head=head,runs=runs,archive_verified=archive_verified,device_verified=device_verified)
+    plan=state["owner_system_first_plan_20261208"]
+    locked=all(plan.get(k) is False for k in ("section2_enabled","channel_search_enabled","scheduler_enabled"))
+    complete=(report.get("status")=="METADATA_COMPLETE" and report.get("scheduler_enabled") is False
+              and report.get("publication_allowed") is False)
+    return dict(receipt,manual_preflight_ready=receipt["manual_preflight_ready"] and complete and locked,
+                requires_explicit_owner_release=True, scheduler_enabled=False)
