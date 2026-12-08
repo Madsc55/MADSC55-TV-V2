@@ -331,6 +331,38 @@ def operate(data, command, statuses=None):
     if command.get("expected_sha256") != checksum(data):
         raise ValueError("Playlist SHA changed; refuse stale operation")
     action = command.get("action")
+    if "remove_exact_backup_case_copies" in command:
+        if (action != "remove" or command["remove_exact_backup_case_copies"] is not True
+                or command.get("owner_override") is not True
+                or command.get("request") != "OWNER_DIRECT_COMMAND: YEDEKLER grubundaki A SPOR, HT SPOR ve SPORTS TV büyük harfli üç URL kopyasını kalıcı sil; küçük harfli URL kayıtlarını koru."
+                or set(command) != {"action", "remove_exact_backup_case_copies", "owner_override",
+                                    "request", "expected_git_blob_sha", "expected_sha256"}):
+            raise ValueError("Exact owner authorization required for three backup removals")
+        header, records = split_records(data)
+        targets = ["https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aSPOR/aSPOR_1080p.m3u8","https://ciner-live.ercdn.net/htSPOR/htSPOR.m3u8","https://live.SPORtstv.com.tr/hls/low/SPORtstv_hd/index.m3u8"]
+        retained = ["https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor_1080p.m3u8","https://ciner-live.ercdn.net/htspor/htspor.m3u8","https://live.sportstv.com.tr/hls/low/sportstv_hd/index.m3u8"]
+        names = ["A SPOR", "HT SPOR", "SPORTS TV"]
+        backups = [r for r in records if key(category(r)) == key("YEDEKLER")]
+        if len(backups) != 1374 or any(category(r) != "🗂️ YEDEKLER (1374)" for r in backups):
+            raise ValueError("Unexpected backup inventory")
+        for url, keep, name in zip(targets, retained, names):
+            matches = [r for r in backups if record_url(r) == url]
+            if (len(matches) != 1 or record_name(matches[0]) != name
+                    or sum(record_url(r) == keep for r in backups) != 1
+                    or url == keep or url.lower() != keep):
+                raise ValueError("Exact removal scope changed")
+        updated = []
+        for record in records:
+            if key(category(record)) != key("YEDEKLER"):
+                updated.append(record)
+            elif record_url(record) not in targets:
+                updated.append(set_label(record, "🗂️ YEDEKLER (1371)"))
+        if len(updated) != len(records) - 3:
+            raise ValueError("Unexpected removal count")
+        return header + b"".join(updated), dict(statuses or {}), {
+            "action": action, "selected": names,
+            "before_total": len(records), "after_total": len(updated), "deleted": 3,
+        }
     if "uppercase_backup_names" in command:
         if (action != "recount" or command["uppercase_backup_names"] is not True
                 or command.get("owner_override") is not True
