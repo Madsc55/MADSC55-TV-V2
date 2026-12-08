@@ -1,20 +1,198 @@
 {
-  "base_sha256": "da16d117a082cc544fd8a828e7e1862e4c160046a51eae427aca05b2af506a2b",
-  "result_sha256": "fcb582ec4533d677b66f4501d53c9406ea3dce655361969584079e5a71c1b002",
-  "operation": "metadata",
-  "request": "OWNER_DIRECT_COMMAND: İBO Player isimsiz CBC SPORT, V TV (720P), XEZER TV kayıtlarına yalnızca mevcut görünen adlarını tvg-name olarak ekle; URL ve diğer kayıtları koru.",
+  "base_sha256": "fcb582ec4533d677b66f4501d53c9406ea3dce655361969584079e5a71c1b002",
+  "result_sha256": "19ed9beabb78e00e5c9dc1347386a53d4f0530ed9104d0c77f043b1e6f3d2e62",
+  "operation": "move",
+  "request": "OWNER_DIRECT_COMMAND: Onaylanan 30 YEDEKLER kaydını, gösterilen 24 Yabancı Arşivi ve 6 Türk Arşivi hedefine taşı. Aynı ad ve aynı URL kopyaları yalnız hedefte tek kayıt olarak kalsın.",
   "channels": [
-    "CBC SPORT",
-    "V TV (720P)",
-    "XEZER TV"
+    "4U TV (720P)",
+    "31 KANAL (576P)",
+    "312 KINO (406P)",
+    "312 TV (406P)",
+    "ALMAHRİAH TV (576P)",
+    "ALMATY TV (576P) [TEST]",
+    "AL-ZAHRA TV TURKİC 720P HD",
+    "APA TV 1080P FHD",
+    "AQJAIYQ (576P)",
+    "AQLVOY",
+    "AQTOBE (576P)",
+    "ARKADAG",
+    "ARKADAG TV (406P)",
+    "ASGABAT (406P)",
+    "ASHGABAT",
+    "AYAZ TV 1080P FHD",
+    "AZAD TV 1080P FHD",
+    "AZ STAR TV 1080P FHD",
+    "AZ STAR TV 1080P FHD",
+    "AZ TV",
+    "AZ TV (1080P)",
+    "BAKU.TV",
+    "BALAPAN (1080P)",
+    "BALAPAN INTERNATIONAL (1080P)",
+    "15.DHA 2 [TEKNIK TEST - KANAL KIMLIGI DOGRULANMADI]",
+    "15.DHA CANLI 1 [TEKNIK TEST - KANAL KIMLIGI DOGRULANMADI]",
+    "15.DHA CANLI 2 [TEKNIK TEST - KANAL KIMLIGI DOGRULANMADI]",
+    "BEIN SPORTS 3 HD TR",
+    "BEIN SPORTS HABER (720P)",
+    "BEIN SPORTS MAX 1 HD TR"
   ],
   "owner_override": true,
   "command": {
-    "action": "metadata",
-    "repair_exact_backup_display_metadata": true,
+    "action": "move",
     "owner_override": true,
-    "request": "OWNER_DIRECT_COMMAND: İBO Player isimsiz CBC SPORT, V TV (720P), XEZER TV kayıtlarına yalnızca mevcut görünen adlarını tvg-name olarak ekle; URL ve diğer kayıtları koru.",
-    "expected_git_blob_sha": "9d9530ee62a94790760e18d61854dfd344f6c440",
-    "expected_sha256": "da16d117a082cc544fd8a828e7e1862e4c160046a51eae427aca05b2af506a2b"
+    "request": "OWNER_DIRECT_COMMAND: Onaylanan 30 YEDEKLER kaydını, gösterilen 24 Yabancı Arşivi ve 6 Türk Arşivi hedefine taşı. Aynı ad ve aynı URL kopyaları yalnız hedefte tek kayıt olarak kalsın.",
+    "archive_moves": [
+      {
+        "position": 1,
+        "name": "4U TV (720P)",
+        "target": "YABANCI ARŞİVİ"
+      },
+      {
+        "position": 19,
+        "name": "31 KANAL (576P)",
+        "target": "YABANCI ARŞİVİ"
+      },
+      {
+        "position": 20,
+        "name": "312 KINO (406P)",
+        "target": "YABANCI ARŞİVİ"
+      },
+      {
+        "position": 21,
+        "name": "312 TV (406P)",
+        "target": "YABANCI ARŞİVİ"
+      },
+      {
+        "position": 72,
+        "name": "ALMAHRİAH TV (576P)",
+        "target": "YABANCI ARŞİVİ"
+      },
+      {
+        "position": 73,
+        "name": "ALMATY TV (576P) [TEST]",
+        "target": "YABANCI ARŞİVİ"
+      },
+      {
+        "position": 77,
+        "name": "AL-ZAHRA TV TURKİC 720P HD",
+        "target": "YABANCI ARŞİVİ"
+      },
+      {
+        "position": 88,
+        "name": "APA TV 1080P FHD",
+        "target": "YABANCI ARŞİVİ"
+      },
+      {
+        "position": 89,
+        "name": "AQJAIYQ (576P)",
+        "target": "YABANCI ARŞİVİ"
+      },
+      {
+        "position": 90,
+        "name": "AQLVOY",
+        "target": "YABANCI ARŞİVİ"
+      },
+      {
+        "position": 91,
+        "name": "AQTOBE (576P)",
+        "target": "YABANCI ARŞİVİ"
+      },
+      {
+        "position": 94,
+        "name": "ARKADAG",
+        "target": "YABANCI ARŞİVİ"
+      },
+      {
+        "position": 95,
+        "name": "ARKADAG TV (406P)",
+        "target": "YABANCI ARŞİVİ"
+      },
+      {
+        "position": 97,
+        "name": "ASGABAT (406P)",
+        "target": "YABANCI ARŞİVİ"
+      },
+      {
+        "position": 98,
+        "name": "ASHGABAT",
+        "target": "YABANCI ARŞİVİ"
+      },
+      {
+        "position": 142,
+        "name": "AYAZ TV 1080P FHD",
+        "target": "YABANCI ARŞİVİ"
+      },
+      {
+        "position": 143,
+        "name": "AZAD TV 1080P FHD",
+        "target": "YABANCI ARŞİVİ"
+      },
+      {
+        "position": 144,
+        "name": "AZ STAR TV 1080P FHD",
+        "target": "YABANCI ARŞİVİ"
+      },
+      {
+        "position": 145,
+        "name": "AZ STAR TV 1080P FHD",
+        "target": "YABANCI ARŞİVİ"
+      },
+      {
+        "position": 146,
+        "name": "AZ TV",
+        "target": "YABANCI ARŞİVİ"
+      },
+      {
+        "position": 147,
+        "name": "AZ TV (1080P)",
+        "target": "YABANCI ARŞİVİ"
+      },
+      {
+        "position": 148,
+        "name": "BAKU.TV",
+        "target": "YABANCI ARŞİVİ"
+      },
+      {
+        "position": 149,
+        "name": "BALAPAN (1080P)",
+        "target": "YABANCI ARŞİVİ"
+      },
+      {
+        "position": 150,
+        "name": "BALAPAN INTERNATIONAL (1080P)",
+        "target": "YABANCI ARŞİVİ"
+      },
+      {
+        "position": 2,
+        "name": "15.DHA 2 [TEKNIK TEST - KANAL KIMLIGI DOGRULANMADI]",
+        "target": "TÜRK ARŞİVİ"
+      },
+      {
+        "position": 3,
+        "name": "15.DHA CANLI 1 [TEKNIK TEST - KANAL KIMLIGI DOGRULANMADI]",
+        "target": "TÜRK ARŞİVİ"
+      },
+      {
+        "position": 4,
+        "name": "15.DHA CANLI 2 [TEKNIK TEST - KANAL KIMLIGI DOGRULANMADI]",
+        "target": "TÜRK ARŞİVİ"
+      },
+      {
+        "position": 156,
+        "name": "BEIN SPORTS 3 HD TR",
+        "target": "TÜRK ARŞİVİ"
+      },
+      {
+        "position": 157,
+        "name": "BEIN SPORTS HABER (720P)",
+        "target": "TÜRK ARŞİVİ"
+      },
+      {
+        "position": 158,
+        "name": "BEIN SPORTS MAX 1 HD TR",
+        "target": "TÜRK ARŞİVİ"
+      }
+    ],
+    "expected_git_blob_sha": "f0083dd47023eafce5856a578310fe88df004b42",
+    "expected_sha256": "fcb582ec4533d677b66f4501d53c9406ea3dce655361969584079e5a71c1b002"
   }
 }

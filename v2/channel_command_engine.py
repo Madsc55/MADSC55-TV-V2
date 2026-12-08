@@ -324,6 +324,67 @@ def _retag_and_recount(buckets, labels, *, groups=None):
     return out, counts
 
 
+def move_backup_archive_batch(data, command, statuses):
+    """Apply one revision-bound move to two archives without adding duplicates."""
+    fields = {"action", "archive_moves", "owner_override", "request",
+              "expected_sha256", "expected_git_blob_sha"}
+    if (set(command) != fields or command["action"] != "move"
+            or command["owner_override"] is not True
+            or not command["request"].startswith("OWNER_DIRECT_COMMAND:")):
+        raise ValueError("Explicit scoped OWNER move required")
+    bind_git_blob_revision(data, command)
+    header, buckets, labels = grouped(data)
+    original_counts = {k: len(v) for k, v in buckets.items()}
+    source = lookup_category("YEDEKLER", buckets)
+    targets = {lookup_category(n, buckets) for n in ("YABANCI ARŞİVİ", "TÜRK ARŞİVİ")}
+    moves = command["archive_moves"]
+    if not isinstance(moves, list) or not 1 <= len(moves) <= 2500:
+        raise ValueError("Invalid archive move count")
+    def ident(record):
+        return record_name(record).casefold(), record_url(record)
+    selected, target_by_id = [], {}
+    for move in moves:
+        if not isinstance(move, dict) or set(move) != {"position", "name", "target"}:
+            raise ValueError("Invalid archive move entry")
+        target = lookup_category(move["target"], buckets)
+        pos = move["position"]
+        if target not in targets or type(pos) is not int or not 1 <= pos <= len(buckets[source]):
+            raise ValueError("Invalid archive move destination or position")
+        record = buckets[source][pos-1]
+        identity = ident(record)
+        if record_name(record) != move["name"] or identity in target_by_id:
+            raise ValueError("Archive move identity changed or was selected twice")
+        selected.append((record, target))
+        target_by_id[identity] = record
+    touched = {source, *(target for _, target in selected)}
+    for group, records in buckets.items():
+        updated = []
+        for record in records:
+            original = target_by_id.get(ident(record))
+            if original is None:
+                updated.append(record)
+                continue
+            if len(record.splitlines()) != 2 or len(original.splitlines()) != 2:
+                if set_label(record, "") != set_label(original, ""):
+                    raise ValueError("Duplicate stream has different playback options")
+            touched.add(group)
+        buckets[group] = updated
+    for record, target in selected:
+        buckets[target].append(set_label(record, labels[target]))
+    for group in ALPHABETICAL_TRANSFER_GROUPS & touched:
+        buckets[group].sort(key=category_sort_key(group))
+    rebuilt, counts = _retag_and_recount(buckets, labels, groups=touched)
+    if any(n != 1 for n in Counter(ident(r) for r in rebuilt if ident(r) in target_by_id).values()):
+        raise ValueError("Moved stream did not remain unique")
+    return header + b"".join(rebuilt), dict(statuses or {}), {
+        "action": "move", "selected": [record_name(r) for r, _ in selected],
+        "before": {labels[k]: n for k, n in original_counts.items()},
+        "after": {labels[k]: n for k, n in counts.items()},
+        "before_total": sum(original_counts.values()), "after_total": sum(counts.values()),
+        "duplicates_consolidated": sum(original_counts.values()) - sum(counts.values()),
+    }
+
+
 def operate(data, command, statuses=None):
     """Return (new_playlist_bytes, new_statuses, report). No I/O or writes."""
     if not isinstance(command, dict):
@@ -331,6 +392,8 @@ def operate(data, command, statuses=None):
     if command.get("expected_sha256") != checksum(data):
         raise ValueError("Playlist SHA changed; refuse stale operation")
     action = command.get("action")
+    if "archive_moves" in command:
+        return move_backup_archive_batch(data, command, statuses)
     if "repair_exact_backup_display_metadata" in command:
         if (action != "metadata" or command["repair_exact_backup_display_metadata"] is not True
                 or command.get("owner_override") is not True
