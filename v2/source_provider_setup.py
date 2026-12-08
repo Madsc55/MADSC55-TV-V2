@@ -77,6 +77,15 @@ def approved_redirect(original, location):
         raise ValueError("Unapproved setup redirect")
     return target
 
+# Exact public repository metadata paths only. Never send credentials to a redirect.
+GITHUB_SETUP_PATHS=frozenset(("/repos/github/gitignore","/repos/iptv-org/iptv",
+    "/repos/Free-TV/IPTV","/repos/UzunMuhalefet/Legal-IPTV","/repos/SphinxRoot/IPTV"))
+
+def setup_metadata_token(host,path,hop):
+    if host=="api.github.com" and path in GITHUB_SETUP_PATHS and hop==0:
+        return os.environ.get("V2_SETUP_GITHUB_METADATA_TOKEN","")
+    return ""
+
 def read_fixture(url, *, max_bytes=MAX_BYTES):
     # DNS/IP pinning also applies to every redirect hop. No credentials follow it.
     from v2.shared_url_safe_probe import vetted_target, PinnedHTTPS
@@ -87,8 +96,7 @@ def read_fixture(url, *, max_bytes=MAX_BYTES):
             raise ValueError("HTTPS required")
         connection = PinnedHTTPS(host,port,ip,10)
         try:
-            # Only the exact public GitHub metadata endpoint may receive the scoped runner token.
-            token = os.environ.get("V2_SETUP_GITHUB_METADATA_TOKEN", "") if host=="api.github.com" and path=="/repos/SphinxRoot/IPTV" and hop==0 else ""
+            token = setup_metadata_token(host,path,hop)
             connection.request("GET",path,headers={
                 "User-Agent":"MADSC55-TV-V2/2.0 (read-only metadata client)",
                 "Accept":"application/vnd.github+json" if host=="api.github.com" else "application/json, text/plain, text/html, image/png",
