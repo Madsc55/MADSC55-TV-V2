@@ -1,6 +1,12 @@
 name: V2 Gercek IPTV Tarama ve IBO Paketleri
 on:
   workflow_dispatch:
+    inputs:
+      max_streams:
+        description: 'Maximum authorized streams in this bounded quality batch (2–12)'
+        default: '6'
+        type: choice
+        options: ['2', '4', '6', '8', '12']
 permissions:
   contents: read
   actions: read
@@ -9,8 +15,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   readiness:
-    name: Verify worldwide scan prerequisites
-    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && github.triggering_actor == 'Madsc55'
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
@@ -19,205 +25,97 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python v2/prescan_readiness_gate.py
-
+      - run: python -m pip install 'cryptography>=42,<47' PyYAML==6.0.2
+      - name: Authenticate archives and owner approval before media access
+        env:
+          DELETED_BROKEN_ARCHIVE_B64: ${{ secrets.DELETED_BROKEN_ARCHIVE_B64 }}
+          DEDUP_ARCHIVE_B64: ${{ secrets.DEDUP_ARCHIVE_B64 }}
+          DELETED_BROKEN_ARCHIVE_SHA256: ${{ secrets.DELETED_BROKEN_ARCHIVE_SHA256 }}
+          DEDUP_ARCHIVE_SHA256: ${{ secrets.DEDUP_ARCHIVE_SHA256 }}
+          V2_ARCHIVE_PASSPHRASE: ${{ secrets.V2_ARCHIVE_PASSPHRASE }}
+          OWNER_APPROVED_DISCOVERY_RIGHTS_JSON: ${{ secrets.OWNER_APPROVED_DISCOVERY_RIGHTS_JSON }}
+        run: PYTHONPATH=v2:. python -m v2.package8_workflow --preflight
   scan:
     needs: readiness
-    runs-on: ubuntu-latest
-    timeout-minutes: 340
-    env:
-      V2_ARCHIVE_PASSPHRASE: ${{ secrets.V2_ARCHIVE_PASSPHRASE }}
-      GITHUB_TOKEN: ${{ github.token }}
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && github.triggering_actor == 'Madsc55'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install AV verification dependencies
+      - name: Install pinned decoder and local speech and text engines
+        timeout-minutes: 20
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y ffmpeg
-          python -m pip install 'cryptography>=42,<47'
-      - name: Require encrypted archive key
-        run: |
-          if [ -z "$V2_ARCHIVE_PASSPHRASE" ]; then
-            echo "::error::Missing V2_ARCHIVE_PASSPHRASE GitHub Actions secret; real scan cannot safely persist inventory"
-            exit 1
+          set -euo pipefail
+          if [ ! -x /usr/bin/ffmpeg ] || [ ! -x /usr/bin/ffprobe ]; then
+            archive="$RUNNER_TEMP/package8-ffmpeg.tar.xz"
+            curl --fail --location --silent --show-error --connect-timeout 10 --max-time 180 --retry 2 --retry-delay 2 'https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-12-08-12-40/ffmpeg-n8.1.4-6-gb017be31ff-linux64-gpl-8.1.tar.xz' --output "$archive"
+            echo "b979d3dc0e574da03186e30704e220a12118ea631adb5cdaf5f26704c9c3a019  $archive" | sha256sum -c -
+            mkdir "$RUNNER_TEMP/package8-ffmpeg"
+            tar -xJf "$archive" -C "$RUNNER_TEMP/package8-ffmpeg" --no-same-owner
+            for binary in ffmpeg ffprobe; do
+              source_path="$(find "$RUNNER_TEMP/package8-ffmpeg" -type f -name "$binary" -print -quit)"
+              test -n "$source_path"
+              sudo install -m 0755 "$source_path" "/usr/bin/$binary"
+            done
           fi
-      - name: Discover new GitHub M3U sources before AV scanning
-        continue-on-error: true
-        run: |
-          python v2/github_source_discovery.py
-      - name: Install YouTube discovery dependency
-        run: python -m pip install 'yt-dlp>=2026.1'
-      - name: Discover worldwide repository metadata from GitHub GitLab Codeberg
-        continue-on-error: true
-        run: python v2/discovery_34.py --network
-      - name: Discover official broadcaster directory references
-        continue-on-error: true
-        run: python v2/official_sites_discovery.py --worldwide
-      - name: Discover YouTube Live candidates and verify live metadata
-        continue-on-error: true
-        run: python v2/youtube_discovery.py
-      - name: Discover parsed M3U files in GitLab and Codeberg repositories
-        continue-on-error: true
-        run: python v2/federated_m3u_source_discovery.py
-      - name: Integrate six discovery adapters into unified candidate report
-        run: python v2/discovery_34_integrate.py
-      - name: Resolve official and YouTube live pages to encrypted direct HLS candidates
-        run: python v2/direct_stream_resolver.py --input v2/reports/discovery-34-integrated.json --output v2/reports/resolved-direct-streams.jsonl.enc
-      - name: Read-only live EPG source and schedule integrity audit
-        continue-on-error: true
-        run: |
-          # Advisory evidence only: this never modifies madsc-epg.xml.
-          python v2/epg_integrity.py
-      - name: Generate separate EPG candidate from actual XMLTV feeds for review
-        continue-on-error: true
-        run: |
-          # Save in v2/reports; the protected root EPG remains untouched.
-          timeout --signal=TERM 180s python v2/build_epg.py --candidate-only
-      - name: Restore authenticated progress from the latest completed real scan
+          /usr/bin/ffmpeg -version >/dev/null
+          /usr/bin/ffprobe -version >/dev/null
+          if ! command -v tesseract >/dev/null || ! tesseract --list-langs 2>/dev/null | grep -Fxq tur || ! tesseract --list-langs 2>/dev/null | grep -Fxq eng; then
+            timeout 90s sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=20 update
+            timeout 240s sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=20 install -y --no-install-recommends tesseract-ocr tesseract-ocr-tur tesseract-ocr-eng
+          fi
+          tesseract --list-langs | grep -Fxq tur
+          tesseract --list-langs | grep -Fxq eng
+          python -m pip install 'cryptography>=42,<47' PyYAML==6.0.2 av==16.0.1 -r v2/requirements-foreign-asr.txt
+          python -m pip check
+          dir="$RUNNER_TEMP/package8-model"
+          mkdir "$dir"
+          for name in config.json model.bin tokenizer.json vocabulary.txt; do
+            curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --retry 3 --max-time 240 "https://huggingface.co/Systran/faster-whisper-tiny/resolve/d90ca5fe260221311c53c58e660288d3deb8d356/$name" -o "$dir/$name"
+          done
+          (cd "$dir" && sha256sum --check "$GITHUB_WORKSPACE/v2/foreign_whisper_tiny.sha256")
+      - name: Restore pinned positive playback history
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          work="$(mktemp -d "${RUNNER_TEMP:?}/v2-resume.XXXXXXXX")"
-          import_run=44429064188
-          # The import started from scan 43608247496, created 14 November.
-          # Put its enriched copy just ahead of that scan in chronological order.
-          runs="$(gh run list --workflow v2-real-iptv-scan.yml --branch main --status completed --limit 12 --json databaseId,status,createdAt)"
-          PREVIOUS_RUNS="$(jq -r --argjson imported "$import_run" '
-            [.[] | select(.status == "completed")]
-            + [{databaseId: $imported, createdAt: "2026-11-14T15:05:12Z"}]
-            | sort_by(.createdAt, (.databaseId == $imported)) | reverse | .[].databaseId
-          ' <<< "$runs")"
-          for PREVIOUS_RUN in $PREVIOUS_RUNS; do
-            RESUME_DIR="$work/$PREVIOUS_RUN"
-            mkdir "$RESUME_DIR"
-            artifact=v2-real-scan-evidence
-            if [ "$PREVIOUS_RUN" = "$import_run" ]; then
-              artifact=v2-bounded-retry-15-merged-checkpoint
-            fi
-            if ! gh run download "$PREVIOUS_RUN" --name "$artifact" --dir "$RESUME_DIR" 2>/dev/null; then
-              continue
-            fi
-            checkpoint="$RESUME_DIR/ibo-scan-progress.enc"
-            if [ "$PREVIOUS_RUN" = "$import_run" ]; then
-              test -f "$checkpoint" && test ! -L "$checkpoint" || exit 1
-              printf '%s  %s\n' 7327c323864bbb991428bea609f3bf439968637a2d30a6215df50f2d242ecd32 "$checkpoint" | sha256sum --check
-            elif [ ! -s "$checkpoint" ] || [ -L "$checkpoint" ]; then
-              inventory="$RESUME_DIR/ibo-candidate-inventory.jsonl.pending.enc"
-              scan_report="$RESUME_DIR/ibo-real-scan-report.json"
-              if [ ! -f "$inventory" ] || [ ! -f "$scan_report" ]; then
-                continue
-              fi
-              if ! started="$(gh run view "$PREVIOUS_RUN" --json createdAt --jq '.createdAt')"; then
-                continue
-              fi
-              if ! python v2/bootstrap_pending_checkpoint.py --inventory "$inventory" --report "$scan_report" --observed-at "$started" --output "$checkpoint"; then
-                continue
-              fi
-            fi
-            # Work on a private copy. Later scans can contain a different URL set.
-            install -m 600 "$checkpoint" "$work/ibo-scan-progress.enc"
-            python v2/merge_bounded_retry_checkpoint.py --checkpoint "$work/ibo-scan-progress.enc" --report v2/reports/task17-18-20-bounded-retry-20261118.json --prepare-resume
-            install -m 600 "$work/ibo-scan-progress.enc" v2/reports/ibo-scan-resume.enc
-            echo "Restored authenticated progress from run $PREVIOUS_RUN."
-            break
-          done
-      - name: Real network discovery and AV probe including discovered sources
-        run: |
-          CMD=(python v2/real_ibo_scan.py --worldwide --workers 12 --timeout 12 --limit 3000 --fail-fast-source-errors --tolerate-optional-discovery-failures --checkpoint-every 100 --retry-failed-limit 300 --resume-checkpoint v2/reports/ibo-scan-resume.enc --dynamic-sources v2/reports/github-source-discovery.json --integrated-candidates v2/reports/discovery-34-integrated.json --resolved-streams v2/reports/resolved-direct-streams.jsonl.enc)
-          if [ -s v2/reports/stage-a-epg-candidate.xml ]; then
-            CMD+=(--epg v2/reports/stage-a-epg-candidate.xml)
-            echo "Real XMLTV candidate provided; only unique IDs with valid programmes can match"
-          else
-            echo "::warning::No current EPG candidate; #19 EPG acceptance remains open"
-          fi
-          "${CMD[@]}"
-      - name: Prepare encrypted 500-channel review backups (never publish to main IBO)
-        run: python v2/create_ibo_500_review_backup.py
-      - name: Require complete scan and worldwide adapter evidence
-        run: python v2/validate_real_scan_acceptance.py --report v2/reports/ibo-real-scan-report.json --discovery-reports-dir v2/reports
-      - name: Export 1000 and 2000 real verified new URL batches
-        run: python v2/export_ibo_batches.py v2/reports/ibo-candidate-inventory.jsonl.enc v2/reports --live MADSC55_TV_IBO_CALISANLAR_TEST.m3u8
-      - name: Audit remaining A-stage acceptance blockers separately from green scan
-        if: always()
-        run: |
-          if [ -f v2/reports/ibo-real-scan-report.json ]; then
-            # This never updates task statuses or any protected M3U. Even a
-            # successful core scan must not imply source-ownership/EPG/device
-            # and worldwide discovery adapter acceptance.
-            python v2/stage_a_evidence_review.py \
-              --scan v2/reports/ibo-real-scan-report.json \
-              --epg v2/reports/stage-a-epg-build-report.json \
-              --epg-integrity v2/reports/epg-integrity.json \
-              --youtube v2/reports/youtube-live-candidates.json \
-              --gitlab v2/reports/gitlab-m3u-source-discovery.json \
-              --codeberg v2/reports/codeberg-m3u-source-discovery.json \
-              --output v2/reports/stage-a-evidence-review.json
-          else
-            echo "::warning::No actual scan report available; A-stage acceptance remains open"
-          fi
-      - name: Upload reports and encrypted inventory even on scan failure
-        if: always()
-        uses: actions/upload-artifact@v4
+          umask 077
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15147217790/zip" > "$RUNNER_TEMP/package8-history.zip"
+          echo "42c8a2481fda6989bc8a351ae370f6af11a52207f7e64a9c3c3ca29e7a22eab5  $RUNNER_TEMP/package8-history.zip" | sha256sum --check
+          unzip -p "$RUNNER_TEMP/package8-history.zip" fresh-summary.json > "$RUNNER_TEMP/package8-history.json"
+      - name: Restore pinned historical exclusion manifest
+        uses: actions/download-artifact@v4
         with:
-          name: v2-real-scan-evidence
-          path: |
-            v2/reports/epg-integrity.json
-            v2/reports/stage-a-epg-candidate.xml
-            v2/reports/stage-a-epg-build-report.json
-            v2/reports/stage-a-evidence-review.json
-            v2/reports/ibo-real-scan-report.json
-            v2/reports/github-source-discovery.json
-            v2/reports/gitlab-m3u-source-discovery.json
-            v2/reports/codeberg-m3u-source-discovery.json
-            v2/reports/discovery-34-candidates.json
-            v2/reports/discovery-34-integrated.json
-            v2/reports/resolved-direct-streams.jsonl.enc
-            v2/reports/official-tv-sites.json
-            v2/reports/youtube-live-candidates.json
-            v2/reports/ibo-candidate-inventory.jsonl.enc
-            v2/reports/ibo-candidate-inventory.jsonl.pending.enc
-            v2/reports/ibo-scan-progress.enc
-            v2/reports/ibo-500-review-backup.zip.enc
-            v2/reports/IBO_AV_VERIFIED_*_PART*.m3u8
-            v2/reports/IBO_YENI_ADAYLAR_PART*.m3u8
-          if-no-files-found: warn
-          retention-days: 30
-
-  legacy-verify:
-    needs: readiness
-    name: Legacy AV batch ${{ matrix.batch }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 180
-    strategy:
-      fail-fast: false
-      max-parallel: 8
-      matrix:
-        batch: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Install ffmpeg
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y ffmpeg
-      - name: Test this 500-channel batch with video and audio decoding
+          name: v2-497-existing-audit-preview
+          run-id: 44842556117
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/package7-locked
+      - name: Run Package 8 actual AV language resolution and quality proposal
         env:
-          BATCH: ${{ matrix.batch }}
+          DELETED_BROKEN_ARCHIVE_B64: ${{ secrets.DELETED_BROKEN_ARCHIVE_B64 }}
+          DEDUP_ARCHIVE_B64: ${{ secrets.DEDUP_ARCHIVE_B64 }}
+          DELETED_BROKEN_ARCHIVE_SHA256: ${{ secrets.DELETED_BROKEN_ARCHIVE_SHA256 }}
+          DEDUP_ARCHIVE_SHA256: ${{ secrets.DEDUP_ARCHIVE_SHA256 }}
+          V2_ARCHIVE_PASSPHRASE: ${{ secrets.V2_ARCHIVE_PASSPHRASE }}
+          OWNER_APPROVED_DISCOVERY_RIGHTS_JSON: ${{ secrets.OWNER_APPROVED_DISCOVERY_RIGHTS_JSON }}
+          MAX_STREAMS: ${{ inputs.max_streams }}
         run: |
-          python v2/verify_legacy_7650_queue.py --start-index "$(( BATCH * 500 ))" --state "v2/reports/legacy-queue/state-$BATCH.json" --output "v2/reports/legacy-queue/summary-$BATCH.json"
-      - name: Upload batch evidence and checkpoint
+          set -euo pipefail
+          umask 077
+          PYTHONPATH=v2:. python -m v2.package8_workflow
+          git diff --exit-code
+      - name: Upload encrypted IBO quality proposal and hash-only evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: v2-legacy-7650-batch-${{ matrix.batch }}
+          name: v2-package8-quality-evidence
           path: |
-            v2/reports/legacy-queue/state-*.json
-            v2/reports/legacy-queue/summary-*.json
-          retention-days: 90
+            ${{ runner.temp }}/package8-output/report.json
+            ${{ runner.temp }}/package8-output/quality-proposal.enc
           if-no-files-found: warn
+          retention-days: 7

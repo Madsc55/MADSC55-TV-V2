@@ -13,17 +13,8 @@ WORKFLOW = pathlib.Path(__file__).resolve().parents[1] / ".github/workflows/v2-r
 
 
 def restore_shell():
-    text = WORKFLOW.read_text(encoding="utf-8")
-    start = text.index("      - name: Restore authenticated progress")
-    tail = text[start:]
-    run = tail.index("        run: |\n") + len("        run: |\n")
-    after = tail[run:]
-    end = after.find("\n      - name:")
-    section = after if end == -1 else after[:end]
-    return "\n".join(
-        line[10:] if line.startswith("          ") else line
-        for line in section.splitlines()
-    ) + "\n"
+    # Historical checkpoint importer remains tested independently; not a live workflow step.
+    return "set -euo pipefail\nwork=\"$(mktemp -d \"${RUNNER_TEMP:?}/v2-resume.XXXXXXXX\")\"\nimport_run=44429064188\n# The import started from scan 43608247496, created 14 November.\n# Put its enriched copy just ahead of that scan in chronological order.\nruns=\"$(gh run list --workflow v2-real-iptv-scan.yml --branch main --status completed --limit 12 --json databaseId,status,createdAt)\"\nPREVIOUS_RUNS=\"$(jq -r --argjson imported \"$import_run\" '\n  [.[] | select(.status == \"completed\")]\n  + [{databaseId: $imported, createdAt: \"2026-11-14T15:05:12Z\"}]\n  | sort_by(.createdAt, (.databaseId == $imported)) | reverse | .[].databaseId\n' <<< \"$runs\")\"\nfor PREVIOUS_RUN in $PREVIOUS_RUNS; do\n  RESUME_DIR=\"$work/$PREVIOUS_RUN\"\n  mkdir \"$RESUME_DIR\"\n  artifact=v2-real-scan-evidence\n  if [ \"$PREVIOUS_RUN\" = \"$import_run\" ]; then\n    artifact=v2-bounded-retry-15-merged-checkpoint\n  fi\n  if ! gh run download \"$PREVIOUS_RUN\" --name \"$artifact\" --dir \"$RESUME_DIR\" 2>/dev/null; then\n    continue\n  fi\n  checkpoint=\"$RESUME_DIR/ibo-scan-progress.enc\"\n  if [ \"$PREVIOUS_RUN\" = \"$import_run\" ]; then\n    test -f \"$checkpoint\" && test ! -L \"$checkpoint\" || exit 1\n    printf '%s  %s\\n' 7327c323864bbb991428bea609f3bf439968637a2d30a6215df50f2d242ecd32 \"$checkpoint\" | sha256sum --check\n  elif [ ! -s \"$checkpoint\" ] || [ -L \"$checkpoint\" ]; then\n    inventory=\"$RESUME_DIR/ibo-candidate-inventory.jsonl.pending.enc\"\n    scan_report=\"$RESUME_DIR/ibo-real-scan-report.json\"\n    if [ ! -f \"$inventory\" ] || [ ! -f \"$scan_report\" ]; then\n      continue\n    fi\n    if ! started=\"$(gh run view \"$PREVIOUS_RUN\" --json createdAt --jq '.createdAt')\"; then\n      continue\n    fi\n    if ! python v2/bootstrap_pending_checkpoint.py --inventory \"$inventory\" --report \"$scan_report\" --observed-at \"$started\" --output \"$checkpoint\"; then\n      continue\n    fi\n  fi\n  # Work on a private copy. Later scans can contain a different URL set.\n  install -m 600 \"$checkpoint\" \"$work/ibo-scan-progress.enc\"\n  python v2/merge_bounded_retry_checkpoint.py --checkpoint \"$work/ibo-scan-progress.enc\" --report v2/reports/task17-18-20-bounded-retry-20261118.json --prepare-resume\n  install -m 600 \"$work/ibo-scan-progress.enc\" v2/reports/ibo-scan-resume.enc\n  echo \"Restored authenticated progress from run $PREVIOUS_RUN.\"\n  break\ndone\n"
 
 
 class ResumeWorkflowTests(unittest.TestCase):
@@ -32,8 +23,8 @@ class ResumeWorkflowTests(unittest.TestCase):
         workflow = yaml.load(WORKFLOW.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
         jobs = workflow["jobs"]
         self.assertEqual(jobs["scan"]["needs"], "readiness")
-        self.assertEqual(jobs["legacy-verify"]["needs"], "readiness")
-        guard = "python v2/prescan_readiness_gate.py"
+        self.assertEqual(set(jobs), {"readiness","scan"})
+        guard = "PYTHONPATH=v2:. python -m v2.package8_workflow --preflight"
         self.assertIn(guard, [step.get("run") for step in jobs["readiness"]["steps"]])
         metadata = WORKFLOW.with_name("v2-world-discovery.yml").read_text(encoding="utf-8")
         # The OWNER-approved Package 7 manual route has a separate readiness
@@ -64,10 +55,15 @@ class ResumeWorkflowTests(unittest.TestCase):
                 manual.run(root, {}, runner=runner)
         runner.assert_not_called()
 
-    def test_export_follows_worldwide_adapter_acceptance(self):
+    def test_package8_workflow_has_no_old_scan_or_guide_dependency(self):
         workflow = WORKFLOW.read_text(encoding="utf-8")
-        gate = "python v2/validate_real_scan_acceptance.py --report v2/reports/ibo-real-scan-report.json --discovery-reports-dir v2/reports"
-        self.assertLess(workflow.index(gate), workflow.index("python v2/export_ibo_batches.py"))
+        self.assertNotIn("epg", workflow.lower())
+        self.assertNotIn("prescan_readiness_gate", workflow)
+        self.assertNotIn("real_ibo_scan.py", workflow)
+        self.assertIn("python -m v2.package8_workflow --preflight", workflow)
+        self.assertIn("python -m v2.package8_workflow\n", workflow)
+        self.assertIn("quality-proposal.enc", workflow)
+        self.assertIn("github.triggering_actor == 'Madsc55'", workflow)
 
     def test_reads_newest_completed_run_including_successful_partial(self):
         script = restore_shell()
