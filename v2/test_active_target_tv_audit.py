@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import Mock
-from v2.active_target_tv_audit import audit_active,require_manual
+from v2.active_target_tv_audit import audit_active,require_manual,request_sha
 
 def record(group,url,ident="fixture.tr",country="TR"):
     return ('#EXTINF:-1 group-title="'+group+'" tvg-id="'+ident+'" tvg-country="'+country+'",Fixture\n'+url+'\n').encode()
@@ -25,6 +25,29 @@ class ActiveTargetAuditTests(unittest.TestCase):
         self.assertFalse(result["playlist_modified"])
         self.assertEqual({a.args[0].lower().replace(":443","") for a in probe.call_args_list},
                          {"https://example.invalid/a","https://example.invalid/b"})
+
+    def test_isolated_trigger(self):
+        state={"owner_system_first_plan_20261208":dict(channel_search_enabled=False,
+            channel_transfer_enabled=False,section2_enabled=False,scheduler_enabled=False)}
+        env=dict(GITHUB_EVENT_NAME="push",GITHUB_REF="refs/heads/owner/active-audit-request",
+            GITHUB_REPOSITORY="Madsc55/MADSC55-TV-V2",GITHUB_ACTOR="Madsc55",GITHUB_TRIGGERING_ACTOR="Madsc55")
+        require_manual(env,state)
+        for changes in (dict(GITHUB_REF="refs/heads/main"),dict(GITHUB_EVENT_NAME="schedule"),
+                        dict(GITHUB_ACTOR="other"),dict(GITHUB_TRIGGERING_ACTOR="other")):
+            with self.assertRaises(ValueError):
+                require_manual(dict(env,**changes),state)
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        import json
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            path=root/"v2/tasks/ACTIVE_TV_AUDIT_REQUEST.json"
+            path.parent.mkdir(parents=True)
+            path.write_text(json.dumps(dict(confirmation="READ_ONLY_ACTIVE_TV",playlist_sha256="a"*64)))
+            self.assertEqual(request_sha(env,root),"a"*64)
+            path.write_text("{}")
+            with self.assertRaises(ValueError):
+                request_sha(env,root)
 
     def test_manual_gate(self):
         with self.assertRaises(ValueError):
