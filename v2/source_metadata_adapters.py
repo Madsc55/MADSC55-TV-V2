@@ -97,11 +97,26 @@ def launchpad_distribution(doc, identity):
     return {"kind": "public_distribution", "identifier": identity}
 
 
+# Keep historical receipt identities stable. New live diagnostics use distinct IDs.
+SETUP_DIAGNOSTIC_REPOSITORIES = {
+    "gitlab-runner-diagnostic": (
+        "https://gitlab.com/api/v4/projects/gitlab-org%2Fgitlab-runner",
+        "gitlab-org/gitlab-runner",
+        gitlab_repository,
+    ),
+    "bitbucket-python-diagnostic": (
+        "https://api.bitbucket.org/2.0/repositories/atlassian/python-bitbucket",
+        "atlassian/python-bitbucket",
+        bitbucket_repository,
+    ),
+}
+
 ADAPTERS = {"launchpad-ubuntu-identity": launchpad_distribution, "github-api": github_fixed_repository, "hugging-face-api": huggingface_model,
             "codeberg-repository": forge_repository, "gitea-repository": forge_repository,
             "gitlab-api": gitlab_repository, "bitbucket": bitbucket_repository,
             "gitee": gitee_repository, "internet-archive": archive_collection,
-            **dict.fromkeys(CATALOGUE_REPOSITORIES, github_catalogue_repository)}
+            **dict.fromkeys(CATALOGUE_REPOSITORIES, github_catalogue_repository),
+            **{name: fixture[2] for name, fixture in SETUP_DIAGNOSTIC_REPOSITORIES.items()}}
 
 
 def verify(provider, read=read_fixture):
@@ -110,6 +125,8 @@ def verify(provider, read=read_fixture):
     if provider in CATALOGUE_REPOSITORIES:
         identity = CATALOGUE_REPOSITORIES[provider]
         endpoint = "https://api.github.com/repos/" + identity
+    elif provider in SETUP_DIAGNOSTIC_REPOSITORIES:
+        endpoint, identity, _ = SETUP_DIAGNOSTIC_REPOSITORIES[provider]
     else:
         endpoint, _, _, identity = FIXTURES[provider]
     try:
