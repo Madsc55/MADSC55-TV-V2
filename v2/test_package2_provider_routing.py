@@ -55,3 +55,28 @@ class ProviderRoutingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             configured_candidates("github-pages","https://fixture.github.io/list.m3u","TR",main,None,**args)
         read.assert_not_called()
+
+    def test_pagination_bound_and_public_only(self):
+        from v2.package2_provider_routing import paginated_metadata
+        env=dict(ENV,GITHUB_READ_API_TOKEN="fixture")
+        page=[dict(id=i,private=False,archived=False,disabled=False) for i in range(50)]
+        second=[dict(id=50,private=False,archived=False,disabled=False),dict(id=51,private=True)]
+        read=Mock(side_effect=[json.dumps(dict(incomplete_results=False,items=page)).encode(),json.dumps(dict(incomplete_results=False,items=second)).encode()])
+        result=paginated_metadata("github","TR M3U8",env,STATE,cooldowns={},read=read)
+        self.assertTrue(result["pagination_complete"])
+        self.assertEqual(len(result["rows"]),51)
+        self.assertIn("page=2",read.call_args.args[0])
+        read=Mock(return_value=json.dumps(dict(incomplete_results=False,items=page)).encode())
+        result=paginated_metadata("github","TR M3U8",env,STATE,cooldowns={},max_pages=1,read=read)
+        self.assertFalse(result["pagination_complete"])
+        self.assertEqual(result["rows"],[])
+
+    def test_reviewed_gist_and_snippet_token_boundary(self):
+        from v2.package2_provider_routing import reviewed_snippet
+        read=Mock(return_value=b'{"id":"abc123","public":true,"files":{}}')
+        self.assertEqual(reviewed_snippet("gist","abc123",ENV,STATE,read=read)["status"],"PUBLIC_IDENTITY_ONLY")
+        self.assertEqual(read.call_args.args[1],{})
+        read.reset_mock()
+        with self.assertRaises(ValueError):
+            reviewed_snippet("gitlab-snippets","123",ENV,STATE,read=read)
+        read.assert_not_called()
