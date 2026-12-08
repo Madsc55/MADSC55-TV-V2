@@ -133,11 +133,28 @@ jobs:
         run: PYTHONPATH=v2 python -m unittest v2.test_nonforeign_deep_av
       - name: Verify system FFmpeg quality fixtures before merge
         if: steps.move_scope.outputs.eligible != 'true'
+        timeout-minutes: 10
         run: |
-          if [ ! -x /usr/bin/ffmpeg ]; then
-            sudo apt-get update
-            sudo apt-get install -y --no-install-recommends ffmpeg
+          set -euo pipefail
+          if [ ! -x /usr/bin/ffmpeg ] || [ ! -x /usr/bin/ffprobe ]; then
+            # Reuse the SHA256-pinned complete decoder already accepted by the production gate.
+            # The quality module deliberately resolves only /usr/bin:/bin.
+            archive="$RUNNER_TEMP/offline-ffmpeg.tar.xz"
+            curl --fail --location --silent --show-error \
+              --connect-timeout 10 --max-time 180 --retry 2 --retry-delay 2 \
+              'https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-12-08-12-40/ffmpeg-n8.1.4-6-gb017be31ff-linux64-gpl-8.1.tar.xz' \
+              --output "$archive"
+            echo "b979d3dc0e574da03186e30704e220a12118ea631adb5cdaf5f26704c9c3a019  $archive" | sha256sum -c -
+            mkdir -p "$RUNNER_TEMP/offline-ffmpeg"
+            tar -xJf "$archive" -C "$RUNNER_TEMP/offline-ffmpeg" --no-same-owner
+            for binary in ffmpeg ffprobe; do
+              source_path="$(find "$RUNNER_TEMP/offline-ffmpeg" -type f -name "$binary" -print -quit)"
+              test -n "$source_path"
+              sudo install -m 0755 "$source_path" "/usr/bin/$binary"
+            done
           fi
+          /usr/bin/ffmpeg -hide_banner -version >/dev/null
+          /usr/bin/ffprobe -hide_banner -version >/dev/null
           PYTHONPATH=v2 python v2/yedekler_quality_review.py --self-test
           PYTHONPATH=v2 python v2/yedekler_targeted_recheck.py --self-test
           PYTHONPATH=v2 python v2/yedekler_reason_audit.py --self-test
