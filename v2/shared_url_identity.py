@@ -14,8 +14,16 @@ def normalized_url(url):
             return None
         # Keep the entire path/query. In particular, token and program query
         # parameters can select different resources and must not be stripped.
-        return urlunsplit((parsed.scheme.lower(), parsed.netloc.lower(),
-                           parsed.path, parsed.query, ""))
+        scheme = parsed.scheme.lower()
+        if parsed.username is not None or parsed.password is not None:
+            return None
+        host = parsed.hostname.lower().rstrip(".")
+        if not host or parsed.port == 0:
+            return None
+        authority = "[" + host + "]" if ":" in host else host
+        if parsed.port is not None and parsed.port != {"http": 80, "https": 443}[scheme]:
+            authority += ":" + str(parsed.port)
+        return urlunsplit((scheme, authority, parsed.path or "/", parsed.query, ""))
     except ValueError:
         return None
 
