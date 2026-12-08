@@ -122,6 +122,8 @@ def launchpad_distribution(doc, identity):
 
 # Keep historical receipt identities stable. New live diagnostics use distinct IDs.
 SETUP_DIAGNOSTIC_REPOSITORIES = {
+    "codeberg-forgejo-version": ("https://codeberg.org/api/v1/version", "codeberg.org", forge_version),
+    "disroot-forgejo-version": ("https://git.disroot.org/api/v1/version", "git.disroot.org", forge_version),
     "gitea-version-diagnostic": ("https://gitea.com/api/v1/version", "gitea.com", forge_version),
     "gitlab-runner-diagnostic": (
         "https://gitlab.com/api/v4/projects/250833",
