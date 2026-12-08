@@ -8,7 +8,9 @@ from urllib.error import HTTPError, URLError
 from v2.discover import candidate_pool, parse_inventory, validate_sources
 from v2.discovery_provider_requests import http_error_details, provider_rate_limited, retry_not_before
 from v2.package_a_transaction import authenticated_blocks
-from v2.secure_archive import atomic_write, encrypt, decrypt
+from v2.secure_archive import encrypt, decrypt
+import os
+import tempfile
 from v2.shared_url_identity import normalized_url, url_hashes
 from v2.source_loss_audit import compare
 
@@ -34,6 +36,28 @@ def failure(exc, now):
     if isinstance(cause, TimeoutError):
         return "TIMEOUT", 0, True
     return type(exc).__name__, 0, isinstance(cause, ConnectionError)
+
+
+def save_checkpoint(path, encrypted):
+    """Atomically replace only the dedicated encrypted progress checkpoint."""
+    if path.name != "common-discovery.enc" or path.is_symlink():
+        raise ValueError("Invalid checkpoint path")
+    fd, temporary = tempfile.mkstemp(prefix=".common-discovery-", dir=path.parent)
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            os.fchmod(handle.fileno(), 0o600)
+            handle.write(encrypted)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temporary, path)
+        directory = os.open(path.parent, os.O_RDONLY)
+        try:
+            os.fsync(directory)
+        finally:
+            os.close(directory)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
 
 
 def run_catalogues(sources, adapters, raw, *, deleted, dedup, secret, checkpoint,
@@ -98,7 +122,7 @@ def run_catalogues(sources, adapters, raw, *, deleted, dedup, secret, checkpoint
             encrypted = encrypt(payload, secret)
             if len(encrypted) > MAX_CHECKPOINT_BYTES:
                 raise ValueError("Checkpoint too large")
-            atomic_write(path, encrypted)
+            save_checkpoint(path, encrypted)
         if text is None:
             audit.append({"source": name, "status": "FETCH_FAILED", "reason": rows[name]["reason"]})
             continue
