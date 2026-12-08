@@ -746,3 +746,76 @@ Paket 9: #1178 iki kapı PASS ile MAIN 02a4a6231a3bc385a4d48a2344b9a86af5d1ee4f.
 ## 2026-12-08 — Package 6 PR #1192
 
 Code integration and offline fixtures submitted; exact-head CI and individual technical evidence pending. No 1–62 completion assertion. Section 2 remains locked. DEVAM_NOTU.md is not rewritten from a truncated read.
+
+
+## 2026-12-08 — Kurulum kod ve CI ayrımı (PR #1170–#1195)
+
+- ✅ **40/62 Kod & CI Tamamlandı** — OWNER planındaki paket düzeyi kod/çevrimdışı CI muhasebesi.
+- 🟡 **22/62 Canlı Ortam Kabulü Bekliyor** — 13–27, 46–49, 52–54.
+- Doğrulanan paket PR'ları: #1170, #1171, #1172, #1173, #1174, #1192, #1194, #1195; #1195 main `4498b459ff5ac4a7555f3b5e63aa7123ed9a2194`, Offline CI 48162011795, Production Security Gate 48162011783 PASS.
+- Bu sınıflandırma bağımsız madde bazlı teknik kapanış veya yalnızca canlı kabul kaldığının kanıtı değildir; mevcut teknik açık durumları korunur. Legacy statik CLI denetimi tüm çağrılabilir üretim yollarını kanıtlamaz. Bölüm 2, kanal araması, yayın taraması ve saatlik otomasyon kapalı; playlist değişmedi.
+
+| Madde | Paket | Kod/CI sınıflandırması | Paket PR | Offline CI | Security Gate |
+|---|---|---|---|---|---|
+| 1 | 1 | ✅ Kod & CI Tamamlandı | #1170 | 48048617868 | 48048618033 |
+| 2 | 1 | ✅ Kod & CI Tamamlandı | #1170 | 48048617868 | 48048618033 |
+| 3 | 1 | ✅ Kod & CI Tamamlandı | #1170 | 48048617868 | 48048618033 |
+| 4 | 1 | ✅ Kod & CI Tamamlandı | #1170 | 48048617868 | 48048618033 |
+| 5 | 1 | ✅ Kod & CI Tamamlandı | #1170 | 48048617868 | 48048618033 |
+| 6 | 1 | ✅ Kod & CI Tamamlandı | #1170 | 48048617868 | 48048618033 |
+| 7 | 1 | ✅ Kod & CI Tamamlandı | #1170 | 48048617868 | 48048618033 |
+| 8 | 1 | ✅ Kod & CI Tamamlandı | #1170 | 48048617868 | 48048618033 |
+| 9 | 1 | ✅ Kod & CI Tamamlandı | #1170 | 48048617868 | 48048618033 |
+| 10 | 1 | ✅ Kod & CI Tamamlandı | #1170 | 48048617868 | 48048618033 |
+| 11 | 1 | ✅ Kod & CI Tamamlandı | #1170 | 48048617868 | 48048618033 |
+| 12 | 1 | ✅ Kod & CI Tamamlandı | #1170 | 48048617868 | 48048618033 |
+| 13 | 2 | 🟡 Canlı Ortam Kabulü Bekliyor | #1171 | 48051044956 | 48051044915 |
+| 14 | 2 | 🟡 Canlı Ortam Kabulü Bekliyor | #1171 | 48051044956 | 48051044915 |
+| 15 | 2 | 🟡 Canlı Ortam Kabulü Bekliyor | #1171 | 48051044956 | 48051044915 |
+| 16 | 2 | 🟡 Canlı Ortam Kabulü Bekliyor | #1171 | 48051044956 | 48051044915 |
+| 17 | 2 | 🟡 Canlı Ortam Kabulü Bekliyor | #1171 | 48051044956 | 48051044915 |
+| 18 | 2 | 🟡 Canlı Ortam Kabulü Bekliyor | #1171 | 48051044956 | 48051044915 |
+| 19 | 2 | 🟡 Canlı Ortam Kabulü Bekliyor | #1171 | 48051044956 | 48051044915 |
+| 20 | 2 | 🟡 Canlı Ortam Kabulü Bekliyor | #1171 | 48051044956 | 48051044915 |
+| 21 | 2 | 🟡 Canlı Ortam Kabulü Bekliyor | #1171 | 48051044956 | 48051044915 |
+| 22 | 2 | 🟡 Canlı Ortam Kabulü Bekliyor | #1171 | 48051044956 | 48051044915 |
+| 23 | 2 | 🟡 Canlı Ortam Kabulü Bekliyor | #1171 | 48051044956 | 48051044915 |
+| 24 | 2 | 🟡 Canlı Ortam Kabulü Bekliyor | #1171 | 48051044956 | 48051044915 |
+| 25 | 2 | 🟡 Canlı Ortam Kabulü Bekliyor | #1171 | 48051044956 | 48051044915 |
+| 26 | 2 | 🟡 Canlı Ortam Kabulü Bekliyor | #1171 | 48051044956 | 48051044915 |
+| 27 | 2 | 🟡 Canlı Ortam Kabulü Bekliyor | #1171 | 48051044956 | 48051044915 |
+| 28 | 3 | ✅ Kod & CI Tamamlandı | #1172 | 48052857385 | 48052857327 |
+| 29 | 3 | ✅ Kod & CI Tamamlandı | #1172 | 48052857385 | 48052857327 |
+| 30 | 3 | ✅ Kod & CI Tamamlandı | #1172 | 48052857385 | 48052857327 |
+| 31 | 3 | ✅ Kod & CI Tamamlandı | #1172 | 48052857385 | 48052857327 |
+| 32 | 3 | ✅ Kod & CI Tamamlandı | #1172 | 48052857385 | 48052857327 |
+| 33 | 3 | ✅ Kod & CI Tamamlandı | #1172 | 48052857385 | 48052857327 |
+| 34 | 3 | ✅ Kod & CI Tamamlandı | #1172 | 48052857385 | 48052857327 |
+| 35 | 3 | ✅ Kod & CI Tamamlandı | #1172 | 48052857385 | 48052857327 |
+| 36 | 3 | ✅ Kod & CI Tamamlandı | #1172 | 48052857385 | 48052857327 |
+| 37 | 3 | ✅ Kod & CI Tamamlandı | #1172 | 48052857385 | 48052857327 |
+| 38 | 4 | ✅ Kod & CI Tamamlandı | #1173 | 48055844050 | 48055844047 |
+| 39 | 4 | ✅ Kod & CI Tamamlandı | #1173 | 48055844050 | 48055844047 |
+| 40 | 4 | ✅ Kod & CI Tamamlandı | #1173 | 48055844050 | 48055844047 |
+| 41 | 4 | ✅ Kod & CI Tamamlandı | #1173 | 48055844050 | 48055844047 |
+| 42 | 4 | ✅ Kod & CI Tamamlandı | #1173 | 48055844050 | 48055844047 |
+| 43 | 4 | ✅ Kod & CI Tamamlandı | #1173 | 48055844050 | 48055844047 |
+| 44 | 4 | ✅ Kod & CI Tamamlandı | #1173 | 48055844050 | 48055844047 |
+| 45 | 4 | ✅ Kod & CI Tamamlandı | #1173 | 48055844050 | 48055844047 |
+| 46 | 5 | 🟡 Canlı Ortam Kabulü Bekliyor | #1174 | 48056767699 | 48056767663 |
+| 47 | 5 | 🟡 Canlı Ortam Kabulü Bekliyor | #1174 | 48056767699 | 48056767663 |
+| 48 | 5 | 🟡 Canlı Ortam Kabulü Bekliyor | #1174 | 48056767699 | 48056767663 |
+| 49 | 5 | 🟡 Canlı Ortam Kabulü Bekliyor | #1174 | 48056767699 | 48056767663 |
+| 50 | 5 | ✅ Kod & CI Tamamlandı | #1174 | 48056767699 | 48056767663 |
+| 51 | 5 | ✅ Kod & CI Tamamlandı | #1174 | 48056767699 | 48056767663 |
+| 52 | 5 | 🟡 Canlı Ortam Kabulü Bekliyor | #1174 | 48056767699 | 48056767663 |
+| 53 | 5 | 🟡 Canlı Ortam Kabulü Bekliyor | #1174 | 48056767699 | 48056767663 |
+| 54 | 5 | 🟡 Canlı Ortam Kabulü Bekliyor | #1174 | 48056767699 | 48056767663 |
+| 55 | 5 | ✅ Kod & CI Tamamlandı | #1174 | 48056767699 | 48056767663 |
+| 56 | 6 | ✅ Kod & CI Tamamlandı | #1192 | 48153416756 | 48153416748 |
+| 57 | 6 | ✅ Kod & CI Tamamlandı | #1192 | 48153416756 | 48153416748 |
+| 58 | 6 | ✅ Kod & CI Tamamlandı | #1192 | 48153416756 | 48153416748 |
+| 59 | 6 | ✅ Kod & CI Tamamlandı | #1192 | 48153416756 | 48153416748 |
+| 60 | 6 | ✅ Kod & CI Tamamlandı | #1192 | 48153416756 | 48153416748 |
+| 61 | 6 | ✅ Kod & CI Tamamlandı | #1192 | 48153416756 | 48153416748 |
+| 62 | 6 | ✅ Kod & CI Tamamlandı | #1192 | 48153416756 | 48153416748 |
