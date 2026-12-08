@@ -179,3 +179,32 @@ class Setup22Tests(unittest.TestCase):
         from v2.setup22_live_acceptance import service_head
         with self.assertRaises(ValueError):
             service_head("https://api.search.brave.com/res/v1/web/search?q=tv")
+
+    def test_primary_forgejo_versions_are_distinct_fixed_hosts(self):
+        from v2.setup22_live_acceptance import FIXED
+        from v2.source_metadata_adapters import verify
+        self.assertEqual(FIXED[16],("codeberg-forgejo-version","disroot-forgejo-version"))
+        for provider,host in zip(FIXED[16],("codeberg.org","git.disroot.org")):
+            reader=Mock(return_value=("application/json",b'{"version":"1.22.0"}'))
+            result=verify(provider,read=reader)
+            reader.assert_called_once_with("https://"+host+"/api/v1/version")
+            self.assertEqual(result["status"],"METADATA_IDENTITY_OK")
+            self.assertEqual(result["metadata"]["identifier"],host)
+            self.assertEqual(result["metadata"]["kind"],"forge_api_version")
+
+    def test_fixed_service_heads_are_metadata_only(self):
+        from unittest.mock import patch
+        from urllib.parse import urlsplit
+        from v2.setup22_live_acceptance import FIXED_SERVICE_ROOTS,service_head
+        for item,provider in ((20,"gitlab-pages"),(21,"dpaste"),(22,"statically"),(25,"trt"),(25,"aztv")):
+            url=FIXED_SERVICE_ROOTS[item][provider]
+            host=urlsplit(url).hostname
+            conn=Mock()
+            conn.getresponse.return_value.status=200
+            with patch("v2.shared_url_safe_probe.vetted_target",return_value=("https",host,443,"192.0.2.1","/")),patch("v2.shared_url_safe_probe.PinnedHTTPS",return_value=conn):
+                result=service_head(url)
+                self.assertEqual(result["http_status"],200)
+                self.assertFalse(result["api_verified"])
+                self.assertEqual(conn.request.call_args.args,("HEAD","/"))
+                conn.getresponse.return_value.read.assert_not_called()
+                conn.close.assert_called_once()
