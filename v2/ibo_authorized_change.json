@@ -1,72 +1,60 @@
 {
-  "base_sha256": "19ed9beabb78e00e5c9dc1347386a53d4f0530ed9104d0c77f043b1e6f3d2e62",
-  "result_sha256": "78260357d5fda59fbefe5a52f542c85462f74f05cbffb89f46d2e6a7045d062f",
+  "base_sha256": "78260357d5fda59fbefe5a52f542c85462f74f05cbffb89f46d2e6a7045d062f",
+  "result_sha256": "d306fec4e7d9ea2740f61390c49ab7e62b4ce0501208981f7943de1f100346f4",
   "operation": "move",
-  "request": "OWNER_DIRECT_COMMAND: İBO fotoğraflarından adları doğrulanan dokuz YEDEKLER kaydının tamamını YABANCI ARŞİVİ’ne taşı.",
+  "request": "OWNER_DIRECT_COMMAND: İBO fotoğraflarında doğrulanan yedi YEDEKLER kaydını YABANCI ARŞİVİ’ne taşı.",
   "channels": [
-    "V TV (720P)",
-    "XEZER TV",
-    "XEZER TV (720P)",
-    "YASLYK",
-    "YASLYK (406P)",
-    "YOSHLAR (1080P)",
-    "ZAROK TV",
-    "ZAROK TV 720P HD",
-    "ZO'R TV (576P)"
+    "VIASAT EXPLORE",
+    "VIASAT HISTORY (720P)",
+    "VILAYET TV",
+    "UZREPORT TV (1080P)",
+    "ULYTAU (720P)",
+    "TURKMEN OWAZY (406P)",
+    "TURKMEN OWAZY (406P) [NOT 24/7]"
   ],
   "owner_override": true,
   "command": {
     "action": "move",
     "owner_override": true,
-    "request": "OWNER_DIRECT_COMMAND: İBO fotoğraflarından adları doğrulanan dokuz YEDEKLER kaydının tamamını YABANCI ARŞİVİ’ne taşı.",
+    "request": "OWNER_DIRECT_COMMAND: İBO fotoğraflarında doğrulanan yedi YEDEKLER kaydını YABANCI ARŞİVİ’ne taşı.",
     "archive_moves": [
       {
-        "position": 1328,
-        "name": "V TV (720P)",
+        "position": 1322,
+        "name": "VIASAT EXPLORE",
         "target": "YABANCI ARŞİVİ"
       },
       {
-        "position": 1330,
-        "name": "XEZER TV",
+        "position": 1323,
+        "name": "VIASAT HISTORY (720P)",
         "target": "YABANCI ARŞİVİ"
       },
       {
-        "position": 1331,
-        "name": "XEZER TV (720P)",
+        "position": 1324,
+        "name": "VILAYET TV",
         "target": "YABANCI ARŞİVİ"
       },
       {
-        "position": 1333,
-        "name": "YASLYK",
+        "position": 1304,
+        "name": "UZREPORT TV (1080P)",
         "target": "YABANCI ARŞİVİ"
       },
       {
-        "position": 1334,
-        "name": "YASLYK (406P)",
+        "position": 1299,
+        "name": "ULYTAU (720P)",
         "target": "YABANCI ARŞİVİ"
       },
       {
-        "position": 1338,
-        "name": "YOSHLAR (1080P)",
+        "position": 1210,
+        "name": "TURKMEN OWAZY (406P)",
         "target": "YABANCI ARŞİVİ"
       },
       {
-        "position": 1339,
-        "name": "ZAROK TV",
-        "target": "YABANCI ARŞİVİ"
-      },
-      {
-        "position": 1340,
-        "name": "ZAROK TV 720P HD",
-        "target": "YABANCI ARŞİVİ"
-      },
-      {
-        "position": 1341,
-        "name": "ZO'R TV (576P)",
+        "position": 1211,
+        "name": "TURKMEN OWAZY (406P) [NOT 24/7]",
         "target": "YABANCI ARŞİVİ"
       }
     ],
-    "expected_git_blob_sha": "4ffaf4061193a33625f89ebb61fa83661ec347dd",
-    "expected_sha256": "19ed9beabb78e00e5c9dc1347386a53d4f0530ed9104d0c77f043b1e6f3d2e62"
+    "expected_git_blob_sha": "11305768e8c059d9f14b0da38f2944dd2f99c585",
+    "expected_sha256": "78260357d5fda59fbefe5a52f542c85462f74f05cbffb89f46d2e6a7045d062f"
   }
 }
