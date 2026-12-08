@@ -694,7 +694,12 @@
         "title": "Issue #905 gerçek nihai kabul",
         "status": "locked"
       }
-    ]
+    ],
+    "owner_section1_administratively_accepted": true,
+    "owner_section2_authorized": true,
+    "owner_authorized_package": 7,
+    "owner_authorization_date": "2026-12-08",
+    "operational_discovery_hold": "Both independently authenticated production exclusion archives and approved source evidence required"
   },
   "section1_880_historical_lock_readback_20261207": {
     "pr": 880,
@@ -4309,6 +4314,37 @@
     "section2_enabled": false,
     "production_accepted": false,
     "media_guard_legacy_short_decode_pipe_only": true,
-    "dash_fail_closed": true
+    "dash_fail_closed": true,
+    "merged_pr": 1175,
+    "required_workflow_runs": [
+      48062031653,
+      48062031764
+    ],
+    "merge_sha": "aa52dc20a404cc57158a8aa8d745f3805022efc6"
+  },
+  "section2_package7_authorization_20261208": {
+    "items": [
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69
+    ],
+    "owner_authorized": true,
+    "status": "blocked_preflight",
+    "section1_owner_scope_accepted": true,
+    "technical_acceptance_not_inferred": true,
+    "production_deleted_archive_authenticated": false,
+    "production_dedup_archive_authenticated": false,
+    "discovery_started": false,
+    "added_channels": 0,
+    "playlist_modified": false,
+    "scheduler_enabled": false,
+    "blockers": [
+      "Production exclusion archive inputs and decryption unavailable to current execution",
+      "Independent publisher rights and clear stream evidence not yet obtained"
+    ]
   }
 }
