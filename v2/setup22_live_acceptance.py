@@ -183,6 +183,91 @@ def local_vault_evidence(root,tmp,env):
     return {"local_restore_verified":receipt["isolated_restore_contents_identical"],
             "external_storage_verified":False}
 
+# Non-channel setup fixtures, not search endpoints or catalogue downloads.
+FIXED_SETUP_FIXTURES={
+    20:("github-pages","gitlab-pages","codeberg-pages","cloudflare-pages"),
+    21:("pastebin","rentry","dpaste"),
+    22:("github-raw","githubusercontent-connection","jsdelivr","statically"),
+}
+# HEAD requests to fixed public service roots only; no response body or search.
+FIXED_SERVICE_ROOTS={
+    23:{"brave-search":"https://api.search.brave.com/","google-custom-search":"https://customsearch.googleapis.com/"},
+    24:{"youtube":"https://www.googleapis.com/"},
+    26:{"onureroz-catalogue":"https://onureroz.com/"},
+}
+def service_head(url):
+    from v2.shared_url_safe_probe import vetted_target,PinnedHTTPS
+    if url not in {u for group in FIXED_SERVICE_ROOTS.values() for u in group.values()}:
+        raise ValueError("Unregistered service root")
+    scheme,host,port,ip,path=vetted_target(url)
+    if scheme!="https" or port!=443 or path!="/":
+        raise ValueError("Fixed HTTPS root required")
+    conn=PinnedHTTPS(host,port,ip,8)
+    try:
+        conn.request("HEAD",path,headers={"User-Agent":"MADSC55-TV-V2/2.0 setup","Accept":"application/json, text/html"})
+        response=conn.getresponse()
+        return {"status":"HTTPS_RESPONSE","http_status":response.status,"api_verified":False}
+    finally:
+        conn.close()
+
+def additional_source_evidence():
+    from v2.source_provider_setup import check_provider
+    from v2.package2_connectors import registry
+    result={}
+    for item in range(20,27):
+        rows={}
+        for name in FIXED_SETUP_FIXTURES.get(item,()):
+            try:
+                rows[name]=check_provider(name)["status"]
+            except Exception as error:
+                rows[name]=diagnostic(error)
+        for name,url in FIXED_SERVICE_ROOTS.get(item,{}).items():
+            try:
+                rows[name]=service_head(url)
+            except Exception as error:
+                rows[name]={"status":"READ_ERROR","diagnostic":diagnostic(error)}
+        pending=[name for name,row in registry().items() if row["item"]==item and row["mode"] in ("approved_instance_required","legacy_credentials_required")]
+        ok=any(v=="SETUP_FIXTURE_OK" or isinstance(v,dict) and v.get("status")=="HTTPS_RESPONSE" for v in rows.values())
+        result[item]={"status":"PARTIAL" if ok else "BLOCKED","fixed_access_checks":rows,
+                      "configuration_required":pending,"full_api_acceptance":False}
+    return result
+
+def isolated_crypto_selftest(passphrase):
+    # Synthetic payload only. No actual archive, playlist, or vault data is read.
+    import base64
+    from cryptography.fernet import Fernet,InvalidToken
+    from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
+    from cryptography.exceptions import InvalidTag
+    from v2.secure_archive import encrypt,decrypt
+    raw=os.urandom(128)
+    expected=hashlib.sha256(raw).digest()
+    encrypted=encrypt(raw,passphrase)
+    recovered=decrypt(encrypted,passphrase)
+    if recovered!=raw or hashlib.sha256(recovered).digest()!=expected:
+        raise ValueError("AES roundtrip mismatch")
+    try:
+        decrypt(encrypted[:-1]+bytes([encrypted[-1]^1]),passphrase)
+    except InvalidTag:
+        pass
+    else:
+        raise ValueError("AES tamper accepted")
+    salt=os.urandom(16)
+    key=base64.urlsafe_b64encode(Scrypt(salt=salt,length=32,n=2**15,r=8,p=1).derive(passphrase.encode()))
+    f=Fernet(key)
+    token=f.encrypt(raw)
+    restored=f.decrypt(token)
+    if restored!=raw or hashlib.sha256(restored).digest()!=expected:
+        raise ValueError("Fernet roundtrip mismatch")
+    try:
+        f.decrypt(token[:-4]+b"AAAA")
+    except InvalidToken:
+        pass
+    else:
+        raise ValueError("Fernet tamper accepted")
+    return {"aes_gcm_roundtrip_verified":True,"fernet_roundtrip_verified":True,
+            "sha256_verified":True,"tamper_rejected":True,"synthetic_fixture_only":True,
+            "real_archive_restore_verified":False,"external_storage_verified":False}
+
 def run(root, env):
     root=Path(root)
     require_manual(env,json.loads((root/"v2/tasks/state.json").read_text()))
@@ -201,6 +286,7 @@ def run(root, env):
                 results[provider]="READ_FAILED"
         rows[item]={"status":"PARTIAL" if any(v=="METADATA_IDENTITY_OK" for v in results.values()) else "BLOCKED",
                     "fixed_identity_checks":results,"provider_diagnostics":diagnostics,"full_api_acceptance":False}
+    rows.update(additional_source_evidence())
     raw=(root/"MADSC55_TV_IBO_CALISANLAR_TEST.m3u8").read_bytes()
     try:
         evidence=inventory_evidence(raw,before)
@@ -281,6 +367,19 @@ def run(root, env):
                 rows[item].update(evidence,status="PARTIAL",reason="Local cryptographic restore verified; external acceptance pending")
             except Exception as error:
                 rows[item]["local_diagnostic"]=diagnostic(error)
+        # A synthetic cryptographic acceptance is distinct from restoring historical bytes.
+        if env.get("V2_ARCHIVE_PASSPHRASE"):
+            try:
+                selftest=isolated_crypto_selftest(env["V2_ARCHIVE_PASSPHRASE"])
+                for item in (46,47,48,49):
+                    if rows[item]["status"]!="VERIFIED":
+                        rows[item]["isolated_crypto_selftest"]=selftest
+                        if rows[item]["status"]=="BLOCKED" and not rows[item].get("secret_diagnostic"):
+                            rows[item]["status"]="PARTIAL"
+                            rows[item]["reason"]="Synthetic cryptography passed; actual archive/storage acceptance pending"
+            except Exception as error:
+                for item in (46,47,48,49):
+                    rows[item]["crypto_selftest_diagnostic"]=diagnostic(error)
         # Device observation must come from an actual device. A runner cannot
         # manufacture evidence of cache behavior or favorite interaction.
         try:
