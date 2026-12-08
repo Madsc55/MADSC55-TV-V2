@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ITEMS = tuple(range(13,28)) + (46,47,48,49,52,53,54)
 FIXED = {
     13: ("github-api",), 14: ("gitlab-runner-diagnostic",), 15: ("codeberg-repository",),
-    16: ("gitea-repository","gitea-version-diagnostic"), 17: ("bitbucket-python-diagnostic",),
+    16: ("codeberg-forgejo-version","disroot-forgejo-version"), 17: ("bitbucket-python-diagnostic",),
     18: ("hugging-face-api","launchpad-ubuntu-identity"),
     19: ("gitee","internet-archive"),
     27: ("iptv-org","free-tv","legal-iptv","sphinxroot-iptv"),
@@ -185,12 +185,16 @@ def local_vault_evidence(root,tmp,env):
 
 # Non-channel setup fixtures, not search endpoints or catalogue downloads.
 FIXED_SETUP_FIXTURES={
-    20:("github-pages","gitlab-pages","codeberg-pages","cloudflare-pages"),
-    21:("pastebin","rentry","dpaste"),
-    22:("github-raw","githubusercontent-connection","jsdelivr","statically"),
+    20:("github-pages","codeberg-pages","cloudflare-pages"),
+    21:("pastebin","rentry"),
+    22:("github-raw","githubusercontent-connection","jsdelivr"),
 }
 # HEAD requests to fixed public service roots only; no response body or search.
 FIXED_SERVICE_ROOTS={
+    20:{"gitlab-pages":"https://pages.gitlab.io/"},
+    21:{"dpaste":"https://dpaste.org/"},
+    22:{"statically":"https://cdn.statically.io/"},
+    25:{"trt":"https://www.trt.net.tr/","aztv":"https://aztv.az/"},
     23:{"brave-search":"https://api.search.brave.com/","google-custom-search":"https://customsearch.googleapis.com/"},
     24:{"youtube":"https://www.googleapis.com/"},
     26:{"onureroz-catalogue":"https://onureroz.com/"},
@@ -284,6 +288,15 @@ def run(root, env):
                     diagnostics[provider]=result["diagnostic"]
             except Exception:
                 results[provider]="READ_FAILED"
+        if item==16 and not any(v=="METADATA_IDENTITY_OK" for v in results.values()):
+            # Optional legacy fallback; never replace the independent Forgejo identities.
+            try:
+                fallback=verify("gitea-version-diagnostic")
+                results["gitea-version-diagnostic"]=fallback["status"]
+                if fallback.get("diagnostic"):
+                    diagnostics["gitea-version-diagnostic"]=fallback["diagnostic"]
+            except Exception:
+                results["gitea-version-diagnostic"]="READ_FAILED"
         rows[item]={"status":"PARTIAL" if any(v=="METADATA_IDENTITY_OK" for v in results.values()) else "BLOCKED",
                     "fixed_identity_checks":results,"provider_diagnostics":diagnostics,"full_api_acceptance":False}
     rows.update(additional_source_evidence())
