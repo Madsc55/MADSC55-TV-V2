@@ -10,7 +10,7 @@ from v2.package7_production_proposal import rights_registry, historical_blocks
 from v2.package_a_transaction import authenticated_blocks
 from v2.package8_media_quality import review_stream, plan_quality
 from v2.playlist_parts_manager import ROOT, checksum, split_records, category
-from v2.channel_command_engine import grouped, key, record_url, record_name, parts_for, _retag_and_recount
+from v2.channel_command_engine import grouped, key, record_url, record_name, parts_for, _retag_and_recount, archive_sort_key
 from v2.block2_metadata_commands import edit_record
 from v2.stage1_metadata_refresh import attr, fetch, directory_index, directory_match, active_metadata_group
 from v2.stage2_unified_runner import catalogue_identity, publisher_identity, history_urls
@@ -69,7 +69,7 @@ def reviewed_rows(raw, index, rights, blocked, exe, model, history, limit, *, re
                 raise ValueError("Publisher unconfirmed")
             row["publisher_url_confirmed"]=True
             decision=review(row,cat,exe,model,history,blocked)
-            results.append(dict(row,**decision) if not (set(row)&set(decision)) else {**row,**decision})
+            results.append({**row,**decision})
         except Exception as exc:
             results.append(dict(row,status="REVIEW_REQUIRED",error=type(exc).__name__))
     return results
@@ -85,12 +85,17 @@ def physical_proposal(raw, plan, reviewed):
             by_hash[checksum(record_url(r).encode())].append((group,i,r))
     touched=set()
     used=set()
+    evidence={r['url_sha256']:r for r in reviewed if r.get('status')=='STABLE_REVIEWED'}
     for item in plan["plans"]:
         ids=[item["winner_url_sha256"],*(a["url_sha256"] for a in item["alternatives"])]
         if len(ids)<2:
             continue
         if len(set(ids))!=len(ids) or set(ids)&used or any(len(by_hash[h])!=1 for h in ids):
             raise ValueError("Ambiguous physical quality plan")
+        if any(h not in evidence for h in ids):
+            raise ValueError('Missing stable media evidence')
+        if len({(evidence[h]['channel_id'],evidence[h]['region_identity']) for h in ids})!=1:
+            raise ValueError('Different channel or regional identity')
         used.update(ids)
         rows=[by_hash[h][0] for h in ids]
         mains=[x for x in rows if x[0]!=BACKUP]
@@ -113,6 +118,8 @@ def physical_proposal(raw, plan, reviewed):
             alt=alternatives[h]
             buckets[BACKUP][slot[1]]=edit(by_hash[h][0][2],alt["tvg_id"],alt["quality_label"])
         touched.update((main[0],BACKUP))
+    if BACKUP in touched:
+        buckets[BACKUP].sort(key=archive_sort_key)
     rebuilt,_=_retag_and_recount(buckets,labels,groups=touched)
     if Counter(map(record_url,originals))!=Counter(map(record_url,rebuilt)):
         raise ValueError("Lost or added URL")

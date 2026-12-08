@@ -11,7 +11,7 @@ from v2.channel_command_engine import record_url
 from v2.shared_url_identity import normalized_url, url_hashes
 from v2.owner_metadata_filter import target_channel, excluded_metadata, TURKISH_LANGUAGES, TARGET_LANGUAGES, TARGET
 from v2.package_a_transaction import authenticated_blocks
-from v2.shared_url_safe_probe import owner_iptv_scope
+from shared_url_safe_probe import owner_iptv_scope
 from v2.owner_prefix_live import clear_hls_tree
 from v2.nonforeign_fresh_full import review, red_eligible, RETRY_GAP
 from v2.stage2_unified_runner import observe_local, corroborated_identity

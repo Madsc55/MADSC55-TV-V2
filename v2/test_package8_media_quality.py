@@ -36,3 +36,37 @@ class PackageEightTests(unittest.TestCase):
 
     def test_youtube_link_is_not_relay_rights(self):
         self.assertEqual(relay_readiness(dict(country="TR",publisher_link_confirmed=True,youtube_channel_page="https://www.youtube.com/@example"),now=1)["status"],"BLOCKED")
+
+class WorkflowRuntimeTests(unittest.TestCase):
+    def test_production_entrypoints_import_without_network(self):
+        from v2 import package7_production_proposal, package8_workflow
+        from v2 import package8_media_quality, owner_prefix_live
+        self.assertIs(package8_media_quality.owner_iptv_scope, owner_prefix_live.owner_iptv_scope)
+        self.assertIs(package7_production_proposal.owner_iptv_scope, owner_prefix_live.owner_iptv_scope)
+        self.assertTrue(callable(package8_workflow.preflight))
+
+    def test_physical_swap_keeps_urls_primary_id_and_measured_labels(self):
+        from v2.package8_workflow import physical_proposal
+        from v2.playlist_parts_manager import checksum, split_records, category
+        from v2.channel_command_engine import record_url, record_name, key
+        from v2.stage1_metadata_refresh import attr
+        raw=(b'#EXTM3U\n'
+             b'#EXTINF:-1 tvg-id="main" group-title="HABER (1)",TEST TV\nhttps://example.invalid/main.m3u8\n'
+             b'#EXTINF:-1 tvg-id="backup" group-title="YEDEKLER (1)",TEST TV\nhttps://example.invalid/alt.m3u8\n')
+        main=checksum(b'https://example.invalid/main.m3u8')
+        alt=checksum(b'https://example.invalid/alt.m3u8')
+        plan={'base_sha256':checksum(raw),'plans':[{'primary_tvg_id':'main','winner_url_sha256':alt,
+              'quality_label':'1080P FHD','alternatives':[{'url_sha256':main,'tvg_id':'main.alt.'+main,'quality_label':'720P HD'}]}]}
+        evidence=[dict(url_sha256=h,channel_id='Test.tr',region_identity='Test.tr',status='STABLE_REVIEWED') for h in (main,alt)]
+        result,parts,manifest=physical_proposal(raw,plan,evidence)
+        records=split_records(result)[1]
+        self.assertEqual(len(records),2)
+        self.assertEqual(record_url(records[0]),'https://example.invalid/alt.m3u8')
+        self.assertEqual(attr(records[0].splitlines()[0].decode(),'tvg-id'),'main')
+        self.assertEqual(record_name(records[0]),'TEST TV 1080P FHD')
+        self.assertEqual(key(category(records[1])),key('YEDEKLER'))
+        self.assertEqual(attr(records[1].splitlines()[0].decode(),'tvg-id'),'main.alt.'+main)
+        self.assertEqual(record_name(records[1]),'TEST TV 720P HD')
+        self.assertEqual(manifest['total_records'],2)
+        with self.assertRaises(ValueError):
+            physical_proposal(raw,plan,evidence[:1])
