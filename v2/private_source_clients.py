@@ -139,3 +139,47 @@ def provider_search(provider,query,env,*,read=api_read):
     if not isinstance(rows,list) or len(rows)>100 or any(not isinstance(x,dict) for x in rows):
         raise ValueError("Invalid provider result shape")
     return [row for row in rows if valid(row)]
+
+
+def vault_s3_roundtrip(env,source,destination,*,factory=None):
+    """Explicit foreground backup and isolated restore of the existing authorized vault."""
+    import base64
+    from pathlib import Path
+    from v2.turk_authorized_vault import Vault,_private_bytes,MAX_VAULT_BYTES
+    from v2.secure_archive import atomic_write
+    _,bucket,prefix=s3_settings(env)
+    key=required(env,"V2_AUTHORIZED_VAULT_FERNET_KEY")
+    expected=required(env,"V2_AUTHORIZED_VAULT_SHA256")
+    if not SHA.fullmatch(expected):
+        raise ValueError("Invalid vault digest")
+    source,target=Path(source),Path(destination)
+    if target.exists() or any(p.is_symlink() for p in (target,*target.parents)):
+        raise ValueError("Unsafe isolated vault destination")
+    raw=_private_bytes(source)
+    if raw is None or hashlib.sha256(raw).hexdigest()!=expected:
+        raise ValueError("Vault source mismatch")
+    vault=Vault(source,key)
+    original=vault._decode(raw)
+    client=create_s3_client(env,factory=factory)
+    if client.get_bucket_versioning(Bucket=bucket).get("Status")!="Enabled":
+        raise ValueError("Versioned vault bucket required")
+    object_key=prefix+"/AUTHORIZED_TURKISH_VAULT/"+expected+".enc"
+    receipt=client.put_object(Bucket=bucket,Key=object_key,Body=raw,IfNoneMatch="*",ServerSideEncryption="AES256",ChecksumSHA256=base64.b64encode(bytes.fromhex(expected)).decode())
+    version=receipt.get("VersionId")
+    if not isinstance(version,str) or not version or version=="null":
+        raise ValueError("Missing vault version")
+    response=client.get_object(Bucket=bucket,Key=object_key,VersionId=version)
+    body=response["Body"]
+    try:
+        length=response.get("ContentLength")
+        if response.get("VersionId")!=version or type(length) is not int or not 0<length<=MAX_VAULT_BYTES:
+            raise ValueError("Vault version or size mismatch")
+        restored=body.read(length+1)
+        if restored!=raw or len(restored)!=length or vault._decode(restored)!=original:
+            raise ValueError("Vault restore mismatch")
+    finally:
+        body.close()
+    atomic_write(target,restored)
+    if _private_bytes(target)!=raw:
+        raise ValueError("Vault restore readback mismatch")
+    return {"cipher_sha256":expected,"version_id":version,"entries":len(original["entries"]),"isolated_restore_verified":True,"external_acceptance_certified":False}

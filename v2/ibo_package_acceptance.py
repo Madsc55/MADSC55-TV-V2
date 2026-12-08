@@ -63,6 +63,10 @@ def parse(text):
 def validate(records):
     if not records:
         raise ValueError("empty playlist")
+    if __package__:
+        from v2.shared_url_identity import normalized_url
+    else:
+        from shared_url_identity import normalized_url
     exact = set()
     urls = set()
     for extinf, url in records:
@@ -70,9 +74,10 @@ def validate(records):
         if pair in exact:
             raise ValueError("duplicate identical record")
         exact.add(pair)
-        if url in urls:
-            raise ValueError("duplicate stream URL under multiple channel entries")
-        urls.add(url)
+        identity=normalized_url(url)
+        if not identity or identity in urls:
+            raise ValueError("duplicate or invalid normalized stream URL")
+        urls.add(identity)
     return True
 
 def package(text, target, evidence):
@@ -139,3 +144,19 @@ def main():
     print(json.dumps(report,ensure_ascii=False))
 if __name__=="__main__":
     main()
+
+
+def verify_bound_package(text,target,evidence,output,manifest,*,read_evidence):
+    """Require independent AV evidence bytes for all selected records, without claiming device acceptance."""
+    result=verify_package(text,target,evidence,output,manifest)
+    for extinf,url in parse(text)[:target]:
+        key=hashlib.sha256((extinf+"\n"+url).encode()).hexdigest()
+        proof=evidence[key]
+        for kind in ("video","audio"):
+            ref=proof.get(kind+"_sha256")
+            if not isinstance(ref,str) or not re.fullmatch(r"[a-f0-9]{64}",ref):
+                raise ValueError("Missing bound AV evidence")
+            data=read_evidence(ref)
+            if not isinstance(data,bytes) or not 0<len(data)<=64*1024*1024 or hashlib.sha256(data).hexdigest()!=ref:
+                raise ValueError("AV evidence digest mismatch")
+    return dict(result,evidence_bytes_verified=True,device_playback_certified=False)

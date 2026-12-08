@@ -67,5 +67,92 @@ class PackageFiveTests(unittest.TestCase):
         self.assertEqual(verify_package(text,2500,evidence,output.encode(),manifest)["status"],
                          "OFFLINE_PACKAGE_EXACT_MATCH")
 
+    def test_pair_restore_rejects_bad_copy_before_output(self):
+        from v2.package5_archive_ibo import restore_archive_pair
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            sources,copies,expected={},{},{}
+            for kind,schema in (("DELETED_BROKEN_ARCHIVE",1),("DEDUP_ARCHIVE",SCHEMA)):
+                blob=encrypt(json.dumps({"schema":schema,"entries":{}}).encode(),SECRET)
+                sources[kind]=root/(kind+".source")
+                copies[kind]=root/(kind+".copy")
+                sources[kind].write_bytes(blob)
+                copies[kind].write_bytes(blob)
+                expected[kind]=digest(blob)
+            result=restore_archive_pair(sources,copies,expected,root/"restored",SECRET)
+            self.assertTrue(result["pair_verified"])
+            copies["DEDUP_ARCHIVE"].write_bytes(b"corrupt")
+            with self.assertRaises(ValueError):
+                restore_archive_pair(sources,copies,expected,root/"bad",SECRET)
+            self.assertFalse((root/"bad").exists())
+
+    def test_s3_plaintext_mismatch_never_creates_output(self):
+        kind="DELETED_BROKEN_ARCHIVE"
+        blob=encrypt(b'{"schema":1,"entries":{}}',SECRET)
+        client=Mock()
+        client.get_bucket_versioning.return_value={"Status":"Enabled"}
+        client.put_object.return_value={"VersionId":"v1"}
+        receipt=s3_backup(client,"fixture-private","backups",kind,blob,SECRET)
+        receipt["plain_sha256"]="0"*64
+        client.get_object.return_value={"VersionId":"v1","ContentLength":len(blob),"Body":io.BytesIO(blob)}
+        with tempfile.TemporaryDirectory() as tmp:
+            target=Path(tmp)/(kind+".enc")
+            with self.assertRaises(ValueError):
+                s3_restore(client,receipt,target,SECRET)
+            self.assertFalse(target.exists())
+
+    def test_vault_versioned_roundtrip_and_missing_key(self):
+        from cryptography.fernet import Fernet
+        from v2.turk_authorized_vault import Vault
+        from v2.private_source_clients import vault_s3_roundtrip
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            key=Fernet.generate_key().decode()
+            source=root/"vault.enc"
+            Vault(source,key).add("fixture","https://example.invalid/live","fixture",True,True)
+            raw=source.read_bytes()
+            env=dict(AWS_REGION="eu-west-1",V2_ARCHIVE_S3_BUCKET="fixture-private",V2_ARCHIVE_S3_PREFIX="backups",AWS_ACCESS_KEY_ID="fixture",AWS_SECRET_ACCESS_KEY="fixture",V2_AUTHORIZED_VAULT_SHA256=digest(raw))
+            factory=Mock()
+            with self.assertRaises(ValueError):
+                vault_s3_roundtrip(env,source,root/"restore.enc",factory=factory)
+            factory.assert_not_called()
+            client=factory.return_value
+            client.get_bucket_versioning.return_value={"Status":"Enabled"}
+            client.put_object.return_value={"VersionId":"v1"}
+            client.get_object.return_value={"VersionId":"v1","ContentLength":len(raw),"Body":io.BytesIO(raw)}
+            result=vault_s3_roundtrip(dict(env,V2_AUTHORIZED_VAULT_FERNET_KEY=key),source,root/"restore.enc",factory=factory)
+            self.assertTrue(result["isolated_restore_verified"])
+            self.assertEqual((root/"restore.enc").read_bytes(),raw)
+
+    def test_normalized_package_duplicate_and_bound_evidence(self):
+        from v2.ibo_package_acceptance import validate,verify_bound_package
+        with self.assertRaises(ValueError):
+            validate([("one","https://example.invalid/live"),("two","https://EXAMPLE.invalid:443/live")])
+        text,proof=fixture(2500)
+        data=b"offline proof"
+        for row in proof.values():
+            row.update(video_sha256=digest(data),audio_sha256=digest(data))
+        for target in (1000,2000,2500):
+            output,manifest=package(text,target,proof)
+            self.assertTrue(verify_bound_package(text,target,proof,output.encode(),manifest,read_evidence=lambda _:data)["evidence_bytes_verified"])
+            with self.assertRaises(ValueError):
+                verify_bound_package(text,target,proof,output.encode(),manifest,read_evidence=lambda _:b"wrong")
+
+    def test_decision_reconciliation_and_import_revision(self):
+        from v2.package5_archive_ibo import reconcile_decisions
+        from v2.secure_archive import decrypt
+        from v2.ibo_import_visibility_audit import compare_import_payload
+        old="https://EXAMPLE.invalid:443/live"
+        h=digest(old.encode())
+        blob=encrypt(json.dumps({"schema":"MADSC55-COMMON-DECISIONS-1","decisions":{h:"REJECT"}}).encode(),SECRET)
+        report,new=reconcile_decisions([{"url_sha256":h}],[{"url":old}],blob,SECRET)
+        self.assertTrue(report["complete"])
+        self.assertIn(digest(b"https://example.invalid/live"),json.loads(decrypt(new,SECRET))["decisions"])
+        raw=b'#EXTM3U\n#EXTINF:-1 group-title="A (1)",One\nhttps://example.invalid/live\n'
+        imported=raw.replace(b"One",b"Old")
+        result=compare_import_payload(raw,imported,{"playlist_sha256":digest(imported),"counts":{"A":1}})
+        self.assertEqual(result["status"],"DIFFERENT_IMPORTED_REVISION")
+        self.assertFalse(result["player_cache_cause_verified"])
+
 if __name__ == "__main__":
     unittest.main()

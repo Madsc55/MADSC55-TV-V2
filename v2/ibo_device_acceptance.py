@@ -168,3 +168,22 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def validate_import_evidence(report,canonical,imported,*,read_evidence):
+    """Validate digest-bound payload and evidence bytes; human origin review remains required."""
+    import hashlib
+    from v2.ibo_import_visibility_audit import compare_import_payload
+    if not isinstance(report,dict):
+        raise ValueError("Missing device report")
+    result=validate_category_report(report,imported)
+    refs=report["evidence_refs"]
+    for ref in refs:
+        if not SHA256.fullmatch(ref):
+            raise ValueError("Evidence reference must be exact SHA-256")
+        data=read_evidence(ref)
+        if not isinstance(data,bytes) or not 0<len(data)<=64*1024*1024 or hashlib.sha256(data).hexdigest()!=ref:
+            raise ValueError("Device evidence digest mismatch")
+    compared=compare_import_payload(canonical,imported,{"playlist_sha256":report["playlist_sha256"],"counts":report["category_counts"]})
+    return {"status":compared["status"],"category_report":result,"import_comparison":compared,
+            "evidence_bytes_verified":True,"production_accepted":False,"player_cache_cause_verified":False}
