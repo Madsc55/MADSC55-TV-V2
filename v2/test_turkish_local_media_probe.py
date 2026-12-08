@@ -53,19 +53,19 @@ class RealStreamDecodeTests(unittest.TestCase):
 
     def _make_media(self, directory, with_audio):
         import subprocess
-        output = Path(directory) / ("with-av.mp4" if with_audio else "video-only.mp4")
+        output = Path(directory) / ("with-av.ts" if with_audio else "video-only.ts")
         command = [
             "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
             "-f", "lavfi", "-i", "color=c=black:s=64x64:r=10:d=1",
         ]
         if with_audio:
             command += ["-f", "lavfi", "-i", "sine=frequency=1000:duration=1"]
-        command += ["-t", "1", "-c:v", "mpeg4"]
+        command += ["-t", "1", "-c:v", "mpeg2video"]
         if with_audio:
             command += ["-c:a", "aac"]
         else:
             command += ["-an"]
-        command += [str(output)]
+        command += ["-f", "mpegts", str(output)]
         subprocess.run(command, check=True, capture_output=True, timeout=20)
         return output
 
@@ -73,7 +73,9 @@ class RealStreamDecodeTests(unittest.TestCase):
         from v2.turkish_stream_decode import decode
         with tempfile.TemporaryDirectory() as directory:
             sample = self._make_media(directory, with_audio=True)
-            result = decode({"channel_id": "fixture-av", "url": str(sample)})
+            from unittest.mock import patch
+            with patch("v2.turkish_stream_decode.sample_transport_stream", return_value=sample.read_bytes()):
+                result = decode({"channel_id": "fixture-av", "url": "https://example.invalid/fixture.ts"})
         self.assertEqual(result["status"], "SHORT_DECODE_VERIFIED")
         self.assertEqual(result["media_types"], ["audio", "video"])
 
@@ -81,6 +83,8 @@ class RealStreamDecodeTests(unittest.TestCase):
         from v2.turkish_stream_decode import decode
         with tempfile.TemporaryDirectory() as directory:
             sample = self._make_media(directory, with_audio=False)
-            result = decode({"channel_id": "fixture-video-only", "url": str(sample)})
+            from unittest.mock import patch
+            with patch("v2.turkish_stream_decode.sample_transport_stream", return_value=sample.read_bytes()):
+                result = decode({"channel_id": "fixture-video-only", "url": "https://example.invalid/fixture.ts"})
         self.assertEqual(result["status"], "DECODE_UNVERIFIED")
         self.assertEqual(result["media_types"], [])
