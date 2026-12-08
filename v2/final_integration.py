@@ -10,10 +10,15 @@ from v2.block3_publication import discover
 from v2.package_b_acceptance import prepare_metadata
 from v2.block3_turkic_admission import verified
 
-def prepare(raw, expected_sha, archives, secret, adapters, quality_groups=(), metadata=None):
+def prepare(raw, expected_sha, archives, secret, adapters, quality_groups=(), metadata=None, *, backup_raw=None):
     if checksum(raw)!=expected_sha:
         raise ValueError("Stale source revision")
     blocked=authenticated_blocks(archives.get("deleted"),archives.get("dedup"),secret)
+    from v2.discover import parse_inventory
+    if not isinstance(raw,bytes) or not isinstance(backup_raw,bytes):
+        raise ValueError("Independent YEDEKLER inventory required")
+    parse_inventory(raw.decode("utf-8-sig"))
+    parse_inventory(backup_raw.decode("utf-8-sig"))
     rejected=[]
     candidates,status=discover(adapters,blocked,rejected)
     if any(x["status"]!="OBSERVED" for x in status.values()):
@@ -21,7 +26,7 @@ def prepare(raw, expected_sha, archives, secret, adapters, quality_groups=(), me
     def spec(action,data):
         return dict(authority="OWNER_DIRECT_COMMAND",request="Restricted verified integration proposal",
                     expected_sha256=checksum(data),action=action)
-    current,parts,manifest,updated=prepare_transaction(raw,spec("admit",raw),secret,archives,candidates+rejected)
+    current,parts,manifest,updated=prepare_transaction(raw,spec("admit",raw),secret,archives,candidates+rejected,backup_raw=backup_raw)
     blocked=authenticated_blocks(updated["deleted"],updated["dedup"],secret)
     archives=updated
     for group in quality_groups:

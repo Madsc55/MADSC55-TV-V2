@@ -56,7 +56,7 @@ class PackageBAcceptanceTests(unittest.TestCase):
         blocked=candidate("https://example.invalid/1")
         foreign=dict(candidate("https://example.invalid/us"),origin="US")
         adapters={p:(lambda queries:[good,blocked,foreign]) for p in PROVIDERS}
-        out,_,manifest,receipt=prepare(raw,checksum(raw),archives,fixture.secret,adapters)
+        out,_,manifest,receipt=prepare(raw,checksum(raw),archives,fixture.secret,adapters,backup_raw=fixture.raw)
         self.assertEqual(receipt["added"],1)
         self.assertFalse(receipt["live_accepted"])
         self.assertFalse(receipt["published"])
@@ -64,14 +64,26 @@ class PackageBAcceptanceTests(unittest.TestCase):
         self.assertNotIn(b"https://example.invalid/us\n",out)
         self.assertIn(b"https://example.invalid/foreign\n",out)
         self.assertEqual(manifest["source_sha256"],checksum(raw))
-        again,_,_,r=prepare(out,checksum(out),archives,fixture.secret,adapters)
+        again,_,_,r=prepare(out,checksum(out),archives,fixture.secret,adapters,backup_raw=fixture.raw)
         self.assertEqual(again,out)
         self.assertEqual(r["added"],0)
         def unavailable(queries):
             raise RuntimeError("fixture provider failure")
         adapters["codeberg"]=unavailable
         with self.assertRaises(ValueError):
-            prepare(raw,checksum(raw),archives,fixture.secret,adapters)
+            prepare(raw,checksum(raw),archives,fixture.secret,adapters,backup_raw=fixture.raw)
+
+    def test_final_chain_missing_backup_stops_before_adapters(self):
+        from unittest.mock import Mock
+        from v2.final_integration import prepare
+        from v2.block3_turkic_admission import PROVIDERS
+        from v2.test_package_a_transaction import PackageATransactionTests
+        fixture=PackageATransactionTests()
+        fixture.setUp()
+        reader=Mock()
+        with self.assertRaisesRegex(ValueError,"YEDEKLER"):
+            prepare(fixture.raw,checksum(fixture.raw),fixture.archives,fixture.secret,{p:reader for p in PROVIDERS})
+        reader.assert_not_called()
 
     def test_final_chain_rejects_stale_revision(self):
         from v2.final_integration import prepare
@@ -95,7 +107,7 @@ class PackageBAcceptanceTests(unittest.TestCase):
         fixture=PackageATransactionTests()
         fixture.setUp()
         adapters={p:(lambda queries:[good,bad]) for p in PROVIDERS}
-        out,_,_,report=prepare(fixture.raw,checksum(fixture.raw),fixture.archives,fixture.secret,adapters)
+        out,_,_,report=prepare(fixture.raw,checksum(fixture.raw),fixture.archives,fixture.secret,adapters,backup_raw=fixture.raw)
         self.assertNotIn(b"https://example.invalid/drm",out)
         self.assertIn(bad["url_sha256"],authenticated_blocks(report["updated_deleted_archive"],fixture.archives["dedup"],fixture.secret))
         self.assertFalse(report["published"])
