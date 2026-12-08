@@ -122,3 +122,63 @@ def prepare_hourly_receipt(report):
             "scheduler_enabled": False, "publication_allowed": False,
             "requires_owner_authorization": True,
             "requires_fresh_av_and_distribution_evidence": True}
+
+
+def configured_adapters(sources):
+    """Reuse the configured catalogue readers; no new network path is introduced."""
+    from v2.discover import read_source
+    from v2.package2_connectors import read_catalogue
+    cooldowns = {}
+    def read(source):
+        if source.get("connector"):
+            text, _ = read_catalogue(source["connector"], source["url"], cooldowns=cooldowns)
+        else:
+            text, _ = read_source(source["url"], retry_rate_limits=False)
+        return text
+    return {source["id"]: read for source in validate_sources(sources)}
+
+
+def run_configured(sources, raw, **kwargs):
+    return run_catalogues(sources, configured_adapters(sources), raw, **kwargs)
+
+
+def load_decisions(path, secret):
+    """Read the authenticated permanent rejection ledger; missing is not empty."""
+    path = Path(path)
+    if path.name != "common-decisions.enc" or path.is_symlink() or not path.is_file():
+        raise ValueError("Authenticated decision ledger required")
+    if path.stat().st_size > MAX_CHECKPOINT_BYTES:
+        raise ValueError("Decision ledger too large")
+    doc = json.loads(decrypt(path.read_bytes(), secret))
+    if doc.get("schema") != "MADSC55-COMMON-DECISIONS-1":
+        raise ValueError("Decision schema mismatch")
+    import re
+    rows = doc.get("decisions")
+    if not isinstance(rows, dict) or any(
+        not re.fullmatch(r"[a-f0-9]{64}", k) or v != "REJECT" for k, v in rows.items()
+    ):
+        raise ValueError("Invalid permanent decision")
+    return rows
+
+
+def prepare_owner_publication(raw, candidates, expected_sha, output, connector, *,
+                              deleted, dedup, secret, owner_spec, independent_review):
+    """Opt-in proposal only. The existing final gate still owns admission and merge.
+    Independent review is a trusted caller boundary, not a discovery-row claim.
+    """
+    from v2.turkic_auto_pipeline import require_owner
+    from v2.block3_publish_transaction import publish
+    from v2.block3_turkic_admission import verified
+    require_owner(owner_spec)
+    blocked = authenticated_blocks(deleted, dedup, secret)
+    accepted = []
+    for row in candidates:
+        if not verified(row, blocked):
+            continue
+        if independent_review(row) is not True:
+            continue
+        if not row.get("logo"):
+            continue
+        accepted.append(row)
+    return publish(raw, accepted, expected_sha, output, connector,
+                   deleted=deleted, dedup=dedup, secret=secret)

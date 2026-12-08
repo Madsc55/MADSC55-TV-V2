@@ -707,3 +707,8 @@ Ana playlist ve YEDEKLER, doğrulanmış silinen/bozuk arşiv ve DEDUP kayıtlar
 ### 8 Aralık 2026 — #1171 bağlantı ilerlemesi
 
 Paket 1: #1170 main 93bcea26; Offline CI 48048617868 ve Production Security Gate 48048618033 PASS. OWNER, canlı şifreli kasa anahtar testini madde 48'e erteledi; gerçek arşiv indeksleri doğrulanmadan ekleme yasağı korunur. Paket 2: 13–27 kaynak kayıtları, seçili kataloglar için ortak motor bağlantısı ve kota/retired koruması eklendi. Sağlayıcıya özel arama API uygulamaları ve kabul kanıtı eksik; tam kapanış yapılmadı. Bölüm 2 kilitli, yayın ve otomasyon değişmedi.
+
+
+### 8 Aralık 2026 — Paket 3 ortak motor altyapısı
+
+28–37 için ortak yapılandırılmış katalog motoru, şifreli revizyon bağlı checkpoint, HTTP/DNS/timeout yönetimi, kaynak kaybında aday çıkışını durdurma, kalıcı ret defteri okuması ve OWNER onaylı yayın önerisi bağlantısı eklendi. Birim testleri eklendi; Actions sonucu bekleniyor. Tüm eski sağlayıcı yolları ve bağımsız dağıtım/yayıncı kanıtı kabulü henüz tamamlanmadı. 28–37 açık; canlı arama, fiziksel yayın, zamanlama ve Bölüm 2 kapalı.
