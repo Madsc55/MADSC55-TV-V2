@@ -61,19 +61,22 @@ def save_checkpoint(path, encrypted):
 
 
 def run_catalogues(sources, adapters, raw, *, deleted, dedup, secret, checkpoint,
-                   decisions, baseline=None, clock=time.time, sleep=time.sleep):
+                   decisions, baseline=None, backup_raw=None, clock=time.time, sleep=time.sleep):
     """All supplied catalogue adapters feed one pool. Never publish from this function.
     The caller supplies reviewed adapters; no provider credentials are stored in reports.
     """
     sources = validate_sources(sources)
     blocked = authenticated_blocks(deleted, dedup, secret)
+    if backup_raw is not None:
+        parse_inventory(backup_raw.decode("utf-8-sig"))
     if set(adapters) != {s["id"] for s in sources}:
         raise ValueError("Incomplete adapter inventory")
     path = Path(checkpoint)
     if path.name != "common-discovery.enc" or path.is_symlink():
         raise ValueError("Invalid checkpoint path")
     binding = digest(json.dumps(sources, sort_keys=True).encode() + raw +
-                     digest(deleted).encode() + digest(dedup).encode())
+                     digest(deleted).encode() + digest(dedup).encode() +
+                     digest(backup_raw or b"").encode())
     rows, cooldowns = {}, {}
     if path.exists():
         if path.stat().st_size > MAX_CHECKPOINT_BYTES:
@@ -133,7 +136,8 @@ def run_catalogues(sources, adapters, raw, *, deleted, dedup, secret, checkpoint
     report = {"source_audit": audit}
     comparison = compare(baseline, report) if baseline is not None else None
     complete = len(loaded) == len(sources) and not (comparison and comparison["findings"])
-    pool, _ = candidate_pool(loaded, raw.decode("utf-8-sig"), scopes, blocked=blocked | rejected)
+    pool, _ = candidate_pool(loaded, raw.decode("utf-8-sig"), scopes, blocked=blocked | rejected,
+                             backup_text=backup_raw.decode("utf-8-sig") if backup_raw is not None else None)
     return {"status": "METADATA_COMPLETE" if complete else "INCOMPLETE",
             "source_audit": audit, "source_loss_audit": comparison,
             "candidates": pool if complete else [], "publication_allowed": False,

@@ -25,6 +25,24 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install 'cryptography>=42,<47' PyYAML==6.0.2 Pillow
+      - name: Install verified local decoder
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          if [ ! -x /usr/bin/ffmpeg ] || [ ! -x /usr/bin/ffprobe ]; then
+            archive="$RUNNER_TEMP/package8-ffmpeg.tar.xz"
+            curl --fail --location --silent --show-error --connect-timeout 10 --max-time 180 --retry 2 --retry-delay 2 'https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-12-08-12-40/ffmpeg-n8.1.4-6-gb017be31ff-linux64-gpl-8.1.tar.xz' --output "$archive"
+            echo "b979d3dc0e574da03186e30704e220a12118ea631adb5cdaf5f26704c9c3a019  $archive" | sha256sum -c -
+            mkdir "$RUNNER_TEMP/package8-ffmpeg"
+            tar -xJf "$archive" -C "$RUNNER_TEMP/package8-ffmpeg" --no-same-owner
+            for binary in ffmpeg ffprobe; do
+              source_path="$(find "$RUNNER_TEMP/package8-ffmpeg" -type f -name "$binary" -print -quit)"
+              test -n "$source_path"
+              sudo install -m 0755 "$source_path" "/usr/bin/$binary"
+            done
+          fi
+          /usr/bin/ffmpeg -version >/dev/null
+          /usr/bin/ffprobe -version >/dev/null
       - name: Restore pinned historical exclusion manifest
         uses: actions/download-artifact@v4
         with:

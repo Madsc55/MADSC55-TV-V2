@@ -71,6 +71,12 @@ class CommonEngineTests(unittest.TestCase):
         baseline = {"source_audit": [{"source": "a", "entries": 10}]}
         self.assertEqual(self.run_engine(adapters, baseline=baseline)["status"], "INCOMPLETE")
 
+    def test_backup_binding_and_exclusion(self):
+        adapters = dict(a=lambda _: TEXT, b=lambda _: TEXT)
+        self.assertEqual(self.run_engine(adapters, backup_raw=TEXT.encode())["candidates"], [])
+        with self.assertRaisesRegex(ValueError, "Checkpoint revision mismatch"):
+            self.run_engine(adapters, backup_raw=TEXT.replace("/live", "/other").encode())
+
     def test_missing_decision_ledger(self):
         with self.assertRaises(ValueError):
             load_decisions(Path(self.temp.name) / "common-decisions.enc", SECRET)

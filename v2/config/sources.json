@@ -195,25 +195,29 @@
       "id": "onureroz-turk-index",
       "kind": "m3u",
       "url": "https://onureroz.com/indirmeler/turk/index.m3u",
-      "scope": "TR"
+      "scope": "TR",
+      "connector": "onureroz-catalogue"
     },
     {
       "id": "onureroz-turk-all",
       "kind": "m3u",
       "url": "https://onureroz.com/indirmeler/turk/all.m3u",
-      "scope": "TR"
+      "scope": "TR",
+      "connector": "onureroz-catalogue"
     },
     {
       "id": "onureroz-turk-karma",
       "kind": "m3u",
       "url": "https://onureroz.com/indirmeler/turk/karma-index.m3u",
-      "scope": "TR"
+      "scope": "TR",
+      "connector": "onureroz-catalogue"
     },
     {
       "id": "onureroz-world-index",
       "kind": "m3u",
       "url": "https://onureroz.com/indirmeler/dunya/index.m3u",
-      "scope": "world"
+      "scope": "world",
+      "connector": "onureroz-catalogue"
     },
     {
       "id": "iptv-org-region-americas",
