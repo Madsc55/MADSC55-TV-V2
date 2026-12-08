@@ -12,7 +12,9 @@ from v2.package_a_transaction import authenticated_blocks
 from v2.full_autonomous_pipeline import HISTORICAL_MANIFEST_SHA256
 from v2.playlist_parts_manager import ROOT, checksum, split_records, logical, category
 from v2.channel_command_engine import grouped, key, record_url, record_name, parts_for, _retag_and_recount, set_label
-from v2.shared_url_identity import normalized_url, url_hashes, owner_iptv_scope
+from v2.shared_url_identity import normalized_url, url_hashes
+from shared_url_safe_probe import owner_iptv_scope, SafeFetchError
+from v2.shared_url_safe_probe import SafeFetchError as PackageSafeFetchError
 from v2.owner_metadata_filter import target_channel, excluded_metadata, eligible_catalogue_channel, TARGET
 from v2.stage1_metadata_refresh import fetch, directory_index, directory_match, confirm, image_decode, public_asset
 from v2.package4_owner_metadata import clean_new_name
@@ -127,7 +129,7 @@ def collect(root,env,blocked,rights):
                 known.add(normalized_url(url))
             if len(rows)>=3:
                 break
-        except (ValueError,OSError,TimeoutError):
+        except (ValueError,OSError,TimeoutError,SafeFetchError,PackageSafeFetchError):
             continue
     return raw,rows
 
