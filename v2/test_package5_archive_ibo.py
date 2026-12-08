@@ -154,5 +154,31 @@ class PackageFiveTests(unittest.TestCase):
         self.assertEqual(result["status"],"DIFFERENT_IMPORTED_REVISION")
         self.assertFalse(result["player_cache_cause_verified"])
 
+
+    def test_75_synthetic_favorite_groups_stable_unique_plan(self):
+        rows=[]
+        for i in range(75):
+            main=dict(tvg_id=f"fixture.{i}",country="TR",channel_identity=f"fixture-{i}",
+                      identity_evidence_verified=True,primary=True,url=f"https://example.invalid/{i}/main")
+            rows.extend([main,dict(main,primary=False,url=f"https://example.invalid/{i}/alt2"),
+                         dict(main,primary=False,url=f"https://example.invalid/{i}/alt1")])
+        original=[dict(row) for row in rows]
+        result=favorite_plan(rows)
+        self.assertEqual(result,favorite_plan(list(reversed(rows))))
+        self.assertEqual(len(result["changes"]),150)
+        ids={row["new_tvg_id"] for row in result["changes"]}
+        self.assertEqual(len(ids),150)
+        self.assertFalse(ids & {row["tvg_id"] for row in rows})
+        self.assertEqual(rows,original)
+        self.assertFalse(result["playlist_modified"])
+        self.assertFalse(result["device_verified"])
+
+    def test_reconciliation_rejects_duplicate_decision_keys(self):
+        from v2.package5_archive_ibo import reconcile_decisions
+        h="a"*64
+        raw=('{"schema":"MADSC55-COMMON-DECISIONS-1","decisions":{"'+h+'":"REJECT","'+h+'":"REJECT"}}').encode()
+        with self.assertRaises(ValueError):
+            reconcile_decisions([],[],encrypt(raw,SECRET),SECRET)
+
 if __name__ == "__main__":
     unittest.main()
