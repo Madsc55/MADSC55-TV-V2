@@ -74,10 +74,10 @@ def s3_restore(client, receipt, destination, secret):
             raise ValueError("Truncated S3 download")
     finally:
         body.close()
-    result = restore_independent(receipt["kind"], blob, destination,
-                                 receipt["cipher_sha256"], secret)
-    if result["plain_sha256"] != receipt["plain_sha256"]:
+    verified = verify_archive(receipt["kind"],blob,receipt["cipher_sha256"],secret)
+    if verified["plain_sha256"] != receipt["plain_sha256"]:
         raise ValueError("Restore plaintext digest mismatch")
+    result = restore_independent(receipt["kind"],blob,destination,receipt["cipher_sha256"],secret)
     return dict(result, version_id=receipt["version_id"])
 
 
@@ -138,3 +138,91 @@ def favorite_plan(rows):
             used.add(new)
             changes.append({"url_sha256": h, "old_tvg_id": original, "new_tvg_id": new})
     return {"changes": changes, "playlist_modified": False, "device_verified": False}
+
+
+def restore_archive_pair(sources, retrieved, expected, destination, secret):
+    """Validate both independent copies before creating an isolated directory."""
+    import tempfile
+    import os
+    from v2.private_source_clients import KINDS
+    target=Path(destination)
+    if set(sources)!=set(KINDS) or set(retrieved)!=set(KINDS) or set(expected)!=set(KINDS):
+        raise ValueError("Both independent archive references required")
+    if target.exists() or any(p.is_symlink() for p in (target,*target.parents)):
+        raise ValueError("Restore destination must be new")
+    blobs={}
+    for kind in KINDS:
+        src,copy=Path(sources[kind]),Path(retrieved[kind])
+        if src.samefile(copy):
+            raise ValueError("Independent archive copy required")
+        original=_read_regular_bounded(src,MAX_BYTES)
+        data=_read_regular_bounded(copy,MAX_BYTES)
+        if original!=data:
+            raise ValueError("Archive source/copy mismatch")
+        verify_archive(kind,data,expected[kind],secret)
+        blobs[kind]=data
+    # Stage both before the no-clobber destination is exposed.
+    with tempfile.TemporaryDirectory(prefix=".archive-pair-",dir=target.parent) as tmp:
+        receipts={k:restore_independent(k,blobs[k],Path(tmp)/(k+".enc"),expected[k],secret) for k in KINDS}
+        target.mkdir(mode=0o700,exist_ok=False)
+        try:
+            for k in KINDS:
+                os.link(Path(tmp)/(k+".enc"),target/(k+".enc"))
+            if any(_read_regular_bounded(target/(k+".enc"),MAX_BYTES)!=blobs[k] for k in KINDS):
+                raise ValueError("Pair readback mismatch")
+        except Exception:
+            for k in KINDS:
+                p=target/(k+".enc")
+                if p.exists():
+                    p.unlink()
+            target.rmdir()
+            raise
+    return {"archives":receipts,"pair_verified":True,"external_storage_verified":False}
+
+def reconcile_decisions(old_rows,current_rows,decision_blob,secret):
+    """Preserve historical rejections and add matched canonical hashes only."""
+    from v2.secure_archive import encrypt
+    doc=json.loads(decrypt(decision_blob,secret))
+    if doc.get("schema")!="MADSC55-COMMON-DECISIONS-1":
+        raise ValueError("Invalid decision ledger schema")
+    decisions=doc.get("decisions")
+    if not isinstance(decisions,dict) or any(not HASH.fullmatch(k) or v!="REJECT" for k,v in decisions.items()):
+        raise ValueError("Invalid decision ledger")
+    report=reconcile_history(old_rows,current_rows)
+    updated=dict(decisions)
+    for row in report["matched"]:
+        if decisions.get(row["legacy_hash"])=="REJECT":
+            updated[row["normalized_hash"]]="REJECT"
+    payload=json.dumps(dict(doc,decisions=updated),sort_keys=True).encode()
+    return report,encrypt(payload,secret)
+
+def save_favorite_plan(raw,rows,expected_sha,destination,secret):
+    """Persist an encrypted revision-bound plan, not a playlist or EPG mutation."""
+    from v2.secure_archive import encrypt
+    from v2.playlist_parts_manager import split_records
+    from v2.channel_command_engine import record_url
+    from v2.ibo_import_visibility_audit import record_fields
+    if digest(raw)!=expected_sha:
+        raise ValueError("Stale favorite plan")
+    inventory={}
+    for record in split_records(raw)[1]:
+        attrs,_,_=record_fields(record)
+        ids=attrs.get(b"tvg-id",[])
+        if len(ids)>1:
+            raise ValueError("Ambiguous favorite ID")
+        url=normalized_url(record_url(record))
+        if url in inventory:
+            raise ValueError("Ambiguous favorite URL")
+        inventory[url]=ids[0].decode() if ids else ""
+    if len(rows)!=len(inventory) or {normalized_url(r.get("url")):r.get("tvg_id","") for r in rows}!=inventory:
+        raise ValueError("Favorite inventory mismatch")
+    plan=favorite_plan(rows)
+    path=Path(destination)
+    if path.name!="favorite-plan.enc" or any(p.is_symlink() for p in (path,*path.parents)):
+        raise ValueError("Unsafe favorite plan destination")
+    payload=json.dumps(dict(plan,playlist_sha256=expected_sha),sort_keys=True).encode()
+    encrypted=encrypt(payload,secret)
+    atomic_write(path,encrypted)
+    if decrypt(_read_regular_bounded(path,MAX_BYTES),secret)!=payload:
+        raise ValueError("Favorite plan readback mismatch")
+    return dict(plan,playlist_sha256=expected_sha,plan_sha256=digest(encrypted))
