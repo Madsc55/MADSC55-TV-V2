@@ -6,6 +6,7 @@ import json
 import re
 import urllib.error
 import urllib.request
+from urllib.parse import urlsplit, urljoin
 
 if __package__:
     from .configured_source_access import NoRedirect
@@ -34,7 +35,7 @@ FIXTURES = {
     "sourcehut-scdoc": ("https://git.sr.ht/~sircmpwn/scdoc", "html-title", "", "~sircmpwn/scdoc"),
     "github-api": ("https://api.github.com/repos/github/gitignore", "identity", "full_name", "github/gitignore"),
     "github-gist-api": ("https://api.github.com/gists/public?per_page=1", "gist-shape", "", ""),
-    "gitlab-api": ("https://gitlab.com/api/v4/projects/gitlab-org%2Fgitlab", "identity", "path_with_namespace", "gitlab-org/gitlab"),
+    "gitlab-api": ("https://gitlab.com/api/v4/projects/gitlab-org%2Fgitlab-runner", "identity", "path_with_namespace", "gitlab-org/gitlab-runner"),
     "codeberg-repository": ("https://codeberg.org/api/v1/repos/forgejo/forgejo", "identity", "full_name", "forgejo/forgejo"),
     "gitea-repository": ("https://gitea.com/api/v1/repos/gitea/helm-chart", "identity", "full_name", "gitea/helm-chart"),
     "codeberg-api": ("https://codeberg.org/api/v1/version", "version", "version", ""),
@@ -44,7 +45,7 @@ FIXTURES = {
     "jsdelivr": ("https://cdn.jsdelivr.net/gh/github/gitignore@main/Global/macOS.gitignore", "text-marker", "", ".DS_Store"),
     "statically": ("https://cdn.statically.io/gh/github/gitignore/main/Global/macOS.gitignore", "text-marker", "", ".DS_Store"),
     "github-pages": ("https://pages.github.com/", "html-title", "", "GitHub Pages"),
-    "bitbucket": ("https://api.bitbucket.org/2.0/repositories/tutorials/tutorials.bitbucket.org", "identity", "full_name", "tutorials/tutorials.bitbucket.org"),
+    "bitbucket": ("https://api.bitbucket.org/2.0/repositories/atlassian/python-bitbucket", "identity", "full_name", "atlassian/python-bitbucket"),
     "internet-archive": ("https://archive.org/metadata/opensource", "archive-item", "identifier", "opensource"),
     "gitlab-pages": ("https://pages.gitlab.io/plain-html/", "html-title", "", "Plain HTML site using GitLab Pages"),
     "cloudflare-pages": ("https://submit.pages.dev/", "html-title", "", "Cloudflare Pages"),
@@ -57,13 +58,62 @@ FIXTURES = {
 }
 
 
+# Only the fixed Gitea API identity can follow an explicitly reviewed redirect.
+GITEA_REDIRECT_HOSTS = frozenset({"gitea.com", "gitea.cn"})
+
+def approved_redirect(original, location):
+    target = urljoin(original, location)
+    old, new = urlsplit(original), urlsplit(target)
+    if (old.scheme != "https" or new.scheme != "https"
+            or old.hostname not in GITEA_REDIRECT_HOSTS
+            or new.hostname not in GITEA_REDIRECT_HOSTS
+            or old.port not in (None,443) or new.port not in (None,443)
+            or old.username or old.password or new.username or new.password
+            or new.fragment or new.query or old.query
+            or old.path != new.path
+            or old.path not in ("/api/v1/repos/gitea/helm-chart","/api/v1/version")):
+        raise ValueError("Unapproved setup redirect")
+    return target
+
 def read_fixture(url, *, max_bytes=MAX_BYTES):
-    request = urllib.request.Request(url, headers={
-        "User-Agent": "MADSC55-TV-V2 source setup check",
-        "Accept": "application/json, text/plain, text/html, image/png",
-    })
-    with urllib.request.build_opener(NoRedirect()).open(request, timeout=10) as response:
-        return response.headers.get_content_type(), response.read(max_bytes + 1)
+    # DNS/IP pinning also applies to every redirect hop. No credentials follow it.
+    from v2.shared_url_safe_probe import vetted_target, PinnedHTTPS
+    import email.message
+    for hop in range(3):
+        scheme, host, port, ip, path = vetted_target(url)
+        if scheme != "https" or port != 443:
+            raise ValueError("HTTPS required")
+        connection = PinnedHTTPS(host,port,ip,10)
+        try:
+            connection.request("GET",path,headers={
+                "User-Agent":"MADSC55-TV-V2/2.0 (read-only metadata client)",
+                "Accept":"application/vnd.github+json" if host=="api.github.com" else "application/json, text/plain, text/html, image/png",
+                "Accept-Encoding":"identity",
+                **({"X-GitHub-Api-Version":"2022-11-28"} if host=="api.github.com" else {}),
+            })
+            response=connection.getresponse()
+            if response.status in (301,302,307,308):
+                location=response.getheader("Location")
+                if not location or hop==2:
+                    raise ValueError("Redirect limit or missing location")
+                url=approved_redirect(url,location)
+                continue
+            if response.status != 200:
+                raise urllib.error.HTTPError(url,response.status,"Metadata request failed",dict(response.getheaders()),None)
+            if response.getheader("Content-Encoding","identity").lower()!="identity":
+                raise ValueError("Unsupported encoding")
+            length=response.getheader("Content-Length")
+            if length is not None and (not length.isdecimal() or int(length)>max_bytes):
+                raise ValueError("Response exceeds bound")
+            body=response.read(max_bytes+1)
+            if length is not None and len(body)!=int(length):
+                raise ValueError("Incomplete metadata")
+            headers=email.message.Message()
+            headers["Content-Type"]=response.getheader("Content-Type","application/octet-stream")
+            return headers.get_content_type(),body
+        finally:
+            connection.close()
+    raise ValueError("Redirect limit")
 
 
 def response_matches(mode, key, expected, kind, body):
