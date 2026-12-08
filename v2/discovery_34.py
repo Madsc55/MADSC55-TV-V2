@@ -237,8 +237,6 @@ def main():
     metadata = {}
     if args.network:
         from v2.package7_manual_discovery import require_owner_context
-        import os
-        from pathlib import Path
         require_owner_context(os.environ, json.loads((Path(__file__).resolve().parent / "tasks/state.json").read_text(encoding="utf-8")))
         # Fail closed before the first network request; offline mode stays available.
         from prescan_readiness_gate import require_readiness
