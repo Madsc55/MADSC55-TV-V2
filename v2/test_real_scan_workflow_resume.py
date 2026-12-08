@@ -42,8 +42,10 @@ class ResumeWorkflowTests(unittest.TestCase):
         from unittest.mock import patch, Mock
         doc = yaml.load(metadata, Loader=yaml.BaseLoader)
         self.assertEqual(set(doc["on"]), {"workflow_dispatch"})
-        self.assertEqual(doc["permissions"], {"contents": "read"})
+        self.assertEqual(doc["permissions"], {"contents": "read", "actions": "read"})
         job = doc["jobs"]["discover"]
+        self.assertEqual(job["permissions"], {"contents":"write","pull-requests":"write","actions":"read"})
+        self.assertIn("python -m v2.package7_production_proposal --publish", metadata)
         for condition in ("github.ref == 'refs/heads/main'",
                           "github.actor == 'Madsc55'",
                           "github.triggering_actor == 'Madsc55'"):

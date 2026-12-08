@@ -62,7 +62,7 @@ def run(root, env, *, runner=subprocess.run):
             "DELETED_BROKEN_ARCHIVE_B64", "DEDUP_ARCHIVE_B64",
             "DELETED_BROKEN_ARCHIVE_SHA256", "DEDUP_ARCHIVE_SHA256"}}
         runner([sys.executable, "-m", "v2.discover",
-                "--deleted-broken-archive", str(a), "--dedup-archive", str(b)],
+                "--deleted-broken-archive", str(a), "--dedup-archive", str(b), "--snapshot-output"],
                cwd=root, env=child_env, check=True, timeout=1800)
 
 
