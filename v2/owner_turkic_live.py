@@ -106,6 +106,10 @@ def run(raw,locked,output,limit=1, *, six_sources=False):
     return receipt
 
 def main():
+    from v2.package7_manual_discovery import require_owner_context
+    import os
+    from pathlib import Path
+    require_owner_context(os.environ, json.loads((Path(__file__).resolve().parent / "tasks/state.json").read_text(encoding="utf-8")))
     import os
     p=argparse.ArgumentParser()
     p.add_argument("--locked",type=Path,required=True)
