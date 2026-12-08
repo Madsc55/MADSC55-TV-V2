@@ -13,7 +13,7 @@ from v2.owner_metadata_filter import target_channel, excluded_metadata, TURKISH_
 from v2.package_a_transaction import authenticated_blocks
 from v2.shared_url_safe_probe import owner_iptv_scope
 from v2.owner_prefix_live import clear_hls_tree
-from v2.nonforeign_fresh_full import review, red_eligible
+from v2.nonforeign_fresh_full import review, red_eligible, RETRY_GAP
 from v2.stage2_unified_runner import observe_local, corroborated_identity
 from v2.stage2_subtitle_rendition import observe_rendition
 from v2.stream_quality_decision import measured_resolution_label
@@ -31,6 +31,15 @@ def assess(row, captures, catalogue, *, historical_playable):
     result = {"url_sha256": row["url_sha256"], "status": "REVIEW_REQUIRED",
               "archive_eligible": False, "quality_label": None}
     if not isinstance(rounds, list) or len(rounds) != 3:
+        return result
+    # Reject incomplete or overlapping timing evidence before evaluating either
+    # stable playback or irreversible archive eligibility.
+    if not all(isinstance(r, dict) and number(r.get("started"))
+               and number(r.get("finished")) and r["finished"] >= r["started"]
+               and isinstance(r.get("evidence"), list)
+               and all(isinstance(e, dict) for e in r["evidence"]) for r in rounds):
+        return result
+    if any(b["started"] - a["finished"] < RETRY_GAP for a,b in zip(rounds, rounds[1:])):
         return result
     if red_eligible(rounds, historical_playable):
         return dict(result, status="ARCHIVE_REVIEW_REQUIRED", archive_eligible=True)
