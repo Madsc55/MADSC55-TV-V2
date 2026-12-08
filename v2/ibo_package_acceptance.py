@@ -76,7 +76,7 @@ def validate(records):
     return True
 
 def package(text, target, evidence):
-    if type(target) is not int or target not in (1000, 2000):
+    if type(target) is not int or target not in (1000, 2000, 2500):
         raise ValueError("unsupported IBO package target")
     if not isinstance(evidence, dict):
         raise ValueError("invalid evidence mapping")
@@ -116,7 +116,7 @@ def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--playlist",type=pathlib.Path,required=True)
     ap.add_argument("--evidence",type=pathlib.Path,required=True)
-    ap.add_argument("--target",type=int,choices=[1000,2000],required=True)
+    ap.add_argument("--target",type=int,choices=[1000,2000,2500],required=True)
     mode = ap.add_mutually_exclusive_group(required=True)
     mode.add_argument("--output", type=pathlib.Path)
     mode.add_argument("--verify-output", type=pathlib.Path)
