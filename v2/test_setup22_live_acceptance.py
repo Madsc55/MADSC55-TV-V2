@@ -31,3 +31,27 @@ class Setup22Tests(unittest.TestCase):
         client.get_object.return_value={"VersionId":"wrong","ContentLength":len(data),"Body":io.BytesIO(data)}
         with self.assertRaises(ValueError):
             pinned_object(client,"bucket","key","v1",digest)
+
+    def test_redirect_restricts_host_path_and_scheme(self):
+        from v2.source_provider_setup import approved_redirect
+        original="https://gitea.com/api/v1/version"
+        self.assertEqual(approved_redirect(original,"https://gitea.cn/api/v1/version"),"https://gitea.cn/api/v1/version")
+        for target in ("http://gitea.cn/api/v1/version","https://127.0.0.1/api/v1/version",
+                       "https://gitea.cn/api/v1/repos/search","https://gitea.cn/api/v1/version?q=tv",
+                       "https://user@gitea.cn/api/v1/version"):
+            with self.subTest(target=target),self.assertRaises(ValueError):
+                approved_redirect(original,target)
+
+    def test_missing_configuration_and_redaction(self):
+        from v2.setup22_live_acceptance import missing, diagnostic
+        self.assertEqual(missing({"A":"secret","B":""},("A","B","C")),["B","C"])
+        self.assertEqual(diagnostic(ValueError("secret")), "ValueError")
+
+    def test_inventory_evidence_is_read_only(self):
+        from v2.setup22_live_acceptance import inventory_evidence
+        raw=b'#EXTM3U\n#EXTINF:-1 tvg-id="same" group-title="TEST (2)",One\nhttps://example.org/a.m3u8\n#EXTINF:-1 tvg-id="same" group-title="TEST (2)",Two\nhttps://example.org/b.m3u8\n'
+        result=inventory_evidence(raw,{"playlist_sha256":hashlib.sha256(raw).hexdigest(),"parts":22})
+        self.assertEqual(result["physical_records"],2)
+        self.assertEqual(result["distinct_stream_id_collision_groups"],1)
+        self.assertFalse(result["packages"]["1000"]["exact_target"])
+        self.assertNotIn("example.org",str(result))
