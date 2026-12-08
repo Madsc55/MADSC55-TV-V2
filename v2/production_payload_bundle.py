@@ -1,0 +1,71 @@
+"""Shared isolated production proposal validation; never writes canonical files."""
+import json
+from pathlib import Path
+from v2.owner_physical_pr import PLAYLIST, PARTS, AUTH, PART, verify_payloads, encode
+from v2.playlist_parts_manager import checksum, split_records
+from v2.channel_command_engine import parts_for
+from v2.secure_archive import atomic_write, _read_regular_bounded
+
+MAX_FILE = 64 * 1024 * 1024
+
+def build_payloads(raw, result, authorization, *, expected_parts=None):
+    if not isinstance(raw, bytes) or not isinstance(result, bytes) or raw == result:
+        raise ValueError("Nonempty physical change required")
+    if len(raw)>MAX_FILE or len(result)>MAX_FILE:
+        raise ValueError("Playlist too large")
+    if split_records(raw)[0] != split_records(result)[0]:
+        raise ValueError("Playlist header changed")
+    if not isinstance(authorization, dict) or set(authorization) != {"operation","request","channels","base_sha256","result_sha256"}:
+        raise ValueError("Invalid authorization manifest")
+    if (authorization["operation"] not in {"add","metadata","move","rename","reorder","remove","copy","category"}
+            or not isinstance(authorization["request"],str) or len(authorization["request"].strip())<12
+            or not isinstance(authorization["channels"],list) or not 1<=len(authorization["channels"])<=2500
+            or any(not isinstance(n,str) or not n.strip() for n in authorization["channels"])):
+        raise ValueError("Invalid authorization scope")
+    parts, manifest = parts_for(result, checksum(raw))
+    files = {PLAYLIST:result, AUTH:encode(authorization), PARTS+"manifest.json":encode(manifest)}
+    files.update({PARTS+k:v for k,v in parts.items()})
+    validate_bundle(files, checksum(raw), expected_parts=expected_parts)
+    return files
+
+def validate_bundle(files, expected_sha, *, expected_parts=None):
+    fixed = {PLAYLIST, AUTH, PARTS+"manifest.json"}
+    if not fixed <= set(files) or any(p not in fixed and not PART.fullmatch(p) for p in files):
+        raise ValueError("Unexpected publication payload")
+    if any(not isinstance(v,bytes) or len(v)>MAX_FILE for v in files.values()):
+        raise ValueError("Invalid payload bytes")
+    count = sum(bool(PART.fullmatch(p)) for p in files)
+    if expected_parts is not None and count != expected_parts:
+        raise ValueError("Unexpected part count")
+    manifest = json.loads(files[PARTS+"manifest.json"])
+    if manifest.get("version") != 1 or not count:
+        raise ValueError("Invalid parts manifest version")
+    return verify_payloads(files,expected_sha)
+
+def materialize_bundle(output, files, expected_sha, *, expected_parts=None):
+    validate_bundle(files,expected_sha,expected_parts=expected_parts)
+    output=Path(output)
+    if any(p.is_symlink() for p in (output,*output.parents)):
+        raise ValueError("Unsafe output path")
+    output.mkdir(mode=0o700,parents=False,exist_ok=False)
+    for name,data in files.items():
+        atomic_write(output/name,data)
+    if load_bundle(output,expected_sha,expected_parts=expected_parts)!=files:
+        raise ValueError("Proposal readback mismatch")
+
+def load_bundle(output, expected_sha, *, expected_parts=None):
+    output=Path(output)
+    if not output.is_dir() or any(p.is_symlink() for p in (output,*output.parents)):
+        raise ValueError("Invalid proposal directory")
+    files={}
+    for path in output.rglob("*"):
+        if path.is_symlink():
+            raise ValueError("Symlink in proposal")
+        if path.is_dir():
+            continue
+        name=path.relative_to(output).as_posix()
+        if name not in {PLAYLIST,AUTH,PARTS+"manifest.json"} and not PART.fullmatch(name):
+            raise ValueError("Unexpected proposal path")
+        files[name]=_read_regular_bounded(path,MAX_FILE)
+    validate_bundle(files,expected_sha,expected_parts=expected_parts)
+    return files
