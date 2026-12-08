@@ -111,5 +111,25 @@ class PackageFourTests(unittest.TestCase):
             prepare_bound_chat_command(None,command,"a"*64,b"",[],"","fixture")
             self.assertFalse(call.call_args.kwargs["submit"])
 
+    def test_original_logo_required_before_fetch(self):
+        from v2.package4_owner_metadata import require_original_logo
+        from unittest.mock import Mock
+        address="https://example.invalid/live"
+        logo="https://example.invalid/logo.png"
+        read=Mock()
+        row=dict(url=address,url_sha256=digest_url(address),origin="TR",channel_id="fixture.tr",identity_evidence_verified=True)
+        with self.assertRaises(ValueError):
+            require_original_logo(address,logo,[row],read_asset=read)
+        read.assert_not_called()
+        evidence=dict(url_sha256=digest_url(address),identity_evidence_verified=True,observed_channel_id="fixture.tr",
+                      logo=dict(official_origin_verified=True,content_verified=True,channel_id="fixture.tr",url=logo,official_source_url="https://example.invalid/",content_sha256="a"*64))
+        row["publisher_logo_evidence"]=evidence
+        with self.assertRaises(ValueError):
+            require_original_logo(address,"https://example.invalid/wrong.png",[row],read_asset=read)
+        read.assert_not_called()
+        with patch("v2.package4_owner_metadata.discover_reviewed_logo",return_value=logo) as verify:
+            self.assertEqual(require_original_logo(address,logo,[row],read_asset=read),logo)
+            verify.assert_called_once()
+
 if __name__ == "__main__":
     unittest.main()

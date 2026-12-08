@@ -197,3 +197,20 @@ def pinned_logo_reader(address,limit,timeout):
 
 def production_reviewed_metadata(candidate,evidence_rows,*,read_asset=pinned_logo_reader):
     return prepare_reviewed_new_channel(candidate,evidence_rows,read_asset=read_asset)
+
+
+def require_original_logo(address,requested,observations,*,read_asset=pinned_logo_reader):
+    """Require independent publisher identity and exact image bytes for a manual add/logo edit."""
+    matches=[r for r in observations or () if r.get("url")==address and r.get("url_sha256")==digest_url(address)
+             and r.get("identity_evidence_verified") is True]
+    if len(matches)!=1:
+        raise ValueError("Unique independently reviewed channel required for original logo")
+    row=matches[0]
+    evidence=row.get("publisher_logo_evidence")
+    if not isinstance(evidence,dict):
+        raise ValueError("Original publisher logo evidence required")
+    candidate=dict(row,country=row.get("origin"),channel_id=row.get("channel_id"))
+    # Check the requested address before fetching any bytes.
+    if reviewed_logo(candidate,evidence)!=requested:
+        raise ValueError("Requested logo differs from original publisher logo")
+    return discover_reviewed_logo(candidate,[evidence],read_asset=read_asset)

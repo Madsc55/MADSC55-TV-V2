@@ -91,8 +91,17 @@ def owner_preflight(raw, spec, blocked, observations):
         raise ValueError("Protected destination")
     if action == "add":
         require_url(spec["url"])
+        from v2.package4_owner_metadata import require_original_logo
+        require_original_logo(spec["url"],spec.get("tvg-logo"),observations)
     if action == "edit" and "url" in spec["changes"]:
         require_url(spec["changes"]["url"])
+    if action == "edit" and "tvg-logo" in spec["changes"]:
+        from v2.package4_owner_metadata import require_original_logo
+        selected=resolve_selectors(buckets,spec)
+        if len(selected)!=1:
+            raise ValueError("One exact logo edit required")
+        address=spec["changes"].get("url",record_url(selected[0][2]))
+        require_original_logo(address,spec["changes"]["tvg-logo"],observations)
     if action in ("hide_category","restore_category") and protected_group(spec["category"]):
         raise ValueError("Protected category")
     if action == "hide_category":
