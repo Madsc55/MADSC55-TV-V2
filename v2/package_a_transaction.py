@@ -223,7 +223,7 @@ def prepare_transaction(raw, spec, secret, archives, candidates=None, *, locked_
         authenticated_blocks(updated["deleted"],updated["dedup"],secret)
     return result,parts,manifest,updated
 
-def materialize_transaction(raw,spec,secret,archives,output,candidates=None, *, locked_inventory=None):
+def materialize_transaction(raw,spec,secret,archives,output,candidates=None, *, locked_inventory=None, backup_raw=None):
     result,parts,manifest,updated=prepare_transaction(raw,spec,secret,archives,candidates,locked_inventory=locked_inventory,backup_raw=backup_raw)
     from foreign_archive_apply import materialize
     output=Path(output)
