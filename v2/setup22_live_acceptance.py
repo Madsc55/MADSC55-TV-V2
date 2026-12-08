@@ -199,7 +199,7 @@ FIXED_SERVICE_ROOTS={
     24:{"youtube":"https://www.googleapis.com/"},
     26:{"onureroz-catalogue":"https://onureroz.com/"},
 }
-def service_head(url):
+def _service_head_once(url):
     from v2.shared_url_safe_probe import vetted_target,PinnedHTTPS
     if url not in {u for group in FIXED_SERVICE_ROOTS.values() for u in group.values()}:
         raise ValueError("Unregistered service root")
@@ -210,9 +210,27 @@ def service_head(url):
     try:
         conn.request("HEAD",path,headers={"User-Agent":"MADSC55-TV-V2/2.0 setup","Accept":"application/json, text/html"})
         response=conn.getresponse()
-        return {"status":"HTTPS_RESPONSE","http_status":response.status,"api_verified":False}
+        return {"status":"HTTPS_RESPONSE","http_status":response.status,"api_verified":False,
+                "http_success":200<=response.status<300}
     finally:
         conn.close()
+
+def service_head(url):
+    # Retry only transport failures, never HTTP access denials or rate limits.
+    # Each attempt independently resolves and pins a public HTTPS address.
+    for attempt in range(2):
+        try:
+            return dict(_service_head_once(url),attempts=attempt+1)
+        except (OSError,TimeoutError):
+            if attempt==1:
+                raise
+
+def verify_with_transport_retry(provider):
+    result=verify(provider)
+    if result.get("status")=="READ_ERROR":
+        result=verify(provider)
+        return dict(result,attempts=2)
+    return dict(result,attempts=1)
 
 def additional_source_evidence():
     from v2.source_provider_setup import check_provider
@@ -282,7 +300,7 @@ def run(root, env):
         diagnostics={}
         for provider in providers:
             try:
-                result=verify(provider)
+                result=verify_with_transport_retry(provider)
                 results[provider]=result["status"]
                 if result.get("diagnostic"):
                     diagnostics[provider]=result["diagnostic"]
@@ -291,7 +309,7 @@ def run(root, env):
         if item==16 and not any(v=="METADATA_IDENTITY_OK" for v in results.values()):
             # Optional legacy fallback; never replace the independent Forgejo identities.
             try:
-                fallback=verify("gitea-version-diagnostic")
+                fallback=verify_with_transport_retry("gitea-version-diagnostic")
                 results["gitea-version-diagnostic"]=fallback["status"]
                 if fallback.get("diagnostic"):
                     diagnostics["gitea-version-diagnostic"]=fallback["diagnostic"]
@@ -421,6 +439,8 @@ def main():
         with output.open("x",encoding="utf-8") as f:
             json.dump(report,f,indent=2,sort_keys=True)
         print(json.dumps(report,sort_keys=True))
+        if not report["full_acceptance"]:
+            print("ACCEPTANCE_INCOMPLETE: required independent evidence remains unverified; exit 2 is intentional")
         return 0 if report["full_acceptance"] else 2
     except Exception:
         print("Setup acceptance stopped; no private data disclosed")
