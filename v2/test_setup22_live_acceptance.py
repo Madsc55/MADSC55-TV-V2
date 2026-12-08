@@ -98,3 +98,25 @@ class Setup22Tests(unittest.TestCase):
         result=verify("sphinxroot-iptv",read)
         self.assertEqual(result["status"],"HTTP_403")
         self.assertEqual(result["diagnostic"],"RATE_LIMIT")
+
+    def test_local_encrypted_requires_pinned_digest_and_regular_file(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from v2.setup22_live_acceptance import local_encrypted
+        with TemporaryDirectory() as directory:
+            root=Path(directory)
+            name="DEDUP_ARCHIVE.enc"
+            raw=b"encrypted fixture"
+            digest=hashlib.sha256(raw).hexdigest()
+            with self.assertRaises(FileNotFoundError):
+                local_encrypted(root,name,digest)
+            (root/name).write_bytes(raw)
+            self.assertEqual(local_encrypted(root,name,digest),raw)
+            with self.assertRaises(ValueError):
+                local_encrypted(root,name,"0"*64)
+            with self.assertRaises(ValueError):
+                local_encrypted(root,name,"")
+            (root/"v2").mkdir()
+            (root/"v2"/name).symlink_to(root/name)
+            with self.assertRaises(ValueError):
+                local_encrypted(root,name,digest)
