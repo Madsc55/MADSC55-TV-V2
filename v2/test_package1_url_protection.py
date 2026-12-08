@@ -1,0 +1,166 @@
+"""Offline regression tests for stream URL equivalence."""
+import unittest
+from v2.shared_url_identity import normalized_url
+
+
+class PackageOneURLProtection(unittest.TestCase):
+    def test_equivalent_urls(self):
+        self.assertEqual(normalized_url("https://EXAMPLE.com.:443/live#x"),
+                         normalized_url("https://example.com/live"))
+        self.assertEqual(normalized_url("http://example.com:80"),
+                         normalized_url("http://example.com/"))
+
+    def test_distinct_stream_selectors(self):
+        base = "https://example.com/live"
+        for other in (base + "?program=2", base + "?token=abc",
+                      "https://example.com:8443/live", base + "/"):
+            self.assertNotEqual(normalized_url(base), normalized_url(other))
+
+    def test_invalid_authority(self):
+        for url in ("https://user@example.com/live", "https://example.com:0/live",
+                    "https://example.com:bad/live"):
+            self.assertIsNone(normalized_url(url))
+
+
+    def test_normalized_queue_and_distinct_alternatives(self):
+        from v2.discovery_metadata_queue import queue_candidates, sha
+        existing = "https://example.invalid/live"
+        archived = "https://example.invalid/retired"
+        alias = "https://EXAMPLE.INVALID.:443/live"
+        stale = "https://EXAMPLE.INVALID.:443/retired"
+        alternatives = [existing + "?program=2", "https://example.invalid/LIVE"]
+        prior = [{"url": stale, "url_sha256": sha(stale), "status": "AV_UNVERIFIED"}]
+        rows = queue_candidates([alias, stale, *alternatives, alternatives[0].replace(
+            "example.invalid", "EXAMPLE.INVALID:443")], [existing], {}, {}, prior, {sha(archived)})
+        self.assertEqual(len(rows), 2)
+        self.assertEqual({normalized_url(r["url"]) for r in rows}, set(alternatives))
+        self.assertTrue(all(r["url_sha256"] == sha(r["url"]) for r in rows))
+
+    def test_both_archives_are_authenticated_and_all_reasons_block_rediscovery(self):
+        from base64 import b64encode
+        import json
+        from hashlib import sha256
+        from v2.dedup_archive import SCHEMA
+        from v2.package_a_transaction import authenticated_blocks
+        from v2.secure_archive import encrypt
+        from v2.shared_url_identity import url_hashes
+
+        secret = "test-fixture-archive-policy-only"
+
+        def archived_doc(schema, url, reason):
+            block = b"#EXTINF:-1,Fixture\n" + url.encode() + b"\n"
+            entry = {"record_b64": b64encode(block).decode(),
+                     "record_sha256": sha256(block).hexdigest(),
+                     "url_sha256": sha256(url.encode()).hexdigest(), "reason": reason}
+            return encrypt(json.dumps({"schema": schema, "entries": {"fixture": entry}}).encode(), secret)
+
+        a = archived_doc(1, "https://EXAMPLE.invalid:443/deleted", "CONFIRMED_DEAD")
+        b = archived_doc(SCHEMA, "https://EXAMPLE.invalid:443/copy", "IDENTICAL_URL_DUPLICATE")
+        blocked = authenticated_blocks(a, b, secret)
+        for url in ("https://example.invalid/deleted", "https://example.invalid/copy"):
+            self.assertTrue(url_hashes(url) & blocked)
+        for pair in ((None, b), (a, None), (b"tampered", b)):
+            with self.assertRaises((ValueError, KeyError)):
+                authenticated_blocks(*pair, secret)
+
+    def test_final_admission_requires_scope_clear_and_unique_address(self):
+        from v2.block3_turkic_admission import admit
+        from v2.playlist_parts_manager import checksum
+        from v2.test_block3_turkic_admission import candidate
+
+        raw = (b'#EXTM3U\n#EXTINF:-1 group-title="A (1)",One\nhttps://example.invalid/a\n'
+               b'#EXTINF:-1 group-title="YEDEKLER (1)",Backup\nhttps://example.invalid/b\n')
+        rows = [candidate("https://EXAMPLE.invalid.:443/a"),
+                candidate("https://EXAMPLE.invalid.:443/b"),
+                dict(candidate("https://example.invalid/foreign"), origin="DE"),
+                dict(candidate("https://example.invalid/foreign-speech"), origin="DE",
+                     language="az", speech_review_verified=True),
+                dict(candidate("https://example.invalid/radio"), media_type="audio"),
+                dict(candidate("https://example.invalid/drm"), drm_protected=True),
+                dict(candidate("https://example.invalid/unknown"), encryption_status="UNKNOWN"),
+                dict(candidate("https://example.invalid/diaspora"), origin="DE",
+                     language="tr", speech_review_verified=True),
+                candidate("https://example.invalid/b?program=2"),
+                candidate("https://EXAMPLE.invalid:443/b?program=2")]
+        result, _, _, report = admit(raw, rows, set(), checksum(raw))
+        self.assertEqual(report["added"], 2)
+        self.assertIn(b"https://example.invalid/diaspora\n", result)
+        self.assertIn(b"https://example.invalid/b?program=2\n", result)
+        self.assertNotIn(b"/foreign", result)
+
+
+    def test_legacy_direct_entrypoints_stop_before_io(self):
+        from v2 import import_all_available_candidates, turkish_discovery
+
+        for legacy in (import_all_available_candidates, turkish_discovery):
+            with self.subTest(module=legacy.__name__):
+                with self.assertRaisesRegex(SystemExit, "Legacy direct .* disabled"):
+                    legacy.main()
+
+
+    def test_hash_only_policy_records_cannot_certify_complete_exclusion(self):
+        import json
+        from v2.dedup_archive import SCHEMA
+        from v2.package_a_transaction import authenticated_blocks
+        from v2.secure_archive import encrypt
+        secret = "local-regression-archives-only"
+        old = encrypt(json.dumps({"schema": 1, "entries": {},
+                                  "stream_policy_blocks": {"a" * 64: "ENCRYPTED_STREAM"}}).encode(), secret)
+        dedup = encrypt(json.dumps({"schema": SCHEMA, "entries": {}}).encode(), secret)
+        with self.assertRaisesRegex(ValueError, "lack verified normalized"):
+            authenticated_blocks(old, dedup, secret)
+
+    def test_explicit_foreign_row_cannot_inherit_target_feed_scope(self):
+        from v2.discover import candidate_pool
+        text = ('#EXTM3U\n'
+                '#EXTINF:-1 tvg-country="US" tvg-language="eng",Foreign\n'
+                'https://example.invalid/foreign\n'
+                '#EXTINF:-1 tvg-country="DE" tvg-language="tur",Diaspora\n'
+                'https://example.invalid/diaspora\n'
+                '#EXTINF:-1 tvg-country="KZ" tvg-language="kaz",Turkic\n'
+                'https://example.invalid/turkic\n')
+        rows, _ = candidate_pool([("fixture", text)], "#EXTM3U\n", {"fixture": "TR"})
+        self.assertEqual({row["name"] for row in rows}, {"Diaspora", "Turkic"})
+
+    def test_legacy_av_probe_is_not_called_for_encrypted_or_partial_manifest(self):
+        from unittest.mock import Mock, patch
+        from v2 import real_ibo_scan
+        for status, data in (
+            (200, b'#EXTM3U\n#EXT-X-KEY:METHOD=AES-128,URI="ignored"\n#EXTINF:6,\nclip.ts\n'),
+            (206, b'#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXTINF:6,\nclip.ts\n'),
+            (200, b'#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=100\nchild.m3u8\n'),
+        ):
+            with self.subTest(status=status, data=data):
+                response = Mock(status=status, headers={}, **{"read.return_value": data})
+                import contextlib
+                with (patch.object(real_ibo_scan.urllib.request, "urlopen", return_value=contextlib.nullcontext(response)),
+                      patch.object(real_ibo_scan, "probe") as probe):
+                    self.assertIsNone(real_ibo_scan.check_hls({"url": "https://example.invalid/live.m3u8"}, 1))
+                    probe.assert_not_called()
+
+
+    def test_archive_readiness_receipt_never_claims_external_restore(self):
+        import json
+        from v2.dedup_archive import SCHEMA
+        from v2.discovery_archive_readiness import verify_archives
+        from v2.playlist_parts_manager import checksum
+        from v2.secure_archive import encrypt
+        secret = "local-regression-archives-only"
+        deleted, dedup = (encrypt(json.dumps({"schema": schema, "entries": {}}).encode(), secret)
+                          for schema in (1, SCHEMA))
+        params = dict(deleted_sha256=checksum(deleted), dedup_sha256=checksum(dedup), secret=secret)
+        receipt = verify_archives(deleted, dedup, **params)
+        self.assertEqual(receipt["status"], "ARCHIVE_INPUTS_AUTHENTICATED")
+        self.assertFalse(receipt["storage_provenance_verified"])
+        self.assertFalse(receipt["playlist_modified"])
+        with self.assertRaisesRegex(ValueError, "reviewed SHA-256"):
+            verify_archives(deleted, dedup + b"bad", **params)
+
+    def test_retired_provisional_writer_refuses_any_delta(self):
+        from v2.package_a_physical_publish import apply
+        with self.assertRaisesRegex(ValueError, "Metadata-only publication disabled"):
+            apply({"records_hex": ["00"]})
+
+
+if __name__ == "__main__":
+    unittest.main()

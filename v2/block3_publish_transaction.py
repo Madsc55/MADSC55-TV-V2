@@ -2,13 +2,15 @@
 from v2.block3_publication import prepare_publication
 from v2.block3_live_connections import merge_eligible
 from v2.playlist_parts_manager import checksum
+from v2.package_a_transaction import authenticated_blocks
 
-def publish(raw, candidates, blocked, expected_sha, output, connector):
+def publish(raw, candidates, expected_sha, output, connector, *, deleted, dedup, secret):
     """Connector must implement revision-bound proposal creation and PR opening.
     The authenticated owner connector, not a workflow token, owns publication.
     """
     if checksum(raw)!=expected_sha:
         raise ValueError("Stale source")
+    blocked = authenticated_blocks(deleted, dedup, secret)
     report=prepare_publication(raw,candidates,blocked,expected_sha,output)
     if not report["added"]:
         return {"status":"NO_CHANGE","added":0}

@@ -1,7 +1,10 @@
 import unittest
+import json
 from unittest.mock import Mock,patch
 from v2.block3_publish_transaction import publish,finish
 from v2.playlist_parts_manager import checksum
+from v2.dedup_archive import SCHEMA
+from v2.secure_archive import encrypt
 
 class PublicationTransactionTests(unittest.TestCase):
     def test_exact_head_and_two_gates(self):
@@ -17,6 +20,20 @@ class PublicationTransactionTests(unittest.TestCase):
         c.merge.assert_not_called()
     def test_no_change_never_opens_pr(self):
         c=Mock()
+        secret = "local-regression-archives-only"
+        deleted, dedup = (encrypt(json.dumps({"schema": schema, "entries": {}}).encode(), secret)
+                          for schema in (1, SCHEMA))
         with patch("v2.block3_publish_transaction.prepare_publication",return_value={"added":0}):
-            self.assertEqual(publish(b"x",[],set(),checksum(b"x"),None,c)["status"],"NO_CHANGE")
+            self.assertEqual(publish(b"x", [], checksum(b"x"), None, c,
+                                     deleted=deleted, dedup=dedup, secret=secret)["status"], "NO_CHANGE")
+        c.open_proposal.assert_not_called()
+
+
+    def test_missing_archive_stops_before_proposal_or_connector(self):
+        c = Mock()
+        with patch("v2.block3_publish_transaction.prepare_publication") as prepare:
+            with self.assertRaises(ValueError):
+                publish(b"x", [{}], checksum(b"x"), None, c, deleted=None,
+                        dedup=b"not an archive", secret="test-key")
+        prepare.assert_not_called()
         c.open_proposal.assert_not_called()

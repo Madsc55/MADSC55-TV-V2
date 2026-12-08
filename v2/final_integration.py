@@ -55,25 +55,25 @@ def prepare_owner(raw, command, secret, archives, observations, locked_inventory
                                locked_inventory=locked_inventory)
 
 def prepare_metadata_discovery(raw, locked_inventory, *, index=None, adapters=None, archives=None, secret=None):
-    """Owner-approved provisional admission; no media requests or decoder.
-    Unknown playback/encryption remains explicitly unverified, never AV accepted.
-    """
+    """Read-only metadata review. No unverified record reaches a playlist."""
     import json
-    from v2.package_a_transaction import mandatory_category_blocks, optional_owner_blocks, protected_group
+    from v2.package_a_transaction import mandatory_category_blocks, authenticated_blocks
     from v2.stage1_metadata_refresh import fetch, directory_index
     from v2.paket4_sources import collect, target_stream, feed_language_index
     from v2.owner_metadata_filter import excluded_metadata
     from v2.block3_turkic_admission import ORIGINS, allowed
     from v2.block2_metadata_commands import field
-    from v2.clear_stream_policy import encrypted
-    from channel_command_engine import grouped, parts_for, set_label
-    blocked = mandatory_category_blocks(locked_inventory) | optional_owner_blocks(archives or {}, secret)
-    header, buckets, labels = grouped(raw)
+    from channel_command_engine import grouped, parts_for
+    blocked = mandatory_category_blocks(locked_inventory)
+    _, buckets, _ = grouped(raw)
     target = key("YEDEKLER")
     if target not in buckets:
         raise ValueError("Missing canonical backup category")
-    before = Counter(record_url(r) for r in split_records(raw)[1])
-    known = set(before)
+    if archives is not None:
+        blocked |= authenticated_blocks(archives.get("deleted"), archives.get("dedup"), secret)
+    elif index is None:
+        raise ValueError("Both authenticated exclusion archives are required for online metadata")
+    known = {record_url(r) for r in split_records(raw)[1]}
     encrypted_urls = set()
     feed_metadata, feed_status = {}, {"status": "NOT_REQUESTED"}
     if index is None:
@@ -91,7 +91,6 @@ def prepare_metadata_discovery(raw, locked_inventory, *, index=None, adapters=No
             feed_status = {"status": "INCOMPLETE", "error": type(exc).__name__}
     candidates, status = collect(index, adapters, blocked=blocked,
                                  excluded_urls=encrypted_urls | known, feed_metadata=feed_metadata)
-    added = []
     evidence = []
     for url, providers in candidates:
         cid, _ = next(iter(index[1][url]))
@@ -108,39 +107,15 @@ def prepare_metadata_discovery(raw, locked_inventory, *, index=None, adapters=No
         # Catalogue labels are not measured resolution. Do not invent a quality suffix.
         if "," in name:
             continue
-        buckets[target].append(f'#EXTINF:-1 group-title="{labels[target]}" x-av-status="UNVERIFIED",{name}\n{url}\n'.encode())
-        known.add(url)
-        added.append(url)
-        evidence.append(dict(name=name, origin=row['origin'], provider=row['provider'], url_sha256=checksum(url.encode())))
-    result = raw
-    if added:
-        # Preserve every other category byte for byte and in original order.
-        original = split_records(raw)[1]
-        label = labels[target] + " (" + str(len(buckets[target])) + ")"
-        positions = [i for i, record in enumerate(original) if key(category(record)) == target]
-        if not positions:
-            raise ValueError("Missing backup records")
-        position_set = set(positions)
-        last = positions[-1]
-        records = []
-        for i, record in enumerate(original):
-            records.append(set_label(record, label) if i in position_set else record)
-            if i == last:
-                records.extend(set_label(r, label) for r in buckets[target][-len(added):])
-        result = header + b"".join(records)
-        for entry, record in zip(evidence, buckets[target][-len(added):]):
-            entry['record_sha256'] = checksum(set_label(record, label))
-    def protected(data):
-        return [r for r in split_records(data)[1] if protected_group(category(r))]
-    if protected(raw)!=protected(result):
-        raise ValueError("Protected archive changed")
-    if Counter(record_url(r) for r in split_records(result)[1]) != before+Counter(added):
-        raise ValueError("URL conservation failure")
-    parts,manifest=parts_for(result,checksum(raw))
-    return result,parts,manifest,dict(providers=status,feed_language_catalogue=feed_status,added=len(added),deleted=0,
-                                     live_tests=0,live_accepted=False,published=False,
-                                     base_sha256=checksum(raw),result_sha256=checksum(result),
-                                     candidate_evidence=evidence)
+        evidence.append(dict(name=name, origin=row["origin"], provider=row["provider"],
+                             url_sha256=checksum(url.encode()), status="REVIEW_ONLY"))
+    parts, manifest = parts_for(raw, checksum(raw))
+    return raw, parts, manifest, dict(
+        providers=status, feed_language_catalogue=feed_status, added=0, deleted=0,
+        live_tests=0, live_accepted=False, published=False,
+        base_sha256=checksum(raw), result_sha256=checksum(raw),
+        candidate_evidence=[], review_candidates=evidence,
+    )
 
 def metadata_proposal_delta(raw, result, parts, manifest, report):
     """Check that the offline proposal can be reconstructed before export."""
@@ -200,12 +175,11 @@ def main():
     import argparse,json,os
     from pathlib import Path
     from playlist_parts_manager import PLAYLIST
-    from foreign_archive_apply import materialize
     p=argparse.ArgumentParser()
     p.add_argument("--locked",type=Path,required=True)
     p.add_argument("--output",type=Path,required=True)
-    p.add_argument("--deleted-index",type=Path)
-    p.add_argument("--dedup-index",type=Path)
+    p.add_argument("--deleted-index",type=Path,required=True)
+    p.add_argument("--dedup-index",type=Path,required=True)
     a=p.parse_args()
     raw=PLAYLIST.read_bytes()
     # Read only explicitly supplied current ledgers, never search legacy archives.
@@ -213,14 +187,10 @@ def main():
                 (("deleted", a.deleted_index), ("dedup", a.dedup_index)) if path is not None}
     result,parts,manifest,report=prepare_metadata_discovery(
         raw,a.locked.read_bytes(),archives=archives,secret=os.environ.get("V2_ARCHIVE_PASSPHRASE"))
-    delta = metadata_proposal_delta(raw, result, parts, manifest, report)
-    run_id = os.environ.get("GITHUB_RUN_ID", "0")
-    receipt=dict(operation="add",request="OWNER_DIRECT_COMMAND: provisional metadata-only Turkish/Turkic YEDEKLER admission run "+run_id,base_sha256=checksum(raw),result_sha256=checksum(result),channels=[e["name"] for e in report["candidate_evidence"]])
-    report["run_id"] = run_id
-    materialize(a.output,(result,receipt,parts,manifest))
-    (a.output/"receipt.json").write_text(json.dumps(report,sort_keys=True))
-    # Only the appended records, not another playlist, are exported for connector review.
-    (a.output/"delta.json").write_text(json.dumps({"authorization":receipt,"records_hex":delta},sort_keys=True))
+    if metadata_proposal_delta(raw, result, parts, manifest, report):
+        raise ValueError("Metadata-only discovery cannot emit publishable records")
+    a.output.mkdir(parents=True, exist_ok=True)
+    (a.output/"receipt.json").write_text(json.dumps(report, sort_keys=True))
     print(json.dumps(report,sort_keys=True))
 
 if __name__=="__main__":

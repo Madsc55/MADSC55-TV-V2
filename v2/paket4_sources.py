@@ -598,15 +598,17 @@ def public_lists(index):
 
 def collect(index, adapters=None, *, blocked=None, excluded_urls=None, feed_metadata=None):
     from v2.owner_metadata_filter import eligible_catalogue_channel, excluded_metadata, valid_stream_url
+    from v2.shared_url_identity import normalized_url, url_hashes
     from hashlib import sha256
     blocked = set(blocked or ())
-    excluded_urls = set(excluded_urls or ())
+    excluded_urls = {normalized_url(url) for url in (excluded_urls or ())}
     from v2.public_project_metadata import search_projects
     if adapters is None:
         adapters = {"github":github,"gist":gist,"gitlab":lambda:federated("gitlab"),"codeberg":lambda:federated("codeberg"),"youtube":lambda:youtube(index),"official_tv":lambda:official_tv(index),"public_lists":lambda:public_lists(index),"free_tv":lambda:free_tv_turkey(index, feed_metadata),"uzunmuhalefet":lambda:uzunmuhalefet_receipt(index),"public_projects":search_projects}
     if set(adapters) not in (PROVIDERS, METADATA_PROVIDERS, METADATA_PROVIDERS | {"free_tv"}, METADATA_PROVIDERS | {"free_tv", "uzunmuhalefet"}, METADATA_PROVIDERS | {"free_tv", "uzunmuhalefet", "public_projects"}):
         raise ValueError("Required metadata providers missing")
     sources=defaultdict(set)
+    by_identity = {}
     status={}
     for name in sorted(adapters):
         try:
@@ -625,7 +627,8 @@ def collect(index, adapters=None, *, blocked=None, excluded_urls=None, feed_meta
                 if not valid_stream_url(url):
                     invalid_urls += 1
                     continue
-                if url in excluded_urls or sha256(url.encode()).hexdigest() in blocked:
+                identity = normalized_url(url)
+                if identity is None or identity in excluded_urls or url_hashes(url) & blocked:
                     continue
                 channel = eligible_catalogue_channel(index, url)
                 if channel is None:
@@ -646,8 +649,8 @@ def collect(index, adapters=None, *, blocked=None, excluded_urls=None, feed_meta
             # Publish this provider's contribution only after it has returned
             # a complete iterable and a receipt. A generator that raises
             # midway must not leave candidate identities or provenance behind.
-            for url in accepted_urls:
-                sources[url].add(name)
+            for url in sorted(accepted_urls):
+                sources[by_identity.setdefault(normalized_url(url), url)].add(name)
         except Exception as exc:
             status[name]={"status":"INCOMPLETE","error":error_reason(exc)}
     # Prioritize candidates seen outside the official catalogue, then by corroboration.

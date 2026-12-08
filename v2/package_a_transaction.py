@@ -15,7 +15,8 @@ from turkic_auto_pipeline import require_owner
 def authenticated_blocks(deleted, dedup, secret):
     if not deleted or not dedup or not secret:
         raise ValueError("Both authenticated exclusion archives required")
-    return exclusion_index(deleted,secret) | dead_exclusions(dedup,secret)
+    return (exclusion_index(deleted, secret, all_records=True)
+            | dead_exclusions(dedup, secret, all_records=True))
 
 def mandatory_category_blocks(locked_inventory):
     """Read only the existing exclusion identities; never probe or change them."""

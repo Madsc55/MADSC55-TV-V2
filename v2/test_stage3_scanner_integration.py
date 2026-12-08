@@ -54,7 +54,7 @@ class ScannerStage3IntegrationTests(unittest.TestCase):
             def __exit__(self, *args):
                 return False
             def read(self, size):
-                return b"#EXTM3U\n#EXT-X-VERSION:3\n"
+                return b"#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:6\n#EXTINF:6,\nclip.ts\n#EXT-X-ENDLIST\n"
         observed = {"status": "AV_STREAMS_PRESENT", "video": True, "audio": True,
                     "streams": [{"codec_type": "video", "width": 1280, "height": 720},
                                 {"codec_type": "audio", "codec_name": "aac"}]}
@@ -72,7 +72,7 @@ class ScannerStage3IntegrationTests(unittest.TestCase):
             def __exit__(self, *args):
                 return False
             def read(self, size):
-                return b"#EXTM3U\n#EXT-X-VERSION:3\n"
+                return b"#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:6\n#EXTINF:6,\nclip.ts\n#EXT-X-ENDLIST\n"
         observed = {"status": "AV_STREAMS_PRESENT", "video": True, "audio": True,
                     "streams": [{"codec_type": "video", "codec_name": "h264"},
                                 {"codec_type": "audio", "codec_name": "aac"}]}
@@ -89,7 +89,7 @@ class ScannerStage3IntegrationTests(unittest.TestCase):
             def __exit__(self, *args):
                 return False
             def read(self, size):
-                return b"#EXTM3U\n#EXT-X-VERSION:3\n"
+                return b"#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:6\n#EXTINF:6,\nclip.ts\n#EXT-X-ENDLIST\n"
         with patch.object(scanner.urllib.request, "urlopen", return_value=FakeResponse()), patch.object(scanner, "probe", return_value={"status": "VIDEO_ONLY", "video": True, "audio": False}):
             self.assertIsNone(scanner.check_hls(entry, 2))
 
@@ -103,7 +103,7 @@ class ScannerStage3IntegrationTests(unittest.TestCase):
             def __exit__(self, *args):
                 return False
             def read(self, size):
-                return b"#EXTM3U\\n#EXT-X-VERSION:3\\n"
+                return b"#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:6\n#EXTINF:6,\nclip.ts\n#EXT-X-ENDLIST\n"
         observed = {"status": "AV_STREAMS_PRESENT", "video": True, "audio": True,
                     "streams": [{"codec_type": "video", "codec_name": "h264", "width": 1280, "height": 720},
                                 {"codec_type": "audio", "codec_name": "aac"}]}

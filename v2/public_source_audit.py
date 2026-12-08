@@ -9,6 +9,7 @@ import urllib.request
 import urllib.error
 from datetime import datetime, timezone
 from real_ibo_scan import parse_m3u, tr_az, ROOT
+from v2.discover import entries as policy_entries, excluded_claim
 
 MAIN_IBO_READ_ONLY = "https://raw.githubusercontent.com/Madsc55/MADSC55-TV-V2/main/MADSC55_TV_IBO_CALISANLAR_TEST.m3u8"
 
@@ -21,8 +22,9 @@ def inspect(source):
             data = response.read(25_000_001)
         if len(data) > 25_000_000:
             raise ValueError("source exceeds 25MB")
-        entries = list(parse_m3u(data))
-        selected = [x["url"] for x in entries if tr_az(x, source.get("scope", "candidate"))]
+        entries = list(policy_entries(data.decode("utf-8-sig")))
+        selected = [x["url"] for x in entries if not excluded_claim(x)
+                    and tr_az(x, source.get("scope", "candidate"))]
         out.update(status="ok", total=len(entries),
                    tr_az_candidates=len(selected), candidate_urls=selected)
     except (OSError, ValueError, UnicodeError, urllib.error.URLError) as exc:

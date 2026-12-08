@@ -109,11 +109,12 @@ class SixSourceTests(unittest.TestCase):
         index = directory_index([dict(id="A.tr",country="TR",name="A")],
                                 [dict(channel="A.tr",url=u) for u in urls], [])
         adapters = {p:lambda:set(urls) for p in PROVIDERS}
-        with patch("v2.package_a_transaction.mandatory_category_blocks",return_value={checksum(blocked.encode())}), patch("v2.package_a_transaction.optional_owner_blocks",return_value={checksum(deleted.encode())}) as ledger:
+        with patch("v2.package_a_transaction.mandatory_category_blocks",return_value={checksum(blocked.encode())}), patch("v2.package_a_transaction.authenticated_blocks",return_value={checksum(deleted.encode())}) as ledger:
             out, parts, manifest, report = prepare_metadata_discovery(
-                raw,b"fixture",index=index,adapters=adapters,archives={"deleted":b"fixture"},secret="fixture")
-            ledger.assert_called_once_with({"deleted":b"fixture"},"fixture")
-            self.assertEqual(report["added"],1)
+                raw,b"fixture",index=index,adapters=adapters,archives={"deleted":b"fixture", "dedup":b"fixture"},secret="fixture")
+            ledger.assert_called_once_with(b"fixture", b"fixture", "fixture")
+            self.assertEqual(report["added"],0)
+            self.assertEqual(len(report["review_candidates"]),1)
             self.assertTrue(all(row["target_hints"] == 1 for row in report["providers"].values()))
             self.assertEqual(report["live_tests"],0)
             self.assertFalse(report["published"])
@@ -121,7 +122,7 @@ class SixSourceTests(unittest.TestCase):
             new = split_records(out)[1]
             self.assertEqual([r for r in new if key(category(r)) != "yedekler"],old[1:])
             self.assertEqual([record_url(r) for r in new if key(category(r)) == "yedekler"],
-                             ["https://example.invalid/old",good])
+                             ["https://example.invalid/old"])
             self.assertEqual(bytes.fromhex(manifest["header_hex"])+b"".join(parts[e["file"]] for e in manifest["entries"]),out)
             again,_,_,report = prepare_metadata_discovery(out,b"fixture",index=index,adapters=adapters)
             self.assertEqual(again,out)
@@ -164,12 +165,13 @@ class SixSourceTests(unittest.TestCase):
         with patch("v2.package_a_transaction.mandatory_category_blocks", return_value=blocked):
             result, parts, manifest, receipt = prepare_metadata_discovery(
                 raw, b"fixture", index=index, adapters=adapters)
-            self.assertEqual(receipt["added"], 1)
+            self.assertEqual(receipt["added"], 0)
+            self.assertEqual(len(receipt["review_candidates"]), 1)
             self.assertFalse(receipt["published"])
             self.assertEqual(receipt["providers"]["gist"]["error"], "ASSET_HTTP_429")
             self.assertEqual(receipt["providers"]["github"]["invalid_url_rows"], 2)
             self.assertEqual([record_url(r) for r in split_records(result)[1]],
-                             [old, address("good"), address("archive")])
+                             [old, address("archive")])
             self.assertEqual(split_records(result)[1][-1], split_records(raw)[1][-1])
             self.assertEqual(bytes.fromhex(manifest["header_hex"]) + b"".join(
                 parts[e["file"]] for e in manifest["entries"]), result)

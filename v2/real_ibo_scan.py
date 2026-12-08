@@ -18,7 +18,17 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+import sys
+
+# Direct script and legacy Stage 2 imports also need the repository package.
+# Resolve from this file, not from the caller's working directory.
+_REPO_ROOT = str(pathlib.Path(__file__).resolve().parents[1])
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
 from stream_probe import probe, verify_decoded_av
+from v2.shared_url_identity import normalized_url, url_hashes
+from v2.clear_stream_policy import manifest_status
+from v2.discover import entries as policy_entries, excluded_claim, turkish_candidate
 from discovery_34 import identity
 from stage3_identity_recovery import classify_failure, url_sha256
 from stage3_metadata_acceptance import quality_from_probe, category, normalized_identity, epg_match
@@ -74,38 +84,21 @@ def parse_m3u(data):
     text = data.decode('utf-8-sig', 'replace')
     if not text.lstrip().startswith('#EXTM3U'):
         raise ValueError('Not an M3U playlist')
-    pending = None
-    for raw in text.splitlines():
-        line = raw.strip()
-        if line.startswith('#EXTINF:'):
-            name = line.rsplit(',', 1)[-1].strip() or 'Unknown'
-            group = re.search(r'group-title="([^"]*)"', line)
-            tvg = re.search(r'tvg-id="([^"]*)"', line)
-            logo = re.search(r'tvg-logo="([^"]*)"', line)
-            pending = {'name': name, 'group': group.group(1) if group else '',
-                       'tvg_id': tvg.group(1) if tvg else '',
-                       'logo': logo.group(1) if logo else ''}
-        elif line and not line.startswith('#'):
-            if pending and urllib.parse.urlsplit(line).scheme in ('http', 'https'):
-                yield {**pending, 'url': line}
-            pending = None
+    yield from policy_entries(text)
 
 
 def tr_az(entry, scope):
     # Country-level source labels do not prove the individual stream language.
     value = ' '.join(entry[k] for k in ('name', 'group', 'tvg_id')).casefold()
     excluded = ("trt arabi", "trt world", "young turks", "trt (greece)", "trt (venezuela)")
-    if any(x in value for x in excluded):
+    if any(x in value for x in excluded) or excluded_claim(entry):
         return False
-    # TR/AZ scoped lists provide discovery candidates, not language proof.
-    if scope in ('TR', 'AZ'):
-        return True
-    return bool(re.search(r'türk|turk|trt (?:1|2|3|cocuk|çocuk|spor|muzik|müzik|eba)|azer|azər|azərbaycan|azerbaijan|(?:^|[ ._-])(?:tr|az)(?:$|[ ._-])', value))
+    return turkish_candidate(entry, scope)
 
 
 def eligible_entry(entry, scope, worldwide=False):
-    """Apply source scope unless explicit worldwide discovery is selected."""
-    return bool(worldwide) or tr_az(entry, scope)
+    """Worldwide expands the source search, never the TV/language scope."""
+    return tr_az(entry, scope)
 
 
 def public_http_stream_url(url):
@@ -230,16 +223,21 @@ def check_hls(entry, timeout, diagnostics=None):
     if not public_http_stream_url(url):
         return None
     try:
-        req = urllib.request.Request(url, headers={'User-Agent': UA, 'Range': 'bytes=0-4095'})
+        req = urllib.request.Request(url, headers={'User-Agent': UA})
         with urllib.request.urlopen(req, timeout=timeout) as res:
             status = res.status
             if diagnostics is not None:
                 diagnostics['last_http_status'] = status
             content_type = res.headers.get('Content-Type', '').lower()
-            sample = res.read(4096)
+            sample = res.read(65_537)
         hls = (b'#EXTM3U' in sample and (b'#EXT-X-' in sample or
                'mpegurl' in content_type))
-        if status in (200, 206) and hls:
+        clear = status == 200 and len(sample) <= 65_536 and manifest_status(sample) == "CLEAR"
+        if hls and not clear and diagnostics is not None:
+            diagnostics["decode_status"] = "STREAM_CLEAR_NOT_VERIFIED"
+        if hls and clear:
+            if diagnostics is not None:
+                diagnostics["clear_manifest_url_sha256"] = url_sha256(url)
             outcome = probe(url, timeout=timeout)
             if (outcome.get('status') != 'AV_STREAMS_PRESENT'
                     or outcome.get('video') is not True
@@ -493,6 +491,8 @@ def main():
     ap.add_argument('--limit', type=int, default=500)
     ap.add_argument('--worldwide', action='store_true', help='Include all public source entries instead of TR/AZ metadata filtering')
     ap.add_argument('--live', type=pathlib.Path, default=LIVE)
+    ap.add_argument('--deleted-broken-archive', type=pathlib.Path)
+    ap.add_argument('--dedup-archive', type=pathlib.Path)
     args = ap.parse_args()
     if args.stage2_offline_input is not None:
         from stage2_integration import integrate
@@ -518,6 +518,19 @@ def main():
     if args.worldwide:
         from prescan_readiness_gate import require_readiness
         require_readiness()
+    if not (args.deleted_broken_archive and args.dedup_archive):
+        ap.error("Both authenticated exclusion archives are required")
+    from v2.package_a_transaction import authenticated_blocks
+    blocked = authenticated_blocks(args.deleted_broken_archive.read_bytes(),
+                                   args.dedup_archive.read_bytes(),
+                                   os.environ.get("V2_ARCHIVE_PASSPHRASE"))
+    # Reject output aliases before any network access or file writes.
+    protected = (LIVE, args.live, args.deleted_broken_archive, args.dedup_archive)
+    for output in (args.output, args.report, args.inventory):
+        for source in protected:
+            if output.resolve() == source.resolve() or (
+                    output.exists() and source.exists() and output.samefile(source)):
+                ap.error("Discovery output must not overwrite protected inputs")
     # Live mode retains all existing protected-playlist and archive safety gates.
     from secure_archive import backup as encrypt_inventory, decrypt as decrypt_inventory
     if len(os.environ.get('V2_ARCHIVE_PASSPHRASE', '')) < 16:
@@ -554,6 +567,12 @@ def main():
     if len(foreign_entries) != 4768 or len(foreign_urls) != 4768:
         ap.error('Foreign archive integrity failed; expected 4768 unique preserved entries')
     existing = main_urls | foreign_urls
+    known_identities = {normalized_url(url) for url in existing}
+
+    def fresh_url(url):
+        identity = normalized_url(url)
+        return identity is not None and identity not in known_identities and not (url_hashes(url) & blocked)
+
     # A backup is not a fresh discovery simply because it moved to an archive.
     # Preserve this exclusion when comparing the current main playlist.
 
@@ -592,10 +611,11 @@ def main():
             for entry in records:
                 if (eligible_entry(entry, source.get('scope', 'candidate'), args.worldwide)
                         and public_http_stream_url(entry['url'])):
-                    if entry['url'] not in existing:
+                    if fresh_url(entry['url']):
                         found = candidates.get(entry['url'])
                         if found is None:
-                            candidates[entry['url']] = {**entry, 'source_ids': [sid]}
+                            candidates[entry['url']] = {**entry, 'scope': source.get('scope', 'candidate'),
+                                                       'source_ids': [sid]}
                         elif sid not in found['source_ids']:
                             found['source_ids'].append(sid)
         except (OSError, ValueError, UnicodeError, socket.timeout) as exc:
@@ -632,6 +652,8 @@ def main():
             direct_report, existing)
         for item in direct_candidates:
             url = item["url"]
+            if not fresh_url(url) or not eligible_entry(item, "candidate"):
+                continue
             current = candidates.get(url)
             if current is None:
                 candidates[url] = item
@@ -673,7 +695,7 @@ def main():
         args.report.parent.mkdir(parents=True, exist_ok=True)
         early_report = {
             'status': 'INCOMPLETE_SOURCE_FETCH_EARLY',
-            'scan_scope': 'WORLDWIDE_ALL_SOURCE_ENTRIES' if args.worldwide else 'TR_AZ_METADATA_CANDIDATES',
+            'scan_scope': 'WORLDWIDE_TARGET_TV_CANDIDATES' if args.worldwide else 'TARGET_TV_METADATA_CANDIDATES',
             'source_count': eligible_source_count,
             'sources_attempted_including_invalid_discoveries': len(sources),
             'quarantined_invalid_discovery_sources': quarantined_invalid_discovery_sources,
@@ -705,7 +727,8 @@ def main():
                 continue
             record = json.loads(line)
             url = record.get('url')
-            if not isinstance(url, str) or url in existing:
+            if (not fresh_url(url) or excluded_claim(record)
+                    or not eligible_entry(record, record.get("scope", "candidate"))):
                 continue
             parsed = urllib.parse.urlsplit(url)
             if (parsed.scheme not in ('http', 'https') or not parsed.hostname
@@ -726,6 +749,17 @@ def main():
             candidates[url]['url'] = url
             candidates[url]['source_ids'] = historical_source_ids(record)
             recovered_from_archive += 1
+    # Deduplicate the union of provider, resolver and historical records
+    # without changing the exact URL used by authenticated evidence.
+    canonical_candidates = {}
+    for url, row in candidates.items():
+        key = normalized_url(url)
+        current = canonical_candidates.get(key)
+        if current is None:
+            canonical_candidates[key] = row
+        else:
+            current["source_ids"] = list(dict.fromkeys(current["source_ids"] + row["source_ids"]))
+    candidates = {row["url"]: row for row in canonical_candidates.values()}
     # Resume is bound to the exact stream URL, authentic AES ciphertext and a
     # short evidence lifetime. Previous AV proof remains tagged as previous-run
     # evidence; it is never labeled as a new FFmpeg decode in this invocation.
@@ -757,7 +791,8 @@ def main():
         prior = retry_history.get(url)
         if prior is not None and url not in retry_urls:
             previous = prior['result']
-            result = ({**candidate, **previous} if previous is not None else None)
+            clear_bound = prior['diagnostics'].get("clear_manifest_url_sha256") == url_sha256(url)
+            result = ({**candidate, **previous} if previous is not None and clear_bound else None)
             return url, result, prior['diagnostics'], True, prior['checked_at']
         diagnostics = {}
         result = check_hls(candidate, args.timeout, diagnostics)
@@ -893,7 +928,7 @@ def main():
     # Never retain plaintext URL/token inventory in the GitHub working tree.
     # Source outages are reported; a working subset can still be tested.
     # Never modify the protected main playlist.
-    report = {'scan_scope': 'WORLDWIDE_ALL_SOURCE_ENTRIES' if args.worldwide else 'TR_AZ_METADATA_CANDIDATES', 'source_count': eligible_source_count, 'sources_attempted_including_invalid_discoveries': len(sources),
+    report = {'scan_scope': 'WORLDWIDE_TARGET_TV_CANDIDATES' if args.worldwide else 'TARGET_TV_METADATA_CANDIDATES', 'source_count': eligible_source_count, 'sources_attempted_including_invalid_discoveries': len(sources),
               'quarantined_invalid_discovery_sources': quarantined_invalid_discovery_sources,
               'dynamic_source_count': dynamic_count, 'rejected_dynamic_sources': rejected_dynamic_sources, 'integrated_m3u_source_count': integrated_m3u_count, 'rejected_integrated_m3u_sources': rejected_integrated_m3u,
               'resolved_direct_candidate_count': resolved_direct_count, 'rejected_resolved_direct_candidates': rejected_resolved_direct, 'fetched_sources': len(source_counts),

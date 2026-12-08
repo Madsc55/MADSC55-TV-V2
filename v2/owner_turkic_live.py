@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 from v2.stage1_metadata_refresh import fetch,directory_index
 from v2.stage2_unified_runner import publisher_identity
 from v2.owner_metadata_filter import TARGET, eligible_catalogue_channel, target_channel
+from v2.shared_url_identity import normalized_url, url_hashes
 from v2.clear_stream_policy import manifest_status,reject_encrypted_candidates
 from v2.shared_url_safe_probe import bounded_get, SafeFetchError
 from collections import Counter
@@ -25,6 +26,7 @@ def run(raw,locked,output,limit=1, *, six_sources=False):
         raise ValueError('Mandatory exclusions missing')
     blocked=set(locked)
     known={record_url(r) for r in split_records(raw)[1]}
+    known_identities = {normalized_url(url) for url in known}
     channels=json.loads(fetch("https://iptv-org.github.io/api/channels.json",25000000))
     streams=json.loads(fetch("https://iptv-org.github.io/api/streams.json",25000000))
     index=directory_index(channels,streams,[])
@@ -47,7 +49,8 @@ def run(raw,locked,output,limit=1, *, six_sources=False):
         channel = eligible_catalogue_channel(index, url)
         if channel is None or not target_channel(channel):
             continue
-        if url in known or checksum(url.encode()) in blocked or not urlsplit(url).path.lower().endswith(".m3u8"):
+        if (normalized_url(url) in known_identities or url_hashes(url) & blocked
+                or not urlsplit(url).path.lower().endswith(".m3u8")):
             continue
         origin = channel.get("country")
         # This live path remains restricted to target-country publishers.
@@ -92,7 +95,7 @@ def run(raw,locked,output,limit=1, *, six_sources=False):
     proposed,parts,manifest,stats=admit(raw,rows,blocked|rejected,checksum(raw))
     receipt=dict(operation="admit",request="Owner clear Turkish/Turkic discovery to existing YEDEKLER",base_sha256=checksum(raw),result_sha256=checksum(proposed),channels=[])
     materialize(output,(proposed,receipt,parts,manifest))
-    receipt.update(attempted=tried,added=stats["added"],legacy_archive_required=False,mandatory_exclusions=len(blocked),encrypted_rejected=len(rejected),published=False)
+    receipt.update(attempted=tried,added=stats["added"],legacy_archive_required=True,mandatory_exclusions=len(blocked),encrypted_rejected=len(rejected),published=False)
     receipt["main_unchanged"]=True
     receipt["publisher_checks"]=publisher_checks
     receipt["candidate_failures"]=dict(failures)
@@ -106,6 +109,8 @@ def main():
     import os
     p=argparse.ArgumentParser()
     p.add_argument("--locked",type=Path,required=True)
+    p.add_argument("--deleted-broken-archive", type=Path, required=True)
+    p.add_argument("--dedup-archive", type=Path, required=True)
     p.add_argument("--output",type=Path,required=True)
     p.add_argument("--limit",type=int,default=1)
     a=p.parse_args()
@@ -122,6 +127,10 @@ def main():
     if len(quarantine)!=48:
         raise ValueError("Incomplete quarantine")
     blocked.update(checksum(row["url"].encode()) for row in quarantine)
+    from v2.package_a_transaction import authenticated_blocks
+    blocked.update(authenticated_blocks(a.deleted_broken_archive.read_bytes(),
+                                        a.dedup_archive.read_bytes(),
+                                        os.environ.get("V2_ARCHIVE_PASSPHRASE")))
     receipt=run(raw,blocked,a.output,min(3,max(1,a.limit)),six_sources=True)
     if PLAYLIST.read_bytes()!=raw:
         raise ValueError("Canonical playlist changed")

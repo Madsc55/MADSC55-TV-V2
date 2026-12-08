@@ -2,6 +2,7 @@
 import argparse
 import json
 from pathlib import Path
+from v2.shared_url_identity import normalized_url, url_hashes
 from collections import Counter
 from playlist_parts_manager import PLAYLIST, split_records, category, checksum
 from channel_command_engine import record_name, parts_for, bind_git_blob_revision, operate
@@ -66,13 +67,12 @@ def archive_records(path, records, key):
     return entries
 
 def discovery_allowed(candidate, blocked):
-    from hashlib import sha256
     from v2.clear_stream_policy import encrypted
     from v2.owner_metadata_filter import excluded_metadata, valid_stream_url
 
     url = candidate.get("url")
     if (encrypted(candidate) or excluded_metadata(candidate) or not valid_stream_url(url)
-            or sha256(url.encode()).hexdigest() in blocked):
+            or normalized_url(url) is None or url_hashes(url) & blocked):
         return False
     language = candidate.get("language")
     target_speech = isinstance(language, str) and language.strip().casefold() in TARGET_LANGUAGES
@@ -84,7 +84,7 @@ def discovery_allowed(candidate, blocked):
 
 def eligible_new_channel(candidate, blocked, existing_urls):
     from v2.clear_stream_policy import clear_verified
-    if not clear_verified(candidate) or not discovery_allowed(candidate,blocked) or candidate["url"] in existing_urls:
+    if not clear_verified(candidate) or not discovery_allowed(candidate,blocked) or normalized_url(candidate["url"]) in {normalized_url(url) for url in existing_urls}:
         return False
     rounds=candidate.get("rounds",[])
     return len(rounds)==3 and all(any(e.get("full_sample") is True and e.get("video") is True

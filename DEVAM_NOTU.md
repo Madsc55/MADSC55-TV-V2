@@ -1727,3 +1727,11 @@ Pages kaynak adımı: GitHub Pages, GitLab Pages, Codeberg Pages ve Cloudflare P
 ## Bölüm 1 — Ortak kaynak akışının çevrimdışı doğrulaması
 
 Madde 24–25. Yapılandırılmış kataloglardan saklanan yerel M3U dosyaları, ortak aday havuzu ve kaynak kaybı denetiminden aynı komutla geçer. İki kaynaktan gelen eşleşen adayın kökenleri korunur. İkinci kaynak geçersiz HLS içeriğiyle yanıt verdiğinde rapor korunur ve komut hata verir. Bu kontrol kanal araması, oynatma veya üretim kabulü sayılmaz. Tekil yayıncı erişim incelemeleri toplu sistem kontrolünden sonraya bırakıldı.
+
+### 2026-12-08: Paket 1 çevrimdışı koruma, PR #1170
+
+Ana playlist ve YEDEKLER, doğrulanmış silinen/bozuk arşiv ve DEDUP kayıtları, aday kuyruğu ve son ekleme için ortak URL karşılaştırması eklendi. Yol ve sorgu alanları korunur. Yabancı dil, radyo, DRM ve şifre durumu belirsiz kayıtlar son kabulden geçmez. Çevrimdışı regresyon: 421 test; 18.435 ana kayıt ve 22 parça değişmedi. Canlı keşif, otomasyon, yayınlama veya İBO kabulü çalıştırılmadı. Üretim arşiv girdilerinin bağlanması, eski giriş yollarının tam kapsamı ve yalnız eski ham hash olarak saklanan kayıtlar açık. Paket 1 kapatılmadı, Bölüm 2 kilitli.
+
+#1170 ek çevrimdışı kabul: iki eski doğrudan liste yazma komutu kapatıldı. Yeni yayın önerisi iki şifreli arşivin doğrulaması başarısızsa PR açamaz. 425 test geçti; mevcut dedup-readonly-audit dosyaları çakışma raporu, üretim arşivi değildir. Gerçek arşiv kabulü açık.
+
+#1170 Paket 1 ilerleme: dünya kaynağı tarayıcısında kapsam atlama kaldırıldı. Arşivler doğrulanmadan eski tarayıcı ağ kullanamaz. Şifre durumu doğrulanmayan akış ve eski kanıtsız kayıt kabul edilmez. Metadata önerisi artık listeye ekleme üretmez. İki arşiv için SHA-256 ve kimlik doğrulamalı çevrimdışı ön kontrol eklendi. 463 test; 18.435 ana kayıt ve 22 parça değişmedi. İki gerçek üretim arşivinin onaylanmış girdileri yok; çalışma planı 1–12 açık, canlı keşif ve merge yok.

@@ -4,6 +4,7 @@ import argparse
 from collections import defaultdict
 import hashlib
 import json
+import os
 import pathlib
 import re
 import socket
@@ -13,14 +14,14 @@ import urllib.request
 if __package__:
     from .discovery_provider_requests import MAX_ATTEMPTS, REQUEST_ERRORS, retry_delay
     from .identity_metadata import identity_metadata
-    from .owner_metadata_filter import excluded_metadata, flagged, valid_stream_url
-    from .shared_url_identity import label, normalized_url, summarize_shared_urls
+    from .owner_metadata_filter import TARGET, excluded_metadata, flagged, target_channel, valid_stream_url
+    from .shared_url_identity import label, normalized_url, summarize_shared_urls, url_hashes
     from .source_loss_audit import compare
 else:
     from discovery_provider_requests import MAX_ATTEMPTS, REQUEST_ERRORS, retry_delay
     from identity_metadata import identity_metadata
-    from owner_metadata_filter import excluded_metadata, flagged, valid_stream_url
-    from shared_url_identity import label, normalized_url, summarize_shared_urls
+    from owner_metadata_filter import TARGET, excluded_metadata, flagged, target_channel, valid_stream_url
+    from shared_url_identity import label, normalized_url, summarize_shared_urls, url_hashes
     from source_loss_audit import compare
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -53,7 +54,7 @@ def validate_sources(sources):
         parsed = urlsplit(url)
         if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password or parsed.fragment:
             raise ValueError("Unsafe source URL")
-        if item.get("scope", "candidate") not in ("TR", "AZ", "SE", "world", "candidate"):
+        if item.get("scope", "candidate") not in TARGET | {"SE", "world", "candidate"}:
             raise ValueError("Invalid source scope")
         ids.add(sid)
         urls.add(url)
@@ -141,6 +142,9 @@ def entries(data):
                 m = re.search(r'(?<![\w-])' + re.escape(label) + r'="([^"]*)"', match[1])
                 return m.group(1).strip() if m else ""
             pending = {"name": name, "tvg_id": field("tvg-id"), "logo": field("tvg-logo"), "group": field("group-title")}
+            for k, v in (("country", field("tvg-country")), ("language", field("tvg-language"))):
+                if v:
+                    pending[k] = v
             if explicitly_excluded_header(match[1]):
                 pending["policy_excluded"] = True
         elif pending is not None and (directive := PLAYBACK_PROPERTY.match(line)):
@@ -158,7 +162,13 @@ def entries(data):
 
 def turkish_candidate(entry, scope):
     """Conservative Turkish candidate gate; not spoken-language proof."""
-    if scope in ("TR", "AZ"):
+    origin = (entry.get("country") or "").upper()
+    language = entry.get("language")
+    if origin or language:
+        # Explicit row claims override a source's broad geographical label.
+        country = origin or (scope if scope in TARGET else None)
+        return target_channel({"country": country, "language": language})
+    if scope in TARGET:
         # Geographic candidate inclusion only; never proof of Turkish speech.
         return True
     fields = " ".join((entry.get("group", ""), entry.get("tvg_id", ""), entry.get("name", "")))
@@ -190,14 +200,15 @@ def excluded_claim(entry):
     return entry.get("policy_excluded") is True or excluded_metadata({**entry, "categories": entry.get("group", "")})
 
 
-def candidate_pool(source_texts, live_text, scopes):
+def candidate_pool(source_texts, live_text, scopes, *, blocked=frozenset()):
     """One read-only pool; conflicting claims never inherit first-source authority."""
     existing = {normalized_url(e["url"]) for e in entries(live_text)}
     by_url = defaultdict(list)
     for source, content in source_texts:
         for entry in entries(content):
             url = normalized_url(entry["url"])
-            by_url[url].append((source, entry))
+            if url is not None:
+                by_url[url].append((source, entry))
 
     candidates, review = [], []
     for url, claims in by_url.items():
@@ -207,7 +218,7 @@ def candidate_pool(source_texts, live_text, scopes):
         if not target:
             continue
         review.extend({**entry, "source": source} for source, entry in claims)
-        if url in existing:
+        if url in existing or any(url_hashes(entry["url"]) & blocked for _, entry in claims):
             continue
         identities = {(label(entry["name"]), label(entry["tvg_id"]), entry.get("program_number"))
                       for source, entry in claims}
@@ -243,6 +254,8 @@ def discover(source_texts, live_text, scopes):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--offline", action="store_true", help="Do not access external sources")
+    p.add_argument("--deleted-broken-archive", type=pathlib.Path)
+    p.add_argument("--dedup-archive", type=pathlib.Path)
     p.add_argument("--offline-source", action="append", default=[], metavar="ID=PATH",
                    help="Use a saved catalogue in the configured source scope without network access")
     p.add_argument("--offline-report", type=pathlib.Path, help="New output file for local snapshot results")
@@ -275,6 +288,14 @@ def main():
             p.error("--previous-report must be a separate saved baseline, not the current report")
         # Freeze the comparison baseline before reading any sources.
         previous = json.loads(args.previous_report.read_text(encoding="utf-8"))
+    blocked = frozenset()
+    if not args.offline:
+        if not (args.deleted_broken_archive and args.dedup_archive):
+            p.error("Both authenticated exclusion archives are required for online candidates")
+        from v2.package_a_transaction import authenticated_blocks
+        blocked = authenticated_blocks(args.deleted_broken_archive.read_bytes(),
+                                       args.dedup_archive.read_bytes(),
+                                       os.environ.get("V2_ARCHIVE_PASSPHRASE"))
     live = LIVE.read_text(encoding="utf-8-sig")
     sources = json.loads(SOURCES.read_text(encoding="utf-8"))["sources"]
     if DYNAMIC.exists() and not local:
@@ -316,7 +337,7 @@ def main():
             raise SystemExit("Snapshot blocked: source-loss regression requires review")
     if args.snapshot_output and (errors or not loaded):
         raise SystemExit("Snapshot incomplete: no successful full source set; refusing private snapshot output")
-    pool, source_claims = candidate_pool(loaded, live, scopes)
+    pool, source_claims = candidate_pool(loaded, live, scopes, blocked=blocked)
     if args.snapshot_output:
         private = ROOT / "v2/reports/private-playback-snapshot.json"
         private.parent.mkdir(parents=True, exist_ok=True)

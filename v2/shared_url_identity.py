@@ -5,19 +5,40 @@ import hashlib
 from urllib.parse import urlsplit, urlunsplit
 
 
+
 def normalized_url(url):
     if not isinstance(url, str):
         return None
+    url = url.strip()
+    if "\\" in url or any(c.isspace() or ord(c) < 32 or ord(c) == 127 for c in url):
+        return None
     try:
-        parsed = urlsplit(url.strip())
+        parsed = urlsplit(url)
         if parsed.scheme.lower() not in ("http", "https") or not parsed.hostname:
             return None
         # Keep the entire path/query. In particular, token and program query
         # parameters can select different resources and must not be stripped.
-        return urlunsplit((parsed.scheme.lower(), parsed.netloc.lower(),
-                           parsed.path, parsed.query, ""))
+        scheme = parsed.scheme.lower()
+        if parsed.username is not None or parsed.password is not None:
+            return None
+        host = parsed.hostname.lower().rstrip(".")
+        if not host or parsed.port == 0:
+            return None
+        authority = "[" + host + "]" if ":" in host else host
+        if parsed.port is not None and parsed.port != {"http": 80, "https": 443}[scheme]:
+            authority += ":" + str(parsed.port)
+        return urlunsplit((scheme, authority, parsed.path or "/", parsed.query, ""))
     except ValueError:
         return None
+
+
+def url_hashes(url):
+    """Match legacy exact evidence and a normalized URL without changing receipts."""
+    identity = normalized_url(url)
+    if identity is None:
+        return frozenset()
+    return frozenset(hashlib.sha256(value.encode("utf-8")).hexdigest()
+                     for value in (url.strip(), identity))
 
 
 def label(value):
