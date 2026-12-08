@@ -23,7 +23,7 @@ from v2.owner_prefix_live import clear_hls_tree
 from v2.nonforeign_fresh_full import review
 from v2.yedekler_quality_review import get_quality_decoder
 from v2.owner_physical_pr import PLAYLIST, PARTS, AUTH, PART, verify_payloads, preflight_proposal
-from v2.foreign_archive_apply import materialize
+from v2.production_payload_bundle import build_payloads, materialize_bundle, load_bundle
 
 def rights_registry(env):
     raw=env.get("OWNER_APPROVED_DISCOVERY_RIGHTS_JSON","")
@@ -142,7 +142,9 @@ def prepare(root,env):
     raw,rows=collect(root,env,blocked,rights)
     proposal=append_verified(raw,rows,blocked)
     if proposal:
-        materialize(temp/"package7-proposal",proposal)
+        result,receipt,_,_=proposal
+        files=build_payloads(raw,result,receipt,expected_parts=22)
+        materialize_bundle(temp/"package7-proposal",files,checksum(raw),expected_parts=22)
 
 def publish(root,env):
     require_owner_context(env,json.loads((root/"v2/tasks/state.json").read_text()))
@@ -152,11 +154,8 @@ def publish(root,env):
     base=env["GITHUB_SHA"]
     if not re.fullmatch(r"[a-f0-9]{40}",base) or not re.fullmatch(r"[0-9]+",env["GITHUB_RUN_ID"]):
         raise ValueError("Invalid dispatch revision")
-    payloads={p.relative_to(out).as_posix():p.read_bytes() for p in out.rglob("*") if p.is_file()}
-    if any(p not in {PLAYLIST,AUTH,PARTS+"manifest.json"} and not PART.fullmatch(p) for p in payloads):
-        raise ValueError("Unexpected proposal path")
     expected=checksum((root/PLAYLIST).read_bytes())
-    verify_payloads(payloads,expected)
+    payloads=load_bundle(out,expected,expected_parts=22)
     preflight_proposal(base,expected,payloads,repo_root=root)
     def cmd(*args):
         return subprocess.check_output(args,cwd=root,stderr=subprocess.PIPE,timeout=120).decode().strip()
