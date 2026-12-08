@@ -819,3 +819,104 @@ Code integration and offline fixtures submitted; exact-head CI and individual te
 | 60 | 6 | ✅ Kod & CI Tamamlandı | #1192 | 48153416756 | 48153416748 |
 | 61 | 6 | ✅ Kod & CI Tamamlandı | #1192 | 48153416756 | 48153416748 |
 | 62 | 6 | ✅ Kod & CI Tamamlandı | #1192 | 48153416756 | 48153416748 |
+
+
+## OWNER — 89 madde + dört issue kanıt ayrımı (toplu kurulum)
+
+Her madde için `kod_kaniti`, `test_kaniti`, `uretim_kaniti`, `kabul_kaniti` alanları state.json içindeki `owner_system_first_plan_20261208.items` ve `issue_evidence` altında tutulur. Boş değer bağımsız kanıtın bu kayıtta kurulmadığını belirtir; eski kanıtlar ve durumlar korunur. Paket CI geçmişi tekil teknik kabul değildir. #880, #693, #853, #905 aynı dört alanla izlenir. Kanal araması, yayın ve mevcut kanal testi, playlist/arşiv yazımı, saatlik otomasyon ve Bölüm 2 kapalı; EPG iptal. Yeni PR testleri doğrulanmadan PASS kaydedilmez.
+
+| Madde | kod_kaniti | test_kaniti | uretim_kaniti | kabul_kaniti |
+|---|---|---|---|---|
+| 1 | state.json | state.json (kapsamlı değil) | — | — |
+| 2 | state.json | state.json (kapsamlı değil) | — | — |
+| 3 | state.json | state.json (kapsamlı değil) | — | — |
+| 4 | state.json | state.json (kapsamlı değil) | — | — |
+| 5 | state.json | state.json (kapsamlı değil) | — | — |
+| 6 | state.json | state.json (kapsamlı değil) | — | — |
+| 7 | state.json | state.json (kapsamlı değil) | — | — |
+| 8 | state.json | state.json (kapsamlı değil) | — | — |
+| 9 | state.json | state.json (kapsamlı değil) | — | — |
+| 10 | state.json | state.json (kapsamlı değil) | — | — |
+| 11 | state.json | state.json (kapsamlı değil) | — | — |
+| 12 | state.json | state.json (kapsamlı değil) | — | — |
+| 13 | state.json | state.json (kapsamlı değil) | — | — |
+| 14 | state.json | state.json (kapsamlı değil) | — | — |
+| 15 | state.json | state.json (kapsamlı değil) | — | — |
+| 16 | state.json | state.json (kapsamlı değil) | — | — |
+| 17 | state.json | state.json (kapsamlı değil) | — | — |
+| 18 | state.json | state.json (kapsamlı değil) | — | — |
+| 19 | state.json | state.json (kapsamlı değil) | — | — |
+| 20 | state.json | state.json (kapsamlı değil) | — | — |
+| 21 | state.json | state.json (kapsamlı değil) | — | — |
+| 22 | state.json | state.json (kapsamlı değil) | — | — |
+| 23 | state.json | state.json (kapsamlı değil) | — | — |
+| 24 | state.json | state.json (kapsamlı değil) | — | — |
+| 25 | state.json | state.json (kapsamlı değil) | — | — |
+| 26 | state.json | state.json (kapsamlı değil) | — | — |
+| 27 | state.json | state.json (kapsamlı değil) | — | — |
+| 28 | state.json | state.json (kapsamlı değil) | — | — |
+| 29 | state.json | state.json (kapsamlı değil) | — | — |
+| 30 | state.json | state.json (kapsamlı değil) | — | — |
+| 31 | state.json | state.json (kapsamlı değil) | — | — |
+| 32 | state.json | state.json (kapsamlı değil) | — | — |
+| 33 | state.json | state.json (kapsamlı değil) | — | — |
+| 34 | state.json | state.json (kapsamlı değil) | — | — |
+| 35 | state.json | state.json (kapsamlı değil) | — | — |
+| 36 | state.json | state.json (kapsamlı değil) | — | — |
+| 37 | state.json | state.json (kapsamlı değil) | — | — |
+| 38 | state.json | state.json (kapsamlı değil) | — | — |
+| 39 | state.json | state.json (kapsamlı değil) | — | — |
+| 40 | state.json | state.json (kapsamlı değil) | — | — |
+| 41 | state.json | state.json (kapsamlı değil) | — | — |
+| 42 | state.json | state.json (kapsamlı değil) | — | — |
+| 43 | state.json | state.json (kapsamlı değil) | — | — |
+| 44 | state.json | state.json (kapsamlı değil) | — | — |
+| 45 | state.json | state.json (kapsamlı değil) | — | — |
+| 46 | state.json | state.json (kapsamlı değil) | — | — |
+| 47 | state.json | state.json (kapsamlı değil) | — | — |
+| 48 | state.json | state.json (kapsamlı değil) | — | — |
+| 49 | state.json | state.json (kapsamlı değil) | — | — |
+| 50 | state.json | state.json (kapsamlı değil) | — | — |
+| 51 | state.json | state.json (kapsamlı değil) | — | — |
+| 52 | state.json | state.json (kapsamlı değil) | — | — |
+| 53 | state.json | state.json (kapsamlı değil) | — | — |
+| 54 | state.json | state.json (kapsamlı değil) | — | — |
+| 55 | state.json | state.json (kapsamlı değil) | — | — |
+| 56 | state.json | state.json (kapsamlı değil) | — | — |
+| 57 | state.json | state.json (kapsamlı değil) | — | — |
+| 58 | state.json | state.json (kapsamlı değil) | — | — |
+| 59 | state.json | state.json (kapsamlı değil) | — | — |
+| 60 | state.json | state.json (kapsamlı değil) | — | — |
+| 61 | state.json | state.json (kapsamlı değil) | — | — |
+| 62 | state.json | state.json (kapsamlı değil) | — | — |
+| 63 | state.json | — | — | — |
+| 64 | state.json | — | — | — |
+| 65 | state.json | — | — | — |
+| 66 | state.json | — | — | — |
+| 67 | state.json | — | — | — |
+| 68 | state.json | — | — | — |
+| 69 | state.json | — | — | — |
+| 70 | state.json | — | — | — |
+| 71 | state.json | — | — | — |
+| 72 | state.json | — | — | — |
+| 73 | state.json | — | — | — |
+| 74 | state.json | — | — | — |
+| 75 | state.json | — | — | — |
+| 76 | state.json | — | — | — |
+| 77 | state.json | — | — | — |
+| 78 | state.json | — | — | — |
+| 79 | state.json | — | — | — |
+| 80 | state.json | — | — | — |
+| 81 | state.json | — | — | — |
+| 82 | state.json | — | — | — |
+| 83 | state.json | — | — | — |
+| 84 | state.json | — | — | — |
+| 85 | state.json | — | — | — |
+| 86 | state.json | — | — | — |
+| 87 | state.json | — | — | — |
+| 88 | state.json | — | — | — |
+| 89 | state.json | — | — | — |
+| #880 | — | state.json (kapsamlı değil) | — | — |
+| #693 | state.json | — | — | — |
+| #853 | — | — | — | — |
+| #905 | state.json | — | — | — |

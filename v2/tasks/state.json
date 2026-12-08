@@ -61,7 +61,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Offline URL normalization and exclusion regressions; complete legacy paths and external archive inputs open",
+          "pr": 1170,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48048617868,
+          "security_gate_run": 48048618033
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 2,
@@ -81,7 +93,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Offline URL normalization and exclusion regressions; complete legacy paths and external archive inputs open",
+          "pr": 1170,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48048617868,
+          "security_gate_run": 48048618033
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 3,
@@ -101,7 +125,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Offline URL normalization and exclusion regressions; complete legacy paths and external archive inputs open",
+          "pr": 1170,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48048617868,
+          "security_gate_run": 48048618033
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 4,
@@ -121,7 +157,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Offline URL normalization and exclusion regressions; complete legacy paths and external archive inputs open",
+          "pr": 1170,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48048617868,
+          "security_gate_run": 48048618033
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 5,
@@ -141,7 +189,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Offline URL normalization and exclusion regressions; complete legacy paths and external archive inputs open",
+          "pr": 1170,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48048617868,
+          "security_gate_run": 48048618033
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 6,
@@ -161,7 +221,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Offline URL normalization and exclusion regressions; complete legacy paths and external archive inputs open",
+          "pr": 1170,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48048617868,
+          "security_gate_run": 48048618033
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 7,
@@ -181,7 +253,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Offline URL normalization and exclusion regressions; complete legacy paths and external archive inputs open",
+          "pr": 1170,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48048617868,
+          "security_gate_run": 48048618033
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 8,
@@ -201,7 +285,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Offline URL normalization and exclusion regressions; complete legacy paths and external archive inputs open",
+          "pr": 1170,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48048617868,
+          "security_gate_run": 48048618033
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 9,
@@ -221,7 +317,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Offline URL normalization and exclusion regressions; complete legacy paths and external archive inputs open",
+          "pr": 1170,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48048617868,
+          "security_gate_run": 48048618033
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 10,
@@ -241,7 +349,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Offline URL normalization and exclusion regressions; complete legacy paths and external archive inputs open",
+          "pr": 1170,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48048617868,
+          "security_gate_run": 48048618033
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 11,
@@ -261,7 +381,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Offline URL normalization and exclusion regressions; complete legacy paths and external archive inputs open",
+          "pr": 1170,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48048617868,
+          "security_gate_run": 48048618033
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 12,
@@ -281,7 +413,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Offline URL normalization and exclusion regressions; complete legacy paths and external archive inputs open",
+          "pr": 1170,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48048617868,
+          "security_gate_run": 48048618033
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 13,
@@ -301,7 +445,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Configured catalogue connector contracts; provider-specific search acceptance open",
+          "pr": 1171,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48051044956,
+          "security_gate_run": 48051044915
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 14,
@@ -321,7 +477,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Configured catalogue connector contracts; provider-specific search acceptance open",
+          "pr": 1171,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48051044956,
+          "security_gate_run": 48051044915
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 15,
@@ -341,7 +509,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Configured catalogue connector contracts; provider-specific search acceptance open",
+          "pr": 1171,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48051044956,
+          "security_gate_run": 48051044915
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 16,
@@ -361,7 +541,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Configured catalogue connector contracts; provider-specific search acceptance open",
+          "pr": 1171,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48051044956,
+          "security_gate_run": 48051044915
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 17,
@@ -381,7 +573,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Configured catalogue connector contracts; provider-specific search acceptance open",
+          "pr": 1171,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48051044956,
+          "security_gate_run": 48051044915
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 18,
@@ -401,7 +605,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Configured catalogue connector contracts; provider-specific search acceptance open",
+          "pr": 1171,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48051044956,
+          "security_gate_run": 48051044915
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 19,
@@ -421,7 +637,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Configured catalogue connector contracts; provider-specific search acceptance open",
+          "pr": 1171,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48051044956,
+          "security_gate_run": 48051044915
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 20,
@@ -441,7 +669,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Configured catalogue connector contracts; provider-specific search acceptance open",
+          "pr": 1171,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48051044956,
+          "security_gate_run": 48051044915
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 21,
@@ -461,7 +701,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Configured catalogue connector contracts; provider-specific search acceptance open",
+          "pr": 1171,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48051044956,
+          "security_gate_run": 48051044915
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 22,
@@ -481,7 +733,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Configured catalogue connector contracts; provider-specific search acceptance open",
+          "pr": 1171,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48051044956,
+          "security_gate_run": 48051044915
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 23,
@@ -501,7 +765,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Configured catalogue connector contracts; provider-specific search acceptance open",
+          "pr": 1171,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48051044956,
+          "security_gate_run": 48051044915
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 24,
@@ -521,7 +797,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Configured catalogue connector contracts; provider-specific search acceptance open",
+          "pr": 1171,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48051044956,
+          "security_gate_run": 48051044915
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 25,
@@ -541,7 +829,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Configured catalogue connector contracts; provider-specific search acceptance open",
+          "pr": 1171,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48051044956,
+          "security_gate_run": 48051044915
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 26,
@@ -561,7 +861,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Configured catalogue connector contracts; provider-specific search acceptance open",
+          "pr": 1171,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48051044956,
+          "security_gate_run": 48051044915
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 27,
@@ -581,7 +893,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Configured catalogue connector contracts; provider-specific search acceptance open",
+          "pr": 1171,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48051044956,
+          "security_gate_run": 48051044915
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 28,
@@ -601,7 +925,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Common catalogue engine and encrypted checkpoint; all routes and publisher/distribution acceptance open",
+          "pr": 1172,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48052857385,
+          "security_gate_run": 48052857327
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 29,
@@ -621,7 +957,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Common catalogue engine and encrypted checkpoint; all routes and publisher/distribution acceptance open",
+          "pr": 1172,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48052857385,
+          "security_gate_run": 48052857327
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 30,
@@ -641,7 +989,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Common catalogue engine and encrypted checkpoint; all routes and publisher/distribution acceptance open",
+          "pr": 1172,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48052857385,
+          "security_gate_run": 48052857327
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 31,
@@ -661,7 +1021,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Common catalogue engine and encrypted checkpoint; all routes and publisher/distribution acceptance open",
+          "pr": 1172,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48052857385,
+          "security_gate_run": 48052857327
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 32,
@@ -681,7 +1053,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Common catalogue engine and encrypted checkpoint; all routes and publisher/distribution acceptance open",
+          "pr": 1172,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48052857385,
+          "security_gate_run": 48052857327
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 33,
@@ -701,7 +1085,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Common catalogue engine and encrypted checkpoint; all routes and publisher/distribution acceptance open",
+          "pr": 1172,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48052857385,
+          "security_gate_run": 48052857327
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 34,
@@ -721,7 +1117,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Common catalogue engine and encrypted checkpoint; all routes and publisher/distribution acceptance open",
+          "pr": 1172,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48052857385,
+          "security_gate_run": 48052857327
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 35,
@@ -741,7 +1149,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Common catalogue engine and encrypted checkpoint; all routes and publisher/distribution acceptance open",
+          "pr": 1172,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48052857385,
+          "security_gate_run": 48052857327
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 36,
@@ -761,7 +1181,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Common catalogue engine and encrypted checkpoint; all routes and publisher/distribution acceptance open",
+          "pr": 1172,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48052857385,
+          "security_gate_run": 48052857327
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 37,
@@ -781,7 +1213,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Common catalogue engine and encrypted checkpoint; all routes and publisher/distribution acceptance open",
+          "pr": 1172,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48052857385,
+          "security_gate_run": 48052857327
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 38,
@@ -801,7 +1245,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "OWNER command and verified logo preparation; live command and logo discovery acceptance open",
+          "pr": 1173,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48055844050,
+          "security_gate_run": 48055844047
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 39,
@@ -821,7 +1277,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "OWNER command and verified logo preparation; live command and logo discovery acceptance open",
+          "pr": 1173,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48055844050,
+          "security_gate_run": 48055844047
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 40,
@@ -841,7 +1309,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "OWNER command and verified logo preparation; live command and logo discovery acceptance open",
+          "pr": 1173,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48055844050,
+          "security_gate_run": 48055844047
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 41,
@@ -861,7 +1341,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "OWNER command and verified logo preparation; live command and logo discovery acceptance open",
+          "pr": 1173,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48055844050,
+          "security_gate_run": 48055844047
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 42,
@@ -881,7 +1373,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "OWNER command and verified logo preparation; live command and logo discovery acceptance open",
+          "pr": 1173,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48055844050,
+          "security_gate_run": 48055844047
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 43,
@@ -901,7 +1405,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "OWNER command and verified logo preparation; live command and logo discovery acceptance open",
+          "pr": 1173,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48055844050,
+          "security_gate_run": 48055844047
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 44,
@@ -921,7 +1437,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "OWNER command and verified logo preparation; live command and logo discovery acceptance open",
+          "pr": 1173,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48055844050,
+          "security_gate_run": 48055844047
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 45,
@@ -941,7 +1469,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "OWNER command and verified logo preparation; live command and logo discovery acceptance open",
+          "pr": 1173,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48055844050,
+          "security_gate_run": 48055844047
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 46,
@@ -961,7 +1501,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Independent restore contracts and IBO review; external restore/device/history acceptance open",
+          "pr": 1174,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48056767699,
+          "security_gate_run": 48056767663
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 47,
@@ -981,7 +1533,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Independent restore contracts and IBO review; external restore/device/history acceptance open",
+          "pr": 1174,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48056767699,
+          "security_gate_run": 48056767663
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 48,
@@ -1001,7 +1565,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Independent restore contracts and IBO review; external restore/device/history acceptance open",
+          "pr": 1174,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48056767699,
+          "security_gate_run": 48056767663
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 49,
@@ -1021,7 +1597,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Independent restore contracts and IBO review; external restore/device/history acceptance open",
+          "pr": 1174,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48056767699,
+          "security_gate_run": 48056767663
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 50,
@@ -1041,7 +1629,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Independent restore contracts and IBO review; external restore/device/history acceptance open",
+          "pr": 1174,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48056767699,
+          "security_gate_run": 48056767663
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 51,
@@ -1061,7 +1661,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Independent restore contracts and IBO review; external restore/device/history acceptance open",
+          "pr": 1174,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48056767699,
+          "security_gate_run": 48056767663
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 52,
@@ -1081,7 +1693,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Independent restore contracts and IBO review; external restore/device/history acceptance open",
+          "pr": 1174,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48056767699,
+          "security_gate_run": 48056767663
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 53,
@@ -1101,7 +1725,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Independent restore contracts and IBO review; external restore/device/history acceptance open",
+          "pr": 1174,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48056767699,
+          "security_gate_run": 48056767663
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 54,
@@ -1121,7 +1757,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Independent restore contracts and IBO review; external restore/device/history acceptance open",
+          "pr": 1174,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48056767699,
+          "security_gate_run": 48056767663
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 55,
@@ -1141,7 +1789,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Independent restore contracts and IBO review; external restore/device/history acceptance open",
+          "pr": 1174,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48056767699,
+          "security_gate_run": 48056767663
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 56,
@@ -1160,7 +1820,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Offline setup security gate, recovery verification and ledger evidence review; exact-head CI and merge readback pending",
+          "pr": null,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48153416756,
+          "security_gate_run": 48153416748
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 57,
@@ -1179,7 +1851,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Offline setup security gate, recovery verification and ledger evidence review; exact-head CI and merge readback pending",
+          "pr": null,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48153416756,
+          "security_gate_run": 48153416748
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 58,
@@ -1198,7 +1882,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Offline setup security gate, recovery verification and ledger evidence review; exact-head CI and merge readback pending",
+          "pr": null,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48153416756,
+          "security_gate_run": 48153416748
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 59,
@@ -1217,7 +1913,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Offline setup security gate, recovery verification and ledger evidence review; exact-head CI and merge readback pending",
+          "pr": null,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48153416756,
+          "security_gate_run": 48153416748
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 60,
@@ -1236,7 +1944,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Offline setup security gate, recovery verification and ledger evidence review; exact-head CI and merge readback pending",
+          "pr": null,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48153416756,
+          "security_gate_run": 48153416748
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 61,
@@ -1255,7 +1975,19 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Offline setup security gate, recovery verification and ledger evidence review; exact-head CI and merge readback pending",
+          "pr": null,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48153416756,
+          "security_gate_run": 48153416748
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 62,
@@ -1274,169 +2006,397 @@
             1194,
             1195
           ]
-        }
+        },
+        "kod_kaniti": {
+          "scope": "Offline setup security gate, recovery verification and ledger evidence review; exact-head CI and merge readback pending",
+          "pr": null,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": {
+          "scope": "historical package-level only",
+          "offline_ci_run": 48153416756,
+          "security_gate_run": 48153416748
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 63,
         "package": 7,
         "title": "TR/KKTC tam keşif",
-        "status": "locked"
+        "status": "locked",
+        "kod_kaniti": {
+          "scope": "locked; preparation only",
+          "pr": null,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": null,
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 64,
         "package": 7,
         "title": "AZ/TM/KZ/UZ/KG tam keşif",
-        "status": "locked"
+        "status": "locked",
+        "kod_kaniti": {
+          "scope": "locked; preparation only",
+          "pr": null,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": null,
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 65,
         "package": 7,
         "title": "Avrupa Türk diasporası",
-        "status": "locked"
+        "status": "locked",
+        "kod_kaniti": {
+          "scope": "locked; preparation only",
+          "pr": null,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": null,
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 66,
         "package": 7,
         "title": "Dünya Türk diasporası",
-        "status": "locked"
+        "status": "locked",
+        "kod_kaniti": {
+          "scope": "locked; preparation only",
+          "pr": null,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": null,
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 67,
         "package": 7,
         "title": "Yabancı isimli Türkçe TV kimliği",
-        "status": "locked"
+        "status": "locked",
+        "kod_kaniti": {
+          "scope": "locked; preparation only",
+          "pr": null,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": null,
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 68,
         "package": 7,
         "title": "Tam yetkili kaynak kapsamı ve eksiklerin yeniden değerlendirilmesi",
-        "status": "locked"
+        "status": "locked",
+        "kod_kaniti": {
+          "scope": "locked; preparation only",
+          "pr": null,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": null,
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 69,
         "package": 7,
         "title": "Yeni uygun yetkili URL fiziksel kabul",
-        "status": "locked"
+        "status": "locked",
+        "kod_kaniti": {
+          "scope": "locked; preparation only",
+          "pr": null,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": null,
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 70,
         "package": 8,
         "title": "Bağımsız görüntü ve ses",
-        "status": "locked"
+        "status": "locked",
+        "kod_kaniti": {
+          "scope": "locked; preparation only",
+          "pr": null,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": null,
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 71,
         "package": 8,
         "title": "Siyah ekran/donma/kesinti/AV uyumu",
-        "status": "locked"
+        "status": "locked",
+        "kod_kaniti": {
+          "scope": "locked; preparation only",
+          "pr": null,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": null,
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 72,
         "package": 8,
         "title": "HLS/DASH/FFmpeg canlı kabul",
-        "status": "locked"
+        "status": "locked",
+        "kod_kaniti": {
+          "scope": "locked; preparation only",
+          "pr": null,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": null,
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 73,
         "package": 8,
         "title": "Üç tur gerektiğinde retry",
-        "status": "locked"
+        "status": "locked",
+        "kod_kaniti": {
+          "scope": "locked; preparation only",
+          "pr": null,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": null,
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 74,
         "package": 8,
         "title": "Yanlış kanal/TV dışı içerik",
-        "status": "locked"
+        "status": "locked",
+        "kod_kaniti": {
+          "scope": "locked; preparation only",
+          "pr": null,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": null,
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 75,
         "package": 8,
         "title": "ASR",
-        "status": "locked"
+        "status": "locked",
+        "kod_kaniti": {
+          "scope": "locked; preparation only",
+          "pr": null,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": null,
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 76,
         "package": 8,
         "title": "OCR",
-        "status": "locked"
+        "status": "locked",
+        "kod_kaniti": {
+          "scope": "locked; preparation only",
+          "pr": null,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": null,
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 77,
         "package": 8,
         "title": "WebVTT/altyazı",
-        "status": "locked"
+        "status": "locked",
+        "kod_kaniti": {
+          "scope": "locked; preparation only",
+          "pr": null,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": null,
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 78,
         "package": 8,
         "title": "Çözünürlük/bitrate/FPS/açılış/kalite",
-        "status": "locked"
+        "status": "locked",
+        "kod_kaniti": {
+          "scope": "locked; preparation only",
+          "pr": null,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": null,
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 79,
         "package": 8,
         "title": "Ölçülmüş kalite etiketi",
-        "status": "locked"
+        "status": "locked",
+        "kod_kaniti": {
+          "scope": "locked; preparation only",
+          "pr": null,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": null,
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 80,
         "package": 8,
         "title": "En iyi yayın seçimi ve alternatif koruma",
-        "status": "locked"
+        "status": "locked",
+        "kod_kaniti": {
+          "scope": "locked; preparation only",
+          "pr": null,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": null,
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 81,
         "package": 8,
         "title": "Tekil kayıt ve mükerrer ayrımı",
-        "status": "locked"
+        "status": "locked",
+        "kod_kaniti": {
+          "scope": "locked; preparation only",
+          "pr": null,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": null,
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 82,
         "package": 8,
         "title": "Benzersiz alternatif İBO kimliği",
-        "status": "locked"
+        "status": "locked",
+        "kod_kaniti": {
+          "scope": "locked; preparation only",
+          "pr": null,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": null,
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 83,
         "package": 8,
         "title": "Kesin bozukların kanıtlı arşivi",
-        "status": "locked"
+        "status": "locked",
+        "kod_kaniti": {
+          "scope": "locked; preparation only",
+          "pr": null,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": null,
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 84,
         "package": 8,
         "title": "Yetkili YouTube relay/yenileme",
-        "status": "locked"
+        "status": "locked",
+        "kod_kaniti": {
+          "scope": "locked; preparation only",
+          "pr": null,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": null,
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 85,
         "package": 9,
         "title": "Gerçek İBO AV/favori cihaz kabulü",
-        "status": "locked"
+        "status": "locked",
+        "kod_kaniti": {
+          "scope": "locked; preparation only",
+          "pr": null,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": null,
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 86,
         "package": 9,
         "title": "Gerçek kanıtlı paket cihaz/bütünlük kabulü",
-        "status": "locked"
+        "status": "locked",
+        "kod_kaniti": {
+          "scope": "locked; preparation only",
+          "pr": null,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": null,
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 87,
         "package": 9,
         "title": "Saatlik sağlık/kalite üretim kabulü",
-        "status": "locked"
+        "status": "locked",
+        "kod_kaniti": {
+          "scope": "locked; preparation only",
+          "pr": null,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": null,
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 88,
         "package": 9,
         "title": "Kesinti ve bağımsız restore uçtan uca",
-        "status": "locked"
+        "status": "locked",
+        "kod_kaniti": {
+          "scope": "locked; preparation only",
+          "pr": null,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": null,
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       },
       {
         "id": 89,
         "package": 9,
         "title": "Issue #905 gerçek nihai kabul",
-        "status": "locked"
+        "status": "locked",
+        "kod_kaniti": {
+          "scope": "locked; preparation only",
+          "pr": null,
+          "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a"
+        },
+        "test_kaniti": null,
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
       }
     ],
     "owner_section1_administratively_accepted": true,
@@ -1821,6 +2781,47 @@
         "Historical hash reconciliation and external archive acceptance remain unverified",
         "Item-specific independent technical evidence and ledger merge readback not certified"
       ]
+    },
+    "issue_evidence": {
+      "#880": {
+        "kod_kaniti": null,
+        "test_kaniti": {
+          "scope": "historical readback only",
+          "reference": "v2/reports/historical-lock-readback-20261207.json"
+        },
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
+      },
+      "#693": {
+        "kod_kaniti": {
+          "scope": "device visibility audit infrastructure",
+          "reference": "v2/ibo_import_visibility_audit.py"
+        },
+        "test_kaniti": null,
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
+      },
+      "#853": {
+        "kod_kaniti": null,
+        "test_kaniti": null,
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
+      },
+      "#905": {
+        "kod_kaniti": {
+          "scope": "evidence template only",
+          "reference": "v2/tasks/ISSUE_905_FINAL_EVIDENCE_TEMPLATE.md"
+        },
+        "test_kaniti": null,
+        "uretim_kaniti": null,
+        "kabul_kaniti": null
+      }
+    },
+    "bulk_evidence_schema": {
+      "baseline": "eb99b8860a86faba41d4e6e3ae15700ed685c08a",
+      "scope": "1–37 offline continuation; no status upgrades",
+      "null_means": "not independently established in this evidence register",
+      "hold": "No discovery, media scan, playlist/archive mutation, scheduler, section 2 or EPG."
     }
   },
   "section1_880_historical_lock_readback_20261207": {
