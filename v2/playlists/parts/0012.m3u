@@ -470,7 +470,7 @@ http://176.65.153.40:6002/play/a013/index.m3u8
 https://edge.taksimbilisim.com/caytv/bant1/playlist.m3u8
 #EXTINF:-1 tvg-id="CayTV.tr@SD" tvg-name="CAY TV 720P" tvg-logo="https://i.imgur.com/ndupxwu.png" group-title="🗂️ YEDEKLER (1371)",CAY TV 720P HD
 https://edge1.socialsmart.tv/caytv/bant1/playlist.m3u8
-#EXTINF:-1 group-title="🗂️ YEDEKLER (1371)" x-av-status="UNVERIFIED",CBC SPORT
+#EXTINF:-1 tvg-name="CBC SPORT" group-title="🗂️ YEDEKLER (1371)" x-av-status="UNVERIFIED",CBC SPORT
 https://cbcsports-live.lg.mncdn.com/cbcsports_live/cbcsports/playlist.m3u8
 #EXTINF:-1 tvg-id="CekmekoyTV.tr@SD" group-title="🗂️ YEDEKLER (1371)",CEKMEKÖY TV (1080P)
 https://cdn-cekmekoybeltv.yayin.com.tr/cekmekoybeltv/cekmekoybeltv_1080p/playlist.m3u8
@@ -2712,11 +2712,11 @@ https://nord.ayakkabiparti.lol/viasathistory/index.m3u8
 http://str2.iptvhd.ru:8080/viva_plus/index.m3u8
 #EXTINF:-1 tvg-logo="https://i.ibb.co/mHt7rQf/Tryerel.png" group-title="🗂️ YEDEKLER (1371)",VİYANA TV
 http://nrttn172.kesintisizyayin.com:29010/nrttn/nrttn/playlist.m3u8
-#EXTINF:-1 tvg-id="VTV.tr@SD" tvg-logo="https://www.vtv.net.tr/uploads/logo/sitelogo_4.jpg" group-title="🗂️ YEDEKLER (1371)" referrer="https://www.vtv.net.tr/",V TV (720P)
+#EXTINF:-1 tvg-name="V TV (720P)" tvg-id="VTV.tr@SD" tvg-logo="https://www.vtv.net.tr/uploads/logo/sitelogo_4.jpg" group-title="🗂️ YEDEKLER (1371)" referrer="https://www.vtv.net.tr/",V TV (720P)
 https://serdar.tiviplayer.com/player/m3u8/65aae71c9b93f0965aaed3a92660d98b/65aae71c9b93f0965aaed3a92660d98b.m3u8
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1371)",VUSLAT TV
 https://live.artidijitalmedya.com/artidijital_vuslattv/vuslattv/playlist.m3u8
-#EXTINF:-1 group-title="🗂️ YEDEKLER (1371)" x-av-status="UNVERIFIED",XEZER TV
+#EXTINF:-1 tvg-name="XEZER TV" group-title="🗂️ YEDEKLER (1371)" x-av-status="UNVERIFIED",XEZER TV
 https://xezer.tvstream.az/hls/stream/index.m3u8
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1371)" tvg-logo="https://upload.wikimedia.org/wikipedia/en/9/97/X%C9%99z%C9%99r_TV_Logo.png",XEZER TV (720P)
 https://www.xezerxeber.az/stream/index.m3u8
