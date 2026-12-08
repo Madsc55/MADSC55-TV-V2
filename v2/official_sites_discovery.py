@@ -112,6 +112,10 @@ def discover_target_sites(read=read_directory):
 
 
 def main():
+    from v2.package7_manual_discovery import require_owner_context
+    import os
+    from pathlib import Path
+    require_owner_context(os.environ, json.loads((Path(__file__).resolve().parent / "tasks/state.json").read_text(encoding="utf-8")))
     parser = argparse.ArgumentParser()
     parser.add_argument("--worldwide", action="store_true",
                         help="Include Turkish-language diaspora stations (already enabled)")
