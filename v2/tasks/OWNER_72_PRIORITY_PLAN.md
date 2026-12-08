@@ -41,3 +41,10 @@ Aynı sonuca hizmet eden açık PR’ların yalnızca güncel, kapsam içi deği
 Aynı paket içindeki bağımsız eksikler ortak dalda toplanır; tek toplu PR hedeflenir. İki zorunlu kontrol aynı head üzerinde PASS vermeden merge yok. MAIN üzerindeki merge sonrası kontroller de doğrulanır. Erişim engeli kanıtla kaydedilir; kısıt aşılmaz. Geçici engeller diğer bağımsız kurulum işlerini durdurmaz. Eski durum kayıtları tarihsel kanıt olarak kalır; bu plan sıralama açısından güncel OWNER emridir.
 
 Kanal araması ve medya istekleri kurulum tamamlanmadan başlatılmaz. Yalnız Türk/Türkî/diaspora Türkçe kapsam; genel IPTV sorgusu yok, hedefli Türk IPTV/TR IPTV/IPTV TR/Türkiye M3U/M3U8 sorguları korunur. Yabancı/radyo/şifreli/DRM hariç. Tek ana playlist, YEDEKLER sonu, Türk kanalı logosu zorunlu. Mevcut otomasyon korunur; yeni zamanlanmış otomasyon yok. Bölüm 2 kilidi korunur. Kurulum, bağlantı kabulü ve yayın kabulü ayrı kaydedilir.
+
+
+## OWNER — 8 Aralık 2026 sistem öncelikli yeni çalışma sırası
+
+2026-12-08 OWNER: önce sistem kurulumu; kanal taşıma, günlük YEDEKLER düzenleme, gerçek kanal araması ve medya testleri durur. Bölüm 2 ayrı açık emir olmadan başlamaz. EPG ve EPG amaçlı TVG-ID iptal. Mevcut playlist ve arşivler değişmez. 89 çalışma kalemi eski 72/60/63/34 numaralarının yerine yeni bir yürütme kırılımıdır, tarihsel kimlikler ve kanıtlar korunur; tamamlanan alt işler tekrarlanmaz. Kaynakların tam canlı kanal kabulü ikinci bölümde; kurulumda nötr kaynak bağlantısı, fixture ve offline test. Mevcut ortak URL'li kayıtlar silinmez; yeni keşifte normalize edilmiş aynı URL yasak. Farklı path/query korunur, fragment yok sayılır. Arşivlerin doğrulanmış tüm URL indeksleri olmadan ekleme yok. Yalnız yetkili açık Türk/Türkî/diaspora TV; radyo/yabancı/DRM yok. İki zorunlu kapı aynı head PASS olmadan merge yok. Yeni cron yok. #905 yalnız gerçek nihai kabul ile kapanır.
+
+Açık işlerin güncel 89 kalemlik listesi: [OWNER_SYSTEM_FIRST_PLAN_20261208.md](OWNER_SYSTEM_FIRST_PLAN_20261208.md). Önce 1–62, sonra ayrı açık emirle 63–89. Bu yalnız plan kaydıdır; yeni teknik kabul veya kanal değişikliği değildir.

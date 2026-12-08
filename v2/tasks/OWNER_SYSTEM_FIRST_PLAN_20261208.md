@@ -1,0 +1,125 @@
+# OWNER — Sistem öncelikli açık işler (2026-12-08)
+
+2026-12-08 OWNER: önce sistem kurulumu; kanal taşıma, günlük YEDEKLER düzenleme, gerçek kanal araması ve medya testleri durur. Bölüm 2 ayrı açık emir olmadan başlamaz. EPG ve EPG amaçlı TVG-ID iptal. Mevcut playlist ve arşivler değişmez. 89 çalışma kalemi eski 72/60/63/34 numaralarının yerine yeni bir yürütme kırılımıdır, tarihsel kimlikler ve kanıtlar korunur; tamamlanan alt işler tekrarlanmaz. Kaynakların tam canlı kanal kabulü ikinci bölümde; kurulumda nötr kaynak bağlantısı, fixture ve offline test. Mevcut ortak URL'li kayıtlar silinmez; yeni keşifte normalize edilmiş aynı URL yasak. Farklı path/query korunur, fragment yok sayılır. Arşivlerin doğrulanmış tüm URL indeksleri olmadan ekleme yok. Yalnız yetkili açık Türk/Türkî/diaspora TV; radyo/yabancı/DRM yok. İki zorunlu kapı aynı head PASS olmadan merge yok. Yeni cron yok. #905 yalnız gerçek nihai kabul ile kapanır.
+
+## Paket 1 — Kesin keşif filtreleri
+
+- [ ] 1. Ortak URL normalizasyonu
+- [ ] 2. Ana liste URL tekrar engeli
+- [ ] 3. YEDEKLER URL tekrar engeli
+- [ ] 4. DELETED_BROKEN_ARCHIVE tüm URL engeli
+- [ ] 5. DEDUP_ARCHIVE tüm URL engeli
+- [ ] 6. Aday havuzunda tekil URL
+- [ ] 7. Yalnız gerçekten farklı yayın adresi alternatifleri
+- [ ] 8. Yabancı kanal keşfini tüm motorlarda kapat
+- [ ] 9. Radyo ve yalnız ses elemesi
+- [ ] 10. DRM/şifreli ret, bilinmeyen şifre kesin kabul değil
+- [ ] 11. TR/KKTC/Türkî/diaspora ortak kimlik filtresi
+- [ ] 12. Tüm keşif ve yazma yollarında zorunlu kontrol; arşiv yoksa fail closed
+
+## Paket 2 — Kaynaklar
+
+- [ ] 13. GitHub/Gist tam entegrasyon kabulü
+- [ ] 14. GitLab/Snippets yetkili API kabulü
+- [ ] 15. Codeberg 429 ve erişim
+- [ ] 16. Gitea/Forgejo/Codefloe/NotABug/Disroot
+- [ ] 17. Bitbucket/SourceForge/SourceHut
+- [ ] 18. Hugging Face/GitFlic/GitVerse/Framagit/GitGud/Launchpad; Pagure emekli kaynak durum yönetimi
+- [ ] 19. Gitee/Internet Archive
+- [ ] 20. GitHub/GitLab/Codeberg/Cloudflare Pages
+- [ ] 21. Pastebin/Rentry/Dpaste
+- [ ] 22. Raw GitHub/GitHubusercontent/jsDelivr/Statically
+- [ ] 23. Brave ve onaylı arama API'leri
+- [ ] 24. Resmî YouTube altyapısı
+- [ ] 25. Resmî TV erişim ve kimlik
+- [ ] 26. Hedefli canlı TV/IPTV/M3U/M3U8 siteleri
+- [ ] 27. IPTV-ORG/Free-TV/Legal-IPTV/SphinxRoot
+
+## Paket 3 — Ortak motor
+
+- [ ] 28. Tek komut ortak keşif
+- [ ] 29. Kaynak ve dağıtım yetkisi
+- [ ] 30. Güncellik, köken, yayıncı kimliği
+- [ ] 31. 403/404/429/503/DNS/timeout yönetimi
+- [ ] 32. Kaynak kaybı ve eksik tarama koruması
+- [ ] 33. Sınırlı retry/resume
+- [ ] 34. Tek aday snapshot
+- [ ] 35. Kalıcı karar hafızası entegrasyonu
+- [ ] 36. Yetkili otomatik ekleme ve fiziksel yayın zinciri hazırlığı
+- [ ] 37. Saatlik üretim kabulü hazırlığı; zamanlama kapalı
+
+## Paket 4 — OWNER ve metadata
+
+- [ ] 38. Kanal komutlarının kalan üretim kabulü
+- [ ] 39. Ad/URL/logo/sıra komut entegrasyonu
+- [ ] 40. Kategori oluşturma/sıralama/gizleme
+- [ ] 41. Kategori kaldırma ve kayıpsız restore altyapısı
+- [ ] 42. Sıra/aralık komut doğrulaması
+- [ ] 43. Sohbet OWNER komut zinciri
+- [ ] 44. Zorunlu hedef kanal logo motoru
+- [ ] 45. Yeni kanal ad standardı
+
+## Paket 5 — Arşiv ve İBO
+
+- [ ] 46. DELETED_BROKEN_ARCHIVE bağımsız restore
+- [ ] 47. DEDUP_ARCHIVE bağımsız restore
+- [ ] 48. Şifreli özel kanal kasası bağımsız restore
+- [ ] 49. AWS S3 gerçek yedek/restore kabulü
+- [ ] 50. Tarihsel kimlik/karar hafızası/eksik hash mutabakatı
+- [ ] 51. Kayıpsız arşiv ve restore garantisi
+- [ ] 52. İBO #693 görünürlük/önbellek/sayaç
+- [ ] 53. İBO favori çakışma altyapısı
+- [ ] 54. 1000/2000/2500 paket altyapısı kalan kabul
+- [ ] 55. Eski sistem/V2 tarihsel kanıt farkı mutabakatı
+
+## Paket 6 — Kurulum güvenliği
+
+- [ ] 56. Ortak filtre/arşiv regresyonu
+- [ ] 57. HLS/DASH/FFmpeg ağ izolasyonu altyapısı
+- [ ] 58. Yetkisiz yazma/hatalı aday/mükerrer işlem engeli
+- [ ] 59. Rollback ve güvenli toparlanma
+- [ ] 60. Yeni zincirde tek playlist/parts bütünlüğü
+- [ ] 61. Toplu PR, iki kapı ve merge sonrası dosya doğrulama
+- [ ] 62. Üç görev defterinde gerçek kanıtla kurulum kapanışı
+
+## Paket 7 — Gerçek keşif (KİLİTLİ)
+
+- [ ] 63. TR/KKTC tam keşif
+- [ ] 64. AZ/TM/KZ/UZ/KG tam keşif
+- [ ] 65. Avrupa Türk diasporası
+- [ ] 66. Dünya Türk diasporası
+- [ ] 67. Yabancı isimli Türkçe TV kimliği
+- [ ] 68. Tam yetkili kaynak kapsamı ve eksiklerin yeniden değerlendirilmesi
+- [ ] 69. Yeni uygun yetkili URL fiziksel kabul
+
+## Paket 8 — Gerçek AV/dil/kalite (KİLİTLİ)
+
+- [ ] 70. Bağımsız görüntü ve ses
+- [ ] 71. Siyah ekran/donma/kesinti/AV uyumu
+- [ ] 72. HLS/DASH/FFmpeg canlı kabul
+- [ ] 73. Üç tur gerektiğinde retry
+- [ ] 74. Yanlış kanal/TV dışı içerik
+- [ ] 75. ASR
+- [ ] 76. OCR
+- [ ] 77. WebVTT/altyazı
+- [ ] 78. Çözünürlük/bitrate/FPS/açılış/kalite
+- [ ] 79. Ölçülmüş kalite etiketi
+- [ ] 80. En iyi yayın seçimi ve alternatif koruma
+- [ ] 81. Tekil kayıt ve mükerrer ayrımı
+- [ ] 82. Benzersiz alternatif İBO kimliği
+- [ ] 83. Kesin bozukların kanıtlı arşivi
+- [ ] 84. Yetkili YouTube relay/yenileme
+
+## Paket 9 — Nihai kabul (KİLİTLİ)
+
+- [ ] 85. Gerçek İBO AV/favori cihaz kabulü
+- [ ] 86. Gerçek kanıtlı paket cihaz/bütünlük kabulü
+- [ ] 87. Saatlik sağlık/kalite üretim kabulü
+- [ ] 88. Kesinti ve bağımsız restore uçtan uca
+- [ ] 89. Issue #905 gerçek nihai kabul
+
+## Kanıt sınırları
+
+- 7 Aralık görev kayıtları ve güncel keşif kodu esas alındı. Eski kayıtlar idari/offline/canlı kabul ayrımıyla korunur.
+- GitLab yetkili Snippets kabulü, Codeberg 429, GitFlic 403, GitVerse token, paste kaynakları ve gerçek cihaz/harici restore eksikleri açık. GS TV/KANAL D2 fiziksel taşıma kabulü ayrı beklemede; sistem kurulumu sırasında uygulanmaz.
+- DEVAM_NOTU.md tam içerik okuması kesilme uyarısı içerdiğinden dosya üzerine yazılmayacak; bu yeni dosya ve state/remaining bağlantısı devir kaydıdır.
