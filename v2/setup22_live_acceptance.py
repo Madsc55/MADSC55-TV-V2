@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ITEMS = tuple(range(13,28)) + (46,47,48,49,52,53,54)
 FIXED = {
     13: ("github-api",), 14: ("gitlab-runner-diagnostic",), 15: ("codeberg-repository",),
-    16: ("gitea-repository",), 17: ("bitbucket-python-diagnostic",),
+    16: ("gitea-repository","gitea-version-diagnostic"), 17: ("bitbucket-python-diagnostic",),
     18: ("hugging-face-api","launchpad-ubuntu-identity"),
     19: ("gitee","internet-archive"),
     27: ("iptv-org","free-tv","legal-iptv","sphinxroot-iptv"),
