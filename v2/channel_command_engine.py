@@ -331,6 +331,37 @@ def operate(data, command, statuses=None):
     if command.get("expected_sha256") != checksum(data):
         raise ValueError("Playlist SHA changed; refuse stale operation")
     action = command.get("action")
+    if "uppercase_backup_names" in command:
+        if (action != "recount" or command["uppercase_backup_names"] is not True
+                or command.get("owner_override") is not True
+                or command.get("request") != "OWNER_DIRECT_COMMAND: YEDEKLER kategorisindeki 1374 kanalın tamamını BÜYÜK HARF yap ve gereksiz boşlukları temizle."
+                or set(command) != {"action", "uppercase_backup_names", "owner_override",
+                                    "request", "expected_git_blob_sha", "expected_sha256"}):
+            raise ValueError("Exact owner authorization required for backup uppercase cleanup")
+        header, records = split_records(data)
+        selected, updated = [], []
+        for record in records:
+            if key(category(record)) != key("YEDEKLER"):
+                updated.append(record)
+                continue
+            if category(record) != "🗂️ YEDEKLER (1374)":
+                raise ValueError("Unexpected backup category label")
+            head, sep, tail = record.partition(b"\n")
+            meta, comma, title = head.rpartition(b",")
+            if not comma or not sep:
+                raise ValueError("Malformed backup record")
+            name = title.decode("utf-8").strip()
+            if not name:
+                raise ValueError("Empty backup display name")
+            selected.append(name)
+            cleaned = " ".join(name.split()).upper().encode("utf-8")
+            updated.append(meta + comma + cleaned + sep + tail)
+        if len(selected) != 1374:
+            raise ValueError("Unexpected backup inventory")
+        return header + b"".join(updated), dict(statuses or {}), {
+            "action": action, "selected": selected,
+            "before_total": len(records), "after_total": len(updated), "deleted": 0,
+        }
     # Existing records may be added to a category by relocation. External
     # streams must use the existing evidence-gated ingestion path.
     if action in {"add", "restore"}:
