@@ -73,5 +73,43 @@ class PackageFourTests(unittest.TestCase):
             with self.subTest(action=action):
                 self.assertEqual(parse_command(command,"a"*64)["action"],action)
 
+    def test_exact_selector_revision_and_bounds(self):
+        from v2.block2_owner_integration import bind_exact_selectors
+        from v2.playlist_parts_manager import checksum
+        raw=b'#EXTM3U\n#EXTINF:-1 group-title="A (1)",One\nhttps://example.invalid/a\n#EXTINF:-1 group-title="B (1)",Two\nhttps://example.invalid/b\n'
+        good=parse_command('"A" kategorisinin 1. sırasındaki kanalı "B" kategorisinin sonuna taşı',checksum(raw))
+        self.assertEqual(bind_exact_selectors(raw,good),good)
+        with self.assertRaises(ValueError):
+            bind_exact_selectors(raw,dict(good,expected_sha256="a"*64))
+        bad=parse_command('"A" kategorisinin 1. sırasındaki kanalı 2. sıraya taşı',checksum(raw))
+        with self.assertRaises(ValueError):
+            bind_exact_selectors(raw,bad)
+
+    def test_category_delta_exact_roundtrip(self):
+        from v2.block2_category_archive import transform
+        from v2.package_a_transaction import verify_category_delta
+        from v2.playlist_parts_manager import checksum
+        raw=b'#EXTM3U\n#EXTINF:-1 group-title="A (1)",One\nhttps://example.invalid/a\n#EXTINF:-1 group-title="B (1)",Two\nhttps://example.invalid/b\n#EXTINF:-1 group-title="C (1)",Three\nhttps://example.invalid/c\n'
+        secret="offline-category-roundtrip-fixture"
+        hide=parse_command('"B" kategorisini gizle',checksum(raw))
+        result,_,_,archive=transform(raw,hide,secret)
+        verify_category_delta(raw,result,hide,secret,None,archive)
+        restore=parse_command('"B" kategorisini geri yükle',checksum(result))
+        restored,_,_,after=transform(result,restore,secret,archive)
+        verify_category_delta(result,restored,restore,secret,archive,after)
+        self.assertEqual(restored,raw)
+        with self.assertRaises(ValueError):
+            verify_category_delta(result,restored.replace(b"Three",b"Wrong"),restore,secret,archive,after)
+
+    def test_bound_chat_requires_confirmation_before_submit(self):
+        from v2.package4_owner_metadata import prepare_bound_chat_command
+        command='"A" kategorisini gizle'
+        with patch("v2.package4_owner_metadata.prepare_chat_command") as call:
+            with self.assertRaises(ValueError):
+                prepare_bound_chat_command(None,command,"a"*64,b"",[],"","fixture",submit=True)
+            call.assert_not_called()
+            prepare_bound_chat_command(None,command,"a"*64,b"",[],"","fixture")
+            self.assertFalse(call.call_args.kwargs["submit"])
+
 if __name__ == "__main__":
     unittest.main()
