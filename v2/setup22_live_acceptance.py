@@ -142,6 +142,23 @@ def local_encrypted(root, name, digest, limit=64*1024*1024):
             os.close(fd)
     return found
 
+def secret_archive_evidence(tmp,kind,env):
+    import base64
+    from v2.package5_archive_ibo import MAX_BYTES
+    if kind not in ("DELETED_BROKEN_ARCHIVE","DEDUP_ARCHIVE"):
+        raise ValueError("Unsupported archive")
+    if missing(env,(kind+"_B64",kind+"_SHA256","V2_ARCHIVE_PASSPHRASE")):
+        raise ValueError("Missing encrypted archive configuration")
+    encoded=env[kind+"_B64"]
+    digest=env[kind+"_SHA256"]
+    if len(encoded)>4*((MAX_BYTES+2)//3) or not re.fullmatch(r"[a-f0-9]{64}",digest):
+        raise ValueError("Invalid archive bound or digest")
+    blob=base64.b64decode(encoded,validate=True)
+    receipt=restore_independent(kind,blob,tmp/(kind+".enc"),digest,env["V2_ARCHIVE_PASSPHRASE"])
+    return {"secret_archive_verified":True,"isolated_restore":receipt["isolated_restore_verified"],
+            "external_storage_verified":False,"archive_source":"GITHUB_SECRETS"}
+
+
 def local_archive_evidence(root,tmp,kind,env):
     digest=env.get(kind+"_SHA256","")
     secret=env.get("V2_ARCHIVE_PASSPHRASE","")
@@ -193,6 +210,18 @@ def run(root, env):
     with tempfile.TemporaryDirectory(prefix="setup22-") as directory:
         tmp=Path(directory)
         for item,kind in ((46,"DELETED_BROKEN_ARCHIVE"),(47,"DEDUP_ARCHIVE")):
+            secret_absent=missing(env,(kind+"_B64",kind+"_SHA256","V2_ARCHIVE_PASSPHRASE"))
+            if secret_absent:
+                rows[item]["missing_secret_configuration"]=secret_absent
+            else:
+                try:
+                    with tempfile.TemporaryDirectory(prefix="secret-archive-",dir=tmp) as local:
+                        evidence=secret_archive_evidence(Path(local),kind,env)
+                    rows[item].update(evidence,status="PARTIAL",reason="GitHub Secrets restore verified; external storage acceptance pending")
+                except Exception as error:
+                    rows[item]["secret_diagnostic"]=diagnostic(error)
+                    # A configured but invalid primary source cannot be masked by a fallback.
+                    continue
             absent=missing(env,ARCHIVE_KEYS+(kind+"_SHA256",kind+"_S3_VERSION_ID"))
             if absent:
                 rows[item]["missing_configuration"]=absent
@@ -205,7 +234,7 @@ def run(root, env):
                     digest=env[kind+"_SHA256"]
                     blob=pinned_object(client,bucket,prefix+"/"+kind+"/"+digest+".enc",env[kind+"_S3_VERSION_ID"],digest)
                     receipt=restore_independent(kind,blob,tmp/(kind+".enc"),digest,env["V2_ARCHIVE_PASSPHRASE"])
-                    rows[item]={"status":"VERIFIED","isolated_restore":receipt["isolated_restore_verified"]}
+                    rows[item].update(status="VERIFIED",isolated_restore=receipt["isolated_restore_verified"],versioned_s3_readback_verified=True,external_storage_verified=True,reason="Versioned S3 restore verified")
                 except Exception as error:
                     rows[item]["diagnostic"]=diagnostic(error)
         rows[49]={"status":"PARTIAL" if all(rows[i]["status"]=="VERIFIED" for i in (46,47)) else "BLOCKED",
@@ -240,7 +269,7 @@ def run(root, env):
             rows[48]["diagnostic"]=diagnostic(error)
         # A local cryptographic restore is useful evidence, not S3/provider proof.
         for item,kind in ((46,"DELETED_BROKEN_ARCHIVE"),(47,"DEDUP_ARCHIVE"),(48,"AUTHORIZED_TURKISH_VAULT")):
-            if rows[item]["status"]=="VERIFIED":
+            if rows[item]["status"]=="VERIFIED" or rows[item].get("secret_archive_verified") or rows[item].get("secret_diagnostic"):
                 continue
             try:
                 with tempfile.TemporaryDirectory(prefix="local-archive-",dir=tmp) as local:

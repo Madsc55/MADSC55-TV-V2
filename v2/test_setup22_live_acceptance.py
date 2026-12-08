@@ -120,3 +120,26 @@ class Setup22Tests(unittest.TestCase):
             (root/"v2"/name).symlink_to(root/name)
             with self.assertRaises(ValueError):
                 local_encrypted(root,name,digest)
+
+    def test_primary_secret_archive_strict_decode_and_restore(self):
+        import base64
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from v2.setup22_live_acceptance import secret_archive_evidence
+        kind="DEDUP_ARCHIVE"
+        blob=b"encrypted fixture"
+        env={kind+"_B64":base64.b64encode(blob).decode(),
+             kind+"_SHA256":hashlib.sha256(blob).hexdigest(),
+             "V2_ARCHIVE_PASSPHRASE":"fixture-key"}
+        with TemporaryDirectory() as directory:
+            tmp=Path(directory)
+            with patch("v2.setup22_live_acceptance.restore_independent",
+                       return_value={"isolated_restore_verified":True}) as restore:
+                result=secret_archive_evidence(tmp,kind,env)
+                restore.assert_called_once_with(kind,blob,tmp/(kind+".enc"),env[kind+"_SHA256"],"fixture-key")
+                self.assertTrue(result["secret_archive_verified"])
+                self.assertFalse(result["external_storage_verified"])
+                for bad in ("", "invalid!"):
+                    with self.assertRaises(ValueError):
+                        secret_archive_evidence(tmp,kind,dict(env,DEDUP_ARCHIVE_B64=bad))
