@@ -1,0 +1,329 @@
+"""Package 2 reviewed source routing. Metadata only; explicit release required.
+
+No automatic provider search, media request, playlist write or scheduler.
+Unknown provider APIs are not guessed; reviewed direct catalogue paths remain usable.
+"""
+import json
+import re
+import time
+from urllib.parse import urlsplit, urlencode
+from urllib.error import HTTPError
+from v2.package2_connectors import registry, allowed_source, read_catalogue, approved_catalogue_hints
+from v2.private_source_clients import provider_search, api_read, required, QUERIES
+from v2.package_a_transaction import authenticated_blocks
+from v2.discover import parse_inventory
+from v2.discovery_provider_requests import http_error_details, provider_rate_limited, retry_not_before
+from v2.package7_manual_discovery import require_owner_context
+
+SEARCH = {
+    "github":"github", "gitlab":"gitlab", "codeberg":"codeberg", "brave-search":"brave",
+}
+# Known API-compatible implementations only, fixed HTTPS endpoints.
+FORGES = {
+    "gitea":("https://gitea.com/api/v1/repos/search","GITEA_READ_API_TOKEN"),
+    "disroot":("https://git.disroot.org/api/v1/repos/search","DISROOT_READ_API_TOKEN"),
+    "forgejo":(None,"FORGEJO_READ_API_TOKEN"),
+}
+GITLAB = {
+    "framagit":("https://framagit.org/api/v4/projects","FRAMAGIT_READ_API_TOKEN"),
+    "gitgud":("https://gitgud.io/api/v4/projects","GITGUD_READ_API_TOKEN"),
+}
+DIRECT_ONLY = frozenset({
+    "gist","gitlab-snippets","codefloe","notabug","bitbucket","sourceforge","sourcehut",
+    "hugging-face","gitflic","gitverse","launchpad","gitee","internet-archive",
+    "github-pages","gitlab-pages","codeberg-pages","cloudflare-pages",
+    "pastebin","rentry","dpaste","github-raw","githubusercontent","jsdelivr","statically",
+    "google-custom-search","official-broadcasters","other-authorized-tv-directories",
+    "iptv-org","free-tv","legal-iptv","sphinxroot-iptv","onureroz-catalogue",
+})
+INSTANCE = frozenset({"forgejo","searxng","official-broadcasters","other-authorized-tv-directories"})
+
+def approved_instance(provider, env):
+    if provider not in INSTANCE:
+        raise ValueError("Provider has fixed origin")
+    value=required(env,"V2_"+provider.upper().replace("-","_")+"_ORIGIN")
+    p=urlsplit(value)
+    if (p.scheme!="https" or not p.hostname or p.username is not None or p.password is not None
+            or p.port not in (None,443) or p.path not in ("","/") or p.query or p.fragment
+            or not re.fullmatch(r"[a-z0-9][a-z0-9.-]*",p.hostname)
+            or any(c.isspace() or c=="\\" for c in value)):
+        raise ValueError("Invalid reviewed instance origin")
+    return "https://"+p.hostname
+
+def capability_plan():
+    """Pure inventory: a configured URL does not imply a functioning search API."""
+    result={}
+    for provider,row in registry().items():
+        if row["mode"]=="retired":
+            mode="RETIRED"
+        elif provider in SEARCH or provider in FORGES or provider in GITLAB or provider in {"youtube","searxng"}:
+            mode="SCOPED_API"
+        elif provider in DIRECT_ONLY:
+            mode="REVIEWED_CATALOGUE_ONLY"
+        else:
+            raise ValueError("Unclassified provider")
+        result[provider]={"item":row["item"],"mode":mode,"instance_required":provider in INSTANCE,
+                          "live_verified":False}
+    return result
+
+def _json_read(endpoint, params, headers, read):
+    raw=read(endpoint+"?"+urlencode(params),headers)
+    if not isinstance(raw,bytes) or not 0<len(raw)<=2_000_000:
+        raise ValueError("Invalid API response bytes")
+    return json.loads(raw)
+
+def _token(env,key):
+    token=required(env,key)
+    if len(token)>4096:
+        raise ValueError("Oversized API token")
+    return token
+
+def _rows(rows, predicate):
+    if not isinstance(rows,list) or len(rows)>100 or any(not isinstance(row,dict) for row in rows):
+        raise ValueError("Invalid result shape")
+    return [row for row in rows if predicate(row)]
+
+def search_metadata(provider,query,env,state,*,cooldowns,clock=time.time,read=api_read):
+    require_owner_context(env,state)
+    if query not in QUERIES:
+        raise ValueError("Unapproved target query")
+    plan=capability_plan()
+    if provider not in plan or plan[provider]["mode"]!="SCOPED_API":
+        raise ValueError("No reviewed search API")
+    deadline=cooldowns.get(provider,0)
+    if type(deadline) is not int or deadline<0:
+        raise ValueError("Invalid cooldown")
+    if deadline>clock():
+        return {"status":"COOLDOWN_ACTIVE","rows":[]}
+    try:
+        if provider in SEARCH:
+            rows=provider_search(SEARCH[provider],query,env,read=read)
+        elif provider in FORGES:
+            endpoint,key=FORGES[provider]
+            endpoint=endpoint or approved_instance(provider,env)+"/api/v1/repos/search"
+            doc=_json_read(endpoint,{"q":query,"limit":50},{"Authorization":"token "+_token(env,key)},read)
+            if doc.get("ok") is not True:
+                raise ValueError("Incomplete forge response")
+            rows=_rows(doc["data"],lambda r:r.get("private") is False and r.get("archived") is False)
+        elif provider in GITLAB:
+            endpoint,key=GITLAB[provider]
+            doc=_json_read(endpoint,{"search":query,"visibility":"public","per_page":50},{"PRIVATE-TOKEN":_token(env,key)},read)
+            rows=_rows(doc,lambda r:r.get("visibility")=="public" and r.get("archived") is False)
+        elif provider=="youtube":
+            # Official channel identities only, never extract stream addresses.
+            key=_token(env,"YOUTUBE_DATA_API_KEY")
+            doc=_json_read("https://www.googleapis.com/youtube/v3/search",
+                           {"part":"snippet","type":"channel","q":query,"maxResults":50,"key":key},{},read)
+            rows=_rows(doc["items"],lambda r:isinstance(r.get("id"),dict)
+                       and r["id"].get("kind")=="youtube#channel"
+                       and bool(re.fullmatch(r"UC[A-Za-z0-9_-]{22}",str(r["id"].get("channelId","")))))
+        else:
+            endpoint=approved_instance(provider,env)+"/search"
+            doc=_json_read(endpoint,{"q":query,"format":"json"},{},read)
+            rows=_rows(doc["results"],lambda r:isinstance(r.get("url"),str)
+                       and urlsplit(r["url"]).scheme=="https")
+    except HTTPError as exc:
+        details=http_error_details(exc)
+        if provider_rate_limited(details):
+            cooldowns[provider]=retry_not_before(details,now=int(clock()))
+            return {"status":"RATE_LIMITED","rows":[]}
+        return {"status":"HTTP_"+str(exc.code),"rows":[]}
+    # Metadata from any API is not a trusted catalogue or stream.
+    return {"status":"METADATA_PAGE_ONLY","rows":rows,"channel_acceptance":False,
+            "publication_allowed":False,"pagination_complete":False}
+
+def configured_candidates(provider,url,scope,raw,backup_raw,*,deleted,dedup,secret,env,state,cooldowns,reader=None):
+    """Single reviewed catalogue route, mandatory inputs before any network I/O."""
+    require_owner_context(env,state)
+    blocked=authenticated_blocks(deleted,dedup,secret)
+    if not isinstance(raw,bytes) or not isinstance(backup_raw,bytes):
+        raise ValueError("Both playlist inventories required")
+    live=raw.decode("utf-8-sig")
+    backup=backup_raw.decode("utf-8-sig")
+    parse_inventory(live)
+    parse_inventory(backup)
+    if not allowed_source(provider,url):
+        raise ValueError("Approved catalogue required")
+    text,_=read_catalogue(provider,url,cooldowns=cooldowns,reader=reader)
+    return approved_catalogue_hints(provider,url,text,live,scope,blocked,backup_text=backup)
+
+
+# Fixed provider endpoints; never follow a provider-supplied next URL.
+MAX_PAGES=10
+PAGE_SIZE=50
+EXTRA_APIS={
+    "gitee":("https://gitee.com/api/v5/search/repositories","GITEE_READ_API_TOKEN","access_token"),
+    "hugging-face":("https://huggingface.co/api/datasets","HUGGING_FACE_READ_API_TOKEN","bearer"),
+    "internet-archive":("https://archive.org/advancedsearch.php",None,None),
+    "gist":("https://api.github.com/gists/public","GITHUB_READ_API_TOKEN","bearer"),
+}
+def paginated_metadata(provider,query,env,state,*,cooldowns,max_pages=MAX_PAGES,clock=time.time,read=api_read):
+    """Bounded, scoped metadata pages; partial results never certify coverage."""
+    require_owner_context(env,state)
+    if query not in QUERIES or type(max_pages) is not int or not 1<=max_pages<=MAX_PAGES:
+        raise ValueError("Invalid query or page budget")
+    if provider not in {"github","gitlab","codeberg","youtube","brave-search",*FORGES,*GITLAB,*EXTRA_APIS}:
+        raise ValueError("No reviewed pagination contract")
+    until=cooldowns.get(provider,0)
+    if type(until) is not int or until<0:
+        raise ValueError("Invalid cooldown")
+    if until>clock():
+        return {"status":"COOLDOWN_ACTIVE","rows":[],"pagination_complete":False}
+    headers={}
+    params={}
+    kind=provider
+    if provider=="github":
+        endpoint="https://api.github.com/search/repositories"
+        headers["Authorization"]="Bearer "+_token(env,"GITHUB_READ_API_TOKEN")
+        params={"q":query,"per_page":PAGE_SIZE}
+    elif provider in {"gitlab",*GITLAB}:
+        endpoint,key=GITLAB.get(provider,("https://gitlab.com/api/v4/projects","GITLAB_READ_API_TOKEN"))
+        headers["PRIVATE-TOKEN"]=_token(env,key)
+        params={"search":query,"visibility":"public","per_page":PAGE_SIZE}
+        kind="gitlab"
+    elif provider in {"codeberg",*FORGES}:
+        endpoint,key=FORGES.get(provider,("https://codeberg.org/api/v1/repos/search","CODEBERG_READ_API_TOKEN"))
+        endpoint=endpoint or approved_instance(provider,env)+"/api/v1/repos/search"
+        headers["Authorization"]="token "+_token(env,key)
+        params={"q":query,"limit":PAGE_SIZE}
+        kind="forge"
+    elif provider=="youtube":
+        endpoint="https://www.googleapis.com/youtube/v3/search"
+        # API key in header, never URL or error receipts.
+        headers["X-Goog-Api-Key"]=_token(env,"YOUTUBE_DATA_API_KEY")
+        params={"part":"snippet","type":"channel","q":query,"maxResults":PAGE_SIZE}
+    elif provider=="brave-search":
+        endpoint="https://api.search.brave.com/res/v1/web/search"
+        headers["X-Subscription-Token"]=_token(env,"BRAVE_SEARCH_API_KEY")
+        params={"q":query,"count":20}
+    else:
+        endpoint,key,auth=EXTRA_APIS[provider]
+        if key and env.get(key):
+            token=_token(env,key)
+            if auth=="bearer":
+                headers["Authorization"]="Bearer "+token
+            else:
+                params[auth]=token
+        elif provider=="gitee":
+            raise ValueError("Gitee API token required")
+        if provider=="gist":
+            # Public Gist listing does not implement a query; never bulk crawl it.
+            raise ValueError("Gist requires individually reviewed identifiers")
+        elif provider=="gitee":
+            params.update(q=query,per_page=PAGE_SIZE)
+        elif provider=="hugging-face":
+            params.update(search=query,limit=PAGE_SIZE)
+        else:
+            params.update(q='title:"'+query+'" AND mediatype:collection',output="json",rows=PAGE_SIZE)
+    seen=set()
+    rows=[]
+    cursor=None
+    cursors=set()
+    complete=False
+    pages=0
+    for page in range(1,max_pages+1):
+        p=dict(params)
+        if provider=="youtube":
+            if cursor:
+                p["pageToken"]=cursor
+        elif provider=="brave-search":
+            p["offset"]=page-1
+        elif provider!="hugging-face":
+            p["page"]=page
+        try:
+            doc=_json_read(endpoint,p,headers,read)
+        except HTTPError as exc:
+            details=http_error_details(exc)
+            if provider_rate_limited(details):
+                cooldowns[provider]=retry_not_before(details,now=int(clock()))
+                status="RATE_LIMITED"
+            else:
+                status="HTTP_"+str(exc.code)
+            return {"status":status,"rows":[],"pages":pages,"pagination_complete":False}
+        pages+=1
+        if kind=="github":
+            if doc.get("incomplete_results") is not False:
+                raise ValueError("Incomplete GitHub results")
+            batch=doc["items"]
+            valid=lambda r:r.get("private") is False and r.get("archived") is False and r.get("disabled") is False
+        elif kind=="gitlab":
+            batch=doc
+            valid=lambda r:r.get("visibility")=="public" and r.get("archived") is False
+        elif kind=="forge":
+            if doc.get("ok") is not True:
+                raise ValueError("Incomplete forge page")
+            batch=doc["data"]
+            valid=lambda r:r.get("private") is False and r.get("archived") is False
+        elif provider=="youtube":
+            batch=doc["items"]
+            valid=lambda r:isinstance(r.get("id"),dict) and r["id"].get("kind")=="youtube#channel" and bool(re.fullmatch(r"UC[A-Za-z0-9_-]{22}",str(r["id"].get("channelId",""))))
+        elif provider=="brave-search":
+            batch=doc["web"]["results"]
+            valid=lambda r:isinstance(r.get("url"),str) and urlsplit(r["url"]).scheme=="https"
+        elif provider=="internet-archive":
+            batch=doc["response"]["docs"]
+            valid=lambda r:r.get("mediatype")=="collection" and isinstance(r.get("identifier"),str) and not r.get("access-restricted-item") and not r.get("is_dark")
+        elif provider=="gitee":
+            batch=doc
+            valid=lambda r:r.get("private") is False and r.get("public") is True
+        else:
+            batch=doc
+            valid=lambda r:r.get("private") is False and r.get("gated") is False
+        selected=_rows(batch,valid)
+        signature=json.dumps(batch,sort_keys=True)
+        if batch and signature in cursors:
+            break
+        cursors.add(signature)
+        for row in selected:
+            identity=json.dumps(row,sort_keys=True)
+            if identity not in seen:
+                seen.add(identity)
+                rows.append(row)
+        if provider=="youtube":
+            next_cursor=doc.get("nextPageToken")
+            if next_cursor is None:
+                complete=True
+                break
+            if not isinstance(next_cursor,str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,512}",next_cursor) or next_cursor==cursor:
+                break
+            cursor=next_cursor
+        elif provider=="brave-search":
+            if doc.get("query",{}).get("more_results_available") is False:
+                complete=True
+                break
+            if not batch:
+                break
+        elif provider=="hugging-face":
+            # Cursor is in Link header; byte-only reader cannot certify continuation.
+            break
+        elif len(batch)<PAGE_SIZE:
+            complete=True
+            break
+    return {"status":"METADATA_PAGES_COMPLETE" if complete else "METADATA_PAGES_PARTIAL",
+            "rows":rows if complete else [],"pages":pages,"pagination_complete":complete,
+            "channel_acceptance":False,"publication_allowed":False}
+
+def reviewed_snippet(provider,identifier,env,state,*,read=api_read):
+    """Fetch one public reviewed identity, never enumerate arbitrary pastes."""
+    require_owner_context(env,state)
+    if provider=="gist":
+        if not isinstance(identifier,str) or not re.fullmatch(r"[0-9a-fA-F]{1,64}",identifier):
+            raise ValueError("Invalid Gist identity")
+        endpoint="https://api.github.com/gists/"+identifier
+        headers={}
+        if env.get("GITHUB_READ_API_TOKEN"):
+            headers["Authorization"]="Bearer "+_token(env,"GITHUB_READ_API_TOKEN")
+        doc=_json_read(endpoint,{},headers,read)
+        if doc.get("public") is not True or doc.get("id")!=identifier or not isinstance(doc.get("files"),dict):
+            raise ValueError("Unverified Gist")
+    elif provider=="gitlab-snippets":
+        if not isinstance(identifier,str) or not re.fullmatch(r"[1-9][0-9]{0,18}",identifier):
+            raise ValueError("Invalid snippet identity")
+        endpoint="https://gitlab.com/api/v4/snippets/"+identifier
+        doc=_json_read(endpoint,{},{"PRIVATE-TOKEN":_token(env,"GITLAB_READ_API_TOKEN")},read)
+        if doc.get("visibility")!="public" or str(doc.get("id"))!=identifier:
+            raise ValueError("Unverified snippet")
+    else:
+        raise ValueError("Unreviewed snippet API")
+    return {"status":"PUBLIC_IDENTITY_ONLY","provider":provider,"identifier":identifier,
+            "channel_acceptance":False}
