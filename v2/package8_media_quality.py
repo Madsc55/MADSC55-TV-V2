@@ -37,7 +37,8 @@ def assess(row, captures, catalogue, *, historical_playable):
     if not all(isinstance(r, dict) and number(r.get("started"))
                and number(r.get("finished")) and r["finished"] >= r["started"]
                and isinstance(r.get("evidence"), list)
-               and all(isinstance(e, dict) for e in r["evidence"]) for r in rounds):
+               and all(isinstance(e, dict) and isinstance(e.get("status"), str)
+                       and e["status"] for e in r["evidence"]) for r in rounds):
         return result
     if any(b["started"] - a["finished"] < RETRY_GAP for a,b in zip(rounds, rounds[1:])):
         return result
