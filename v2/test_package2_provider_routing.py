@@ -80,3 +80,40 @@ class ProviderRoutingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             reviewed_snippet("gitlab-snippets","123",ENV,STATE,read=read)
         read.assert_not_called()
+
+    def test_codeberg_cooldown_expires_and_transport_failure_is_incomplete(self):
+        env=dict(ENV,CODEBERG_READ_API_TOKEN="fixture")
+        cooldown={}
+        read=Mock(side_effect=[HTTPError("https://codeberg.org/",429,"rate",{"Retry-After":"120"},None),b'{"ok":true,"data":[]}',TimeoutError()])
+        self.assertEqual(search_metadata("codeberg","TR M3U8",env,STATE,cooldowns=cooldown,clock=lambda:100,read=read)["status"],"RATE_LIMITED")
+        self.assertEqual(search_metadata("codeberg","TR M3U8",env,STATE,cooldowns=cooldown,clock=lambda:101,read=read)["status"],"COOLDOWN_ACTIVE")
+        self.assertEqual(search_metadata("codeberg","TR M3U8",env,STATE,cooldowns=cooldown,clock=lambda:10000,read=read)["status"],"METADATA_PAGE_ONLY")
+        self.assertEqual(search_metadata("codeberg","TR M3U8",env,STATE,cooldowns=cooldown,clock=lambda:10001,read=read)["status"],"TRANSPORT_INCOMPLETE")
+        self.assertEqual(read.call_count,3)
+
+    def test_youtube_key_not_in_url(self):
+        read=Mock(return_value=b'{"items":[]}')
+        search_metadata("youtube","TR M3U8",dict(ENV,YOUTUBE_DATA_API_KEY="fixture-secret"),STATE,cooldowns={},read=read)
+        self.assertNotIn("fixture-secret",read.call_args.args[0])
+        self.assertEqual(read.call_args.args[1]["X-Goog-Api-Key"],"fixture-secret")
+
+    def test_pagination_discards_partial_transport_results(self):
+        from v2.package2_provider_routing import paginated_metadata
+        page=[dict(id=i,private=False,archived=False,disabled=False) for i in range(50)]
+        read=Mock(side_effect=[json.dumps(dict(incomplete_results=False,items=page)).encode(),TimeoutError()])
+        result=paginated_metadata("github","TR M3U8",dict(ENV,GITHUB_READ_API_TOKEN="fixture"),STATE,cooldowns={},read=read)
+        self.assertEqual(result["status"],"TRANSPORT_INCOMPLETE")
+        self.assertEqual(result["rows"],[])
+        self.assertFalse(result["publication_allowed"])
+
+    def test_all_provider_search_routes_hold_before_io(self):
+        from v2.package2_provider_routing import paginated_metadata, reviewed_snippet
+        held={"owner_system_first_plan_20261208":dict(STATE["owner_system_first_plan_20261208"],section2_enabled=False)}
+        read=Mock()
+        for provider in registry():
+            for route in (search_metadata,paginated_metadata):
+                with self.subTest(provider=provider,route=route.__name__),self.assertRaises(ValueError):
+                    route(provider,"TR M3U8",ENV,held,cooldowns={},read=read)
+            with self.assertRaises(ValueError):
+                reviewed_snippet(provider,"123",ENV,held,read=read)
+        read.assert_not_called()
