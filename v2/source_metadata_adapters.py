@@ -74,6 +74,14 @@ def gitlab_runner_public(doc, identity):
             "archive_field_verified":doc.get("archived") is False}
 
 
+def forge_version(doc, identity):
+    import re
+    value=doc.get("version")
+    if not isinstance(value,str) or not re.fullmatch(r"[vV]?\d+\.\d+[^\s]*",value):
+        raise ValueError("Invalid forge API version")
+    return {"kind":"forge_api_version","identifier":identity}
+
+
 def bitbucket_repository(doc, identity):
     if (doc.get("full_name") != identity or doc.get("is_private") is not False
             or doc.get("type") != "repository"):
@@ -114,6 +122,7 @@ def launchpad_distribution(doc, identity):
 
 # Keep historical receipt identities stable. New live diagnostics use distinct IDs.
 SETUP_DIAGNOSTIC_REPOSITORIES = {
+    "gitea-version-diagnostic": ("https://gitea.com/api/v1/version", "gitea.com", forge_version),
     "gitlab-runner-diagnostic": (
         "https://gitlab.com/api/v4/projects/250833",
         "gitlab-org/gitlab-runner",
