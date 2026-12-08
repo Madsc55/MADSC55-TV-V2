@@ -1,4 +1,21 @@
 {
+  "section1_package1_policy_20261208": {
+    "status": "partial_offline_implementation",
+    "pr": 1170,
+    "offline_tests": 421,
+    "canonical_records_unchanged": 18435,
+    "parts_unchanged": 22,
+    "live_discovery_started": false,
+    "playlist_modified": false,
+    "workflows_modified": false,
+    "section2_enabled": false,
+    "open": [
+      "dedup and deleted archive production inputs and restore acceptance",
+      "full inventory of legacy discovery and import entrypoints",
+      "legacy policy-only hashes without source URLs cannot be normalized retroactively",
+      "production publisher and diaspora evidence"
+    ]
+  },
   "owner_system_first_plan_20261208": {
     "date": "2026-12-08",
     "plan": "v2/tasks/OWNER_SYSTEM_FIRST_PLAN_20261208.md",

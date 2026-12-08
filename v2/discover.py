@@ -4,6 +4,7 @@ import argparse
 from collections import defaultdict
 import hashlib
 import json
+import os
 import pathlib
 import re
 import socket
@@ -14,13 +15,13 @@ if __package__:
     from .discovery_provider_requests import MAX_ATTEMPTS, REQUEST_ERRORS, retry_delay
     from .identity_metadata import identity_metadata
     from .owner_metadata_filter import excluded_metadata, flagged, valid_stream_url
-    from .shared_url_identity import label, normalized_url, summarize_shared_urls
+    from .shared_url_identity import label, normalized_url, summarize_shared_urls, url_hashes
     from .source_loss_audit import compare
 else:
     from discovery_provider_requests import MAX_ATTEMPTS, REQUEST_ERRORS, retry_delay
     from identity_metadata import identity_metadata
     from owner_metadata_filter import excluded_metadata, flagged, valid_stream_url
-    from shared_url_identity import label, normalized_url, summarize_shared_urls
+    from shared_url_identity import label, normalized_url, summarize_shared_urls, url_hashes
     from source_loss_audit import compare
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -190,14 +191,15 @@ def excluded_claim(entry):
     return entry.get("policy_excluded") is True or excluded_metadata({**entry, "categories": entry.get("group", "")})
 
 
-def candidate_pool(source_texts, live_text, scopes):
+def candidate_pool(source_texts, live_text, scopes, *, blocked=frozenset()):
     """One read-only pool; conflicting claims never inherit first-source authority."""
     existing = {normalized_url(e["url"]) for e in entries(live_text)}
     by_url = defaultdict(list)
     for source, content in source_texts:
         for entry in entries(content):
             url = normalized_url(entry["url"])
-            by_url[url].append((source, entry))
+            if url is not None:
+                by_url[url].append((source, entry))
 
     candidates, review = [], []
     for url, claims in by_url.items():
@@ -207,7 +209,7 @@ def candidate_pool(source_texts, live_text, scopes):
         if not target:
             continue
         review.extend({**entry, "source": source} for source, entry in claims)
-        if url in existing:
+        if url in existing or any(url_hashes(entry["url"]) & blocked for _, entry in claims):
             continue
         identities = {(label(entry["name"]), label(entry["tvg_id"]), entry.get("program_number"))
                       for source, entry in claims}
@@ -243,6 +245,8 @@ def discover(source_texts, live_text, scopes):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--offline", action="store_true", help="Do not access external sources")
+    p.add_argument("--deleted-broken-archive", type=pathlib.Path)
+    p.add_argument("--dedup-archive", type=pathlib.Path)
     p.add_argument("--offline-source", action="append", default=[], metavar="ID=PATH",
                    help="Use a saved catalogue in the configured source scope without network access")
     p.add_argument("--offline-report", type=pathlib.Path, help="New output file for local snapshot results")
@@ -275,6 +279,14 @@ def main():
             p.error("--previous-report must be a separate saved baseline, not the current report")
         # Freeze the comparison baseline before reading any sources.
         previous = json.loads(args.previous_report.read_text(encoding="utf-8"))
+    blocked = frozenset()
+    if not args.offline:
+        if not (args.deleted_broken_archive and args.dedup_archive):
+            p.error("Both authenticated exclusion archives are required for online candidates")
+        from v2.package_a_transaction import authenticated_blocks
+        blocked = authenticated_blocks(args.deleted_broken_archive.read_bytes(),
+                                       args.dedup_archive.read_bytes(),
+                                       os.environ.get("V2_ARCHIVE_PASSPHRASE"))
     live = LIVE.read_text(encoding="utf-8-sig")
     sources = json.loads(SOURCES.read_text(encoding="utf-8"))["sources"]
     if DYNAMIC.exists() and not local:
@@ -316,7 +328,7 @@ def main():
             raise SystemExit("Snapshot blocked: source-loss regression requires review")
     if args.snapshot_output and (errors or not loaded):
         raise SystemExit("Snapshot incomplete: no successful full source set; refusing private snapshot output")
-    pool, source_claims = candidate_pool(loaded, live, scopes)
+    pool, source_claims = candidate_pool(loaded, live, scopes, blocked=blocked)
     if args.snapshot_output:
         private = ROOT / "v2/reports/private-playback-snapshot.json"
         private.parent.mkdir(parents=True, exist_ok=True)

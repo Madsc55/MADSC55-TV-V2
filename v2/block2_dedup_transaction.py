@@ -3,6 +3,7 @@ import base64
 import json
 from collections import Counter
 from v2.dedup_archive import analyze, SCHEMA
+from v2.shared_url_identity import url_hashes
 from v2.secure_archive import encrypt, decrypt
 from channel_command_engine import grouped, key, record_url, set_label, _retag_and_recount, parts_for
 from playlist_parts_manager import split_records, checksum
@@ -68,7 +69,7 @@ def prepare(raw, spec, evidence, secret, previous=None):
     parts,manifest=parts_for(result,checksum(raw))
     return result,parts,manifest,encrypted
 
-def dead_exclusions(encrypted,secret):
+def dead_exclusions(encrypted, secret, *, all_records=False):
     doc=json.loads(decrypt(encrypted,secret))
     if doc.get("schema")!=SCHEMA:
         raise ValueError("Invalid archive")
@@ -77,6 +78,9 @@ def dead_exclusions(encrypted,secret):
         block=base64.b64decode(e["record_b64"],validate=True)
         if checksum(block)!=e["record_sha256"] or checksum(record_url(block).encode())!=e["url_sha256"]:
             raise ValueError("Archive integrity mismatch")
-        if e["reason"]=="CONFIRMED_DEAD":
-            blocked.add(e["url_sha256"])
+        if all_records or e["reason"] == "CONFIRMED_DEAD":
+            identities = url_hashes(record_url(block))
+            if not identities:
+                raise ValueError("Malformed archived URL")
+            blocked.update(identities)
     return blocked

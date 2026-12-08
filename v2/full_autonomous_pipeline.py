@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fail-closed one-click discovery: only proven decoded AV is promoted."""
+"""Legacy source diagnostics and pinned historical evidence; never append a feed."""
 import hashlib
 import json
 import os
@@ -13,6 +13,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from v2.ibo_single_playlist_transfer import parse
+from v2.shared_url_identity import normalized_url, url_hashes
 from v2.turkish_media_sample_capture import capture
 
 PLAYLIST = Path("MADSC55_TV_IBO_CALISANLAR_TEST.m3u8")
@@ -148,9 +149,11 @@ def verify_685_locked_channels(manifest_path, playlist_blocks):
     return verified_unlocked, quarantine
 
 
-def classify_and_merge_to_main_playlist(verified_candidates, existing_blocks):
-    """Return M3U blocks only for independently AV- and language-verified new URLs."""
-    known = {block.splitlines()[-1].strip() for block in existing_blocks}
+def classify_and_merge_to_main_playlist(verified_candidates, existing_blocks, *, blocked=None):
+    """Historical callers without an exclusion index cannot propose additions."""
+    if blocked is None:
+        return []
+    known = {normalized_url(block.splitlines()[-1]) for block in existing_blocks}
     additions = []
     for item in verified_candidates:
         url, label = item.get("url"), item.get("label")
@@ -160,19 +163,19 @@ def classify_and_merge_to_main_playlist(verified_candidates, existing_blocks):
             continue
         if item.get("language_evidence") != "independent_audio_review":
             continue
-        if item.get("language") == "tr":
-            group = "🇹🇷 ULUSAL-HEPSİ"
-        elif item.get("language") == "foreign":
-            group = "YABANCI ARŞİVİ"
-        else:
+        if item.get("language") != "tr":
             continue
+        from v2.block3_turkic_admission import verified
+        if not verified(item, blocked):
+            continue
+        group = "🗂️ YEDEKLER"
         parsed = urlsplit(url)
         if (parsed.scheme not in ("https", "http") or not parsed.hostname
-                or url in known or len(url) > 4096
+                or normalized_url(url) in known or url_hashes(url) & blocked or len(url) > 4096
                 or not re.fullmatch(r'[^\\r\\n"<>]{1,100}', label)):
             continue
         additions.append(f'#EXTINF:-1 group-title="{group}",{label}\\n{url}\\n')
-        known.add(url)
+        known.add(normalized_url(url))
     return additions
 
 
@@ -191,7 +194,7 @@ def run_readonly_source_adapters(limit):
     for provider in ("gitlab", "codeberg"):
         try:
             from v2.federated_m3u_source_discovery import discover_provider
-            data = discover_provider(provider, queries=("iptv",), configured_urls=set())
+            data = discover_provider(provider, queries=("turkish-iptv", "azerbaijan iptv"), configured_urls=set())
             results[provider] = data
         except Exception as exc:
             results[provider] = {"status": "error", "error_type": type(exc).__name__}
@@ -229,9 +232,7 @@ def run_readonly_source_adapters(limit):
 
 def main():
     raw = PLAYLIST.read_bytes()
-    prefix, blocks = parse(raw)
-    original = [b for b in blocks]
-    known = {b.splitlines()[-1].strip() for b in blocks}
+    _, original = parse(raw)
     source = os.environ.get("SOURCE_FEED", "").strip()
     limit = min(100, max(1, int(os.environ.get("MAX_CANDIDATES", "30"))))
     report = {"schema": 1, "original_playlist_sha256": hashlib.sha256(raw).hexdigest(),
@@ -246,35 +247,10 @@ def main():
     try:
         report["source_adapters"] = run_readonly_source_adapters(limit)
         report["metadata_language_hints"] = {"policy": "REVIEW_ONLY_NOT_SPOKEN_LANGUAGE_VERIFIED", "results": [{"name": b.splitlines()[0].rsplit(",", 1)[-1], "hint": metadata_language_hint(b.splitlines()[0])} for b in original[:limit]]}
-        proposed = discover_youtube_and_official_streams([source], limit) if source else []
-        with tempfile.TemporaryDirectory() as directory:
-            for index, (label, url) in enumerate(proposed):
-                if url in known:
-                    continue
-                report["candidates_checked"] += 1
-                output = Path(directory) / f"{index}.mkv"
-                try:
-                    # HTTPS/public-IP pinned; FFmpeg decodes local bytes only.
-                    result = capture(url, output, seconds=4, timeout=17,
-                                     allow_hls_ts=urlsplit(url).path.lower().endswith(".m3u8"))
-                    if result.get("status") != "SAMPLE_CAPTURED_UNVERIFIED" or not decoded_both(output):
-                        continue
-                    safe_label = re.sub(r"[\\r\\n\"<>]", "", label)
-                    if not safe_label:
-                        continue
-                    # Never assign a guessed country/language category.
-                    new_block = f'#EXTINF:-1 group-title="🗂️ YEDEKLER", {safe_label}\n{url}\n'
-                    blocks.append(new_block)
-                    known.add(url)
-                    report["verified_additions"] += 1
-                except (ValueError, OSError, TimeoutError, subprocess.SubprocessError, json.JSONDecodeError):
-                    continue
-        if report["verified_additions"]:
-            # Existing entries remain byte-for-byte and in exactly the same order.
-            assert blocks[:len(original)] == original
-            with PLAYLIST.open("ab") as handle:
-                for block in blocks[len(original):]:
-                    handle.write(block.encode("utf-8"))
+        # Legacy report-only runner has no authenticated archive inputs.
+        # Never probe or append from its optional source feed.
+        if source:
+            report["source_feed_status"] = "BLOCKED_AUTHENTICATED_ARCHIVES_REQUIRED"
     finally:
         EVIDENCE.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     print(json.dumps(report, sort_keys=True))

@@ -710,6 +710,7 @@ def main():
     p.add_argument("--previous-queue",type=Path)
     p.add_argument("--metadata-output",type=Path)
     p.add_argument("--dedup-archive",type=Path)
+    p.add_argument("--deleted-broken-archive",type=Path)
     a=p.parse_args()
     secret=os.environ.pop("V2_ARCHIVE_PASSPHRASE","")
     raw=PLAYLIST.read_bytes()
@@ -722,8 +723,10 @@ def main():
         if not (a.decision_playlist and a.queue_output and secret):
             raise ValueError("Authenticated queue inputs required")
         checkpoint,observations=authenticated_history(a.decision_bundle,a.decision_playlist.read_bytes(),secret)
-        from v2.dedup_archive import archived_hashes
-        archived=archived_hashes(a.dedup_archive,secret) if a.dedup_archive else set()
+        from v2.package_a_transaction import authenticated_blocks
+        if not (a.deleted_broken_archive and a.dedup_archive):
+            p.error("Both authenticated exclusion archives are required for an admission queue")
+        archived=authenticated_blocks(a.deleted_broken_archive.read_bytes(), a.dedup_archive.read_bytes(), secret)
         previous=read_queue(a.previous_queue,secret) if a.previous_queue else []
         playlist_urls={r["url"] for r in playlist_rows(raw) if r.get("url")}
         def collect_and_save():

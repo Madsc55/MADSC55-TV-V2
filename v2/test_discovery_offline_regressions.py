@@ -117,9 +117,17 @@ class DiscoveryOfflineRegression(unittest.TestCase):
             config.write_text(json.dumps({"sources": [{"url": url, "id": "fixture", "scope": "TR"}]}))
             old = json.dumps({"source_audit": [{"source": "fixture", "distinct_stream_urls": 1}]})
             baseline.write_text(old)
+            from v2.dedup_archive import SCHEMA
+            from v2.secure_archive import encrypt
+            secret = "local-regression-archive-fixture"
+            deleted, dedup = root / "deleted.enc", root / "dedup.enc"
+            for path, schema in ((deleted, 1), (dedup, SCHEMA)):
+                path.write_bytes(encrypt(json.dumps({"schema": schema, "entries": {}}).encode(), secret))
             with (patch.object(module, "LIVE", live), patch.object(module, "SOURCES", config),
                   patch.object(module, "DYNAMIC", root / "not-present.json"), patch.object(module, "OUTPUT", output),
-                  patch.object(sys, "argv", ["discover.py", "--previous-report", str(baseline)])):
+                  patch.dict(module.os.environ, {"V2_ARCHIVE_PASSPHRASE": secret}),
+                  patch.object(sys, "argv", ["discover.py", "--previous-report", str(baseline),
+                                              "--deleted-broken-archive", str(deleted), "--dedup-archive", str(dedup)])):
                 with patch.object(module, "fetch", return_value="<html>Proxy error</html>"):
                     with self.assertRaisesRegex(SystemExit, "Source-loss regression"):
                         module.main()

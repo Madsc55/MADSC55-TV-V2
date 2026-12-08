@@ -51,6 +51,7 @@ def clear_verified(row):
 def reject_encrypted_candidates(rows, ledger, secret):
     """Persist only exact URL hashes in authenticated blacklist; never add a channel record."""
     import json
+    from v2.shared_url_identity import url_hashes
     from v2.secure_archive import encrypt,decrypt
     if not ledger or not secret:
         raise ValueError("Authenticated DELETED_BROKEN_ARCHIVE required")
@@ -67,5 +68,6 @@ def reject_encrypted_candidates(rows, ledger, secret):
         h=sha256(url.encode()).hexdigest()
         if row.get("url_sha256")!=h:
             raise ValueError("Unbound encryption evidence")
-        blocked[h]="ENCRYPTED_STREAM"
+        for identity in url_hashes(url):
+            blocked[identity] = "ENCRYPTED_STREAM"
     return encrypt(json.dumps(doc,sort_keys=True).encode(),secret)

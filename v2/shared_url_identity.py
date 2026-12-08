@@ -5,11 +5,15 @@ import hashlib
 from urllib.parse import urlsplit, urlunsplit
 
 
+
 def normalized_url(url):
     if not isinstance(url, str):
         return None
+    url = url.strip()
+    if "\\" in url or any(c.isspace() or ord(c) < 32 or ord(c) == 127 for c in url):
+        return None
     try:
-        parsed = urlsplit(url.strip())
+        parsed = urlsplit(url)
         if parsed.scheme.lower() not in ("http", "https") or not parsed.hostname:
             return None
         # Keep the entire path/query. In particular, token and program query
@@ -26,6 +30,15 @@ def normalized_url(url):
         return urlunsplit((scheme, authority, parsed.path or "/", parsed.query, ""))
     except ValueError:
         return None
+
+
+def url_hashes(url):
+    """Match legacy exact evidence and a normalized URL without changing receipts."""
+    identity = normalized_url(url)
+    if identity is None:
+        return frozenset()
+    return frozenset(hashlib.sha256(value.encode("utf-8")).hexdigest()
+                     for value in (url.strip(), identity))
 
 
 def label(value):

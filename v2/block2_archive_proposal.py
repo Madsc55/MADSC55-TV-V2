@@ -7,6 +7,7 @@ from channel_command_engine import record_url, record_name, parts_for
 from playlist_parts_manager import split_records, checksum, category
 from turkic_auto_pipeline import require_owner
 from v2.secure_archive import encrypt, decrypt
+from v2.shared_url_identity import url_hashes
 
 def archive_selection(raw, spec, secret, previous=None):
     require_owner(spec)
@@ -50,7 +51,7 @@ def archive_selection(raw, spec, secret, previous=None):
     parts,manifest=parts_for(result,checksum(raw))
     return result,parts,manifest,encrypted
 
-def exclusion_index(encrypted,secret):
+def exclusion_index(encrypted, secret, *, all_records=False):
     if not encrypted or not secret:
         raise ValueError("Missing authenticated archive")
     doc=json.loads(decrypt(encrypted,secret))
@@ -66,6 +67,9 @@ def exclusion_index(encrypted,secret):
         urlhash=hashlib.sha256(record_url(record).encode()).hexdigest()
         if checksum(record)!=entry["record_sha256"] or urlhash!=entry["url_sha256"]:
             raise ValueError("Archive integrity mismatch")
-        if entry["reason"]=="OWNER_DELETED":
-            blocked.add(urlhash)
+        if all_records or entry["reason"] == "OWNER_DELETED":
+            identities = url_hashes(record_url(record))
+            if not identities:
+                raise ValueError("Malformed archived URL")
+            blocked.update(identities)
     return blocked

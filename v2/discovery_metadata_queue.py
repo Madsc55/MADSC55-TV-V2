@@ -4,6 +4,7 @@ from itertools import islice
 import json
 import re
 from v2.owner_metadata_filter import valid_stream_url
+from v2.shared_url_identity import normalized_url, url_hashes
 from v2.secure_archive import encrypt, decrypt, atomic_write, _read_regular_bounded
 
 MAX_QUEUE_BYTES = 64 * 1024 * 1024
@@ -15,28 +16,30 @@ def sha(url):
     return hashlib.sha256(url.encode("utf-8")).hexdigest()
 
 def queue_candidates(candidates, playlist_urls, checkpoint, observations, previous=(), archived=()):
-    known = {sha(u) for u in playlist_urls} | {sha(u) for u in checkpoint} | set(observations) | set(archived)
+    known = set(observations) | set(archived)
+    for url in (*playlist_urls, *checkpoint):
+        known.update(url_hashes(url))
     pending = {}
     seen = set()
     for row in previous:
         url = row.get("url") if isinstance(row, dict) else None
         if not valid_stream_url(url):
             raise ValueError("Invalid pending record")
-        key = sha(url)
-        if row.get("url_sha256") != key or row.get("status") != "AV_UNVERIFIED":
+        key = normalized_url(url)
+        if key is None or row.get("url_sha256") != sha(url) or row.get("status") != "AV_UNVERIFIED":
             raise ValueError("Invalid pending record")
-        if key in seen:
+        digest = sha(url)
+        if digest in seen:
             raise ValueError("Duplicate queue identity")
-        seen.add(key)
-        if key not in known:
-            pending[key] = row
-    for url in candidates:
-        if not valid_stream_url(url):
-            continue
-        key = sha(url)
-        if key not in known:
-            pending.setdefault(key, {"url": url, "url_sha256": key, "status": "AV_UNVERIFIED"})
-    return [pending[k] for k in sorted(pending)]
+        seen.add(digest)
+        if not (url_hashes(url) & known):
+            if key not in pending or url < pending[key]["url"]:
+                pending[key] = row
+    for url in sorted(u for u in candidates if valid_stream_url(u)):
+        key = normalized_url(url)
+        if key is not None and not (url_hashes(url) & known):
+            pending.setdefault(key, {"url": url, "url_sha256": sha(url), "status": "AV_UNVERIFIED"})
+    return sorted(pending.values(), key=lambda row: row["url_sha256"])
 
 def positive_av(rows):
     """Only three independently timed, fully decoded 60-second AV rounds."""

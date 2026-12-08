@@ -173,11 +173,11 @@ def proposal(raw, spec, statuses=None):
 
 def filter_discovery(rows, blocked_hashes):
     """Reject blocked URLs before network testing. No raw URL in receipt."""
-    import hashlib
+    from v2.shared_url_identity import url_hashes
     if blocked_hashes is None:
         raise ValueError("Archive exclusion index unavailable")
     return [r for r in rows if isinstance(r.get("url"), str) and r["url"].strip()
-            and hashlib.sha256(r["url"].strip().encode()).hexdigest() not in blocked_hashes]
+            and bool(url_hashes(r["url"])) and not (url_hashes(r["url"]) & blocked_hashes)]
 
 def pending_positions(results, eligible_positions):
     """Keep unknown outcomes in a retry queue, without calling them dead."""

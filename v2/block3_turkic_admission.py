@@ -2,6 +2,8 @@
 from collections import Counter
 from v2.clear_stream_policy import encrypted, clear_verified
 from v2.owner_metadata_filter import excluded_metadata, valid_stream_url
+from v2.owner_metadata_filter import TURKISH_LANGUAGES
+from v2.shared_url_identity import normalized_url, url_hashes
 from v2.discovery_metadata_queue import positive_av
 from v2.dedup_archive import quality
 from v2.stage1_metadata_refresh import public_asset
@@ -20,7 +22,7 @@ def allowed(row,blocked, *, allow_diaspora_metadata=False):
     if encrypted(row) or excluded_metadata(row):
         return False
     address = row.get("url")
-    if not valid_stream_url(address):
+    if not valid_stream_url(address) or normalized_url(address) is None:
         return False
     speech_verified = row.get("speech_review_verified") is True
     language = row.get("language")
@@ -32,12 +34,13 @@ def allowed(row,blocked, *, allow_diaspora_metadata=False):
     supported_provider = isinstance(provider, str) and (
         provider in PROVIDERS or (allow_diaspora_metadata and provider in {"public_lists", "free_tv"})
     )
-    reviewed_origin = row.get("origin_review_verified") is True and (
-        (isinstance(origin, str) and origin in ORIGINS)
-        or (allow_diaspora_metadata and row.get("diaspora_metadata_verified") is True)
-    )
-    return (supported_provider and checksum(address.encode()) not in blocked
-            and (reviewed_origin or target_speech and speech_verified)
+    reviewed_origin = (row.get("origin_review_verified") is True
+                       and isinstance(origin, str) and origin in ORIGINS)
+    diaspora = (isinstance(origin, str) and len(origin) == 2 and origin.isalpha()
+                and origin not in ORIGINS and speech_verified
+                and isinstance(language, str) and language.strip().casefold() in TURKISH_LANGUAGES)
+    return (supported_provider and not (url_hashes(address) & blocked)
+            and (reviewed_origin or diaspora)
             and row.get("identity_evidence_verified") is True)
 
 
@@ -52,17 +55,18 @@ def admit(raw,candidates,blocked,expected_sha256):
     if target not in buckets:
         raise ValueError("Backup category absent")
     before=Counter(record_url(r) for rs in buckets.values() for r in rs)
-    known=set(before)
+    known = {normalized_url(url) for url in before}
     added=[]
     for row in candidates:
-        if not verified(row,blocked) or row["url"] in known:
+        identity = normalized_url(row.get("url"))
+        if identity is None or identity in known or not verified(row,blocked):
             continue
         name=field(row["name"])
         if "," in name:
             raise ValueError("Ambiguous display name")
         rec=f'#EXTINF:-1 group-title="{labels[target]}",{name}\n{row["url"]}\n'.encode()
         buckets[target].append(rec)
-        known.add(row["url"])
+        known.add(identity)
         added.append(row["url"])
     if not added:
         result=raw

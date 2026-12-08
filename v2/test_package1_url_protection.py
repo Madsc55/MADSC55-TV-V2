@@ -22,5 +22,72 @@ class PackageOneURLProtection(unittest.TestCase):
             self.assertIsNone(normalized_url(url))
 
 
+    def test_normalized_queue_and_distinct_alternatives(self):
+        from v2.discovery_metadata_queue import queue_candidates, sha
+        existing = "https://example.invalid/live"
+        archived = "https://example.invalid/retired"
+        alias = "https://EXAMPLE.INVALID.:443/live"
+        stale = "https://EXAMPLE.INVALID.:443/retired"
+        alternatives = [existing + "?program=2", "https://example.invalid/LIVE"]
+        prior = [{"url": stale, "url_sha256": sha(stale), "status": "AV_UNVERIFIED"}]
+        rows = queue_candidates([alias, stale, *alternatives, alternatives[0].replace(
+            "example.invalid", "EXAMPLE.INVALID:443")], [existing], {}, {}, prior, {sha(archived)})
+        self.assertEqual(len(rows), 2)
+        self.assertEqual({normalized_url(r["url"]) for r in rows}, set(alternatives))
+        self.assertTrue(all(r["url_sha256"] == sha(r["url"]) for r in rows))
+
+    def test_both_archives_are_authenticated_and_all_reasons_block_rediscovery(self):
+        from base64 import b64encode
+        import json
+        from hashlib import sha256
+        from v2.dedup_archive import SCHEMA
+        from v2.package_a_transaction import authenticated_blocks
+        from v2.secure_archive import encrypt
+        from v2.shared_url_identity import url_hashes
+
+        secret = "test-fixture-archive-policy-only"
+
+        def archived_doc(schema, url, reason):
+            block = b"#EXTINF:-1,Fixture\n" + url.encode() + b"\n"
+            entry = {"record_b64": b64encode(block).decode(),
+                     "record_sha256": sha256(block).hexdigest(),
+                     "url_sha256": sha256(url.encode()).hexdigest(), "reason": reason}
+            return encrypt(json.dumps({"schema": schema, "entries": {"fixture": entry}}).encode(), secret)
+
+        a = archived_doc(1, "https://EXAMPLE.invalid:443/deleted", "CONFIRMED_DEAD")
+        b = archived_doc(SCHEMA, "https://EXAMPLE.invalid:443/copy", "IDENTICAL_URL_DUPLICATE")
+        blocked = authenticated_blocks(a, b, secret)
+        for url in ("https://example.invalid/deleted", "https://example.invalid/copy"):
+            self.assertTrue(url_hashes(url) & blocked)
+        for pair in ((None, b), (a, None), (b"tampered", b)):
+            with self.assertRaises((ValueError, KeyError)):
+                authenticated_blocks(*pair, secret)
+
+    def test_final_admission_requires_scope_clear_and_unique_address(self):
+        from v2.block3_turkic_admission import admit
+        from v2.playlist_parts_manager import checksum
+        from v2.test_block3_turkic_admission import candidate
+
+        raw = (b'#EXTM3U\n#EXTINF:-1 group-title="A (1)",One\nhttps://example.invalid/a\n'
+               b'#EXTINF:-1 group-title="YEDEKLER (1)",Backup\nhttps://example.invalid/b\n')
+        rows = [candidate("https://EXAMPLE.invalid.:443/a"),
+                candidate("https://EXAMPLE.invalid.:443/b"),
+                dict(candidate("https://example.invalid/foreign"), origin="DE"),
+                dict(candidate("https://example.invalid/foreign-speech"), origin="DE",
+                     language="az", speech_review_verified=True),
+                dict(candidate("https://example.invalid/radio"), media_type="audio"),
+                dict(candidate("https://example.invalid/drm"), drm_protected=True),
+                dict(candidate("https://example.invalid/unknown"), encryption_status="UNKNOWN"),
+                dict(candidate("https://example.invalid/diaspora"), origin="DE",
+                     language="tr", speech_review_verified=True),
+                candidate("https://example.invalid/b?program=2"),
+                candidate("https://EXAMPLE.invalid:443/b?program=2")]
+        result, _, _, report = admit(raw, rows, set(), checksum(raw))
+        self.assertEqual(report["added"], 2)
+        self.assertIn(b"https://example.invalid/diaspora\n", result)
+        self.assertIn(b"https://example.invalid/b?program=2\n", result)
+        self.assertNotIn(b"/foreign", result)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -4,6 +4,7 @@ from v2.foreign_archive_apply import materialize
 from v2.playlist_parts_manager import checksum
 from v2.channel_command_engine import record_name,record_url
 from v2.playlist_parts_manager import split_records
+from v2.shared_url_identity import normalized_url
 
 def discover(adapters, blocked, rejected=None):
     if set(adapters)!=PROVIDERS or blocked is None:
@@ -22,7 +23,7 @@ def discover(adapters, blocked, rejected=None):
                         rejected.append(row)
                     continue
                 if allowed(row,blocked):
-                    accepted.setdefault(row["url"],row)
+                    accepted.setdefault(normalized_url(row["url"]), row)
                     count+=1
             status[provider]={"status":"OBSERVED","eligible":count}
         except Exception as exc:
