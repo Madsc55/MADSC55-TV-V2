@@ -79,3 +79,22 @@ class Setup22Tests(unittest.TestCase):
                 reader.assert_called_once_with(url)
                 reader.return_value = ("application/json", json.dumps(dict(payload, **{identity_key: "unexpected/repo"})).encode())
                 self.assertEqual(verify(provider, read=reader)["status"], "UNEXPECTED_METADATA")
+
+    def test_public_gitlab_runner_limited_metadata(self):
+        from v2.source_metadata_adapters import gitlab_runner_public
+        doc={"id":250833,"path_with_namespace":"gitlab-org/gitlab-runner",
+             "web_url":"https://gitlab.com/gitlab-org/gitlab-runner"}
+        result=gitlab_runner_public(doc,"gitlab-org/gitlab-runner")
+        self.assertFalse(result["visibility_field_verified"])
+        self.assertFalse(result["archive_field_verified"])
+        with self.assertRaises(ValueError):
+            gitlab_runner_public(dict(doc,visibility="private"),"gitlab-org/gitlab-runner")
+
+    def test_provider_http_rate_limit_is_not_acceptance(self):
+        from v2.source_metadata_adapters import verify
+        from urllib.error import HTTPError
+        def read(url):
+            raise HTTPError(url,403,"Forbidden",{"x-ratelimit-remaining":"0"},None)
+        result=verify("sphinxroot-iptv",read)
+        self.assertEqual(result["status"],"HTTP_403")
+        self.assertEqual(result["diagnostic"],"RATE_LIMIT")
