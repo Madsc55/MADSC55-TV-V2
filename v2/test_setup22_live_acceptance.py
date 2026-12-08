@@ -153,3 +153,29 @@ class Setup22Tests(unittest.TestCase):
         self.assertEqual(result["metadata"]["kind"],"forge_api_version")
         reader.return_value=("application/json",b'{"version":"invalid"}')
         self.assertEqual(verify("gitea-version-diagnostic",reader)["status"],"UNEXPECTED_METADATA")
+
+    def test_setup_token_only_exact_github_metadata(self):
+        from unittest.mock import patch
+        from v2.source_provider_setup import setup_metadata_token,GITHUB_SETUP_PATHS
+        with patch.dict("os.environ",{"V2_SETUP_GITHUB_METADATA_TOKEN":"fixture"}):
+            self.assertEqual(len(GITHUB_SETUP_PATHS),5)
+            for path in GITHUB_SETUP_PATHS:
+                self.assertEqual(setup_metadata_token("api.github.com",path,0),"fixture")
+                self.assertEqual(setup_metadata_token("api.github.com",path,1),"")
+                self.assertEqual(setup_metadata_token("example.org",path,0),"")
+            self.assertEqual(setup_metadata_token("api.github.com","/search/repositories",0),"")
+
+    def test_isolated_crypto_is_not_archive_acceptance(self):
+        from v2.setup22_live_acceptance import isolated_crypto_selftest
+        result=isolated_crypto_selftest("synthetic-test-passphrase")
+        self.assertTrue(result["aes_gcm_roundtrip_verified"])
+        self.assertTrue(result["fernet_roundtrip_verified"])
+        self.assertTrue(result["sha256_verified"])
+        self.assertTrue(result["tamper_rejected"])
+        self.assertFalse(result["real_archive_restore_verified"])
+        self.assertFalse(result["external_storage_verified"])
+
+    def test_service_head_rejects_unregistered_search(self):
+        from v2.setup22_live_acceptance import service_head
+        with self.assertRaises(ValueError):
+            service_head("https://api.search.brave.com/res/v1/web/search?q=tv")
