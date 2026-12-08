@@ -1,0 +1,307 @@
+{
+  "schema": 1,
+  "policy": "source metadata only; no live discovery or publishing",
+  "sources": [
+    {
+      "item": 13,
+      "id": "github",
+      "target": "github.com",
+      "mode": "configured",
+      "search_api": null
+    },
+    {
+      "item": 13,
+      "id": "gist",
+      "target": "gist.github.com",
+      "mode": "configured",
+      "search_api": null
+    },
+    {
+      "item": 14,
+      "id": "gitlab",
+      "target": "gitlab.com",
+      "mode": "configured",
+      "search_api": null
+    },
+    {
+      "item": 14,
+      "id": "gitlab-snippets",
+      "target": "gitlab.com",
+      "mode": "configured",
+      "search_api": null
+    },
+    {
+      "item": 15,
+      "id": "codeberg",
+      "target": "codeberg.org",
+      "mode": "configured",
+      "search_api": null
+    },
+    {
+      "item": 16,
+      "id": "gitea",
+      "target": "gitea.com",
+      "mode": "configured",
+      "search_api": null
+    },
+    {
+      "item": 16,
+      "id": "forgejo",
+      "target": null,
+      "mode": "approved_instance_required",
+      "search_api": null
+    },
+    {
+      "item": 16,
+      "id": "codefloe",
+      "target": "codefloe.com",
+      "mode": "configured",
+      "search_api": null
+    },
+    {
+      "item": 16,
+      "id": "notabug",
+      "target": "notabug.org",
+      "mode": "configured",
+      "search_api": null
+    },
+    {
+      "item": 16,
+      "id": "disroot",
+      "target": "git.disroot.org",
+      "mode": "configured",
+      "search_api": null
+    },
+    {
+      "item": 17,
+      "id": "bitbucket",
+      "target": "bitbucket.org",
+      "mode": "configured",
+      "search_api": null
+    },
+    {
+      "item": 17,
+      "id": "sourceforge",
+      "target": "sourceforge.net",
+      "mode": "configured",
+      "search_api": null
+    },
+    {
+      "item": 17,
+      "id": "sourcehut",
+      "target": "git.sr.ht",
+      "mode": "configured",
+      "search_api": null
+    },
+    {
+      "item": 18,
+      "id": "hugging-face",
+      "target": "huggingface.co",
+      "mode": "configured",
+      "search_api": null
+    },
+    {
+      "item": 18,
+      "id": "gitflic",
+      "target": "gitflic.ru",
+      "mode": "configured",
+      "search_api": null
+    },
+    {
+      "item": 18,
+      "id": "gitverse",
+      "target": "gitverse.ru",
+      "mode": "configured",
+      "search_api": null
+    },
+    {
+      "item": 18,
+      "id": "framagit",
+      "target": "framagit.org",
+      "mode": "configured",
+      "search_api": null
+    },
+    {
+      "item": 18,
+      "id": "gitgud",
+      "target": "gitgud.io",
+      "mode": "configured",
+      "search_api": null
+    },
+    {
+      "item": 18,
+      "id": "launchpad",
+      "target": "launchpad.net",
+      "mode": "configured",
+      "search_api": null
+    },
+    {
+      "item": 18,
+      "id": "pagure",
+      "target": "pagure.io",
+      "mode": "retired",
+      "search_api": null
+    },
+    {
+      "item": 19,
+      "id": "gitee",
+      "target": "gitee.com",
+      "mode": "configured",
+      "search_api": null
+    },
+    {
+      "item": 19,
+      "id": "internet-archive",
+      "target": "archive.org",
+      "mode": "configured",
+      "search_api": null
+    },
+    {
+      "item": 20,
+      "id": "github-pages",
+      "target": "*.github.io",
+      "mode": "configured",
+      "search_api": null
+    },
+    {
+      "item": 20,
+      "id": "gitlab-pages",
+      "target": "*.gitlab.io",
+      "mode": "configured",
+      "search_api": null
+    },
+    {
+      "item": 20,
+      "id": "codeberg-pages",
+      "target": "*.codeberg.page",
+      "mode": "configured",
+      "search_api": null
+    },
+    {
+      "item": 20,
+      "id": "cloudflare-pages",
+      "target": "*.pages.dev",
+      "mode": "configured",
+      "search_api": null
+    },
+    {
+      "item": 21,
+      "id": "pastebin",
+      "target": "pastebin.com",
+      "mode": "configured",
+      "search_api": null
+    },
+    {
+      "item": 21,
+      "id": "rentry",
+      "target": "rentry.co",
+      "mode": "configured",
+      "search_api": null
+    },
+    {
+      "item": 21,
+      "id": "dpaste",
+      "target": "dpaste.org",
+      "mode": "configured",
+      "search_api": null
+    },
+    {
+      "item": 22,
+      "id": "github-raw",
+      "target": "raw.githubusercontent.com",
+      "mode": "configured",
+      "search_api": null
+    },
+    {
+      "item": 22,
+      "id": "githubusercontent",
+      "target": "*.githubusercontent.com",
+      "mode": "configured",
+      "search_api": null
+    },
+    {
+      "item": 22,
+      "id": "jsdelivr",
+      "target": "cdn.jsdelivr.net",
+      "mode": "configured",
+      "search_api": null
+    },
+    {
+      "item": 22,
+      "id": "statically",
+      "target": "cdn.statically.io",
+      "mode": "configured",
+      "search_api": null
+    },
+    {
+      "item": 23,
+      "id": "brave-search",
+      "target": "api.search.brave.com",
+      "mode": "configured",
+      "search_api": "https://api.search.brave.com/res/v1/web/search"
+    },
+    {
+      "item": 23,
+      "id": "searxng",
+      "target": null,
+      "mode": "approved_instance_required",
+      "search_api": null
+    },
+    {
+      "item": 23,
+      "id": "google-custom-search",
+      "target": "customsearch.googleapis.com",
+      "mode": "legacy_credentials_required",
+      "search_api": null
+    },
+    {
+      "item": 24,
+      "id": "youtube",
+      "target": "youtube.com",
+      "mode": "configured",
+      "search_api": null
+    },
+    {
+      "item": 25,
+      "id": "official-broadcasters",
+      "target": null,
+      "mode": "approved_instance_required",
+      "search_api": null
+    },
+    {
+      "item": 26,
+      "id": "other-authorized-tv-directories",
+      "target": null,
+      "mode": "approved_instance_required",
+      "search_api": null
+    },
+    {
+      "item": 27,
+      "id": "iptv-org",
+      "target": "iptv-org.github.io",
+      "mode": "configured",
+      "search_api": null
+    },
+    {
+      "item": 27,
+      "id": "free-tv",
+      "target": "github.com/Free-TV/IPTV",
+      "mode": "configured",
+      "search_api": null
+    },
+    {
+      "item": 27,
+      "id": "legal-iptv",
+      "target": "github.com/UzunMuhalefet/Legal-IPTV",
+      "mode": "configured",
+      "search_api": null
+    },
+    {
+      "item": 27,
+      "id": "sphinxroot-iptv",
+      "target": "github.com/SphinxRoot/IPTV",
+      "mode": "configured",
+      "search_api": null
+    }
+  ]
+}
