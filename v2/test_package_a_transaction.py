@@ -27,12 +27,20 @@ class PackageATransactionTests(unittest.TestCase):
         self.assertIn(blocked["url_sha256"],authenticated_blocks(archives["deleted"],archives["dedup"],self.secret))
         with tempfile.TemporaryDirectory() as tmp:
             out=Path(tmp)/"proposal"
-            report=materialize_transaction(raw,self.spec(raw,"admit"),self.secret,archives,out,[blocked,candidate()])
+            report=materialize_transaction(raw,self.spec(raw,"admit"),self.secret,archives,out,[blocked,candidate()],backup_raw=self.raw)
             result=(out/"MADSC55_TV_IBO_CALISANLAR_TEST.m3u8").read_bytes()
             self.assertNotIn(b"https://example.invalid/1\n",result)
             self.assertIn(b"https://example.invalid/new\n",result)
             self.assertEqual(report["records_after"],report["records_before"]+1)
             self.assertFalse(report["published"])
+    def test_legacy_admit_independent_backup_required(self):
+        spec=self.spec(self.raw,"admit")
+        with self.assertRaisesRegex(ValueError,"YEDEKLER"):
+            prepare_transaction(self.raw,spec,self.secret,self.archives,[candidate()])
+        backup=b"#EXTM3U\n#EXTINF:-1,Existing\nhttps://EXAMPLE.invalid:443/new\n"
+        result,_,_,_=prepare_transaction(self.raw,spec,self.secret,self.archives,[candidate()],backup_raw=backup)
+        self.assertEqual(result,self.raw)
+
     def test_metadata_and_category_roundtrip(self):
         raw,_,_,a=self.owner(self.raw,self.spec(self.raw,"edit",channels=["One"],changes={"name":"New","tvg-id":"fixture.id"}),self.archives)
         hidden,_,_,a=self.owner(raw,self.spec(raw,"hide_category",category="A"),a)
