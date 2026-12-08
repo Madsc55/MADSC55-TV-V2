@@ -67,8 +67,9 @@ def run_catalogues(sources, adapters, raw, *, deleted, dedup, secret, checkpoint
     """
     sources = validate_sources(sources)
     blocked = authenticated_blocks(deleted, dedup, secret)
-    if backup_raw is not None:
-        parse_inventory(backup_raw.decode("utf-8-sig"))
+    if not isinstance(backup_raw, bytes):
+        raise ValueError("Independent YEDEKLER inventory required")
+    parse_inventory(backup_raw.decode("utf-8-sig"))
     if set(adapters) != {s["id"] for s in sources}:
         raise ValueError("Incomplete adapter inventory")
     path = Path(checkpoint)
@@ -76,7 +77,7 @@ def run_catalogues(sources, adapters, raw, *, deleted, dedup, secret, checkpoint
         raise ValueError("Invalid checkpoint path")
     binding = digest(json.dumps(sources, sort_keys=True).encode() + raw +
                      digest(deleted).encode() + digest(dedup).encode() +
-                     digest(backup_raw or b"").encode())
+                     digest(backup_raw).encode())
     rows, cooldowns = {}, {}
     if path.exists():
         if path.stat().st_size > MAX_CHECKPOINT_BYTES:
@@ -137,7 +138,7 @@ def run_catalogues(sources, adapters, raw, *, deleted, dedup, secret, checkpoint
     comparison = compare(baseline, report) if baseline is not None else None
     complete = len(loaded) == len(sources) and not (comparison and comparison["findings"])
     pool, _ = candidate_pool(loaded, raw.decode("utf-8-sig"), scopes, blocked=blocked | rejected,
-                             backup_text=backup_raw.decode("utf-8-sig") if backup_raw is not None else None)
+                             backup_text=backup_raw.decode("utf-8-sig"))
     return {"status": "METADATA_COMPLETE" if complete else "INCOMPLETE",
             "source_audit": audit, "source_loss_audit": comparison,
             "candidates": pool if complete else [], "publication_allowed": False,
@@ -154,14 +155,13 @@ def prepare_hourly_receipt(report):
 
 def configured_adapters(sources):
     """Reuse the configured catalogue readers; no new network path is introduced."""
-    from v2.discover import read_source
     from v2.package2_connectors import read_catalogue
     cooldowns = {}
     def read(source):
         if source.get("connector"):
             text, _ = read_catalogue(source["connector"], source["url"], cooldowns=cooldowns)
         else:
-            text, _ = read_source(source["url"], retry_rate_limits=False)
+            raise ValueError("Approved source connector required")
         return text
     return {source["id"]: read for source in validate_sources(sources)}
 
@@ -190,7 +190,7 @@ def load_decisions(path, secret):
 
 
 def prepare_owner_publication(raw, candidates, expected_sha, output, connector, *,
-                              deleted, dedup, secret, owner_spec, independent_review):
+                              deleted, dedup, secret, owner_spec, independent_review, backup_raw=None):
     """Opt-in proposal only. The existing final gate still owns admission and merge.
     Independent review is a trusted caller boundary, not a discovery-row claim.
     """
@@ -209,4 +209,4 @@ def prepare_owner_publication(raw, candidates, expected_sha, output, connector, 
             continue
         accepted.append(row)
     return publish(raw, accepted, expected_sha, output, connector,
-                   deleted=deleted, dedup=dedup, secret=secret)
+                   deleted=deleted, dedup=dedup, secret=secret, backup_raw=backup_raw)

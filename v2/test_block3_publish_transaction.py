@@ -25,7 +25,7 @@ class PublicationTransactionTests(unittest.TestCase):
                           for schema in (1, SCHEMA))
         with patch("v2.block3_publish_transaction.prepare_publication",return_value={"added":0}):
             self.assertEqual(publish(b"x", [], checksum(b"x"), None, c,
-                                     deleted=deleted, dedup=dedup, secret=secret)["status"], "NO_CHANGE")
+                                     deleted=deleted, dedup=dedup, secret=secret, backup_raw=b'#EXTM3U\n#EXTINF:-1,Fixture\nhttps://example.invalid/backup\n')["status"], "NO_CHANGE")
         c.open_proposal.assert_not_called()
 
 

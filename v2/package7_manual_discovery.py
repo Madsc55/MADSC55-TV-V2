@@ -24,7 +24,7 @@ def require_owner_context(env, state):
     if any(env.get(k) != v for k, v in expected.items()):
         raise ValueError("OWNER manual main dispatch required")
     plan = state["owner_system_first_plan_20261208"]
-    if plan.get("channel_search_enabled") is False or plan.get("section2_enabled") is False:
+    if plan.get("channel_search_enabled") is not True or plan.get("section2_enabled") is not True:
         raise ValueError("OWNER system-first hold: no live discovery or media until explicit release")
     if (plan.get("owner_section2_authorized") is not True
             or plan.get("owner_authorized_package") != 7

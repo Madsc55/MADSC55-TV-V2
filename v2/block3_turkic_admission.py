@@ -47,7 +47,7 @@ def allowed(row,blocked, *, allow_diaspora_metadata=False):
 def verified(row,blocked):
     return clear_verified(row) and allowed(row,blocked) and row.get("url_sha256")==checksum(row["url"].encode()) and row["url_sha256"] in positive_av([row])
 
-def admit(raw,candidates,blocked,expected_sha256):
+def admit(raw,candidates,blocked,expected_sha256, *, backup_raw=None):
     if checksum(raw)!=expected_sha256 or blocked is None:
         raise ValueError("Stale playlist or unavailable archive index")
     header,buckets,labels=grouped(raw)
@@ -56,6 +56,10 @@ def admit(raw,candidates,blocked,expected_sha256):
         raise ValueError("Backup category absent")
     before=Counter(record_url(r) for rs in buckets.values() for r in rs)
     known = {normalized_url(url) for url in before}
+    if backup_raw is not None:
+        from v2.discover import parse_inventory
+        _, backup_rows = parse_inventory(backup_raw.decode("utf-8-sig"))
+        known.update(normalized_url(r["url"]) for r in backup_rows)
     added=[]
     for row in candidates:
         identity = normalized_url(row.get("url"))
@@ -86,7 +90,7 @@ def quality_order(rows,blocked):
         raise ValueError("Incomplete AV/identity evidence")
     if len({(r["content_identity"],r["region_identity"]) for r in rows})!=1:
         raise ValueError("Mixed identities")
-    if len({r["url"] for r in rows})!=len(rows):
+    if len({normalized_url(r["url"]) for r in rows})!=len(rows):
         raise ValueError("Duplicate URL")
     return sorted(rows,key=lambda r:(quality(r),r["url_sha256"]))
 

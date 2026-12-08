@@ -13,12 +13,16 @@ class ManualPackageSevenTests(unittest.TestCase):
                    GITHUB_REPOSITORY="Madsc55/MADSC55-TV-V2", GITHUB_ACTOR="Madsc55",
                    GITHUB_TRIGGERING_ACTOR="Madsc55")
         state = {"owner_system_first_plan_20261208": {
-            "owner_section2_authorized":True, "owner_authorized_package":7, "scheduler_enabled":False}}
+            "channel_search_enabled":True, "section2_enabled":True, "owner_section2_authorized":True, "owner_authorized_package":7, "scheduler_enabled":False}}
         require_owner_context(env,state)
         for flag in ("channel_search_enabled", "section2_enabled"):
             held = {"owner_system_first_plan_20261208": dict(state["owner_system_first_plan_20261208"], **{flag: False})}
             with self.assertRaises(ValueError):
                 require_owner_context(env,held)
+            missing = {"owner_system_first_plan_20261208": dict(state["owner_system_first_plan_20261208"])}
+            del missing["owner_system_first_plan_20261208"][flag]
+            with self.assertRaises(ValueError):
+                require_owner_context(env,missing)
         for key in env:
             with self.assertRaises(ValueError):
                 require_owner_context(dict(env, **{key:"wrong"}),state)

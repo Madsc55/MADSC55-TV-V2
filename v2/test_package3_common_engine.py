@@ -27,7 +27,7 @@ class CommonEngineTests(unittest.TestCase):
 
     def run_engine(self, adapters, **kwargs):
         options = dict(deleted=self.deleted, dedup=self.dedup, secret=SECRET,
-                       checkpoint=self.path, decisions={}, clock=lambda: 100, sleep=lambda _: None)
+                       checkpoint=self.path, decisions={}, backup_raw=TEXT.replace("/live", "/backup").encode(), clock=lambda: 100, sleep=lambda _: None)
         options.update(kwargs)
         return run_catalogues(SOURCES, adapters, RAW, **options)
 
@@ -43,6 +43,10 @@ class CommonEngineTests(unittest.TestCase):
         self.assertEqual(self.run_engine(adapters)["status"], "METADATA_COMPLETE")
         self.assertEqual(calls, ["a", "b"])
         self.assertFalse(prepare_hourly_receipt(result)["scheduler_enabled"])
+
+    def test_missing_backup_before_io(self):
+        with self.assertRaisesRegex(ValueError, "YEDEKLER"):
+            self.run_engine(dict(a=lambda _: self.fail("network"), b=lambda _: self.fail("network")), backup_raw=None)
 
     def test_missing_archive_before_io(self):
         with self.assertRaises((ValueError, KeyError)):

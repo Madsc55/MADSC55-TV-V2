@@ -50,7 +50,10 @@ class PackageTwoConnectors(unittest.TestCase):
         text = '#EXTM3U\n#EXTINF:-1 tvg-country="TR",Türk TV\nhttps://example.invalid/a\n'
         with self.assertRaises(ValueError):
             approved_catalogue_hints("github-pages", source, text, "#EXTM3U\n", "TR", None)
-        self.assertEqual(approved_catalogue_hints("github-pages", source, text, "#EXTM3U\n", "TR", url_hashes("https://example.invalid/a")), [])
+        self.assertEqual(approved_catalogue_hints("github-pages", source, text, "#EXTM3U\n", "TR", url_hashes("https://example.invalid/a"), backup_text=text), [])
+        self.assertEqual(approved_catalogue_hints("github-pages", source, text, "#EXTM3U\n", "TR", set(), backup_text=text), [])
+        with self.assertRaisesRegex(ValueError, "YEDEKLER"):
+            approved_catalogue_hints("github-pages", source, text, "#EXTM3U\n", "TR", set())
 
 
 if __name__ == "__main__":
