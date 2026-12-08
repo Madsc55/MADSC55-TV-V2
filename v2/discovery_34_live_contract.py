@@ -83,6 +83,10 @@ def probe_queries(source, queries=QUERIES, fetch=fetch_json, sleep=time.sleep):
             "query_results": results}
 
 def main():
+    from v2.package7_manual_discovery import require_owner_context
+    import os
+    from pathlib import Path
+    require_owner_context(os.environ, json.loads((Path(__file__).resolve().parent / "tasks/state.json").read_text(encoding="utf-8")))
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path, help="Write read-only diagnostic JSON using exclusive creation")
     parser.add_argument("--provider", choices=("all", "github", "gitlab", "codeberg"), default="all",
