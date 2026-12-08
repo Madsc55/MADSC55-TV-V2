@@ -7,6 +7,7 @@ import re
 import urllib.error
 import urllib.request
 import http.client
+import os
 from urllib.parse import urlsplit, urljoin
 
 if __package__:
@@ -86,10 +87,13 @@ def read_fixture(url, *, max_bytes=MAX_BYTES):
             raise ValueError("HTTPS required")
         connection = PinnedHTTPS(host,port,ip,10)
         try:
+            # Only the exact public GitHub metadata endpoint may receive the scoped runner token.
+            token = os.environ.get("V2_SETUP_GITHUB_METADATA_TOKEN", "") if host=="api.github.com" and path=="/repos/SphinxRoot/IPTV" and hop==0 else ""
             connection.request("GET",path,headers={
                 "User-Agent":"MADSC55-TV-V2/2.0 (read-only metadata client)",
                 "Accept":"application/vnd.github+json" if host=="api.github.com" else "application/json, text/plain, text/html, image/png",
                 "Accept-Encoding":"identity",
+                **({"Authorization":"Bearer "+token} if token else {}),
                 **({"X-GitHub-Api-Version":"2022-11-28"} if host=="api.github.com" else {}),
             })
             response=connection.getresponse()
