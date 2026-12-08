@@ -1735,3 +1735,8 @@ Ana playlist ve YEDEKLER, doğrulanmış silinen/bozuk arşiv ve DEDUP kayıtlar
 #1170 ek çevrimdışı kabul: iki eski doğrudan liste yazma komutu kapatıldı. Yeni yayın önerisi iki şifreli arşivin doğrulaması başarısızsa PR açamaz. 425 test geçti; mevcut dedup-readonly-audit dosyaları çakışma raporu, üretim arşivi değildir. Gerçek arşiv kabulü açık.
 
 #1170 Paket 1 ilerleme: dünya kaynağı tarayıcısında kapsam atlama kaldırıldı. Arşivler doğrulanmadan eski tarayıcı ağ kullanamaz. Şifre durumu doğrulanmayan akış ve eski kanıtsız kayıt kabul edilmez. Metadata önerisi artık listeye ekleme üretmez. İki arşiv için SHA-256 ve kimlik doğrulamalı çevrimdışı ön kontrol eklendi. 463 test; 18.435 ana kayıt ve 22 parça değişmedi. İki gerçek üretim arşivinin onaylanmış girdileri yok; çalışma planı 1–12 açık, canlı keşif ve merge yok.
+
+
+## 2026-12-08 — Paket 1–6 kurulum durumu (PR #1192)
+
+Paket 1–5 kod ve çevrimdışı test altyapısı main dalında; Paket 6 PR #1192 üzerinde iki zorunlu kontrol f977afe için başarılı. 1–62 maddelerinin ayrı ayrı teknik kabul kanıtları henüz tamamlanmadı; 62/62 kapanış verilmedi. Bölüm 2, kanal araması, yayın taraması ve saatlik otomasyon kapalı; playlist değiştirilmedi.
