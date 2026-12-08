@@ -811,6 +811,24 @@ def safe_exact_turk_archive_uppercase(original, candidate):
         return False
 
 
+def safe_owner_command_replay(base, candidate, spec):
+    """Common OWNER authorization: exact revision and deterministic scoped replay."""
+    try:
+        from channel_command_engine import bind_git_blob_revision, operate
+        command = spec["command"]
+        if (not isinstance(command, dict) or command.get("owner_override") is not True
+                or command.get("request") != spec["request"]
+                or not spec["request"].startswith("OWNER_DIRECT_COMMAND:")
+                or not command.get("expected_git_blob_sha")):
+            return False
+        command = bind_git_blob_revision(base, command)
+        output, _, report = operate(base, command)
+        return (output == candidate and output != base
+                and spec["channels"] == (report["selected"][:2000] or ["All category count labels"]))
+    except (ValueError, TypeError, KeyError, IndexError, UnicodeError):
+        return False
+
+
 def safe_exact_itasli_backup_removal(original, candidate):
     backups = [i for i, row in enumerate(original) if b'YEDEKLER (1375)' in row.splitlines()[0]]
     if len(backups) != 1375:
@@ -1289,7 +1307,7 @@ def audit(root=ROOT):
                         spec=json.loads(manifest.read_text(encoding="utf-8"))
                         allowed={"reorder","copy","move","add","remove","rename","category","metadata"}
                         valid=(isinstance(spec,dict) and
-                            set(spec)=={"base_sha256","result_sha256","operation","request","channels"} and
+                            set(spec) in ({"base_sha256","result_sha256","operation","request","channels"}, {"base_sha256","result_sha256","operation","request","channels","owner_override","command"}) and
                             spec["base_sha256"]==hashlib.sha256(base).hexdigest() and
                             spec["result_sha256"]==hashlib.sha256(b).hexdigest() and
                             spec["operation"] in allowed and
@@ -1300,7 +1318,8 @@ def audit(root=ROOT):
                             all(x.startswith(b"#EXTINF:") and
                                 any(line.startswith((b"http://",b"https://")) for line in x.splitlines()[1:])
                                 for x in r1) and
-                            ((spec["operation"]=="remove" and spec["channels"]==["itasli.github.io/TURKTV"] and
+                            ((spec.get("owner_override") is True and safe_owner_command_replay(base,b,spec)) or
+                             (spec.get("owner_override") is not True and spec["operation"]=="remove" and spec["channels"]==["itasli.github.io/TURKTV"] and
                               spec["request"]=="OWNER: YEDEKLER 520 itasli.github.io/TURKTV kaydını arşive taşımadan kalıcı sil." and
                               spec["base_sha256"]=="c53f62eba2241c09e743e9e3429ad146d62d215f91eb3307e8632ecb7ebe57bc" and spec["result_sha256"]=="4fb184fd50c8faa30285c697815794f47acfb4aa99e6ab9f14aa5af758fb13a9" and
                               safe_exact_itasli_backup_removal(r0,r1)) or
@@ -1370,6 +1389,8 @@ def audit(root=ROOT):
                               safe_exact_mc_tv_pair_removal(r0, r1, ("2079818250fe6fa0fa16f48fa119497ee7a50b24aa198b882bc2751c305febab", "1e9b190e8040a151380018da71f4af0901ad6fdc008af633e6cd7d216cf8c1d4")))))
                     except (OSError,ValueError,TypeError,KeyError):
                         valid=False
+                    if isinstance(locals().get("spec"), dict) and "owner_override" in spec:
+                        valid = bool(valid and spec.get("owner_override") is True and safe_owner_command_replay(base,b,spec))
                     if not valid:
                         errors["PLAYLIST"]=["USER_AUTHORIZED_CHANGE_MANIFEST_REQUIRED"]
                         if isinstance(locals().get("spec"), dict) and spec.get("operation") == "rename":
