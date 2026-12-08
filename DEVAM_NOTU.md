@@ -1731,3 +1731,5 @@ Madde 24–25. Yapılandırılmış kataloglardan saklanan yerel M3U dosyaları,
 ### 2026-12-08: Paket 1 çevrimdışı koruma, PR #1170
 
 Ana playlist ve YEDEKLER, doğrulanmış silinen/bozuk arşiv ve DEDUP kayıtları, aday kuyruğu ve son ekleme için ortak URL karşılaştırması eklendi. Yol ve sorgu alanları korunur. Yabancı dil, radyo, DRM ve şifre durumu belirsiz kayıtlar son kabulden geçmez. Çevrimdışı regresyon: 421 test; 18.435 ana kayıt ve 22 parça değişmedi. Canlı keşif, otomasyon, yayınlama veya İBO kabulü çalıştırılmadı. Üretim arşiv girdilerinin bağlanması, eski giriş yollarının tam kapsamı ve yalnız eski ham hash olarak saklanan kayıtlar açık. Paket 1 kapatılmadı, Bölüm 2 kilitli.
+
+#1170 ek çevrimdışı kabul: iki eski doğrudan liste yazma komutu kapatıldı. Yeni yayın önerisi iki şifreli arşivin doğrulaması başarısızsa PR açamaz. 425 test geçti; mevcut dedup-readonly-audit dosyaları çakışma raporu, üretim arşivi değildir. Gerçek arşiv kabulü açık.

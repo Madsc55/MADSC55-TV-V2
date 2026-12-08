@@ -89,5 +89,14 @@ class PackageOneURLProtection(unittest.TestCase):
         self.assertNotIn(b"/foreign", result)
 
 
+    def test_legacy_direct_entrypoints_stop_before_io(self):
+        from v2 import import_all_available_candidates, turkish_discovery
+
+        for legacy in (import_all_available_candidates, turkish_discovery):
+            with self.subTest(module=legacy.__name__):
+                with self.assertRaisesRegex(SystemExit, "Legacy direct .* disabled"):
+                    legacy.main()
+
+
 if __name__ == "__main__":
     unittest.main()
