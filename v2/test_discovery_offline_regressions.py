@@ -108,13 +108,15 @@ class DiscoveryOfflineRegression(unittest.TestCase):
 
     def test_source_error_and_recovery_keep_saved_baseline(self):
 
-        url = "https://example.invalid/list.m3u"
+        url = "https://example.github.io/list.m3u"
         data = playlist(("example.tr", "TR", "Fixture", "https://example.invalid/live.m3u8"))
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             live, config, baseline, output = (root / f for f in ("live.m3u", "sources.json", "prior.json", "current.json"))
             live.write_text("#EXTM3U\n")
-            config.write_text(json.dumps({"sources": [{"url": url, "id": "fixture", "scope": "TR"}]}))
+            backup = root / "backup.m3u"
+            backup.write_text(playlist(("backup.tr", "TR", "Backup", "https://example.invalid/backup")))
+            config.write_text(json.dumps({"sources": [{"url": url, "id": "fixture", "scope": "TR", "connector": "github-pages"}]}))
             old = json.dumps({"source_audit": [{"source": "fixture", "distinct_stream_urls": 1}]})
             baseline.write_text(old)
             from v2.dedup_archive import SCHEMA
@@ -123,12 +125,12 @@ class DiscoveryOfflineRegression(unittest.TestCase):
             deleted, dedup = root / "deleted.enc", root / "dedup.enc"
             for path, schema in ((deleted, 1), (dedup, SCHEMA)):
                 path.write_bytes(encrypt(json.dumps({"schema": schema, "entries": {}}).encode(), secret))
-            with (patch.object(module, "LIVE", live), patch.object(module, "SOURCES", config),
+            with (patch.object(module, "LIVE", live), patch.object(module, "BACKUPS", backup), patch.object(module, "SOURCES", config),
                   patch.object(module, "DYNAMIC", root / "not-present.json"), patch.object(module, "OUTPUT", output),
                   patch.dict(module.os.environ, {"V2_ARCHIVE_PASSPHRASE": secret}),
                   patch.object(sys, "argv", ["discover.py", "--previous-report", str(baseline),
                                               "--deleted-broken-archive", str(deleted), "--dedup-archive", str(dedup)])):
-                with patch.object(module, "fetch", return_value="<html>Proxy error</html>"):
+                with patch("v2.package2_connectors.read_catalogue", side_effect=module.NoChannelInventory("Proxy error")):
                     with self.assertRaisesRegex(SystemExit, "Source-loss regression"):
                         module.main()
                 failed = json.loads(output.read_text())
@@ -136,7 +138,7 @@ class DiscoveryOfflineRegression(unittest.TestCase):
                 self.assertEqual(failed["source_audit"][0]["error"], "NoChannelInventory")
                 self.assertEqual(failed["source_loss_audit"]["findings"][0]["reason"], "FETCH_FAILED")
                 self.assertEqual(baseline.read_text(), old)
-                with patch.object(module, "fetch", return_value=data):
+                with patch("v2.package2_connectors.read_catalogue", return_value=module.parse_inventory(data)):
                     module.main()
                 recovered = json.loads(output.read_text())
                 self.assertEqual(recovered["source_loss_audit"]["status"], "NO_LARGE_REGRESSION")
