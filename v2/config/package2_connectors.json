@@ -7,7 +7,7 @@
       "id": "github",
       "target": "github.com",
       "mode": "configured",
-      "search_api": null
+      "search_api": "https://api.github.com/search/repositories"
     },
     {
       "item": 13,
@@ -21,7 +21,7 @@
       "id": "gitlab",
       "target": "gitlab.com",
       "mode": "configured",
-      "search_api": null
+      "search_api": "https://gitlab.com/api/v4/projects"
     },
     {
       "item": 14,
@@ -35,14 +35,14 @@
       "id": "codeberg",
       "target": "codeberg.org",
       "mode": "configured",
-      "search_api": null
+      "search_api": "https://codeberg.org/api/v1/repos/search"
     },
     {
       "item": 16,
       "id": "gitea",
       "target": "gitea.com",
       "mode": "configured",
-      "search_api": null
+      "search_api": "https://gitea.com/api/v1/repos/search"
     },
     {
       "item": 16,
@@ -70,7 +70,7 @@
       "id": "disroot",
       "target": "git.disroot.org",
       "mode": "configured",
-      "search_api": null
+      "search_api": "https://git.disroot.org/api/v1/repos/search"
     },
     {
       "item": 17,
@@ -119,14 +119,14 @@
       "id": "framagit",
       "target": "framagit.org",
       "mode": "configured",
-      "search_api": null
+      "search_api": "https://framagit.org/api/v4/projects"
     },
     {
       "item": 18,
       "id": "gitgud",
       "target": "gitgud.io",
       "mode": "configured",
-      "search_api": null
+      "search_api": "https://gitgud.io/api/v4/projects"
     },
     {
       "item": 18,
@@ -259,7 +259,7 @@
       "id": "youtube",
       "target": "youtube.com",
       "mode": "configured",
-      "search_api": null
+      "search_api": "https://www.googleapis.com/youtube/v3/search"
     },
     {
       "item": 25,
