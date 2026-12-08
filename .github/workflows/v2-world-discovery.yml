@@ -3,24 +3,37 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: owner-package7-discovery
+  cancel-in-progress: false
 jobs:
   discover:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && github.triggering_actor == 'Madsc55'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Verify worldwide scan prerequisites
-        run: python v2/prescan_readiness_gate.py
-      - name: Discover without changing playlist
-        run: python v2/discover.py
-      - name: Upload candidate report
-        if: always()
-        uses: actions/upload-artifact@v4
+      - run: python -m pip install 'cryptography>=42,<47' PyYAML==6.0.2
+      - name: Verify private archive inputs and run protected discovery
+        env:
+          DELETED_BROKEN_ARCHIVE_B64: ${{ secrets.DELETED_BROKEN_ARCHIVE_B64 }}
+          DEDUP_ARCHIVE_B64: ${{ secrets.DEDUP_ARCHIVE_B64 }}
+          DELETED_BROKEN_ARCHIVE_SHA256: ${{ secrets.DELETED_BROKEN_ARCHIVE_SHA256 }}
+          DEDUP_ARCHIVE_SHA256: ${{ secrets.DEDUP_ARCHIVE_SHA256 }}
+          V2_ARCHIVE_PASSPHRASE: ${{ secrets.V2_ARCHIVE_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          umask 077
+          PYTHONPATH=v2:. python -m v2.package7_manual_discovery
+          git diff --exit-code
+      - uses: actions/upload-artifact@v4
         with:
           name: v2-channel-candidates
           path: v2/reports/candidates.json
-          if-no-files-found: warn
-          retention-days: 14
+          if-no-files-found: error
+          retention-days: 7
