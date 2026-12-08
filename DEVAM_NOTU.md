@@ -1753,3 +1753,8 @@ Paket 1–5 kod ve çevrimdışı test altyapısı main dalında; Paket 6 PR #11
 ## OWNER — 89 madde + dört issue kanıt ayrımı (toplu kurulum)
 
 Her madde için `kod_kaniti`, `test_kaniti`, `uretim_kaniti`, `kabul_kaniti` alanları state.json içindeki `owner_system_first_plan_20261208.items` ve `issue_evidence` altında tutulur. Boş değer bağımsız kanıtın bu kayıtta kurulmadığını belirtir; eski kanıtlar ve durumlar korunur. Paket CI geçmişi tekil teknik kabul değildir. #880, #693, #853, #905 aynı dört alanla izlenir. Kanal araması, yayın ve mevcut kanal testi, playlist/arşiv yazımı, saatlik otomasyon ve Bölüm 2 kapalı; EPG iptal. Yeni PR testleri doğrulanmadan PASS kaydedilmez.
+
+
+## OWNER — Paket 4–6 toplu çevrimdışı devam
+
+Mevcut kod korunarak geçersiz adın logo isteğinden önce reddi, sıra/aralık sınırı, karar JSON tekrar anahtarı reddi, 75 sentetik favori grubunun deterministik kimlik planı, DASH pipe-only regresyonu, bozuk rollback makbuzu ve sınırlı playlist/makbuz okuması eklendi. Kanıt referansları state.json içinde ilgili maddelerin dört alanına ayrıldı; yeni CI sonucu henüz doğrulanmadı. 75 gerçek üretim grubu incelenmiş sayılmaz. #853 fiziksel işlem, gerçek S3/kasa/cihaz kanıtı ve diğer eksikler kapatılmadı. Kanal araması, yayın ve kanal testi, playlist/arşiv yazımı, saatlik otomasyon ve Bölüm 2 kapalı; EPG iptal.
