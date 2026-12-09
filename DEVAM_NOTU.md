@@ -1796,3 +1796,8 @@ Madde 51 için sınırlı tarihsel kanıt: Google Drive Stage4 arşivi (1BBzSDVa
 ## 2026-12-09 — OWNER Paket 1–3 mutabakatı
 
 Paket 1 PR #1239: Offline CI 48335174482 ve Production Security Gate 48335174409 PASS; merge 1c8e5ef9342ccc8dfd35a32a4c6ebeec8e62d8e8. Metadata çelişkileri, radyo/DRM etiketleri, belirsiz program seçicileri ve MPTS bağımsız kanıt ayrımı düzeltildi. #1231 kapatıldı; başlangıç sorunu #1232 ile giderilmişti. Paket 2 PR #1240: Offline CI 48336317216 ve Production Security Gate 48336317287 PASS; merge 0bab6a26194355b98701e6d28cd5acfa066b2695. Gitee sorgu kapsamı, tekrar eden YouTube sayfa belirteçleri, geçici DNS hataları, checkpoint ve baseline doğrulaması düzeltildi. Paket 3: logo boyut sınırı ve piksel decode, recovery yazmadan önce şifreli roundtrip, playlist/parts üst dizin symlink kontrolü ve çevrimdışı regresyon testleri. Bu değişiklikler nihai teknik/harici kabul değildir; Paket 3 CI henüz doğrulanmadı. Madde 36 üretim yetkisi verilmedi. 46–48,50,51 gerçek güncel restore, 52–54 cihaz ve harici kabul açık kalır. 37 iptal, 49 askıda, 55 kapsam dışı, 63–89 kilitli. Kanal araması, yayın denetimi, onarım/taşıma, saatlik otomasyon ve S3 kapalı. Playlist, arşiv içeriği ve MPTS üretim kilitleri değişmedi.
+
+
+## 2026-12-09 — OWNER: Saatlik otomasyon kaldırıldı
+
+Madde 37 kalıcı olarak iptal; saatlik otomasyon planlama yardımcı fonksiyonu kaldırıldı. Zamanlanmış GitHub workflow tetikleyicilerinin geri gelmesini önleyen çevrimdışı regresyon eklendi. scheduler_enabled=false güvenlik kilidi ve geçmiş kayıtlar korunur; manuel checkpoint/kurtarma altyapısı silinmez. Kanal araması, yayın denetimi, onarım, üretim yetkisi ve ikinci aşama kapalı. Playlist, arşiv, MPTS ve S3 değişmedi. PR CI bekliyor.
