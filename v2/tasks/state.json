@@ -1654,7 +1654,7 @@
       {
         "id": 50,
         "package": 5,
-        "title": "Tarihsel kimlik/karar hafızası/eksik hash mutabakatı",
+        "title": "V2 kimlik/karar hafızası ve mevcut arşiv hash bütünlüğü",
         "status": "pending",
         "evidence_scope": "Independent restore contracts and IBO review; external restore/device/history acceptance open",
         "implementation_pr": 1174,
@@ -1691,7 +1691,9 @@
           "scope": "Duplicate decision JSON keys rejected; synthetic history only."
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "execution_scope": "V2_only",
+        "scope_note": "2026-12-09 OWNER: yalnız MADSC55-TV-V2 geçerlidir. Eski Madsc TV ile karşılaştırma, kanıt mutabakatı, kurtarma ve eski sistem kabulü kapsam dışıdır. Mevcut V2 playlist ve arşivler, eski kökenli olsalar bile V2 verisidir; hiçbir kayıt veya mevcut güvenlik engeli silinmez."
       },
       {
         "id": 51,
@@ -1871,7 +1873,10 @@
           "scope": "Duplicate decision JSON keys rejected; synthetic history only."
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "execution_scope": "excluded_by_owner",
+        "execution_required": false,
+        "scope_note": "2026-12-09 OWNER: yalnız MADSC55-TV-V2 geçerlidir. Eski Madsc TV ile karşılaştırma, kanıt mutabakatı, kurtarma ve eski sistem kabulü kapsam dışıdır. Mevcut V2 playlist ve arşivler, eski kökenli olsalar bile V2 verisidir; hiçbir kayıt veya mevcut güvenlik engeli silinmez."
       },
       {
         "id": 56,
@@ -2899,7 +2904,8 @@
           "scope": "Duplicate decision JSON keys rejected; synthetic history only."
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "execution_scope": "V2_only_no_legacy_recovery_or_acceptance"
       },
       "#693": {
         "kod_kaniti": {
@@ -2923,7 +2929,8 @@
         "kod_kaniti": null,
         "test_kaniti": null,
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "execution_scope": "V2_only_no_legacy_recovery_or_acceptance"
       },
       "#905": {
         "kod_kaniti": {
@@ -2947,6 +2954,21 @@
       "production_evidence": "No new real S3, vault, device or historical production acceptance",
       "issue853": "No physical change or acceptance; held",
       "synthetic_favorite_groups": 75
+    },
+    "owner_scope_20261209": {
+      "scope": "MADSC55-TV-V2_only",
+      "legacy_system_tasks_excluded": true,
+      "excluded_item_ids": [
+        55
+      ],
+      "item_50_scope": "V2 only",
+      "historical_issue_880": "No new old-system acceptance; preserve existing V2 exclusion protection",
+      "issue_853": "Only current V2 evidence if independently required; no old-system recovery",
+      "preserve_existing_v2_records_and_archive_blocks": true,
+      "playlist_modified": false,
+      "channel_search_enabled": false,
+      "scheduler_enabled": false,
+      "notes": "2026-12-09 OWNER: yalnız MADSC55-TV-V2 geçerlidir. Eski Madsc TV ile karşılaştırma, kanıt mutabakatı, kurtarma ve eski sistem kabulü kapsam dışıdır. Mevcut V2 playlist ve arşivler, eski kökenli olsalar bile V2 verisidir; hiçbir kayıt veya mevcut güvenlik engeli silinmez."
     }
   },
   "section1_880_historical_lock_readback_20261207": {
