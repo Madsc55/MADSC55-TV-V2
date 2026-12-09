@@ -39,6 +39,10 @@ class FinalIndependentAcceptance(unittest.TestCase):
             send.assert_not_called()
             prepare_bound_chat_command(None, command, digest, b"", [], "", "fixture")
             self.assertFalse(send.call_args.kwargs["submit"])
+            with self.assertRaises(ValueError):
+                prepare_bound_chat_command(None, command, digest, b"", [], "", "fixture", submit=True, confirmation_sha=digest)
+            prepare_bound_chat_command(None, command, digest, b"", [], "", "fixture", submit=True, confirmation_sha=digest, confirmation_command_sha=checksum(command.encode()))
+            self.assertTrue(send.call_args.kwargs["submit"])
 
     def test_category_roundtrip_and_unrelated_mutation_rejection(self):
         secret = "independent-category-fixture"
