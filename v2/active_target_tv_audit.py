@@ -19,6 +19,9 @@ from shared_url_safe_probe import owner_iptv_scope
 
 ACTIVE={key(x) for x in ("FAVORİLER","FAVORİLER 1","FAVORİLER 2","ULUSAL-HEPSİ",
     "SİNEMA","HABER","SPOR","BELGESEL","ÇOCUK","MÜZİK","YEREL","DİNİ")}
+BACKUP=key("YEDEKLER")
+TURK_ARCHIVE=key("TÜRK ARŞİVİ")
+IN_SCOPE=ACTIVE|{BACKUP,TURK_ARCHIVE}
 BASELINE_GLOBAL_COLLISIONS=61
 BASELINE_SHA="d306fec4e7d9ea2740f61390c49ab7e62b4ce0501208981f7943de1f100346f4"
 REPO="Madsc55/MADSC55-TV-V2"
@@ -35,7 +38,7 @@ def select(raw):
         except (ValueError,UnicodeError):
             skipped["INVALID_CATEGORY"]+=1
             continue
-        if group not in ACTIVE:
+        if group not in IN_SCOPE:
             skipped["OUTSIDE_ACTIVE_SCOPE"]+=1
             continue
         try:
@@ -61,9 +64,9 @@ def select(raw):
     return selected,dict(skipped)
 
 def scoped_probe(url,blocked):
-    # Prevent any cross-origin redirect or request to a protected hash.
+    # Allow bounded public HTTPS CDN hops only in this selected audit scope.
     with owner_iptv_scope(url,blocked,{url},active_audit=True):
-        return decode_url(url)
+        return decode_url(url,follow_manifest_redirect=True)
 
 def attempts(url,blocked,probe):
     results=[]
@@ -90,8 +93,8 @@ def audit_active(raw,*,probe=scoped_probe):
         by_url[normalized_url(row["url"])].append(row)
         if row["tvg_id"]:
             by_id[row["tvg_id"]].append(row)
-    # No archive URL inventory is read or probed. Scope is selected active records.
-    # Shared identities in excluded categories are not audited.
+    # Only explicitly allowed active, backup and Turkish archive records enter the probe.
+    # Foreign and main archive categories never enter this inventory.
     def inspect(pair):
         identity,rows=pair
         result=attempts(rows[0]["url"],frozenset(),probe)
@@ -117,17 +120,41 @@ def audit_active(raw,*,probe=scoped_probe):
         if len(categories)>1:
             cross_category.append(dict(url_sha256=result["url_sha256"],records=result["records"],
                                        automatic_removal_allowed=False))
+    status_by_position={record["position"]:result["status"] for result in results
+                        for record in result["records"]}
+    scopes={"active":ACTIVE,"backups":{BACKUP},"turkish_archive":{TURK_ARCHIVE}}
+    scope_results={}
+    for label,groups in scopes.items():
+        rows=[r for r in selected if r["category"] in groups]
+        scope_results[label]=dict(records=len(rows),
+            counts=dict(Counter(status_by_position[r["position"]] for r in rows)),
+            unique_urls=len({normalized_url(r["url"]) for r in rows}))
+    backup_matches=[]
+    for ident,rows in sorted(by_id.items()):
+        failed=[r for r in rows if r["category"] in ACTIVE and
+                status_by_position[r["position"]]=="NOT_WORKING_IN_SAMPLES"]
+        good=[r for r in rows if r["category"] in {BACKUP,TURK_ARCHIVE} and
+              status_by_position[r["position"]]=="WORKING_SAMPLE"]
+        for row in failed:
+            # Matching ID AND exact casefolded display name: metadata hint only.
+            matches=[r for r in good if r["name"].strip().casefold()==row["name"].strip().casefold()
+                     and normalized_url(r["url"])!=normalized_url(row["url"])]
+            if matches:
+                backup_matches.append(dict(active_position=row["position"],
+                    active_name=row["name"],alternatives=[dict(position=r["position"],
+                    category=r["category"],url_sha256=sha(normalized_url(r["url"]).encode()))
+                    for r in matches],identity_verified=False,automatic_replacement_allowed=False))
     return dict(playlist_sha256=sha(raw),selected_records=len(selected),skipped=skipped,
+        scope_results=scope_results,working_backup_matches=backup_matches,
         same_category_url_duplicates=same_category,cross_category_url_memberships=cross_category,
-        active_scope_records=len(selected)+sum(v for k,v in skipped.items() if k not in
-            ("OUTSIDE_ACTIVE_SCOPE","INVALID_CATEGORY")),
+        active_scope_records=scope_results["active"]["records"],
         target_metadata_unverified_records=sum(not r["target_metadata_hint"] for r in selected),
         results=results,counts=dict(Counter(r["status"] for r in results)),
         duplicate_urls=[dict(url_sha256=r["url_sha256"],records=r["records"]) for r in results
                         if len(r["records"])>1],active_tvg_id_collisions=collisions,
         historical_global_collision_reference=dict(groups=BASELINE_GLOBAL_COLLISIONS,
             playlist_sha256=BASELINE_SHA,recomputed=False),
-        archive_categories_scanned=False,playlist_modified=False,discovery_enabled=False,
+        archive_categories_scanned=True,foreign_archive_scanned=False,main_archive_scanned=False,playlist_modified=False,discovery_enabled=False,
         scheduler_enabled=False,epg_enabled=False,device_verified=False,
         permanent_failure_verified=False)
 
