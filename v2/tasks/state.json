@@ -5839,6 +5839,15 @@
       "scheduler_enabled": false,
       "playlist_modified": false,
       "archives_modified": false
+    },
+    "hourly_automation_removal_20261209": {
+      "status": "permanently_cancelled",
+      "item": 37,
+      "retired_helper_removed": true,
+      "scheduled_workflow_regression_added": true,
+      "scheduler_enabled": false,
+      "manual_checkpoint_preserved": true,
+      "ci": "pending"
     }
   },
   "section1_880_historical_lock_readback_20261207": {
