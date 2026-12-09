@@ -246,6 +246,7 @@ def prepare_scoped_archive(raw,spec,identity,archives,secret):
 
 def verified_program_candidates(rows, existing, indexes, proofs):
     """Select separately verified program claims for review, not automatic publication."""
+    rows=list(rows)
     occupied=set()
     ambiguous=set()
     for row in existing:
@@ -258,6 +259,20 @@ def verified_program_candidates(rows, existing, indexes, proofs):
                 ambiguous.add(url)
     accepted={}
     conflicts=set()
+    claims={}
+    from v2.owner_metadata_filter import excluded_metadata,target_channel
+    for row in rows:
+        url=normalized_url(row.get("url"))
+        number=row.get("program_number")
+        if not url or not valid_program(number):
+            continue
+        k=program_key(url,number)
+        signature=(normalized_label(row.get("name","")),row.get("tvg_id"))
+        if k in claims and claims[k]!=signature:
+            conflicts.add(k)
+        claims[k]=signature
+        if excluded_metadata(row) or not target_channel(row):
+            conflicts.add(k)
     from v2.owner_metadata_filter import excluded_metadata,target_channel
     for row in rows:
         url=normalized_url(row.get("url"))
@@ -266,7 +281,7 @@ def verified_program_candidates(rows, existing, indexes, proofs):
             continue
         k=program_key(url,number)
         proof=proofs.get(k,{})
-        if k in occupied or excluded_metadata(row) or not target_channel(row):
+        if k in occupied or k in conflicts or excluded_metadata(row) or not target_channel(row):
             continue
         if (proof.get("program_key")!=k or proof.get("identity_verified") is not True
                 or proof.get("logo_verified") is not True or proof.get("distribution_rights_verified") is not True

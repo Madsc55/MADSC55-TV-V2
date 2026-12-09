@@ -166,6 +166,19 @@ class ScopedIntegrationTests(unittest.TestCase):
         self.assertEqual(verified_program_candidates([row],existing,(set(),set()),{}),[])
 
 
+    def test_conflicting_program_claim_cannot_borrow_valid_sibling_proof(self):
+        from v2.mpts_program_evidence import verified_program_candidates
+        a=dict(url=URL,program_number=102,name="Channel B",country="TR",tvg_id="b")
+        b=dict(url=URL,program_number=103,name="Channel C",country="TR",tvg_id="c")
+        proofs={program_key(URL,r["program_number"]):dict(program_key=program_key(URL,r["program_number"]),
+            name=r["name"],identity_verified=True,logo_verified=True,distribution_rights_verified=True,
+            clear_stream_verified=True) for r in (a,b)}
+        for conflict in (dict(a,country="US"),dict(a,drm=True),dict(a,name="Other TV"),dict(a,tvg_id="other")):
+            for rows in ([a,conflict,b],[conflict,a,b]):
+                result=verified_program_candidates(rows,[],(set(),set()),proofs)
+                self.assertEqual([r["program_number"] for r in result],[103])
+                self.assertFalse(result[0]["publication_authorized"])
+
 class ProductionWiringTests(unittest.TestCase):
     def test_subtitle_independent_samples_and_negative_language(self):
         from v2.turkish_webvtt_evidence import independent_subtitle_review

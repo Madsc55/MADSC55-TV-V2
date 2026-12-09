@@ -89,7 +89,7 @@ def flagged(value):
 def excluded_metadata(row):
     if not isinstance(row, dict):
         return True
-    if any(flagged(row.get(k)) for k in ("encrypted","drm","drm_protected","is_radio","radio","audio_only")):
+    if any(flagged(row.get(k)) for k in ("encrypted","tvg_encrypted","tvg-encrypted","drm","drm_protected","drm-protected","is_radio","is-radio","radio","tvg-radio","audio_only","audio-only","policy_excluded")):
         return True
     if normalized(row.get("encryption_status")) in {"encrypted","drm","hls_encryption_declared"}:
         return True
@@ -102,7 +102,7 @@ def excluded_metadata(row):
         categories = re.split(r"[,;|]",categories)
     if not isinstance(categories, (list, tuple, set)):
         return True
-    if any(normalized(v).strip() in NON_TV_TYPES for v in categories):
+    if any(normalized(v).strip() in NON_TV_TYPES or RADIO.search(normalized(v)) or ENCRYPTED.search(normalized(v)) for v in categories):
         return True
     label = normalized(" ".join(str(row.get(k) or "") for k in ("name","tvg_name","tvg_id")))
     return bool(RADIO.search(label) or ENCRYPTED.search(label))
