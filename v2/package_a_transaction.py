@@ -160,6 +160,32 @@ def prepare_transaction(raw, spec, secret, archives, candidates=None, *, locked_
         raise ValueError("Stale owner request")
     archives = dict(archives or {})
     action = spec["action"]
+    if action == "program_archive":
+        # Explicit owner command, both authenticated ledgers and exact occurrence.
+        from v2.mpts_program_evidence import prepare_scoped_archive, program_key, record_program
+        from v2.channel_command_engine import record_url
+        from v2.playlist_parts_manager import category
+        rows=split_records(raw)[1]
+        pos=spec.get("position")
+        if type(pos) is not int or not 1<=pos<=len(rows):
+            raise ValueError("Invalid program occurrence")
+        record=rows[pos-1]
+        if protected_group(category(record)):
+            raise ValueError("Protected program")
+        url=record_url(record)
+        k=program_key(url,record_program(record))
+        if mandatory_category_blocks(locked_inventory).intersection(
+                __import__("v2.shared_url_identity",fromlist=["url_hashes"]).url_hashes(url)):
+            raise ValueError("Protected URL")
+        proofs=[r for r in (candidates or ()) if r.get("program_key")==k
+                and r.get("identity_verified") is True
+                and r.get("clear_stream_verified") is True
+                and r.get("origin_review_verified") is True]
+        if len(proofs)!=1:
+            raise ValueError("Independent program proof required")
+        proposal=prepare_scoped_archive(raw,spec,proofs[0],archives,secret)
+        # This is proposal material only. Preserve the existing publication gate.
+        return proposal["result"],proposal["parts"],proposal["manifest"],proposal["archives"]
     manual = action in MANUAL_ACTIONS
     if manual:
         from v2.block2_owner_integration import bind_exact_selectors
