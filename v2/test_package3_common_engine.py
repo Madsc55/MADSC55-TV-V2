@@ -126,5 +126,56 @@ class CommonEngineTests(unittest.TestCase):
         self.assertEqual(len(resumed["candidates"]),1)
         self.assertFalse(resumed["publication_allowed"])
 
+    def test_all_fixed_catalogue_adapters_share_filtered_pool(self):
+        from v2.package3_common_engine import run_configured,reviewed_provider_inventory
+        from v2.package2_connectors import registry
+        sources=[]
+        for provider,row in registry().items():
+            if row["mode"]=="retired" or not row["target"]:
+                continue
+            host=row["target"].replace("*.", "fixture.",1)
+            sources.append(dict(id=provider,connector=provider,scope="TR",
+                                url="https://"+host+"/"+provider+".m3u"))
+        inventory=reviewed_provider_inventory(sources,{}, {})
+        self.assertEqual(set(inventory),set(registry()))
+        calls=[]
+        payload=(TEXT+TEXT.replace("/live","/existing-main")
+                 +TEXT.replace("/live","/backup")
+                 +TEXT.replace("/live","/rejected")
+                 +TEXT.replace("/live","/radio").replace("Türk Fixture","TRT Radyo")
+                 +TEXT.replace("/live","/drm").replace("Türk Fixture","Şifreli TV")).encode()
+        def reader(url,limit,timeout):
+            calls.append(url)
+            return payload
+        result=run_configured(sources,RAW,reader=reader,deleted=self.deleted,dedup=self.dedup,
+                              secret=SECRET,checkpoint=self.path,backup_raw=TEXT.replace("/live","/backup").encode(),
+                              decisions={h:"REJECT" for h in url_hashes("https://example.invalid/rejected")},
+                              clock=lambda:100,sleep=lambda _:None)
+        self.assertEqual(result["status"],"METADATA_COMPLETE")
+        self.assertEqual(len(calls),len(sources))
+        self.assertEqual([r["url"] for r in result["candidates"]],["https://example.invalid/live"])
+        self.assertFalse(result["publication_allowed"])
+        self.assertFalse(result["scheduler_enabled"])
+
+    def test_common_metadata_routes_all_held_before_io(self):
+        from v2.package3_common_engine import reviewed_metadata
+        from v2.package2_connectors import registry
+        from v2.test_package2_provider_routing import ENV,STATE
+        from unittest.mock import Mock
+        held={"owner_system_first_plan_20261208":dict(STATE["owner_system_first_plan_20261208"],section2_enabled=False)}
+        reader=Mock()
+        for provider in registry():
+            with self.subTest(provider=provider),self.assertRaises(ValueError):
+                reviewed_metadata(provider,"TR M3U8",ENV,held,cooldowns={},read=reader)
+        reader.assert_not_called()
+
+    def test_duplicate_decision_ledger_fails_closed(self):
+        path=Path(self.temp.name)/"common-decisions.enc"
+        key="a"*64
+        raw=('{"schema":"MADSC55-COMMON-DECISIONS-1","decisions":{"'+key+'":"REJECT","'+key+'":"REJECT"}}').encode()
+        path.write_bytes(encrypt(raw,SECRET))
+        with self.assertRaisesRegex(ValueError,"Duplicate decision key"):
+            load_decisions(path,SECRET)
+
 if __name__ == "__main__":
     unittest.main()
