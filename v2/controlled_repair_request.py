@@ -48,7 +48,10 @@ def main():
     temp=Path(env["RUNNER_TEMP"]).resolve()
     if not temp.is_dir() or temp==ROOT or ROOT in temp.parents:
         raise ValueError("External runner temp required")
+    from v2.controlled_repair_audit_link import load_audits,validate_operations
+    audit=load_audits(raw,(temp/"audit2"/"existing-turkish-repair-plan.json").read_bytes(),(temp/"audit3"/"existing-turkish-repair-plan.json").read_bytes())
     receipt={"status":"BLOCKED_MISSING_AUTHENTICATED_EVIDENCE","operations":0,"publication_authorized":False}
+    receipt["audit_records"]=len(audit[1])
     needed=("V2_CONTROLLED_REPAIR_BUNDLE_B64","V2_CONTROLLED_REPAIR_SIGNING_KEY_B64","DELETED_BROKEN_ARCHIVE_B64","DEDUP_ARCHIVE_B64","V2_ARCHIVE_PASSPHRASE")
     if all(env.get(k) for k in needed):
         from v2.full_autonomous_pipeline import HISTORICAL_MANIFEST_SHA256
@@ -57,6 +60,9 @@ def main():
         blocked=authenticated_blocks(base64.b64decode(env[needed[2]],validate=True),base64.b64decode(env[needed[3]],validate=True),env[needed[4]])|mandatory_category_blocks(locked)
         bundle=json.loads(base64.b64decode(env[needed[0]],validate=True))
         auth=authenticator(base64.b64decode(env[needed[1]],validate=True))
+        if not auth(bundle):
+            raise ValueError("Invalid signed repair bundle")
+        validate_operations(bundle,audit)
         with tempfile.TemporaryDirectory(dir=temp) as staging:
             receipt=run(raw,state,env,request,bundle,authenticate=auth,blocked=blocked,logo_registry=(ROOT/"v2/approved_logo_sources.json").read_bytes(),staging=staging)
             receipt["status"]="ISOLATED_CANDIDATE_VALIDATED"

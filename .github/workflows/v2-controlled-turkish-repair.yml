@@ -5,6 +5,7 @@ on:
     paths: ['v2/tasks/CONTROLLED_TURKISH_REPAIR_REQUEST.json']
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: controlled-turkish-repair
   cancel-in-progress: false
@@ -29,6 +30,18 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r v2/requirements-production-runtime.txt Pillow
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - uses: actions/download-artifact@v4
+        with:
+          name: existing-turkish-repair-plan
+          run-id: 48378711733
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/audit2
+      - uses: actions/download-artifact@v4
+        with:
+          name: existing-turkish-repair-plan
+          run-id: 48386639090
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/audit3
       - name: Stage authenticated repair
         env:
           V2_CONTROLLED_REPAIR_BUNDLE_B64: ${{ secrets.V2_CONTROLLED_REPAIR_BUNDLE_B64 }}
