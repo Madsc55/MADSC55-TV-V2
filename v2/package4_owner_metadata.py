@@ -165,14 +165,15 @@ def verify_logo_image(data):
         raise ValueError("Invalid PNG pixels")
 
 
-def prepare_bound_chat_command(client,command,expected_sha,locked,observations,secret,output,*,submit=False,confirmation_sha=None):
+def prepare_bound_chat_command(client,command,expected_sha,locked,observations,secret,output,*,submit=False,confirmation_sha=None,confirmation_command_sha=None):
     """Explicit revision-bound chat submission; default is isolated preflight."""
     import re
     from v2.block2_owner_integration import parse_command
     if not isinstance(expected_sha,str) or not re.fullmatch(r"[a-f0-9]{64}",expected_sha):
         raise ValueError("Exact playlist digest required")
     parse_command(command,expected_sha)
-    if type(submit) is not bool or (submit and confirmation_sha!=expected_sha):
+    command_sha = checksum(command.encode("utf-8"))
+    if type(submit) is not bool or (submit and (confirmation_sha!=expected_sha or confirmation_command_sha!=command_sha)):
         raise ValueError("Explicit revision-bound confirmation required")
     return prepare_chat_command(client,command,expected_sha,locked,observations,secret,output,submit=submit)
 
