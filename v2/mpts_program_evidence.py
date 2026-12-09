@@ -219,3 +219,61 @@ def archive_program_proposal(raw,spec,identity,deleted,dedup,secret):
         raise ValueError("Cannot remove entire playlist")
     return dict(remaining_records=remaining,encrypted_archive=encrypted,archive_schema=schema,
                 removed_program_key=k,publication_authorized=False,playlist_modified=False)
+
+
+def prepare_scoped_archive(raw,spec,identity,archives,secret):
+    """Build a bounded program archive proposal; not a publication receipt."""
+    from v2.channel_command_engine import grouped,key,_retag_and_recount,parts_for
+    header,records=split_records(raw)
+    pos=spec.get("position")
+    if type(pos) is not int or not 1<=pos<=len(records):
+        raise ValueError("Invalid program occurrence")
+    proposal=archive_program_proposal(raw,spec,identity,archives.get("deleted"),archives.get("dedup"),secret)
+    group=key(category(records[pos-1]))
+    _,buckets,labels=grouped(header+b"".join(proposal["remaining_records"]))
+    rebuilt,_=_retag_and_recount(buckets,labels,groups={group})
+    expected=Counter((record_url(r),record_program(r),record_name(r)) for r in proposal["remaining_records"])
+    if Counter((record_url(r),record_program(r),record_name(r)) for r in rebuilt)!=expected:
+        raise ValueError("Program conservation failure")
+    result=header+b"".join(rebuilt)
+    updated=dict(archives)
+    updated["deleted" if proposal["archive_schema"]==1 else "dedup"]=proposal["encrypted_archive"]
+    archive_indexes(updated["deleted"],updated["dedup"],secret)
+    parts,manifest=parts_for(result,checksum(raw))
+    return dict(result=result,parts=parts,manifest=manifest,archives=updated,
+                publication_authorized=False)
+
+
+def verified_program_candidates(rows, existing, indexes, proofs):
+    """Select separately verified program claims for review, not automatic publication."""
+    occupied=set()
+    ambiguous=set()
+    for row in existing:
+        url=normalized_url(row.get("url"))
+        number=row.get("program_number")
+        if url:
+            if valid_program(number):
+                occupied.add(program_key(url,number))
+            else:
+                ambiguous.add(url)
+    accepted={}
+    conflicts=set()
+    from v2.owner_metadata_filter import excluded_metadata,target_channel
+    for row in rows:
+        url=normalized_url(row.get("url"))
+        number=row.get("program_number")
+        if not url or url in ambiguous or not valid_program(number) or blocked_program(url,number,indexes):
+            continue
+        k=program_key(url,number)
+        proof=proofs.get(k,{})
+        if k in occupied or excluded_metadata(row) or not target_channel(row):
+            continue
+        if (proof.get("program_key")!=k or proof.get("identity_verified") is not True
+                or proof.get("logo_verified") is not True or proof.get("distribution_rights_verified") is not True
+                or proof.get("clear_stream_verified") is not True
+                or normalized_label(proof.get("name",""))!=normalized_label(row.get("name",""))):
+            continue
+        if k in accepted and accepted[k].get("tvg_id")!=row.get("tvg_id"):
+            conflicts.add(k)
+        accepted[k]=dict(row,program_key=k,publication_authorized=False)
+    return [row for k,row in accepted.items() if k not in conflicts]
