@@ -85,3 +85,29 @@ class ActiveTargetAuditTests(unittest.TestCase):
 
 if __name__=="__main__":
     unittest.main()
+
+
+class MultiprogramAuditTests(unittest.TestCase):
+    def test_program_specific_results_never_share_av(self):
+        from v2.active_target_tv_audit import attempts
+        from v2.full_playlist_av_decode import decoded_frame
+        from types import SimpleNamespace
+        commands=[]
+        def runner(cmd,**kwargs):
+            commands.append(cmd)
+            return SimpleNamespace(returncode=0,stdout=b"0, 0, 0, 1, 2, abc")
+        self.assertTrue(decoded_frame(b"sample","v","ffmpeg",runner,program_number=101))
+        self.assertIn("0:p:101:v:0",commands[0])
+        self.assertIn("pipe:0",commands[0])
+        url="https://example.invalid/mux.ts"
+        rows=[dict(program_number=n,decoded_video=n!=101,decoded_audio=n!=101) for n in (101,102,103,104,105)]
+        probe=Mock(return_value=dict(status="MULTIPROGRAM_REQUIRES_SELECTION",mpegts_program_count=5,program_observations=rows))
+        outcome=attempts(url,set(),probe)
+        self.assertEqual(outcome["status"],"MULTIPROGRAM_REQUIRES_SELECTION")
+        self.assertEqual(len(outcome["attempts"][0]["programs"]),5)
+        self.assertFalse(outcome["attempts"][0]["programs"][0]["video"])
+        self.assertTrue(outcome["attempts"][0]["programs"][1]["video"])
+        raw=b"#EXTM3U\n"+record("HABER (1)",url)
+        result=audit_active(raw,probe=probe)
+        self.assertEqual(result["scope_results"]["active"]["counts"],{"PROGRAM_UNVERIFIED":1})
+        self.assertFalse(result["results"][0]["records"][0]["automatic_removal_allowed"])
