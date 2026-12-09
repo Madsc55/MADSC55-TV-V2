@@ -150,3 +150,17 @@ class IntegrationGuardTests(unittest.TestCase):
         pool,review=candidate_pool([("fixture",text)],"#EXTM3U\n",{"fixture":"TR"})
         self.assertEqual(pool,[])
         self.assertEqual({r["program_number"] for r in review},{101,102})
+
+
+class ScopedIntegrationTests(unittest.TestCase):
+    def test_verified_candidate_same_url_distinct_program(self):
+        from v2.mpts_program_evidence import verified_program_candidates
+        row=dict(url=URL,program_number=102,name="Channel B",country="TR",tvg_id="b")
+        k=program_key(URL,102)
+        proof=dict(program_key=k,identity_verified=True,logo_verified=True,
+                   distribution_rights_verified=True,clear_stream_verified=True,name="Channel B")
+        existing=[dict(url=URL,program_number=101)]
+        self.assertEqual(len(verified_program_candidates([row],existing,(set(),set()),{k:proof})),1)
+        self.assertEqual(verified_program_candidates([row],existing,(set(),{k}),{k:proof}),[])
+        self.assertEqual(verified_program_candidates([row],[dict(url=URL)],(set(),set()),{k:proof}),[])
+        self.assertEqual(verified_program_candidates([row],existing,(set(),set()),{}),[])
