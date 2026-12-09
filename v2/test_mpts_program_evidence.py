@@ -119,3 +119,34 @@ class ProgramArchiveTests(unittest.TestCase):
     def test_missing_archive_fails_closed(self):
         with self.assertRaises(ValueError):
             archive_indexes(self.deleted,None,SECRET)
+
+
+class IntegrationGuardTests(unittest.TestCase):
+    def test_legacy_delete_cannot_blacklist_shared_program_url(self):
+        from v2.block2_archive_proposal import archive_selection
+        raw=b"#EXTM3U\n"+record(101,"TRT 1")+record(102,"Channel B")
+        spec=dict(authority=OWNER_DIRECT_COMMAND,request="Fixture owner command",
+                  expected_sha256=checksum(raw),positions=[1],reason="OWNER_DELETED")
+        with self.assertRaisesRegex(ValueError,"Program-scoped archive"):
+            archive_selection(raw,spec,SECRET)
+
+    def test_alternate_audio_is_not_language_tag_proof(self):
+        from v2.stage2_subtitle_rendition import observe_audio_renditions
+        root="https://example.invalid/master.m3u8"
+        data={root:b'#EXTM3U\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="a",NAME="Turkish",LANGUAGE="tr",URI="audio.m3u8"\n#EXT-X-STREAM-INF:BANDWIDTH=1000,AUDIO="a"\nvideo.m3u8\n',
+              "https://example.invalid/audio.m3u8":b"#EXTM3U\n#EXTINF:3,\naudio.aac\n",
+              "https://example.invalid/audio.aac":b"fixture"}
+        analyzer=Mock(return_value=dict(speech_detected=True,detected_language="en"))
+        with patch("v2.stage2_subtitle_rendition.public_asset",return_value=True):
+            result=observe_audio_renditions(root,read=lambda u,*a:data[u],analyze_audio=analyzer)
+        self.assertEqual(result[0]["declared_language"],"tr")
+        self.assertEqual(result[0]["speech"]["detected_language"],"en")
+        self.assertFalse(result[0]["publication_authorized"])
+        analyzer.assert_called_once_with(b"fixture","aac")
+
+    def test_review_retains_conflicting_program_claims_without_admission(self):
+        from v2.discover import candidate_pool
+        text=(b"#EXTM3U\n"+record(101,"TRT 1")+record(102,"Channel B")).decode()
+        pool,review=candidate_pool([("fixture",text)],"#EXTM3U\n",{"fixture":"TR"})
+        self.assertEqual(pool,[])
+        self.assertEqual({r["program_number"] for r in review},{101,102})
