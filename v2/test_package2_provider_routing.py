@@ -117,3 +117,23 @@ class ProviderRoutingTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 reviewed_snippet(provider,"123",ENV,held,read=read)
         read.assert_not_called()
+
+    def test_gitee_authenticated_pagination_keeps_target_query(self):
+        from urllib.parse import urlsplit, parse_qs
+        from v2.package2_provider_routing import paginated_metadata
+        read=Mock(return_value=b'[]')
+        result=paginated_metadata("gitee","TR M3U8",dict(ENV,GITEE_READ_API_TOKEN="fixture"),STATE,cooldowns={},read=read)
+        params=parse_qs(urlsplit(read.call_args.args[0]).query)
+        self.assertEqual(params["q"],["TR M3U8"])
+        self.assertEqual(params["per_page"],["50"])
+        self.assertTrue(result["pagination_complete"])
+        self.assertFalse(result["publication_allowed"])
+
+    def test_youtube_repeated_cursor_does_not_certify_coverage(self):
+        from v2.package2_provider_routing import paginated_metadata
+        docs=[{"items":[],"nextPageToken":c} for c in ("a","b","a")]
+        read=Mock(side_effect=[json.dumps(d).encode() for d in docs])
+        result=paginated_metadata("youtube","TR M3U8",dict(ENV,YOUTUBE_DATA_API_KEY="fixture"),STATE,cooldowns={},read=read)
+        self.assertEqual(result["status"],"METADATA_PAGES_PARTIAL")
+        self.assertEqual(result["rows"],[])
+        self.assertEqual(read.call_count,3)
