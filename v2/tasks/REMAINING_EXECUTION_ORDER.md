@@ -947,3 +947,6 @@ Mevcut kod korunarak geçersiz adın logo isteğinden önce reddi, sıra/aralık
 ## V2 final kod kanıtı — 2026-12-09
 
 #1221 MAIN `7dfd7cc9b8e9f94cbc41c88d13f1a087495bc091`; Offline CI 48211271265 ve Security Gate 48211271299 PASS. Yeni kesin regresyon 18.435 kayıt, 22 parça, 61 çapraz kategori TVG-ID grubu, her oluşumun hash/sıra eşleşmesi ve benzersiz öneri ID doğrulamasını zorunlu kılar. 13–27 için sabit isim envanteri ve her kayıtlı adaptörün fixture, origin, kilit, timeout ve rate-limit sözleşmeleri test edilir. Yeni CI henüz PASS değil; gerçek cihaz, yayıncı kimliği ve canlı API kabulü ayrı. Eski sistem kapsam dışı, EPG iptal, playlist/arşiv ve otomasyon değişmez.
+
+
+**#1222 CI düzeltmesi:** 48212102258 koşusunda gerçek V2 playlist planı 61 değil 135 çapraz kategori TVG-ID grubu buldu. 61 önceki beklentiydi; yeni kesin test 135 grubun bağımsız kapsam, sıra, hash ve benzersiz öneri ID doğrulamasını zorunlu tutar. Yeni head CI sonucu bekleniyor. Playlist/arşiv değişmedi.
