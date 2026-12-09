@@ -1,0 +1,73 @@
+"""Source setup only: fixed metadata contracts, no discovery or playlist writes."""
+import hashlib
+import json
+from urllib.error import HTTPError
+from v2.source_provider_setup import read_fixture, FIXTURES, response_matches
+from v2.source_metadata_adapters import ADAPTERS, CATALOGUE_REPOSITORIES, verify
+from v2.source_setup_metadata_search import observe as observe_metadata
+from v2.source_setup_pinned_file import observe as observe_pinned
+from v2.source_pages_setup import FIXTURES as PAGES
+from v2.discovery_provider_requests import http_error_details,provider_rate_limited,retry_not_before
+
+# Map each setup requirement to its already reviewed, bounded neutral routes.
+# A site/document probe is explicitly not an API acceptance result.
+ITEMS={
+13:("github-api","github-gist-api"),
+14:("gitlab-api","gitlab-snippets-docs"),
+15:("codeberg-repository","codeberg"),
+16:("gitea-repository","gitea-owned","disroot-owned","codefloe-public-page","notabug-connection"),
+17:("bitbucket-project","sourceforge","sourcehut-scdoc"),
+18:("hugging-face-api","gitflic-public-page","gitverse-connection","framagit-project","gitgud-public-page","launchpad-ubuntu-identity","pagure"),
+19:("gitee","internet-archive"),
+20:("github-pages","gitlab-pages","codeberg-pages","cloudflare-pages"),
+21:("pastebin","rentry","dpaste"),
+22:("github-raw","githubusercontent-connection","jsdelivr","statically"),
+23:(),
+24:(),
+25:(),
+26:(),
+27:tuple(CATALOGUE_REPOSITORIES),
+}
+from v2.source_setup_metadata_search import FIXTURES as SEARCH_FIXTURES
+
+def check_fixed(name,reader):
+    endpoint,mode,field,expected=FIXTURES[name]
+    try:
+        kind,body=reader(endpoint,max_bytes=192000)
+        if not body or len(body)>192000 or not response_matches(mode,field,expected,kind,body):
+            return dict(provider=name,status="UNEXPECTED_RESPONSE")
+        return dict(provider=name,status="NEUTRAL_FIXTURE_OK",sha256=hashlib.sha256(body).hexdigest())
+    except HTTPError as exc:
+        details=http_error_details(exc)
+        if provider_rate_limited(details):
+            return dict(provider=name,status="RATE_LIMITED",retry_not_before=retry_not_before(details))
+        return dict(provider=name,status="HTTP_BLOCKED",http_status=exc.code)
+    except (ValueError,OSError,TypeError):
+        return dict(provider=name,status="READ_ERROR")
+
+def setup_item(item,*,reader=read_fixture,cooldowns=None,clock=None):
+    if type(item) is not int or item not in ITEMS:
+        raise ValueError("Unknown setup item")
+    import time
+    clock=clock or time.time
+    cooldowns=cooldowns or {}
+    results=[]
+    for name in ITEMS[item]:
+        deadline=cooldowns.get(name,0)
+        if type(deadline) is not int or deadline<0:
+            raise ValueError("Invalid cooldown")
+        if deadline>clock():
+            results.append(dict(provider=name,status="COOLDOWN_ACTIVE",retry_not_before=deadline))
+            continue
+        if name in SEARCH_FIXTURES:
+            results.extend(observe_metadata([name],cooldowns=cooldowns,reader=reader,clock=clock)["results"])
+        elif name in ADAPTERS:
+            results.append(verify(name,read=lambda endpoint:reader(endpoint,max_bytes=192000)))
+        elif name in FIXTURES:
+            results.append(check_fixed(name,reader))
+        else:
+            raise ValueError("Unregistered setup route")
+    return dict(item=item,results=results,setup_only=True,full_provider_acceptance=False,
+                channel_search_ran=False,stream_requested=False,playlist_modified=False,
+                archives_modified=False,scheduler_enabled=False,
+                pending_external_configuration=not bool(ITEMS[item]))
