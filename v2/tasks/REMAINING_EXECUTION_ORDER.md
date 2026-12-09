@@ -942,3 +942,8 @@ Mevcut kod korunarak geçersiz adın logo isteğinden önce reddi, sıra/aralık
 - 46/47/51 iki dolu sentetik şifreli arşivin izole birebir geri yükleme testi; gerçek B64 ve dış ortam kabulü ayrı, S3 askıda.
 - #1216–#1220 doğrulanmış head/merge ve iki PASS koşu kimliği state.json içinde. Yeni testler henüz doğrulanmadı; eski kanıtlar korunur. Madde 55 kapsam dışı.
 - Kanal araması, yayın ve mevcut kanal testi, saatlik otomasyon kapalı; playlist ve arşiv değişmez; EPG iptal.
+
+
+## V2 final kod kanıtı — 2026-12-09
+
+#1221 MAIN `7dfd7cc9b8e9f94cbc41c88d13f1a087495bc091`; Offline CI 48211271265 ve Security Gate 48211271299 PASS. Yeni kesin regresyon 18.435 kayıt, 22 parça, 61 çapraz kategori TVG-ID grubu, her oluşumun hash/sıra eşleşmesi ve benzersiz öneri ID doğrulamasını zorunlu kılar. 13–27 için sabit isim envanteri ve her kayıtlı adaptörün fixture, origin, kilit, timeout ve rate-limit sözleşmeleri test edilir. Yeni CI henüz PASS değil; gerçek cihaz, yayıncı kimliği ve canlı API kabulü ayrı. Eski sistem kapsam dışı, EPG iptal, playlist/arşiv ve otomasyon değişmez.
