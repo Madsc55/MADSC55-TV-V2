@@ -1,5 +1,8 @@
 name: Active Turkish TV Read-only AV Audit
 on:
+  push:
+    branches: ['owner/active-audit-request']
+    paths: ['v2/tasks/ACTIVE_TV_AUDIT_REQUEST.json']
   workflow_dispatch:
     inputs:
       confirmation:
@@ -18,16 +21,25 @@ concurrency:
   cancel-in-progress: false
 jobs:
   audit:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && github.triggering_actor == 'Madsc55'
+    if: github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && github.triggering_actor == 'Madsc55' && ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event_name == 'push' && github.ref == 'refs/heads/owner/active-audit-request'))
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Validate isolated request before network
+        if: github.event_name == 'push'
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          test "$(git diff --name-only origin/main HEAD)" = 'v2/tasks/ACTIVE_TV_AUDIT_REQUEST.json'
+          test "$(git rev-parse HEAD^)" = "$(git rev-parse origin/main)"
+          PYTHONPATH=v2:. python -m v2.active_target_tv_audit --validate-request
       - name: Install local FFmpeg
         timeout-minutes: 10
         run: |

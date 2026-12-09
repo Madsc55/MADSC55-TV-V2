@@ -116,23 +116,46 @@ def audit_active(raw,*,probe=scoped_probe):
         permanent_failure_verified=False)
 
 def require_manual(env,state):
-    expected=dict(GITHUB_EVENT_NAME="workflow_dispatch",GITHUB_REF="refs/heads/main",
-        GITHUB_REPOSITORY=REPO,GITHUB_ACTOR="Madsc55",GITHUB_TRIGGERING_ACTOR="Madsc55",
-        V2_ACTIVE_AUDIT_CONFIRM="READ_ONLY_ACTIVE_TV")
+    expected=dict(GITHUB_REPOSITORY=REPO,GITHUB_ACTOR="Madsc55",GITHUB_TRIGGERING_ACTOR="Madsc55")
     if any(env.get(k)!=v for k,v in expected.items()):
-        raise ValueError("Explicit OWNER manual main dispatch required")
+        raise ValueError("Explicit OWNER authorization required")
+    if (env.get("GITHUB_EVENT_NAME"),env.get("GITHUB_REF")) not in (
+        ("workflow_dispatch","refs/heads/main"),("push","refs/heads/owner/active-audit-request")):
+        raise ValueError("Unapproved audit trigger")
     plan=state["owner_system_first_plan_20261208"]
     if any(plan.get(k) is not False for k in ("channel_search_enabled","channel_transfer_enabled",
                                             "section2_enabled","scheduler_enabled")):
         raise ValueError("Required holds must remain closed")
 
+def request_sha(env,root=ROOT):
+    if env.get("GITHUB_EVENT_NAME")=="push":
+        path=root/"v2/tasks/ACTIVE_TV_AUDIT_REQUEST.json"
+        if path.is_symlink() or path.stat().st_size>4096:
+            raise ValueError("Invalid isolated request")
+        req=json.loads(path.read_text())
+        if set(req)!={"confirmation","playlist_sha256"} or req["confirmation"]!="READ_ONLY_ACTIVE_TV":
+            raise ValueError("Invalid audit request")
+        value=req["playlist_sha256"]
+    else:
+        if env.get("V2_ACTIVE_AUDIT_CONFIRM")!="READ_ONLY_ACTIVE_TV":
+            raise ValueError("Explicit audit confirmation required")
+        value=env.get("V2_ACTIVE_AUDIT_SHA256")
+    if not isinstance(value,str) or not re.fullmatch(r"[a-f0-9]{64}",value):
+        raise ValueError("Invalid playlist SHA-256")
+    return value
+
 def main():
     require_manual(os.environ,json.loads((ROOT/"v2/tasks/state.json").read_text()))
+    raw=PLAYLIST.read_bytes()
+    if sha(raw)!=request_sha(os.environ):
+        raise ValueError("Explicit current playlist SHA-256 required")
+    import sys
+    if sys.argv[1:]==["--validate-request"]:
+        return
+    if sys.argv[1:]:
+        raise ValueError("Unexpected arguments")
     if not get_local_ffmpeg():
         raise ValueError("Local FFmpeg required")
-    raw=PLAYLIST.read_bytes()
-    if sha(raw)!=os.environ.get("V2_ACTIVE_AUDIT_SHA256"):
-        raise ValueError("Explicit current playlist SHA-256 required")
     temp=Path(os.environ["RUNNER_TEMP"]).resolve()
     if temp==ROOT or ROOT in temp.parents or not temp.is_dir():
         raise ValueError("External runner temp required")
