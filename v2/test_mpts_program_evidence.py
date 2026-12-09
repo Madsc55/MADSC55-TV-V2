@@ -1,0 +1,121 @@
+"""Network-free regressions for program-bound MPTS proposal primitives."""
+import json
+import unittest
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
+
+from v2.mpts_program_evidence import (
+    program_key, record_program, measure_program, observe_program,
+    verify_name_logo, archive_indexes, blocked_program, archive_program_proposal,
+)
+from v2.dedup_archive import SCHEMA
+from v2.secure_archive import encrypt
+from v2.playlist_parts_manager import checksum, split_records
+from v2.turkic_auto_pipeline import OWNER_DIRECT_COMMAND
+from v2.test_shared_url_safe_probe import stream_sample
+
+URL = "https://example.invalid/mux.ts"
+SECRET = "offline-fixture-passphrase"
+
+def record(n, name):
+    return (f'#EXTINF:-1 tvg-id="fixture{n}" group-title="HABER (5)",{name}\n'
+            f'#EXTVLCOPT:program={n}\n{URL}\n').encode()
+
+class ProgramEvidenceTests(unittest.TestCase):
+    def test_program_key_normalization_and_selector(self):
+        self.assertEqual(program_key(URL,101),program_key("https://EXAMPLE.invalid:443/mux.ts",101))
+        self.assertNotEqual(program_key(URL,101),program_key(URL,102))
+        self.assertEqual(record_program(record(101,"TRT 1")),101)
+        self.assertIsNone(record_program(record(101,"TRT 1")+b"#EXTVLCOPT:program=102\n"))
+        with self.assertRaises(ValueError):
+            program_key(URL,True)
+
+    def test_measurement_is_selected_program_and_packet_bitrate(self):
+        calls=[]
+        def runner(args,**kwargs):
+            calls.append(args)
+            self.assertEqual(kwargs["input"],b"fixture")
+            self.assertIn("p:202:v:0",args)
+            self.assertIn("pipe:0",args)
+            payload=(dict(streams=[dict(codec_type="video",width=1280,height=720,avg_frame_rate="25/1")])
+                     if "-show_streams" in args else
+                     dict(packets=[dict(dts_time=0,size=1000000,duration_time=0),
+                                   dict(dts_time=10,size=1000000,duration_time=0)]))
+            return SimpleNamespace(returncode=0,stdout=json.dumps(payload).encode())
+        value=measure_program(b"fixture",202,runner=runner)
+        self.assertEqual((value["width"],value["height"],value["fps"],value["video_bitrate"]),(1280,720,25,1600000))
+        self.assertEqual(len(calls),2)
+
+    def test_program_only_remux_and_language(self):
+        data=stream_sample()
+        runner=Mock(return_value=SimpleNamespace(returncode=0,stdout=b"isolated"))
+        tracks=dict(asr_tracks=[dict(speech_detected=True,detected_language="tr",language_probability=.95)],
+                    webvtt_tracks=[dict(cue_count=2,tag_and_text_turkish_hint=True)],
+                    ocr=dict(_identity_text="Fixture TV"))
+        with patch("v2.mpts_program_evidence.language_tracks",return_value=tracks) as analyze, \
+             patch("v2.mpts_program_evidence.measure_program",return_value={"height":720}):
+            value=observe_program(data,202,"ffmpeg",None,runner=runner)
+        self.assertIn("0:p:202",runner.call_args.args[0])
+        self.assertEqual(analyze.call_args.args[0],b"isolated")
+        self.assertTrue(value["language"]["turkish_speech_observed"])
+        self.assertEqual(value["language"]["turkish_subtitle_cue_hint_samples"],1)
+        self.assertFalse(value["publication_authorized"])
+        runner.reset_mock()
+        self.assertEqual(observe_program(data,999,"ffmpeg",None,runner=runner)["status"],"PROGRAM_UNVERIFIED")
+        runner.assert_not_called()
+
+    def test_name_and_logo_require_independent_program_evidence(self):
+        logo=b"fixture logo"
+        publisher=dict(program_key=program_key(URL,101),name="Fixture TV",labels=["Fixture TV"],
+            publisher_program_verified=True,page_sha256="a"*64,official_logo_program_verified=True,
+            logo_sha256=checksum(logo))
+        obs=[dict(program_number=101,status="PROGRAM_OBSERVED",sample_sha256=c*64,branding_text="Fixture TV")
+             for c in ("b","c")]
+        decode=Mock()
+        value=verify_name_logo(URL,101,obs,publisher,logo,decode_logo=decode)
+        self.assertTrue(value["identity_verified"])
+        self.assertTrue(value["logo_verified"])
+        decode.assert_called_once_with(logo)
+        self.assertFalse(verify_name_logo(URL,202,obs,publisher)["identity_verified"])
+        self.assertFalse(verify_name_logo(URL,101,[obs[0],obs[0]],publisher)["identity_verified"])
+        self.assertFalse(verify_name_logo(URL,101,obs,publisher,b"wrong",decode_logo=decode)["logo_verified"])
+
+class ProgramArchiveTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.deleted=encrypt(json.dumps(dict(schema=1,entries={})).encode(),SECRET)
+        cls.dedup=encrypt(json.dumps(dict(schema=SCHEMA,entries={})).encode(),SECRET)
+
+    def proposal(self, raw, reason="OWNER_DELETED"):
+        rec=split_records(raw)[1][0]
+        spec=dict(authority=OWNER_DIRECT_COMMAND,request="Fixture owner command",
+                  expected_sha256=checksum(raw),position=1,record_sha256=checksum(rec),reason=reason)
+        identity=dict(program_key=program_key(URL,101),identity_verified=True,name="TRT 1")
+        return archive_program_proposal(raw,spec,identity,self.deleted,self.dedup,SECRET)
+
+    def test_one_deleted_four_preserved(self):
+        raw=b"#EXTM3U\n"+record(101,"TRT 1")+b"".join(record(n,"Channel "+str(n)) for n in range(102,106))
+        result=self.proposal(raw)
+        self.assertEqual(result["remaining_records"],split_records(raw)[1][1:])
+        self.assertFalse(result["publication_authorized"])
+        indexes=archive_indexes(result["encrypted_archive"],self.dedup,SECRET)
+        self.assertTrue(blocked_program(URL,101,indexes))
+        self.assertTrue(all(not blocked_program(URL,n,indexes) for n in range(102,106)))
+        self.assertEqual(indexes[0],set())
+
+    def test_ambiguous_selector_and_duplicate_owner_delete_stop(self):
+        raw=b"#EXTM3U\n"+record(101,"TRT 1")+record(102,"Channel B").replace(b"#EXTVLCOPT:program=102\n",b"")
+        with self.assertRaisesRegex(ValueError,"Ambiguous shared URL"):
+            self.proposal(raw)
+        raw=b"#EXTM3U\n"+record(101,"TRT 1")*2+record(102,"Channel B")
+        with self.assertRaisesRegex(ValueError,"Ambiguous program occurrence"):
+            self.proposal(raw)
+        result=self.proposal(raw,"EXACT_PROGRAM_COPY")
+        self.assertEqual(result["archive_schema"],SCHEMA)
+        self.assertEqual(len(result["remaining_records"]),2)
+        indexes=archive_indexes(self.deleted,result["encrypted_archive"],SECRET)
+        self.assertFalse(blocked_program(URL,102,indexes))
+
+    def test_missing_archive_fails_closed(self):
+        with self.assertRaises(ValueError):
+            archive_indexes(self.deleted,None,SECRET)
