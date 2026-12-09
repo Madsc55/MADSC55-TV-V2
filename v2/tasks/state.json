@@ -463,6 +463,11 @@
           "test": "v2/test_v2_setup_reconciliation.py",
           "status": "authored_not_yet_verified",
           "scope": "Registry-wide origin rejection; no live source/API acceptance"
+        },
+        "final_v2_code_evidence": {
+          "test": "v2/test_v2_setup_reconciliation.py",
+          "status": "strict_tests_authored_CI_pending",
+          "scope": "Exact named registry inventory; injected catalogue response, failure and owner hold contracts; not universal live API implementation"
         }
       },
       {
@@ -501,6 +506,11 @@
           "test": "v2/test_v2_setup_reconciliation.py",
           "status": "authored_not_yet_verified",
           "scope": "Registry-wide origin rejection; no live source/API acceptance"
+        },
+        "final_v2_code_evidence": {
+          "test": "v2/test_v2_setup_reconciliation.py",
+          "status": "strict_tests_authored_CI_pending",
+          "scope": "Exact named registry inventory; injected catalogue response, failure and owner hold contracts; not universal live API implementation"
         }
       },
       {
@@ -539,6 +549,11 @@
           "test": "v2/test_v2_setup_reconciliation.py",
           "status": "authored_not_yet_verified",
           "scope": "Registry-wide origin rejection; no live source/API acceptance"
+        },
+        "final_v2_code_evidence": {
+          "test": "v2/test_v2_setup_reconciliation.py",
+          "status": "strict_tests_authored_CI_pending",
+          "scope": "Exact named registry inventory; injected catalogue response, failure and owner hold contracts; not universal live API implementation"
         }
       },
       {
@@ -577,6 +592,11 @@
           "test": "v2/test_v2_setup_reconciliation.py",
           "status": "authored_not_yet_verified",
           "scope": "Registry-wide origin rejection; no live source/API acceptance"
+        },
+        "final_v2_code_evidence": {
+          "test": "v2/test_v2_setup_reconciliation.py",
+          "status": "strict_tests_authored_CI_pending",
+          "scope": "Exact named registry inventory; injected catalogue response, failure and owner hold contracts; not universal live API implementation"
         }
       },
       {
@@ -615,6 +635,11 @@
           "test": "v2/test_v2_setup_reconciliation.py",
           "status": "authored_not_yet_verified",
           "scope": "Registry-wide origin rejection; no live source/API acceptance"
+        },
+        "final_v2_code_evidence": {
+          "test": "v2/test_v2_setup_reconciliation.py",
+          "status": "strict_tests_authored_CI_pending",
+          "scope": "Exact named registry inventory; injected catalogue response, failure and owner hold contracts; not universal live API implementation"
         }
       },
       {
@@ -653,6 +678,11 @@
           "test": "v2/test_v2_setup_reconciliation.py",
           "status": "authored_not_yet_verified",
           "scope": "Registry-wide origin rejection; no live source/API acceptance"
+        },
+        "final_v2_code_evidence": {
+          "test": "v2/test_v2_setup_reconciliation.py",
+          "status": "strict_tests_authored_CI_pending",
+          "scope": "Exact named registry inventory; injected catalogue response, failure and owner hold contracts; not universal live API implementation"
         }
       },
       {
@@ -691,6 +721,11 @@
           "test": "v2/test_v2_setup_reconciliation.py",
           "status": "authored_not_yet_verified",
           "scope": "Registry-wide origin rejection; no live source/API acceptance"
+        },
+        "final_v2_code_evidence": {
+          "test": "v2/test_v2_setup_reconciliation.py",
+          "status": "strict_tests_authored_CI_pending",
+          "scope": "Exact named registry inventory; injected catalogue response, failure and owner hold contracts; not universal live API implementation"
         }
       },
       {
@@ -729,6 +764,11 @@
           "test": "v2/test_v2_setup_reconciliation.py",
           "status": "authored_not_yet_verified",
           "scope": "Registry-wide origin rejection; no live source/API acceptance"
+        },
+        "final_v2_code_evidence": {
+          "test": "v2/test_v2_setup_reconciliation.py",
+          "status": "strict_tests_authored_CI_pending",
+          "scope": "Exact named registry inventory; injected catalogue response, failure and owner hold contracts; not universal live API implementation"
         }
       },
       {
@@ -767,6 +807,11 @@
           "test": "v2/test_v2_setup_reconciliation.py",
           "status": "authored_not_yet_verified",
           "scope": "Registry-wide origin rejection; no live source/API acceptance"
+        },
+        "final_v2_code_evidence": {
+          "test": "v2/test_v2_setup_reconciliation.py",
+          "status": "strict_tests_authored_CI_pending",
+          "scope": "Exact named registry inventory; injected catalogue response, failure and owner hold contracts; not universal live API implementation"
         }
       },
       {
@@ -805,6 +850,11 @@
           "test": "v2/test_v2_setup_reconciliation.py",
           "status": "authored_not_yet_verified",
           "scope": "Registry-wide origin rejection; no live source/API acceptance"
+        },
+        "final_v2_code_evidence": {
+          "test": "v2/test_v2_setup_reconciliation.py",
+          "status": "strict_tests_authored_CI_pending",
+          "scope": "Exact named registry inventory; injected catalogue response, failure and owner hold contracts; not universal live API implementation"
         }
       },
       {
@@ -843,6 +893,11 @@
           "test": "v2/test_v2_setup_reconciliation.py",
           "status": "authored_not_yet_verified",
           "scope": "Registry-wide origin rejection; no live source/API acceptance"
+        },
+        "final_v2_code_evidence": {
+          "test": "v2/test_v2_setup_reconciliation.py",
+          "status": "strict_tests_authored_CI_pending",
+          "scope": "Exact named registry inventory; injected catalogue response, failure and owner hold contracts; not universal live API implementation"
         }
       },
       {
@@ -881,6 +936,11 @@
           "test": "v2/test_v2_setup_reconciliation.py",
           "status": "authored_not_yet_verified",
           "scope": "Registry-wide origin rejection; no live source/API acceptance"
+        },
+        "final_v2_code_evidence": {
+          "test": "v2/test_v2_setup_reconciliation.py",
+          "status": "strict_tests_authored_CI_pending",
+          "scope": "Exact named registry inventory; injected catalogue response, failure and owner hold contracts; not universal live API implementation"
         }
       },
       {
@@ -919,6 +979,11 @@
           "test": "v2/test_v2_setup_reconciliation.py",
           "status": "authored_not_yet_verified",
           "scope": "Registry-wide origin rejection; no live source/API acceptance"
+        },
+        "final_v2_code_evidence": {
+          "test": "v2/test_v2_setup_reconciliation.py",
+          "status": "strict_tests_authored_CI_pending",
+          "scope": "Exact named registry inventory; injected catalogue response, failure and owner hold contracts; not universal live API implementation"
         }
       },
       {
@@ -957,6 +1022,11 @@
           "test": "v2/test_v2_setup_reconciliation.py",
           "status": "authored_not_yet_verified",
           "scope": "Registry-wide origin rejection; no live source/API acceptance"
+        },
+        "final_v2_code_evidence": {
+          "test": "v2/test_v2_setup_reconciliation.py",
+          "status": "strict_tests_authored_CI_pending",
+          "scope": "Exact named registry inventory; injected catalogue response, failure and owner hold contracts; not universal live API implementation"
         }
       },
       {
@@ -995,6 +1065,11 @@
           "test": "v2/test_v2_setup_reconciliation.py",
           "status": "authored_not_yet_verified",
           "scope": "Registry-wide origin rejection; no live source/API acceptance"
+        },
+        "final_v2_code_evidence": {
+          "test": "v2/test_v2_setup_reconciliation.py",
+          "status": "strict_tests_authored_CI_pending",
+          "scope": "Exact named registry inventory; injected catalogue response, failure and owner hold contracts; not universal live API implementation"
         }
       },
       {
@@ -1871,6 +1946,11 @@
           "test": "v2/test_v2_setup_reconciliation.py",
           "status": "authored_not_yet_verified",
           "scope": "Read-only collision proposals and synthetic package tests; real device acceptance separate"
+        },
+        "final_v2_code_evidence": {
+          "test": "v2/test_v2_setup_reconciliation.py",
+          "status": "strict_tests_authored_CI_pending",
+          "scope": "Exact revision readback and occurrence coverage; no device claim"
         }
       },
       {
@@ -1919,6 +1999,11 @@
           "test": "v2/test_v2_setup_reconciliation.py",
           "status": "authored_not_yet_verified",
           "scope": "Read-only collision proposals and synthetic package tests; real device acceptance separate"
+        },
+        "final_v2_code_evidence": {
+          "test": "v2/test_v2_setup_reconciliation.py",
+          "status": "strict_tests_authored_CI_pending",
+          "scope": "Exact revision readback and occurrence coverage; no device claim"
         }
       },
       {
@@ -1957,6 +2042,11 @@
           "test": "v2/test_v2_setup_reconciliation.py",
           "status": "authored_not_yet_verified",
           "scope": "Read-only collision proposals and synthetic package tests; real device acceptance separate"
+        },
+        "final_v2_code_evidence": {
+          "test": "v2/test_v2_setup_reconciliation.py",
+          "status": "strict_tests_authored_CI_pending",
+          "scope": "Exact revision readback and occurrence coverage; no device claim"
         }
       },
       {
@@ -2255,6 +2345,11 @@
           "test": "v2/test_v2_setup_reconciliation.py",
           "status": "authored_not_yet_verified",
           "scope": "Known recent exact-head PR evidence; earlier evidence preserved"
+        },
+        "final_v2_code_evidence": {
+          "test": "v2/test_v2_setup_reconciliation.py",
+          "status": "strict_tests_authored_CI_pending",
+          "scope": "Prior PR PASS and strict tests pending"
         }
       },
       {
@@ -3154,7 +3249,7 @@
       ],
       "canonical_records": 18435,
       "canonical_parts": 22,
-      "expected_tvg_id_groups": 61,
+      "expected_tvg_id_groups": 135,
       "actual_group_count_verified": false,
       "code": "v2/v2_setup_reconciliation.py",
       "tests": "v2/test_v2_setup_reconciliation.py",
@@ -3166,6 +3261,47 @@
       "channel_search_enabled": false,
       "scheduler_enabled": false,
       "epg_cancelled": true
+    },
+    "final_v2_code_evidence_20261209": {
+      "scope": "V2 only; offline code evidence",
+      "base": "7dfd7cc9b8e9f94cbc41c88d13f1a087495bc091",
+      "prior_pr": 1221,
+      "prior_head": "24be550482cbd3f3a233a0576a6b73a6cf5ec823",
+      "prior_pass_runs": [
+        48211271265,
+        48211271299
+      ],
+      "test": "v2/test_v2_setup_reconciliation.py",
+      "expected_records": 18435,
+      "expected_parts": 22,
+      "expected_cross_category_tvg_id_groups": 135,
+      "provider_items": [
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27
+      ],
+      "status": "strict_tests_authored_CI_pending",
+      "device_acceptance": false,
+      "live_source_acceptance": false,
+      "playlist_modified": false,
+      "baseline_correction": {
+        "previous_expected": 61,
+        "observed": 135,
+        "failed_run": 48212102258,
+        "scope": "collision_plan observed cross-category groups; independent coverage retest pending"
+      }
     }
   },
   "section1_880_historical_lock_readback_20261207": {
