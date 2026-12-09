@@ -1,7 +1,6 @@
 import unittest
 from unittest.mock import patch
 from v2.existing_turkish_repair_plan import report
-from v2.playlist_parts_manager import checksum
 
 class BulkRepairPlanTests(unittest.TestCase):
     def setUp(self):
@@ -13,29 +12,59 @@ class BulkRepairPlanTests(unittest.TestCase):
                          section2_enabled=False, scheduler_enabled=False)
         self.state = {"owner_system_first_plan_20261208":self.plan}
 
-    def fixture(self, group, url, country="TR", extra=""):
-        return (f'#EXTINF:-1 tvg-country="{country}" group-title="{group}" {extra},Fixture TV\n'
-                f'https://example.invalid/{url}\n').encode()
+    def fixture(self, group, url, country="", name="FIXTURE TV", program=None):
+        selector = "" if program is None else f"#EXTVLCOPT:program={program}\n"
+        return (f'#EXTINF:-1 tvg-country="{country}" tvg-id="fixture" group-title="{group}",{name}\n'
+                f'{selector}https://example.invalid/{url}\n').encode()
 
-    def test_inventory_no_network_or_authorization(self):
-        raw = b"#EXTM3U\n" + self.fixture("HABER (1)","a") + self.fixture("YEDEKLER (1)","b") + self.fixture("YABANCI ARŞİVİ (1)","c") + self.fixture("HABER (1)","d","US")
-        with patch("socket.socket.connect",side_effect=AssertionError("network forbidden")), patch("socket.getaddrinfo",side_effect=AssertionError("network forbidden")):
-            result = report(raw,self.state,self.env)
+    def test_scope_and_shared_url(self):
+        raw = b"#EXTM3U\n" + self.fixture("HABER (1)","a") + self.fixture("YEDEKLER (1)","a") + self.fixture("YABANCI ARŞİVİ (1)","a") + self.fixture("TÜRK ARŞİVİ (1)","b")
+        calls=[]
+        def probe(url,blocked):
+            calls.append(url)
+            return dict(status="VIDEO_AND_AUDIO_DECODED",decoded_video=True,decoded_audio=True)
+        result=report(raw,self.state,self.env,probe=probe)
         self.assertEqual([x["position"] for x in result["records"]],[1,2])
-        self.assertEqual(result["counts"]["video"],{"UNVERIFIED":2})
-        self.assertEqual(result["counts"]["audio"],{"UNVERIFIED":2})
-        self.assertEqual(result["counts"]["logo"],{"MISSING_LOGO_REVIEW":2})
+        self.assertEqual(len(calls),2)
+        self.assertEqual(result["sample_counts"],{"WORKING_SAMPLE":2})
+        self.assertEqual(result["scope_counts"],{"active":1,"backups":1})
         self.assertEqual(result["authorized_records"],0)
         self.assertFalse(result["playlist_modified"])
         self.assertFalse(result["archives_modified"])
         self.assertNotIn("example.invalid",str(result))
 
-    def test_shared_url_protected_even_across_categories(self):
-        raw = b"#EXTM3U\n" + self.fixture("HABER (1)","a") + self.fixture("YABANCI ARŞİVİ (1)","a")
-        self.assertEqual(report(raw,self.state,self.env)["records"],[])
+    def test_program_isolation_and_duplicates(self):
+        raw=b"#EXTM3U\n"+b"".join(self.fixture("HABER","a",program=p) for p in (1,2,1,None))
+        def probe(url,blocked):
+            return dict(status="MULTIPROGRAM_REQUIRES_SELECTION",mpegts_program_count=2,
+                program_observations=[dict(program_number=1,decoded_video=True,decoded_audio=True),
+                                      dict(program_number=2,decoded_video=True,decoded_audio=False)])
+        result=report(raw,self.state,self.env,probe=probe)
+        self.assertEqual([x["sample_status"] for x in result["records"]],
+            ["WORKING_SAMPLE","NOT_WORKING_IN_SAMPLES","WORKING_SAMPLE","PROGRAM_UNVERIFIED"])
+        self.assertEqual(result["same_category_exact_duplicates"][0]["positions"],[1,3])
+        self.assertFalse(result["same_category_exact_duplicates"][0]["automatic_removal_allowed"])
+
+    def test_foreign_and_radio_no_probe(self):
+        raw=b"#EXTM3U\n"+self.fixture("YEDEKLER","a","US")+self.fixture("YEDEKLER","b",name="RADYO FM")
+        def probe(url,blocked):
+            self.fail("protected record probed")
+        result=report(raw,self.state,self.env,probe=probe)
+        self.assertEqual(result["sample_counts"],{"NON_TR_METADATA":1,"PROTECTED_METADATA":1})
+
+    def test_backup_matching_and_metadata(self):
+        raw=b"#EXTM3U\n"+self.fixture("HABER","a",name="Fixture TV")+self.fixture("YEDEKLER","b",name="Fixture TV")
+        def probe(url,blocked):
+            good=url.endswith("/b")
+            return dict(status="VIDEO_AND_AUDIO_DECODED" if good else "NO_DECODED_FRAME_IN_SAMPLE",
+                        decoded_video=good,decoded_audio=good)
+        result=report(raw,self.state,self.env,probe=probe)
+        self.assertEqual(result["working_backup_matches"][0]["backup_positions"],[2])
+        self.assertEqual(result["counts"]["name"],{"FORMAT_REVIEW":2})
+        self.assertEqual(result["counts"]["logo"],{"MISSING_LOGO_REVIEW":2})
 
     def test_holds_and_revision(self):
-        raw = b"#EXTM3U\n" + self.fixture("YEDEKLER (1)","b")
+        raw=b"#EXTM3U\n"+self.fixture("YEDEKLER","b")
         for flag in ("channel_search_enabled","channel_transfer_enabled","section2_enabled","scheduler_enabled","repair_publication_enabled"):
             self.plan[flag]=True
             with self.assertRaises(ValueError):
@@ -45,14 +74,6 @@ class BulkRepairPlanTests(unittest.TestCase):
             report(raw,self.state,self.env,{"playlist_sha256":"0"*64,"records":[]})
         with self.assertRaises(ValueError):
             report(raw,self.state,dict(self.env,GITHUB_ACTOR="other"))
-
-    def test_push_cannot_authorize_claimed_evidence(self):
-        raw = b"#EXTM3U\n" + self.fixture("YEDEKLER (1)","b")
-        evidence = {"playlist_sha256":checksum(raw),"records":[{"position":1,"decoded_video":False}]}
-        with patch("v2.existing_turkish_repair_plan.prepare_existing_turkish_repair") as gate:
-            result=report(raw,self.state,self.env,evidence,archives={"secret":"fixture"})
-            gate.assert_not_called()
-        self.assertEqual(result["authorized_records"],0)
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,10 +1,11 @@
-"""Offline repair plan inventory; no stream requests, mutation or publication."""
+"""Read-only existing TV audit; category membership is scope, not identity proof."""
 import json
 import os
 import re
 from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from v2.active_target_tv_audit import ACTIVE, BACKUP, TURK_ARCHIVE, require_manual
+from v2.active_target_tv_audit import ACTIVE, BACKUP, require_manual, scoped_probe, get_local_ffmpeg
 from v2.playlist_parts_manager import ROOT, PLAYLIST, checksum, split_records, category
 from v2.channel_command_engine import key, record_url
 from v2.ibo_import_visibility_audit import record_fields, load_observation
@@ -12,13 +13,59 @@ from v2.discover import entries, excluded_claim
 from v2.owner_metadata_filter import excluded_record
 from v2.shared_url_identity import normalized_url
 from v2.mpts_program_evidence import record_program
-from v2.package4_owner_metadata import clean_new_name, prepare_existing_turkish_repair
+from v2.package4_owner_metadata import clean_new_name
 
 REQUEST = "v2/tasks/EXISTING_TURKISH_REPAIR_REQUEST.json"
-REVIEW = "v2/tasks/EXISTING_TURKISH_REPAIR_REVIEW.json"
 OPERATIONS = ("video", "audio", "name", "logo")
+DECODE_STATUSES = {"VIDEO_AND_AUDIO_DECODED", "VIDEO_ONLY_DECODED",
+                   "AUDIO_ONLY_DECODED", "NO_DECODED_FRAME_IN_SAMPLE"}
+SCOPE = ACTIVE | {BACKUP}
 
-def report(raw, state, env, review=None, *, archives=None):
+def sample(url, probe):
+    result = []
+    for _ in range(2):
+        try:
+            row = probe(url, frozenset())
+            status = row.get("status", "UNVERIFIED")
+            if not isinstance(status, str) or not re.fullmatch(r"[A-Z0-9_]{1,80}", status):
+                status = "UNVERIFIED"
+            programs = []
+            for p in row.get("program_observations", []):
+                if type(p.get("program_number")) is int and 1 <= p["program_number"] <= 65535:
+                    programs.append(dict(program_number=p["program_number"],
+                        video=p.get("decoded_video") is True, audio=p.get("decoded_audio") is True))
+            count = row.get("mpegts_program_count")
+            result.append(dict(status=status, video=row.get("decoded_video") is True,
+                audio=row.get("decoded_audio") is True, programs=programs[:16],
+                multiprogram=(status=="MULTIPROGRAM_REQUIRES_SELECTION" or
+                              type(count) is int and count>1),
+                program_coverage_complete=row.get("program_coverage_complete") is True))
+        except Exception:
+            result.append(dict(status="PROBE_ERROR",video=False,audio=False,programs=[],multiprogram=False))
+    return result
+
+def occurrence_av(samples, selector):
+    # Never attribute another program's decoded frames to an occurrence.
+    if selector is not None or any(x["multiprogram"] for x in samples):
+        if selector is None:
+            return dict(video="PROGRAM_UNVERIFIED", audio="PROGRAM_UNVERIFIED"), "PROGRAM_UNVERIFIED"
+        observed = []
+        for x in samples:
+            matches = [p for p in x["programs"] if p["program_number"] == selector]
+            observed.append(matches[0] if len(matches)==1 else None)
+    else:
+        observed = [x if x["status"] in DECODE_STATUSES else None for x in samples]
+    checks = {}
+    for kind in ("video","audio"):
+        values = [x[kind] for x in observed if x is not None]
+        checks[kind] = ("UNVERIFIED" if len(values)!=2 else "OBSERVED_OK" if all(values)
+                        else "INTERMITTENT" if any(values) else "REVIEW_NEEDED")
+    good = sum(x is not None and x["video"] and x["audio"] for x in observed)
+    status = ("WORKING_SAMPLE" if good==2 else "INTERMITTENT" if good==1 else
+              "NOT_WORKING_IN_SAMPLES" if all(x is not None for x in observed) else "UNVERIFIED")
+    return checks,status
+
+def report(raw, state, env, review=None, *, archives=None, probe=None):
     require_manual(env, state)
     plan = state["owner_system_first_plan_20261208"]
     if plan.get("existing_turkish_repair_enabled") is not True or plan.get("repair_publication_enabled") is not False:
@@ -27,76 +74,97 @@ def report(raw, state, env, review=None, *, archives=None):
     if review is not None and (not isinstance(review, dict) or review.get("playlist_sha256") != digest
                                or not isinstance(review.get("records"), list)):
         raise ValueError("Stale or malformed reviewed evidence")
-    proofs = defaultdict(list)
-    for proof in (review or {}).get("records", []):
-        if not isinstance(proof, dict) or type(proof.get("position")) is not int:
-            raise ValueError("Malformed reviewed occurrence")
-        proofs[proof["position"]].append(proof)
     records = split_records(raw)[1]
-    identities = []
-    for record in records:
-        try:
-            identities.append(normalized_url(record_url(record)))
-        except (ValueError, UnicodeError):
-            identities.append(None)
-    shared = Counter(identities)
-    output, skipped = [], Counter()
+    selected, skipped, scope_counts = [], Counter(), Counter()
+    by_url = defaultdict(list)
     for pos, record in enumerate(records, 1):
         try:
             group = key(category(record))
-            if group not in ACTIVE | {BACKUP, TURK_ARCHIVE}:
-                skipped["OUTSIDE_SCOPE"] += 1
-                continue
+        except (ValueError, UnicodeError):
+            skipped["INVALID_CATEGORY"] += 1
+            continue
+        if group not in SCOPE:
+            skipped["OUTSIDE_SCOPE"] += 1
+            continue
+        scope_counts["backups" if group==BACKUP else "active"] += 1
+        item = dict(position=pos,category=group,record_sha256=checksum(record),
+                    checks=dict.fromkeys(OPERATIONS,"UNVERIFIED"),intent_authorized=False,
+                    broadcaster_identity_verified=False,automatic_removal_allowed=False,
+                    sample_status="UNVERIFIED")
+        selected.append(item)
+        try:
             attrs, name, findings = record_fields(record)
-            parsed = list(entries(record.decode("utf-8")))
-            if findings or len(parsed) != 1 or excluded_record(record) or excluded_claim(parsed[0]):
-                raise ValueError("Excluded or ambiguous metadata")
-            row = parsed[0]
-            identity = identities[pos-1]
-            if not identity or shared[identity] != 1 or record_program(record) is not None:
-                skipped["SHARED_OR_MPTS_OR_INVALID"] += 1
-                continue
-            if row.get("country") and row["country"].upper() != "TR":
-                skipped["NON_TR_METADATA"] += 1
-                continue
-            bound = proofs[pos]
-            proof = bound[0] if len(bound) == 1 else {}
-            if not proof and row.get("country", "").upper() != "TR":
-                skipped["ORIGIN_UNVERIFIED"] += 1
-                continue
-            checks = dict.fromkeys(OPERATIONS, "UNVERIFIED")
             display = name.decode("utf-8").strip()
+            item["name"] = display
             try:
-                if clean_new_name(display) != display:
-                    checks["name"] = "FORMAT_REVIEW"
+                item["checks"]["name"] = "FORMAT_OK" if clean_new_name(display)==display else "FORMAT_REVIEW"
             except ValueError:
-                checks["name"] = "FORMAT_REVIEW"
-            if not any(v.strip() for v in attrs.get(b"tvg-logo", [])):
-                checks["logo"] = "MISSING_LOGO_REVIEW"
-            authorized = False
-            if proof and archives:
-                # The existing single-record gate only accepts manual main context.
-                # A push report is never a substitute for that authorization.
-                if env.get("GITHUB_EVENT_NAME") == "workflow_dispatch":
-                    req = dict(playlist_sha256=digest, position=pos,
-                               record_sha256=checksum(record), operations=list(OPERATIONS))
-                    prepare_existing_turkish_repair(raw,state,env,req,proof,**archives)
-                    authorized = True
-                    for kind in ("video", "audio"):
-                        value = proof.get("decoded_" + kind)
-                        if type(value) is bool:
-                            checks[kind] = "OBSERVED_OK" if value else "REVIEW_NEEDED"
-                    # Official name/logo verification remains a separate evidence decision.
-            output.append(dict(position=pos, category=group, record_sha256=checksum(record),
-                               checks=checks, intent_authorized=authorized))
+                item["checks"]["name"] = "FORMAT_REVIEW"
+            item["checks"]["logo"] = ("MISSING_LOGO_REVIEW" if not any(v.strip() for v in attrs.get(b"tvg-logo",[]))
+                else "LOGO_PRESENT_UNVERIFIED")
+            url = record_url(record)
+            parsed = list(entries(record.decode("utf-8")))
+            if findings or len(parsed)!=1 or parsed[0]["url"]!=url or not normalized_url(url):
+                raise ValueError("Invalid record")
+            row=parsed[0]
+            if excluded_record(record) or excluded_claim(row):
+                item["sample_status"]="PROTECTED_METADATA"
+                continue
+            # Explicit conflicting foreign origin remains report-only, not probed.
+            if row.get("country") and row["country"].upper()!="TR":
+                item["sample_status"]="NON_TR_METADATA"
+                continue
+            selector = row.get("program_number")
+            if selector != record_program(record):
+                raise ValueError("Ambiguous program selector")
+            item.update(program_number=selector,url_sha256=checksum(normalized_url(url).encode()),
+                        origin_metadata=row.get("country","UNVERIFIED"),
+                        tvg_id_sha256=checksum(row["tvg_id"].strip().casefold().encode()) if row["tvg_id"].strip() else None)
+            by_url[url].append(item)
         except (ValueError, UnicodeError, KeyError, TypeError):
-            skipped["EXCLUDED_OR_INVALID_OR_UNVERIFIED"] += 1
-    return dict(playlist_sha256=digest, records=output, skipped=dict(skipped),
-                counts={kind:dict(Counter(row["checks"][kind] for row in output)) for kind in OPERATIONS},
-                authorized_records=sum(row["intent_authorized"] for row in output),
+            item["sample_status"]="INVALID_RECORD"
+    def inspect(pair):
+        url,items=pair
+        samples=sample(url,probe) if probe is not None else []
+        return items,samples
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        for items,samples in pool.map(inspect,sorted(by_url.items())):
+            for item in items:
+                item["shared_url_in_scope"]=len(items)>1
+                item["attempts"]=samples
+                if samples:
+                    av,status=occurrence_av(samples,item["program_number"])
+                    item["checks"].update(av)
+                    item["sample_status"]=status
+    # Exact name, URL, group, and selector only. Shared URLs alone are not duplicates.
+    repeats=defaultdict(list)
+    identities=defaultdict(list)
+    for url,items in by_url.items():
+        for item in items:
+            repeats[(item["category"],url,item["name"],item["program_number"])].append(item["position"])
+            if item["tvg_id_sha256"]:
+                identities[(item["tvg_id_sha256"],item["name"].casefold())].append(item)
+    duplicates=[dict(category=k[0],url_sha256=checksum(k[1].encode()),name=k[2],
+                     program_number=k[3],positions=v,automatic_removal_allowed=False)
+                for k,v in repeats.items() if len(v)>1]
+    matches=[]
+    for items in identities.values():
+        for active in items:
+            if active["category"] not in ACTIVE or active["sample_status"]!="NOT_WORKING_IN_SAMPLES":
+                continue
+            alternatives=[b["position"] for b in items if b["category"]==BACKUP and
+                b["sample_status"]=="WORKING_SAMPLE" and b["url_sha256"]!=active["url_sha256"]]
+            if alternatives:
+                matches.append(dict(active_position=active["position"],backup_positions=alternatives,
+                                    identity_verified=False,automatic_replacement_allowed=False))
+    return dict(playlist_sha256=digest, records=selected, skipped=dict(skipped),scope_counts=dict(scope_counts),
+                counts={kind:dict(Counter(row["checks"][kind] for row in selected)) for kind in OPERATIONS},
+                sample_counts=dict(Counter(row["sample_status"] for row in selected)),
+                same_category_exact_duplicates=duplicates,working_backup_matches=matches,
+                unique_urls=len(by_url),authorized_records=0,
                 playlist_modified=False, archives_modified=False, live_repair_started=False,
                 discovery_enabled=False, scheduler_enabled=False, publication_authorized=False,
-                network_used=False)
+                network_used=probe is not None and bool(by_url))
 
 def main():
     env = os.environ
@@ -109,14 +177,14 @@ def main():
     raw = PLAYLIST.read_bytes()
     if request != {"confirmation":"READ_ONLY_TURKISH_REPAIR_PLAN","playlist_sha256":checksum(raw)}:
         raise ValueError("Exact current playlist request required")
-    # Only inventory and metadata hints on push; independent review and authenticated
-    # archive material must be supplied to report() in a separate trusted main context.
-    result = report(raw,state,env)
-    if PLAYLIST.read_bytes() != raw:
-        raise ValueError("Playlist changed")
+    if not get_local_ffmpeg():
+        raise ValueError("Local FFmpeg required")
     temp = Path(env["RUNNER_TEMP"]).resolve()
     if temp == ROOT or ROOT in temp.parents or not temp.is_dir():
         raise ValueError("External runner temp required")
+    result = report(raw,state,env,probe=scoped_probe)
+    if PLAYLIST.read_bytes() != raw:
+        raise ValueError("Playlist changed")
     with (temp/"existing-turkish-repair-plan.json").open("x",encoding="utf-8") as handle:
         json.dump(result,handle,ensure_ascii=False,indent=2)
 
