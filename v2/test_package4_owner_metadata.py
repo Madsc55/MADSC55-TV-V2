@@ -148,5 +148,58 @@ class PackageFourTests(unittest.TestCase):
         command='"A" kategorisinin 1. sırasından 2500. sırasına kadar olan kanalları "B" kategorisinin sonuna taşı'
         self.assertEqual(parse_command(command,"a"*64)["range"],{"start":1,"end":2500})
 
+class ExistingRepairScopeTests(unittest.TestCase):
+    def test_exact_existing_turkish_repair_scope_and_holds(self):
+        import json
+        from v2.package4_owner_metadata import prepare_existing_turkish_repair
+        from v2.package7_manual_discovery import require_owner_context
+        from v2.playlist_parts_manager import checksum, split_records
+        from v2.secure_archive import encrypt
+        from v2.dedup_archive import SCHEMA
+        from v2.test_block3_turkic_admission import candidate
+        raw=('#EXTM3U\n#EXTINF:-1 tvg-country="TR" group-title="HABER (1)",Fixture TV\nhttps://example.invalid/tr\n'
+             '#EXTINF:-1 tvg-country="TR" group-title="YABANCI ARŞİVİ (1)",Foreign Fixture\nhttps://example.invalid/foreign\n').encode()
+        records=split_records(raw)[1]
+        plan=dict(existing_turkish_repair_enabled=True,repair_publication_enabled=False,
+                  channel_search_enabled=False,channel_transfer_enabled=False,section2_enabled=False,scheduler_enabled=False)
+        state={"owner_system_first_plan_20261208":plan}
+        env=dict(GITHUB_REPOSITORY="Madsc55/MADSC55-TV-V2",GITHUB_ACTOR="Madsc55",
+                 GITHUB_TRIGGERING_ACTOR="Madsc55",GITHUB_EVENT_NAME="workflow_dispatch",GITHUB_REF="refs/heads/main")
+        request=dict(playlist_sha256=checksum(raw),position=1,record_sha256=checksum(records[0]),operations=["video","audio","name","logo"])
+        evidence=dict(candidate("https://example.invalid/tr"),record_sha256=checksum(records[0]),rounds=[])
+        secret="offline-repair-fixture"
+        deleted,dedup=[encrypt(json.dumps(dict(schema=s,entries={})).encode(),secret) for s in (1,SCHEMA)]
+        def prepare(req=request,proof=evidence,body=raw):
+            return prepare_existing_turkish_repair(body,state,env,req,proof,deleted=deleted,dedup=dedup,secret=secret,locked_inventory=b"fixture")
+        with patch("v2.package_a_transaction.mandatory_category_blocks",return_value=set()), patch("socket.socket.connect",side_effect=AssertionError("network forbidden")), patch("socket.getaddrinfo",side_effect=AssertionError("network forbidden")):
+            result=prepare()
+            self.assertEqual(result["status"],"REPAIR_INTENT_PREPARED")
+            self.assertFalse(result["publication_authorized"])
+            self.assertFalse(result["playlist_modified"])
+            self.assertFalse(result["live_repair_started"])
+            with self.assertRaises(ValueError):
+                require_owner_context(env,state)
+            foreign=dict(request,position=2,record_sha256=checksum(records[1]))
+            foreign_proof=dict(candidate("https://example.invalid/foreign"),record_sha256=checksum(records[1]))
+            for req,proof in ((foreign,foreign_proof),(dict(request,position=3),evidence),
+                              (dict(request,operations=["add"]),evidence),
+                              (dict(request,operations=["url"]),evidence),
+                              (request,dict(evidence,origin="US")),
+                              (request,dict(evidence,drm=True)),
+                              (request,dict(evidence,record_sha256="0"*64))):
+                with self.assertRaises(ValueError):
+                    prepare(req,proof)
+            for flag in ("channel_search_enabled","channel_transfer_enabled","section2_enabled","scheduler_enabled","repair_publication_enabled"):
+                plan[flag]=True
+                with self.assertRaises(ValueError):
+                    prepare()
+                plan[flag]=False
+            shared=raw.replace(b"https://example.invalid/foreign",b"https://example.invalid/tr")
+            with self.assertRaisesRegex(ValueError,"Shared URL or MPTS"):
+                prepare(dict(request,playlist_sha256=checksum(shared)),body=shared)
+            plan["existing_turkish_repair_enabled"]=False
+            with self.assertRaises(ValueError):
+                prepare()
+
 if __name__ == "__main__":
     unittest.main()
