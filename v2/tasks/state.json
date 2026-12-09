@@ -101,6 +101,15 @@
             "conclusion": "success",
             "scope": "Verified PR checks; bounded offline coverage, not full item acceptance"
           }
+        },
+        "repo_internal_offline_review": {
+          "head": "54cb6dc62ce43bf72d6753426f072803ac758df7",
+          "offline_ci": 48318234805,
+          "security_gate": 48318234916,
+          "main_regression_tests": 310,
+          "conclusion": "success",
+          "scope": "Verified existing offline evidence, not exhaustive independent acceptance",
+          "status": "offline_evidence_verified"
         }
       },
       {
@@ -161,6 +170,15 @@
             "conclusion": "success",
             "scope": "Verified PR checks; bounded offline coverage, not full item acceptance"
           }
+        },
+        "repo_internal_offline_review": {
+          "head": "54cb6dc62ce43bf72d6753426f072803ac758df7",
+          "offline_ci": 48318234805,
+          "security_gate": 48318234916,
+          "main_regression_tests": 310,
+          "conclusion": "success",
+          "scope": "Verified existing offline evidence, not exhaustive independent acceptance",
+          "status": "offline_evidence_verified"
         }
       },
       {
@@ -221,6 +239,15 @@
             "conclusion": "success",
             "scope": "Verified PR checks; bounded offline coverage, not full item acceptance"
           }
+        },
+        "repo_internal_offline_review": {
+          "head": "54cb6dc62ce43bf72d6753426f072803ac758df7",
+          "offline_ci": 48318234805,
+          "security_gate": 48318234916,
+          "main_regression_tests": 310,
+          "conclusion": "success",
+          "scope": "Verified existing offline evidence, not exhaustive independent acceptance",
+          "status": "offline_evidence_verified"
         }
       },
       {
@@ -281,6 +308,15 @@
             "conclusion": "success",
             "scope": "Verified PR checks; bounded offline coverage, not full item acceptance"
           }
+        },
+        "repo_internal_offline_review": {
+          "head": "54cb6dc62ce43bf72d6753426f072803ac758df7",
+          "offline_ci": 48318234805,
+          "security_gate": 48318234916,
+          "main_regression_tests": 310,
+          "conclusion": "success",
+          "scope": "Verified existing offline evidence, not exhaustive independent acceptance",
+          "status": "offline_evidence_verified"
         }
       },
       {
@@ -341,6 +377,15 @@
             "conclusion": "success",
             "scope": "Verified PR checks; bounded offline coverage, not full item acceptance"
           }
+        },
+        "repo_internal_offline_review": {
+          "head": "54cb6dc62ce43bf72d6753426f072803ac758df7",
+          "offline_ci": 48318234805,
+          "security_gate": 48318234916,
+          "main_regression_tests": 310,
+          "conclusion": "success",
+          "scope": "Verified existing offline evidence, not exhaustive independent acceptance",
+          "status": "offline_evidence_verified"
         }
       },
       {
@@ -401,6 +446,15 @@
             "conclusion": "success",
             "scope": "Verified PR checks; bounded offline coverage, not full item acceptance"
           }
+        },
+        "repo_internal_offline_review": {
+          "head": "54cb6dc62ce43bf72d6753426f072803ac758df7",
+          "offline_ci": 48318234805,
+          "security_gate": 48318234916,
+          "main_regression_tests": 310,
+          "conclusion": "success",
+          "scope": "Verified existing offline evidence, not exhaustive independent acceptance",
+          "status": "offline_evidence_verified"
         }
       },
       {
@@ -461,6 +515,15 @@
             "conclusion": "success",
             "scope": "Verified PR checks; bounded offline coverage, not full item acceptance"
           }
+        },
+        "repo_internal_offline_review": {
+          "head": "54cb6dc62ce43bf72d6753426f072803ac758df7",
+          "offline_ci": 48318234805,
+          "security_gate": 48318234916,
+          "main_regression_tests": 310,
+          "conclusion": "success",
+          "scope": "Verified existing offline evidence, not exhaustive independent acceptance",
+          "status": "offline_evidence_verified"
         }
       },
       {
@@ -521,6 +584,15 @@
             "conclusion": "success",
             "scope": "Verified PR checks; bounded offline coverage, not full item acceptance"
           }
+        },
+        "repo_internal_offline_review": {
+          "head": "54cb6dc62ce43bf72d6753426f072803ac758df7",
+          "offline_ci": 48318234805,
+          "security_gate": 48318234916,
+          "main_regression_tests": 310,
+          "conclusion": "success",
+          "scope": "Verified existing offline evidence, not exhaustive independent acceptance",
+          "status": "offline_evidence_verified"
         }
       },
       {
@@ -581,6 +653,15 @@
             "conclusion": "success",
             "scope": "Verified PR checks; bounded offline coverage, not full item acceptance"
           }
+        },
+        "repo_internal_offline_review": {
+          "head": "54cb6dc62ce43bf72d6753426f072803ac758df7",
+          "offline_ci": 48318234805,
+          "security_gate": 48318234916,
+          "main_regression_tests": 310,
+          "conclusion": "success",
+          "scope": "Verified existing offline evidence, not exhaustive independent acceptance",
+          "status": "offline_evidence_verified"
         }
       },
       {
@@ -641,6 +722,15 @@
             "conclusion": "success",
             "scope": "Verified PR checks; bounded offline coverage, not full item acceptance"
           }
+        },
+        "repo_internal_offline_review": {
+          "head": "54cb6dc62ce43bf72d6753426f072803ac758df7",
+          "offline_ci": 48318234805,
+          "security_gate": 48318234916,
+          "main_regression_tests": 310,
+          "conclusion": "success",
+          "scope": "Verified existing offline evidence, not exhaustive independent acceptance",
+          "status": "offline_evidence_verified"
         }
       },
       {
@@ -701,6 +791,15 @@
             "conclusion": "success",
             "scope": "Verified PR checks; bounded offline coverage, not full item acceptance"
           }
+        },
+        "repo_internal_offline_review": {
+          "head": "54cb6dc62ce43bf72d6753426f072803ac758df7",
+          "offline_ci": 48318234805,
+          "security_gate": 48318234916,
+          "main_regression_tests": 310,
+          "conclusion": "success",
+          "scope": "Verified existing offline evidence, not exhaustive independent acceptance",
+          "status": "offline_evidence_verified"
         }
       },
       {
@@ -761,6 +860,17 @@
             "conclusion": "success",
             "scope": "Verified PR checks; bounded offline coverage, not full item acceptance"
           }
+        },
+        "repo_internal_offline_review": {
+          "head": "54cb6dc62ce43bf72d6753426f072803ac758df7",
+          "offline_ci": 48318234805,
+          "security_gate": 48318234916,
+          "main_regression_tests": 310,
+          "conclusion": "success",
+          "scope": "Verified existing offline evidence, not exhaustive independent acceptance",
+          "status": "offline_evidence_verified",
+          "static_call_contract": "v2/test_legacy_entrypoint_regression.py",
+          "new_ci": "pending"
         }
       },
       {
@@ -1661,6 +1771,15 @@
             "conclusion": "success",
             "scope": "Verified PR checks; bounded offline coverage, not full item acceptance"
           }
+        },
+        "repo_internal_offline_review": {
+          "head": "54cb6dc62ce43bf72d6753426f072803ac758df7",
+          "offline_ci": 48318234805,
+          "security_gate": 48318234916,
+          "main_regression_tests": 310,
+          "conclusion": "success",
+          "scope": "Verified existing offline evidence, not exhaustive independent acceptance",
+          "status": "offline_evidence_verified"
         }
       },
       {
@@ -1811,6 +1930,15 @@
             "conclusion": "success",
             "scope": "Verified PR checks; bounded offline coverage, not full item acceptance"
           }
+        },
+        "repo_internal_offline_review": {
+          "head": "54cb6dc62ce43bf72d6753426f072803ac758df7",
+          "offline_ci": 48318234805,
+          "security_gate": 48318234916,
+          "main_regression_tests": 310,
+          "conclusion": "success",
+          "scope": "Verified existing offline evidence, not exhaustive independent acceptance",
+          "status": "offline_evidence_verified"
         }
       },
       {
@@ -1871,6 +1999,15 @@
             "conclusion": "success",
             "scope": "Verified PR checks; bounded offline coverage, not full item acceptance"
           }
+        },
+        "repo_internal_offline_review": {
+          "head": "54cb6dc62ce43bf72d6753426f072803ac758df7",
+          "offline_ci": 48318234805,
+          "security_gate": 48318234916,
+          "main_regression_tests": 310,
+          "conclusion": "success",
+          "scope": "Verified existing offline evidence, not exhaustive independent acceptance",
+          "status": "offline_evidence_verified"
         }
       },
       {
@@ -1931,6 +2068,15 @@
             "conclusion": "success",
             "scope": "Verified PR checks; bounded offline coverage, not full item acceptance"
           }
+        },
+        "repo_internal_offline_review": {
+          "head": "54cb6dc62ce43bf72d6753426f072803ac758df7",
+          "offline_ci": 48318234805,
+          "security_gate": 48318234916,
+          "main_regression_tests": 310,
+          "conclusion": "success",
+          "scope": "Verified existing offline evidence, not exhaustive independent acceptance",
+          "status": "offline_evidence_verified"
         }
       },
       {
@@ -1991,6 +2137,15 @@
             "conclusion": "success",
             "scope": "Verified PR checks; bounded offline coverage, not full item acceptance"
           }
+        },
+        "repo_internal_offline_review": {
+          "head": "54cb6dc62ce43bf72d6753426f072803ac758df7",
+          "offline_ci": 48318234805,
+          "security_gate": 48318234916,
+          "main_regression_tests": 310,
+          "conclusion": "success",
+          "scope": "Verified existing offline evidence, not exhaustive independent acceptance",
+          "status": "offline_evidence_verified"
         }
       },
       {
@@ -2051,6 +2206,15 @@
             "conclusion": "success",
             "scope": "Verified PR checks; bounded offline coverage, not full item acceptance"
           }
+        },
+        "repo_internal_offline_review": {
+          "head": "54cb6dc62ce43bf72d6753426f072803ac758df7",
+          "offline_ci": 48318234805,
+          "security_gate": 48318234916,
+          "main_regression_tests": 310,
+          "conclusion": "success",
+          "scope": "Verified existing offline evidence, not exhaustive independent acceptance",
+          "status": "offline_evidence_verified"
         }
       },
       {
@@ -2111,6 +2275,17 @@
             "conclusion": "success",
             "scope": "Verified PR checks; bounded offline coverage, not full item acceptance"
           }
+        },
+        "repo_internal_offline_review": {
+          "head": "54cb6dc62ce43bf72d6753426f072803ac758df7",
+          "offline_ci": 48318234805,
+          "security_gate": 48318234916,
+          "main_regression_tests": 310,
+          "conclusion": "success",
+          "scope": "Verified existing offline evidence, not exhaustive independent acceptance",
+          "status": "offline_evidence_verified",
+          "publication_authorized": false,
+          "owner_hold": true
         }
       },
       {
@@ -2254,6 +2429,15 @@
             "conclusion": "success",
             "scope": "Verified bounded offline tests only; production and exhaustive acceptance pending"
           }
+        },
+        "repo_internal_offline_review": {
+          "head": "54cb6dc62ce43bf72d6753426f072803ac758df7",
+          "offline_ci": 48318234805,
+          "security_gate": 48318234916,
+          "main_regression_tests": 310,
+          "conclusion": "success",
+          "scope": "Verified existing offline evidence, not exhaustive independent acceptance",
+          "status": "offline_evidence_verified"
         }
       },
       {
@@ -2308,6 +2492,15 @@
             "conclusion": "success",
             "scope": "Verified bounded offline tests only; production and exhaustive acceptance pending"
           }
+        },
+        "repo_internal_offline_review": {
+          "head": "54cb6dc62ce43bf72d6753426f072803ac758df7",
+          "offline_ci": 48318234805,
+          "security_gate": 48318234916,
+          "main_regression_tests": 310,
+          "conclusion": "success",
+          "scope": "Verified existing offline evidence, not exhaustive independent acceptance",
+          "status": "offline_evidence_verified"
         }
       },
       {
@@ -2362,6 +2555,15 @@
             "conclusion": "success",
             "scope": "Verified bounded offline tests only; production and exhaustive acceptance pending"
           }
+        },
+        "repo_internal_offline_review": {
+          "head": "54cb6dc62ce43bf72d6753426f072803ac758df7",
+          "offline_ci": 48318234805,
+          "security_gate": 48318234916,
+          "main_regression_tests": 310,
+          "conclusion": "success",
+          "scope": "Verified existing offline evidence, not exhaustive independent acceptance",
+          "status": "offline_evidence_verified"
         }
       },
       {
@@ -2426,6 +2628,15 @@
             "conclusion": "success",
             "scope": "Verified bounded offline tests only; production and exhaustive acceptance pending"
           }
+        },
+        "repo_internal_offline_review": {
+          "head": "54cb6dc62ce43bf72d6753426f072803ac758df7",
+          "offline_ci": 48318234805,
+          "security_gate": 48318234916,
+          "main_regression_tests": 310,
+          "conclusion": "success",
+          "scope": "Verified existing offline evidence, not exhaustive independent acceptance",
+          "status": "offline_evidence_verified"
         }
       },
       {
@@ -2480,6 +2691,15 @@
             "conclusion": "success",
             "scope": "Verified bounded offline tests only; production and exhaustive acceptance pending"
           }
+        },
+        "repo_internal_offline_review": {
+          "head": "54cb6dc62ce43bf72d6753426f072803ac758df7",
+          "offline_ci": 48318234805,
+          "security_gate": 48318234916,
+          "main_regression_tests": 310,
+          "conclusion": "success",
+          "scope": "Verified existing offline evidence, not exhaustive independent acceptance",
+          "status": "offline_evidence_verified"
         }
       },
       {
@@ -2593,6 +2813,15 @@
             "conclusion": "success",
             "scope": "Verified bounded offline tests only; production and exhaustive acceptance pending"
           }
+        },
+        "repo_internal_offline_review": {
+          "head": "54cb6dc62ce43bf72d6753426f072803ac758df7",
+          "offline_ci": 48318234805,
+          "security_gate": 48318234916,
+          "main_regression_tests": 310,
+          "conclusion": "success",
+          "scope": "Verified existing offline evidence, not exhaustive independent acceptance",
+          "status": "offline_evidence_verified"
         }
       },
       {
@@ -3124,6 +3353,15 @@
             "conclusion": "success",
             "scope": "Verified bounded offline tests only; production and exhaustive acceptance pending"
           }
+        },
+        "repo_internal_offline_review": {
+          "head": "54cb6dc62ce43bf72d6753426f072803ac758df7",
+          "offline_ci": 48318234805,
+          "security_gate": 48318234916,
+          "main_regression_tests": 310,
+          "conclusion": "success",
+          "scope": "Verified existing offline evidence, not exhaustive independent acceptance",
+          "status": "offline_evidence_verified"
         }
       },
       {
@@ -3187,6 +3425,15 @@
             "conclusion": "success",
             "scope": "Verified bounded offline tests only; production and exhaustive acceptance pending"
           }
+        },
+        "repo_internal_offline_review": {
+          "head": "54cb6dc62ce43bf72d6753426f072803ac758df7",
+          "offline_ci": 48318234805,
+          "security_gate": 48318234916,
+          "main_regression_tests": 310,
+          "conclusion": "success",
+          "scope": "Verified existing offline evidence, not exhaustive independent acceptance",
+          "status": "offline_evidence_verified"
         }
       },
       {
@@ -3246,6 +3493,15 @@
             "conclusion": "success",
             "scope": "Verified bounded offline tests only; production and exhaustive acceptance pending"
           }
+        },
+        "repo_internal_offline_review": {
+          "head": "54cb6dc62ce43bf72d6753426f072803ac758df7",
+          "offline_ci": 48318234805,
+          "security_gate": 48318234916,
+          "main_regression_tests": 310,
+          "conclusion": "success",
+          "scope": "Verified existing offline evidence, not exhaustive independent acceptance",
+          "status": "offline_evidence_verified"
         }
       },
       {
@@ -3309,6 +3565,15 @@
             "conclusion": "success",
             "scope": "Verified bounded offline tests only; production and exhaustive acceptance pending"
           }
+        },
+        "repo_internal_offline_review": {
+          "head": "54cb6dc62ce43bf72d6753426f072803ac758df7",
+          "offline_ci": 48318234805,
+          "security_gate": 48318234916,
+          "main_regression_tests": 310,
+          "conclusion": "success",
+          "scope": "Verified existing offline evidence, not exhaustive independent acceptance",
+          "status": "offline_evidence_verified"
         }
       },
       {
@@ -3372,6 +3637,15 @@
             "conclusion": "success",
             "scope": "Verified bounded offline tests only; production and exhaustive acceptance pending"
           }
+        },
+        "repo_internal_offline_review": {
+          "head": "54cb6dc62ce43bf72d6753426f072803ac758df7",
+          "offline_ci": 48318234805,
+          "security_gate": 48318234916,
+          "main_regression_tests": 310,
+          "conclusion": "success",
+          "scope": "Verified existing offline evidence, not exhaustive independent acceptance",
+          "status": "offline_evidence_verified"
         }
       },
       {
@@ -3450,6 +3724,15 @@
             "conclusion": "success",
             "scope": "Verified bounded offline tests only; production and exhaustive acceptance pending"
           }
+        },
+        "repo_internal_offline_review": {
+          "head": "54cb6dc62ce43bf72d6753426f072803ac758df7",
+          "offline_ci": 48318234805,
+          "security_gate": 48318234916,
+          "main_regression_tests": 310,
+          "conclusion": "success",
+          "scope": "Verified existing offline evidence, not exhaustive independent acceptance",
+          "status": "offline_evidence_verified"
         }
       },
       {
@@ -3539,6 +3822,17 @@
             "conclusion": "success",
             "scope": "Verified bounded offline tests only; production and exhaustive acceptance pending"
           }
+        },
+        "repo_internal_offline_review": {
+          "head": "54cb6dc62ce43bf72d6753426f072803ac758df7",
+          "offline_ci": 48318234805,
+          "security_gate": 48318234916,
+          "main_regression_tests": 310,
+          "conclusion": "success",
+          "scope": "Verified existing offline evidence, not exhaustive independent acceptance",
+          "status": "offline_evidence_verified",
+          "three_ledgers_updated": true,
+          "new_ci": "pending"
         }
       },
       {
@@ -4864,6 +5158,54 @@
         55
       ],
       "live_operations_authorized": false
+    },
+    "repo_internal_closure_review_20261209": {
+      "head": "54cb6dc62ce43bf72d6753426f072803ac758df7",
+      "offline_ci": 48318234805,
+      "security_gate": 48318234916,
+      "main_regression_tests": 310,
+      "conclusion": "success",
+      "scope": "Verified existing offline evidence, not exhaustive independent acceptance",
+      "items": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        28,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        39,
+        40,
+        41,
+        42,
+        43,
+        45,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62
+      ],
+      "static_call_contract_commit": "1ce750dc3121f5638b3bf83931d347da6d964c9c",
+      "static_call_contract_ci": "pending",
+      "three_ledgers_updated": true,
+      "publication_authorized": false,
+      "technical_acceptance_claimed": false,
+      "production_acceptance_claimed": false
     }
   },
   "section1_880_historical_lock_readback_20261207": {
