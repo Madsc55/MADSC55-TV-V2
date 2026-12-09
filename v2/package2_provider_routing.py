@@ -146,10 +146,14 @@ def search_metadata(provider,query,env,state,*,cooldowns,clock=time.time,read=ap
     return {"status":"METADATA_PAGE_ONLY","rows":rows,"channel_acceptance":False,
             "publication_allowed":False,"pagination_complete":False}
 
-def configured_candidates(provider,url,scope,raw,backup_raw,*,deleted,dedup,secret,env,state,cooldowns,reader=None):
+def configured_candidates(provider,url,scope,raw,backup_raw,*,deleted,dedup,secret,env,state,cooldowns,reader=None,decisions=None):
     """Single reviewed catalogue route, mandatory inputs before any network I/O."""
     require_owner_context(env,state)
     blocked=authenticated_blocks(deleted,dedup,secret)
+    if decisions is not None:
+        if not isinstance(decisions,dict) or any(not isinstance(k,str) or not re.fullmatch(r"[a-f0-9]{64}",k) or v!="REJECT" for k,v in decisions.items()):
+            raise ValueError("Invalid permanent decision index")
+        blocked=blocked | set(decisions)
     if not isinstance(raw,bytes) or not isinstance(backup_raw,bytes):
         raise ValueError("Both playlist inventories required")
     live=raw.decode("utf-8-sig")
