@@ -155,6 +155,39 @@ class SampleSafetyTests(unittest.TestCase):
         self.assertEqual(sample_transport_stream(master, fake_fetch), stream_sample())
         self.assertEqual(called, [master, variant, segment])
 
+    def test_active_compressed_manifest_bounds(self):
+        import gzip,zlib
+        from shared_url_safe_probe import decode_bounded_manifest
+        raw=b"#EXTM3U\n"+b"x"*1000
+        for encoding,wire in (("gzip",gzip.compress(raw)),("deflate",zlib.compress(raw))):
+            self.assertEqual(decode_bounded_manifest(wire,encoding,2000),raw)
+            with self.assertRaisesRegex(SafeFetchError,"DECOMPRESSED_LIMIT"):
+                decode_bounded_manifest(wire,encoding,100)
+        with self.assertRaises(SafeFetchError):
+            decode_bounded_manifest(gzip.compress(raw)[:-4],"gzip",2000)
+
+    def test_active_tls_cdn_scope_only(self):
+        root="https://public.example/live.m3u8"
+        with patch("shared_url_safe_probe.socket.getaddrinfo",
+                   return_value=[(socket.AF_INET,socket.SOCK_STREAM,6,"",("8.8.8.8",443))]):
+            with owner_iptv_scope(root,set(),{root},active_audit=True):
+                self.assertEqual(vetted_target("https://cdn.example/segment.ts")[3],"8.8.8.8")
+                with self.assertRaisesRegex(SafeFetchError,"UNVERIFIED_REDIRECT_ORIGIN"):
+                    vetted_target("http://cdn.example/segment.ts")
+            with owner_iptv_scope(root,set(),{root}):
+                with self.assertRaisesRegex(SafeFetchError,"UNVERIFIED_REDIRECT_ORIGIN"):
+                    vetted_target("https://cdn.example/segment.ts")
+
+    def test_active_large_manifest(self):
+        root="https://public.example/master.m3u8"
+        data=b"#EXTM3U\n"+b"# comment\n"*30000+b"#EXTINF:3,\nsegment.ts\n"
+        def fetch(url,limit):
+            return data if url==root else stream_sample()
+        with self.assertRaisesRegex(SafeFetchError,"HLS_MANIFEST_TOO_LARGE"):
+            sample_transport_stream(root,fetch)
+        with owner_iptv_scope(root,set(),{root},active_audit=True):
+            self.assertEqual(sample_transport_stream(root,fetch),stream_sample())
+
     def test_encrypted_hls_is_blocked(self):
         def fake_fetch(url, limit):
             return b'#EXTM3U\n#EXT-X-KEY:METHOD=AES-128,URI="key"\n#EXTINF:3,\nx.ts\n'
