@@ -33,7 +33,7 @@ DIRECT_ONLY = frozenset({
     "hugging-face","gitflic","gitverse","launchpad","gitee","internet-archive",
     "github-pages","gitlab-pages","codeberg-pages","cloudflare-pages",
     "pastebin","rentry","dpaste","github-raw","githubusercontent","jsdelivr","statically",
-    "google-custom-search","official-broadcasters","other-authorized-tv-directories",
+    "official-broadcasters","other-authorized-tv-directories",
     "iptv-org","free-tv","legal-iptv","sphinxroot-iptv","onureroz-catalogue",
 })
 INSTANCE = frozenset({"forgejo","searxng","official-broadcasters","other-authorized-tv-directories"})
@@ -56,7 +56,7 @@ def capability_plan():
     for provider,row in registry().items():
         if row["mode"]=="retired":
             mode="RETIRED"
-        elif provider in SEARCH or provider in FORGES or provider in GITLAB or provider in {"youtube","searxng"}:
+        elif provider in SEARCH or provider in FORGES or provider in GITLAB or provider in {"youtube","searxng","google-custom-search"}:
             mode="SCOPED_API"
         elif provider in {"gitee","hugging-face","internet-archive"}:
             mode="PAGINATED_METADATA"
@@ -121,6 +121,14 @@ def search_metadata(provider,query,env,state,*,cooldowns,clock=time.time,read=ap
             rows=_rows(doc["items"],lambda r:isinstance(r.get("id"),dict)
                        and r["id"].get("kind")=="youtube#channel"
                        and bool(re.fullmatch(r"UC[A-Za-z0-9_-]{22}",str(r["id"].get("channelId","")))))
+        elif provider=="google-custom-search":
+            engine=required(env,"GOOGLE_CUSTOM_SEARCH_ENGINE_ID")
+            if not re.fullmatch(r"[A-Za-z0-9:_-]{1,128}",engine):
+                raise ValueError("Invalid reviewed search engine")
+            doc=_json_read("https://customsearch.googleapis.com/customsearch/v1",{"q":query,"cx":engine,"num":10},{"X-Goog-Api-Key":_token(env,"GOOGLE_CUSTOM_SEARCH_API_KEY")},read)
+            if not isinstance(doc,dict) or "error" in doc or "errors" in doc:
+                raise ValueError("Invalid search envelope")
+            rows=_rows(doc.get("items",[]),lambda r:isinstance(r.get("link"),str) and urlsplit(r["link"]).scheme=="https" and urlsplit(r["link"]).hostname is not None and urlsplit(r["link"]).username is None and urlsplit(r["link"]).password is None)
         else:
             endpoint=approved_instance(provider,env)+"/search"
             doc=_json_read(endpoint,{"q":query,"format":"json"},{},read)
