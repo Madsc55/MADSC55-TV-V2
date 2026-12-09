@@ -32,6 +32,13 @@ def prepare(raw, spec, evidence, secret, previous=None):
         block=base64.b64decode(e["record_b64"],validate=True)
         if checksum(block)!=e["record_sha256"] or checksum(record_url(block).encode())!=e["url_sha256"]:
             raise ValueError("Invalid previous record")
+    from v2.mpts_program_evidence import record_program
+    from v2.shared_url_identity import normalized_url
+    for p in approved+backups:
+        rec=rows[p-1]
+        identity=normalized_url(record_url(rec))
+        if any(record_program(r) is not None for r in rows if normalized_url(record_url(r))==identity):
+            raise ValueError("Program-scoped dedup requires dedicated verified proposal")
     for p in approved:
         rec=rows[p-1]
         entry=candidates[p]
