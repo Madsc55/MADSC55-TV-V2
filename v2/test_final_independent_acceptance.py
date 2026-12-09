@@ -1,0 +1,107 @@
+"""Independent offline OWNER and safety acceptance fixtures; no production writes."""
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import Mock, patch
+
+from v2.block2_owner_integration import parse_command, bind_exact_selectors
+from v2.block2_category_archive import transform
+from v2.package_a_transaction import verify_category_delta
+from v2.package4_owner_metadata import clean_new_name, prepare_bound_chat_command
+from v2.package6_setup_security import exact_head_checks, playlist_integrity, save_recovery, recover_to_isolated_file
+from v2.playlist_parts_manager import ROOT, checksum
+from v2.safe_dash_review import decode_track
+
+RAW = (b'#EXTM3U\n#EXTINF:-1 group-title="A (2)",One\nhttps://example.invalid/a\n'
+       b'#EXTINF:-1 group-title="A (2)",Two\nhttps://example.invalid/b\n'
+       b'#EXTINF:-1 group-title="B (1)",Three\nhttps://example.invalid/c\n'
+       b'#EXTINF:-1 group-title="C (1)",Four\nhttps://example.invalid/d\n')
+
+class FinalIndependentAcceptance(unittest.TestCase):
+    def setUp(self):
+        for target in ("socket.socket.connect", "socket.getaddrinfo"):
+            guard = patch(target, side_effect=AssertionError("Network forbidden"))
+            guard.start()
+            self.addCleanup(guard.stop)
+
+    def test_owner_revision_range_and_confirmation(self):
+        command = '"A" kategorisinin 1. sırasından 2. sırasına kadar olan kanalları "B" kategorisinin sonuna taşı'
+        digest = checksum(RAW)
+        spec = parse_command(command, digest)
+        self.assertEqual(bind_exact_selectors(RAW, spec), spec)
+        with self.assertRaises(ValueError):
+            bind_exact_selectors(RAW.replace(b"One", b"Changed"), spec)
+        with patch("v2.package4_owner_metadata.prepare_chat_command") as send:
+            with self.assertRaises(ValueError):
+                prepare_bound_chat_command(None, command, digest, b"", [], "", "fixture",
+                                           submit=True, confirmation_sha="0"*64)
+            send.assert_not_called()
+            prepare_bound_chat_command(None, command, digest, b"", [], "", "fixture")
+            self.assertFalse(send.call_args.kwargs["submit"])
+
+    def test_category_roundtrip_and_unrelated_mutation_rejection(self):
+        secret = "independent-category-fixture"
+        hide = parse_command('"A" kategorisini gizle', checksum(RAW))
+        reduced, _, _, archive = transform(RAW, hide, secret)
+        verify_category_delta(RAW, reduced, hide, secret, None, archive)
+        restore = parse_command('"A" kategorisini geri yükle', checksum(reduced))
+        recovered, _, _, updated = transform(reduced, restore, secret, archive)
+        verify_category_delta(reduced, recovered, restore, secret, archive, updated)
+        self.assertEqual(recovered, RAW)
+        with self.assertRaises(ValueError):
+            verify_category_delta(reduced, recovered.replace(b"Three", b"Wrong"), restore, secret, archive, updated)
+
+    def test_name_normalization(self):
+        for name, expected in (("  izmir   ışık  ", "İZMİR IŞIK"), ("kanal 7", "KANAL 7")):
+            self.assertEqual(clean_new_name(name), expected)
+        for name in ("", "a,b", "a\nname", "a\u200bname", "x"*161):
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                clean_new_name(name)
+
+    def test_network_isolation_and_decoder_boundary(self):
+        from v2.shared_url_safe_probe import owner_iptv_scope, vetted_target, SafeFetchError
+        from v2.shared_url_identity import url_hashes
+        url = "https://example.invalid/live"
+        with owner_iptv_scope(url, url_hashes(url), {url}):
+            with self.assertRaises(SafeFetchError):
+                vetted_target("https://EXAMPLE.invalid:443/live")
+        for kind in ("audio", "video"):
+            runner = Mock(return_value=Mock(returncode=0, stderr=b""))
+            decode_track(b"local fixture", kind, runner=runner)
+            args = runner.call_args.args[0]
+            self.assertEqual(args[args.index("-protocol_whitelist")+1], "pipe")
+            self.assertEqual(args[args.index("-i")+1], "pipe:0")
+
+    def test_recovery_integrity_and_exact_head_gate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp)/"setup-recovery.enc"
+            dst = Path(tmp)/"setup-recovered.m3u8"
+            secret = "independent-recovery-fixture"
+            receipt = save_recovery(RAW, src, secret, checksum(RAW))
+            with self.assertRaises(ValueError):
+                recover_to_isolated_file(src, dst, secret, dict(receipt, recovery_sha256="0"*64))
+            self.assertFalse(dst.exists())
+            recover_to_isolated_file(src, dst, secret, receipt)
+            self.assertEqual(dst.read_bytes(), RAW)
+        head = "a"*40
+        runs = [dict(name=n, head_sha=head, status="completed", conclusion="success")
+                for n in ("Offline CI", "V2 Main Production Security Gate")]
+        self.assertTrue(exact_head_checks(head, runs))
+        self.assertFalse(exact_head_checks(head, runs[:1]))
+        self.assertFalse(exact_head_checks("b"*40, runs))
+        self.assertFalse(exact_head_checks(head, runs+[dict(runs[0], run_number=2, conclusion="failure")]))
+
+    def test_readonly_playlist_and_task_scope(self):
+        report = playlist_integrity(ROOT)
+        self.assertEqual(report["parts"], 22)
+        self.assertFalse(report["playlist_modified"])
+        state = json.loads((ROOT/"v2/tasks/state.json").read_text())
+        plan = state["owner_system_first_plan_20261208"]
+        self.assertEqual(sorted(r["id"] for r in plan["items"]), list(range(1,90)))
+        for flag in ("channel_search_enabled", "channel_transfer_enabled", "section2_enabled", "scheduler_enabled"):
+            self.assertIs(plan[flag], False)
+        self.assertEqual(next(r for r in plan["items"] if r["id"]==37)["status"], "cancelled")
+
+if __name__ == "__main__":
+    unittest.main()
