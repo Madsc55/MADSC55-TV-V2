@@ -326,7 +326,8 @@ def reviewed_metadata(provider, query_or_identifier, env, state, *, cooldowns, r
     from v2.package7_manual_discovery import require_owner_context
     from v2.package2_provider_routing import capability_plan,search_metadata,paginated_metadata,reviewed_snippet,PAGINATED_PROVIDERS
     require_owner_context(env,state)
-    mode=capability_plan()[provider]["mode"]
+    plan=capability_plan()[provider]
+    mode=plan["mode"]
     if type(complete_pages) is not bool:
         raise ValueError("Invalid metadata coverage request")
     if complete_pages and provider not in PAGINATED_PROVIDERS:
@@ -339,4 +340,5 @@ def reviewed_metadata(provider, query_or_identifier, env, state, *, cooldowns, r
         report=search_metadata(provider,query_or_identifier,env,state,cooldowns=cooldowns,read=read,clock=clock)
     else:
         return {"status":mode,"rows":[],"publication_allowed":False,"channel_acceptance":False}
-    return dict(report,publication_allowed=False,channel_acceptance=False)
+    return dict(report,publication_allowed=False,channel_acceptance=False,
+                source_access=plan["access"],required_configuration=plan["required_keys"])
