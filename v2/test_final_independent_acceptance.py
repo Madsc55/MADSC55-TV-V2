@@ -15,7 +15,8 @@ from v2.safe_dash_review import decode_track
 
 RAW = (b'#EXTM3U\n#EXTINF:-1 group-title="A (2)",One\nhttps://example.invalid/a\n'
        b'#EXTINF:-1 group-title="A (2)",Two\nhttps://example.invalid/b\n'
-       b'#EXTINF:-1 group-title="B (1)",Three\nhttps://example.invalid/c\n')
+       b'#EXTINF:-1 group-title="B (1)",Three\nhttps://example.invalid/c\n'
+       b'#EXTINF:-1 group-title="C (1)",Four\nhttps://example.invalid/d\n')
 
 class FinalIndependentAcceptance(unittest.TestCase):
     def setUp(self):
