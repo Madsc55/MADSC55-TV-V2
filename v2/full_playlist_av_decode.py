@@ -32,7 +32,7 @@ WORKERS = 4
 PROCESS_TIMEOUT = 9
 
 
-def decoded_frame(sample, stream_type, executable, runner=subprocess.run, *, program_number=None):
+def decoded_frame(sample, stream_type, executable, runner=subprocess.run, *, program_number=None, process_timeout=PROCESS_TIMEOUT):
     """True only after FFmpeg emits a decoded frame checksum from local bytes."""
     assert stream_type in ("v", "a")
     if program_number is not None and (type(program_number) is not int or not 1 <= program_number <= 65535):
@@ -50,7 +50,7 @@ def decoded_frame(sample, stream_type, executable, runner=subprocess.run, *, pro
     try:
         out = runner(
             cmd, input=sample, stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL, timeout=PROCESS_TIMEOUT, check=False
+            stderr=subprocess.DEVNULL, timeout=process_timeout, check=False
         )
     except (OSError, subprocess.TimeoutExpired, ValueError):
         return False
@@ -79,13 +79,13 @@ def get_local_ffmpeg():
     return None
 
 
-def decode_url(url, *, follow_manifest_redirect=False, observe_sample=None):
+def decode_url(url, *, follow_manifest_redirect=False, observe_sample=None, fetch_timeout=6, process_timeout=PROCESS_TIMEOUT, fetcher=bounded_get):
     try:
         data = sample_transport_stream(
-            url, fetch=lambda target, size: bounded_get(
-                target, min(size, MAX_SAMPLE), timeout=6, return_final=True
-                ) if follow_manifest_redirect else bounded_get(
-                target, min(size, MAX_SAMPLE), timeout=6
+            url, fetch=lambda target, size: fetcher(
+                target, min(size, MAX_SAMPLE), timeout=fetch_timeout, return_final=True
+                ) if follow_manifest_redirect else fetcher(
+                target, min(size, MAX_SAMPLE), timeout=fetch_timeout
             ))
     except SafeFetchError as exc:
         return {
@@ -115,8 +115,8 @@ def decode_url(url, *, follow_manifest_redirect=False, observe_sample=None):
     observations = []
     for program in programs[:16]:
         number = program["program_number"]
-        video = bool(program["video_pids"]) and decoded_frame(data, "v", executable, program_number=number)
-        audio = bool(program["audio_pids"]) and decoded_frame(data, "a", executable, program_number=number)
+        video = bool(program["video_pids"]) and decoded_frame(data, "v", executable, program_number=number, process_timeout=process_timeout)
+        audio = bool(program["audio_pids"]) and decoded_frame(data, "a", executable, program_number=number, process_timeout=process_timeout)
         observations.append(dict(program_number=number, decoded_video=video, decoded_audio=audio,
                                  broadcaster_identity_verified=False, safe_to_remove=False))
     media = {}
@@ -130,8 +130,8 @@ def decode_url(url, *, follow_manifest_redirect=False, observe_sample=None):
                     decoded_video=False,decoded_audio=False,mpegts_program_count=len(programs),
                     program_observations=observations,program_coverage_complete=len(programs)<=16,
                     broadcaster_identity_verified=False)
-    video = decoded_frame(data, "v", executable)
-    audio = decoded_frame(data, "a", executable)
+    video = decoded_frame(data, "v", executable, process_timeout=process_timeout)
+    audio = decoded_frame(data, "a", executable, process_timeout=process_timeout)
     status = (
         "VIDEO_AND_AUDIO_DECODED" if video and audio
         else "VIDEO_ONLY_DECODED" if video
