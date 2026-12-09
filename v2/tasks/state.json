@@ -86,6 +86,13 @@
           "offline_package_evidence": 1223,
           "scope": "Package-level PASS is not per-item technical acceptance",
           "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        "independent_offline_acceptance": {
+          "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
+          "test": "v2/test_independent_setup_acceptance.py",
+          "test_commit": "dc8f41a0c8bfa5399295703e0fa67830e7580719",
+          "ci_status": "pending",
+          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim."
         }
       },
       {
@@ -131,6 +138,13 @@
           "offline_package_evidence": 1223,
           "scope": "Package-level PASS is not per-item technical acceptance",
           "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        "independent_offline_acceptance": {
+          "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
+          "test": "v2/test_independent_setup_acceptance.py",
+          "test_commit": "dc8f41a0c8bfa5399295703e0fa67830e7580719",
+          "ci_status": "pending",
+          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim."
         }
       },
       {
@@ -176,6 +190,13 @@
           "offline_package_evidence": 1223,
           "scope": "Package-level PASS is not per-item technical acceptance",
           "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        "independent_offline_acceptance": {
+          "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
+          "test": "v2/test_independent_setup_acceptance.py",
+          "test_commit": "dc8f41a0c8bfa5399295703e0fa67830e7580719",
+          "ci_status": "pending",
+          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim."
         }
       },
       {
@@ -221,6 +242,13 @@
           "offline_package_evidence": 1223,
           "scope": "Package-level PASS is not per-item technical acceptance",
           "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        "independent_offline_acceptance": {
+          "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
+          "test": "v2/test_independent_setup_acceptance.py",
+          "test_commit": "dc8f41a0c8bfa5399295703e0fa67830e7580719",
+          "ci_status": "pending",
+          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim."
         }
       },
       {
@@ -266,6 +294,13 @@
           "offline_package_evidence": 1223,
           "scope": "Package-level PASS is not per-item technical acceptance",
           "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        "independent_offline_acceptance": {
+          "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
+          "test": "v2/test_independent_setup_acceptance.py",
+          "test_commit": "dc8f41a0c8bfa5399295703e0fa67830e7580719",
+          "ci_status": "pending",
+          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim."
         }
       },
       {
@@ -311,6 +346,13 @@
           "offline_package_evidence": 1223,
           "scope": "Package-level PASS is not per-item technical acceptance",
           "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        "independent_offline_acceptance": {
+          "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
+          "test": "v2/test_independent_setup_acceptance.py",
+          "test_commit": "dc8f41a0c8bfa5399295703e0fa67830e7580719",
+          "ci_status": "pending",
+          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim."
         }
       },
       {
@@ -356,6 +398,13 @@
           "offline_package_evidence": 1223,
           "scope": "Package-level PASS is not per-item technical acceptance",
           "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        "independent_offline_acceptance": {
+          "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
+          "test": "v2/test_independent_setup_acceptance.py",
+          "test_commit": "dc8f41a0c8bfa5399295703e0fa67830e7580719",
+          "ci_status": "pending",
+          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim."
         }
       },
       {
@@ -401,6 +450,13 @@
           "offline_package_evidence": 1223,
           "scope": "Package-level PASS is not per-item technical acceptance",
           "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        "independent_offline_acceptance": {
+          "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
+          "test": "v2/test_independent_setup_acceptance.py",
+          "test_commit": "dc8f41a0c8bfa5399295703e0fa67830e7580719",
+          "ci_status": "pending",
+          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim."
         }
       },
       {
@@ -446,6 +502,13 @@
           "offline_package_evidence": 1223,
           "scope": "Package-level PASS is not per-item technical acceptance",
           "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        "independent_offline_acceptance": {
+          "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
+          "test": "v2/test_independent_setup_acceptance.py",
+          "test_commit": "dc8f41a0c8bfa5399295703e0fa67830e7580719",
+          "ci_status": "pending",
+          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim."
         }
       },
       {
@@ -491,6 +554,13 @@
           "offline_package_evidence": 1223,
           "scope": "Package-level PASS is not per-item technical acceptance",
           "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        "independent_offline_acceptance": {
+          "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
+          "test": "v2/test_independent_setup_acceptance.py",
+          "test_commit": "dc8f41a0c8bfa5399295703e0fa67830e7580719",
+          "ci_status": "pending",
+          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim."
         }
       },
       {
@@ -536,6 +606,13 @@
           "offline_package_evidence": 1223,
           "scope": "Package-level PASS is not per-item technical acceptance",
           "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        "independent_offline_acceptance": {
+          "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
+          "test": "v2/test_independent_setup_acceptance.py",
+          "test_commit": "dc8f41a0c8bfa5399295703e0fa67830e7580719",
+          "ci_status": "pending",
+          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim."
         }
       },
       {
@@ -581,6 +658,13 @@
           "offline_package_evidence": 1223,
           "scope": "Package-level PASS is not per-item technical acceptance",
           "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        "independent_offline_acceptance": {
+          "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
+          "test": "v2/test_independent_setup_acceptance.py",
+          "test_commit": "dc8f41a0c8bfa5399295703e0fa67830e7580719",
+          "ci_status": "pending",
+          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim."
         }
       },
       {
@@ -1466,6 +1550,13 @@
           "offline_package_evidence": 1223,
           "scope": "Package-level PASS is not per-item technical acceptance",
           "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        "independent_offline_acceptance": {
+          "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
+          "test": "v2/test_independent_setup_acceptance.py",
+          "test_commit": "dc8f41a0c8bfa5399295703e0fa67830e7580719",
+          "ci_status": "pending",
+          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim."
         }
       },
       {
@@ -1601,6 +1692,13 @@
           "offline_package_evidence": 1223,
           "scope": "Package-level PASS is not per-item technical acceptance",
           "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        "independent_offline_acceptance": {
+          "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
+          "test": "v2/test_independent_setup_acceptance.py",
+          "test_commit": "dc8f41a0c8bfa5399295703e0fa67830e7580719",
+          "ci_status": "pending",
+          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim."
         }
       },
       {
@@ -1646,6 +1744,13 @@
           "offline_package_evidence": 1223,
           "scope": "Package-level PASS is not per-item technical acceptance",
           "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        "independent_offline_acceptance": {
+          "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
+          "test": "v2/test_independent_setup_acceptance.py",
+          "test_commit": "dc8f41a0c8bfa5399295703e0fa67830e7580719",
+          "ci_status": "pending",
+          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim."
         }
       },
       {
@@ -1691,6 +1796,13 @@
           "offline_package_evidence": 1223,
           "scope": "Package-level PASS is not per-item technical acceptance",
           "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        "independent_offline_acceptance": {
+          "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
+          "test": "v2/test_independent_setup_acceptance.py",
+          "test_commit": "dc8f41a0c8bfa5399295703e0fa67830e7580719",
+          "ci_status": "pending",
+          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim."
         }
       },
       {
@@ -1736,6 +1848,13 @@
           "offline_package_evidence": 1223,
           "scope": "Package-level PASS is not per-item technical acceptance",
           "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        "independent_offline_acceptance": {
+          "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
+          "test": "v2/test_independent_setup_acceptance.py",
+          "test_commit": "dc8f41a0c8bfa5399295703e0fa67830e7580719",
+          "ci_status": "pending",
+          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim."
         }
       },
       {
@@ -1781,6 +1900,13 @@
           "offline_package_evidence": 1223,
           "scope": "Package-level PASS is not per-item technical acceptance",
           "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        "independent_offline_acceptance": {
+          "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
+          "test": "v2/test_independent_setup_acceptance.py",
+          "test_commit": "dc8f41a0c8bfa5399295703e0fa67830e7580719",
+          "ci_status": "pending",
+          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim."
         }
       },
       {
@@ -1826,6 +1952,13 @@
           "offline_package_evidence": 1223,
           "scope": "Package-level PASS is not per-item technical acceptance",
           "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        "independent_offline_acceptance": {
+          "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
+          "test": "v2/test_independent_setup_acceptance.py",
+          "test_commit": "dc8f41a0c8bfa5399295703e0fa67830e7580719",
+          "ci_status": "pending",
+          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim."
         }
       },
       {
@@ -4279,7 +4412,35 @@
       "mpts_locks_unchanged": true,
       "live_operations_authorized": false
     },
-    "hourly_scan_cancelled": true
+    "hourly_scan_cancelled": true,
+    "independent_setup_acceptance_20": {
+      "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
+      "test": "v2/test_independent_setup_acceptance.py",
+      "test_commit": "dc8f41a0c8bfa5399295703e0fa67830e7580719",
+      "ci_status": "pending",
+      "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim.",
+      "items": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        28,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36
+      ]
+    }
   },
   "section1_880_historical_lock_readback_20261207": {
     "pr": 880,

@@ -972,3 +972,8 @@ Mevcut kod korunarak geçersiz adın logo isteğinden önce reddi, sıra/aralık
 Madde 37: **İPTAL (yapılmayacak)**. Saatlik tarama kurulum/kabul hedefi değildir; zamanlama kapalı. Madde 49 askıda, 55 kapsam dışı. Güncel görev kaynağı `v2/tasks/state.json`; bulunmayan kök `state.json` güncel bağımlılık değildir.
 
 Madde 61–62: #1225 head `743527766f1c33b49e931c100c633ca90c617d5a`, PASS 48264710843 / 48264710763, main `2c81de9edd855c364d908756e44139f99cf2bb89`; #1226 head `0c32fbf7defaf883ca96ed9944f15774dcf82a49`, PASS 48265884756 / 48265884762, main `4358a3bce92a9ffbd0d80935ac62c6084f36a498`, main PASS 48266594387 / 48266594496. Gerçek fastText model CI kurulumu PASS. Yeni toplu çevrimdışı regresyon bilinen üretim girişleri ve ortak filtre sözleşmelerini kapsar; yeni CI bekleniyor, tüm olası Python çağrı yolları kanıtlanmış sayılmaz. DEVAM_NOTU.md tam ve doğrulanabilir içerik alınamadığı için korunur. Madde bazında teknik ve dış ortam kabulü açık. MPTS kilitleri, playlist, arşivler ve canlı işlem engelleri değişmez.
+
+
+## 2026-12-09 — Bağımsız çevrimdışı kabul paketi
+
+Maddeler 1–12, 28, 31–36 (19 madde): `v2/test_independent_setup_acceptance.py`, test commit `dc8f41a0c8bfa5399295703e0fa67830e7580719`; CI sonucu bekleniyor. Sentetik ana liste ve YEDEKLER, iki doğrulanmış şifreli test arşivi, URL eşdeğerliği, yabancı/radyo/DRM retleri, farklı yayın URL'leri, ortak aday havuzu, eksik girdilerde ağ öncesi ret, hata sınıfları, retry/resume, kaynak kaybı ve kalıcı karar defteri test edilir. Bilinen giriş yolları önceki regresyonla korunur; bütün çağrılabilir yolların kesin kapsandığı veya gerçek üretim kabulü iddia edilmez. 37 iptal; canlı işlemler, playlist, arşivler ve MPTS kilitleri değişmez. DEVAM_NOTU.md eksik içerik erişimi nedeniyle korunur.

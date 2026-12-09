@@ -7,7 +7,7 @@ test:
 	PYTHONPATH=v2:. $(PYTHON) -m unittest -v v2.test_active_target_tv_audit v2.test_mpts_program_evidence v2.test_v2_setup_reconciliation
 	PYTHONPATH=v2:. $(PYTHON) -m unittest -v v2.test_final_ibo_identity_audit
 	PYTHONPATH=v2:. $(PYTHON) -m unittest -v v2.test_setup22_live_acceptance
-	PYTHONPATH=v2:. $(PYTHON) -m unittest -v v2.test_legacy_entrypoint_regression
+	PYTHONPATH=v2:. $(PYTHON) -m unittest -v v2.test_legacy_entrypoint_regression v2.test_independent_setup_acceptance
 	PYTHONPATH=v2:. $(PYTHON) -m unittest -v v2.test_offline_source_discovery v2.test_discovery_offline_regressions v2.test_source_loss_audit v2.test_paket4_sources v2.test_metadata_proposal_delta v2.test_owner_name_review v2.test_block2_metadata_commands v2.test_owner_transfer_membership v2.test_owner_physical_pr v2.test_section1_source_regressions v2.test_group3_acceptance v2.test_package1_url_protection v2.test_package2_connectors v2.test_package2_provider_routing v2.test_package3_common_engine v2.test_package4_owner_metadata v2.test_package5_archive_ibo v2.test_package6_setup_security v2.test_package7_manual_discovery v2.test_package8_media_quality v2.test_package9_final_acceptance v2.test_private_source_clients v2.test_production_payload_bundle v2.test_block3_publish_transaction v2.test_real_ibo_scan_offline
 	PYTHONPATH=v2:. $(PYTHON) -m unittest -v v2.test_channel_command_engine
 	PYTHONPATH=v2:. $(PYTHON) -m unittest -v v2.test_fast_channel_move_scope
