@@ -1,5 +1,6 @@
 """Owner-authorized, SHA-bound command proposals. Never publish from a runner."""
 import re
+import unicodedata
 from collections import Counter
 from channel_command_engine import (grouped, lookup_category, operate, parts_for, record_url, record_name,
                                     resolve_selectors, set_label)
@@ -10,7 +11,7 @@ def parse_command(text, expected_sha256):
     """Strict Turkish grammar; ambiguous free text must not mutate records."""
     if not isinstance(text, str) or not isinstance(expected_sha256, str) or not re.fullmatch(r"[a-f0-9]{64}", expected_sha256):
         raise ValueError("Exact owner command and playlist digest required")
-    if len(text) > 16000 or any(ord(c) < 32 or ord(c) == 127 for c in text):
+    if len(text) > 16000 or any(unicodedata.category(c) in {"Cc", "Cf", "Cs"} for c in text):
         raise ValueError("Unsafe owner command text")
     text = text.strip()
     m = re.fullmatch(r'"([^"\n]+)" kanalını "([^"\n]+)" kategorisinin (başına|sonuna) (taşı|kopyala)', text)
@@ -203,6 +204,13 @@ def bind_exact_selectors(raw,spec):
     require_owner(spec)
     if spec.get("expected_sha256")!=checksum(raw):
         raise ValueError("Stale selector revision")
+    if spec["action"]=="category_reorder" and "order" in spec:
+        _,buckets,_=grouped(raw)
+        order=spec["order"]
+        if not isinstance(order,list) or len(order)!=len(buckets) or len(set(lookup_category(n,buckets) for n in order))!=len(buckets):
+            raise ValueError("Exact complete category order required")
+    if spec["action"]=="edit" and "tvg-id" in spec.get("changes",{}):
+        raise ValueError("EPG/TVG-ID changes out of scope")
     if spec["action"] not in {"move","copy","archive","edit","reorder","delete"}:
         return spec
     if spec["action"]=="delete" and "positions" in spec:

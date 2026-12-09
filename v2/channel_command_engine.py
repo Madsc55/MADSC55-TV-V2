@@ -268,7 +268,7 @@ def resolve_selectors(buckets, command):
     fallback = command.get("source")
     for item in choices:
         selector = {"name": item} if isinstance(item, str) else item
-        if not isinstance(selector, dict):
+        if not isinstance(selector, dict) or set(selector)-{"category","name","position","url"}:
             raise ValueError("Bad channel selector")
         src = selector.get("category", fallback)
         filters = [name for name in ("name", "position", "url") if name in selector]
@@ -298,6 +298,8 @@ def resolve_selectors(buckets, command):
                        if phrase.casefold().strip() in
                        (record_name(part[2]).casefold(), (record_tvg_name(part[2]) or "").casefold())]
         elif field == "url":
+            if not isinstance(selector[field], str) or not selector[field]:
+                raise ValueError("Invalid exact URL selector")
             matches = [part for part in candidates if record_url(part[2]) == selector[field]]
         if len(matches) != 1:
             raise ValueError("Channel selection must match exactly one record: " + repr(selector))
