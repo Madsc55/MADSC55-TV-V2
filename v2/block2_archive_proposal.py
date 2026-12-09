@@ -24,7 +24,15 @@ def archive_selection(raw, spec, secret, previous=None):
     ledger = json.loads(decrypt(previous,secret)) if previous else {"schema":1,"entries":{}}
     if ledger.get("schema")!=1 or not isinstance(ledger.get("entries"),dict):
         raise ValueError("Invalid ledger")
+    from v2.mpts_program_evidence import record_program
+    from v2.shared_url_identity import normalized_url
     selected = set(positions)
+    for p in selected:
+        record = records[p-1]
+        identity = normalized_url(record_url(record))
+        siblings = [r for r in records if normalized_url(record_url(r)) == identity]
+        if record_program(record) is not None or any(record_program(r) is not None for r in siblings):
+            raise ValueError("Program-scoped archive requires dedicated verified proposal")
     for p in positions:
         record = records[p-1]
         url = record_url(record)

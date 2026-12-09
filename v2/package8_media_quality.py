@@ -157,7 +157,22 @@ def review_stream(row, catalogue, exe, model, history, blocked, *, reviewer=revi
                 "dash_observation":observation,"archive_eligible":False,"quality_label":None,
                 "playlist_modified":False,"scheduler_enabled":False}
     captures = []
+    program_observations = []
     def collect(data, fmt):
+        if fmt == "mpegts":
+            from v2.shared_url_safe_probe import program_table
+            from v2.mpts_program_evidence import observe_program
+            programs=program_table(data)
+            if len(programs)>1 or row.get("program_number") is not None:
+                for p in programs[:16]:
+                    try:
+                        observation=observe_program(data,p["program_number"],exe,model)
+                        observation.pop("branding_text",None)
+                        program_observations.append(observation)
+                    except Exception:
+                        program_observations.append(dict(program_number=p["program_number"],status="PROGRAM_UNVERIFIED"))
+                # Never feed aggregate multiplex AV into the single-channel admission gate.
+                return {"capture_status":"MULTIPROGRAM_REQUIRES_SELECTION"}
         sample = observer(data, fmt, exe, model, identity_labels=catalogue[1])
         captures.append(sample)
         return sample
@@ -170,6 +185,10 @@ def review_stream(row, catalogue, exe, model, history, blocked, *, reviewer=revi
             subtitles = subtitle(url)
         except Exception:
             subtitles = {"status":"UNVERIFIED"}
+    if program_observations or row.get("program_number") is not None:
+        return dict(url_sha256=row["url_sha256"],status="REVIEW_REQUIRED",
+                    program_observations=program_observations,archive_eligible=False,
+                    quality_label=None,playlist_modified=False,scheduler_enabled=False)
     decision = assess(observed,captures,catalogue,
                       historical_playable=row["url_sha256"] in history)
     return dict(decision, language_observations=language_observations(captures, subtitles),
