@@ -96,7 +96,10 @@ def recover_to_isolated_file(source, destination, secret, receipt):
     raw = decrypt(blob, secret)
     if checksum(raw) != receipt["source_sha256"]:
         raise ValueError("Recovery source mismatch")
-    atomic_write(destination, raw)
+    try:
+        atomic_write(destination, raw)
+    except FileExistsError as exc:
+        raise ValueError("Recovery destination already exists") from exc
     if destination.read_bytes() != raw:
         raise ValueError("Recovery readback mismatch")
     return {"restored_sha256": checksum(raw), "live_playlist_modified": False}
