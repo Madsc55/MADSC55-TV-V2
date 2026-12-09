@@ -84,6 +84,22 @@ class IndependentSetupAcceptance(unittest.TestCase):
         self.assertFalse(report["publication_allowed"])
         self.assertFalse(report["scheduler_enabled"])
 
+    def test_conflicting_and_ambiguous_metadata_never_enters_ordinary_pool(self):
+        from v2.discover import candidate_pool
+        text = ('#EXTM3U\n'
+                '#EXTINF:-1 TVG-COUNTRY="US",Foreign TV\n'+BASE+'foreign\n'
+                '#EXTINF:-1 tvg-country="TR" TVG-COUNTRY="US",Conflict TV\n'+BASE+'duplicate\n'
+                '#EXTINF:-1 group-title="Digital Radio Stations",Fixture TV\n'+BASE+'radio\n'
+                '#EXTINF:-1 group-title="DRM Premium",Fixture TV\n'+BASE+'drm\n'
+                '#EXTINF:-1 tvg-country="TR",Mux TV\n#EXTVLCOPT:program=101\n'+BASE+'mux\n'
+                '#EXTINF:-1 tvg-country="TR",Ambiguous TV\n#EXTVLCOPT:program=101\n#EXTVLCOPT:program=102\n'+BASE+'ambiguous\n'
+                '#EXTINF:-1 tvg-country="TR",Shared TV\n'+BASE+'conflict\n'
+                '#EXTINF:-1 tvg-country="US",Shared TV\n'+BASE+'conflict\n'
+                '#EXTINF:-1 tvg-country="TR",Fresh TV\n'+BASE+'fresh\n')
+        pool, review = candidate_pool([("one",text)],self.raw.decode(),{"one":"TR"},backup_text=self.backup.decode())
+        self.assertEqual([r["url"] for r in pool],[BASE+"fresh"])
+        self.assertTrue(any(r.get("program_number")==101 for r in review))
+
     def test_missing_or_corrupt_inputs_before_adapter(self):
         adapter = Mock(side_effect=AssertionError("Unexpected adapter call"))
         for changes in (dict(deleted=None),dict(dedup=None),dict(deleted=b"corrupt"),
