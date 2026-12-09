@@ -987,3 +987,8 @@ Maddeler 1–12, 28, 31–36 (19 madde): `v2/test_independent_setup_acceptance.p
 ## 2026-12-09 — OWNER sistem kurulumu / doğrulanmış kanıt mutabakatı
 
 #1229 head `397c544fe0ce142365506123b2ecdb55aea2acee`, Offline CI 48273970345, Security Gate 48273970906 PASS; main `2034ad3f568427eca694f3de33d15ce69c6d212d`. 39–43, 45, 56–62 için sınırlı çevrimdışı test referansları doğrulandı. #1228 ile birlikte 32 madde test referansına sahip; hiçbir maddeye yeni üretim kabulü verilmedi. #1232 sonrası main `eb9f18f7e278ae13829f21ae2a41b9c429492a83`: Offline CI 48299287264, Security Gate 48299287976, parts build 48299287236 PASS. Gerçek yayın denetimi ve kanal onarımı OWNER tarafından ertelendi. Yeni kanal araması, yayın/kanal testi, saatlik otomasyon ve Bölüm 2 kapalı; MPTS kilitleri, playlist ve arşivler değişmez. DEVAM_NOTU.md önceki blob `9d87650c787666dab2606711fbee8c015fbebea4` içeriği birebir SHA doğrulandı ve ekleme ile korundu; dosyadaki tarihsel truncation uyarısı daha önce kaybolmuş olabilecek geçmişin kurtarıldığı anlamına gelmez. Madde 37 iptal, 49 askıda, 55 kapsam dışı. Madde 62 tam kabulü ve diğer bağımsız/üretim kanıtları açık.
+
+
+## 2026-12-09 — Sistem kurulum güvenlik ve entegrasyon paketi
+
+#1234 main `c6490e2b67ec8f5f3835e42542773c2997576b0b`, Offline CI 48315559817 ve Production Security Gate 48315559650 PASS. Yeni paket: ortak motor checkpoint ve karar dosyası güvenliği, komut metnine bağlı OWNER onayı, kategori arşivinde mükerrer JSON anahtarı reddi, 37/49/55 kapsam ayrımı. Yeni testler CI bekliyor; bağımsız teknik ve üretim kabulü iddia edilmez. 32 teknik referans ve 27 dış ortam kabulü açık. Kanal araması, yayın denetimi, onarım, saatlik otomasyon ve Bölüm 2 kapalı; playlist, arşivler ve MPTS kilitleri değişmez.
