@@ -183,9 +183,9 @@ def prepare_transaction(raw, spec, secret, archives, candidates=None, *, locked_
                 and r.get("origin_review_verified") is True]
         if len(proofs)!=1:
             raise ValueError("Independent program proof required")
-        proposal=prepare_scoped_archive(raw,spec,proofs[0],archives,secret)
+        scoped=prepare_scoped_archive(raw,spec,proofs[0],archives,secret)
         # This is proposal material only. Preserve the existing publication gate.
-        return proposal["result"],proposal["parts"],proposal["manifest"],proposal["archives"]
+        return scoped["result"],scoped["parts"],scoped["manifest"],scoped["archives"]
     manual = action in MANUAL_ACTIONS
     if manual:
         from v2.block2_owner_integration import bind_exact_selectors
