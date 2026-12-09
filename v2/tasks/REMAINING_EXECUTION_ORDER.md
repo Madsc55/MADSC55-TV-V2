@@ -950,3 +950,8 @@ Mevcut kod korunarak geçersiz adın logo isteğinden önce reddi, sıra/aralık
 
 
 **#1222 CI düzeltmesi:** 48212102258 koşusunda gerçek V2 playlist planı 61 değil 135 çapraz kategori TVG-ID grubu buldu. 61 önceki beklentiydi; yeni kesin test 135 grubun bağımsız kapsam, sıra, hash ve benzersiz öneri ID doğrulamasını zorunlu tutar. Yeni head CI sonucu bekleniyor. Playlist/arşiv değişmedi.
+
+
+## 2026-12-09 — V2 ortak filtre ve kaynak motoru entegrasyonu
+
+#1222 MAIN `0f398990e12e2debd3d6138a29f6dd3e3393a71c`, iki PASS koşusu 48212361806 / 48212362063. 1–36, 56, 58 için sabit origin kayıtlarının tamamı ortak katalog havuzu fixture testine bağlandı; metadata yolları OWNER kilidinden geçer, yapılandırılmamış/retired kaynaklar açıkça ayrılır, şifreli karar defteri tekrar anahtarı reddedilir. İzole yayın önerisi ortak filtreleri ve yanlış head güvenlik kapısının merge reddini test eder. Yeni CI bekleniyor. Canlı API/secret/izin ve gerçek arşiv kabulü ayrı; bütün eski çağrılabilir yolların kapsandığı iddia edilmez. 37/49/55/63–89 ve canlı çalıştırma kapalı, playlist/arşiv değişmez.
