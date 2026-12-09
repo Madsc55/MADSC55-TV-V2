@@ -1035,3 +1035,73 @@ existing_turkish_repair_enabled=true yalnızca mevcut, kesin kayıt SHA ve playl
 ## 2026-12-09 — Sistem kurulum mutabakatı (PR #1251–1254)
 
 #1251–1254 MAIN'e birleşti; her birinin aynı-head Offline CI ve Production Security Gate sonuçları PASS. Kaynak setup sözleşmeleri, ortak motor checkpoint/transport ve OWNER seçim doğrulaması geliştirildi; bu kanıtlar tekil maddelerin nihai kabulü değildir. 46–48,50,51 gerçek şifreli V2 arşiv/karar girdileri; 52–54 gerçek İBO cihaz gözlemleri bekliyor. 49 askıda, 55 kapsam dışı, 37 iptal, 63–89 kilitli. 56–62 için recovery ve exact-head kanıt doğrulama iyileştirmesi önerildi; yeni PR CI ve bağımsız madde kabulü bekliyor. Madde 36 üretim yetkisi kapalı. Kanal keşfi, yayın denetimi ve playlist/arşiv yazma yapılmadı; MPTS kilitleri değişmedi. Üç defterdeki bu kayıt nihai kapanış iddiası değildir.
+
+
+## 2026-12-09 — 1–62 madde kabul mutabakatı (MAIN #1255)
+
+Repo kayıtlarına dayalı madde bazlı inceleme; nihai teknik kabul iddiası yok. #1255 aynı-head Offline CI 48422625032 ve Production Security Gate 48422625060 PASS; merge 1ca7835868b7866ea988c44fef919063b113aa8f. Yeni PR API girdileri, bağımsız arşiv symlink/hash ve İBO gözlem girdileri için güvenlik düzeltmeleri ve ağsız regresyon içerir; CI bekliyor. Üretim yetkisi verilmedi. Kanal keşfi, yayın testi, playlist/arşiv yazma yok; MPTS kilitleri ve 63–89 korunur.
+
+| Madde | Sınıf | Açık kabul |
+|---|---|---|
+| 1 | Repo içi teknik kabul bekliyor | Independent per-item code and acceptance review; do not assume live-only |
+| 2 | Repo içi teknik kabul bekliyor | Independent per-item code and acceptance review; do not assume live-only |
+| 3 | Repo içi teknik kabul bekliyor | Independent per-item code and acceptance review; do not assume live-only |
+| 4 | Repo içi teknik kabul bekliyor | Independent per-item code and acceptance review; do not assume live-only |
+| 5 | Repo içi teknik kabul bekliyor | Independent per-item code and acceptance review; do not assume live-only |
+| 6 | Repo içi teknik kabul bekliyor | Independent per-item code and acceptance review; do not assume live-only |
+| 7 | Repo içi teknik kabul bekliyor | Independent per-item code and acceptance review; do not assume live-only |
+| 8 | Repo içi teknik kabul bekliyor | Independent per-item code and acceptance review; do not assume live-only |
+| 9 | Repo içi teknik kabul bekliyor | Independent per-item code and acceptance review; do not assume live-only |
+| 10 | Repo içi teknik kabul bekliyor | Independent per-item code and acceptance review; do not assume live-only |
+| 11 | Repo içi teknik kabul bekliyor | Independent per-item code and acceptance review; do not assume live-only |
+| 12 | Repo içi teknik kabul bekliyor | Independent per-item code and acceptance review; do not assume live-only |
+| 13 | Dış Ortam / Canlı Cihaz Bekliyor | Reviewed source, publisher, OWNER or API evidence as applicable |
+| 14 | Dış Ortam / Canlı Cihaz Bekliyor | Reviewed source, publisher, OWNER or API evidence as applicable |
+| 15 | Dış Ortam / Canlı Cihaz Bekliyor | Reviewed source, publisher, OWNER or API evidence as applicable |
+| 16 | Dış Ortam / Canlı Cihaz Bekliyor | Reviewed source, publisher, OWNER or API evidence as applicable |
+| 17 | Dış Ortam / Canlı Cihaz Bekliyor | Reviewed source, publisher, OWNER or API evidence as applicable |
+| 18 | Dış Ortam / Canlı Cihaz Bekliyor | Reviewed source, publisher, OWNER or API evidence as applicable |
+| 19 | Dış Ortam / Canlı Cihaz Bekliyor | Reviewed source, publisher, OWNER or API evidence as applicable |
+| 20 | Dış Ortam / Canlı Cihaz Bekliyor | Reviewed source, publisher, OWNER or API evidence as applicable |
+| 21 | Dış Ortam / Canlı Cihaz Bekliyor | Reviewed source, publisher, OWNER or API evidence as applicable |
+| 22 | Dış Ortam / Canlı Cihaz Bekliyor | Reviewed source, publisher, OWNER or API evidence as applicable |
+| 23 | Dış Ortam / Canlı Cihaz Bekliyor | Reviewed source, publisher, OWNER or API evidence as applicable |
+| 24 | Dış Ortam / Canlı Cihaz Bekliyor | Reviewed source, publisher, OWNER or API evidence as applicable |
+| 25 | Dış Ortam / Canlı Cihaz Bekliyor | Reviewed source, publisher, OWNER or API evidence as applicable |
+| 26 | Dış Ortam / Canlı Cihaz Bekliyor | Reviewed source, publisher, OWNER or API evidence as applicable |
+| 27 | Dış Ortam / Canlı Cihaz Bekliyor | Reviewed source, publisher, OWNER or API evidence as applicable |
+| 28 | Repo içi teknik kabul bekliyor | Independent per-item code and acceptance review; do not assume live-only |
+| 29 | Dış Ortam / Canlı Cihaz Bekliyor | Reviewed source, publisher, OWNER or API evidence as applicable |
+| 30 | Dış Ortam / Canlı Cihaz Bekliyor | Reviewed source, publisher, OWNER or API evidence as applicable |
+| 31 | Repo içi teknik kabul bekliyor | Independent per-item code and acceptance review; do not assume live-only |
+| 32 | Repo içi teknik kabul bekliyor | Independent per-item code and acceptance review; do not assume live-only |
+| 33 | Repo içi teknik kabul bekliyor | Independent per-item code and acceptance review; do not assume live-only |
+| 34 | Repo içi teknik kabul bekliyor | Independent per-item code and acceptance review; do not assume live-only |
+| 35 | Repo içi teknik kabul bekliyor | Independent per-item code and acceptance review; do not assume live-only |
+| 36 | Repo içi teknik kabul bekliyor | Independent per-item code and acceptance review; do not assume live-only |
+| 37 | İptal | OWNER kapsam kararı |
+| 38 | Dış Ortam / Canlı Cihaz Bekliyor | Reviewed source, publisher, OWNER or API evidence as applicable |
+| 39 | Repo içi teknik kabul bekliyor | Independent per-item code and acceptance review; do not assume live-only |
+| 40 | Repo içi teknik kabul bekliyor | Independent per-item code and acceptance review; do not assume live-only |
+| 41 | Repo içi teknik kabul bekliyor | Independent per-item code and acceptance review; do not assume live-only |
+| 42 | Repo içi teknik kabul bekliyor | Independent per-item code and acceptance review; do not assume live-only |
+| 43 | Repo içi teknik kabul bekliyor | Independent per-item code and acceptance review; do not assume live-only |
+| 44 | Dış Ortam / Canlı Cihaz Bekliyor | Reviewed source, publisher, OWNER or API evidence as applicable |
+| 45 | Repo içi teknik kabul bekliyor | Independent per-item code and acceptance review; do not assume live-only |
+| 46 | Dış Ortam / Canlı Cihaz Bekliyor | Authenticated real V2 archive / decision inputs |
+| 47 | Dış Ortam / Canlı Cihaz Bekliyor | Authenticated real V2 archive / decision inputs |
+| 48 | Dış Ortam / Canlı Cihaz Bekliyor | Authenticated real V2 archive / decision inputs |
+| 49 | Askıda | OWNER kapsam kararı |
+| 50 | Dış Ortam / Canlı Cihaz Bekliyor | Authenticated real V2 archive / decision inputs |
+| 51 | Dış Ortam / Canlı Cihaz Bekliyor | Authenticated real V2 archive / decision inputs |
+| 52 | Dış Ortam / Canlı Cihaz Bekliyor | IBO device observations and imported revision |
+| 53 | Dış Ortam / Canlı Cihaz Bekliyor | IBO device observations and imported revision |
+| 54 | Dış Ortam / Canlı Cihaz Bekliyor | IBO device observations and imported revision |
+| 55 | Kapsam dışı | OWNER kapsam kararı |
+| 56 | Repo içi teknik kabul bekliyor | Independent per-item code and acceptance review; do not assume live-only |
+| 57 | Repo içi teknik kabul bekliyor | Independent per-item code and acceptance review; do not assume live-only |
+| 58 | Repo içi teknik kabul bekliyor | Independent per-item code and acceptance review; do not assume live-only |
+| 59 | Repo içi teknik kabul bekliyor | Independent per-item code and acceptance review; do not assume live-only |
+| 60 | Repo içi teknik kabul bekliyor | Independent per-item code and acceptance review; do not assume live-only |
+| 61 | Repo içi teknik kabul bekliyor | Independent file readback and item acceptance; prior exact-head and main CI verified |
+| 62 | Repo içi teknik kabul bekliyor | Three-ledger reconciliation incomplete until all original text is available; independent per-item technical acceptance remains open |
