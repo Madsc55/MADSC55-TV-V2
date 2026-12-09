@@ -194,7 +194,7 @@ class ProductionWiringTests(unittest.TestCase):
         from v2.mpts_program_evidence import prepare_program_admission
         from v2.playlist_parts_manager import split_records
         raw=b"#EXTM3U\n"+b"".join(record(n,"TRT "+str(n)).replace(b"HABER (5)",b"YEDEKLER (5)") for n in range(101,106))
-        raw+=b'#EXTINF:-1 group-title="ANA ARŞİV (1)",Protected Fixture\nhttps://example.invalid/protected\n'
+        raw+='#EXTINF:-1 group-title="ANA ARŞİV (1)",Protected Fixture\nhttps://example.invalid/protected\n'.encode("utf-8")
         deleted,dedup=(encrypt(json.dumps(dict(schema=s,entries={})).encode(),SECRET) for s in (1,SCHEMA))
         spec=dict(authority=OWNER_DIRECT_COMMAND,request="Fixture owner command",
                   expected_sha256=checksum(raw),position=1,record_sha256=checksum(split_records(raw)[1][0]),reason="OWNER_DELETED")
