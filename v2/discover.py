@@ -144,13 +144,14 @@ def entries(data):
                 continue
             name = match[2].strip()
             def field(label):
-                m = re.search(r'(?<![\w-])' + re.escape(label) + r'="([^"]*)"', match[1])
+                m = re.search(r'(?<![\w-])' + re.escape(label) + r'="([^"]*)"', match[1], re.I)
                 return m.group(1).strip() if m else ""
             pending = {"name": name, "tvg_id": field("tvg-id"), "logo": field("tvg-logo"), "group": field("group-title")}
             for k, v in (("country", field("tvg-country")), ("language", field("tvg-language"))):
                 if v:
                     pending[k] = v
-            if explicitly_excluded_header(match[1]):
+            attributes = [m[1].casefold() for m in META_ATTRIBUTE.finditer(match[1])]
+            if len(attributes) != len(set(attributes)) or explicitly_excluded_header(match[1]):
                 pending["policy_excluded"] = True
         elif pending is not None and (directive := PLAYBACK_PROPERTY.match(line)):
             # Only inspect the property name. Never store or report license data.
@@ -158,7 +159,10 @@ def entries(data):
                 pending["policy_excluded"] = True
             elif directive[1].casefold() == "program" and line.upper().startswith("#EXTVLCOPT:"):
                 value = line.partition("=")[2].strip()
-                if value.isdecimal() and len(value) <= 5 and 0 <= int(value) <= 65535:
+                if ("program_number" in pending or not re.fullmatch(r"[0-9]{1,5}", value)
+                        or not 1 <= int(value) <= 65535):
+                    pending["policy_excluded"] = True
+                else:
                     pending["program_number"] = int(value)
         elif line and not line.startswith("#"):
             if pending is not None and valid_stream_url(line):
@@ -233,9 +237,11 @@ def candidate_pool(source_texts, live_text, scopes, *, blocked=frozenset(), back
             continue
         identities = {(label(entry["name"]), label(entry["tvg_id"]), entry.get("program_number"))
                       for source, entry in claims}
-        if len(identities) != 1 or any(excluded_claim(entry) for _, entry in claims):
+        if len(identities) != 1 or any(excluded_claim(entry) or not turkish_candidate(entry, scopes.get(source, "candidate")) for source, entry in claims):
             continue
         source, entry = target[0]
+        if entry.get("program_number") is not None:
+            continue  # Program claims require separate program-bound proof even on a fresh URL.
         candidates.append({"source": source, "source_ids": list(dict.fromkeys(source for source, _ in target)),
                            **entry})
     if program_proofs is not None:
