@@ -150,10 +150,9 @@ def configured_candidates(provider,url,scope,raw,backup_raw,*,deleted,dedup,secr
     """Single reviewed catalogue route, mandatory inputs before any network I/O."""
     require_owner_context(env,state)
     blocked=authenticated_blocks(deleted,dedup,secret)
-    if decisions is not None:
-        if not isinstance(decisions,dict) or any(not isinstance(k,str) or not re.fullmatch(r"[a-f0-9]{64}",k) or v!="REJECT" for k,v in decisions.items()):
-            raise ValueError("Invalid permanent decision index")
-        blocked=blocked | set(decisions)
+    if not isinstance(decisions,dict) or any(not isinstance(k,str) or not re.fullmatch(r"[a-f0-9]{64}",k) or v!="REJECT" for k,v in decisions.items()):
+        raise ValueError("Permanent decision index required")
+    blocked=blocked | set(decisions)
     if not isinstance(raw,bytes) or not isinstance(backup_raw,bytes):
         raise ValueError("Both playlist inventories required")
     live=raw.decode("utf-8-sig")
