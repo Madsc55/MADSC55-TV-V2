@@ -71,3 +71,48 @@ def review_decoded_cues(content, language, duration_ms):
         text_hint |= review["observations"][0]["turkish_review_hint"]
     return {"cue_count": count, "turkish_text_hint": text_hint,
             "tag_and_text_turkish_hint": language in TR_LANGUAGE and text_hint}
+
+
+def independent_subtitle_review(samples, classify):
+    """Classify actual timed cue text, never manifest language tags.
+    A trusted independent classifier is required; absent evidence fails closed.
+    """
+    import hashlib
+    seen=set()
+    verdicts=[]
+    for content in samples:
+        if not isinstance(content,str) or len(content.encode())>MAX_BYTES:
+            continue
+        try:
+            if not review_decoded_cues(content,"",float("inf"))["cue_count"]:
+                continue
+        except ValueError:
+            continue
+        texts=[]
+        for block in re.split(r"\n[ \t]*\n",content.replace("\r\n","\n"))[1:]:
+            lines=block.splitlines()
+            if lines and "-->" not in lines[0]:
+                if lines[0].split(maxsplit=1)[0] in {"NOTE","STYLE","REGION"}:
+                    continue
+                lines=lines[1:]
+            if not lines or not _TIMING.fullmatch(lines[0]):
+                continue
+            start,stop=map(_milliseconds,_TIMING.fullmatch(lines[0]).groups())
+            if start>=stop:
+                continue
+            texts.append(re.sub(r"<[^>]*>",""," ".join(lines[1:])))
+        text=" ".join(texts).strip()
+        if len(text)<80:
+            continue
+        key=hashlib.sha256(text.encode()).hexdigest()
+        if key in seen:
+            continue
+        seen.add(key)
+        try:
+            result=classify(text[:4096])
+            confidence=result.get("confidence")
+            verdicts.append(result.get("language") in {"tr","tur"} and type(confidence) in (float,int) and .95<=confidence<=1)
+        except Exception:
+            verdicts.append(False)
+    return dict(subtitle_language_verified=len(verdicts)>=2 and all(verdicts),
+                independent_text_samples=len(verdicts),publication_authorized=False)

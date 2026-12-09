@@ -205,7 +205,7 @@ def excluded_claim(entry):
     return entry.get("policy_excluded") is True or excluded_metadata({**entry, "categories": entry.get("group", "")})
 
 
-def candidate_pool(source_texts, live_text, scopes, *, blocked=frozenset(), backup_text=None):
+def candidate_pool(source_texts, live_text, scopes, *, blocked=frozenset(), backup_text=None, program_indexes=None, program_proofs=None):
     """One read-only pool; conflicting claims never inherit first-source authority."""
     if blocked is None:
         raise ValueError("Missing authenticated exclusion index")
@@ -238,6 +238,21 @@ def candidate_pool(source_texts, live_text, scopes, *, blocked=frozenset(), back
         source, entry = target[0]
         candidates.append({"source": source, "source_ids": list(dict.fromkeys(source for source, _ in target)),
                            **entry})
+    if program_proofs is not None:
+        if program_indexes is None or backup_text is None:
+            raise ValueError("Both authenticated program archives and backup inventory required")
+        from v2.mpts_program_evidence import verified_program_candidates, valid_program
+        existing_rows=list(entries(live_text))+list(entries(backup_text))
+        # Never let ordinary URL candidates bypass explicit program review.
+        candidates=[r for r in candidates if not valid_program(r.get("program_number"))]
+        claims=[]
+        for row in review:
+            if not turkish_candidate(row,scopes.get(row["source"],"candidate")) or excluded_claim(row):
+                continue
+            if url_hashes(row["url"]) & blocked:
+                continue
+            claims.append(dict(row,source_ids=[row["source"]]))
+        candidates.extend(verified_program_candidates(claims,existing_rows,program_indexes,program_proofs))
     return candidates, review
 
 
