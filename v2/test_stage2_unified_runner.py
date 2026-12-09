@@ -274,3 +274,24 @@ class Stage2Tests(unittest.TestCase):
         self.assertEqual(len(got),2)
         self.assertEqual(report["B01"]["counts"]["new_candidate_urls_not_in_main_unverified"],1)
         self.assertEqual(report["B05"]["alternative_discovery"]["candidate_count"],1)
+
+
+class BoundedTrackTests(unittest.TestCase):
+    def test_multiple_local_audio_tracks(self):
+        from types import SimpleNamespace
+        from v2.stage2_unified_runner import language_tracks
+        maps=[]
+        def runner(args,**kwargs):
+            if "-map" not in args:
+                return SimpleNamespace(returncode=1,stdout=b"")
+            track=args[args.index("-map")+1]
+            maps.append(track)
+            if track in ("0:a:0","0:a:1"):
+                return SimpleNamespace(returncode=0,stdout=b"x"*20000)
+            return SimpleNamespace(returncode=1,stdout=b"")
+        langs=iter(("en","tr"))
+        result=language_tracks(b"sample","mpegts","ffmpeg",None,runner,
+            lambda wav,model: dict(speech_detected=True,detected_language=next(langs),language_probability=.9))
+        self.assertEqual([r.get("detected_language") for r in result["asr_tracks"]],["en","tr",None])
+        self.assertNotIn("0:a:3",maps)
+        self.assertIn("0:s:1",maps)
