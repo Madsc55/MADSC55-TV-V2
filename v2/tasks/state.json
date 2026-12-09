@@ -6365,6 +6365,344 @@
       "publication_authorized": false,
       "ci": "pending",
       "new_regressions": "v2/test_setup_final_boundaries.py"
+    },
+    "individual_offline_evidence_20261209": {
+      "base": "5aec124cf5b6d97411f9701e83bf5cd514dbbde8",
+      "pr_head": "bce3c4199651ab2b61d6fb41db4aa0b75a8848c1",
+      "offline_ci": 48425723919,
+      "security_gate": 48425723860,
+      "merge_head_ci_verified": false,
+      "rows": [
+        {
+          "id": 1,
+          "title": "Ortak URL normalizasyonu",
+          "code": "shared_url_identity.normalized_url",
+          "passed_tests": [
+            "test_independent_setup_acceptance.test_pool_and_last_mile_exclusion_matrix"
+          ],
+          "scope": "OFFLINE_FIXTURE_EVIDENCE",
+          "limit": "Bounded offline fixture; no production acceptance"
+        },
+        {
+          "id": 2,
+          "title": "Ana liste URL tekrar engeli",
+          "code": "discover.candidate_pool",
+          "passed_tests": [
+            "test_independent_setup_acceptance.test_pool_and_last_mile_exclusion_matrix"
+          ],
+          "scope": "OFFLINE_FIXTURE_EVIDENCE",
+          "limit": "Bounded offline fixture; no production acceptance"
+        },
+        {
+          "id": 3,
+          "title": "YEDEKLER URL tekrar engeli",
+          "code": "package6_setup_security.guarded_inventory_candidates",
+          "passed_tests": [
+            "test_package3_common_engine.test_backup_binding_and_exclusion"
+          ],
+          "scope": "OFFLINE_FIXTURE_EVIDENCE",
+          "limit": "Bounded offline fixture; no production acceptance"
+        },
+        {
+          "id": 4,
+          "title": "DELETED_BROKEN_ARCHIVE tüm URL engeli",
+          "code": "package3_common_engine.run_catalogues",
+          "passed_tests": [
+            "test_independent_setup_acceptance.test_pool_and_last_mile_exclusion_matrix"
+          ],
+          "scope": "OFFLINE_FIXTURE_EVIDENCE",
+          "limit": "Bounded offline fixture; no production acceptance"
+        },
+        {
+          "id": 5,
+          "title": "DEDUP_ARCHIVE tüm URL engeli",
+          "code": "package3_common_engine.run_catalogues",
+          "passed_tests": [
+            "test_independent_setup_acceptance.test_pool_and_last_mile_exclusion_matrix"
+          ],
+          "scope": "OFFLINE_FIXTURE_EVIDENCE",
+          "limit": "Bounded offline fixture; no production acceptance"
+        },
+        {
+          "id": 6,
+          "title": "Aday havuzunda tekil URL",
+          "code": "discover.candidate_pool",
+          "passed_tests": [
+            "test_independent_setup_acceptance.test_pool_and_last_mile_exclusion_matrix"
+          ],
+          "scope": "OFFLINE_FIXTURE_EVIDENCE",
+          "limit": "Bounded offline fixture; no production acceptance"
+        },
+        {
+          "id": 7,
+          "title": "Yalnız gerçekten farklı yayın adresi alternatifleri",
+          "code": "shared_url_identity.normalized_url",
+          "passed_tests": [
+            "test_independent_setup_acceptance.test_pool_and_last_mile_exclusion_matrix"
+          ],
+          "scope": "OFFLINE_FIXTURE_EVIDENCE",
+          "limit": "Bounded offline fixture; no production acceptance"
+        },
+        {
+          "id": 8,
+          "title": "Yabancı kanal keşfini tüm motorlarda kapat",
+          "code": "discover.candidate_pool",
+          "passed_tests": [
+            "test_independent_setup_acceptance.test_conflicting_and_ambiguous_metadata_never_enters_ordinary_pool"
+          ],
+          "scope": "OFFLINE_FIXTURE_EVIDENCE",
+          "limit": "All engines not exhaustively exercised"
+        },
+        {
+          "id": 9,
+          "title": "Radyo ve yalnız ses elemesi",
+          "code": "owner_metadata_filter.excluded_metadata",
+          "passed_tests": [
+            "test_independent_setup_acceptance.test_pool_and_last_mile_exclusion_matrix"
+          ],
+          "scope": "OFFLINE_FIXTURE_EVIDENCE",
+          "limit": "Bounded offline fixture; no production acceptance"
+        },
+        {
+          "id": 10,
+          "title": "DRM/şifreli ret, bilinmeyen şifre kesin kabul değil",
+          "code": "package6_setup_security.guarded_candidates",
+          "passed_tests": [
+            "test_independent_setup_acceptance.test_pool_and_last_mile_exclusion_matrix"
+          ],
+          "scope": "OFFLINE_FIXTURE_EVIDENCE",
+          "limit": "Bounded offline fixture; no production acceptance"
+        },
+        {
+          "id": 11,
+          "title": "TR/KKTC/Türkî/diaspora ortak kimlik filtresi",
+          "code": "owner_metadata_filter.target_channel",
+          "passed_tests": [
+            "test_independent_setup_acceptance.test_pool_and_last_mile_exclusion_matrix"
+          ],
+          "scope": "OFFLINE_FIXTURE_EVIDENCE",
+          "limit": "Full target-country/diaspora matrix not established by cited fixture"
+        },
+        {
+          "id": 12,
+          "title": "Tüm keşif ve yazma yollarında zorunlu kontrol; arşiv yoksa fail closed",
+          "code": "package3_common_engine.run_catalogues",
+          "passed_tests": [
+            "test_independent_setup_acceptance.test_missing_or_corrupt_inputs_before_adapter"
+          ],
+          "scope": "OFFLINE_FIXTURE_EVIDENCE",
+          "limit": "All entrypoints not exhaustively proven"
+        },
+        {
+          "id": 28,
+          "title": "Tek komut ortak keşif",
+          "code": "package3_common_engine.run_configured",
+          "passed_tests": [
+            "test_package3_common_engine.test_all_fixed_catalogue_adapters_share_filtered_pool"
+          ],
+          "scope": "OFFLINE_FIXTURE_EVIDENCE",
+          "limit": "Fixed catalogue routes only"
+        },
+        {
+          "id": 31,
+          "title": "403/404/429/503/DNS/timeout yönetimi",
+          "code": "package3_common_engine.failure",
+          "passed_tests": [
+            "test_independent_setup_acceptance.test_error_classes_and_source_loss"
+          ],
+          "scope": "OFFLINE_FIXTURE_EVIDENCE",
+          "limit": "Bounded offline fixture; no production acceptance"
+        },
+        {
+          "id": 32,
+          "title": "Kaynak kaybı ve eksik tarama koruması",
+          "code": "package3_common_engine.run_catalogues",
+          "passed_tests": [
+            "test_independent_setup_acceptance.test_error_classes_and_source_loss"
+          ],
+          "scope": "OFFLINE_FIXTURE_EVIDENCE",
+          "limit": "Bounded offline fixture; no production acceptance"
+        },
+        {
+          "id": 33,
+          "title": "Sınırlı retry/resume",
+          "code": "package3_common_engine.run_catalogues",
+          "passed_tests": [
+            "test_independent_setup_acceptance.test_retry_resume_and_decision_persistence"
+          ],
+          "scope": "OFFLINE_FIXTURE_EVIDENCE",
+          "limit": "Bounded offline fixture; no production acceptance"
+        },
+        {
+          "id": 34,
+          "title": "Tek aday snapshot",
+          "code": "package3_common_engine.production_snapshot",
+          "passed_tests": [
+            "test_package3_common_engine.test_production_entrypoint_stops_on_hold_before_inputs"
+          ],
+          "scope": "OFFLINE_FIXTURE_EVIDENCE",
+          "limit": "Hold tested; full snapshot execution not established"
+        },
+        {
+          "id": 35,
+          "title": "Kalıcı karar hafızası entegrasyonu",
+          "code": "package3_common_engine.load_decisions",
+          "passed_tests": [
+            "test_independent_setup_acceptance.test_retry_resume_and_decision_persistence"
+          ],
+          "scope": "OFFLINE_FIXTURE_EVIDENCE",
+          "limit": "Bounded offline fixture; no production acceptance"
+        },
+        {
+          "id": 36,
+          "title": "Yetkili otomatik ekleme ve fiziksel yayın zinciri hazırlığı",
+          "code": "package3_common_engine.prepare_owner_publication",
+          "passed_tests": [
+            "test_block3_publish_transaction.test_isolated_publication_filters_and_exact_gate"
+          ],
+          "scope": "OFFLINE_FIXTURE_EVIDENCE",
+          "limit": "Fixture publication only; production hold retained"
+        },
+        {
+          "id": 39,
+          "title": "Ad/URL/logo/sıra komut entegrasyonu",
+          "code": "block2_owner_integration.parse_command",
+          "passed_tests": [
+            "test_owner_physical_pr.test_verified_url_edit_cannot_reuse_another_record_address",
+            "test_package_a_transaction.test_owner_metadata_add_category_and_restore",
+            "test_package_a_transaction.test_owner_range_reorder_and_removal"
+          ],
+          "scope": "OFFLINE_FIXTURE_EVIDENCE",
+          "limit": "Bounded offline fixture; no production acceptance"
+        },
+        {
+          "id": 40,
+          "title": "Kategori oluşturma/sıralama/gizleme",
+          "code": "block2_owner_integration.parse_command",
+          "passed_tests": [
+            "test_package_a_transaction.test_owner_metadata_add_category_and_restore",
+            "test_package_a_transaction.test_explicit_turkish_category_order"
+          ],
+          "scope": "OFFLINE_FIXTURE_EVIDENCE",
+          "limit": "Bounded offline fixture; no production acceptance"
+        },
+        {
+          "id": 41,
+          "title": "Kategori kaldırma ve kayıpsız restore altyapısı",
+          "code": "block2_category_archive.transform",
+          "passed_tests": [
+            "test_final_independent_acceptance.test_category_roundtrip_and_unrelated_mutation_rejection"
+          ],
+          "scope": "OFFLINE_FIXTURE_EVIDENCE",
+          "limit": "Bounded offline fixture; no production acceptance"
+        },
+        {
+          "id": 42,
+          "title": "Sıra/aralık komut doğrulaması",
+          "code": "block2_owner_integration.bind_exact_selectors",
+          "passed_tests": [
+            "test_final_independent_acceptance.test_owner_revision_range_and_confirmation",
+            "test_final_independent_acceptance.test_strict_owner_text_and_delete_selection"
+          ],
+          "scope": "OFFLINE_FIXTURE_EVIDENCE",
+          "limit": "Bounded offline fixture; no production acceptance"
+        },
+        {
+          "id": 43,
+          "title": "Sohbet OWNER komut zinciri",
+          "code": "package4_owner_metadata.prepare_bound_chat_command",
+          "passed_tests": [
+            "test_final_independent_acceptance.test_owner_revision_range_and_confirmation",
+            "test_owner_physical_pr.test_check_only_and_rejected_preflight_never_write_to_github"
+          ],
+          "scope": "OFFLINE_FIXTURE_EVIDENCE",
+          "limit": "Mock confirmation and preflight; actual chat execution not proven"
+        },
+        {
+          "id": 45,
+          "title": "Yeni kanal ad standardı",
+          "code": "package4_owner_metadata.clean_new_name",
+          "passed_tests": [
+            "test_final_independent_acceptance.test_name_normalization"
+          ],
+          "scope": "OFFLINE_FIXTURE_EVIDENCE",
+          "limit": "Bounded offline fixture; no production acceptance"
+        },
+        {
+          "id": 56,
+          "title": "Ortak filtre/arşiv regresyonu",
+          "code": "package6_setup_security.guarded_inventory_candidates",
+          "passed_tests": [
+            "test_independent_setup_acceptance.test_pool_and_last_mile_exclusion_matrix"
+          ],
+          "scope": "OFFLINE_FIXTURE_EVIDENCE",
+          "limit": "Bounded offline fixture; no production acceptance"
+        },
+        {
+          "id": 57,
+          "title": "HLS/DASH/FFmpeg ağ izolasyonu altyapısı",
+          "code": "safe_dash_review.decode_track",
+          "passed_tests": [
+            "test_final_independent_acceptance.test_network_isolation_and_decoder_boundary",
+            "test_package6_setup_security.test_unreviewed_dash_stops_before_read"
+          ],
+          "scope": "OFFLINE_FIXTURE_EVIDENCE",
+          "limit": "Bounded decoder and selected route tests, not exhaustive network isolation"
+        },
+        {
+          "id": 58,
+          "title": "Yetkisiz yazma/hatalı aday/mükerrer işlem engeli",
+          "code": "package6_setup_security.guarded_candidates",
+          "passed_tests": [
+            "test_package6_setup_security.test_candidate_archive_and_duplicate_guard",
+            "test_block3_publish_transaction.test_missing_archive_stops_before_proposal_or_connector"
+          ],
+          "scope": "OFFLINE_FIXTURE_EVIDENCE",
+          "limit": "Bounded offline fixture; no production acceptance"
+        },
+        {
+          "id": 59,
+          "title": "Rollback ve güvenli toparlanma",
+          "code": "package6_setup_security.recover_to_isolated_file",
+          "passed_tests": [
+            "test_final_independent_acceptance.test_recovery_integrity_and_exact_head_gate"
+          ],
+          "scope": "OFFLINE_FIXTURE_EVIDENCE",
+          "limit": "Bounded offline fixture; no production acceptance"
+        },
+        {
+          "id": 60,
+          "title": "Yeni zincirde tek playlist/parts bütünlüğü",
+          "code": "package6_setup_security.playlist_integrity",
+          "passed_tests": [
+            "test_final_independent_acceptance.test_readonly_playlist_and_task_scope"
+          ],
+          "scope": "OFFLINE_FIXTURE_EVIDENCE",
+          "limit": "Bounded offline fixture; no production acceptance"
+        },
+        {
+          "id": 61,
+          "title": "Toplu PR, iki kapı ve merge sonrası dosya doğrulama",
+          "code": "package6_setup_security.exact_head_checks",
+          "passed_tests": [
+            "test_final_independent_acceptance.test_recovery_integrity_and_exact_head_gate",
+            "test_package6_setup_security.test_bundle_rejects_invalid_authorization_on_readback"
+          ],
+          "scope": "OFFLINE_FIXTURE_EVIDENCE",
+          "limit": "PR-head checks verified; merge-commit workflow inventory empty"
+        },
+        {
+          "id": 62,
+          "title": "Üç görev defterinde gerçek kanıtla kurulum kapanışı",
+          "code": "package6_setup_security.review_closure_evidence",
+          "passed_tests": [
+            "test_package6_setup_security.test_missing_closure_evidence"
+          ],
+          "scope": "OFFLINE_FIXTURE_EVIDENCE",
+          "limit": "Three-ledger individual full closure not yet established"
+        }
+      ],
+      "technical_closure": false
     }
   },
   "section1_880_historical_lock_readback_20261207": {
