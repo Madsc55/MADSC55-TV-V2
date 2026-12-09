@@ -189,9 +189,9 @@ def review_stream(row, catalogue, exe, model, history, blocked, *, reviewer=revi
         if urlsplit(url).path.lower().endswith(".m3u8") and not program_observations and row.get("program_number") is None:
             from v2.stage2_subtitle_rendition import observe_audio_renditions
             from v2.stage2_unified_runner import language_tracks
-            from shared_url_safe_probe import bounded_get
+            from v2.stage1_metadata_refresh import fetch
             try:
-                alternate_audio=observe_audio_renditions(url,read=lambda u,n,t: bounded_get(u,n,timeout=t),
+                alternate_audio=observe_audio_renditions(url,read=fetch,
                     analyze_audio=lambda data,fmt: language_tracks(data,fmt,exe,model).get("asr",{}))
             except Exception:
                 alternate_audio=[]
@@ -204,7 +204,8 @@ def review_stream(row, catalogue, exe, model, history, blocked, *, reviewer=revi
             for n in sorted({p["program_number"] for p in program_observations}):
                 publisher=publishers.get(str(n))
                 if isinstance(publisher,dict):
-                    program_identities.append(verify_name_logo(url,n,program_observations,publisher))
+                    logo=publisher.get("logo_bytes")
+                    program_identities.append(verify_name_logo(url,n,program_observations,publisher,logo if isinstance(logo,bytes) else None))
         for observation in program_observations:
             observation.pop("branding_text",None)
         return dict(url_sha256=row["url_sha256"],status="REVIEW_REQUIRED",
