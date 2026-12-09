@@ -1768,3 +1768,8 @@ Mevcut kod korunarak geçersiz adın logo isteğinden önce reddi, sıra/aralık
 ## 2026-12-09 — Sistem kurulum güvenlik ve entegrasyon paketi
 
 #1234 main `c6490e2b67ec8f5f3835e42542773c2997576b0b`, Offline CI 48315559817 ve Production Security Gate 48315559650 PASS. Yeni paket: ortak motor checkpoint ve karar dosyası güvenliği, komut metnine bağlı OWNER onayı, kategori arşivinde mükerrer JSON anahtarı reddi, 37/49/55 kapsam ayrımı. Yeni testler CI bekliyor; bağımsız teknik ve üretim kabulü iddia edilmez. 32 teknik referans ve 27 dış ortam kabulü açık. Kanal araması, yayın denetimi, onarım, saatlik otomasyon ve Bölüm 2 kapalı; playlist, arşivler ve MPTS kilitleri değişmez.
+
+
+## 2026-12-09 — V2 repo içi teknik kapanış kanıtı
+
+Main `54cb6dc62ce43bf72d6753426f072803ac758df7`: Offline CI 48318234805 PASS (ana regresyon 310/310), Production Security Gate 48318234916 PASS. 32 teknik madde için repo içi çevrimdışı test referansı doğrulandı: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 28, 31, 32, 33, 34, 35, 36, 39, 40, 41, 42, 43, 45, 56, 57, 58, 59, 60, 61, 62. Madde 12: kayıtlı üretim çağrı yollarının statik sıralama ve ortak filtre sözleşmesi testi eklendi; yeni CI bekleniyor, dinamik/arbitrary çağrı grafiği için mutlak kanıt değildir. Madde 36: üretim yayın yetkisi OWNER kararıyla kapalı. Madde 62: üç deftere aynı kanıt işlendi; yeni PR CI ve bağımsız tam kabul bekleniyor. Bu kayıt üretim kabulü veya 32 maddenin eksiksiz bağımsız kabulü değildir. 27 dış ortam kabulü açık; 37 iptal, 49 askıda, 55 kapsam dışı. Kanal araması, yayın denetimi, onarım, saatlik otomasyon ve Bölüm 2 kapalı; playlist, arşivler ve MPTS kilitleri değişmedi.
