@@ -140,7 +140,7 @@ def assess(row, captures, catalogue, *, historical_playable):
 
 
 def review_stream(row, catalogue, exe, model, history, blocked, *, reviewer=review,
-                  clear=clear_hls_tree, observer=observe_local, subtitle=observe_rendition, dash_reviewer=None):
+                  clear=clear_hls_tree, observer=observe_local, subtitle=observe_rendition, dash_reviewer=None, subtitle_classifier=None):
     """One bounded target-only HLS path. Unsupported DASH remains unverified."""
     url = row.get("url")
     if (blocked is None or not normalized_url(url) or url_hashes(url) & blocked
@@ -183,7 +183,7 @@ def review_stream(row, catalogue, exe, model, history, blocked, *, reviewer=revi
         clear(url)
         # Keep subtitle observations separate from speech and identity.
         try:
-            subtitles = subtitle(url)
+            subtitles = subtitle(url) if subtitle_classifier is None else subtitle(url,classify=subtitle_classifier)
         except Exception:
             subtitles = {"status":"UNVERIFIED"}
         if urlsplit(url).path.lower().endswith(".m3u8") and not program_observations and row.get("program_number") is None:
@@ -214,7 +214,8 @@ def review_stream(row, catalogue, exe, model, history, blocked, *, reviewer=revi
     decision = assess(observed,captures,catalogue,
                       historical_playable=row["url_sha256"] in history)
     return dict(decision, language_observations=language_observations(captures, subtitles),
-                subtitle_status=subtitles.get("status","UNVERIFIED"),alternate_audio=alternate_audio,
+                subtitle_status=subtitles.get("status","UNVERIFIED"),
+                independent_subtitle_review=subtitles.get("independent_review",{"subtitle_language_verified":False}),alternate_audio=alternate_audio,
                 playlist_modified=False, scheduler_enabled=False)
 
 

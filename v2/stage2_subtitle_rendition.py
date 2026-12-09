@@ -36,10 +36,13 @@ def manifest(url, read):
     return lines
 
 
-def observe_rendition(url, read=fetch):
+def observe_rendition(url, read=fetch, *, classify=None):
     if not public_asset(url) or not urlsplit(url).path.lower().endswith(".m3u8"):
         return {"status": "UNSUPPORTED_URL"}
     master = manifest(url, read)
+    from v2.clear_stream_policy import manifest_status
+    if manifest_status("\n".join(master).encode())=="ENCRYPTED":
+        return {"status":"UNSUPPORTED_RENDITION"}
     groups = {attributes(line).get("SUBTITLES") for line in master
               if line.startswith("#EXT-X-STREAM-INF:")}
     tracks = [attributes(line) for line in master if line.startswith("#EXT-X-MEDIA:")]
@@ -50,7 +53,7 @@ def observe_rendition(url, read=fetch):
     track = min(tracks, key=lambda t: t.get("LANGUAGE", "").lower() not in {"tr", "tur", "tr-tr"})
     child = reference(url, track["URI"], ".m3u8")
     lines = manifest(child, read)
-    if any(line.startswith(("#EXT-X-KEY:", "#EXT-X-MAP:", "#EXT-X-BYTERANGE:")) for line in lines):
+    if any(line.startswith(("#EXT-X-KEY:", "#EXT-X-SESSION-KEY:", "#EXT-X-MAP:", "#EXT-X-BYTERANGE:")) for line in lines):
         return {"status": "UNSUPPORTED_RENDITION"}
     for previous, path in reversed(list(zip(lines, lines[1:]))):
         if not previous.startswith("#EXTINF:") or not path or path.startswith("#"):
@@ -58,8 +61,17 @@ def observe_rendition(url, read=fetch):
         data = read(reference(child, path, ".vtt"), MAX_BYTES, 6)
         # Standalone HLS cues may use stream-relative timestamps beyond 60 s.
         cues = review_decoded_cues(data.decode("utf-8-sig"), track.get("LANGUAGE", "").lower(), float("inf"))
-        return {**cues, "status": "CUES_OBSERVED" if cues["cue_count"] else "NO_CUES",
+        result={**cues, "status": "CUES_OBSERVED" if cues["cue_count"] else "NO_CUES",
                 "segment_sha256": hashlib.sha256(data).hexdigest()}
+        if classify is not None:
+            from v2.turkish_webvtt_evidence import independent_subtitle_review
+            refs=list(dict.fromkeys(p for prev,p in zip(lines,lines[1:]) if prev.startswith("#EXTINF:") and p and not p.startswith("#")))[-4:]
+            samples=[data.decode("utf-8-sig")]
+            for ref in refs:
+                if ref!=path:
+                    samples.append(read(reference(child,ref,".vtt"),MAX_BYTES,6).decode("utf-8-sig"))
+            result["independent_review"]=independent_subtitle_review(samples,classify)
+        return result
     return {"status": "NO_SEGMENT"}
 
 

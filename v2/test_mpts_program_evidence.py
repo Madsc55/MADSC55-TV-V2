@@ -188,3 +188,39 @@ class ProductionWiringTests(unittest.TestCase):
                   action="program_archive",expected_sha256="0"*64)
         with self.assertRaisesRegex(ValueError,"Stale owner request"):
             prepare_transaction(b"#EXTM3U\n",spec,SECRET,{})
+
+
+    def test_program_admission_after_scoped_delete_preserves_siblings(self):
+        from v2.mpts_program_evidence import prepare_program_admission
+        from v2.playlist_parts_manager import split_records
+        raw=b"#EXTM3U\n"+b"".join(record(n,"TRT "+str(n)).replace(b"HABER (5)",b"YEDEKLER (5)") for n in range(101,106))
+        raw+='#EXTINF:-1 group-title="ANA ARŞİV (1)",Protected Fixture\nhttps://example.invalid/protected\n'.encode("utf-8")
+        deleted,dedup=(encrypt(json.dumps(dict(schema=s,entries={})).encode(),SECRET) for s in (1,SCHEMA))
+        spec=dict(authority=OWNER_DIRECT_COMMAND,request="Fixture owner command",
+                  expected_sha256=checksum(raw),position=1,record_sha256=checksum(split_records(raw)[1][0]),reason="OWNER_DELETED")
+        identity=dict(program_key=program_key(URL,101),identity_verified=True,name="TRT 101")
+        archived=archive_program_proposal(raw,spec,identity,deleted,dedup,SECRET)
+        current=b"#EXTM3U\n"+b"".join(archived["remaining_records"])
+        backups=b"#EXTM3U\n"+record(108,"TRT 108")
+        rows=[dict(url=URL,program_number=n,name="TRT "+str(n),country="TR",tvg_id=str(n)) for n in (101,102,106,108)]
+        proofs={program_key(URL,r["program_number"]):dict(program_key=program_key(URL,r["program_number"]),name=r["name"],
+            identity_verified=True,logo_verified=True,distribution_rights_verified=True,clear_stream_verified=True,
+            independent_av_verified=True,logo="https://example.invalid/logo.png") for r in rows}
+        with patch("v2.stage1_metadata_refresh.public_asset",return_value=True):
+            result=prepare_program_admission(current,backups,rows,proofs,
+                dict(deleted=archived["encrypted_archive"],dedup=dedup),SECRET,dict(spec,expected_sha256=checksum(current)))
+        self.assertEqual(result["added_programs"],[program_key(URL,106)])
+        self.assertEqual([record_program(r) for r in split_records(result["result"])[1]],[102,103,104,105,106,None])
+        self.assertEqual(split_records(result["result"])[1][-1],split_records(raw)[1][-1])
+        self.assertFalse(result["publication_authorized"])
+
+    def test_subtitle_rendition_classifier_wired(self):
+        from v2.stage2_subtitle_rendition import observe_rendition
+        root="https://example.invalid/master.m3u8"
+        data={root:b'#EXTM3U\n#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID="s",LANGUAGE="tr",URI="sub.m3u8"\n#EXT-X-STREAM-INF:BANDWIDTH=1000,SUBTITLES="s"\nvideo.m3u8\n',
+              "https://example.invalid/sub.m3u8":b"#EXTM3U\n#EXTINF:4,\na.vtt\n#EXTINF:4,\nb.vtt\n"}
+        for path,words in (("a","Bugün İstanbul'da hava çok güzel ve herkes dışarıda. "),("b","Türkiye'de yeni bir gün başladı, şimdi haberleri dinliyoruz. ")):
+            data["https://example.invalid/"+path+".vtt"]=("WEBVTT\n\n00:00:01.000 --> 00:00:05.000\n"+words*3).encode()
+        with patch("v2.stage2_subtitle_rendition.public_asset",return_value=True):
+            result=observe_rendition(root,read=lambda u,*a:data[u],classify=lambda _:dict(language="tr",confidence=.99))
+        self.assertTrue(result["independent_review"]["subtitle_language_verified"])

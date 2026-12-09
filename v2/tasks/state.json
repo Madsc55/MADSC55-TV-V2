@@ -3595,6 +3595,63 @@
       "channel_search_enabled": false,
       "scheduler_enabled": false,
       "section2_enabled": false
+    },
+    "final_offline_integration_20261209": {
+      "base": "1ed10cb33e1fbf01469b0fd5a812e1f5f6f6f5ba",
+      "prior_pr": 1223,
+      "prior_head": "473834ab08c66fc5cf7f9400ba3cee9161bf3441",
+      "prior_pass_runs": [
+        48213502649,
+        48213502619
+      ],
+      "scope": "V2 offline integration proposals; no live acceptance",
+      "items": [
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        50,
+        51,
+        52,
+        53,
+        54,
+        57,
+        59,
+        60,
+        61,
+        62
+      ],
+      "code": [
+        "v2/mpts_program_evidence.py",
+        "v2/stage2_subtitle_rendition.py",
+        "v2/package8_media_quality.py",
+        "v2/v2_setup_reconciliation.py"
+      ],
+      "tests": [
+        "v2/test_mpts_program_evidence.py",
+        "v2/test_v2_setup_reconciliation.py"
+      ],
+      "status": "authored_CI_pending",
+      "technical_accepted_count": 0,
+      "technical_acceptance_denominator": 61,
+      "technical_acceptance_percentage": 0,
+      "percentage_definition": "Canonical completed ledger statuses, not implementation progress; suspended items 37 and 49 included in denominator, 55 excluded. No new individual acceptance asserted.",
+      "pending": [
+        "Actual archive authentication and device evidence",
+        "Production program admission gate wiring and deployed independent classifier",
+        "Individual semantic evidence reconciliation"
+      ],
+      "playlist_modified": false,
+      "channel_search_enabled": false,
+      "scheduler_enabled": false,
+      "section2_enabled": false
     }
   },
   "section1_880_historical_lock_readback_20261207": {

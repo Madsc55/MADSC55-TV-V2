@@ -277,3 +277,53 @@ def verified_program_candidates(rows, existing, indexes, proofs):
             conflicts.add(k)
         accepted[k]=dict(row,program_key=k,publication_authorized=False)
     return [row for k,row in accepted.items() if k not in conflicts]
+
+
+def prepare_program_admission(raw, backup_raw, rows, proofs, archives, secret, spec):
+    """OWNER-bound in-memory proposal, never a production publication authorization."""
+    require_owner(spec)
+    if spec.get("expected_sha256")!=checksum(raw) or not isinstance(backup_raw,bytes):
+        raise ValueError("Stale revision or missing backup")
+    from v2.discover import parse_inventory
+    from v2.channel_command_engine import grouped,key,_retag_and_recount,parts_for
+    from v2.package4_owner_metadata import clean_new_name
+    from v2.stage1_metadata_refresh import public_asset
+    from v2.package_a_transaction import protected_group
+    indexes=archive_indexes(archives.get("deleted"),archives.get("dedup"),secret)
+    existing=[]
+    for data in (raw,backup_raw):
+        parse_inventory(data.decode("utf-8-sig"))
+        for rec in split_records(data)[1]:
+            existing.append(dict(url=record_url(rec),program_number=record_program(rec)))
+    accepted=verified_program_candidates(rows,existing,indexes,proofs)
+    header,buckets,labels=grouped(raw)
+    target=key("YEDEKLER")
+    if target not in buckets:
+        raise ValueError("YEDEKLER missing")
+    added=[]
+    for row in accepted:
+        proof=proofs[row["program_key"]]
+        logo=proof.get("logo")
+        if proof.get("independent_av_verified") is not True or not public_asset(logo):
+            continue
+        name=clean_new_name(row["name"])
+        if any(c in logo for c in ('"', "\\", "\n", "\r")):
+            raise ValueError("Invalid logo")
+        record=(f'#EXTINF:-1 tvg-logo="{logo}" group-title="{labels[target]}",{name}\n'
+                f'#EXTVLCOPT:program={row["program_number"]}\n{row["url"]}\n').encode()
+        buckets[target].append(record)
+        added.append(row["program_key"])
+    if added:
+        rebuilt,_=_retag_and_recount(buckets,labels,groups={target})
+        result=header+b"".join(rebuilt)
+        before=Counter((record_url(r),record_program(r),record_name(r)) for r in split_records(raw)[1])
+        after=Counter((record_url(r),record_program(r),record_name(r)) for r in split_records(result)[1])
+        if before-after or sum(after.values())!=sum(before.values())+len(added):
+            raise ValueError("Program admission conservation failure")
+        if [r for r in split_records(raw)[1] if protected_group(category(r))]!=[r for r in split_records(result)[1] if protected_group(category(r))]:
+            raise ValueError("Protected records changed")
+    else:
+        result=raw
+    parts,manifest=parts_for(result,checksum(raw))
+    return dict(result=result,parts=parts,manifest=manifest,added_programs=added,
+                publication_authorized=False,playlist_modified=False)
