@@ -248,6 +248,7 @@ def production_snapshot(root, env, *, deleted, dedup, reader=None):
     backup=_read_regular_bounded(root/BACKUPS.name,MAX_BYTES)
     parse_inventory(raw.decode("utf-8-sig"))
     sources=json.loads((root/"v2/config/sources.json").read_text())["sources"]
+    inventory=reviewed_provider_inventory(sources,env,{})
     baseline_path=temp/"common-source-baseline.enc"
     baseline=json.loads(decrypt(_read_regular_bounded(baseline_path,MAX_CHECKPOINT_BYTES),secret))
     audit=baseline.get("source_audit")
@@ -261,7 +262,7 @@ def production_snapshot(root, env, *, deleted, dedup, reader=None):
     candidates=[r for r in report["candidates"] if digest(r["url"].encode()) in rights]
     snapshot={"schema":2,"base_sha256":digest(raw),"backup_sha256":digest(backup),
               "deleted_sha256":digest(deleted),"dedup_sha256":digest(dedup),
-              "sources":report["source_audit"],"candidates":candidates,
+              "sources":report["source_audit"],"provider_inventory":inventory,"candidates":candidates,
               "rights_sha256":digest(json.dumps(rights,sort_keys=True).encode()),
               "decision_sha256":digest(json.dumps(decisions,sort_keys=True).encode())}
     atomic_write(temp/"common-candidate-snapshot.enc",encrypt(json.dumps(snapshot,sort_keys=True).encode(),secret))
