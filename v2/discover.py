@@ -226,6 +226,8 @@ def candidate_pool(source_texts, live_text, scopes, *, blocked=frozenset(), back
                   and not excluded_claim(entry)]
         if not target:
             continue
+        # Preserve distinct program claims for review even when the shared URL
+        # is already present. They are NOT admitted without program proof.
         review.extend({**entry, "source": source} for source, entry in claims)
         if url in existing or any(url_hashes(entry["url"]) & blocked for _, entry in claims):
             continue
@@ -249,6 +251,7 @@ def public_candidates(pool, live_text, scopes):
             "existing_channel_alternative": bool(entry["tvg_id"] and key(entry) in existing_keys),
             "language_hint": candidate_language_hint(entry, scope),
             "language_verified": False,
+            "program_number": entry.get("program_number"),
             "url_sha256": hashlib.sha256(entry["url"].encode()).hexdigest(),
             **identity_metadata(entry, scope),
         })
