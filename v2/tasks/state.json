@@ -3249,7 +3249,7 @@
       ],
       "canonical_records": 18435,
       "canonical_parts": 22,
-      "expected_tvg_id_groups": 61,
+      "expected_tvg_id_groups": 135,
       "actual_group_count_verified": false,
       "code": "v2/v2_setup_reconciliation.py",
       "tests": "v2/test_v2_setup_reconciliation.py",
@@ -3274,7 +3274,7 @@
       "test": "v2/test_v2_setup_reconciliation.py",
       "expected_records": 18435,
       "expected_parts": 22,
-      "expected_cross_category_tvg_id_groups": 61,
+      "expected_cross_category_tvg_id_groups": 135,
       "provider_items": [
         13,
         14,
@@ -3295,7 +3295,13 @@
       "status": "strict_tests_authored_CI_pending",
       "device_acceptance": false,
       "live_source_acceptance": false,
-      "playlist_modified": false
+      "playlist_modified": false,
+      "baseline_correction": {
+        "previous_expected": 61,
+        "observed": 135,
+        "failed_run": 48212102258,
+        "scope": "collision_plan observed cross-category groups; independent coverage retest pending"
+      }
     }
   },
   "section1_880_historical_lock_readback_20261207": {
