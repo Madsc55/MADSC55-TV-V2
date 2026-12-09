@@ -9,7 +9,7 @@ def search_request(provider,*,approved_instance=None,engine_id=None):
     if provider=="brave-search":
         return {"endpoint":"https://api.search.brave.com/res/v1/web/search?"+urlencode({"q":query,"count":1}),"credential_header":"X-Subscription-Token"}
     if provider=="searxng":
-        if not approved_instance:
+        if not isinstance(approved_instance,str) or not approved_instance or any(c.isspace() or c=="\\" for c in approved_instance):
             raise ValueError("Approved instance required")
         p=urlsplit(approved_instance)
         if p.scheme!="https" or not p.hostname or p.username is not None or p.password is not None or p.port not in (443,None) or p.path not in ("","/") or p.query or p.fragment:
@@ -37,7 +37,10 @@ def validate_search_response(provider,doc):
     # Only metadata shape; never follow returned links.
     field="link" if provider=="google-custom-search" else "url"
     for row in rows:
-        p=urlsplit(row.get(field,""))
+        value=row.get(field)
+        if not isinstance(value,str) or any(c.isspace() or c=="\\" for c in value):
+            raise ValueError("Invalid result identity")
+        p=urlsplit(value)
         if p.scheme!="https" or not p.hostname or p.username is not None or p.password is not None:
             raise ValueError("Invalid result identity")
     return {"status":"FIXTURE_SHAPE_OK","result_count":len(rows),"live_acceptance":False}
@@ -60,6 +63,8 @@ def directory_contract(row,approved):
     if not isinstance(identity,str) or approved.get(identity)!=row or row.get("scope") not in {"TR","AZ","CY-NORTH","TM","KZ","UZ","KG","WORLD"} or row.get("kind")!="m3u":
         raise ValueError("Unapproved directory")
     url=row.get("url","")
+    if not isinstance(url,str) or any(c.isspace() or c=="\\" for c in url):
+        raise ValueError("Invalid catalogue endpoint")
     p=urlsplit(url)
     if p.scheme!="https" or not p.hostname or p.username is not None or p.password is not None or p.fragment:
         raise ValueError("Invalid catalogue endpoint")
