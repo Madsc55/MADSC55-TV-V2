@@ -25,7 +25,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install 'cryptography>=42,<47' PyYAML==6.0.2
+      - run: |
+          python -m pip install -r v2/requirements-production-runtime.txt
+          python -m pip check
+          PYTHONPATH=v2:. python -m v2.production_runtime_check quality-preflight
       - name: Authenticate archives and owner approval before media access
         env:
           DELETED_BROKEN_ARCHIVE_B64: ${{ secrets.DELETED_BROKEN_ARCHIVE_B64 }}
@@ -71,7 +74,9 @@ jobs:
           fi
           tesseract --list-langs | grep -Fxq tur
           tesseract --list-langs | grep -Fxq eng
-          python -m pip install 'cryptography>=42,<47' PyYAML==6.0.2 av==16.0.1 -r v2/requirements-foreign-asr.txt
+          python -m pip install -r v2/requirements-production-runtime.txt av==16.0.1 -r v2/requirements-foreign-asr.txt
+          python -m pip check
+          PYTHONPATH=v2:. python -m v2.production_runtime_check quality
           python -m pip check
           dir="$RUNNER_TEMP/package8-model"
           mkdir "$dir"

@@ -18,7 +18,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install 'cryptography>=42,<47' 'boto3>=1.35,<2'
+      - run: |
+          python -m pip install -r v2/requirements-production-runtime.txt 'boto3>=1.35,<2'
+          python -m pip check
+          PYTHONPATH=v2:. python -m v2.production_runtime_check setup
       - name: Read-only fixed identity and isolated acceptance
         env:
           V2_SETUP_GITHUB_METADATA_TOKEN: ${{ github.token }}

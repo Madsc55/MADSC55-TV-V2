@@ -26,6 +26,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Verify production Python runtime
+        run: |
+          python -m pip install -r v2/requirements-production-runtime.txt
+          python -m pip check
+          PYTHONPATH=v2:. python -m v2.production_runtime_check parts
       - name: Apply reviewed channel command and validate canonical inventory
         run: |
           set -euo pipefail
@@ -76,6 +81,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Verify production Python runtime
+        run: |
+          python -m pip install -r v2/requirements-production-runtime.txt
+          python -m pip check
+          PYTHONPATH=v2:. python -m v2.production_runtime_check parts
       - name: Allow only a new owner command against current main
         run: |
           set -euo pipefail
