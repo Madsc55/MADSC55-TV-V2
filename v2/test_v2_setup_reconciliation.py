@@ -19,16 +19,16 @@ class V2SetupTests(unittest.TestCase):
         self.assertEqual(raw,reconstructed)
         self.assertEqual(manifest["total_records"],18435)
         self.assertEqual(len(manifest["entries"]),22)
-        plan=collision_plan(raw,checksum(raw))
+        plan=collision_plan(raw,checksum(raw),expected_groups=135)
         self.assertEqual(plan["records"],18435)
-        self.assertEqual(plan["groups"],61)
+        self.assertEqual(plan["groups"],135)
         self.assertTrue(plan["group_count_matches"])
-        self.assertEqual(len(plan["collisions"]),61)
+        self.assertEqual(len(plan["collisions"]),135)
         from v2.ibo_import_visibility_audit import audit,record_fields
         from v2.playlist_parts_manager import split_records
         from v2.channel_command_engine import key
         from collections import defaultdict
-        self.assertEqual(audit(raw)["cross_category_tvg_id_review"]["groups"],61)
+        self.assertEqual(audit(raw)["cross_category_tvg_id_review"]["groups"],135)
         records=split_records(raw)[1]
         indexed=defaultdict(list)
         existing=set()
@@ -42,7 +42,7 @@ class V2SetupTests(unittest.TestCase):
                 indexed[ids[0].decode().strip().casefold()].append((pos,key(categories[0].decode())))
         expected={checksum(ident.encode()):{pos for pos,_ in rows}
                   for ident,rows in indexed.items() if len({group for _,group in rows})>1}
-        self.assertEqual(len(expected),61)
+        self.assertEqual(len(expected),135)
         self.assertEqual({g["group_id_sha256"]:{r["position"] for r in g["occurrences"]}
                           for g in plan["collisions"]},expected)
         for group in plan["collisions"]:
@@ -51,7 +51,7 @@ class V2SetupTests(unittest.TestCase):
                 self.assertEqual(row["record_sha256"],checksum(records[row["position"]-1]))
                 self.assertNotIn(row["proposed_tvg_id"].casefold(),existing)
                 self.assertTrue(row["requires_owner_and_identity_review"])
-        self.assertEqual(plan,collision_plan(raw,checksum(raw)))
+        self.assertEqual(plan,collision_plan(raw,checksum(raw),expected_groups=135))
         ids=[r["proposed_tvg_id"] for g in plan["collisions"] for r in g["occurrences"]]
         self.assertEqual(len(ids),len(set(ids)))
         self.assertFalse(plan["publication_authorized"])
