@@ -43,6 +43,20 @@ jobs:
           fi
       - name: Install offline acceptance dependencies
         run: python -m pip install 'cryptography>=42,<47' PyYAML==6.0.2
+      - name: Provision and verify pinned fastText subtitle model (no channel access)
+        if: steps.move_scope.outputs.eligible != 'true'
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          python -m pip install 'numpy==1.26.4' 'fasttext==0.9.3'
+          model_dir="$(mktemp -d "$RUNNER_TEMP/v2-subtitle-model.XXXXXX")"
+          model="$model_dir/lid.176.ftz"
+          digest=8f3472cfe8738a7b6099e8e999c3cbfae0dcd15696aac7d7738a8039db603e83
+          curl --fail --location --silent --show-error --proto '=https' --proto-redir '=https' --connect-timeout 10 --max-time 60 --max-filesize 2000000 --retry 2 'https://dl.fbaipublicfiles.com/fasttext/supervised-models/lid.176.ftz' --output "$model"
+          echo "$digest  $model" | sha256sum -c -
+          chmod 0444 "$model"
+          V2_SUBTITLE_MODEL_PATH="$model" V2_SUBTITLE_MODEL_SHA256="$digest" V2_VERIFY_REAL_SUBTITLE_MODEL=1 PYTHONPATH=v2:. python -m unittest -v v2.test_subtitle_model_install
+          printf 'V2_SUBTITLE_MODEL_PATH=%s\nV2_SUBTITLE_MODEL_SHA256=%s\n' "$model" "$digest" >> "$GITHUB_ENV"
       - name: Run full offline regression suite
         if: steps.move_scope.outputs.eligible != 'true'
         run: make run
