@@ -58,7 +58,7 @@ def select(raw):
             target_hint=turkish_candidate(row,"candidate")
             selected.append(dict(position=pos,category=group,name=name.decode("utf-8").strip(),
                 tvg_id=row["tvg_id"].strip().casefold(),url=url,record_sha256=sha(record),
-                target_metadata_hint=target_hint))
+                target_metadata_hint=target_hint,program_number=row.get("program_number")))
         except (ValueError,UnicodeError):
             skipped["INVALID_ACTIVE_RECORD"]+=1
     return selected,dict(skipped)
@@ -77,12 +77,16 @@ def attempts(url,blocked,probe):
             if not isinstance(status,str) or not re.fullmatch(r"[A-Z0-9_]{1,80}",status):
                 status="UNVERIFIED"
             results.append(dict(status=status,video=row.get("decoded_video") is True,
-                                audio=row.get("decoded_audio") is True))
+                                audio=row.get("decoded_audio") is True,
+                                multiprogram=(row.get("status")=="MULTIPROGRAM_REQUIRES_SELECTION" or (type(row.get("mpegts_program_count")) is int and row["mpegts_program_count"]>1)),
+                                programs=[dict(program_number=p["program_number"],video=p.get("decoded_video") is True,audio=p.get("decoded_audio") is True) for p in row.get("program_observations",[]) if isinstance(p,dict) and type(p.get("program_number")) is int and 1<=p["program_number"]<=65535][:16]))
         except Exception:
             results.append(dict(status="PROBE_ERROR",video=False,audio=False))
     good=sum(r["video"] and r["audio"] for r in results)
     status=("WORKING_SAMPLE" if good==2 else "INTERMITTENT" if good else
             "NOT_WORKING_IN_SAMPLES")
+    if any(r.get("multiprogram") for r in results):
+        status="MULTIPROGRAM_REQUIRES_SELECTION"
     return dict(status=status,attempts=results,permanently_broken_verified=False)
 
 def audit_active(raw,*,probe=scoped_probe):
@@ -120,8 +124,23 @@ def audit_active(raw,*,probe=scoped_probe):
         if len(categories)>1:
             cross_category.append(dict(url_sha256=result["url_sha256"],records=result["records"],
                                        automatic_removal_allowed=False))
-    status_by_position={record["position"]:result["status"] for result in results
-                        for record in result["records"]}
+    status_by_position={}
+    for result in results:
+        for record in result["records"]:
+            selector=record.get("program_number")
+            status=result["status"]
+            if status=="MULTIPROGRAM_REQUIRES_SELECTION" or selector is not None:
+                matches=[[p for p in a.get("programs",[]) if p["program_number"]==selector]
+                         for a in result["attempts"]]
+                if selector is None or any(len(m)!=1 for m in matches):
+                    status="PROGRAM_UNVERIFIED"
+                else:
+                    good=sum(m[0]["video"] and m[0]["audio"] for m in matches)
+                    status="WORKING_SAMPLE" if good==2 else "INTERMITTENT" if good else "NOT_WORKING_IN_SAMPLES"
+            record["program_sample_status"]=status
+            record["broadcaster_identity_verified"]=False
+            record["automatic_removal_allowed"]=False
+            status_by_position[record["position"]]=status
     scopes={"active":ACTIVE,"backups":{BACKUP},"turkish_archive":{TURK_ARCHIVE}}
     scope_results={}
     for label,groups in scopes.items():
