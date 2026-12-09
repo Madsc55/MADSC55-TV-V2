@@ -89,5 +89,49 @@ class LegacyEntrypointRegression(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "hold"):
             require_owner_context(env, state)
 
+class CallableProductionHoldIntegration(unittest.TestCase):
+    def test_registered_production_routes_and_common_filter_contracts(self):
+        import json
+        import tempfile
+        from unittest.mock import patch, Mock
+        from v2 import package7_manual_discovery as manual
+        from v2 import package7_production_proposal as proposal
+        from v2 import package3_common_engine as common
+        from v2.test_package3_common_engine import CommonEngineTests
+        state = json.loads((ROOT / "v2/tasks/state.json").read_text())
+        env = dict(GITHUB_EVENT_NAME="workflow_dispatch", GITHUB_REF="refs/heads/main",
+                   GITHUB_REPOSITORY="Madsc55/MADSC55-TV-V2",
+                   GITHUB_ACTOR="Madsc55", GITHUB_TRIGGERING_ACTOR="Madsc55")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "v2/tasks").mkdir(parents=True)
+            (root / "v2/tasks/state.json").write_text(json.dumps(state))
+            reader = Mock(side_effect=AssertionError("Unexpected network access"))
+            with patch.object(manual, "archive_inputs", side_effect=AssertionError("Unexpected archive access")), patch.object(proposal, "archive_inputs", side_effect=AssertionError("Unexpected archive access")), patch("socket.socket.connect", side_effect=AssertionError("Unexpected network access")):
+                for route in (lambda: manual.run(root, env),
+                              lambda: common.production_snapshot(root, env, deleted=None, dedup=None, reader=reader),
+                              lambda: proposal.prepare(root, env),
+                              lambda: proposal.publish(root, env)):
+                    with self.assertRaisesRegex(ValueError, "hold"):
+                        route()
+            reader.assert_not_called()
+        # Exercise the shared pool and missing-input guards using existing synthetic fixtures.
+        # This is bounded coverage, not a proof of arbitrary Python call graphs.
+        from v2.test_package6_setup_security import PackageSixTests
+        suite = unittest.TestSuite()
+        for cls, names in (
+            (CommonEngineTests, ("test_all_fixed_catalogue_adapters_share_filtered_pool",
+                                 "test_common_metadata_routes_all_held_before_io",
+                                 "test_missing_archive_before_io", "test_missing_backup_before_io")),
+            (PackageSixTests, ("test_candidate_archive_and_duplicate_guard",
+                              "test_independent_inventory_guard")),
+        ):
+            for name in names:
+                suite.addTest(cls(name))
+        result = unittest.TestResult()
+        suite.run(result)
+        self.assertTrue(result.wasSuccessful(), repr(result.errors + result.failures))
+
+
 if __name__ == "__main__":
     unittest.main()

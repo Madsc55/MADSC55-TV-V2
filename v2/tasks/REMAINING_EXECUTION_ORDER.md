@@ -965,3 +965,10 @@ Mevcut kod korunarak geçersiz adın logo isteğinden önce reddi, sıra/aralık
 ## 2026-12-09 — Final V2 guard reconciliation
 
 #1223 and #1224 merged with both exact-head checks PASS (48213502649/48213502619 and 48263280198/48263280220). 62 items reconciled: 55 excluded; 37/49 suspended; 59 active. External/independent evidence categories in state.json: 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 29, 30, 38, 44, 46, 47, 48, 50, 51, 52, 53, 54. Independent code/evidence review: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 28, 31, 32, 33, 34, 35, 36, 39, 40, 41, 42, 43, 45, 56, 57, 58, 59, 60, 61, 62. 0/59 canonical technical acceptance statuses completed, not an implementation progress metric. New OWNER program admission preflight validates mandatory exclusion and reconstructed parts; materialization stays blocked pending independent production authorization. Pinned local fastText classifier connected to media review, actual model/runtime provisioning separate. New CI pending. No live execution, playlist/archive change or scheduler activation.
+
+
+## 2026-12-09 — OWNER final görev ve filtre mutabakatı
+
+Madde 37: **İPTAL (yapılmayacak)**. Saatlik tarama kurulum/kabul hedefi değildir; zamanlama kapalı. Madde 49 askıda, 55 kapsam dışı. Güncel görev kaynağı `v2/tasks/state.json`; bulunmayan kök `state.json` güncel bağımlılık değildir.
+
+Madde 61–62: #1225 head `743527766f1c33b49e931c100c633ca90c617d5a`, PASS 48264710843 / 48264710763, main `2c81de9edd855c364d908756e44139f99cf2bb89`; #1226 head `0c32fbf7defaf883ca96ed9944f15774dcf82a49`, PASS 48265884756 / 48265884762, main `4358a3bce92a9ffbd0d80935ac62c6084f36a498`, main PASS 48266594387 / 48266594496. Gerçek fastText model CI kurulumu PASS. Yeni toplu çevrimdışı regresyon bilinen üretim girişleri ve ortak filtre sözleşmelerini kapsar; yeni CI bekleniyor, tüm olası Python çağrı yolları kanıtlanmış sayılmaz. DEVAM_NOTU.md tam ve doğrulanabilir içerik alınamadığı için korunur. Madde bazında teknik ve dış ortam kabulü açık. MPTS kilitleri, playlist, arşivler ve canlı işlem engelleri değişmez.
