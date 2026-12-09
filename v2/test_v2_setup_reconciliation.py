@@ -100,3 +100,55 @@ class V2SetupTests(unittest.TestCase):
             self.assertTrue(receipt["plaintext_exact"])
             self.assertTrue(receipt["source_bytes_unchanged"])
             self.assertFalse(receipt["external_storage_verified"])
+
+
+    def test_exact_provider_inventory_and_offline_contracts(self):
+        from v2.package2_connectors import registry,allowed_source,inspect_configured,read_catalogue
+        from v2.package2_provider_routing import capability_plan,search_metadata,paginated_metadata,reviewed_snippet
+        from v2.test_package2_provider_routing import ENV,STATE
+        from unittest.mock import Mock
+        from urllib.error import HTTPError
+        expected={13:["github","gist"],14:["gitlab","gitlab-snippets"],15:["codeberg"],16:["gitea","forgejo","codefloe","notabug","disroot"],17:["bitbucket","sourceforge","sourcehut"],18:["hugging-face","gitflic","gitverse","framagit","gitgud","launchpad","pagure"],19:["gitee","internet-archive"],20:["github-pages","gitlab-pages","codeberg-pages","cloudflare-pages"],21:["pastebin","rentry","dpaste"],22:["github-raw","githubusercontent","jsdelivr","statically"],23:["brave-search","searxng","google-custom-search"],24:["youtube"],25:["official-broadcasters"],26:["other-authorized-tv-directories","onureroz-catalogue"],27:["iptv-org","free-tv","legal-iptv","sphinxroot-iptv"]}
+        rows=registry()
+        plan=capability_plan()
+        self.assertEqual(set(rows),{name for names in expected.values() for name in names})
+        self.assertEqual(set(rows),set(plan))
+        held={"owner_system_first_plan_20261208":dict(STATE["owner_system_first_plan_20261208"],section2_enabled=False)}
+        payload=b"#EXTM3U\n#EXTINF:-1,Fixture\nhttps://example.invalid/a\n"
+        for item,names in expected.items():
+            for provider in names:
+                with self.subTest(provider=provider):
+                    row=rows[provider]
+                    self.assertEqual(row["item"],item)
+                    self.assertEqual(plan[provider]["item"],item)
+                    self.assertFalse(plan[provider]["live_verified"])
+                    read=Mock()
+                    for route in (search_metadata,paginated_metadata):
+                        with self.assertRaises(ValueError):
+                            route(provider,"TR M3U8",ENV,held,cooldowns={},read=read)
+                    with self.assertRaises(ValueError):
+                        reviewed_snippet(provider,"123",ENV,held,read=read)
+                    read.assert_not_called()
+                    if row["mode"]=="retired" or not row["target"]:
+                        self.assertFalse(allowed_source(provider,"https://example.invalid/a"))
+                        self.assertEqual(inspect_configured(provider,"https://example.invalid/a",reader=read,cooldowns={})["requests"],0)
+                        read.assert_not_called()
+                        continue
+                    target=row["target"].replace("*.", "fixture.",1)
+                    url="https://"+target.rstrip("/")+"/fixture.m3u"
+                    self.assertTrue(allowed_source(provider,url))
+                    for invalid in ("http://"+target,"https://evil.invalid/"+target,"https://user@"+target):
+                        self.assertFalse(allowed_source(provider,invalid))
+                    read=Mock(return_value=payload)
+                    _,records=read_catalogue(provider,url,cooldowns={},reader=read)
+                    self.assertEqual(len(records),1)
+                    read.assert_called_once()
+                    read=Mock(side_effect=TimeoutError())
+                    self.assertEqual(inspect_configured(provider,url,reader=read,cooldowns={})["status"],"INCOMPLETE")
+                    read=Mock(return_value=b"")
+                    self.assertEqual(inspect_configured(provider,url,reader=read,cooldowns={})["status"],"INCOMPLETE")
+                    read=Mock(side_effect=HTTPError(url,429,"rate",{"Retry-After":"120"},None))
+                    cooldown={}
+                    self.assertEqual(inspect_configured(provider,url,reader=read,cooldowns=cooldown,clock=lambda:100)["status"],"RATE_LIMITED")
+                    self.assertEqual(inspect_configured(provider,url,reader=read,cooldowns=cooldown,clock=lambda:101)["status"],"COOLDOWN_ACTIVE")
+                    read.assert_called_once()
