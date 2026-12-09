@@ -171,13 +171,6 @@ def run_catalogues(sources, adapters, raw, *, deleted, dedup, secret, checkpoint
             "scheduler_enabled": False}
 
 
-def prepare_hourly_receipt(report):
-    """Planning receipt only; no timer, job, network or publication side effects."""
-    return {"ready_for_review": report.get("status") == "METADATA_COMPLETE",
-            "scheduler_enabled": False, "publication_allowed": False,
-            "requires_owner_authorization": True,
-            "requires_fresh_av_and_distribution_evidence": True}
-
 
 def configured_adapters(sources, *, reader=None):
     """Reuse the configured catalogue readers; no new network path is introduced."""
