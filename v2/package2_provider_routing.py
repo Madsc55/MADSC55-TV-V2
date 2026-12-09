@@ -174,12 +174,14 @@ EXTRA_APIS={
     "internet-archive":("https://archive.org/advancedsearch.php",None,None),
     "gist":("https://api.github.com/gists/public","GITHUB_READ_API_TOKEN","bearer"),
 }
+PAGINATED_PROVIDERS = frozenset({"github","gitlab","codeberg","youtube","brave-search",*FORGES,*GITLAB,"gitee","hugging-face","internet-archive"})
+
 def paginated_metadata(provider,query,env,state,*,cooldowns,max_pages=MAX_PAGES,clock=time.time,read=api_read):
     """Bounded, scoped metadata pages; partial results never certify coverage."""
     require_owner_context(env,state)
     if query not in QUERIES or type(max_pages) is not int or not 1<=max_pages<=MAX_PAGES:
         raise ValueError("Invalid query or page budget")
-    if provider not in {"github","gitlab","codeberg","youtube","brave-search",*FORGES,*GITLAB,*EXTRA_APIS}:
+    if provider not in PAGINATED_PROVIDERS:
         raise ValueError("No reviewed pagination contract")
     until=cooldowns.get(provider,0)
     if type(until) is not int or until<0:
