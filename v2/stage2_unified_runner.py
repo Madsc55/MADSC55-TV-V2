@@ -326,8 +326,8 @@ def language_tracks(data,fmt,exe,model,runner=None,transcriber=None):
         return runner([str(exe),"-nostdin","-hide_banner","-loglevel","error",
             "-threads","1","-protocol_whitelist","pipe","-f",fmt,"-i","pipe:0",*args],
             input=data,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=45,check=False)
-    def asr():
-        p=decode(["-map","0:a:0","-t","20","-ac","1","-ar","16000","-f","wav","pipe:1"])
+    def asr(index=0):
+        p=decode(["-map",f"0:a:{index}","-t","20","-ac","1","-ar","16000","-f","wav","pipe:1"])
         if p.returncode or not 16000<len(p.stdout)<1000000:
             return {"status":"AUDIO_UNAVAILABLE"}
         with tempfile.TemporaryDirectory() as work:
@@ -346,8 +346,8 @@ def language_tracks(data,fmt,exe,model,runner=None,transcriber=None):
         # Keep only matched catalogue labels, not the raw captured text.
         return {"status":"OCR_HINT",**inspect_text_observations([{"kind":"OCR","text":text}]),
                 "_identity_text":text}
-    def webvtt():
-        p=decode(["-map","0:s:0","-t","60","-c:s","webvtt","-f","webvtt","pipe:1"])
+    def webvtt(index=0):
+        p=decode(["-map",f"0:s:{index}","-t","60","-c:s","webvtt","-f","webvtt","pipe:1"])
         if p.returncode or not 0<len(p.stdout)<=262144:
             return {"status":"SUBTITLE_UNAVAILABLE"}
         return {"status":"DECODED_CUES",**review_decoded_cues(p.stdout.decode("utf-8",errors="replace"),"",60000)}
@@ -361,6 +361,19 @@ def language_tracks(data,fmt,exe,model,runner=None,transcriber=None):
             frames=traceback.extract_tb(exc.__traceback__)
             out[key]={"status":"SAMPLE_ERROR","error":type(exc).__name__,
                       "location":Path(frames[-1].filename).name+":"+str(frames[-1].lineno)}
+    # Preserve the legacy primary observation and independently inspect a
+    # bounded number of extra local tracks. Never pass a media URL to FFmpeg.
+    for kind,fn in (("asr",asr),("webvtt",webvtt)):
+        tracks=[dict(out[kind],track_index=0)]
+        for index in range(1,4):
+            try:
+                observation=fn(index)
+                tracks.append(dict(observation,track_index=index))
+                if observation.get("status") in {"AUDIO_UNAVAILABLE","SUBTITLE_UNAVAILABLE"}:
+                    break
+            except Exception:
+                tracks.append(dict(status="SAMPLE_ERROR",track_index=index))
+        out[kind+"_tracks"]=tracks
     return out
 
 def observe_local(data, fmt, exe, model, sampler=None, measure=None, identity_labels=()):
@@ -377,6 +390,9 @@ def observe_local(data, fmt, exe, model, sampler=None, measure=None, identity_la
             observation=sampler(captured,fmt,exe,model)
             if isinstance(observation,dict):
                 value.update({k:dict(observation[k]) for k in ("asr","ocr","webvtt") if isinstance(observation.get(k),dict)})
+                for k in ("asr_tracks","webvtt_tracks"):
+                    if isinstance(observation.get(k),list):
+                        value[k]=[dict(r) for r in observation[k][:4] if isinstance(r,dict)]
                 if "ocr" in value:
                     text=value["ocr"].pop("_identity_text","")
                     value["ocr"]["catalogue_label_observed"]=broadcast_label_match(text,identity_labels)
