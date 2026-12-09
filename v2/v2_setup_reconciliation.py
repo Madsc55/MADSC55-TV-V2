@@ -7,7 +7,7 @@ from v2.channel_command_engine import record_url,key
 from v2.shared_url_identity import normalized_url
 from v2.mpts_program_evidence import record_program
 
-def collision_plan(raw, expected_sha, *, expected_count=18435, expected_groups=61):
+def collision_plan(raw, expected_sha, *, expected_count=18435, expected_groups=135):
     """Revision-bound proposals only; no inferred primary or broadcaster identity."""
     if checksum(raw)!=expected_sha:
         raise ValueError("Stale V2 revision")
@@ -36,6 +36,7 @@ def collision_plan(raw, expected_sha, *, expected_count=18435, expected_groups=6
     result=[]
     for ident,rows in collisions:
         choices=[]
+        distinct_urls=len({r[4] for r in rows})
         for pos,record,original,group,url in rows:
             # Candidate IDs are occurrence-bound; they do not prove a channel
             # identity or authorize changing foreign/protected archive records.
@@ -48,10 +49,11 @@ def collision_plan(raw, expected_sha, *, expected_count=18435, expected_groups=6
                 proposed_tvg_id=alternate,program_number=record_program(record),
                 protected_category=any(t in group.upper() for t in ("YABANCI","FOREIGN","ANA AR","SIFRE","ŞİFRE")),
                 requires_owner_and_identity_review=True))
-        result.append(dict(group_id_sha256=checksum(ident.encode()),occurrences=choices,
+        result.append(dict(group_id_sha256=checksum(ident.encode()),occurrences=choices,distinct_normalized_urls=distinct_urls,
                            primary_selected=False,publication_authorized=False))
     return dict(playlist_sha256=expected_sha,records=len(records),groups=len(result),
                 expected_groups=expected_groups,group_count_matches=len(result)==expected_groups,
+                distinct_url_groups=sum(g["distinct_normalized_urls"]>1 for g in result),
                 collisions=result,playlist_modified=False,device_verified=False,
                 publication_authorized=False)
 
