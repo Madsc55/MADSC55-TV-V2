@@ -266,3 +266,44 @@ def production_snapshot(root, env, *, deleted, dedup, reader=None):
               "decision_sha256":digest(json.dumps(decisions,sort_keys=True).encode())}
     atomic_write(temp/"common-candidate-snapshot.enc",encrypt(json.dumps(snapshot,sort_keys=True).encode(),secret))
     return {"status":"METADATA_COMPLETE","candidate_count":len(candidates),"scheduler_enabled":False,"publication_allowed":False}
+
+
+def reviewed_provider_inventory(sources, env, state):
+    """Describe every provider, including unavailable and retired routes.
+    Metadata search results are never implicitly converted to stream URLs.
+    """
+    from v2.package2_provider_routing import capability_plan
+    from v2.package2_connectors import registry
+    plan=capability_plan()
+    configured=validate_sources(sources)
+    result={provider:dict(row,catalogues=[],live_verified=False)
+            for provider,row in plan.items()}
+    for source in configured:
+        provider=source.get("connector")
+        if provider not in result:
+            raise ValueError("Unregistered common source")
+        result[provider]["catalogues"].append(source["id"])
+    for provider,row in result.items():
+        row["catalogue_configured"]=bool(row["catalogues"])
+        row["requires_reviewed_source"]=not row["catalogue_configured"] and row["mode"]!="RETIRED"
+        row["publication_allowed"]=False
+    return result
+
+
+def reviewed_metadata(provider, query_or_identifier, env, state, *, cooldowns, read, clock=time.time):
+    """Route reviewed metadata through the common owner-gated engine.
+    A response is metadata only; a separately approved catalogue is required.
+    """
+    from v2.package7_manual_discovery import require_owner_context
+    from v2.package2_provider_routing import capability_plan,search_metadata,paginated_metadata,reviewed_snippet
+    require_owner_context(env,state)
+    mode=capability_plan()[provider]["mode"]
+    if mode=="REVIEWED_SNIPPET":
+        report=reviewed_snippet(provider,query_or_identifier,env,state,read=read)
+    elif mode=="PAGINATED_METADATA":
+        report=paginated_metadata(provider,query_or_identifier,env,state,cooldowns=cooldowns,read=read,clock=clock)
+    elif mode=="SCOPED_API":
+        report=search_metadata(provider,query_or_identifier,env,state,cooldowns=cooldowns,read=read,clock=clock)
+    else:
+        return {"status":mode,"rows":[],"publication_allowed":False,"channel_acceptance":False}
+    return dict(report,publication_allowed=False,channel_acceptance=False)
