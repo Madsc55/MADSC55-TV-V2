@@ -194,6 +194,7 @@ class ProductionWiringTests(unittest.TestCase):
         from v2.mpts_program_evidence import prepare_program_admission
         from v2.playlist_parts_manager import split_records
         raw=b"#EXTM3U\n"+b"".join(record(n,"TRT "+str(n)).replace(b"HABER (5)",b"YEDEKLER (5)") for n in range(101,106))
+        raw+=b'#EXTINF:-1 group-title="ANA ARŞİV (1)",Protected Fixture\nhttps://example.invalid/protected\n'
         deleted,dedup=(encrypt(json.dumps(dict(schema=s,entries={})).encode(),SECRET) for s in (1,SCHEMA))
         spec=dict(authority=OWNER_DIRECT_COMMAND,request="Fixture owner command",
                   expected_sha256=checksum(raw),position=1,record_sha256=checksum(split_records(raw)[1][0]),reason="OWNER_DELETED")
@@ -209,7 +210,8 @@ class ProductionWiringTests(unittest.TestCase):
             result=prepare_program_admission(current,backups,rows,proofs,
                 dict(deleted=archived["encrypted_archive"],dedup=dedup),SECRET,dict(spec,expected_sha256=checksum(current)))
         self.assertEqual(result["added_programs"],[program_key(URL,106)])
-        self.assertEqual([record_program(r) for r in split_records(result["result"])[1]],[102,103,104,105,106])
+        self.assertEqual([record_program(r) for r in split_records(result["result"])[1]],[102,103,104,105,106,None])
+        self.assertEqual(split_records(result["result"])[1][-1],split_records(raw)[1][-1])
         self.assertFalse(result["publication_authorized"])
 
     def test_subtitle_rendition_classifier_wired(self):
