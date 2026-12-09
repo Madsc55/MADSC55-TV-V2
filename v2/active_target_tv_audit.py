@@ -21,8 +21,8 @@ ACTIVE={key(x) for x in ("FAVORİLER","FAVORİLER 1","FAVORİLER 2","ULUSAL-HEPS
     "SİNEMA","HABER","SPOR","BELGESEL","ÇOCUK","MÜZİK","YEREL","DİNİ")}
 BACKUP=key("YEDEKLER")
 TURK_ARCHIVE=key("TÜRK ARŞİVİ")
-IN_SCOPE=ACTIVE|{BACKUP,TURK_ARCHIVE}
-BASELINE_GLOBAL_COLLISIONS=61
+IN_SCOPE=ACTIVE|{BACKUP}
+BASELINE_GLOBAL_COLLISIONS=135
 BASELINE_SHA="d306fec4e7d9ea2740f61390c49ab7e62b4ce0501208981f7943de1f100346f4"
 REPO="Madsc55/MADSC55-TV-V2"
 
@@ -63,10 +63,10 @@ def select(raw):
             skipped["INVALID_ACTIVE_RECORD"]+=1
     return selected,dict(skipped)
 
-def scoped_probe(url,blocked):
+def scoped_probe(url,blocked,*,observe_sample=None):
     # Allow bounded public HTTPS CDN hops only in this selected audit scope.
     with owner_iptv_scope(url,blocked,{url},active_audit=True):
-        return decode_url(url,follow_manifest_redirect=True)
+        return decode_url(url,follow_manifest_redirect=True,observe_sample=observe_sample)
 
 def attempts(url,blocked,probe):
     results=[]
@@ -78,6 +78,7 @@ def attempts(url,blocked,probe):
                 status="UNVERIFIED"
             results.append(dict(status=status,video=row.get("decoded_video") is True,
                                 audio=row.get("decoded_audio") is True,
+                                media_observation=row.get("media_observation",{}),
                                 multiprogram=(row.get("status")=="MULTIPROGRAM_REQUIRES_SELECTION" or (type(row.get("mpegts_program_count")) is int and row["mpegts_program_count"]>1)),
                                 programs=[dict(program_number=p["program_number"],video=p.get("decoded_video") is True,audio=p.get("decoded_audio") is True) for p in row.get("program_observations",[]) if isinstance(p,dict) and type(p.get("program_number")) is int and 1<=p["program_number"]<=65535][:16]))
         except Exception:
@@ -141,7 +142,7 @@ def audit_active(raw,*,probe=scoped_probe):
             record["broadcaster_identity_verified"]=False
             record["automatic_removal_allowed"]=False
             status_by_position[record["position"]]=status
-    scopes={"active":ACTIVE,"backups":{BACKUP},"turkish_archive":{TURK_ARCHIVE}}
+    scopes={"active":ACTIVE,"backups":{BACKUP}}
     scope_results={}
     for label,groups in scopes.items():
         rows=[r for r in selected if r["category"] in groups]
@@ -152,7 +153,7 @@ def audit_active(raw,*,probe=scoped_probe):
     for ident,rows in sorted(by_id.items()):
         failed=[r for r in rows if r["category"] in ACTIVE and
                 status_by_position[r["position"]]=="NOT_WORKING_IN_SAMPLES"]
-        good=[r for r in rows if r["category"] in {BACKUP,TURK_ARCHIVE} and
+        good=[r for r in rows if r["category"] == BACKUP and
               status_by_position[r["position"]]=="WORKING_SAMPLE"]
         for row in failed:
             # Matching ID AND exact casefolded display name: metadata hint only.
@@ -163,7 +164,10 @@ def audit_active(raw,*,probe=scoped_probe):
                     active_name=row["name"],alternatives=[dict(position=r["position"],
                     category=r["category"],url_sha256=sha(normalized_url(r["url"]).encode()))
                     for r in matches],identity_verified=False,automatic_replacement_allowed=False))
+    from v2.final_ibo_identity_audit import collision_plan
+    plan=collision_plan(raw)
     return dict(playlist_sha256=sha(raw),selected_records=len(selected),skipped=skipped,
+        global_tvg_id_plan=plan,
         scope_results=scope_results,working_backup_matches=backup_matches,
         same_category_url_duplicates=same_category,cross_category_url_memberships=cross_category,
         active_scope_records=scope_results["active"]["records"],
@@ -173,7 +177,7 @@ def audit_active(raw,*,probe=scoped_probe):
                         if len(r["records"])>1],active_tvg_id_collisions=collisions,
         historical_global_collision_reference=dict(groups=BASELINE_GLOBAL_COLLISIONS,
             playlist_sha256=BASELINE_SHA,recomputed=False),
-        archive_categories_scanned=True,foreign_archive_scanned=False,main_archive_scanned=False,playlist_modified=False,discovery_enabled=False,
+        archive_categories_scanned=True,turkish_archive_scanned=False,foreign_archive_scanned=False,main_archive_scanned=False,playlist_modified=False,discovery_enabled=False,
         scheduler_enabled=False,epg_enabled=False,device_verified=False,
         permanent_failure_verified=False)
 
@@ -221,7 +225,15 @@ def main():
     temp=Path(os.environ["RUNNER_TEMP"]).resolve()
     if temp==ROOT or ROOT in temp.parents or not temp.is_dir():
         raise ValueError("External runner temp required")
-    report=audit_active(raw)
+    from functools import partial
+    from faster_whisper import WhisperModel
+    from v2.turkish_webvtt_evidence import configured_subtitle_classifier
+    from v2.active_audit_media import observe_sample
+    classifier=configured_subtitle_classifier(os.environ)
+    if classifier is None:
+        raise ValueError("Pinned subtitle classifier required")
+    model=WhisperModel(os.environ["V2_AUDIT_WHISPER_MODEL"],device="cpu",compute_type="int8",local_files_only=True)
+    report=audit_active(raw,probe=partial(scoped_probe,observe_sample=partial(observe_sample,model=model,classifier=classifier)))
     if PLAYLIST.read_bytes()!=raw:
         raise ValueError("Playlist changed during audit")
     with (temp/"active-target-tv-audit.json").open("x",encoding="utf-8") as handle:
