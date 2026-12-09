@@ -5919,6 +5919,452 @@
       "technical_closure": false,
       "publication_authorized": false,
       "final_setup_pr_ci": "pending"
+    },
+    "final_repo_review_20261209": {
+      "base": "1ca7835868b7866ea988c44fef919063b113aa8f",
+      "scope": "Ledger-based individual review; existing offline evidence retained, not exhaustive technical acceptance",
+      "items": [
+        {
+          "id": 1,
+          "title": "Ortak URL normalizasyonu",
+          "classification": "Repo içi teknik kabul bekliyor",
+          "evidence": "Offline URL normalization and exclusion regressions; complete legacy paths and external archive inputs open",
+          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        {
+          "id": 2,
+          "title": "Ana liste URL tekrar engeli",
+          "classification": "Repo içi teknik kabul bekliyor",
+          "evidence": "Offline URL normalization and exclusion regressions; complete legacy paths and external archive inputs open",
+          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        {
+          "id": 3,
+          "title": "YEDEKLER URL tekrar engeli",
+          "classification": "Repo içi teknik kabul bekliyor",
+          "evidence": "Offline URL normalization and exclusion regressions; complete legacy paths and external archive inputs open",
+          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        {
+          "id": 4,
+          "title": "DELETED_BROKEN_ARCHIVE tüm URL engeli",
+          "classification": "Repo içi teknik kabul bekliyor",
+          "evidence": "Offline URL normalization and exclusion regressions; complete legacy paths and external archive inputs open",
+          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        {
+          "id": 5,
+          "title": "DEDUP_ARCHIVE tüm URL engeli",
+          "classification": "Repo içi teknik kabul bekliyor",
+          "evidence": "Offline URL normalization and exclusion regressions; complete legacy paths and external archive inputs open",
+          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        {
+          "id": 6,
+          "title": "Aday havuzunda tekil URL",
+          "classification": "Repo içi teknik kabul bekliyor",
+          "evidence": "Offline URL normalization and exclusion regressions; complete legacy paths and external archive inputs open",
+          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        {
+          "id": 7,
+          "title": "Yalnız gerçekten farklı yayın adresi alternatifleri",
+          "classification": "Repo içi teknik kabul bekliyor",
+          "evidence": "Offline URL normalization and exclusion regressions; complete legacy paths and external archive inputs open",
+          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        {
+          "id": 8,
+          "title": "Yabancı kanal keşfini tüm motorlarda kapat",
+          "classification": "Repo içi teknik kabul bekliyor",
+          "evidence": "Offline URL normalization and exclusion regressions; complete legacy paths and external archive inputs open",
+          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        {
+          "id": 9,
+          "title": "Radyo ve yalnız ses elemesi",
+          "classification": "Repo içi teknik kabul bekliyor",
+          "evidence": "Offline URL normalization and exclusion regressions; complete legacy paths and external archive inputs open",
+          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        {
+          "id": 10,
+          "title": "DRM/şifreli ret, bilinmeyen şifre kesin kabul değil",
+          "classification": "Repo içi teknik kabul bekliyor",
+          "evidence": "Offline URL normalization and exclusion regressions; complete legacy paths and external archive inputs open",
+          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        {
+          "id": 11,
+          "title": "TR/KKTC/Türkî/diaspora ortak kimlik filtresi",
+          "classification": "Repo içi teknik kabul bekliyor",
+          "evidence": "Offline URL normalization and exclusion regressions; complete legacy paths and external archive inputs open",
+          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        {
+          "id": 12,
+          "title": "Tüm keşif ve yazma yollarında zorunlu kontrol; arşiv yoksa fail closed",
+          "classification": "Repo içi teknik kabul bekliyor",
+          "evidence": "Offline URL normalization and exclusion regressions; complete legacy paths and external archive inputs open",
+          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        {
+          "id": 13,
+          "title": "GitHub/Gist tam entegrasyon kabulü",
+          "classification": "Dış Ortam / Canlı Cihaz Bekliyor",
+          "evidence": "Configured catalogue connector contracts; provider-specific search acceptance open",
+          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable"
+        },
+        {
+          "id": 14,
+          "title": "GitLab/Snippets yetkili API kabulü",
+          "classification": "Dış Ortam / Canlı Cihaz Bekliyor",
+          "evidence": "Configured catalogue connector contracts; provider-specific search acceptance open",
+          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable"
+        },
+        {
+          "id": 15,
+          "title": "Codeberg 429 ve erişim",
+          "classification": "Dış Ortam / Canlı Cihaz Bekliyor",
+          "evidence": "Configured catalogue connector contracts; provider-specific search acceptance open",
+          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable"
+        },
+        {
+          "id": 16,
+          "title": "Gitea/Forgejo/Codefloe/NotABug/Disroot",
+          "classification": "Dış Ortam / Canlı Cihaz Bekliyor",
+          "evidence": "Configured catalogue connector contracts; provider-specific search acceptance open",
+          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable"
+        },
+        {
+          "id": 17,
+          "title": "Bitbucket/SourceForge/SourceHut",
+          "classification": "Dış Ortam / Canlı Cihaz Bekliyor",
+          "evidence": "Configured catalogue connector contracts; provider-specific search acceptance open",
+          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable"
+        },
+        {
+          "id": 18,
+          "title": "Hugging Face/GitFlic/GitVerse/Framagit/GitGud/Launchpad; Pagure emekli kaynak durum yönetimi",
+          "classification": "Dış Ortam / Canlı Cihaz Bekliyor",
+          "evidence": "Configured catalogue connector contracts; provider-specific search acceptance open",
+          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable"
+        },
+        {
+          "id": 19,
+          "title": "Gitee/Internet Archive",
+          "classification": "Dış Ortam / Canlı Cihaz Bekliyor",
+          "evidence": "Configured catalogue connector contracts; provider-specific search acceptance open",
+          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable"
+        },
+        {
+          "id": 20,
+          "title": "GitHub/GitLab/Codeberg/Cloudflare Pages",
+          "classification": "Dış Ortam / Canlı Cihaz Bekliyor",
+          "evidence": "Configured catalogue connector contracts; provider-specific search acceptance open",
+          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable"
+        },
+        {
+          "id": 21,
+          "title": "Pastebin/Rentry/Dpaste",
+          "classification": "Dış Ortam / Canlı Cihaz Bekliyor",
+          "evidence": "Configured catalogue connector contracts; provider-specific search acceptance open",
+          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable"
+        },
+        {
+          "id": 22,
+          "title": "Raw GitHub/GitHubusercontent/jsDelivr/Statically",
+          "classification": "Dış Ortam / Canlı Cihaz Bekliyor",
+          "evidence": "Configured catalogue connector contracts; provider-specific search acceptance open",
+          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable"
+        },
+        {
+          "id": 23,
+          "title": "Brave ve onaylı arama API'leri",
+          "classification": "Dış Ortam / Canlı Cihaz Bekliyor",
+          "evidence": "Configured catalogue connector contracts; provider-specific search acceptance open",
+          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable"
+        },
+        {
+          "id": 24,
+          "title": "Resmî YouTube altyapısı",
+          "classification": "Dış Ortam / Canlı Cihaz Bekliyor",
+          "evidence": "Configured catalogue connector contracts; provider-specific search acceptance open",
+          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable"
+        },
+        {
+          "id": 25,
+          "title": "Resmî TV erişim ve kimlik",
+          "classification": "Dış Ortam / Canlı Cihaz Bekliyor",
+          "evidence": "Configured catalogue connector contracts; provider-specific search acceptance open",
+          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable"
+        },
+        {
+          "id": 26,
+          "title": "Hedefli canlı TV/IPTV/M3U/M3U8 siteleri",
+          "classification": "Dış Ortam / Canlı Cihaz Bekliyor",
+          "evidence": "Configured catalogue connector contracts; provider-specific search acceptance open",
+          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable"
+        },
+        {
+          "id": 27,
+          "title": "IPTV-ORG/Free-TV/Legal-IPTV/SphinxRoot",
+          "classification": "Dış Ortam / Canlı Cihaz Bekliyor",
+          "evidence": "Configured catalogue connector contracts; provider-specific search acceptance open",
+          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable"
+        },
+        {
+          "id": 28,
+          "title": "Tek komut ortak keşif",
+          "classification": "Repo içi teknik kabul bekliyor",
+          "evidence": "Common catalogue engine and encrypted checkpoint; all routes and publisher/distribution acceptance open",
+          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        {
+          "id": 29,
+          "title": "Kaynak ve dağıtım yetkisi",
+          "classification": "Dış Ortam / Canlı Cihaz Bekliyor",
+          "evidence": "Common catalogue engine and encrypted checkpoint; all routes and publisher/distribution acceptance open",
+          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable"
+        },
+        {
+          "id": 30,
+          "title": "Güncellik, köken, yayıncı kimliği",
+          "classification": "Dış Ortam / Canlı Cihaz Bekliyor",
+          "evidence": "Common catalogue engine and encrypted checkpoint; all routes and publisher/distribution acceptance open",
+          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable"
+        },
+        {
+          "id": 31,
+          "title": "403/404/429/503/DNS/timeout yönetimi",
+          "classification": "Repo içi teknik kabul bekliyor",
+          "evidence": "Common catalogue engine and encrypted checkpoint; all routes and publisher/distribution acceptance open",
+          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        {
+          "id": 32,
+          "title": "Kaynak kaybı ve eksik tarama koruması",
+          "classification": "Repo içi teknik kabul bekliyor",
+          "evidence": "Common catalogue engine and encrypted checkpoint; all routes and publisher/distribution acceptance open",
+          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        {
+          "id": 33,
+          "title": "Sınırlı retry/resume",
+          "classification": "Repo içi teknik kabul bekliyor",
+          "evidence": "Common catalogue engine and encrypted checkpoint; all routes and publisher/distribution acceptance open",
+          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        {
+          "id": 34,
+          "title": "Tek aday snapshot",
+          "classification": "Repo içi teknik kabul bekliyor",
+          "evidence": "Common catalogue engine and encrypted checkpoint; all routes and publisher/distribution acceptance open",
+          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        {
+          "id": 35,
+          "title": "Kalıcı karar hafızası entegrasyonu",
+          "classification": "Repo içi teknik kabul bekliyor",
+          "evidence": "Common catalogue engine and encrypted checkpoint; all routes and publisher/distribution acceptance open",
+          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        {
+          "id": 36,
+          "title": "Yetkili otomatik ekleme ve fiziksel yayın zinciri hazırlığı",
+          "classification": "Repo içi teknik kabul bekliyor",
+          "evidence": "Common catalogue engine and encrypted checkpoint; all routes and publisher/distribution acceptance open",
+          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        {
+          "id": 37,
+          "title": "Saatlik tarama — İPTAL (yapılmayacak)",
+          "classification": "İptal",
+          "evidence": "Common catalogue engine and encrypted checkpoint; all routes and publisher/distribution acceptance open",
+          "pending": null
+        },
+        {
+          "id": 38,
+          "title": "Kanal komutlarının kalan üretim kabulü",
+          "classification": "Dış Ortam / Canlı Cihaz Bekliyor",
+          "evidence": "OWNER command and verified logo preparation; live command and logo discovery acceptance open",
+          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable"
+        },
+        {
+          "id": 39,
+          "title": "Ad/URL/logo/sıra komut entegrasyonu",
+          "classification": "Repo içi teknik kabul bekliyor",
+          "evidence": "OWNER command and verified logo preparation; live command and logo discovery acceptance open",
+          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        {
+          "id": 40,
+          "title": "Kategori oluşturma/sıralama/gizleme",
+          "classification": "Repo içi teknik kabul bekliyor",
+          "evidence": "OWNER command and verified logo preparation; live command and logo discovery acceptance open",
+          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        {
+          "id": 41,
+          "title": "Kategori kaldırma ve kayıpsız restore altyapısı",
+          "classification": "Repo içi teknik kabul bekliyor",
+          "evidence": "OWNER command and verified logo preparation; live command and logo discovery acceptance open",
+          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        {
+          "id": 42,
+          "title": "Sıra/aralık komut doğrulaması",
+          "classification": "Repo içi teknik kabul bekliyor",
+          "evidence": "OWNER command and verified logo preparation; live command and logo discovery acceptance open",
+          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        {
+          "id": 43,
+          "title": "Sohbet OWNER komut zinciri",
+          "classification": "Repo içi teknik kabul bekliyor",
+          "evidence": "OWNER command and verified logo preparation; live command and logo discovery acceptance open",
+          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        {
+          "id": 44,
+          "title": "Zorunlu hedef kanal logo motoru",
+          "classification": "Dış Ortam / Canlı Cihaz Bekliyor",
+          "evidence": "OWNER command and verified logo preparation; live command and logo discovery acceptance open",
+          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable"
+        },
+        {
+          "id": 45,
+          "title": "Yeni kanal ad standardı",
+          "classification": "Repo içi teknik kabul bekliyor",
+          "evidence": "OWNER command and verified logo preparation; live command and logo discovery acceptance open",
+          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        {
+          "id": 46,
+          "title": "DELETED_BROKEN_ARCHIVE bağımsız restore",
+          "classification": "Dış Ortam / Canlı Cihaz Bekliyor",
+          "evidence": "Independent restore contracts and IBO review; external restore/device/history acceptance open",
+          "pending": "Authenticated real V2 archive / decision inputs"
+        },
+        {
+          "id": 47,
+          "title": "DEDUP_ARCHIVE bağımsız restore",
+          "classification": "Dış Ortam / Canlı Cihaz Bekliyor",
+          "evidence": "Independent restore contracts and IBO review; external restore/device/history acceptance open",
+          "pending": "Authenticated real V2 archive / decision inputs"
+        },
+        {
+          "id": 48,
+          "title": "Şifreli özel kanal kasası bağımsız restore",
+          "classification": "Dış Ortam / Canlı Cihaz Bekliyor",
+          "evidence": "Independent restore contracts and IBO review; external restore/device/history acceptance open",
+          "pending": "Authenticated real V2 archive / decision inputs"
+        },
+        {
+          "id": 49,
+          "title": "AWS S3 gerçek yedek/restore kabulü",
+          "classification": "Askıda",
+          "evidence": "Independent restore contracts and IBO review; external restore/device/history acceptance open",
+          "pending": null
+        },
+        {
+          "id": 50,
+          "title": "V2 kimlik/karar hafızası ve mevcut arşiv hash bütünlüğü",
+          "classification": "Dış Ortam / Canlı Cihaz Bekliyor",
+          "evidence": "Independent restore contracts and IBO review; external restore/device/history acceptance open",
+          "pending": "Authenticated real V2 archive / decision inputs"
+        },
+        {
+          "id": 51,
+          "title": "Kayıpsız arşiv ve restore garantisi",
+          "classification": "Dış Ortam / Canlı Cihaz Bekliyor",
+          "evidence": "Independent restore contracts and IBO review; external restore/device/history acceptance open",
+          "pending": "Authenticated real V2 archive / decision inputs"
+        },
+        {
+          "id": 52,
+          "title": "İBO #693 görünürlük/önbellek/sayaç",
+          "classification": "Dış Ortam / Canlı Cihaz Bekliyor",
+          "evidence": "Independent restore contracts and IBO review; external restore/device/history acceptance open",
+          "pending": "IBO device observations and imported revision"
+        },
+        {
+          "id": 53,
+          "title": "İBO favori çakışma altyapısı",
+          "classification": "Dış Ortam / Canlı Cihaz Bekliyor",
+          "evidence": "Independent restore contracts and IBO review; external restore/device/history acceptance open",
+          "pending": "IBO device observations and imported revision"
+        },
+        {
+          "id": 54,
+          "title": "1000/2000/2500 paket altyapısı kalan kabul",
+          "classification": "Dış Ortam / Canlı Cihaz Bekliyor",
+          "evidence": "Independent restore contracts and IBO review; external restore/device/history acceptance open",
+          "pending": "IBO device observations and imported revision"
+        },
+        {
+          "id": 55,
+          "title": "Eski sistem/V2 tarihsel kanıt farkı mutabakatı",
+          "classification": "Kapsam dışı",
+          "evidence": "Independent restore contracts and IBO review; external restore/device/history acceptance open",
+          "pending": null
+        },
+        {
+          "id": 56,
+          "title": "Ortak filtre/arşiv regresyonu",
+          "classification": "Repo içi teknik kabul bekliyor",
+          "evidence": "Offline setup security gate, recovery verification and ledger evidence review; exact-head CI and merge readback pending",
+          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        {
+          "id": 57,
+          "title": "HLS/DASH/FFmpeg ağ izolasyonu altyapısı",
+          "classification": "Repo içi teknik kabul bekliyor",
+          "evidence": "Offline setup security gate, recovery verification and ledger evidence review; exact-head CI and merge readback pending",
+          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        {
+          "id": 58,
+          "title": "Yetkisiz yazma/hatalı aday/mükerrer işlem engeli",
+          "classification": "Repo içi teknik kabul bekliyor",
+          "evidence": "Offline setup security gate, recovery verification and ledger evidence review; exact-head CI and merge readback pending",
+          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        {
+          "id": 59,
+          "title": "Rollback ve güvenli toparlanma",
+          "classification": "Repo içi teknik kabul bekliyor",
+          "evidence": "Offline setup security gate, recovery verification and ledger evidence review; exact-head CI and merge readback pending",
+          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        {
+          "id": 60,
+          "title": "Yeni zincirde tek playlist/parts bütünlüğü",
+          "classification": "Repo içi teknik kabul bekliyor",
+          "evidence": "Offline setup security gate, recovery verification and ledger evidence review; exact-head CI and merge readback pending",
+          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        {
+          "id": 61,
+          "title": "Toplu PR, iki kapı ve merge sonrası dosya doğrulama",
+          "classification": "Repo içi teknik kabul bekliyor",
+          "evidence": "Offline setup security gate, recovery verification and ledger evidence review; exact-head CI and merge readback pending",
+          "pending": "Independent file readback and item acceptance; prior exact-head and main CI verified"
+        },
+        {
+          "id": 62,
+          "title": "Üç görev defterinde gerçek kanıtla kurulum kapanışı",
+          "classification": "Repo içi teknik kabul bekliyor",
+          "evidence": "Offline setup security gate, recovery verification and ledger evidence review; exact-head CI and merge readback pending",
+          "pending": "Three-ledger reconciliation incomplete until all original text is available; independent per-item technical acceptance remains open"
+        }
+      ],
+      "external_count": 27,
+      "repo_pending_count": 32,
+      "technical_closure": false,
+      "publication_authorized": false,
+      "ci": "pending",
+      "new_regressions": "v2/test_setup_final_boundaries.py"
     }
   },
   "section1_880_historical_lock_readback_20261207": {
