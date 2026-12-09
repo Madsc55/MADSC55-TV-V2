@@ -1,0 +1,4 @@
+# Shared production core; media and cloud extras installed by their own jobs.
+cryptography>=42,<47
+PyYAML==6.0.2
+Pillow>=11.3,<13
