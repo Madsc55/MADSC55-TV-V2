@@ -319,17 +319,21 @@ def reviewed_provider_inventory(sources, env, state):
     return result
 
 
-def reviewed_metadata(provider, query_or_identifier, env, state, *, cooldowns, read, clock=time.time):
+def reviewed_metadata(provider, query_or_identifier, env, state, *, cooldowns, read, clock=time.time, complete_pages=False):
     """Route reviewed metadata through the common owner-gated engine.
     A response is metadata only; a separately approved catalogue is required.
     """
     from v2.package7_manual_discovery import require_owner_context
-    from v2.package2_provider_routing import capability_plan,search_metadata,paginated_metadata,reviewed_snippet
+    from v2.package2_provider_routing import capability_plan,search_metadata,paginated_metadata,reviewed_snippet,PAGINATED_PROVIDERS
     require_owner_context(env,state)
     mode=capability_plan()[provider]["mode"]
+    if type(complete_pages) is not bool:
+        raise ValueError("Invalid metadata coverage request")
+    if complete_pages and provider not in PAGINATED_PROVIDERS:
+        return {"status":"PAGINATION_UNAVAILABLE","rows":[],"pagination_complete":False,"publication_allowed":False,"channel_acceptance":False}
     if mode=="REVIEWED_SNIPPET":
         report=reviewed_snippet(provider,query_or_identifier,env,state,read=read)
-    elif mode=="PAGINATED_METADATA":
+    elif mode=="PAGINATED_METADATA" or complete_pages:
         report=paginated_metadata(provider,query_or_identifier,env,state,cooldowns=cooldowns,read=read,clock=clock)
     elif mode=="SCOPED_API":
         report=search_metadata(provider,query_or_identifier,env,state,cooldowns=cooldowns,read=read,clock=clock)
