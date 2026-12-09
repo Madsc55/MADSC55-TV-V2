@@ -11,23 +11,28 @@ from hashlib import sha256
 import ipaddress
 import socket
 import ssl
+import zlib
 from urllib.parse import urlsplit, urljoin
 
 MAX_MANIFEST = 256_000
+ACTIVE_MANIFEST_LIMIT = 1_000_000
+_active_audit = ContextVar("active_audit", default=False)
 MAX_SAMPLE = 3_000_000
 ALLOWED_PORTS = {80, 443, 8000, 8080, 8443}
 OWNER_IPTV_PORTS = frozenset({2082, 2086, 8880, 25461})
 _owner_scope = ContextVar("owner_iptv_scope", default=None)
 
 @contextmanager
-def owner_iptv_scope(root, blocked, catalogue_urls):
+def owner_iptv_scope(root, blocked, catalogue_urls, *, active_audit=False):
     """Opt-in only for an already selected target channel; never widen other scans."""
     if blocked is None:
         raise SafeFetchError("EXCLUSIONS_REQUIRED")
     token = _owner_scope.set((root, frozenset(blocked), frozenset(catalogue_urls)))
+    active_token = _active_audit.set(active_audit is True)
     try:
         yield
     finally:
+        _active_audit.reset(active_token)
         _owner_scope.reset(token)
 
 def _check_owner_target(url, parsed):
@@ -39,7 +44,11 @@ def _check_owner_target(url, parsed):
     if url_hashes(url) & blocked:
         raise SafeFetchError("PROTECTED_URL")
     if parsed.hostname != urlsplit(root).hostname and url not in catalogue_urls:
-        raise SafeFetchError("UNVERIFIED_REDIRECT_ORIGIN")
+        # Only the existing-channel audit may follow a public TLS CDN origin.
+        # Each request still passes the DNS/IP pin, TLS hostname and port checks.
+        if not (_active_audit.get() and parsed.scheme=="https" and
+                parsed.port in (None,443)):
+            raise SafeFetchError("UNVERIFIED_REDIRECT_ORIGIN")
 
 VIDEO_TYPES = {0x01, 0x02, 0x10, 0x1B, 0x24, 0x42, 0xD1}
 AUDIO_TYPES = {0x03, 0x04, 0x0F, 0x11, 0x81, 0x87}
@@ -119,6 +128,27 @@ class PinnedHTTPS(http.client.HTTPSConnection):
             raise
 
 
+def decode_bounded_manifest(data, encoding, limit):
+    """Bound both wire and expanded bytes; reject incomplete/stacked encodings."""
+    if encoding not in ("gzip","deflate") or len(data)>limit:
+        raise SafeFetchError("ENCODING_BLOCKED")
+    modes=(31,) if encoding=="gzip" else (zlib.MAX_WBITS,-zlib.MAX_WBITS)
+    for mode in modes:
+        try:
+            decoder=zlib.decompressobj(mode)
+            expanded=decoder.decompress(data,limit+1)
+            if len(expanded)>limit or decoder.unconsumed_tail:
+                raise SafeFetchError("DECOMPRESSED_LIMIT")
+            if not decoder.eof or decoder.unused_data:
+                raise SafeFetchError("ENCODING_INCOMPLETE")
+            if not expanded.lstrip().startswith(b"#EXTM3U"):
+                raise SafeFetchError("COMPRESSED_NON_MANIFEST")
+            return expanded
+        except zlib.error:
+            continue
+    raise SafeFetchError("ENCODING_INVALID")
+
+
 def bounded_get(url, limit=MAX_SAMPLE, timeout=6, *, report_http_status=False, return_final=False):
     """Pin each hop; redirects are opt-in only within the owner scope."""
     current = url
@@ -130,7 +160,7 @@ def bounded_get(url, limit=MAX_SAMPLE, timeout=6, *, report_http_status=False, r
         try:
             connection.request(
                 "GET", path,
-                headers={"Accept-Encoding": "identity",
+                headers={"Accept-Encoding": "gzip, deflate" if _active_audit.get() else "identity",
                          "Range": f"bytes=0-{limit - 1}",
                          "User-Agent": ("Mozilla/5.0 (compatible; MADSC55-TV-V2/1.0)" if _owner_scope.get() is not None else "MADSC55-TV-V2-IdentityAudit/1.0")}
             )
@@ -151,11 +181,14 @@ def bounded_get(url, limit=MAX_SAMPLE, timeout=6, *, report_http_status=False, r
                 if report_http_status and response.status in (404, 410):
                     raise SafeFetchError("HTTP_" + str(response.status))
                 raise SafeFetchError("HTTP_UNAVAILABLE")
-            if response.getheader("Content-Encoding", "identity").lower() != "identity":
+            encoding=response.getheader("Content-Encoding","identity").strip().lower()
+            if encoding!="identity" and (not _active_audit.get() or encoding not in ("gzip","deflate")):
                 raise SafeFetchError("ENCODING_BLOCKED")
-            data = response.read(limit + 1)
-            if len(data) > limit:
-                data = data[:limit]
+            data=response.read(limit+1)
+            if encoding!="identity":
+                data=decode_bounded_manifest(data,encoding,limit)
+            elif len(data)>limit:
+                data=data[:limit]
             if not data:
                 raise SafeFetchError("EMPTY_RESPONSE")
             return (data, current) if return_final else data
@@ -174,7 +207,11 @@ def sample_transport_stream(url, fetch=bounded_get):
     """Resolve at most two HLS manifests; no keys, redirects, or nested schemes."""
     current = url
     for _ in range(3):
-        chunk = fetch(current, MAX_SAMPLE)
+        response = fetch(current, MAX_SAMPLE)
+        if isinstance(response,tuple) and _active_audit.get():
+            chunk,current=response
+        else:
+            chunk=response
         from v2.clear_stream_policy import manifest_status
         if manifest_status(chunk) == "ENCRYPTED":
             raise SafeFetchError("ENCRYPTED_HLS_UNSUPPORTED")
@@ -184,7 +221,7 @@ def sample_transport_stream(url, fetch=bounded_get):
             if chunk.lstrip().startswith(b"<") or b"<MPD" in chunk[:4096]:
                 raise SafeFetchError("XML_OR_DASH_UNSUPPORTED")
             return chunk
-        if len(chunk) > MAX_MANIFEST:
+        if len(chunk) > (ACTIVE_MANIFEST_LIMIT if _active_audit.get() else MAX_MANIFEST):
             raise SafeFetchError("HLS_MANIFEST_TOO_LARGE")
         text = chunk.decode("utf-8-sig", errors="replace")
         lines = [line.strip() for line in text.splitlines() if line.strip()]
@@ -203,7 +240,8 @@ def sample_transport_stream(url, fetch=bounded_get):
         if not any(line.startswith("#EXTINF:") for line in lines):
             raise SafeFetchError("UNKNOWN_HLS_FORMAT")
         # Sample the most recent media segment of a live window.
-        return fetch(urls[-1], MAX_SAMPLE)
+        segment=fetch(urls[-1], MAX_SAMPLE)
+        return segment[0] if isinstance(segment,tuple) and _active_audit.get() else segment
     raise SafeFetchError("HLS_DEPTH_LIMIT")
 
 
