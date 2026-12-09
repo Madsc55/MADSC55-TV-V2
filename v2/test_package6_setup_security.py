@@ -87,7 +87,12 @@ class PackageSixTests(unittest.TestCase):
         from v2.package6_setup_security import review_closure_evidence
         state=json.loads((ROOT/"v2/tasks/state.json").read_text())
         result=review_closure_evidence(state,{})
-        self.assertEqual(result["missing_evidence"],list(range(1,63)))
+        self.assertEqual(result["missing_evidence"],[i for i in range(1,63) if i not in (37,49,55)])
+        self.assertEqual(result["inactive_ids"],[37,49,55])
+        self.assertEqual(len(result["open_ids"]),59)
+        state["owner_system_first_plan_20261208"]["items"][36]["status"]="pending"
+        with self.assertRaises(ValueError):
+            review_setup(state)
         self.assertFalse(result["closure_allowed"])
 
     def test_selected_media_dispatch_fail_closed(self):
