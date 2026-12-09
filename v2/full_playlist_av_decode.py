@@ -76,10 +76,12 @@ def get_local_ffmpeg():
     return None
 
 
-def decode_url(url):
+def decode_url(url, *, follow_manifest_redirect=False):
     try:
         data = sample_transport_stream(
             url, fetch=lambda target, size: bounded_get(
+                target, min(size, MAX_SAMPLE), timeout=6, return_final=True
+                ) if follow_manifest_redirect else bounded_get(
                 target, min(size, MAX_SAMPLE), timeout=6
             ))
     except SafeFetchError as exc:
