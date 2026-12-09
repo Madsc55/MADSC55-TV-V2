@@ -52,18 +52,17 @@ def select(raw):
                 continue
             # Explicit target origin/language or recognizable target metadata;
             # never infer nationality solely from an active category.
-            if not turkish_candidate(row,"candidate"):
-                skipped["TARGET_IDENTITY_UNVERIFIED"]+=1
-                continue
+            target_hint=turkish_candidate(row,"candidate")
             selected.append(dict(position=pos,category=group,name=name.decode("utf-8").strip(),
-                tvg_id=row["tvg_id"].strip().casefold(),url=url,record_sha256=sha(record)))
+                tvg_id=row["tvg_id"].strip().casefold(),url=url,record_sha256=sha(record),
+                target_metadata_hint=target_hint))
         except (ValueError,UnicodeError):
             skipped["INVALID_ACTIVE_RECORD"]+=1
     return selected,dict(skipped)
 
 def scoped_probe(url,blocked):
     # Prevent any cross-origin redirect or request to a protected hash.
-    with owner_iptv_scope(url,blocked,{url}):
+    with owner_iptv_scope(url,blocked,{url},active_audit=True):
         return decode_url(url)
 
 def attempts(url,blocked,probe):
@@ -105,7 +104,24 @@ def audit_active(raw,*,probe=scoped_probe):
                      distinct_urls=len({normalized_url(r["url"]) for r in rows}))
                 for ident,rows in sorted(by_id.items())
                 if len({normalized_url(r["url"]) for r in rows})>1]
+    same_category=[]
+    cross_category=[]
+    for result in results:
+        categories=defaultdict(list)
+        for record in result["records"]:
+            categories[record["category"]].append(record)
+        for group,rows in sorted(categories.items()):
+            if len(rows)>1:
+                same_category.append(dict(url_sha256=result["url_sha256"],category=group,
+                                          records=rows,automatic_removal_allowed=False))
+        if len(categories)>1:
+            cross_category.append(dict(url_sha256=result["url_sha256"],records=result["records"],
+                                       automatic_removal_allowed=False))
     return dict(playlist_sha256=sha(raw),selected_records=len(selected),skipped=skipped,
+        same_category_url_duplicates=same_category,cross_category_url_memberships=cross_category,
+        active_scope_records=len(selected)+sum(v for k,v in skipped.items() if k not in
+            ("OUTSIDE_ACTIVE_SCOPE","INVALID_CATEGORY")),
+        target_metadata_unverified_records=sum(not r["target_metadata_hint"] for r in selected),
         results=results,counts=dict(Counter(r["status"] for r in results)),
         duplicate_urls=[dict(url_sha256=r["url_sha256"],records=r["records"]) for r in results
                         if len(r["records"])>1],active_tvg_id_collisions=collisions,
