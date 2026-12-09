@@ -977,3 +977,8 @@ Madde 61–62: #1225 head `743527766f1c33b49e931c100c633ca90c617d5a`, PASS 48264
 ## 2026-12-09 — Bağımsız çevrimdışı kabul paketi
 
 Maddeler 1–12, 28, 31–36 (19 madde): `v2/test_independent_setup_acceptance.py`, test commit `dc8f41a0c8bfa5399295703e0fa67830e7580719`; CI sonucu bekleniyor. Sentetik ana liste ve YEDEKLER, iki doğrulanmış şifreli test arşivi, URL eşdeğerliği, yabancı/radyo/DRM retleri, farklı yayın URL'leri, ortak aday havuzu, eksik girdilerde ağ öncesi ret, hata sınıfları, retry/resume, kaynak kaybı ve kalıcı karar defteri test edilir. Bilinen giriş yolları önceki regresyonla korunur; bütün çağrılabilir yolların kesin kapsandığı veya gerçek üretim kabulü iddia edilmez. 37 iptal; canlı işlemler, playlist, arşivler ve MPTS kilitleri değişmez. DEVAM_NOTU.md eksik içerik erişimi nedeniyle korunur.
+
+
+## 2026-12-09 — Son bağımsız çevrimdışı kabul paketi
+
+#1228 head `08f7187a6853e170369d178f105ebf223ba4fcad`: Offline CI 48270713550 ve Security Gate 48270712529 PASS; MAIN `74dc6c896e0158479abd1232f5d45bd9d4c8c644`. Maddeler 1–12, 28, 31–36 için sınırlı çevrimdışı test kanıtı doğrulandı (19 madde). 39–43, 45, 56–62 için `v2/test_final_independent_acceptance.py` eklendi (13 madde); yeni CI bekleniyor. Toplam 32 maddeye ait test referansları state.json içinde kayıtlıdır; kapsamlı bağımsız teknik kabul, tüm çağrı yolları ve gerçek üretim kabulü iddia edilmez. DEVAM_NOTU.md tam içerik erişimi doğrulanamadığından korunur. 37 iptal, MPTS kilitleri, playlist/arşivler ve canlı işlem engelleri değişmez.
