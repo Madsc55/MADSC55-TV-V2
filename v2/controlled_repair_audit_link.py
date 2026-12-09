@@ -47,3 +47,40 @@ def validate_operations(bundle,audit):
                 raise ValueError("Logo not missing")
         else:
             raise ValueError("Unknown repair operation")
+
+def safe_duplicate_positions(raw,audit,blocked):
+    """Owner-approved exact duplicates only; do not infer missing program evidence."""
+    from v2.channel_command_engine import record_url
+    from v2.shared_url_identity import url_hashes,normalized_url
+    from v2.repair_solution_b import eligible
+    if blocked is None:
+        raise ValueError("Missing authenticated exclusions")
+    records=split_records(raw)[1]
+    doc,rows=audit
+    removed=set()
+    for group in doc["same_category_exact_duplicates"]:
+        positions=group["positions"]
+        if len(positions)<2 or len(set(positions))!=len(positions):
+            continue
+        keep=positions[0]
+        if any(records[p-1]!=records[keep-1] or not eligible(records[p-1]) for p in positions):
+            continue
+        def single(row):
+            attempts=row.get("attempts",[])
+            return row.get("program_number") is None and len(attempts)>=2 and all(a.get("multiprogram") is False and a.get("program_coverage_complete") is True and len(a.get("programs",[]))==1 for a in attempts)
+        if not all(single(rows[p]) for p in positions):
+            continue
+        url=record_url(records[keep-1])
+        if not normalized_url(url) or url_hashes(url)&blocked:
+            continue
+        # A URL shared outside the exact group remains protected.
+        if {i for i,r in enumerate(records,1) if normalized_url(record_url(r))==normalized_url(url)}!=set(positions):
+            continue
+        if rows[keep]["sample_status"]!="WORKING_SAMPLE":
+            continue
+        # Retain every working occurrence as requested; duplicate working rows
+        # require a separate interpretation of the explicit 970-record hold.
+        if any(rows[p]["sample_status"]=="WORKING_SAMPLE" for p in positions[1:]):
+            continue
+        removed.update(positions[1:])
+    return removed
