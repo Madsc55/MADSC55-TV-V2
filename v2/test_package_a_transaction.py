@@ -42,7 +42,11 @@ class PackageATransactionTests(unittest.TestCase):
         self.assertEqual(result,self.raw)
 
     def test_metadata_and_category_roundtrip(self):
-        raw,_,_,a=self.owner(self.raw,self.spec(self.raw,"edit",channels=["One"],changes={"name":"New","tvg-id":"fixture.id"}),self.archives)
+        # Retired EPG edits must fail; an existing TVG-ID must survive ordinary edits and restore.
+        original=self.raw.replace(b'group-title="A (2)",One',b'tvg-id="fixture.id" group-title="A (2)",One',1)
+        with self.assertRaisesRegex(ValueError,"EPG/TVG-ID"):
+            self.owner(original,self.spec(original,"edit",channels=["One"],changes={"tvg-id":"changed.id"}),self.archives)
+        raw,_,_,a=self.owner(original,self.spec(original,"edit",channels=["One"],changes={"name":"New"}),self.archives)
         hidden,_,_,a=self.owner(raw,self.spec(raw,"hide_category",category="A"),a)
         restored,_,_,a=self.owner(hidden,self.spec(hidden,"restore_category",category="A"),a)
         self.assertEqual(restored, raw)
