@@ -220,3 +220,82 @@ def require_original_logo(address,requested,observations,*,read_asset=pinned_log
     if reviewed_logo(candidate,evidence)!=requested:
         raise ValueError("Requested logo differs from original publisher logo")
     return discover_reviewed_logo(candidate,[evidence],read_asset=read_asset)
+
+
+REPAIR_OPERATIONS = frozenset({"video", "audio", "name", "logo"})
+
+def prepare_existing_turkish_repair(raw, state, env, request, evidence, *, deleted, dedup, secret, locked_inventory):
+    """OWNER-bound, read-only repair intent for one existing Turkish TV occurrence.
+
+    Never calls a media/metadata reader, discovery, publication or archive writer.
+    Broken AV need not already be healthy; identity, origin and clear-stream
+    evidence must nevertheless be independently verified and exact-record bound.
+    A later executor needs separate approval and must revalidate this scope.
+    """
+    from v2.channel_command_engine import key
+    from v2.playlist_parts_manager import category
+    from v2.active_target_tv_audit import ACTIVE, BACKUP, TURK_ARCHIVE
+    from v2.discover import entries, excluded_claim
+    from v2.owner_metadata_filter import excluded_record
+    from v2.shared_url_identity import normalized_url, url_hashes
+    from v2.clear_stream_policy import clear_verified
+    from v2.package_a_transaction import authenticated_blocks, mandatory_category_blocks
+    from v2.mpts_program_evidence import record_program
+    expected = {"GITHUB_REPOSITORY":"Madsc55/MADSC55-TV-V2", "GITHUB_ACTOR":"Madsc55",
+                "GITHUB_TRIGGERING_ACTOR":"Madsc55", "GITHUB_EVENT_NAME":"workflow_dispatch",
+                "GITHUB_REF":"refs/heads/main"}
+    if any(env.get(k)!=v for k,v in expected.items()):
+        raise ValueError("Explicit OWNER repair context required")
+    plan=state["owner_system_first_plan_20261208"]
+    if plan.get("existing_turkish_repair_enabled") is not True:
+        raise ValueError("Existing Turkish repair disabled")
+    if any(plan.get(k) is not False for k in ("channel_search_enabled","channel_transfer_enabled",
+            "section2_enabled","scheduler_enabled","repair_publication_enabled")):
+        raise ValueError("Other production holds must remain closed")
+    if not isinstance(request,dict) or set(request)!={"playlist_sha256","position","record_sha256","operations"}:
+        raise ValueError("Exact repair request required")
+    if not isinstance(raw,bytes) or request["playlist_sha256"]!=checksum(raw):
+        raise ValueError("Stale repair revision")
+    operations=request["operations"]
+    if (not isinstance(operations,list) or not operations or
+            any(not isinstance(op,str) or op not in REPAIR_OPERATIONS for op in operations)
+            or len(set(operations))!=len(operations)):
+        raise ValueError("Unsupported repair operation")
+    records=split_records(raw)[1]
+    pos=request["position"]
+    if type(pos) is not int or not 1<=pos<=len(records):
+        raise ValueError("Invalid existing record position")
+    record=records[pos-1]
+    if checksum(record)!=request["record_sha256"] or key(category(record)) not in ACTIVE|{BACKUP,TURK_ARCHIVE}:
+        raise ValueError("Protected or stale repair record")
+    parsed=list(entries(record.decode("utf-8")))
+    if len(parsed)!=1 or excluded_record(record) or excluded_claim(parsed[0]):
+        raise ValueError("Excluded repair metadata")
+    row=parsed[0]
+    address=record_url(record)
+    identity=normalized_url(address)
+    if not identity or row["url"]!=address:
+        raise ValueError("Invalid repair URL")
+    # Keep multiplex/program identities and shared URL occurrences out of this
+    # ordinary repair boundary, even when the sibling is in a protected group.
+    if record_program(record) is not None or any(
+            normalized_url(record_url(other))==identity for i,other in enumerate(records,1) if i!=pos):
+        raise ValueError("Shared URL or MPTS repair requires separate program authorization")
+    if (not isinstance(evidence,dict) or evidence.get("record_sha256")!=checksum(record)
+            or evidence.get("url")!=address or evidence.get("url_sha256")!=digest_url(address)
+            or evidence.get("origin")!="TR" or evidence.get("origin_review_verified") is not True
+            or evidence.get("identity_evidence_verified") is not True
+            or excluded_metadata(evidence) or not clear_verified(evidence)):
+        raise ValueError("Independent clear Turkish identity evidence required")
+    if row.get("country") and row["country"].upper()!="TR":
+        raise ValueError("Conflicting origin metadata")
+    if row.get("language") and not target_channel({"country":"TR","language":row["language"]}):
+        raise ValueError("Conflicting language metadata")
+    blocked=authenticated_blocks(deleted,dedup,secret)|mandatory_category_blocks(locked_inventory)
+    if url_hashes(address)&blocked:
+        raise ValueError("Protected repair URL")
+    return {"status":"REPAIR_INTENT_PREPARED","playlist_sha256":checksum(raw),
+            "position":pos,"record_sha256":checksum(record),"operations":list(operations),
+            "url_sha256":digest_url(address),"live_repair_started":False,
+            "playlist_modified":False,"publication_authorized":False,
+            "discovery_enabled":False,"scheduler_enabled":False}
