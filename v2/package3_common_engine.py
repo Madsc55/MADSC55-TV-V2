@@ -311,6 +311,8 @@ def reviewed_provider_inventory(sources, env, state):
             raise ValueError("Unregistered common source")
         result[provider]["catalogues"].append(source["id"])
     for provider,row in result.items():
+        row["metadata_route_configured"]=row["mode"] in {"SCOPED_API","PAGINATED_METADATA","REVIEWED_SNIPPET"}
+        row["coverage_verified"]=False
         row["catalogue_configured"]=bool(row["catalogues"])
         row["requires_reviewed_source"]=not row["catalogue_configured"] and row["mode"]!="RETIRED"
         row["publication_allowed"]=False
