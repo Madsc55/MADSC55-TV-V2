@@ -113,8 +113,15 @@ def review_setup(state):
         raise ValueError("Setup scope unlocked")
     if any(r["status"] != "locked" for r in rows if r["id"] > 62):
         raise ValueError("Section 2 task unlocked")
-    open_ids = [r["id"] for r in rows if r["id"] <= 62 and r["status"] != "completed"]
-    return {"open_ids": open_ids, "setup_complete": not open_ids,
+    inactive = {37:"cancelled",49:"suspended",55:"excluded"}
+    for row in rows:
+        ident = row["id"]
+        if ident in inactive and row.get("final_reconciliation",{}).get("category") != inactive[ident]:
+            raise ValueError("OWNER scope classification changed")
+        if ident == 37 and row["status"] != "cancelled":
+            raise ValueError("Cancelled scheduler task reopened")
+    open_ids = [r["id"] for r in rows if r["id"] <= 62 and r["id"] not in inactive and r["status"] != "completed"]
+    return {"open_ids": open_ids, "inactive_ids": sorted(inactive), "setup_complete": not open_ids,
             "section2_enabled": False, "production_accepted": False}
 
 
@@ -149,7 +156,7 @@ def review_closure_evidence(state,evidence):
         raise ValueError("Task evidence mapping required")
     missing=[]
     for row in state["owner_system_first_plan_20261208"]["items"]:
-        if row["id"]>62:
+        if row["id"]>62 or row["id"] in scope["inactive_ids"]:
             continue
         proof=evidence.get(str(row["id"]),{})
         if not isinstance(proof,dict) or proof.get("verified") is not True or not proof.get("refs") or proof.get("scope")!="TECHNICAL_ACCEPTANCE":
