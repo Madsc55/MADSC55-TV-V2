@@ -198,3 +198,14 @@ class CommonEngineTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_no_scheduled_github_workflow(self):
+        import yaml
+        workflows=Path(__file__).resolve().parents[1]/".github/workflows"
+        for path in sorted(workflows.iterdir()):
+            if path.suffix not in {".yml",".yaml"}:
+                continue
+            doc=yaml.safe_load(path.read_text())
+            triggers=doc.get("on",doc.get(True,{}))
+            events=triggers if isinstance(triggers,(dict,list)) else [triggers]
+            self.assertNotIn("schedule",events,path.name)
