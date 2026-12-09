@@ -1831,8 +1831,8 @@
       {
         "id": 37,
         "package": 3,
-        "title": "Saatlik üretim kabulü hazırlığı; zamanlama kapalı",
-        "status": "pending",
+        "title": "Saatlik tarama — İPTAL (yapılmayacak)",
+        "status": "cancelled",
         "evidence_scope": "Common catalogue engine and encrypted checkpoint; all routes and publisher/distribution acceptance open",
         "implementation_pr": 1172,
         "code_ci_review": {
@@ -1860,10 +1860,13 @@
         "uretim_kaniti": null,
         "kabul_kaniti": null,
         "final_reconciliation": {
-          "category": "suspended",
+          "category": "cancelled",
           "technical_accepted": false,
-          "scope": "Package-level PASS is not per-item technical acceptance"
-        }
+          "scope": "Package-level PASS is not per-item technical acceptance",
+          "owner_decision": "2026-12-09: saatlik tarama yapılmayacak"
+        },
+        "execution_required": false,
+        "execution_scope": "cancelled_by_owner"
       },
       {
         "id": 38,
@@ -2956,7 +2959,32 @@
           "technical_accepted": false,
           "offline_package_evidence": 1224,
           "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+          "pending": "Independent file readback and item acceptance; prior exact-head and main CI verified"
+        },
+        "latest_verified_ci": {
+          "baseline_main": "4358a3bce92a9ffbd0d80935ac62c6084f36a498",
+          "pr_1225": {
+            "head": "743527766f1c33b49e931c100c633ca90c617d5a",
+            "merge": "2c81de9edd855c364d908756e44139f99cf2bb89",
+            "offline_ci": 48264710843,
+            "security_gate": 48264710763
+          },
+          "pr_1226": {
+            "head": "0c32fbf7defaf883ca96ed9944f15774dcf82a49",
+            "merge": "4358a3bce92a9ffbd0d80935ac62c6084f36a498",
+            "offline_ci": 48265884756,
+            "security_gate": 48265884762
+          },
+          "main_push": {
+            "offline_ci": 48266594387,
+            "security_gate": 48266594496
+          },
+          "conclusion": "success",
+          "fasttext_model_ci": "PASS",
+          "scope": "Verified prior CI and merge; new bounded callable regression pending CI; not exhaustive technical acceptance",
+          "new_test": "v2/test_legacy_entrypoint_regression.py",
+          "mpts_locks_unchanged": true,
+          "live_operations_authorized": false
         }
       },
       {
@@ -3005,7 +3033,32 @@
           "technical_accepted": false,
           "offline_package_evidence": 1224,
           "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+          "pending": "Three-ledger reconciliation incomplete until all original text is available; independent per-item technical acceptance remains open"
+        },
+        "latest_verified_ci": {
+          "baseline_main": "4358a3bce92a9ffbd0d80935ac62c6084f36a498",
+          "pr_1225": {
+            "head": "743527766f1c33b49e931c100c633ca90c617d5a",
+            "merge": "2c81de9edd855c364d908756e44139f99cf2bb89",
+            "offline_ci": 48264710843,
+            "security_gate": 48264710763
+          },
+          "pr_1226": {
+            "head": "0c32fbf7defaf883ca96ed9944f15774dcf82a49",
+            "merge": "4358a3bce92a9ffbd0d80935ac62c6084f36a498",
+            "offline_ci": 48265884756,
+            "security_gate": 48265884762
+          },
+          "main_push": {
+            "offline_ci": 48266594387,
+            "security_gate": 48266594496
+          },
+          "conclusion": "success",
+          "fasttext_model_ci": "PASS",
+          "scope": "Verified prior CI and merge; new bounded callable regression pending CI; not exhaustive technical acceptance",
+          "new_test": "v2/test_legacy_entrypoint_regression.py",
+          "mpts_locks_unchanged": true,
+          "live_operations_authorized": false
         }
       },
       {
@@ -4114,7 +4167,6 @@
           55
         ],
         "suspended": [
-          37,
           49
         ],
         "external": [
@@ -4179,25 +4231,55 @@
           60,
           61,
           62
+        ],
+        "cancelled": [
+          37
         ]
       },
       "counts": {
         "excluded": 1,
-        "suspended": 2,
+        "suspended": 1,
         "external": 27,
-        "review": 32
+        "review": 32,
+        "cancelled": 1
       },
       "active_items": 59,
       "technical_accepted": 0,
       "technical_acceptance_percentage": 0,
       "percentage_definition": "Canonical accepted active items / 59; no inference of code completion percentage.",
-      "new_code_status": "authored_CI_pending",
-      "remaining": "Independent publication authorization remains required for MPTS; actual pinned fastText model and runtime require deployment; no live acceptance claimed",
+      "new_code_status": "merged_offline_CI_pass",
+      "remaining": "MPTS independent production authorization remains locked; real fastText model passed CI runner provisioning; separate production deployment and item acceptance not asserted",
       "playlist_modified": false,
       "section2_enabled": false,
       "scheduler_enabled": false,
       "channel_search_enabled": false
-    }
+    },
+    "final_task_filter_reconciliation_20261209": {
+      "baseline_main": "4358a3bce92a9ffbd0d80935ac62c6084f36a498",
+      "pr_1225": {
+        "head": "743527766f1c33b49e931c100c633ca90c617d5a",
+        "merge": "2c81de9edd855c364d908756e44139f99cf2bb89",
+        "offline_ci": 48264710843,
+        "security_gate": 48264710763
+      },
+      "pr_1226": {
+        "head": "0c32fbf7defaf883ca96ed9944f15774dcf82a49",
+        "merge": "4358a3bce92a9ffbd0d80935ac62c6084f36a498",
+        "offline_ci": 48265884756,
+        "security_gate": 48265884762
+      },
+      "main_push": {
+        "offline_ci": 48266594387,
+        "security_gate": 48266594496
+      },
+      "conclusion": "success",
+      "fasttext_model_ci": "PASS",
+      "scope": "Verified prior CI and merge; new bounded callable regression pending CI; not exhaustive technical acceptance",
+      "new_test": "v2/test_legacy_entrypoint_regression.py",
+      "mpts_locks_unchanged": true,
+      "live_operations_authorized": false
+    },
+    "hourly_scan_cancelled": true
   },
   "section1_880_historical_lock_readback_20261207": {
     "pr": 880,
@@ -4610,7 +4692,7 @@
     ]
   },
   "schema": 1,
-  "canonical_state": "state.json",
+  "canonical_state": "v2/tasks/state.json",
   "generated_at": "2026-11-13T18:12:39.883Z",
   "observed_commit": "ee2471b28804fb7c2c212f83f62d73d06566bed9",
   "statuses": [
@@ -5205,7 +5287,7 @@
     "blocked",
     "completed"
   ],
-  "note": "Derived task ledger, not independent source of truth. Root state.json is canonical; this snapshot must be reconciled by hash/commit before mutation. No task completed without evidence. Imported unchanged task statuses from madsc/v2-discovery-bulk-20261031 on 2026-11-13; generated_at and observed_commit are historical. Later CI evidence is recorded in DEVAM_NOTU.md; no task status is automatically promoted by this import.",
+  "note": "Derived task ledger, not independent source of truth. The current repository ledger is v2/tasks/state.json; the historical root state.json reference is unavailable and is not a current dependency. Reconcile this ledger by hash/commit before mutation. No task completed without evidence. Imported unchanged task statuses from madsc/v2-discovery-bulk-20261031 on 2026-11-13; generated_at and observed_commit are historical. Later CI evidence is recorded in DEVAM_NOTU.md; no task status is automatically promoted by this import.",
   "yedekler_reconciliation_20261120": {
     "verified_against": "ad8425cde626f5b3496a15d265aab297d41e2aa5",
     "batch_ledger": "v2/yedekler_batch/state.json",
