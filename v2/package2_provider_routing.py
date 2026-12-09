@@ -215,7 +215,7 @@ def paginated_metadata(provider,query,env,state,*,cooldowns,max_pages=MAX_PAGES,
         if provider=="gist":
             # Public Gist listing does not implement a query; never bulk crawl it.
             raise ValueError("Gist requires individually reviewed identifiers")
-        elif provider=="gitee":
+        if provider=="gitee":
             params.update(q=query,per_page=PAGE_SIZE)
         elif provider=="hugging-face":
             params.update(search=query,limit=PAGE_SIZE)
@@ -225,6 +225,7 @@ def paginated_metadata(provider,query,env,state,*,cooldowns,max_pages=MAX_PAGES,
     rows=[]
     cursor=None
     cursors=set()
+    page_tokens=set()
     complete=False
     pages=0
     for page in range(1,max_pages+1):
@@ -292,8 +293,9 @@ def paginated_metadata(provider,query,env,state,*,cooldowns,max_pages=MAX_PAGES,
             if next_cursor is None:
                 complete=True
                 break
-            if not isinstance(next_cursor,str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,512}",next_cursor) or next_cursor==cursor:
+            if not isinstance(next_cursor,str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,512}",next_cursor) or next_cursor in page_tokens:
                 break
+            page_tokens.add(next_cursor)
             cursor=next_cursor
         elif provider=="brave-search":
             if doc.get("query",{}).get("more_results_available") is False:
