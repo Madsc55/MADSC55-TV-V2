@@ -955,3 +955,8 @@ Mevcut kod korunarak geçersiz adın logo isteğinden önce reddi, sıra/aralık
 ## 2026-12-09 — V2 ortak filtre ve kaynak motoru entegrasyonu
 
 #1222 MAIN `0f398990e12e2debd3d6138a29f6dd3e3393a71c`, iki PASS koşusu 48212361806 / 48212362063. 1–36, 56, 58 için sabit origin kayıtlarının tamamı ortak katalog havuzu fixture testine bağlandı; metadata yolları OWNER kilidinden geçer, yapılandırılmamış/retired kaynaklar açıkça ayrılır, şifreli karar defteri tekrar anahtarı reddedilir. İzole yayın önerisi ortak filtreleri ve yanlış head güvenlik kapısının merge reddini test eder. Yeni CI bekleniyor. Canlı API/secret/izin ve gerçek arşiv kabulü ayrı; bütün eski çağrılabilir yolların kapsandığı iddia edilmez. 37/49/55/63–89 ve canlı çalıştırma kapalı, playlist/arşiv değişmez.
+
+
+## 2026-12-09 — V2 son çevrimdışı entegrasyon paketi
+
+#1223 MAIN `1ed10cb33e1fbf01469b0fd5a812e1f5f6f6f5ba`; Offline CI 48213502649 ve Security Gate 48213502619 PASS. MPTS ayrı program ekleme önerisi, iki arşiv ve YEDEKLER koruması, ayrı altyazı sınıflandırıcı bağlantısı ve normalleştirilmiş farklı URL grup sayısı eklendi. Yeni fixture testleri CI bekliyor. Gerçek anahtar, cihaz, yayıncı kanıtı, üretim gate bağlantısı ve bağımsız sınıflandırıcı dağıtımı ayrı; bütün maddelerin teknik kabulü iddia edilmez. 37/49/55/63–89 kilitli/askıda/kapsam dışı; playlist ve arşiv değişmez.
