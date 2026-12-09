@@ -18,7 +18,7 @@ PROVIDERS={
     "codeberg":("https://codeberg.org/api/v1/repos/search","q","CODEBERG_READ_API_TOKEN","Authorization","token "),
     "brave":("https://api.search.brave.com/res/v1/web/search","q","BRAVE_SEARCH_API_KEY","X-Subscription-Token",""),
 }
-QUERIES=("Türk IPTV","TR M3U8","TR m3u listesi","Türkçe canlı TV","Azerbaycan TV","KKTC TV","Türkmen TV","Kazak TV","Özbek TV","Kırgız TV","Türk diaspora TV")
+QUERIES=("Türk IPTV","TR IPTV","IPTV TR","Türkiye IPTV","TR M3U8","TR m3u listesi","Türkiye M3U","Türkçe M3U8","Türkçe canlı TV","Azerbaycan TV","KKTC TV","Türkmen TV","Kazak TV","Özbek TV","Kırgız TV","Türk diaspora TV")
 
 def required(env, key):
     value=env.get(key)
