@@ -91,8 +91,16 @@
           "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
           "test": "v2/test_independent_setup_acceptance.py",
           "test_commit": "dc8f41a0c8bfa5399295703e0fa67830e7580719",
-          "ci_status": "pending",
-          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim."
+          "ci_status": "pass",
+          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim.",
+          "verified_pr": {
+            "head": "08f7187a6853e170369d178f105ebf223ba4fcad",
+            "merge": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
+            "offline_ci": 48270713550,
+            "security_gate": 48270712529,
+            "conclusion": "success",
+            "scope": "Verified PR checks; bounded offline coverage, not full item acceptance"
+          }
         }
       },
       {
@@ -143,8 +151,16 @@
           "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
           "test": "v2/test_independent_setup_acceptance.py",
           "test_commit": "dc8f41a0c8bfa5399295703e0fa67830e7580719",
-          "ci_status": "pending",
-          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim."
+          "ci_status": "pass",
+          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim.",
+          "verified_pr": {
+            "head": "08f7187a6853e170369d178f105ebf223ba4fcad",
+            "merge": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
+            "offline_ci": 48270713550,
+            "security_gate": 48270712529,
+            "conclusion": "success",
+            "scope": "Verified PR checks; bounded offline coverage, not full item acceptance"
+          }
         }
       },
       {
@@ -195,8 +211,16 @@
           "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
           "test": "v2/test_independent_setup_acceptance.py",
           "test_commit": "dc8f41a0c8bfa5399295703e0fa67830e7580719",
-          "ci_status": "pending",
-          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim."
+          "ci_status": "pass",
+          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim.",
+          "verified_pr": {
+            "head": "08f7187a6853e170369d178f105ebf223ba4fcad",
+            "merge": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
+            "offline_ci": 48270713550,
+            "security_gate": 48270712529,
+            "conclusion": "success",
+            "scope": "Verified PR checks; bounded offline coverage, not full item acceptance"
+          }
         }
       },
       {
@@ -247,8 +271,16 @@
           "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
           "test": "v2/test_independent_setup_acceptance.py",
           "test_commit": "dc8f41a0c8bfa5399295703e0fa67830e7580719",
-          "ci_status": "pending",
-          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim."
+          "ci_status": "pass",
+          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim.",
+          "verified_pr": {
+            "head": "08f7187a6853e170369d178f105ebf223ba4fcad",
+            "merge": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
+            "offline_ci": 48270713550,
+            "security_gate": 48270712529,
+            "conclusion": "success",
+            "scope": "Verified PR checks; bounded offline coverage, not full item acceptance"
+          }
         }
       },
       {
@@ -299,8 +331,16 @@
           "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
           "test": "v2/test_independent_setup_acceptance.py",
           "test_commit": "dc8f41a0c8bfa5399295703e0fa67830e7580719",
-          "ci_status": "pending",
-          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim."
+          "ci_status": "pass",
+          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim.",
+          "verified_pr": {
+            "head": "08f7187a6853e170369d178f105ebf223ba4fcad",
+            "merge": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
+            "offline_ci": 48270713550,
+            "security_gate": 48270712529,
+            "conclusion": "success",
+            "scope": "Verified PR checks; bounded offline coverage, not full item acceptance"
+          }
         }
       },
       {
@@ -351,8 +391,16 @@
           "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
           "test": "v2/test_independent_setup_acceptance.py",
           "test_commit": "dc8f41a0c8bfa5399295703e0fa67830e7580719",
-          "ci_status": "pending",
-          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim."
+          "ci_status": "pass",
+          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim.",
+          "verified_pr": {
+            "head": "08f7187a6853e170369d178f105ebf223ba4fcad",
+            "merge": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
+            "offline_ci": 48270713550,
+            "security_gate": 48270712529,
+            "conclusion": "success",
+            "scope": "Verified PR checks; bounded offline coverage, not full item acceptance"
+          }
         }
       },
       {
@@ -403,8 +451,16 @@
           "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
           "test": "v2/test_independent_setup_acceptance.py",
           "test_commit": "dc8f41a0c8bfa5399295703e0fa67830e7580719",
-          "ci_status": "pending",
-          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim."
+          "ci_status": "pass",
+          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim.",
+          "verified_pr": {
+            "head": "08f7187a6853e170369d178f105ebf223ba4fcad",
+            "merge": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
+            "offline_ci": 48270713550,
+            "security_gate": 48270712529,
+            "conclusion": "success",
+            "scope": "Verified PR checks; bounded offline coverage, not full item acceptance"
+          }
         }
       },
       {
@@ -455,8 +511,16 @@
           "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
           "test": "v2/test_independent_setup_acceptance.py",
           "test_commit": "dc8f41a0c8bfa5399295703e0fa67830e7580719",
-          "ci_status": "pending",
-          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim."
+          "ci_status": "pass",
+          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim.",
+          "verified_pr": {
+            "head": "08f7187a6853e170369d178f105ebf223ba4fcad",
+            "merge": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
+            "offline_ci": 48270713550,
+            "security_gate": 48270712529,
+            "conclusion": "success",
+            "scope": "Verified PR checks; bounded offline coverage, not full item acceptance"
+          }
         }
       },
       {
@@ -507,8 +571,16 @@
           "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
           "test": "v2/test_independent_setup_acceptance.py",
           "test_commit": "dc8f41a0c8bfa5399295703e0fa67830e7580719",
-          "ci_status": "pending",
-          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim."
+          "ci_status": "pass",
+          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim.",
+          "verified_pr": {
+            "head": "08f7187a6853e170369d178f105ebf223ba4fcad",
+            "merge": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
+            "offline_ci": 48270713550,
+            "security_gate": 48270712529,
+            "conclusion": "success",
+            "scope": "Verified PR checks; bounded offline coverage, not full item acceptance"
+          }
         }
       },
       {
@@ -559,8 +631,16 @@
           "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
           "test": "v2/test_independent_setup_acceptance.py",
           "test_commit": "dc8f41a0c8bfa5399295703e0fa67830e7580719",
-          "ci_status": "pending",
-          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim."
+          "ci_status": "pass",
+          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim.",
+          "verified_pr": {
+            "head": "08f7187a6853e170369d178f105ebf223ba4fcad",
+            "merge": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
+            "offline_ci": 48270713550,
+            "security_gate": 48270712529,
+            "conclusion": "success",
+            "scope": "Verified PR checks; bounded offline coverage, not full item acceptance"
+          }
         }
       },
       {
@@ -611,8 +691,16 @@
           "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
           "test": "v2/test_independent_setup_acceptance.py",
           "test_commit": "dc8f41a0c8bfa5399295703e0fa67830e7580719",
-          "ci_status": "pending",
-          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim."
+          "ci_status": "pass",
+          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim.",
+          "verified_pr": {
+            "head": "08f7187a6853e170369d178f105ebf223ba4fcad",
+            "merge": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
+            "offline_ci": 48270713550,
+            "security_gate": 48270712529,
+            "conclusion": "success",
+            "scope": "Verified PR checks; bounded offline coverage, not full item acceptance"
+          }
         }
       },
       {
@@ -663,8 +751,16 @@
           "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
           "test": "v2/test_independent_setup_acceptance.py",
           "test_commit": "dc8f41a0c8bfa5399295703e0fa67830e7580719",
-          "ci_status": "pending",
-          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim."
+          "ci_status": "pass",
+          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim.",
+          "verified_pr": {
+            "head": "08f7187a6853e170369d178f105ebf223ba4fcad",
+            "merge": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
+            "offline_ci": 48270713550,
+            "security_gate": 48270712529,
+            "conclusion": "success",
+            "scope": "Verified PR checks; bounded offline coverage, not full item acceptance"
+          }
         }
       },
       {
@@ -1555,8 +1651,16 @@
           "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
           "test": "v2/test_independent_setup_acceptance.py",
           "test_commit": "dc8f41a0c8bfa5399295703e0fa67830e7580719",
-          "ci_status": "pending",
-          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim."
+          "ci_status": "pass",
+          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim.",
+          "verified_pr": {
+            "head": "08f7187a6853e170369d178f105ebf223ba4fcad",
+            "merge": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
+            "offline_ci": 48270713550,
+            "security_gate": 48270712529,
+            "conclusion": "success",
+            "scope": "Verified PR checks; bounded offline coverage, not full item acceptance"
+          }
         }
       },
       {
@@ -1697,8 +1801,16 @@
           "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
           "test": "v2/test_independent_setup_acceptance.py",
           "test_commit": "dc8f41a0c8bfa5399295703e0fa67830e7580719",
-          "ci_status": "pending",
-          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim."
+          "ci_status": "pass",
+          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim.",
+          "verified_pr": {
+            "head": "08f7187a6853e170369d178f105ebf223ba4fcad",
+            "merge": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
+            "offline_ci": 48270713550,
+            "security_gate": 48270712529,
+            "conclusion": "success",
+            "scope": "Verified PR checks; bounded offline coverage, not full item acceptance"
+          }
         }
       },
       {
@@ -1749,8 +1861,16 @@
           "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
           "test": "v2/test_independent_setup_acceptance.py",
           "test_commit": "dc8f41a0c8bfa5399295703e0fa67830e7580719",
-          "ci_status": "pending",
-          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim."
+          "ci_status": "pass",
+          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim.",
+          "verified_pr": {
+            "head": "08f7187a6853e170369d178f105ebf223ba4fcad",
+            "merge": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
+            "offline_ci": 48270713550,
+            "security_gate": 48270712529,
+            "conclusion": "success",
+            "scope": "Verified PR checks; bounded offline coverage, not full item acceptance"
+          }
         }
       },
       {
@@ -1801,8 +1921,16 @@
           "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
           "test": "v2/test_independent_setup_acceptance.py",
           "test_commit": "dc8f41a0c8bfa5399295703e0fa67830e7580719",
-          "ci_status": "pending",
-          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim."
+          "ci_status": "pass",
+          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim.",
+          "verified_pr": {
+            "head": "08f7187a6853e170369d178f105ebf223ba4fcad",
+            "merge": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
+            "offline_ci": 48270713550,
+            "security_gate": 48270712529,
+            "conclusion": "success",
+            "scope": "Verified PR checks; bounded offline coverage, not full item acceptance"
+          }
         }
       },
       {
@@ -1853,8 +1981,16 @@
           "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
           "test": "v2/test_independent_setup_acceptance.py",
           "test_commit": "dc8f41a0c8bfa5399295703e0fa67830e7580719",
-          "ci_status": "pending",
-          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim."
+          "ci_status": "pass",
+          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim.",
+          "verified_pr": {
+            "head": "08f7187a6853e170369d178f105ebf223ba4fcad",
+            "merge": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
+            "offline_ci": 48270713550,
+            "security_gate": 48270712529,
+            "conclusion": "success",
+            "scope": "Verified PR checks; bounded offline coverage, not full item acceptance"
+          }
         }
       },
       {
@@ -1905,8 +2041,16 @@
           "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
           "test": "v2/test_independent_setup_acceptance.py",
           "test_commit": "dc8f41a0c8bfa5399295703e0fa67830e7580719",
-          "ci_status": "pending",
-          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim."
+          "ci_status": "pass",
+          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim.",
+          "verified_pr": {
+            "head": "08f7187a6853e170369d178f105ebf223ba4fcad",
+            "merge": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
+            "offline_ci": 48270713550,
+            "security_gate": 48270712529,
+            "conclusion": "success",
+            "scope": "Verified PR checks; bounded offline coverage, not full item acceptance"
+          }
         }
       },
       {
@@ -1957,8 +2101,16 @@
           "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
           "test": "v2/test_independent_setup_acceptance.py",
           "test_commit": "dc8f41a0c8bfa5399295703e0fa67830e7580719",
-          "ci_status": "pending",
-          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim."
+          "ci_status": "pass",
+          "scope": "Synthetic encrypted archive and candidate matrix, retry/resume, permanent decisions, source loss and fail-closed inputs; existing registered route inventory remains bounded. No exhaustive callable graph or production acceptance claim.",
+          "verified_pr": {
+            "head": "08f7187a6853e170369d178f105ebf223ba4fcad",
+            "merge": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
+            "offline_ci": 48270713550,
+            "security_gate": 48270712529,
+            "conclusion": "success",
+            "scope": "Verified PR checks; bounded offline coverage, not full item acceptance"
+          }
         }
       },
       {
@@ -2087,6 +2239,13 @@
           "offline_package_evidence": 1224,
           "scope": "Package-level PASS is not per-item technical acceptance",
           "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        "independent_offline_acceptance": {
+          "base": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
+          "test": "v2/test_final_independent_acceptance.py",
+          "test_commit": "a40c9c377c55f74ec01acfb5359a2b321c3bca2b",
+          "ci_status": "pending",
+          "scope": "Offline revision-bound commands, category roundtrip, name validation, network isolation and decoder, isolated recovery, exact-head gate and read-only inventory. No independent live acceptance or exhaustive code closure asserted."
         }
       },
       {
@@ -2126,6 +2285,13 @@
           "offline_package_evidence": 1224,
           "scope": "Package-level PASS is not per-item technical acceptance",
           "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        "independent_offline_acceptance": {
+          "base": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
+          "test": "v2/test_final_independent_acceptance.py",
+          "test_commit": "a40c9c377c55f74ec01acfb5359a2b321c3bca2b",
+          "ci_status": "pending",
+          "scope": "Offline revision-bound commands, category roundtrip, name validation, network isolation and decoder, isolated recovery, exact-head gate and read-only inventory. No independent live acceptance or exhaustive code closure asserted."
         }
       },
       {
@@ -2165,6 +2331,13 @@
           "offline_package_evidence": 1224,
           "scope": "Package-level PASS is not per-item technical acceptance",
           "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        "independent_offline_acceptance": {
+          "base": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
+          "test": "v2/test_final_independent_acceptance.py",
+          "test_commit": "a40c9c377c55f74ec01acfb5359a2b321c3bca2b",
+          "ci_status": "pending",
+          "scope": "Offline revision-bound commands, category roundtrip, name validation, network isolation and decoder, isolated recovery, exact-head gate and read-only inventory. No independent live acceptance or exhaustive code closure asserted."
         }
       },
       {
@@ -2214,6 +2387,13 @@
           "offline_package_evidence": 1224,
           "scope": "Package-level PASS is not per-item technical acceptance",
           "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        "independent_offline_acceptance": {
+          "base": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
+          "test": "v2/test_final_independent_acceptance.py",
+          "test_commit": "a40c9c377c55f74ec01acfb5359a2b321c3bca2b",
+          "ci_status": "pending",
+          "scope": "Offline revision-bound commands, category roundtrip, name validation, network isolation and decoder, isolated recovery, exact-head gate and read-only inventory. No independent live acceptance or exhaustive code closure asserted."
         }
       },
       {
@@ -2253,6 +2433,13 @@
           "offline_package_evidence": 1224,
           "scope": "Package-level PASS is not per-item technical acceptance",
           "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        "independent_offline_acceptance": {
+          "base": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
+          "test": "v2/test_final_independent_acceptance.py",
+          "test_commit": "a40c9c377c55f74ec01acfb5359a2b321c3bca2b",
+          "ci_status": "pending",
+          "scope": "Offline revision-bound commands, category roundtrip, name validation, network isolation and decoder, isolated recovery, exact-head gate and read-only inventory. No independent live acceptance or exhaustive code closure asserted."
         }
       },
       {
@@ -2351,6 +2538,13 @@
           "offline_package_evidence": 1224,
           "scope": "Package-level PASS is not per-item technical acceptance",
           "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        "independent_offline_acceptance": {
+          "base": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
+          "test": "v2/test_final_independent_acceptance.py",
+          "test_commit": "a40c9c377c55f74ec01acfb5359a2b321c3bca2b",
+          "ci_status": "pending",
+          "scope": "Offline revision-bound commands, category roundtrip, name validation, network isolation and decoder, isolated recovery, exact-head gate and read-only inventory. No independent live acceptance or exhaustive code closure asserted."
         }
       },
       {
@@ -2867,6 +3061,13 @@
           "offline_package_evidence": 1223,
           "scope": "Package-level PASS is not per-item technical acceptance",
           "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        "independent_offline_acceptance": {
+          "base": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
+          "test": "v2/test_final_independent_acceptance.py",
+          "test_commit": "a40c9c377c55f74ec01acfb5359a2b321c3bca2b",
+          "ci_status": "pending",
+          "scope": "Offline revision-bound commands, category roundtrip, name validation, network isolation and decoder, isolated recovery, exact-head gate and read-only inventory. No independent live acceptance or exhaustive code closure asserted."
         }
       },
       {
@@ -2915,6 +3116,13 @@
           "offline_package_evidence": 1224,
           "scope": "Package-level PASS is not per-item technical acceptance",
           "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        "independent_offline_acceptance": {
+          "base": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
+          "test": "v2/test_final_independent_acceptance.py",
+          "test_commit": "a40c9c377c55f74ec01acfb5359a2b321c3bca2b",
+          "ci_status": "pending",
+          "scope": "Offline revision-bound commands, category roundtrip, name validation, network isolation and decoder, isolated recovery, exact-head gate and read-only inventory. No independent live acceptance or exhaustive code closure asserted."
         }
       },
       {
@@ -2959,6 +3167,13 @@
           "offline_package_evidence": 1223,
           "scope": "Package-level PASS is not per-item technical acceptance",
           "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        "independent_offline_acceptance": {
+          "base": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
+          "test": "v2/test_final_independent_acceptance.py",
+          "test_commit": "a40c9c377c55f74ec01acfb5359a2b321c3bca2b",
+          "ci_status": "pending",
+          "scope": "Offline revision-bound commands, category roundtrip, name validation, network isolation and decoder, isolated recovery, exact-head gate and read-only inventory. No independent live acceptance or exhaustive code closure asserted."
         }
       },
       {
@@ -3007,6 +3222,13 @@
           "offline_package_evidence": 1224,
           "scope": "Package-level PASS is not per-item technical acceptance",
           "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        "independent_offline_acceptance": {
+          "base": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
+          "test": "v2/test_final_independent_acceptance.py",
+          "test_commit": "a40c9c377c55f74ec01acfb5359a2b321c3bca2b",
+          "ci_status": "pending",
+          "scope": "Offline revision-bound commands, category roundtrip, name validation, network isolation and decoder, isolated recovery, exact-head gate and read-only inventory. No independent live acceptance or exhaustive code closure asserted."
         }
       },
       {
@@ -3055,6 +3277,13 @@
           "offline_package_evidence": 1224,
           "scope": "Package-level PASS is not per-item technical acceptance",
           "pending": "Independent per-item code and acceptance review; do not assume live-only"
+        },
+        "independent_offline_acceptance": {
+          "base": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
+          "test": "v2/test_final_independent_acceptance.py",
+          "test_commit": "a40c9c377c55f74ec01acfb5359a2b321c3bca2b",
+          "ci_status": "pending",
+          "scope": "Offline revision-bound commands, category roundtrip, name validation, network isolation and decoder, isolated recovery, exact-head gate and read-only inventory. No independent live acceptance or exhaustive code closure asserted."
         }
       },
       {
@@ -3118,6 +3347,13 @@
           "new_test": "v2/test_legacy_entrypoint_regression.py",
           "mpts_locks_unchanged": true,
           "live_operations_authorized": false
+        },
+        "independent_offline_acceptance": {
+          "base": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
+          "test": "v2/test_final_independent_acceptance.py",
+          "test_commit": "a40c9c377c55f74ec01acfb5359a2b321c3bca2b",
+          "ci_status": "pending",
+          "scope": "Offline revision-bound commands, category roundtrip, name validation, network isolation and decoder, isolated recovery, exact-head gate and read-only inventory. No independent live acceptance or exhaustive code closure asserted."
         }
       },
       {
@@ -3192,6 +3428,13 @@
           "new_test": "v2/test_legacy_entrypoint_regression.py",
           "mpts_locks_unchanged": true,
           "live_operations_authorized": false
+        },
+        "independent_offline_acceptance": {
+          "base": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
+          "test": "v2/test_final_independent_acceptance.py",
+          "test_commit": "a40c9c377c55f74ec01acfb5359a2b321c3bca2b",
+          "ci_status": "pending",
+          "scope": "Offline revision-bound commands, category roundtrip, name validation, network isolation and decoder, isolated recovery, exact-head gate and read-only inventory. No independent live acceptance or exhaustive code closure asserted."
         }
       },
       {
@@ -4439,7 +4682,45 @@
         34,
         35,
         36
-      ]
+      ],
+      "verified_pr": {
+        "head": "08f7187a6853e170369d178f105ebf223ba4fcad",
+        "merge": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
+        "offline_ci": 48270713550,
+        "security_gate": 48270712529,
+        "conclusion": "success",
+        "scope": "Verified PR checks; bounded offline coverage, not full item acceptance"
+      }
+    },
+    "final_independent_acceptance_13": {
+      "base": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
+      "test": "v2/test_final_independent_acceptance.py",
+      "test_commit": "a40c9c377c55f74ec01acfb5359a2b321c3bca2b",
+      "ci_status": "pending",
+      "scope": "Offline revision-bound commands, category roundtrip, name validation, network isolation and decoder, isolated recovery, exact-head gate and read-only inventory. No independent live acceptance or exhaustive code closure asserted.",
+      "items": [
+        39,
+        40,
+        41,
+        42,
+        43,
+        45,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62
+      ],
+      "prior": {
+        "head": "08f7187a6853e170369d178f105ebf223ba4fcad",
+        "merge": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
+        "offline_ci": 48270713550,
+        "security_gate": 48270712529,
+        "conclusion": "success",
+        "scope": "Verified PR checks; bounded offline coverage, not full item acceptance"
+      }
     }
   },
   "section1_880_historical_lock_readback_20261207": {
