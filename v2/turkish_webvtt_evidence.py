@@ -118,19 +118,40 @@ def independent_subtitle_review(samples, classify):
                 independent_text_samples=len(verdicts),publication_authorized=False)
 
 
+def _subtitle_model_digest(path, limit=256*1024*1024):
+    """Hash a bounded local model without loading archive/crypto dependencies."""
+    import hashlib
+    import os
+    import stat
+
+    digest = hashlib.sha256()
+    remaining = limit
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(fd, "rb") as source:
+        info = os.fstat(source.fileno())
+        if not stat.S_ISREG(info.st_mode) or not 0 < info.st_size <= limit:
+            raise ValueError("Invalid local language model file")
+        while chunk := source.read(min(1024*1024, remaining+1)):
+            remaining -= len(chunk)
+            if remaining < 0:
+                raise ValueError("Local language model exceeds size limit")
+            digest.update(chunk)
+        if limit - remaining != info.st_size:
+            raise ValueError("Local language model size changed")
+    return digest.hexdigest()
+
+
 def local_subtitle_classifier(model_path, expected_sha256, *, loader=None):
     """Load an independently provisioned fastText language model; never download.
     A pinned local model and installed runtime are deployment prerequisites.
     """
-    import hashlib
     from pathlib import Path
-    from v2.secure_archive import _read_regular_bounded
     path=Path(model_path)
     if not path.is_absolute() or any(p.is_symlink() for p in (path,*path.parents)):
         raise ValueError("Unsafe local language model path")
     if not isinstance(expected_sha256,str) or not re.fullmatch(r"[a-f0-9]{64}",expected_sha256):
         raise ValueError("Pinned language model digest required")
-    if hashlib.sha256(_read_regular_bounded(path,256*1024*1024)).hexdigest()!=expected_sha256:
+    if _subtitle_model_digest(path)!=expected_sha256:
         raise ValueError("Language model digest mismatch")
     if loader is None:
         import fasttext

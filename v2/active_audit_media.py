@@ -1,9 +1,8 @@
 """Read-only local observations from exact bounded MPEG-TS bytes."""
 import subprocess
-from collections import defaultdict
 from v2.stage2_unified_runner import local_measurement, language_tracks
 from v2.turkish_webvtt_evidence import independent_subtitle_review
-from v2.package8_media_quality import language_observations
+from v2.media_language_observations import language_observations
 from v2.playlist_parts_manager import checksum
 
 def observe_sample(data, programs, exe, model, classifier, *, runner=subprocess.run,

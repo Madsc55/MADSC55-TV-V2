@@ -134,3 +134,49 @@ class ActiveAuditMediaTests(unittest.TestCase):
         self.assertFalse(report["turkish_archive_scanned"])
         self.assertEqual(report["global_tvg_id_plan"]["group_count"],1)
         self.assertTrue(all(c.args[0]=="https://example.invalid/a" for c in probe.call_args_list))
+
+    def test_audit_language_runtime_without_archive_crypto(self):
+        import subprocess
+        import sys
+        from textwrap import dedent
+
+        result = subprocess.run([sys.executable, "-c", dedent("""
+            import hashlib
+            import sys
+            import tempfile
+            from pathlib import Path
+            from types import SimpleNamespace
+            from unittest.mock import Mock, patch
+
+            # Match the audit runner, which provisions language packages but
+            # doesn't install archive cryptography. No media or network IO.
+            sys.modules["cryptography"] = None
+            from v2.active_audit_media import observe_sample
+            from v2.turkish_webvtt_evidence import configured_subtitle_classifier
+
+            prediction = Mock(return_value=(["__label__tr"], [0.99]))
+            fake = SimpleNamespace(load_model=Mock(return_value=SimpleNamespace(predict=prediction)))
+            with tempfile.TemporaryDirectory() as directory:
+                model = Path(directory) / "language.ftz"
+                model.write_bytes(b"synthetic-language-model")
+                env = {"V2_SUBTITLE_MODEL_PATH": str(model),
+                       "V2_SUBTITLE_MODEL_SHA256": hashlib.sha256(model.read_bytes()).hexdigest()}
+                with patch.dict(sys.modules, {"fasttext": fake}):
+                    classify = configured_subtitle_classifier(env)
+                    assert classify("fixture") == {"language": "tr", "confidence": 0.99}
+                    try:
+                        configured_subtitle_classifier(dict(env, V2_SUBTITLE_MODEL_SHA256="0"*64))
+                    except ValueError:
+                        pass
+                    else:
+                        raise AssertionError("Mismatched model digest accepted")
+                fake.load_model.assert_called_once_with(str(model))
+                audio = {"asr_tracks": [{"speech_detected": True, "detected_language": "tr",
+                                            "language_probability": 0.99}]}
+                result = observe_sample(b"fixture", [], "ffmpeg", None, classify,
+                                        measure=Mock(return_value={}), languages=Mock(return_value=audio),
+                                        runner=Mock(return_value=SimpleNamespace(returncode=1, stdout=b"")))
+                assert result["sample"]["speech"]["turkish_speech_observed"]
+                assert not result["sample"]["subtitle_independent_review"]["subtitle_language_verified"]
+        """)], capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stderr)
