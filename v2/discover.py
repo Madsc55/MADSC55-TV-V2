@@ -253,8 +253,7 @@ def candidate_pool(source_texts, live_text, scopes, *, blocked=frozenset(), back
         candidates=[r for r in candidates if not valid_program(r.get("program_number"))]
         claims=[]
         for row in review:
-            if not turkish_candidate(row,scopes.get(row["source"],"candidate")) or excluded_claim(row):
-                continue
+            # Preserve conflicting same-program claims for the program gate to reject.
             if url_hashes(row["url"]) & blocked:
                 continue
             claims.append(dict(row,source_ids=[row["source"]]))
