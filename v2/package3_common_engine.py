@@ -32,7 +32,7 @@ def failure(exc, now):
         return "HTTP_" + str(exc.code), 0, exc.code in {408, 425, 500, 502, 503, 504}
     cause = exc.reason if isinstance(exc, URLError) else exc
     if isinstance(cause, socket.gaierror):
-        return "DNS", 0, False
+        return "DNS", 0, cause.errno == socket.EAI_AGAIN
     if isinstance(cause, TimeoutError):
         return "TIMEOUT", 0, True
     return type(exc).__name__, 0, isinstance(cause, ConnectionError)
@@ -60,6 +60,15 @@ def save_checkpoint(path, encrypted):
             os.unlink(temporary)
 
 
+def unique_checkpoint_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Duplicate checkpoint key")
+        result[key] = value
+    return result
+
+
 def run_catalogues(sources, adapters, raw, *, deleted, dedup, secret, checkpoint,
                    decisions, baseline=None, backup_raw=None, clock=time.time, sleep=time.sleep):
     """All supplied catalogue adapters feed one pool. Never publish from this function.
@@ -85,7 +94,9 @@ def run_catalogues(sources, adapters, raw, *, deleted, dedup, secret, checkpoint
     if path.exists():
         if path.stat().st_size > MAX_CHECKPOINT_BYTES:
             raise ValueError("Checkpoint too large")
-        saved = json.loads(decrypt(_read_regular_bounded(path, MAX_CHECKPOINT_BYTES), secret))
+        saved = json.loads(decrypt(_read_regular_bounded(path, MAX_CHECKPOINT_BYTES), secret), object_pairs_hook=unique_checkpoint_keys)
+        if not isinstance(saved, dict):
+            raise ValueError("Invalid checkpoint document")
         if saved.get("schema") != SCHEMA or saved.get("binding") != binding:
             raise ValueError("Checkpoint revision mismatch")
         rows, cooldowns = saved["rows"], saved["cooldowns"]
@@ -105,6 +116,8 @@ def run_catalogues(sources, adapters, raw, *, deleted, dedup, secret, checkpoint
         raise ValueError("Decision index required")
     # Permanent rejections are never undone by a later successful catalogue fetch.
     rejected = {key for key, value in decisions.items() if value == "REJECT"}
+    if baseline is not None:
+        compare(baseline, {"source_audit": []})  # Reject corrupt baseline before adapter I/O.
     loaded, audit = [], []
     scopes = {s["id"]: s.get("scope", "candidate") for s in sources}
     from urllib.parse import urlsplit
@@ -259,8 +272,11 @@ def production_snapshot(root, env, *, deleted, dedup, reader=None):
     inventory=reviewed_provider_inventory(sources,env,{})
     baseline_path=temp/"common-source-baseline.enc"
     baseline=json.loads(decrypt(_read_regular_bounded(baseline_path,MAX_CHECKPOINT_BYTES),secret))
-    audit=baseline.get("source_audit")
-    if not isinstance(audit,list) or {r.get("source") for r in audit}!={s["id"] for s in sources} or any(r.get("status")!="PARSED_NOT_PLAYBACK_VERIFIED" for r in audit):
+    audit=baseline.get("source_audit") if isinstance(baseline,dict) else None
+    if (not isinstance(audit,list) or len(audit)!=len(sources)
+            or any(not isinstance(r,dict) for r in audit)
+            or {r.get("source") for r in audit}!={s["id"] for s in sources}
+            or any(r.get("status")!="PARSED_NOT_PLAYBACK_VERIFIED" or type(r.get("distinct_stream_urls",r.get("entries"))) is not int or r.get("distinct_stream_urls",r.get("entries"))<=0 for r in audit)) :
         raise ValueError("Complete authenticated source baseline required")
     adapters=configured_adapters(sources, reader=reader)
     report=run_catalogues(sources,adapters,raw,deleted=deleted,dedup=dedup,secret=secret,
