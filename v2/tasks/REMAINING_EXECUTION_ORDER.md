@@ -1,5 +1,12 @@
 # DEĞİŞTİRİLEMEZ KALICI HAFIZA ANAYASASI
 
+## 2026-12-09 — OWNER: yalnız V2 kapsamı
+
+2026-12-09 OWNER: yalnız MADSC55-TV-V2 geçerlidir. Eski Madsc TV ile karşılaştırma, kanıt mutabakatı, kurtarma ve eski sistem kabulü kapsam dışıdır. Mevcut V2 playlist ve arşivler, eski kökenli olsalar bile V2 verisidir; hiçbir kayıt veya mevcut güvenlik engeli silinmez.
+
+Madde 55 yürütme kapsamı dışındadır (numarası ve geçmiş kayıt korunur). Madde 50 yalnız V2 verilerine uygulanır. #880/#853 eski sistem mutabakatı veya kurtarma görevi değildir; V2'de mevcut korumalar devam eder. Eski sistemle ilgili önceki açık iş talimatlarının yerini bu karar alır. Kanal araması, yayın ve mevcut kanal testi, saatlik otomasyon kapalı; EPG iptal.
+
+
 **#880, tarihsel koruma (EPG dışı):** Özgün AV raporu arşivi #14587983768 ve ondan üretilen kilitli plan arşivi #14702596056 ayrı kaynaklardır. İkisinin GitHub SHA-256 değeri doğrulandı; yalnız plan mevcut MAIN’e karşı salt okunur karşılaştırıldı. 685 kilitli kimliğin 562’si tek, 118’i birden çok, 5’i hiçbir URL eşleşmesi vermedi. Eksikler bozuk ilan edilmedi; 118 alternatif grubu korunuyor. Yeniden deneme, yayın, playlist yazımı veya şifreli kasadan geri yükleme yapılmadı; dış kasa kabulü açık. Bu kayıt önceki anonim HTTP 401 engelini giderir. [Kanıt](../reports/historical-lock-readback-20261207.json).
 
 **Bölüm 1, ilk toplu kabul (#1149, MAIN #1160 sonrası):** Paket 1 (2–16) mevcut kaynak kanıtları yeniden okundu. Sabit Pastebin/Rentry/Dpaste sayfaları bir kez denendi; bu çalıştırmada üç erişim de başarısız, madde 9 açık. Paket 2 (17–23) çevrimdışı; üretime yeni kanal eklenmedi. Madde 24 manuel kapsamda, zamanlama kapalı.

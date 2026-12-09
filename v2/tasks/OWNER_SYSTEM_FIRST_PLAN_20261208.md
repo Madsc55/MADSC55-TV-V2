@@ -1,5 +1,12 @@
 # OWNER — Sistem öncelikli açık işler (2026-12-08)
 
+## 2026-12-09 — OWNER: yalnız V2 kapsamı
+
+2026-12-09 OWNER: yalnız MADSC55-TV-V2 geçerlidir. Eski Madsc TV ile karşılaştırma, kanıt mutabakatı, kurtarma ve eski sistem kabulü kapsam dışıdır. Mevcut V2 playlist ve arşivler, eski kökenli olsalar bile V2 verisidir; hiçbir kayıt veya mevcut güvenlik engeli silinmez.
+
+Madde 55 yürütme kapsamı dışındadır (numarası ve geçmiş kayıt korunur). Madde 50 yalnız V2 verilerine uygulanır. #880/#853 eski sistem mutabakatı veya kurtarma görevi değildir; V2'de mevcut korumalar devam eder. Eski sistemle ilgili önceki açık iş talimatlarının yerini bu karar alır. Kanal araması, yayın ve mevcut kanal testi, saatlik otomasyon kapalı; EPG iptal.
+
+
 2026-12-08 OWNER: önce sistem kurulumu; kanal taşıma, günlük YEDEKLER düzenleme, gerçek kanal araması ve medya testleri durur. Bölüm 2 ayrı açık emir olmadan başlamaz. EPG ve EPG amaçlı TVG-ID iptal. Mevcut playlist ve arşivler değişmez. 89 çalışma kalemi eski 72/60/63/34 numaralarının yerine yeni bir yürütme kırılımıdır, tarihsel kimlikler ve kanıtlar korunur; tamamlanan alt işler tekrarlanmaz. Kaynakların tam canlı kanal kabulü ikinci bölümde; kurulumda nötr kaynak bağlantısı, fixture ve offline test. Mevcut ortak URL'li kayıtlar silinmez; yeni keşifte normalize edilmiş aynı URL yasak. Farklı path/query korunur, fragment yok sayılır. Arşivlerin doğrulanmış tüm URL indeksleri olmadan ekleme yok. Yalnız yetkili açık Türk/Türkî/diaspora TV; radyo/yabancı/DRM yok. İki zorunlu kapı aynı head PASS olmadan merge yok. Yeni cron yok. #905 yalnız gerçek nihai kabul ile kapanır.
 
 ## 2026-12-09 — OWNER öncelik güncellemesi
@@ -88,12 +95,12 @@ Durum: planlanan iş, henüz kod/üretim kabulü tamamlanmadı. Playlist, arşiv
 - [ ] 47. DEDUP_ARCHIVE bağımsız restore
 - [ ] 48. Şifreli özel kanal kasası bağımsız restore
 - [ ] 49. AWS S3 gerçek yedek/restore kabulü
-- [ ] 50. Tarihsel kimlik/karar hafızası/eksik hash mutabakatı
+- [ ] 50. V2 kimlik/karar hafızası ve mevcut arşiv hash bütünlüğü
 - [ ] 51. Kayıpsız arşiv ve restore garantisi
 - [ ] 52. İBO #693 görünürlük/önbellek/sayaç
 - [ ] 53. İBO favori çakışma altyapısı
 - [ ] 54. 1000/2000/2500 paket altyapısı kalan kabul
-- [ ] 55. Eski sistem/V2 tarihsel kanıt farkı mutabakatı
+- 55. **KAPSAM DIŞI (OWNER kararı)** — eski sistem mutabakatı yürütülmeyecek.
 
 ## Paket 6 — Kurulum güvenliği
 
