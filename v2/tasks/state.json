@@ -3125,6 +3125,11 @@
         "latest_external_review": {
           "status": "Gerçek arşiv/karar hafızası kanıtı bekliyor",
           "current_secret_bytes_verified": false
+        },
+        "independent_encrypted_recovery_review": {
+          "status": "partial_evidence_only",
+          "base": "90e58f0c24774c566090652a0ebb9cb186b8567e",
+          "current_restore_verified": false
         }
       },
       {
@@ -3174,6 +3179,11 @@
         "latest_external_review": {
           "status": "Gerçek arşiv/karar hafızası kanıtı bekliyor",
           "current_secret_bytes_verified": false
+        },
+        "independent_encrypted_recovery_review": {
+          "status": "partial_evidence_only",
+          "base": "90e58f0c24774c566090652a0ebb9cb186b8567e",
+          "current_restore_verified": false
         }
       },
       {
@@ -3217,6 +3227,11 @@
         "latest_external_review": {
           "status": "Gerçek arşiv/karar hafızası kanıtı bekliyor",
           "current_secret_bytes_verified": false
+        },
+        "independent_encrypted_recovery_review": {
+          "status": "partial_evidence_only",
+          "base": "90e58f0c24774c566090652a0ebb9cb186b8567e",
+          "current_restore_verified": false
         }
       },
       {
@@ -3309,6 +3324,25 @@
         "latest_external_review": {
           "status": "Gerçek arşiv/karar hafızası kanıtı bekliyor",
           "current_secret_bytes_verified": false
+        },
+        "independent_encrypted_recovery_review": {
+          "status": "partial_evidence_only",
+          "base": "90e58f0c24774c566090652a0ebb9cb186b8567e",
+          "current_restore_verified": false,
+          "decision_memory": {
+            "artifact": 15228706985,
+            "drive_file": "1xxfBUHPIj-kjRIX-ruMv1vDFvTvgvEp1",
+            "bytes": 22035701,
+            "sha256": "ef54521aa1d55079eef9111c521a846113cf9d346ef461448b6defbdd41b8031",
+            "independent_copy_byte_identical": true,
+            "zip_crc_pass": true,
+            "member_hashes_match_receipt": true,
+            "historical_restore_job": 140714284970,
+            "historical_restored_rows": 28844,
+            "replay_insertions": 0,
+            "new_decryption_performed": false,
+            "current_ledger_verified": false
+          }
         }
       },
       {
@@ -3358,6 +3392,24 @@
         "latest_external_review": {
           "status": "Gerçek arşiv/karar hafızası kanıtı bekliyor",
           "current_secret_bytes_verified": false
+        },
+        "independent_encrypted_recovery_review": {
+          "status": "partial_evidence_only",
+          "base": "90e58f0c24774c566090652a0ebb9cb186b8567e",
+          "current_restore_verified": false,
+          "stage4": {
+            "drive_file": "1BBzSDVaET3SXC005HzlUHcBwGg8fm03Q",
+            "bytes": 7832688,
+            "sha256": "29f5498c3173b39afe5c4bee824e4423cc8229961fb5f7cbf26e402d449f4241",
+            "encrypted_rows": 7819,
+            "unique_nonce_count": 7819,
+            "historical_run": 43241168321,
+            "historical_restore_job": 131291179781,
+            "historical_restore_pass": true,
+            "historical_preserved_rows": 4955,
+            "new_decryption_performed": false,
+            "not_current_exclusion_archives_or_vault": true
+          }
         }
       },
       {
@@ -5685,6 +5737,47 @@
       "publication_authorized": false,
       "three_ledgers_updated": true,
       "new_pr_ci": "pending"
+    },
+    "independent_encrypted_recovery_review_20261209": {
+      "base": "90e58f0c24774c566090652a0ebb9cb186b8567e",
+      "decision_memory": {
+        "artifact": 15228706985,
+        "drive_file": "1xxfBUHPIj-kjRIX-ruMv1vDFvTvgvEp1",
+        "bytes": 22035701,
+        "sha256": "ef54521aa1d55079eef9111c521a846113cf9d346ef461448b6defbdd41b8031",
+        "independent_copy_byte_identical": true,
+        "zip_crc_pass": true,
+        "member_hashes_match_receipt": true,
+        "historical_restore_job": 140714284970,
+        "historical_restored_rows": 28844,
+        "replay_insertions": 0,
+        "new_decryption_performed": false,
+        "current_ledger_verified": false
+      },
+      "stage4": {
+        "drive_file": "1BBzSDVaET3SXC005HzlUHcBwGg8fm03Q",
+        "bytes": 7832688,
+        "sha256": "29f5498c3173b39afe5c4bee824e4423cc8229961fb5f7cbf26e402d449f4241",
+        "encrypted_rows": 7819,
+        "unique_nonce_count": 7819,
+        "historical_run": 43241168321,
+        "historical_restore_job": 131291179781,
+        "historical_restore_pass": true,
+        "historical_preserved_rows": 4955,
+        "new_decryption_performed": false,
+        "not_current_exclusion_archives_or_vault": true
+      },
+      "pending": [
+        46,
+        47,
+        48,
+        50,
+        51
+      ],
+      "keys_available": false,
+      "production_acceptance": false,
+      "source_mutated": false,
+      "s3_suspended": true
     }
   },
   "section1_880_historical_lock_readback_20261207": {
