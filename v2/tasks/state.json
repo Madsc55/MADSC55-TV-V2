@@ -2244,8 +2244,16 @@
           "base": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
           "test": "v2/test_final_independent_acceptance.py",
           "test_commit": "a40c9c377c55f74ec01acfb5359a2b321c3bca2b",
-          "ci_status": "pending",
-          "scope": "Offline revision-bound commands, category roundtrip, name validation, network isolation and decoder, isolated recovery, exact-head gate and read-only inventory. No independent live acceptance or exhaustive code closure asserted."
+          "ci_status": "pass",
+          "scope": "Offline revision-bound commands, category roundtrip, name validation, network isolation and decoder, isolated recovery, exact-head gate and read-only inventory. No independent live acceptance or exhaustive code closure asserted.",
+          "verified_pr": {
+            "head": "397c544fe0ce142365506123b2ecdb55aea2acee",
+            "merge": "2034ad3f568427eca694f3de33d15ce69c6d212d",
+            "offline_ci": 48273970345,
+            "security_gate": 48273970906,
+            "conclusion": "success",
+            "scope": "Verified bounded offline tests only; production and exhaustive acceptance pending"
+          }
         }
       },
       {
@@ -2290,8 +2298,16 @@
           "base": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
           "test": "v2/test_final_independent_acceptance.py",
           "test_commit": "a40c9c377c55f74ec01acfb5359a2b321c3bca2b",
-          "ci_status": "pending",
-          "scope": "Offline revision-bound commands, category roundtrip, name validation, network isolation and decoder, isolated recovery, exact-head gate and read-only inventory. No independent live acceptance or exhaustive code closure asserted."
+          "ci_status": "pass",
+          "scope": "Offline revision-bound commands, category roundtrip, name validation, network isolation and decoder, isolated recovery, exact-head gate and read-only inventory. No independent live acceptance or exhaustive code closure asserted.",
+          "verified_pr": {
+            "head": "397c544fe0ce142365506123b2ecdb55aea2acee",
+            "merge": "2034ad3f568427eca694f3de33d15ce69c6d212d",
+            "offline_ci": 48273970345,
+            "security_gate": 48273970906,
+            "conclusion": "success",
+            "scope": "Verified bounded offline tests only; production and exhaustive acceptance pending"
+          }
         }
       },
       {
@@ -2336,8 +2352,16 @@
           "base": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
           "test": "v2/test_final_independent_acceptance.py",
           "test_commit": "a40c9c377c55f74ec01acfb5359a2b321c3bca2b",
-          "ci_status": "pending",
-          "scope": "Offline revision-bound commands, category roundtrip, name validation, network isolation and decoder, isolated recovery, exact-head gate and read-only inventory. No independent live acceptance or exhaustive code closure asserted."
+          "ci_status": "pass",
+          "scope": "Offline revision-bound commands, category roundtrip, name validation, network isolation and decoder, isolated recovery, exact-head gate and read-only inventory. No independent live acceptance or exhaustive code closure asserted.",
+          "verified_pr": {
+            "head": "397c544fe0ce142365506123b2ecdb55aea2acee",
+            "merge": "2034ad3f568427eca694f3de33d15ce69c6d212d",
+            "offline_ci": 48273970345,
+            "security_gate": 48273970906,
+            "conclusion": "success",
+            "scope": "Verified bounded offline tests only; production and exhaustive acceptance pending"
+          }
         }
       },
       {
@@ -2392,8 +2416,16 @@
           "base": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
           "test": "v2/test_final_independent_acceptance.py",
           "test_commit": "a40c9c377c55f74ec01acfb5359a2b321c3bca2b",
-          "ci_status": "pending",
-          "scope": "Offline revision-bound commands, category roundtrip, name validation, network isolation and decoder, isolated recovery, exact-head gate and read-only inventory. No independent live acceptance or exhaustive code closure asserted."
+          "ci_status": "pass",
+          "scope": "Offline revision-bound commands, category roundtrip, name validation, network isolation and decoder, isolated recovery, exact-head gate and read-only inventory. No independent live acceptance or exhaustive code closure asserted.",
+          "verified_pr": {
+            "head": "397c544fe0ce142365506123b2ecdb55aea2acee",
+            "merge": "2034ad3f568427eca694f3de33d15ce69c6d212d",
+            "offline_ci": 48273970345,
+            "security_gate": 48273970906,
+            "conclusion": "success",
+            "scope": "Verified bounded offline tests only; production and exhaustive acceptance pending"
+          }
         }
       },
       {
@@ -2438,8 +2470,16 @@
           "base": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
           "test": "v2/test_final_independent_acceptance.py",
           "test_commit": "a40c9c377c55f74ec01acfb5359a2b321c3bca2b",
-          "ci_status": "pending",
-          "scope": "Offline revision-bound commands, category roundtrip, name validation, network isolation and decoder, isolated recovery, exact-head gate and read-only inventory. No independent live acceptance or exhaustive code closure asserted."
+          "ci_status": "pass",
+          "scope": "Offline revision-bound commands, category roundtrip, name validation, network isolation and decoder, isolated recovery, exact-head gate and read-only inventory. No independent live acceptance or exhaustive code closure asserted.",
+          "verified_pr": {
+            "head": "397c544fe0ce142365506123b2ecdb55aea2acee",
+            "merge": "2034ad3f568427eca694f3de33d15ce69c6d212d",
+            "offline_ci": 48273970345,
+            "security_gate": 48273970906,
+            "conclusion": "success",
+            "scope": "Verified bounded offline tests only; production and exhaustive acceptance pending"
+          }
         }
       },
       {
@@ -2543,8 +2583,16 @@
           "base": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
           "test": "v2/test_final_independent_acceptance.py",
           "test_commit": "a40c9c377c55f74ec01acfb5359a2b321c3bca2b",
-          "ci_status": "pending",
-          "scope": "Offline revision-bound commands, category roundtrip, name validation, network isolation and decoder, isolated recovery, exact-head gate and read-only inventory. No independent live acceptance or exhaustive code closure asserted."
+          "ci_status": "pass",
+          "scope": "Offline revision-bound commands, category roundtrip, name validation, network isolation and decoder, isolated recovery, exact-head gate and read-only inventory. No independent live acceptance or exhaustive code closure asserted.",
+          "verified_pr": {
+            "head": "397c544fe0ce142365506123b2ecdb55aea2acee",
+            "merge": "2034ad3f568427eca694f3de33d15ce69c6d212d",
+            "offline_ci": 48273970345,
+            "security_gate": 48273970906,
+            "conclusion": "success",
+            "scope": "Verified bounded offline tests only; production and exhaustive acceptance pending"
+          }
         }
       },
       {
@@ -3066,8 +3114,16 @@
           "base": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
           "test": "v2/test_final_independent_acceptance.py",
           "test_commit": "a40c9c377c55f74ec01acfb5359a2b321c3bca2b",
-          "ci_status": "pending",
-          "scope": "Offline revision-bound commands, category roundtrip, name validation, network isolation and decoder, isolated recovery, exact-head gate and read-only inventory. No independent live acceptance or exhaustive code closure asserted."
+          "ci_status": "pass",
+          "scope": "Offline revision-bound commands, category roundtrip, name validation, network isolation and decoder, isolated recovery, exact-head gate and read-only inventory. No independent live acceptance or exhaustive code closure asserted.",
+          "verified_pr": {
+            "head": "397c544fe0ce142365506123b2ecdb55aea2acee",
+            "merge": "2034ad3f568427eca694f3de33d15ce69c6d212d",
+            "offline_ci": 48273970345,
+            "security_gate": 48273970906,
+            "conclusion": "success",
+            "scope": "Verified bounded offline tests only; production and exhaustive acceptance pending"
+          }
         }
       },
       {
@@ -3121,8 +3177,16 @@
           "base": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
           "test": "v2/test_final_independent_acceptance.py",
           "test_commit": "a40c9c377c55f74ec01acfb5359a2b321c3bca2b",
-          "ci_status": "pending",
-          "scope": "Offline revision-bound commands, category roundtrip, name validation, network isolation and decoder, isolated recovery, exact-head gate and read-only inventory. No independent live acceptance or exhaustive code closure asserted."
+          "ci_status": "pass",
+          "scope": "Offline revision-bound commands, category roundtrip, name validation, network isolation and decoder, isolated recovery, exact-head gate and read-only inventory. No independent live acceptance or exhaustive code closure asserted.",
+          "verified_pr": {
+            "head": "397c544fe0ce142365506123b2ecdb55aea2acee",
+            "merge": "2034ad3f568427eca694f3de33d15ce69c6d212d",
+            "offline_ci": 48273970345,
+            "security_gate": 48273970906,
+            "conclusion": "success",
+            "scope": "Verified bounded offline tests only; production and exhaustive acceptance pending"
+          }
         }
       },
       {
@@ -3172,8 +3236,16 @@
           "base": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
           "test": "v2/test_final_independent_acceptance.py",
           "test_commit": "a40c9c377c55f74ec01acfb5359a2b321c3bca2b",
-          "ci_status": "pending",
-          "scope": "Offline revision-bound commands, category roundtrip, name validation, network isolation and decoder, isolated recovery, exact-head gate and read-only inventory. No independent live acceptance or exhaustive code closure asserted."
+          "ci_status": "pass",
+          "scope": "Offline revision-bound commands, category roundtrip, name validation, network isolation and decoder, isolated recovery, exact-head gate and read-only inventory. No independent live acceptance or exhaustive code closure asserted.",
+          "verified_pr": {
+            "head": "397c544fe0ce142365506123b2ecdb55aea2acee",
+            "merge": "2034ad3f568427eca694f3de33d15ce69c6d212d",
+            "offline_ci": 48273970345,
+            "security_gate": 48273970906,
+            "conclusion": "success",
+            "scope": "Verified bounded offline tests only; production and exhaustive acceptance pending"
+          }
         }
       },
       {
@@ -3227,8 +3299,16 @@
           "base": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
           "test": "v2/test_final_independent_acceptance.py",
           "test_commit": "a40c9c377c55f74ec01acfb5359a2b321c3bca2b",
-          "ci_status": "pending",
-          "scope": "Offline revision-bound commands, category roundtrip, name validation, network isolation and decoder, isolated recovery, exact-head gate and read-only inventory. No independent live acceptance or exhaustive code closure asserted."
+          "ci_status": "pass",
+          "scope": "Offline revision-bound commands, category roundtrip, name validation, network isolation and decoder, isolated recovery, exact-head gate and read-only inventory. No independent live acceptance or exhaustive code closure asserted.",
+          "verified_pr": {
+            "head": "397c544fe0ce142365506123b2ecdb55aea2acee",
+            "merge": "2034ad3f568427eca694f3de33d15ce69c6d212d",
+            "offline_ci": 48273970345,
+            "security_gate": 48273970906,
+            "conclusion": "success",
+            "scope": "Verified bounded offline tests only; production and exhaustive acceptance pending"
+          }
         }
       },
       {
@@ -3282,8 +3362,16 @@
           "base": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
           "test": "v2/test_final_independent_acceptance.py",
           "test_commit": "a40c9c377c55f74ec01acfb5359a2b321c3bca2b",
-          "ci_status": "pending",
-          "scope": "Offline revision-bound commands, category roundtrip, name validation, network isolation and decoder, isolated recovery, exact-head gate and read-only inventory. No independent live acceptance or exhaustive code closure asserted."
+          "ci_status": "pass",
+          "scope": "Offline revision-bound commands, category roundtrip, name validation, network isolation and decoder, isolated recovery, exact-head gate and read-only inventory. No independent live acceptance or exhaustive code closure asserted.",
+          "verified_pr": {
+            "head": "397c544fe0ce142365506123b2ecdb55aea2acee",
+            "merge": "2034ad3f568427eca694f3de33d15ce69c6d212d",
+            "offline_ci": 48273970345,
+            "security_gate": 48273970906,
+            "conclusion": "success",
+            "scope": "Verified bounded offline tests only; production and exhaustive acceptance pending"
+          }
         }
       },
       {
@@ -3352,8 +3440,16 @@
           "base": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
           "test": "v2/test_final_independent_acceptance.py",
           "test_commit": "a40c9c377c55f74ec01acfb5359a2b321c3bca2b",
-          "ci_status": "pending",
-          "scope": "Offline revision-bound commands, category roundtrip, name validation, network isolation and decoder, isolated recovery, exact-head gate and read-only inventory. No independent live acceptance or exhaustive code closure asserted."
+          "ci_status": "pass",
+          "scope": "Offline revision-bound commands, category roundtrip, name validation, network isolation and decoder, isolated recovery, exact-head gate and read-only inventory. No independent live acceptance or exhaustive code closure asserted.",
+          "verified_pr": {
+            "head": "397c544fe0ce142365506123b2ecdb55aea2acee",
+            "merge": "2034ad3f568427eca694f3de33d15ce69c6d212d",
+            "offline_ci": 48273970345,
+            "security_gate": 48273970906,
+            "conclusion": "success",
+            "scope": "Verified bounded offline tests only; production and exhaustive acceptance pending"
+          }
         }
       },
       {
@@ -3433,8 +3529,16 @@
           "base": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
           "test": "v2/test_final_independent_acceptance.py",
           "test_commit": "a40c9c377c55f74ec01acfb5359a2b321c3bca2b",
-          "ci_status": "pending",
-          "scope": "Offline revision-bound commands, category roundtrip, name validation, network isolation and decoder, isolated recovery, exact-head gate and read-only inventory. No independent live acceptance or exhaustive code closure asserted."
+          "ci_status": "pass",
+          "scope": "Offline revision-bound commands, category roundtrip, name validation, network isolation and decoder, isolated recovery, exact-head gate and read-only inventory. No independent live acceptance or exhaustive code closure asserted.",
+          "verified_pr": {
+            "head": "397c544fe0ce142365506123b2ecdb55aea2acee",
+            "merge": "2034ad3f568427eca694f3de33d15ce69c6d212d",
+            "offline_ci": 48273970345,
+            "security_gate": 48273970906,
+            "conclusion": "success",
+            "scope": "Verified bounded offline tests only; production and exhaustive acceptance pending"
+          }
         }
       },
       {
@@ -4696,7 +4800,7 @@
       "base": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
       "test": "v2/test_final_independent_acceptance.py",
       "test_commit": "a40c9c377c55f74ec01acfb5359a2b321c3bca2b",
-      "ci_status": "pending",
+      "ci_status": "pass",
       "scope": "Offline revision-bound commands, category roundtrip, name validation, network isolation and decoder, isolated recovery, exact-head gate and read-only inventory. No independent live acceptance or exhaustive code closure asserted.",
       "items": [
         39,
@@ -4720,7 +4824,29 @@
         "security_gate": 48270712529,
         "conclusion": "success",
         "scope": "Verified PR checks; bounded offline coverage, not full item acceptance"
+      },
+      "verified_pr": {
+        "head": "397c544fe0ce142365506123b2ecdb55aea2acee",
+        "merge": "2034ad3f568427eca694f3de33d15ce69c6d212d",
+        "offline_ci": 48273970345,
+        "security_gate": 48273970906,
+        "conclusion": "success",
+        "scope": "Verified bounded offline tests only; production and exhaustive acceptance pending"
       }
+    },
+    "setup_evidence_reconciliation_20261209": {
+      "base": "eb9f18f7e278ae13829f21ae2a41b9c429492a83",
+      "main_offline_ci": 48299287264,
+      "main_security_gate": 48299287976,
+      "main_parts_build": 48299287236,
+      "verified_offline_reference_items": 32,
+      "production_acceptance_claimed": false,
+      "live_audit_followup": "deferred_by_owner",
+      "previous_devam_blob": "9d87650c787666dab2606711fbee8c015fbebea4",
+      "previous_execution_order_blob": "19f4f94a211628259a0929f6cb6caf5beb46864d",
+      "previous_state_blob": "3fe161fcd2e4606bb485d9b1a5cd603f3fc5e06c",
+      "legacy_warning_preserved": true,
+      "ledger_reconciliation_scope": "Verified existing evidence only; no task closed or acceptance status promoted."
     }
   },
   "section1_880_historical_lock_readback_20261207": {
