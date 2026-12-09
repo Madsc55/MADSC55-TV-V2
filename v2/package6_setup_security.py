@@ -96,6 +96,7 @@ def recover_to_isolated_file(source, destination, secret, receipt):
     raw = decrypt(blob, secret)
     if checksum(raw) != receipt["source_sha256"]:
         raise ValueError("Recovery source mismatch")
+    # Atomic creation deliberately preserves FileExistsError on collision.
     atomic_write(destination, raw)
     if destination.read_bytes() != raw:
         raise ValueError("Recovery readback mismatch")
