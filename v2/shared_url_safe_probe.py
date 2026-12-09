@@ -149,8 +149,10 @@ def decode_bounded_manifest(data, encoding, limit):
     raise SafeFetchError("ENCODING_INVALID")
 
 
-def bounded_get(url, limit=MAX_SAMPLE, timeout=6, *, report_http_status=False, return_final=False):
+def bounded_get(url, limit=MAX_SAMPLE, timeout=6, *, report_http_status=False, return_final=False, retry_profile=False):
     """Pin each hop; redirects are opt-in only within the owner scope."""
+    if retry_profile and not _active_audit.get():
+        raise SafeFetchError("RETRY_SCOPE_REQUIRED")
     current = url
     for hop in range(3):
         scheme, host, port, ip, path = vetted_target(current)
@@ -158,12 +160,13 @@ def bounded_get(url, limit=MAX_SAMPLE, timeout=6, *, report_http_status=False, r
             host, port, ip, timeout
         )
         try:
-            connection.request(
-                "GET", path,
-                headers={"Accept-Encoding": "gzip, deflate" if _active_audit.get() else "identity",
+            headers={"Accept-Encoding": "gzip, deflate" if _active_audit.get() else "identity",
                          "Range": f"bytes=0-{limit - 1}",
                          "User-Agent": ("Mozilla/5.0 (compatible; MADSC55-TV-V2/1.0)" if _owner_scope.get() is not None else "MADSC55-TV-V2-IdentityAudit/1.0")}
-            )
+            if retry_profile:
+                headers.update({"Accept":"*/*","User-Agent":"VLC/3.0.21 LibVLC/3.0.21","Accept-Encoding":"identity"})
+                headers.pop("Range",None)
+            connection.request("GET",path,headers=headers)
             response = connection.getresponse()
             if response.status in (301, 302, 303, 307, 308):
                 if _owner_scope.get() is None:
@@ -180,6 +183,8 @@ def bounded_get(url, limit=MAX_SAMPLE, timeout=6, *, report_http_status=False, r
             if response.status not in (200, 206):
                 if report_http_status and response.status in (404, 410):
                     raise SafeFetchError("HTTP_" + str(response.status))
+                if retry_profile and 400 <= response.status <= 599:
+                    raise SafeFetchError("HTTP_"+str(response.status))
                 raise SafeFetchError("HTTP_UNAVAILABLE")
             encoding=response.getheader("Content-Encoding","identity").strip().lower()
             if encoding!="identity" and (not _active_audit.get() or encoding not in ("gzip","deflate")):
