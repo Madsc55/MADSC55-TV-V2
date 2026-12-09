@@ -8,6 +8,10 @@ from turkic_auto_pipeline import require_owner
 
 def parse_command(text, expected_sha256):
     """Strict Turkish grammar; ambiguous free text must not mutate records."""
+    if not isinstance(text, str) or not isinstance(expected_sha256, str) or not re.fullmatch(r"[a-f0-9]{64}", expected_sha256):
+        raise ValueError("Exact owner command and playlist digest required")
+    if len(text) > 16000 or any(ord(c) < 32 or ord(c) == 127 for c in text):
+        raise ValueError("Unsafe owner command text")
     text = text.strip()
     m = re.fullmatch(r'"([^"\n]+)" kanalını "([^"\n]+)" kategorisinin (başına|sonuna) (taşı|kopyala)', text)
     if not m:
@@ -202,6 +206,11 @@ def bind_exact_selectors(raw,spec):
     if spec["action"] not in {"move","copy","archive","edit","reorder","delete"}:
         return spec
     if spec["action"]=="delete" and "positions" in spec:
+        positions = spec["positions"]
+        if ("channels" in spec or "range" in spec or not isinstance(positions,list)
+                or not 1<=len(positions)<=2500 or any(type(p) is not int or not 1<=p<=len(split_records(raw)[1]) for p in positions)
+                or len(set(positions))!=len(positions)):
+            raise ValueError("Invalid or ambiguous deletion selection")
         return spec
     _,buckets,_=grouped(raw)
     selected=resolve_selectors(buckets,spec)
