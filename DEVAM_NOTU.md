@@ -1881,3 +1881,43 @@ Repo kayıtlarına dayalı madde bazlı inceleme; nihai teknik kabul iddiası yo
 | 60 | Repo içi teknik kabul bekliyor | Independent per-item code and acceptance review; do not assume live-only |
 | 61 | Repo içi teknik kabul bekliyor | Independent file readback and item acceptance; prior exact-head and main CI verified |
 | 62 | Repo içi teknik kabul bekliyor | Three-ledger reconciliation incomplete until all original text is available; independent per-item technical acceptance remains open |
+
+
+## 2026-12-09 — 32 madde tekil çevrimdışı kanıt eşleştirmesi
+
+MAIN 5aec124cf5b6d97411f9701e83bf5cd514dbbde8; PR #1256 head bce3c4199651ab2b61d6fb41db4aa0b75a8848c1: Offline CI 48425723919 ve Production Security Gate 48425723860 PASS. Aşağıdaki test isimleri CI logunda başarılı görüldü. Merge commit için ayrı workflow sonucu bulunmadı. Kapsam sınırlı çevrimdışı kanıttır; nihai teknik kabul veya üretim yetkisi verilmez. 27 dış kabul ve 3 pasif madde değişmedi.
+
+| Madde | Kod | PASS testleri | Sınır |
+|---|---|---|---|
+| 1 | shared_url_identity.normalized_url | test_independent_setup_acceptance.test_pool_and_last_mile_exclusion_matrix | Bounded offline fixture; no production acceptance |
+| 2 | discover.candidate_pool | test_independent_setup_acceptance.test_pool_and_last_mile_exclusion_matrix | Bounded offline fixture; no production acceptance |
+| 3 | package6_setup_security.guarded_inventory_candidates | test_package3_common_engine.test_backup_binding_and_exclusion | Bounded offline fixture; no production acceptance |
+| 4 | package3_common_engine.run_catalogues | test_independent_setup_acceptance.test_pool_and_last_mile_exclusion_matrix | Bounded offline fixture; no production acceptance |
+| 5 | package3_common_engine.run_catalogues | test_independent_setup_acceptance.test_pool_and_last_mile_exclusion_matrix | Bounded offline fixture; no production acceptance |
+| 6 | discover.candidate_pool | test_independent_setup_acceptance.test_pool_and_last_mile_exclusion_matrix | Bounded offline fixture; no production acceptance |
+| 7 | shared_url_identity.normalized_url | test_independent_setup_acceptance.test_pool_and_last_mile_exclusion_matrix | Bounded offline fixture; no production acceptance |
+| 8 | discover.candidate_pool | test_independent_setup_acceptance.test_conflicting_and_ambiguous_metadata_never_enters_ordinary_pool | All engines not exhaustively exercised |
+| 9 | owner_metadata_filter.excluded_metadata | test_independent_setup_acceptance.test_pool_and_last_mile_exclusion_matrix | Bounded offline fixture; no production acceptance |
+| 10 | package6_setup_security.guarded_candidates | test_independent_setup_acceptance.test_pool_and_last_mile_exclusion_matrix | Bounded offline fixture; no production acceptance |
+| 11 | owner_metadata_filter.target_channel | test_independent_setup_acceptance.test_pool_and_last_mile_exclusion_matrix | Full target-country/diaspora matrix not established by cited fixture |
+| 12 | package3_common_engine.run_catalogues | test_independent_setup_acceptance.test_missing_or_corrupt_inputs_before_adapter | All entrypoints not exhaustively proven |
+| 28 | package3_common_engine.run_configured | test_package3_common_engine.test_all_fixed_catalogue_adapters_share_filtered_pool | Fixed catalogue routes only |
+| 31 | package3_common_engine.failure | test_independent_setup_acceptance.test_error_classes_and_source_loss | Bounded offline fixture; no production acceptance |
+| 32 | package3_common_engine.run_catalogues | test_independent_setup_acceptance.test_error_classes_and_source_loss | Bounded offline fixture; no production acceptance |
+| 33 | package3_common_engine.run_catalogues | test_independent_setup_acceptance.test_retry_resume_and_decision_persistence | Bounded offline fixture; no production acceptance |
+| 34 | package3_common_engine.production_snapshot | test_package3_common_engine.test_production_entrypoint_stops_on_hold_before_inputs | Hold tested; full snapshot execution not established |
+| 35 | package3_common_engine.load_decisions | test_independent_setup_acceptance.test_retry_resume_and_decision_persistence | Bounded offline fixture; no production acceptance |
+| 36 | package3_common_engine.prepare_owner_publication | test_block3_publish_transaction.test_isolated_publication_filters_and_exact_gate | Fixture publication only; production hold retained |
+| 39 | block2_owner_integration.parse_command | test_owner_physical_pr.test_verified_url_edit_cannot_reuse_another_record_address; test_package_a_transaction.test_owner_metadata_add_category_and_restore; test_package_a_transaction.test_owner_range_reorder_and_removal | Bounded offline fixture; no production acceptance |
+| 40 | block2_owner_integration.parse_command | test_package_a_transaction.test_owner_metadata_add_category_and_restore; test_package_a_transaction.test_explicit_turkish_category_order | Bounded offline fixture; no production acceptance |
+| 41 | block2_category_archive.transform | test_final_independent_acceptance.test_category_roundtrip_and_unrelated_mutation_rejection | Bounded offline fixture; no production acceptance |
+| 42 | block2_owner_integration.bind_exact_selectors | test_final_independent_acceptance.test_owner_revision_range_and_confirmation; test_final_independent_acceptance.test_strict_owner_text_and_delete_selection | Bounded offline fixture; no production acceptance |
+| 43 | package4_owner_metadata.prepare_bound_chat_command | test_final_independent_acceptance.test_owner_revision_range_and_confirmation; test_owner_physical_pr.test_check_only_and_rejected_preflight_never_write_to_github | Mock confirmation and preflight; actual chat execution not proven |
+| 45 | package4_owner_metadata.clean_new_name | test_final_independent_acceptance.test_name_normalization | Bounded offline fixture; no production acceptance |
+| 56 | package6_setup_security.guarded_inventory_candidates | test_independent_setup_acceptance.test_pool_and_last_mile_exclusion_matrix | Bounded offline fixture; no production acceptance |
+| 57 | safe_dash_review.decode_track | test_final_independent_acceptance.test_network_isolation_and_decoder_boundary; test_package6_setup_security.test_unreviewed_dash_stops_before_read | Bounded decoder and selected route tests, not exhaustive network isolation |
+| 58 | package6_setup_security.guarded_candidates | test_package6_setup_security.test_candidate_archive_and_duplicate_guard; test_block3_publish_transaction.test_missing_archive_stops_before_proposal_or_connector | Bounded offline fixture; no production acceptance |
+| 59 | package6_setup_security.recover_to_isolated_file | test_final_independent_acceptance.test_recovery_integrity_and_exact_head_gate | Bounded offline fixture; no production acceptance |
+| 60 | package6_setup_security.playlist_integrity | test_final_independent_acceptance.test_readonly_playlist_and_task_scope | Bounded offline fixture; no production acceptance |
+| 61 | package6_setup_security.exact_head_checks | test_final_independent_acceptance.test_recovery_integrity_and_exact_head_gate; test_package6_setup_security.test_bundle_rejects_invalid_authorization_on_readback | PR-head checks verified; merge-commit workflow inventory empty |
+| 62 | package6_setup_security.review_closure_evidence | test_package6_setup_security.test_missing_closure_evidence | Three-ledger individual full closure not yet established |
