@@ -79,7 +79,7 @@ def get_local_ffmpeg():
     return None
 
 
-def decode_url(url, *, follow_manifest_redirect=False):
+def decode_url(url, *, follow_manifest_redirect=False, observe_sample=None):
     try:
         data = sample_transport_stream(
             url, fetch=lambda target, size: bounded_get(
@@ -119,8 +119,14 @@ def decode_url(url, *, follow_manifest_redirect=False):
         audio = bool(program["audio_pids"]) and decoded_frame(data, "a", executable, program_number=number)
         observations.append(dict(program_number=number, decoded_video=video, decoded_audio=audio,
                                  broadcaster_identity_verified=False, safe_to_remove=False))
+    media = {}
+    if observe_sample is not None:
+        try:
+            media = observe_sample(data, programs, executable)
+        except Exception:
+            media = {"status": "MEDIA_OBSERVATION_FAILED"}
     if len(programs)>1:
-        return dict(status="MULTIPROGRAM_REQUIRES_SELECTION",sample_bytes=len(data),
+        return dict(media_observation=media,status="MULTIPROGRAM_REQUIRES_SELECTION",sample_bytes=len(data),
                     decoded_video=False,decoded_audio=False,mpegts_program_count=len(programs),
                     program_observations=observations,program_coverage_complete=len(programs)<=16,
                     broadcaster_identity_verified=False)
@@ -134,6 +140,7 @@ def decode_url(url, *, follow_manifest_redirect=False):
     )
     return {
         "status": status,
+        "media_observation": media,
         "sample_bytes": len(data),
         "decoded_video": video,
         "decoded_audio": audio,
