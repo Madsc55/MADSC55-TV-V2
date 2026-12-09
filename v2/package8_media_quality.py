@@ -158,6 +158,8 @@ def review_stream(row, catalogue, exe, model, history, blocked, *, reviewer=revi
                 "playlist_modified":False,"scheduler_enabled":False}
     captures = []
     program_observations = []
+    program_identities = []
+    alternate_audio = []
     def collect(data, fmt):
         if fmt == "mpegts":
             from v2.shared_url_safe_probe import program_table
@@ -167,7 +169,6 @@ def review_stream(row, catalogue, exe, model, history, blocked, *, reviewer=revi
                 for p in programs[:16]:
                     try:
                         observation=observe_program(data,p["program_number"],exe,model)
-                        observation.pop("branding_text",None)
                         program_observations.append(observation)
                     except Exception:
                         program_observations.append(dict(program_number=p["program_number"],status="PROGRAM_UNVERIFIED"))
@@ -185,14 +186,34 @@ def review_stream(row, catalogue, exe, model, history, blocked, *, reviewer=revi
             subtitles = subtitle(url)
         except Exception:
             subtitles = {"status":"UNVERIFIED"}
+        if urlsplit(url).path.lower().endswith(".m3u8") and not program_observations and row.get("program_number") is None:
+            from v2.stage2_subtitle_rendition import observe_audio_renditions
+            from v2.stage2_unified_runner import language_tracks
+            from shared_url_safe_probe import bounded_get
+            try:
+                alternate_audio=observe_audio_renditions(url,read=lambda u,n,t: bounded_get(u,n,timeout=t),
+                    analyze_audio=lambda data,fmt: language_tracks(data,fmt,exe,model).get("asr",{}))
+            except Exception:
+                alternate_audio=[]
     if program_observations or row.get("program_number") is not None:
+        from v2.mpts_program_evidence import verify_name_logo
+        # Independently supplied publisher evidence must bind the exact service.
+        # URL-only catalogue identity never suffices.
+        publishers=row.get("program_publishers",{})
+        if isinstance(publishers,dict):
+            for n in sorted({p["program_number"] for p in program_observations}):
+                publisher=publishers.get(str(n))
+                if isinstance(publisher,dict):
+                    program_identities.append(verify_name_logo(url,n,program_observations,publisher))
+        for observation in program_observations:
+            observation.pop("branding_text",None)
         return dict(url_sha256=row["url_sha256"],status="REVIEW_REQUIRED",
-                    program_observations=program_observations,archive_eligible=False,
+                    program_observations=program_observations,program_identities=program_identities,archive_eligible=False,
                     quality_label=None,playlist_modified=False,scheduler_enabled=False)
     decision = assess(observed,captures,catalogue,
                       historical_playable=row["url_sha256"] in history)
     return dict(decision, language_observations=language_observations(captures, subtitles),
-                subtitle_status=subtitles.get("status","UNVERIFIED"),
+                subtitle_status=subtitles.get("status","UNVERIFIED"),alternate_audio=alternate_audio,
                 playlist_modified=False, scheduler_enabled=False)
 
 
