@@ -137,3 +137,19 @@ class ProviderRoutingTests(unittest.TestCase):
         self.assertEqual(result["status"],"METADATA_PAGES_PARTIAL")
         self.assertEqual(result["rows"],[])
         self.assertEqual(read.call_count,3)
+
+    def test_permanent_decision_blocks_reviewed_catalogue_alias(self):
+        from v2.shared_url_identity import url_hashes
+        secret="offline-decision-routing"
+        a,b=[encrypt(json.dumps({"schema":schema,"entries":{}}).encode(),secret) for schema in (1,SCHEMA)]
+        main=playlist("https://example.invalid/main")
+        backup=playlist("https://example.invalid/backup")
+        source=playlist("https://EXAMPLE.invalid:443/rejected")
+        read=Mock(return_value=source)
+        decisions={h:"REJECT" for h in url_hashes("https://example.invalid/rejected")}
+        args=dict(deleted=a,dedup=b,secret=secret,env=ENV,state=STATE,cooldowns={},reader=read)
+        self.assertEqual(configured_candidates("github-pages","https://fixture.github.io/list.m3u","TR",main,backup,decisions=decisions,**args),[])
+        read.reset_mock()
+        with self.assertRaises(ValueError):
+            configured_candidates("github-pages","https://fixture.github.io/list.m3u","TR",main,backup,decisions={"bad":"REJECT"},**args)
+        read.assert_not_called()
