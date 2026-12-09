@@ -19,14 +19,14 @@ class ActiveTargetAuditTests(unittest.TestCase):
             record("HABER (2)","https://example.invalid/missing",ident="",country="")])
         probe=Mock(return_value=dict(status="VIDEO_AND_AUDIO_DECODED",decoded_video=True,decoded_audio=True))
         result=audit_active(raw,probe=probe)
-        self.assertEqual(result["selected_records"],7)
-        self.assertEqual(probe.call_count,12)
+        self.assertEqual(result["selected_records"],6)
+        self.assertEqual(probe.call_count,10)
         self.assertEqual(len(result["duplicate_urls"]),1)
         self.assertEqual(len(result["active_tvg_id_collisions"]),1)
         self.assertFalse(result["playlist_modified"])
         self.assertEqual({a.args[0].lower().replace(":443","") for a in probe.call_args_list},
                          {"https://example.invalid/a","https://example.invalid/b","https://example.invalid/us","https://example.invalid/missing",
-                          "https://example.invalid/backup","https://example.invalid/turk"})
+                          "https://example.invalid/backup"})
 
     def test_duplicate_membership_separate(self):
         raw=b"#EXTM3U\n"+b"".join([
@@ -53,7 +53,7 @@ class ActiveTargetAuditTests(unittest.TestCase):
         self.assertEqual(result["scope_results"]["active"]["counts"],{"NOT_WORKING_IN_SAMPLES":1})
         self.assertEqual(result["scope_results"]["backups"]["counts"],{"WORKING_SAMPLE":1})
         self.assertEqual(len(result["working_backup_matches"]),1)
-        self.assertEqual(len(result["working_backup_matches"][0]["alternatives"]),2)
+        self.assertEqual(len(result["working_backup_matches"][0]["alternatives"]),1)
         self.assertFalse(result["working_backup_matches"][0]["automatic_replacement_allowed"])
 
     def test_isolated_trigger(self):
@@ -111,3 +111,26 @@ class MultiprogramAuditTests(unittest.TestCase):
         result=audit_active(raw,probe=probe)
         self.assertEqual(result["scope_results"]["active"]["counts"],{"PROGRAM_UNVERIFIED":1,"NOT_WORKING_IN_SAMPLES":1,"WORKING_SAMPLE":4})
         self.assertFalse(result["results"][0]["records"][0]["automatic_removal_allowed"])
+
+
+class ActiveAuditMediaTests(unittest.TestCase):
+    def test_exact_sample_observations_and_scope(self):
+        from v2.active_audit_media import observe_sample
+        from v2.active_target_tv_audit import attempts
+        measure=Mock(return_value={"width":1920,"height":1080,"fps":25,"video_bitrate":4000000})
+        languages=Mock(return_value={"asr_tracks":[{"detected_language":"tr","language_probability":0.99,"speech_detected":True}],"webvtt_tracks":[]})
+        observation=observe_sample(b"fixture",[],"ffmpeg",None,None,measure=measure,languages=languages)
+        self.assertEqual(observation["sample"]["measurements"]["height"],1080)
+        self.assertTrue(observation["sample"]["speech"]["turkish_speech_observed"])
+        probe=Mock(return_value={"decoded_video":True,"decoded_audio":True,"media_observation":observation})
+        report=attempts("https://example.invalid/a",set(),probe)
+        self.assertEqual(report["attempts"][0]["media_observation"],observation)
+        measure.assert_called_once_with(b"fixture","mpegts")
+
+    def test_global_plan_no_archive_probe(self):
+        raw=b"#EXTM3U\n"+record("HABER (1)","https://example.invalid/a")+record("TÜRK ARŞİVİ (1)","https://example.invalid/b")
+        probe=Mock(return_value={})
+        report=audit_active(raw,probe=probe)
+        self.assertFalse(report["turkish_archive_scanned"])
+        self.assertEqual(report["global_tvg_id_plan"]["group_count"],1)
+        self.assertTrue(all(c.args[0]=="https://example.invalid/a" for c in probe.call_args_list))
