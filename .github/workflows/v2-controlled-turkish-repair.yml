@@ -1,0 +1,53 @@
+name: Controlled Turkish Repair Staging
+on:
+  push:
+    branches: ['owner/active-audit-request']
+    paths: ['v2/tasks/CONTROLLED_TURKISH_REPAIR_REQUEST.json']
+permissions:
+  contents: read
+concurrency:
+  group: controlled-turkish-repair
+  cancel-in-progress: false
+jobs:
+  stage:
+    if: github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && github.triggering_actor == 'Madsc55' && github.event_name == 'push' && github.ref == 'refs/heads/owner/active-audit-request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Validate isolated request
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          test "$(git diff --name-only origin/main HEAD)" = 'v2/tasks/CONTROLLED_TURKISH_REPAIR_REQUEST.json'
+          test "$(git rev-parse HEAD^)" = "$(git rev-parse origin/main)"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r v2/requirements-production-runtime.txt Pillow
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Stage authenticated repair
+        env:
+          V2_CONTROLLED_REPAIR_BUNDLE_B64: ${{ secrets.V2_CONTROLLED_REPAIR_BUNDLE_B64 }}
+          V2_CONTROLLED_REPAIR_SIGNING_KEY_B64: ${{ secrets.V2_CONTROLLED_REPAIR_SIGNING_KEY_B64 }}
+          V2_CONTROLLED_REPAIR_LOCKED_INVENTORY_B64: ${{ secrets.V2_CONTROLLED_REPAIR_LOCKED_INVENTORY_B64 }}
+          DELETED_BROKEN_ARCHIVE_B64: ${{ secrets.DELETED_BROKEN_ARCHIVE_B64 }}
+          DEDUP_ARCHIVE_B64: ${{ secrets.DEDUP_ARCHIVE_B64 }}
+          V2_ARCHIVE_PASSPHRASE: ${{ secrets.V2_ARCHIVE_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          umask 077
+          PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=v2:. python -m v2.controlled_repair_request
+      - name: Verify repository unchanged
+        if: always()
+        run: git diff --exit-code && git diff --cached --exit-code
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: controlled-repair-receipt
+          path: ${{ runner.temp }}/controlled-repair-receipt.json
+          if-no-files-found: error
+          retention-days: 7
