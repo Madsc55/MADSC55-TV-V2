@@ -457,7 +457,13 @@
           "security_gate_run": 48051044915
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "v2_offline_setup_evidence": {
+          "code": "v2/v2_setup_reconciliation.py",
+          "test": "v2/test_v2_setup_reconciliation.py",
+          "status": "authored_not_yet_verified",
+          "scope": "Registry-wide origin rejection; no live source/API acceptance"
+        }
       },
       {
         "id": 14,
@@ -489,7 +495,13 @@
           "security_gate_run": 48051044915
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "v2_offline_setup_evidence": {
+          "code": "v2/v2_setup_reconciliation.py",
+          "test": "v2/test_v2_setup_reconciliation.py",
+          "status": "authored_not_yet_verified",
+          "scope": "Registry-wide origin rejection; no live source/API acceptance"
+        }
       },
       {
         "id": 15,
@@ -521,7 +533,13 @@
           "security_gate_run": 48051044915
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "v2_offline_setup_evidence": {
+          "code": "v2/v2_setup_reconciliation.py",
+          "test": "v2/test_v2_setup_reconciliation.py",
+          "status": "authored_not_yet_verified",
+          "scope": "Registry-wide origin rejection; no live source/API acceptance"
+        }
       },
       {
         "id": 16,
@@ -553,7 +571,13 @@
           "security_gate_run": 48051044915
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "v2_offline_setup_evidence": {
+          "code": "v2/v2_setup_reconciliation.py",
+          "test": "v2/test_v2_setup_reconciliation.py",
+          "status": "authored_not_yet_verified",
+          "scope": "Registry-wide origin rejection; no live source/API acceptance"
+        }
       },
       {
         "id": 17,
@@ -585,7 +609,13 @@
           "security_gate_run": 48051044915
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "v2_offline_setup_evidence": {
+          "code": "v2/v2_setup_reconciliation.py",
+          "test": "v2/test_v2_setup_reconciliation.py",
+          "status": "authored_not_yet_verified",
+          "scope": "Registry-wide origin rejection; no live source/API acceptance"
+        }
       },
       {
         "id": 18,
@@ -617,7 +647,13 @@
           "security_gate_run": 48051044915
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "v2_offline_setup_evidence": {
+          "code": "v2/v2_setup_reconciliation.py",
+          "test": "v2/test_v2_setup_reconciliation.py",
+          "status": "authored_not_yet_verified",
+          "scope": "Registry-wide origin rejection; no live source/API acceptance"
+        }
       },
       {
         "id": 19,
@@ -649,7 +685,13 @@
           "security_gate_run": 48051044915
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "v2_offline_setup_evidence": {
+          "code": "v2/v2_setup_reconciliation.py",
+          "test": "v2/test_v2_setup_reconciliation.py",
+          "status": "authored_not_yet_verified",
+          "scope": "Registry-wide origin rejection; no live source/API acceptance"
+        }
       },
       {
         "id": 20,
@@ -681,7 +723,13 @@
           "security_gate_run": 48051044915
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "v2_offline_setup_evidence": {
+          "code": "v2/v2_setup_reconciliation.py",
+          "test": "v2/test_v2_setup_reconciliation.py",
+          "status": "authored_not_yet_verified",
+          "scope": "Registry-wide origin rejection; no live source/API acceptance"
+        }
       },
       {
         "id": 21,
@@ -713,7 +761,13 @@
           "security_gate_run": 48051044915
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "v2_offline_setup_evidence": {
+          "code": "v2/v2_setup_reconciliation.py",
+          "test": "v2/test_v2_setup_reconciliation.py",
+          "status": "authored_not_yet_verified",
+          "scope": "Registry-wide origin rejection; no live source/API acceptance"
+        }
       },
       {
         "id": 22,
@@ -745,7 +799,13 @@
           "security_gate_run": 48051044915
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "v2_offline_setup_evidence": {
+          "code": "v2/v2_setup_reconciliation.py",
+          "test": "v2/test_v2_setup_reconciliation.py",
+          "status": "authored_not_yet_verified",
+          "scope": "Registry-wide origin rejection; no live source/API acceptance"
+        }
       },
       {
         "id": 23,
@@ -777,7 +837,13 @@
           "security_gate_run": 48051044915
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "v2_offline_setup_evidence": {
+          "code": "v2/v2_setup_reconciliation.py",
+          "test": "v2/test_v2_setup_reconciliation.py",
+          "status": "authored_not_yet_verified",
+          "scope": "Registry-wide origin rejection; no live source/API acceptance"
+        }
       },
       {
         "id": 24,
@@ -809,7 +875,13 @@
           "security_gate_run": 48051044915
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "v2_offline_setup_evidence": {
+          "code": "v2/v2_setup_reconciliation.py",
+          "test": "v2/test_v2_setup_reconciliation.py",
+          "status": "authored_not_yet_verified",
+          "scope": "Registry-wide origin rejection; no live source/API acceptance"
+        }
       },
       {
         "id": 25,
@@ -841,7 +913,13 @@
           "security_gate_run": 48051044915
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "v2_offline_setup_evidence": {
+          "code": "v2/v2_setup_reconciliation.py",
+          "test": "v2/test_v2_setup_reconciliation.py",
+          "status": "authored_not_yet_verified",
+          "scope": "Registry-wide origin rejection; no live source/API acceptance"
+        }
       },
       {
         "id": 26,
@@ -873,7 +951,13 @@
           "security_gate_run": 48051044915
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "v2_offline_setup_evidence": {
+          "code": "v2/v2_setup_reconciliation.py",
+          "test": "v2/test_v2_setup_reconciliation.py",
+          "status": "authored_not_yet_verified",
+          "scope": "Registry-wide origin rejection; no live source/API acceptance"
+        }
       },
       {
         "id": 27,
@@ -905,7 +989,13 @@
           "security_gate_run": 48051044915
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "v2_offline_setup_evidence": {
+          "code": "v2/v2_setup_reconciliation.py",
+          "test": "v2/test_v2_setup_reconciliation.py",
+          "status": "authored_not_yet_verified",
+          "scope": "Registry-wide origin rejection; no live source/API acceptance"
+        }
       },
       {
         "id": 28,
@@ -1553,7 +1643,13 @@
           "security_gate_run": 48056767663
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "v2_offline_setup_evidence": {
+          "code": "v2/v2_setup_reconciliation.py",
+          "test": "v2/test_v2_setup_reconciliation.py",
+          "status": "authored_not_yet_verified",
+          "scope": "Nonempty synthetic encrypted pair restore; real B64/external acceptance separate"
+        }
       },
       {
         "id": 47,
@@ -1585,7 +1681,13 @@
           "security_gate_run": 48056767663
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "v2_offline_setup_evidence": {
+          "code": "v2/v2_setup_reconciliation.py",
+          "test": "v2/test_v2_setup_reconciliation.py",
+          "status": "authored_not_yet_verified",
+          "scope": "Nonempty synthetic encrypted pair restore; real B64/external acceptance separate"
+        }
       },
       {
         "id": 48,
@@ -1725,7 +1827,13 @@
           "security_gate_run": 48056767663
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "v2_offline_setup_evidence": {
+          "code": "v2/v2_setup_reconciliation.py",
+          "test": "v2/test_v2_setup_reconciliation.py",
+          "status": "authored_not_yet_verified",
+          "scope": "Nonempty synthetic encrypted pair restore; real B64/external acceptance separate"
+        }
       },
       {
         "id": 52,
@@ -1757,7 +1865,13 @@
           "security_gate_run": 48056767663
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "v2_offline_setup_evidence": {
+          "code": "v2/v2_setup_reconciliation.py",
+          "test": "v2/test_v2_setup_reconciliation.py",
+          "status": "authored_not_yet_verified",
+          "scope": "Read-only collision proposals and synthetic package tests; real device acceptance separate"
+        }
       },
       {
         "id": 53,
@@ -1799,7 +1913,13 @@
           "scope": "Deterministic alternate identity plan; 75 synthetic groups, not production groups."
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "v2_offline_setup_evidence": {
+          "code": "v2/v2_setup_reconciliation.py",
+          "test": "v2/test_v2_setup_reconciliation.py",
+          "status": "authored_not_yet_verified",
+          "scope": "Read-only collision proposals and synthetic package tests; real device acceptance separate"
+        }
       },
       {
         "id": 54,
@@ -1831,7 +1951,13 @@
           "security_gate_run": 48056767663
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "v2_offline_setup_evidence": {
+          "code": "v2/v2_setup_reconciliation.py",
+          "test": "v2/test_v2_setup_reconciliation.py",
+          "status": "authored_not_yet_verified",
+          "scope": "Read-only collision proposals and synthetic package tests; real device acceptance separate"
+        }
       },
       {
         "id": 55,
@@ -2123,7 +2249,13 @@
           "security_gate_run": 48153416748
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "v2_offline_setup_evidence": {
+          "code": "v2/v2_setup_reconciliation.py",
+          "test": "v2/test_v2_setup_reconciliation.py",
+          "status": "authored_not_yet_verified",
+          "scope": "Known recent exact-head PR evidence; earlier evidence preserved"
+        }
       },
       {
         "id": 63,
@@ -2969,6 +3101,71 @@
       "channel_search_enabled": false,
       "scheduler_enabled": false,
       "notes": "2026-12-09 OWNER: yalnız MADSC55-TV-V2 geçerlidir. Eski Madsc TV ile karşılaştırma, kanıt mutabakatı, kurtarma ve eski sistem kabulü kapsam dışıdır. Mevcut V2 playlist ve arşivler, eski kökenli olsalar bile V2 verisidir; hiçbir kayıt veya mevcut güvenlik engeli silinmez."
+    },
+    "v2_offline_setup_reconciliation_20261209": {
+      "scope": "V2 only",
+      "baseline": "6cd7d8e54408cfa811aed8e690d681e7661f3b43",
+      "verified_prior_pr_checks": [
+        {
+          "pr": 1216,
+          "head": "1665ca06723c39dd63a52d2cf9a4ee7e4bc72599",
+          "merge": "c3a40426b46b9c94eced154d18377c0898f0ee78",
+          "runs": [
+            48206550376,
+            48206550399
+          ]
+        },
+        {
+          "pr": 1217,
+          "head": "1974af953cc40e6c805684f96b080f617f86ffef",
+          "merge": "0909fb0fe6ba5497d71e4d5751b12776b0b34d6c",
+          "runs": [
+            48207297696,
+            48207297649
+          ]
+        },
+        {
+          "pr": 1218,
+          "head": "4314046444607a7e15e90ad435abf4db4478fb4e",
+          "merge": "5d0baef58ec7ee2c8d9b48b0ccaac81737c67609",
+          "runs": [
+            48208090305,
+            48208090307
+          ]
+        },
+        {
+          "pr": 1219,
+          "head": "4fb09009b7a90689f1d3b0287e196477c9d5104d",
+          "merge": "5fe5b5c043d209292f229485685be5d154298f9d",
+          "runs": [
+            48209046717,
+            48209046707
+          ]
+        },
+        {
+          "pr": 1220,
+          "head": "786855debca83036caa5cedf72fb923e989beb44",
+          "merge": "6cd7d8e54408cfa811aed8e690d681e7661f3b43",
+          "runs": [
+            48210491742,
+            48210491844
+          ]
+        }
+      ],
+      "canonical_records": 18435,
+      "canonical_parts": 22,
+      "expected_tvg_id_groups": 61,
+      "actual_group_count_verified": false,
+      "code": "v2/v2_setup_reconciliation.py",
+      "tests": "v2/test_v2_setup_reconciliation.py",
+      "new_tests": "authored_not_yet_verified",
+      "device_verified": false,
+      "external_restore_verified": false,
+      "production_source_acceptance": false,
+      "playlist_modified": false,
+      "channel_search_enabled": false,
+      "scheduler_enabled": false,
+      "epg_cancelled": true
     }
   },
   "section1_880_historical_lock_readback_20261207": {
