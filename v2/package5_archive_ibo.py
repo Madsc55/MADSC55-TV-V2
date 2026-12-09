@@ -18,7 +18,7 @@ def digest(data):
 
 
 def verify_archive(kind, blob, expected_sha, secret):
-    if not isinstance(blob, bytes) or not 0 < len(blob) <= MAX_BYTES or digest(blob) != expected_sha:
+    if not isinstance(expected_sha,str) or not HASH.fullmatch(expected_sha) or not isinstance(blob, bytes) or not 0 < len(blob) <= MAX_BYTES or digest(blob) != expected_sha:
         raise ValueError("Archive digest mismatch")
     if kind == "DELETED_BROKEN_ARCHIVE":
         blocked = exclusion_index(blob, secret, all_records=True)
@@ -153,6 +153,8 @@ def restore_archive_pair(sources, retrieved, expected, destination, secret):
     blobs={}
     for kind in KINDS:
         src,copy=Path(sources[kind]),Path(retrieved[kind])
+        if any(p.is_symlink() for p in (src,copy,*src.parents,*copy.parents)):
+            raise ValueError("Symlinked independent archive input")
         if src.samefile(copy):
             raise ValueError("Independent archive copy required")
         original=_read_regular_bounded(src,MAX_BYTES)
