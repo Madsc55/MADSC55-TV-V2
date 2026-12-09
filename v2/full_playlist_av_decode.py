@@ -32,15 +32,18 @@ WORKERS = 4
 PROCESS_TIMEOUT = 9
 
 
-def decoded_frame(sample, stream_type, executable, runner=subprocess.run):
+def decoded_frame(sample, stream_type, executable, runner=subprocess.run, *, program_number=None):
     """True only after FFmpeg emits a decoded frame checksum from local bytes."""
     assert stream_type in ("v", "a")
+    if program_number is not None and (type(program_number) is not int or not 1 <= program_number <= 65535):
+        raise ValueError("Invalid program selector")
+    selector = "0:" + stream_type + ":0" if program_number is None else f"0:p:{program_number}:{stream_type}:0"
     cmd = [
         executable, "-nostdin", "-hide_banner", "-loglevel", "error",
         "-threads", "1", "-filter_threads", "1",
         "-protocol_whitelist", "pipe",
         "-f", "mpegts", "-i", "pipe:0",
-        "-map", "0:" + stream_type + ":0",
+        "-map", selector,
         "-frames:" + stream_type, "1",
         "-f", "framemd5", "pipe:1",
     ]
@@ -107,6 +110,20 @@ def decode_url(url, *, follow_manifest_redirect=False):
             "broadcaster_identity_verified": False,
             "mpegts_program_count": len(programs)
         }
+    # Each observed program is independently decoded from the same bounded
+    # local sample. Never attribute a different program's successful AV to it.
+    observations = []
+    for program in programs[:16]:
+        number = program["program_number"]
+        video = bool(program["video_pids"]) and decoded_frame(data, "v", executable, program_number=number)
+        audio = bool(program["audio_pids"]) and decoded_frame(data, "a", executable, program_number=number)
+        observations.append(dict(program_number=number, decoded_video=video, decoded_audio=audio,
+                                 broadcaster_identity_verified=False, safe_to_remove=False))
+    if len(programs)>1:
+        return dict(status="MULTIPROGRAM_REQUIRES_SELECTION",sample_bytes=len(data),
+                    decoded_video=False,decoded_audio=False,mpegts_program_count=len(programs),
+                    program_observations=observations,program_coverage_complete=len(programs)<=16,
+                    broadcaster_identity_verified=False)
     video = decoded_frame(data, "v", executable)
     audio = decoded_frame(data, "a", executable)
     status = (
@@ -121,6 +138,8 @@ def decode_url(url, *, follow_manifest_redirect=False):
         "decoded_video": video,
         "decoded_audio": audio,
         "mpegts_program_count": len(programs),
+        "program_observations": observations,
+        "program_coverage_complete": bool(programs),
         "broadcaster_identity_verified": False,
     }
 
