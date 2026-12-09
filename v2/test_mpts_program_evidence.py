@@ -224,3 +224,50 @@ class ProductionWiringTests(unittest.TestCase):
         with patch("v2.stage2_subtitle_rendition.public_asset",return_value=True):
             result=observe_rendition(root,read=lambda u,*a:data[u],classify=lambda _:dict(language="tr",confidence=.99))
         self.assertTrue(result["independent_review"]["subtitle_language_verified"])
+
+
+    def test_owner_program_admission_gate_and_materialization_hold(self):
+        from v2.package_a_transaction import prepare_transaction,materialize_transaction
+        from v2.shared_url_identity import url_hashes
+        raw=b"#EXTM3U\n"+record(101,"TRT 101").replace(b"HABER (5)",b"YEDEKLER (1)")
+        raw+=b'#EXTINF:-1 group-title="A (1)",Fixture\nhttps://example.invalid/other\n'
+        archives={kind:encrypt(json.dumps(dict(schema=schema,entries={})).encode(),SECRET)
+                  for kind,schema in (("deleted",1),("dedup",SCHEMA))}
+        row=dict(url=URL,program_number=102,name="TRT 102",country="TR",tvg_id="102")
+        k=program_key(URL,102)
+        proof=dict(program_key=k,name=row["name"],identity_verified=True,logo_verified=True,
+                   distribution_rights_verified=True,clear_stream_verified=True,independent_av_verified=True,
+                   logo="https://example.invalid/logo.png")
+        spec=dict(authority=OWNER_DIRECT_COMMAND,request="Fixture owner command",action="program_admit",
+                  expected_sha256=checksum(raw),program_proofs={k:proof})
+        backup=b"#EXTM3U\n"+record(108,"TRT 108")
+        with patch("v2.package_a_transaction.mandatory_category_blocks",return_value=url_hashes(URL)):
+            with self.assertRaisesRegex(ValueError,"Protected URL"):
+                prepare_transaction(raw,spec,SECRET,archives,[row],backup_raw=backup)
+        with patch("v2.package_a_transaction.mandatory_category_blocks",return_value=set()),patch("v2.stage1_metadata_refresh.public_asset",return_value=True):
+            result,parts,manifest,updated=prepare_transaction(raw,spec,SECRET,archives,[row],backup_raw=backup)
+        self.assertIn(b"#EXTVLCOPT:program=102",result)
+        self.assertEqual(updated,archives)
+        self.assertEqual(manifest["source_sha256"],checksum(raw))
+        with self.assertRaisesRegex(ValueError,"independent production publication"):
+            materialize_transaction(raw,spec,SECRET,archives,None,[row],backup_raw=backup)
+
+    def test_pinned_local_subtitle_classifier(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from v2.turkish_webvtt_evidence import local_subtitle_classifier,configured_subtitle_classifier
+        with TemporaryDirectory() as tmp:
+            path=Path(tmp)/"fixture.bin"
+            data=b"fixture model"
+            path.write_bytes(data)
+            model=Mock()
+            model.predict.return_value=(["__label__tr"],[.99])
+            loader=Mock(return_value=model)
+            classify=local_subtitle_classifier(path,checksum(data),loader=loader)
+            self.assertEqual(classify("fixture text"),dict(language="tr",confidence=.99))
+            with self.assertRaisesRegex(ValueError,"digest mismatch"):
+                local_subtitle_classifier(path,"0"*64,loader=loader)
+            loader.assert_called_once_with(str(path))
+        self.assertIsNone(configured_subtitle_classifier({}))
+        with self.assertRaises(ValueError):
+            configured_subtitle_classifier({"V2_SUBTITLE_MODEL_PATH":"/fixture"})
