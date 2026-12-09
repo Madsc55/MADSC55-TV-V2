@@ -158,20 +158,20 @@ def prepare_hourly_receipt(report):
             "requires_fresh_av_and_distribution_evidence": True}
 
 
-def configured_adapters(sources):
+def configured_adapters(sources, *, reader=None):
     """Reuse the configured catalogue readers; no new network path is introduced."""
     from v2.package2_connectors import read_catalogue
     def read(source):
         if source.get("connector"):
-            text, _ = read_catalogue(source["connector"], source["url"], cooldowns={}, propagate_errors=True)
+            text, _ = read_catalogue(source["connector"], source["url"], cooldowns={}, reader=reader, propagate_errors=True)
         else:
             raise ValueError("Approved source connector required")
         return text
     return {source["id"]: read for source in validate_sources(sources)}
 
 
-def run_configured(sources, raw, **kwargs):
-    return run_catalogues(sources, configured_adapters(sources), raw, **kwargs)
+def run_configured(sources, raw, *, reader=None, **kwargs):
+    return run_catalogues(sources, configured_adapters(sources, reader=reader), raw, **kwargs)
 
 
 def load_decisions(path, secret):
@@ -181,7 +181,15 @@ def load_decisions(path, secret):
         raise ValueError("Authenticated decision ledger required")
     if path.stat().st_size > MAX_CHECKPOINT_BYTES:
         raise ValueError("Decision ledger too large")
-    doc = json.loads(decrypt(path.read_bytes(), secret))
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("Duplicate decision key")
+            result[key] = value
+        return result
+    doc = json.loads(decrypt(_read_regular_bounded(path, MAX_CHECKPOINT_BYTES), secret),
+                     object_pairs_hook=unique)
     if doc.get("schema") != "MADSC55-COMMON-DECISIONS-1":
         raise ValueError("Decision schema mismatch")
     import re
@@ -245,7 +253,7 @@ def production_snapshot(root, env, *, deleted, dedup, reader=None):
     audit=baseline.get("source_audit")
     if not isinstance(audit,list) or {r.get("source") for r in audit}!={s["id"] for s in sources} or any(r.get("status")!="PARSED_NOT_PLAYBACK_VERIFIED" for r in audit):
         raise ValueError("Complete authenticated source baseline required")
-    adapters=configured_adapters(sources) if reader is None else {s["id"]:reader for s in sources}
+    adapters=configured_adapters(sources, reader=reader)
     report=run_catalogues(sources,adapters,raw,deleted=deleted,dedup=dedup,secret=secret,
                           checkpoint=temp/"common-discovery.enc",decisions=decisions,baseline=baseline,backup_raw=backup)
     if report["status"]!="METADATA_COMPLETE":
