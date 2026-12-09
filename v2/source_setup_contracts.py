@@ -48,6 +48,9 @@ def check_fixed(name,reader):
 def setup_item(item,*,reader=read_fixture,cooldowns=None,clock=None):
     if type(item) is not int or item not in ITEMS:
         raise ValueError("Unknown setup item")
+    if item in {23,24,25,26}:
+        from v2.source_setup_special import setup_special
+        return dict(item=item,results=[setup_special(item)],setup_only=True,full_provider_acceptance=False,channel_search_ran=False,stream_requested=False,playlist_modified=False,archives_modified=False,scheduler_enabled=False,pending_external_configuration=True)
     import time
     clock=clock or time.time
     cooldowns=cooldowns or {}
