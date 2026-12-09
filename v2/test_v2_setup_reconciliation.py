@@ -26,9 +26,12 @@ class V2SetupTests(unittest.TestCase):
         self.assertEqual(len(plan["collisions"]),135)
         from v2.ibo_import_visibility_audit import audit,record_fields
         from v2.playlist_parts_manager import split_records
-        from v2.channel_command_engine import key
+        from v2.channel_command_engine import key,record_url
         from collections import defaultdict
-        self.assertEqual(audit(raw)["cross_category_tvg_id_review"]["groups"],135)
+        review=audit(raw)["cross_category_tvg_id_review"]
+        self.assertEqual(review["groups"],135)
+        self.assertEqual(review["groups_distinct_stream_urls"],61)
+        self.assertEqual(review["groups_same_stream_url"],74)
         records=split_records(raw)[1]
         indexed=defaultdict(list)
         existing=set()
@@ -39,9 +42,14 @@ class V2SetupTests(unittest.TestCase):
             ids=attrs.get(b"tvg-id",[])
             categories=attrs.get(b"group-title",[])
             if len(ids)==len(categories)==1 and ids[0].strip():
-                indexed[ids[0].decode().strip().casefold()].append((pos,key(categories[0].decode())))
-        expected={checksum(ident.encode()):{pos for pos,_ in rows}
-                  for ident,rows in indexed.items() if len({group for _,group in rows})>1}
+                indexed[ids[0].decode().strip().casefold()].append((pos,key(categories[0].decode()),record_url(record)))
+        cross_category={checksum(ident.encode()):rows
+                        for ident,rows in indexed.items() if len({group for _,group,_ in rows})>1}
+        expected={digest:{pos for pos,_,_ in rows} for digest,rows in cross_category.items()}
+        distinct_stream_groups={digest for digest,rows in cross_category.items()
+                                if len({url for _,_,url in rows})>1}
+        self.assertEqual(len(distinct_stream_groups),61)
+        self.assertEqual(len(expected.keys()-distinct_stream_groups),74)
         self.assertEqual(len(expected),135)
         self.assertEqual({g["group_id_sha256"]:{r["position"] for r in g["occurrences"]}
                           for g in plan["collisions"]},expected)
