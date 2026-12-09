@@ -156,6 +156,13 @@ def review_stream(row, catalogue, exe, model, history, blocked, *, reviewer=revi
         return {"url_sha256":row["url_sha256"],"status":"REVIEW_REQUIRED",
                 "dash_observation":observation,"archive_eligible":False,"quality_label":None,
                 "playlist_modified":False,"scheduler_enabled":False}
+    if subtitle_classifier is None:
+        import os
+        from v2.turkish_webvtt_evidence import configured_subtitle_classifier
+        try:
+            subtitle_classifier=configured_subtitle_classifier(os.environ)
+        except (ValueError,OSError,ImportError):
+            subtitle_classifier=None
     captures = []
     program_observations = []
     program_identities = []

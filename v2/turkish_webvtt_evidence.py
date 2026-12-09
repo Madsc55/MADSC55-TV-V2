@@ -116,3 +116,39 @@ def independent_subtitle_review(samples, classify):
             verdicts.append(False)
     return dict(subtitle_language_verified=len(verdicts)>=2 and all(verdicts),
                 independent_text_samples=len(verdicts),publication_authorized=False)
+
+
+def local_subtitle_classifier(model_path, expected_sha256, *, loader=None):
+    """Load an independently provisioned fastText language model; never download.
+    A pinned local model and installed runtime are deployment prerequisites.
+    """
+    import hashlib
+    from pathlib import Path
+    from v2.secure_archive import _read_regular_bounded
+    path=Path(model_path)
+    if not path.is_absolute() or any(p.is_symlink() for p in (path,*path.parents)):
+        raise ValueError("Unsafe local language model path")
+    if not isinstance(expected_sha256,str) or not re.fullmatch(r"[a-f0-9]{64}",expected_sha256):
+        raise ValueError("Pinned language model digest required")
+    if hashlib.sha256(_read_regular_bounded(path,256*1024*1024)).hexdigest()!=expected_sha256:
+        raise ValueError("Language model digest mismatch")
+    if loader is None:
+        import fasttext
+        loader=fasttext.load_model
+    model=loader(str(path))
+    def classify(text):
+        labels,probabilities=model.predict(" ".join(text.split())[:4096],k=1)
+        if len(labels)!=1 or len(probabilities)!=1 or not labels[0].startswith("__label__"):
+            raise ValueError("Invalid language model prediction")
+        return {"language":labels[0][9:],"confidence":float(probabilities[0])}
+    return classify
+
+
+def configured_subtitle_classifier(env):
+    path=env.get("V2_SUBTITLE_MODEL_PATH")
+    digest=env.get("V2_SUBTITLE_MODEL_SHA256")
+    if not path and not digest:
+        return None
+    if not path or not digest:
+        raise ValueError("Incomplete subtitle model configuration")
+    return local_subtitle_classifier(path,digest)

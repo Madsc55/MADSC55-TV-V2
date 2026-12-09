@@ -160,6 +160,19 @@ def prepare_transaction(raw, spec, secret, archives, candidates=None, *, locked_
         raise ValueError("Stale owner request")
     archives = dict(archives or {})
     action = spec["action"]
+    if action == "program_admit":
+        from v2.mpts_program_evidence import prepare_program_admission, program_key
+        from v2.shared_url_identity import url_hashes
+        blocked=mandatory_category_blocks(locked_inventory)
+        rows=list(candidates or ())
+        proofs=spec.get("program_proofs")
+        if not isinstance(proofs,dict):
+            raise ValueError("Independent program proofs required")
+        if any(url_hashes(row.get("url")) & blocked for row in rows):
+            raise ValueError("Protected URL")
+        scoped=prepare_program_admission(raw,backup_raw,rows,proofs,archives,secret,spec)
+        validate_program_parts(raw,scoped["result"],scoped["parts"],scoped["manifest"])
+        return scoped["result"],scoped["parts"],scoped["manifest"],archives
     if action == "program_archive":
         # Explicit owner command, both authenticated ledgers and exact occurrence.
         from v2.mpts_program_evidence import prepare_scoped_archive, program_key, record_program
@@ -185,6 +198,7 @@ def prepare_transaction(raw, spec, secret, archives, candidates=None, *, locked_
             raise ValueError("Independent program proof required")
         scoped=prepare_scoped_archive(raw,spec,proofs[0],archives,secret)
         # This is proposal material only. Preserve the existing publication gate.
+        validate_program_parts(raw,scoped["result"],scoped["parts"],scoped["manifest"])
         return scoped["result"],scoped["parts"],scoped["manifest"],scoped["archives"]
     manual = action in MANUAL_ACTIONS
     if manual:
@@ -249,7 +263,24 @@ def prepare_transaction(raw, spec, secret, archives, candidates=None, *, locked_
         authenticated_blocks(updated["deleted"],updated["dedup"],secret)
     return result,parts,manifest,updated
 
+def validate_program_parts(raw,result,parts,manifest):
+    from v2.playlist_parts_manager import category
+    if manifest["source_sha256"]!=checksum(raw):
+        raise ValueError("Unbound program proposal")
+    entries=manifest["entries"]
+    if len(entries)!=len(parts) or set(parts)!={e["file"] for e in entries}:
+        raise ValueError("Unexpected program parts")
+    if any(checksum(parts[e["file"]])!=e["sha256"] for e in entries):
+        raise ValueError("Program part digest mismatch")
+    if bytes.fromhex(manifest["header_hex"])+b"".join(parts[e["file"]] for e in entries)!=result:
+        raise ValueError("Program reconstruction mismatch")
+    if [r for r in split_records(raw)[1] if protected_group(category(r))]!=[r for r in split_records(result)[1] if protected_group(category(r))]:
+        raise ValueError("Protected program records changed")
+
+
 def materialize_transaction(raw,spec,secret,archives,output,candidates=None, *, locked_inventory=None, backup_raw=None):
+    if spec.get("action") in {"program_admit","program_archive"}:
+        raise ValueError("Program proposals require independent production publication authorization")
     result,parts,manifest,updated=prepare_transaction(raw,spec,secret,archives,candidates,locked_inventory=locked_inventory,backup_raw=backup_raw)
     from foreign_archive_apply import materialize
     output=Path(output)

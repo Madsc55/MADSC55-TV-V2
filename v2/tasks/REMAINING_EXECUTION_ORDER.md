@@ -960,3 +960,8 @@ Mevcut kod korunarak geçersiz adın logo isteğinden önce reddi, sıra/aralık
 ## 2026-12-09 — V2 son çevrimdışı entegrasyon paketi
 
 #1223 MAIN `1ed10cb33e1fbf01469b0fd5a812e1f5f6f6f5ba`; Offline CI 48213502649 ve Security Gate 48213502619 PASS. MPTS ayrı program ekleme önerisi, iki arşiv ve YEDEKLER koruması, ayrı altyazı sınıflandırıcı bağlantısı ve normalleştirilmiş farklı URL grup sayısı eklendi. Yeni fixture testleri CI bekliyor. Gerçek anahtar, cihaz, yayıncı kanıtı, üretim gate bağlantısı ve bağımsız sınıflandırıcı dağıtımı ayrı; bütün maddelerin teknik kabulü iddia edilmez. 37/49/55/63–89 kilitli/askıda/kapsam dışı; playlist ve arşiv değişmez.
+
+
+## 2026-12-09 — Final V2 guard reconciliation
+
+#1223 and #1224 merged with both exact-head checks PASS (48213502649/48213502619 and 48263280198/48263280220). 62 items reconciled: 55 excluded; 37/49 suspended; 59 active. External/independent evidence categories in state.json: 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 29, 30, 38, 44, 46, 47, 48, 50, 51, 52, 53, 54. Independent code/evidence review: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 28, 31, 32, 33, 34, 35, 36, 39, 40, 41, 42, 43, 45, 56, 57, 58, 59, 60, 61, 62. 0/59 canonical technical acceptance statuses completed, not an implementation progress metric. New OWNER program admission preflight validates mandatory exclusion and reconstructed parts; materialization stays blocked pending independent production authorization. Pinned local fastText classifier connected to media review, actual model/runtime provisioning separate. New CI pending. No live execution, playlist/archive change or scheduler activation.
