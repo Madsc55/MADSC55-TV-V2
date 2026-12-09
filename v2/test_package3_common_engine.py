@@ -5,7 +5,7 @@ from urllib.error import HTTPError, URLError
 import socket
 import json
 from unittest.mock import patch
-from v2.package3_common_engine import run_catalogues, failure, prepare_hourly_receipt, load_decisions
+from v2.package3_common_engine import run_catalogues, failure, load_decisions
 from v2.secure_archive import encrypt
 from v2.dedup_archive import SCHEMA
 from v2.shared_url_identity import url_hashes
@@ -42,7 +42,9 @@ class CommonEngineTests(unittest.TestCase):
         self.assertEqual(result["status"], "METADATA_COMPLETE")
         self.assertEqual(self.run_engine(adapters)["status"], "METADATA_COMPLETE")
         self.assertEqual(calls, ["a", "b"])
-        self.assertFalse(prepare_hourly_receipt(result)["scheduler_enabled"])
+        self.assertFalse(result["scheduler_enabled"])
+        from v2 import package3_common_engine
+        self.assertFalse(hasattr(package3_common_engine, "prepare_" + "hourly_receipt"))
 
     def test_empty_main_before_io(self):
         with self.assertRaises(ValueError):
