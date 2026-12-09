@@ -52,6 +52,38 @@ class FinalIndependentAcceptance(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify_category_delta(reduced, recovered.replace(b"Three", b"Wrong"), restore, secret, archive, updated)
 
+    def test_strict_owner_text_and_delete_selection(self):
+        digest = checksum(RAW)
+        text = '"A" kategorisinin 1. sırasındaki kanalı sil'
+        for bad in (None, "", "0"*63, "G"*64):
+            with self.assertRaises(ValueError):
+                parse_command(text, bad)
+        for bad in (text+"\n", text+"\x00", "x"*16001):
+            with self.assertRaises(ValueError):
+                parse_command(bad, digest)
+        spec = parse_command(text,digest)
+        direct = dict(spec)
+        del direct["channels"]
+        for positions in ([True], [0], [5], [1,1], [], [1]*2501):
+            with self.assertRaises(ValueError):
+                bind_exact_selectors(RAW,dict(direct,positions=positions))
+        with self.assertRaises(ValueError):
+            bind_exact_selectors(RAW,dict(spec,positions=[1]))
+        self.assertEqual(bind_exact_selectors(RAW,dict(direct,positions=[1]))["positions"],[1])
+
+    def test_category_archive_malformed_identity_rejected(self):
+        from v2.secure_archive import encrypt, decrypt
+        secret = "independent-category-fixture"
+        hide = parse_command('"A" kategorisini gizle',checksum(RAW))
+        reduced,_,_,archive = transform(RAW,hide,secret)
+        doc = json.loads(decrypt(archive,secret))
+        entry = next(iter(doc["categories"].values()))
+        entry["label"] = "Unrelated"
+        bad = encrypt(json.dumps(doc).encode(),secret)
+        restore = parse_command('"A" kategorisini geri yükle',checksum(reduced))
+        with self.assertRaises(ValueError):
+            transform(reduced,restore,secret,bad)
+
     def test_name_normalization(self):
         for name, expected in (("  izmir   ışık  ", "İZMİR IŞIK"), ("kanal 7", "KANAL 7")):
             self.assertEqual(clean_new_name(name), expected)
@@ -84,6 +116,9 @@ class FinalIndependentAcceptance(unittest.TestCase):
             self.assertFalse(dst.exists())
             recover_to_isolated_file(src, dst, secret, receipt)
             self.assertEqual(dst.read_bytes(), RAW)
+            with self.assertRaisesRegex(ValueError,"already exists"):
+                recover_to_isolated_file(src,dst,secret,receipt)
+            self.assertEqual(dst.read_bytes(),RAW)
         head = "a"*40
         runs = [dict(name=n, head_sha=head, status="completed", conclusion="success")
                 for n in ("Offline CI", "V2 Main Production Security Gate")]
