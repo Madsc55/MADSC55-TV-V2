@@ -23,7 +23,7 @@ def eligible(record):
         return None
     return rows[0]
 
-def execute(raw,state,env,request,*,blocked,authenticate,logo_registry,read_logo,staging):
+def execute(raw,state,env,request,*,blocked,authenticate,logo_registry,read_logo,staging,probe=None):
     require_manual(env,state)
     plan=state["owner_system_first_plan_20261208"]
     if env.get("GITHUB_EVENT_NAME")!="workflow_dispatch" or plan.get("repair_publication_enabled") is not False or plan.get("existing_turkish_repair_enabled") is not True:
@@ -70,6 +70,12 @@ def execute(raw,state,env,request,*,blocked,authenticate,logo_registry,read_logo
             if url_proposal(new)!=new or urls[backup-1]==urls[i] or counts[urls[backup-1]]!=1:
                 raise ValueError("Ambiguous alternative")
             verify_replacement(row["name"],row["tvg_id"],new,ev,blocked=blocked,trusted_receipt=authenticate)
+            if probe is None:
+                from v2.repair_live_review import review_existing
+                probe=review_existing
+            observed=probe(new,blocked,evidence=ev,authenticate=authenticate)
+            if observed["classification"]!="WORKING" or observed.get("multiprogram") is not False:
+                raise ValueError("Fresh alternative AV evidence required")
             # Replace only the exact stream line, preserving every other byte.
             old=row["url"].encode()
             lines=rec.splitlines(keepends=True)
