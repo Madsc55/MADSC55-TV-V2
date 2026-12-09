@@ -264,6 +264,7 @@ def prepare_transaction(raw, spec, secret, archives, candidates=None, *, locked_
     return result,parts,manifest,updated
 
 def validate_program_parts(raw,result,parts,manifest):
+    from v2.playlist_parts_manager import category
     if manifest["source_sha256"]!=checksum(raw):
         raise ValueError("Unbound program proposal")
     entries=manifest["entries"]
