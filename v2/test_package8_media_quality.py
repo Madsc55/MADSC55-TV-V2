@@ -1,8 +1,30 @@
 import unittest
 from unittest.mock import patch
-from v2.package8_media_quality import assess, relay_readiness, review_stream
+from v2.package8_media_quality import assess, relay_readiness, review_stream, language_observations
 
 class PackageEightTests(unittest.TestCase):
+    def test_language_evidence_keeps_speech_and_subtitles_separate(self):
+        def capture(digest, lang, probability):
+            return dict(capture_status="CAPTURED",sample_sha256=digest*64,
+                asr=dict(speech_detected=True,detected_language=lang,language_probability=probability))
+        tr=capture("a","tur",.95)
+        other=capture("b","en",.91)
+        unknown=capture("c","tr",.3)
+        invalid=capture("d","tr",1.2)
+        subtitles=dict(status="CUES_OBSERVED",segment_sha256="e"*64,
+            cue_count=3,tag_and_text_turkish_hint=True)
+        result=language_observations([tr,tr,other,unknown,invalid],subtitles)
+        self.assertEqual(result["speech_sample_counts"],{"en":1,"tr":1})
+        self.assertTrue(result["turkish_speech_observed"])
+        self.assertTrue(result["mixed_speech_observed"])
+        self.assertEqual(result["turkish_subtitle_cue_hint_samples"],1)
+        self.assertFalse(result["turkish_subtitle_language_verified"])
+        self.assertFalse(result["publication_authorized"])
+        result=language_observations([other],subtitles)
+        self.assertFalse(result["turkish_speech_observed"])
+        self.assertEqual(result["turkish_subtitle_cue_hint_samples"],1)
+        self.assertEqual(language_observations([],dict(subtitles,cue_count=0))["turkish_subtitle_cue_hint_samples"],0)
+
     def test_incomplete_is_never_archive(self):
         row={"url_sha256":"a"*64,"rounds":[]}
         self.assertEqual(assess(row,[],None,historical_playable=False)["status"],"REVIEW_REQUIRED")

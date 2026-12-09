@@ -25,6 +25,53 @@ def number(value):
     return type(value) in (float, int) and math.isfinite(value) and value >= 0
 
 
+def language_observations(captures, rendition=None):
+    """Distinguish decoded speech, subtitle cues and unverified language hints.
+
+    Evidence is observational only: never grants publisher identity, rights,
+    playlist admission or deletion authority. Repeated samples count once.
+    """
+    speech = defaultdict(set)
+    subtitle_samples = set()
+    seen = set()
+    for capture in captures:
+        if not isinstance(capture, dict) or capture.get("capture_status") != "CAPTURED":
+            continue
+        digest = capture.get("sample_sha256")
+        if not isinstance(digest, str) or not HASH.fullmatch(digest) or digest in seen:
+            continue
+        seen.add(digest)
+        asr = capture.get("asr")
+        if isinstance(asr, dict):
+            lang = asr.get("detected_language")
+            probability = asr.get("language_probability")
+            if (isinstance(lang, str) and lang.strip() and
+                    asr.get("speech_detected") is True and number(probability)
+                    and .8 <= probability <= 1):
+                lang = lang.strip().casefold()
+                if lang in TURKISH_LANGUAGES or lang == "tr-tr":
+                    lang = "tr"
+                speech[lang].add(digest)
+        cues = capture.get("webvtt")
+        if isinstance(cues, dict) and type(cues.get("cue_count")) is int and cues["cue_count"] > 0 and cues.get("tag_and_text_turkish_hint") is True:
+            subtitle_samples.add(digest)
+    if isinstance(rendition, dict):
+        digest = rendition.get("segment_sha256")
+        if (isinstance(digest, str) and HASH.fullmatch(digest)
+                and rendition.get("status") == "CUES_OBSERVED"
+                and type(rendition.get("cue_count")) is int and rendition["cue_count"] > 0
+                and rendition.get("tag_and_text_turkish_hint") is True):
+            subtitle_samples.add(digest)
+    return {
+        "speech_sample_counts": {lang: len(samples) for lang, samples in sorted(speech.items())},
+        "turkish_speech_observed": bool(speech.get("tr")),
+        "mixed_speech_observed": len(speech) > 1,
+        "turkish_subtitle_cue_hint_samples": len(subtitle_samples),
+        "turkish_subtitle_language_verified": False,
+        "publication_authorized": False,
+    }
+
+
 def assess(row, captures, catalogue, *, historical_playable):
     """Only independent observations, never a resolution name or declared language."""
     rounds = row.get("rounds", [])
@@ -118,7 +165,8 @@ def review_stream(row, catalogue, exe, model, history, blocked, *, reviewer=revi
             subtitles = {"status":"UNVERIFIED"}
     decision = assess(observed,captures,catalogue,
                       historical_playable=row["url_sha256"] in history)
-    return dict(decision, subtitle_status=subtitles.get("status","UNVERIFIED"),
+    return dict(decision, language_observations=language_observations(captures, subtitles),
+                subtitle_status=subtitles.get("status","UNVERIFIED"),
                 playlist_modified=False, scheduler_enabled=False)
 
 

@@ -2,6 +2,12 @@
 
 2026-12-08 OWNER: önce sistem kurulumu; kanal taşıma, günlük YEDEKLER düzenleme, gerçek kanal araması ve medya testleri durur. Bölüm 2 ayrı açık emir olmadan başlamaz. EPG ve EPG amaçlı TVG-ID iptal. Mevcut playlist ve arşivler değişmez. 89 çalışma kalemi eski 72/60/63/34 numaralarının yerine yeni bir yürütme kırılımıdır, tarihsel kimlikler ve kanıtlar korunur; tamamlanan alt işler tekrarlanmaz. Kaynakların tam canlı kanal kabulü ikinci bölümde; kurulumda nötr kaynak bağlantısı, fixture ve offline test. Mevcut ortak URL'li kayıtlar silinmez; yeni keşifte normalize edilmiş aynı URL yasak. Farklı path/query korunur, fragment yok sayılır. Arşivlerin doğrulanmış tüm URL indeksleri olmadan ekleme yok. Yalnız yetkili açık Türk/Türkî/diaspora TV; radyo/yabancı/DRM yok. İki zorunlu kapı aynı head PASS olmadan merge yok. Yeni cron yok. #905 yalnız gerçek nihai kabul ile kapanır.
 
+## 2026-12-09 — OWNER öncelik güncellemesi
+
+EPG, Google Drive, S3 ve diğer harici bulut yedekleme/geri yükleme işleri **ASKIDA**. Bileşenler silinmez, yeni geliştirme veya çalıştırma yapılmaz. Önceki kaldırma kararı geçersizdir. Harici kabul işleri kurulum önceliğini engellemez; tamamlandı sayılmaz. GitHub silinen/bozuk/mükerrer URL hafızası, yerel arşiv koruması ve mevcut playlist korunur.
+
+Öncelik: yetkili kaynak arama altyapısı, Türkiye/KKTC/Türkî/diaspora TV kimliği, dünya çapında Türkçe ses ve altyazı (yabancı isimli kanallar dahil), bağımsız logo, gerçek AV ve ölçülmüş kalite, ortak URL engeli. Dil ipucu kabul kanıtı değildir. Farklı URL/çözünürlük korunur. Canlı keşif, yeni medya koşuları, saatlik otomasyon ve fiziksel değişiklik kapalı; önceden yetkilendirilmiş salt okunur denetim kesilmez. Bölüm 2 canlı çalıştırma kilidi korunur; çevrimdışı kod/test hazırlığı yapılabilir.
+
 ## Paket 1 — Kesin keşif filtreleri
 
 - [ ] 1. Ortak URL normalizasyonu
