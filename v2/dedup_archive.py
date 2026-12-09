@@ -70,6 +70,12 @@ def analyze(raw, evidence=()):
         e=proof.get(key)
         if quality(e) is not None:
             by_identity[(e["content_identity"],e["region_identity"])].append(pos)
+    # URL-only proof cannot establish identity or death of selected services.
+    from v2.mpts_program_evidence import record_program
+    from v2.channel_command_engine import record_url
+    from v2.shared_url_identity import normalized_url
+    multiplex={normalized_url(record_url(b)) for b in blocks if record_program(b) is not None}
+    protected={i for i,b in enumerate(blocks,1) if normalized_url(record_url(b)) in multiplex}
     groups=[]
     proposals={}
     backup_proposals={}
@@ -88,6 +94,9 @@ def analyze(raw, evidence=()):
             ranked=all(quality(proof.get(rows[p]["url_sha256"])) is not None for p in positions)
             same_identity=ranked and len({(proof[rows[p]["url_sha256"]]["content_identity"],
                                         proof[rows[p]["url_sha256"]]["region_identity"]) for p in positions})==1
+            if protected.intersection(positions):
+                groups.append(group)
+                continue
             if label=="EXACT_URL" and same_identity:
                 keep=min(positions,key=lambda p:(quality(proof[rows[p]["url_sha256"]]),
                          "ARŞİV" in rows[p]["category"].upper() or "YEDEKLER" in rows[p]["category"].upper(),p))
@@ -106,7 +115,7 @@ def analyze(raw, evidence=()):
     from v2.nonforeign_fresh_full import red_eligible
     for pos,row in rows.items():
         e=proof.get(row["url_sha256"],{})
-        if (row["url_sha256"] and e.get("red_eligible") is True
+        if (pos not in protected and row["url_sha256"] and e.get("red_eligible") is True
                 and e.get("historical_playable") is False
                 and e.get("classification")=="CONFIRMED_UNAVAILABLE"
                 and red_eligible(e.get("rounds",[]),False)):
