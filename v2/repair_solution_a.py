@@ -74,3 +74,43 @@ def verify_replacement(old_name, old_id, candidate, evidence, *, blocked, truste
             or evidence.get("multiprogram") is not False or not clear_verified(evidence)):
         raise ValueError("Replacement identity not verified")
     return {"identity_verified":True,"publication_authorized":False}
+
+def approved_headers(root, publisher_origin, *, verified, user_agent="MADSC55-TV-V2/1.0"):
+    """Use only publisher-authorized same-origin metadata, never spoof access."""
+    a,b=urlsplit(root),urlsplit(publisher_origin)
+    if verified is not True or a.scheme!="https" or (a.scheme,a.hostname,a.port)!=(b.scheme,b.hostname,b.port) or b.username or b.password or b.query or b.fragment or b.path not in ("","/"):
+        raise ValueError("Verified same-origin publisher required")
+    if user_agent not in {"MADSC55-TV-V2/1.0","VLC/3.0.21 LibVLC/3.0.21"}:
+        raise ValueError("Unsupported user agent")
+    origin=urlunsplit((b.scheme,b.netloc,"","",""))
+    return {"Referer":origin+"/","Origin":origin,"User-Agent":user_agent}
+
+def prepare_replacement(raw,state,env,position,candidate,evidence,*,blocked,trusted_receipt):
+    """No mutation: exact existing occurrence and all ordinary repair holds."""
+    from v2.active_target_tv_audit import ACTIVE,BACKUP,require_manual
+    from v2.playlist_parts_manager import split_records,category
+    from v2.channel_command_engine import key,record_url
+    from v2.discover import entries,excluded_claim
+    from v2.owner_metadata_filter import excluded_record
+    from v2.mpts_program_evidence import record_program
+    require_manual(env,state)
+    plan=state["owner_system_first_plan_20261208"]
+    if env.get("GITHUB_EVENT_NAME")!="workflow_dispatch" or plan.get("repair_publication_enabled") is not False or plan.get("existing_turkish_repair_enabled") is not True:
+        raise ValueError("Repair hold")
+    records=split_records(raw)[1]
+    if type(position) is not int or not 1<=position<=len(records):
+        raise ValueError("Invalid position")
+    record=records[position-1]
+    if key(category(record)) not in ACTIVE|{BACKUP} or excluded_record(record) or record_program(record) is not None:
+        raise ValueError("Protected record")
+    rows=list(entries(record.decode()))
+    if len(rows)!=1 or excluded_claim(rows[0]) or rows[0].get("country","TR").upper()!="TR":
+        raise ValueError("Invalid existing identity")
+    old=record_url(record)
+    if blocked is None or url_hashes(old)&blocked or sum(normalized_url(record_url(x))==normalized_url(old) for x in records)!=1:
+        raise ValueError("Shared or protected existing URL")
+    if any(normalized_url(record_url(x))==normalized_url(candidate) for x in records):
+        raise ValueError("Existing shared replacement URL")
+    if evidence.get("playlist_sha256")!=checksum(raw) or evidence.get("record_sha256")!=checksum(record):
+        raise ValueError("Stale receipt")
+    return verify_replacement(rows[0]["name"],rows[0]["tvg_id"],candidate,evidence,blocked=blocked,trusted_receipt=trusted_receipt)
