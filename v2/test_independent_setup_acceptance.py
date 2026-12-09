@@ -128,6 +128,18 @@ class IndependentSetupAcceptance(unittest.TestCase):
         self.assertFalse(result["publication_allowed"])
         self.assertFalse(result["scheduler_enabled"])
 
+    def test_temporary_dns_retry_and_invalid_baseline_before_io(self):
+        payload=catalogue((BASE+"new","TR","Fixture TV"))
+        reader=Mock(side_effect=[URLError(socket.gaierror(socket.EAI_AGAIN,"temporary")),payload])
+        self.assertEqual(failure(URLError(socket.gaierror(socket.EAI_AGAIN,"temporary")),100),("DNS",0,True))
+        report=self.engine({"one":reader,"two":Mock(return_value=payload)})
+        self.assertEqual(report["status"],"METADATA_COMPLETE")
+        self.assertEqual(reader.call_count,2)
+        blocked=Mock(side_effect=AssertionError("Unexpected adapter call"))
+        with self.assertRaises(ValueError):
+            self.engine({"one":blocked,"two":blocked},baseline={"source_audit":[{"source":"one","entries":-1}]})
+        blocked.assert_not_called()
+
     def test_error_classes_and_source_loss(self):
         for code in (403,404,503):
             self.assertEqual(failure(HTTPError(BASE,code,"",{},None),100),
