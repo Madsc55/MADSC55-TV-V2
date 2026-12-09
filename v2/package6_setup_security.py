@@ -19,11 +19,19 @@ def exact_head_checks(head, runs):
     if not isinstance(head, str) or not re.fullmatch(r"[a-f0-9]{40}", head):
         raise ValueError("Invalid commit identity")
     selected = {}
+    if not isinstance(runs, (list, tuple)):
+        raise ValueError("Exact-head workflow inventory required")
     for run in runs:
+        if not isinstance(run, dict):
+            raise ValueError("Malformed workflow record")
         name = run.get("name")
         if name not in REQUIRED_CHECKS or run.get("head_sha") != head:
             continue
         order = (run.get("run_number", 0), run.get("run_attempt", 0), run.get("id", 0))
+        if any(type(n) is not int or n < 0 for n in order):
+            raise ValueError("Malformed workflow order")
+        if name in selected and order == selected[name][0] and run != selected[name][1]:
+            raise ValueError("Conflicting workflow result")
         if name not in selected or order > selected[name][0]:
             selected[name] = (order, run)
     return set(selected) == REQUIRED_CHECKS and all(
@@ -72,8 +80,9 @@ def guarded_candidates(rows, existing_urls, *, deleted, dedup, secret):
 
 
 def save_recovery(raw, destination, secret, expected_sha):
-    if checksum(raw) != expected_sha:
-        raise ValueError("Stale recovery source")
+    from v2.secure_archive import MAX_INPUT
+    if not isinstance(raw,bytes) or not 0<len(raw)<=MAX_INPUT or not isinstance(expected_sha,str) or not SHA.fullmatch(expected_sha) or checksum(raw) != expected_sha:
+        raise ValueError("Stale or invalid recovery source")
     path = Path(destination)
     if path.name != "setup-recovery.enc" or any(p.is_symlink() for p in (path, *path.parents)):
         raise ValueError("Unsafe recovery path")
@@ -90,6 +99,10 @@ def recover_to_isolated_file(source, destination, secret, receipt):
     source, destination = Path(source), Path(destination)
     if source.name != "setup-recovery.enc" or destination.name != "setup-recovered.m3u8":
         raise ValueError("Only dedicated isolated recovery paths allowed")
+    if not isinstance(receipt,dict) or any(not isinstance(receipt.get(k),str) or not SHA.fullmatch(receipt[k]) for k in ("source_sha256","recovery_sha256")):
+        raise ValueError("Invalid recovery receipt")
+    if destination.exists():
+        raise FileExistsError("Recovery destination already exists")
     if any(p.is_symlink() for p in (source, destination, *source.parents, *destination.parents)):
         raise ValueError("Symlinked recovery path")
     from v2.secure_archive import _read_regular_bounded, MAX_INPUT
@@ -109,7 +122,7 @@ def recover_to_isolated_file(source, destination, secret, receipt):
 def review_setup(state):
     plan = state["owner_system_first_plan_20261208"]
     rows = plan["items"]
-    if sorted(r["id"] for r in rows) != list(range(1, 90)):
+    if any(type(r.get("id")) is not int for r in rows) or sorted(r["id"] for r in rows) != list(range(1, 90)):
         raise ValueError("Incomplete or duplicate task ledger")
     if any(plan.get(k) is not False for k in ("channel_search_enabled", "channel_transfer_enabled",
                                             "section2_enabled", "scheduler_enabled")):

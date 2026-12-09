@@ -5866,6 +5866,59 @@
       "foreign_categories_excluded": true,
       "requires_authenticated_archives": true,
       "ci": "pending"
+    },
+    "latest_setup_reconciliation_20261209": {
+      "verified_prs": [
+        {
+          "pr": 1251,
+          "merge": "70f302f254139d62a06c6b46963ae7c58ed2abda",
+          "offline_ci": 48415811904,
+          "security_gate": 48415811950
+        },
+        {
+          "pr": 1252,
+          "merge": "32a738828f8e1d46fca40080b50433885e6c973e",
+          "offline_ci": 48416553803,
+          "security_gate": 48416553889
+        },
+        {
+          "pr": 1253,
+          "merge": "1970662e3aeb4b61c9e1ad5a00de00557077fa1d",
+          "offline_ci": 48417982628,
+          "security_gate": 48417982874
+        },
+        {
+          "pr": 1254,
+          "merge": "ed29a80805a732f8c853d5180390fdf9a7921bdf",
+          "offline_ci": 48420462264,
+          "security_gate": 48420462263
+        }
+      ],
+      "conclusion": "success",
+      "archive_pending": [
+        46,
+        47,
+        48,
+        50,
+        51
+      ],
+      "device_pending": [
+        52,
+        53,
+        54
+      ],
+      "inactive": [
+        37,
+        49,
+        55
+      ],
+      "locked_section": [
+        63,
+        89
+      ],
+      "technical_closure": false,
+      "publication_authorized": false,
+      "final_setup_pr_ci": "pending"
     }
   },
   "section1_880_historical_lock_readback_20261207": {

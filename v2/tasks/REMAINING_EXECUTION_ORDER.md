@@ -1030,3 +1030,8 @@ Madde 37 kalıcı olarak iptal; saatlik otomasyon planlama yardımcı fonksiyonu
 ## 2026-12-09 — OWNER: Bağımsız mevcut Türk TV onarım yetkisi
 
 existing_turkish_repair_enabled=true yalnızca mevcut, kesin kayıt SHA ve playlist SHA ile bağlı, bağımsız doğrulanmış TR menşeli açık TV için video/ses/ad/logo onarım niyetini salt okunur hazırlamaya izin verir. repair_publication_enabled=false; canlı yürütücü, yayın taraması, URL değiştirme, yeni kanal ekleme, yabancı kategori müdahalesi, MPTS veya ortak URL işlemi yetkilendirilmedi. Her istek ayrı OWNER bağlamı, doğrulanmış kimlik ve iki şifreli dışlama arşivi ile kilitli envanter gerektirir. Kanal keşfi, taşıma, ikinci aşama, Madde 36 ve saatlik otomasyon kapalı; playlist ve arşivler değişmedi. CI bekliyor.
+
+
+## 2026-12-09 — Sistem kurulum mutabakatı (PR #1251–1254)
+
+#1251–1254 MAIN'e birleşti; her birinin aynı-head Offline CI ve Production Security Gate sonuçları PASS. Kaynak setup sözleşmeleri, ortak motor checkpoint/transport ve OWNER seçim doğrulaması geliştirildi; bu kanıtlar tekil maddelerin nihai kabulü değildir. 46–48,50,51 gerçek şifreli V2 arşiv/karar girdileri; 52–54 gerçek İBO cihaz gözlemleri bekliyor. 49 askıda, 55 kapsam dışı, 37 iptal, 63–89 kilitli. 56–62 için recovery ve exact-head kanıt doğrulama iyileştirmesi önerildi; yeni PR CI ve bağımsız madde kabulü bekliyor. Madde 36 üretim yetkisi kapalı. Kanal keşfi, yayın denetimi ve playlist/arşiv yazma yapılmadı; MPTS kilitleri değişmedi. Üç defterdeki bu kayıt nihai kapanış iddiası değildir.
