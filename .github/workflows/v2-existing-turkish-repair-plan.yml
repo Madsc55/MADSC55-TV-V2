@@ -5,6 +5,7 @@ on:
     paths: ['v2/tasks/EXISTING_TURKISH_REPAIR_REQUEST.json']
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: existing-turkish-repair-plan
   cancel-in-progress: false
@@ -35,6 +36,13 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg
           /usr/bin/ffmpeg -version >/dev/null
+      - name: Download exact prior audit evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: existing-turkish-repair-plan
+          run-id: 48378711733
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/prior-repair
       - name: Produce read-only decoded repair inventory
         run: |
           set -euo pipefail
