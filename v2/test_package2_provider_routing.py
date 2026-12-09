@@ -49,7 +49,7 @@ class ProviderRoutingTests(unittest.TestCase):
         backup=playlist("https://example.invalid/backup")
         source=playlist("https://EXAMPLE.invalid:443/backup")+playlist("https://example.invalid/backup?program=2")
         read=Mock(return_value=source)
-        args=dict(deleted=a,dedup=b,secret=secret,env=ENV,state=STATE,cooldowns={},reader=read)
+        args=dict(deleted=a,dedup=b,secret=secret,env=ENV,state=STATE,cooldowns={},reader=read,decisions={})
         self.assertEqual([x["url"] for x in configured_candidates("github-pages","https://fixture.github.io/list.m3u","TR",main,backup,**args)],["https://example.invalid/backup?program=2"])
         read.reset_mock()
         with self.assertRaises(ValueError):
