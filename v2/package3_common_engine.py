@@ -1,5 +1,6 @@
 """Offline-first common discovery orchestration; never schedules or publishes at import."""
 import hashlib
+import http.client
 import json
 import socket
 import time
@@ -33,6 +34,8 @@ def failure(exc, now):
     cause = exc.reason if isinstance(exc, URLError) else exc
     if isinstance(cause, socket.gaierror):
         return "DNS", 0, cause.errno == socket.EAI_AGAIN
+    if isinstance(cause, http.client.IncompleteRead):
+        return "INCOMPLETE_RESPONSE", 0, True
     if isinstance(cause, TimeoutError):
         return "TIMEOUT", 0, True
     return type(exc).__name__, 0, isinstance(cause, ConnectionError)
@@ -82,14 +85,14 @@ def run_catalogues(sources, adapters, raw, *, deleted, dedup, secret, checkpoint
         raise ValueError("Canonical inventory required")
     parse_inventory(raw.decode("utf-8-sig"))
     parse_inventory(backup_raw.decode("utf-8-sig"))
-    if set(adapters) != {s["id"] for s in sources}:
+    if set(adapters) != {s["id"] for s in sources} or any(not callable(a) for a in adapters.values()):
         raise ValueError("Incomplete adapter inventory")
     path = Path(checkpoint)
     if path.name != "common-discovery.enc" or any(p.is_symlink() for p in (path, *path.parents)):
         raise ValueError("Invalid checkpoint path")
-    binding = digest(json.dumps(sources, sort_keys=True).encode() + raw +
-                     digest(deleted).encode() + digest(dedup).encode() +
-                     digest(backup_raw).encode())
+    binding = digest(json.dumps({"sources": sources, "playlist": digest(raw),
+                                 "deleted": digest(deleted), "dedup": digest(dedup),
+                                 "backup": digest(backup_raw)}, sort_keys=True, separators=(",", ":")).encode())
     rows, cooldowns = {}, {}
     if path.exists():
         if path.stat().st_size > MAX_CHECKPOINT_BYTES:
@@ -97,7 +100,7 @@ def run_catalogues(sources, adapters, raw, *, deleted, dedup, secret, checkpoint
         saved = json.loads(decrypt(_read_regular_bounded(path, MAX_CHECKPOINT_BYTES), secret), object_pairs_hook=unique_checkpoint_keys)
         if not isinstance(saved, dict):
             raise ValueError("Invalid checkpoint document")
-        if saved.get("schema") != SCHEMA or saved.get("binding") != binding:
+        if set(saved) != {"schema", "binding", "rows", "cooldowns"} or saved.get("schema") != SCHEMA or saved.get("binding") != binding:
             raise ValueError("Checkpoint revision mismatch")
         rows, cooldowns = saved["rows"], saved["cooldowns"]
         if not isinstance(rows,dict) or not isinstance(cooldowns,dict) or any(type(v) is not int or v<0 for v in cooldowns.values()):
@@ -111,7 +114,11 @@ def run_catalogues(sources, adapters, raw, *, deleted, dedup, secret, checkpoint
                 or (row["status"]=="FAILED" and not isinstance(row.get("reason"),str))):
             raise ValueError("Invalid checkpoint source record")
         if row["status"]=="OK":
+            if set(row) != {"status","checked_at","text"}:
+                raise ValueError("Unexpected successful checkpoint fields")
             parse_inventory(row["text"])
+        elif set(row) != {"status","checked_at","reason"}:
+            raise ValueError("Unexpected failed checkpoint fields")
     if not isinstance(decisions, dict) or any(not isinstance(k,str) or len(k)!=64 or any(c not in "0123456789abcdef" for c in k) or v!="REJECT" for k,v in decisions.items()):
         raise ValueError("Decision index required")
     # Permanent rejections are never undone by a later successful catalogue fetch.
@@ -138,7 +145,7 @@ def run_catalogues(sources, adapters, raw, *, deleted, dedup, secret, checkpoint
                     text, _ = parse_inventory(adapters[name](source))
                     rows[name] = {"status": "OK", "checked_at": int(clock()), "text": text}
                     break
-                except (OSError, ValueError, TypeError) as exc:
+                except (OSError, ValueError, TypeError, http.client.HTTPException) as exc:
                     text = None
                     reason, until, retry = failure(exc, int(clock()))
                     rows[name] = {"status": "FAILED", "checked_at": int(clock()), "reason": reason}
@@ -163,8 +170,10 @@ def run_catalogues(sources, adapters, raw, *, deleted, dedup, secret, checkpoint
     report = {"source_audit": audit}
     comparison = compare(baseline, report) if baseline is not None else None
     complete = len(loaded) == len(sources) and not (comparison and comparison["findings"])
-    pool, _ = candidate_pool(loaded, raw.decode("utf-8-sig"), scopes, blocked=blocked | rejected,
-                             backup_text=backup_raw.decode("utf-8-sig"))
+    pool = []
+    if complete:
+        pool, _ = candidate_pool(loaded, raw.decode("utf-8-sig"), scopes, blocked=blocked | rejected,
+                                 backup_text=backup_raw.decode("utf-8-sig"))
     return {"status": "METADATA_COMPLETE" if complete else "INCOMPLETE",
             "source_audit": audit, "source_loss_audit": comparison,
             "candidates": pool if complete else [], "publication_allowed": False,
