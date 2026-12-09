@@ -73,7 +73,13 @@
           "security_gate_run": 48048618033
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "common_integration_evidence": {
+          "status": "authored_CI_pending",
+          "code": "v2/package3_common_engine.py",
+          "test": "v2/test_package3_common_engine.py",
+          "scope": "Common pool and isolated publication regression; no claim of exhaustive legacy callable coverage"
+        }
       },
       {
         "id": 2,
@@ -105,7 +111,13 @@
           "security_gate_run": 48048618033
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "common_integration_evidence": {
+          "status": "authored_CI_pending",
+          "code": "v2/package3_common_engine.py",
+          "test": "v2/test_package3_common_engine.py",
+          "scope": "Common pool and isolated publication regression; no claim of exhaustive legacy callable coverage"
+        }
       },
       {
         "id": 3,
@@ -137,7 +149,13 @@
           "security_gate_run": 48048618033
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "common_integration_evidence": {
+          "status": "authored_CI_pending",
+          "code": "v2/package3_common_engine.py",
+          "test": "v2/test_package3_common_engine.py",
+          "scope": "Common pool and isolated publication regression; no claim of exhaustive legacy callable coverage"
+        }
       },
       {
         "id": 4,
@@ -169,7 +187,13 @@
           "security_gate_run": 48048618033
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "common_integration_evidence": {
+          "status": "authored_CI_pending",
+          "code": "v2/package3_common_engine.py",
+          "test": "v2/test_package3_common_engine.py",
+          "scope": "Common pool and isolated publication regression; no claim of exhaustive legacy callable coverage"
+        }
       },
       {
         "id": 5,
@@ -201,7 +225,13 @@
           "security_gate_run": 48048618033
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "common_integration_evidence": {
+          "status": "authored_CI_pending",
+          "code": "v2/package3_common_engine.py",
+          "test": "v2/test_package3_common_engine.py",
+          "scope": "Common pool and isolated publication regression; no claim of exhaustive legacy callable coverage"
+        }
       },
       {
         "id": 6,
@@ -233,7 +263,13 @@
           "security_gate_run": 48048618033
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "common_integration_evidence": {
+          "status": "authored_CI_pending",
+          "code": "v2/package3_common_engine.py",
+          "test": "v2/test_package3_common_engine.py",
+          "scope": "Common pool and isolated publication regression; no claim of exhaustive legacy callable coverage"
+        }
       },
       {
         "id": 7,
@@ -265,7 +301,13 @@
           "security_gate_run": 48048618033
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "common_integration_evidence": {
+          "status": "authored_CI_pending",
+          "code": "v2/package3_common_engine.py",
+          "test": "v2/test_package3_common_engine.py",
+          "scope": "Common pool and isolated publication regression; no claim of exhaustive legacy callable coverage"
+        }
       },
       {
         "id": 8,
@@ -297,7 +339,13 @@
           "security_gate_run": 48048618033
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "common_integration_evidence": {
+          "status": "authored_CI_pending",
+          "code": "v2/package3_common_engine.py",
+          "test": "v2/test_package3_common_engine.py",
+          "scope": "Common pool and isolated publication regression; no claim of exhaustive legacy callable coverage"
+        }
       },
       {
         "id": 9,
@@ -329,7 +377,13 @@
           "security_gate_run": 48048618033
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "common_integration_evidence": {
+          "status": "authored_CI_pending",
+          "code": "v2/package3_common_engine.py",
+          "test": "v2/test_package3_common_engine.py",
+          "scope": "Common pool and isolated publication regression; no claim of exhaustive legacy callable coverage"
+        }
       },
       {
         "id": 10,
@@ -361,7 +415,13 @@
           "security_gate_run": 48048618033
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "common_integration_evidence": {
+          "status": "authored_CI_pending",
+          "code": "v2/package3_common_engine.py",
+          "test": "v2/test_package3_common_engine.py",
+          "scope": "Common pool and isolated publication regression; no claim of exhaustive legacy callable coverage"
+        }
       },
       {
         "id": 11,
@@ -393,7 +453,13 @@
           "security_gate_run": 48048618033
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "common_integration_evidence": {
+          "status": "authored_CI_pending",
+          "code": "v2/package3_common_engine.py",
+          "test": "v2/test_package3_common_engine.py",
+          "scope": "Common pool and isolated publication regression; no claim of exhaustive legacy callable coverage"
+        }
       },
       {
         "id": 12,
@@ -425,7 +491,13 @@
           "security_gate_run": 48048618033
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "common_integration_evidence": {
+          "status": "authored_CI_pending",
+          "code": "v2/package3_common_engine.py",
+          "test": "v2/test_package3_common_engine.py",
+          "scope": "Common pool and isolated publication regression; no claim of exhaustive legacy callable coverage"
+        }
       },
       {
         "id": 13,
@@ -468,6 +540,12 @@
           "test": "v2/test_v2_setup_reconciliation.py",
           "status": "strict_tests_authored_CI_pending",
           "scope": "Exact named registry inventory; injected catalogue response, failure and owner hold contracts; not universal live API implementation"
+        },
+        "common_integration_evidence": {
+          "status": "authored_CI_pending",
+          "code": "v2/package3_common_engine.py",
+          "test": "v2/test_package3_common_engine.py",
+          "scope": "Registry-wide common routing; fixed catalogue fixtures, nonconfigured/retired routes explicit; external credentials and reviewed inputs separate"
         }
       },
       {
@@ -511,6 +589,12 @@
           "test": "v2/test_v2_setup_reconciliation.py",
           "status": "strict_tests_authored_CI_pending",
           "scope": "Exact named registry inventory; injected catalogue response, failure and owner hold contracts; not universal live API implementation"
+        },
+        "common_integration_evidence": {
+          "status": "authored_CI_pending",
+          "code": "v2/package3_common_engine.py",
+          "test": "v2/test_package3_common_engine.py",
+          "scope": "Registry-wide common routing; fixed catalogue fixtures, nonconfigured/retired routes explicit; external credentials and reviewed inputs separate"
         }
       },
       {
@@ -554,6 +638,12 @@
           "test": "v2/test_v2_setup_reconciliation.py",
           "status": "strict_tests_authored_CI_pending",
           "scope": "Exact named registry inventory; injected catalogue response, failure and owner hold contracts; not universal live API implementation"
+        },
+        "common_integration_evidence": {
+          "status": "authored_CI_pending",
+          "code": "v2/package3_common_engine.py",
+          "test": "v2/test_package3_common_engine.py",
+          "scope": "Registry-wide common routing; fixed catalogue fixtures, nonconfigured/retired routes explicit; external credentials and reviewed inputs separate"
         }
       },
       {
@@ -597,6 +687,12 @@
           "test": "v2/test_v2_setup_reconciliation.py",
           "status": "strict_tests_authored_CI_pending",
           "scope": "Exact named registry inventory; injected catalogue response, failure and owner hold contracts; not universal live API implementation"
+        },
+        "common_integration_evidence": {
+          "status": "authored_CI_pending",
+          "code": "v2/package3_common_engine.py",
+          "test": "v2/test_package3_common_engine.py",
+          "scope": "Registry-wide common routing; fixed catalogue fixtures, nonconfigured/retired routes explicit; external credentials and reviewed inputs separate"
         }
       },
       {
@@ -640,6 +736,12 @@
           "test": "v2/test_v2_setup_reconciliation.py",
           "status": "strict_tests_authored_CI_pending",
           "scope": "Exact named registry inventory; injected catalogue response, failure and owner hold contracts; not universal live API implementation"
+        },
+        "common_integration_evidence": {
+          "status": "authored_CI_pending",
+          "code": "v2/package3_common_engine.py",
+          "test": "v2/test_package3_common_engine.py",
+          "scope": "Registry-wide common routing; fixed catalogue fixtures, nonconfigured/retired routes explicit; external credentials and reviewed inputs separate"
         }
       },
       {
@@ -683,6 +785,12 @@
           "test": "v2/test_v2_setup_reconciliation.py",
           "status": "strict_tests_authored_CI_pending",
           "scope": "Exact named registry inventory; injected catalogue response, failure and owner hold contracts; not universal live API implementation"
+        },
+        "common_integration_evidence": {
+          "status": "authored_CI_pending",
+          "code": "v2/package3_common_engine.py",
+          "test": "v2/test_package3_common_engine.py",
+          "scope": "Registry-wide common routing; fixed catalogue fixtures, nonconfigured/retired routes explicit; external credentials and reviewed inputs separate"
         }
       },
       {
@@ -726,6 +834,12 @@
           "test": "v2/test_v2_setup_reconciliation.py",
           "status": "strict_tests_authored_CI_pending",
           "scope": "Exact named registry inventory; injected catalogue response, failure and owner hold contracts; not universal live API implementation"
+        },
+        "common_integration_evidence": {
+          "status": "authored_CI_pending",
+          "code": "v2/package3_common_engine.py",
+          "test": "v2/test_package3_common_engine.py",
+          "scope": "Registry-wide common routing; fixed catalogue fixtures, nonconfigured/retired routes explicit; external credentials and reviewed inputs separate"
         }
       },
       {
@@ -769,6 +883,12 @@
           "test": "v2/test_v2_setup_reconciliation.py",
           "status": "strict_tests_authored_CI_pending",
           "scope": "Exact named registry inventory; injected catalogue response, failure and owner hold contracts; not universal live API implementation"
+        },
+        "common_integration_evidence": {
+          "status": "authored_CI_pending",
+          "code": "v2/package3_common_engine.py",
+          "test": "v2/test_package3_common_engine.py",
+          "scope": "Registry-wide common routing; fixed catalogue fixtures, nonconfigured/retired routes explicit; external credentials and reviewed inputs separate"
         }
       },
       {
@@ -812,6 +932,12 @@
           "test": "v2/test_v2_setup_reconciliation.py",
           "status": "strict_tests_authored_CI_pending",
           "scope": "Exact named registry inventory; injected catalogue response, failure and owner hold contracts; not universal live API implementation"
+        },
+        "common_integration_evidence": {
+          "status": "authored_CI_pending",
+          "code": "v2/package3_common_engine.py",
+          "test": "v2/test_package3_common_engine.py",
+          "scope": "Registry-wide common routing; fixed catalogue fixtures, nonconfigured/retired routes explicit; external credentials and reviewed inputs separate"
         }
       },
       {
@@ -855,6 +981,12 @@
           "test": "v2/test_v2_setup_reconciliation.py",
           "status": "strict_tests_authored_CI_pending",
           "scope": "Exact named registry inventory; injected catalogue response, failure and owner hold contracts; not universal live API implementation"
+        },
+        "common_integration_evidence": {
+          "status": "authored_CI_pending",
+          "code": "v2/package3_common_engine.py",
+          "test": "v2/test_package3_common_engine.py",
+          "scope": "Registry-wide common routing; fixed catalogue fixtures, nonconfigured/retired routes explicit; external credentials and reviewed inputs separate"
         }
       },
       {
@@ -898,6 +1030,12 @@
           "test": "v2/test_v2_setup_reconciliation.py",
           "status": "strict_tests_authored_CI_pending",
           "scope": "Exact named registry inventory; injected catalogue response, failure and owner hold contracts; not universal live API implementation"
+        },
+        "common_integration_evidence": {
+          "status": "authored_CI_pending",
+          "code": "v2/package3_common_engine.py",
+          "test": "v2/test_package3_common_engine.py",
+          "scope": "Registry-wide common routing; fixed catalogue fixtures, nonconfigured/retired routes explicit; external credentials and reviewed inputs separate"
         }
       },
       {
@@ -941,6 +1079,12 @@
           "test": "v2/test_v2_setup_reconciliation.py",
           "status": "strict_tests_authored_CI_pending",
           "scope": "Exact named registry inventory; injected catalogue response, failure and owner hold contracts; not universal live API implementation"
+        },
+        "common_integration_evidence": {
+          "status": "authored_CI_pending",
+          "code": "v2/package3_common_engine.py",
+          "test": "v2/test_package3_common_engine.py",
+          "scope": "Registry-wide common routing; fixed catalogue fixtures, nonconfigured/retired routes explicit; external credentials and reviewed inputs separate"
         }
       },
       {
@@ -984,6 +1128,12 @@
           "test": "v2/test_v2_setup_reconciliation.py",
           "status": "strict_tests_authored_CI_pending",
           "scope": "Exact named registry inventory; injected catalogue response, failure and owner hold contracts; not universal live API implementation"
+        },
+        "common_integration_evidence": {
+          "status": "authored_CI_pending",
+          "code": "v2/package3_common_engine.py",
+          "test": "v2/test_package3_common_engine.py",
+          "scope": "Registry-wide common routing; fixed catalogue fixtures, nonconfigured/retired routes explicit; external credentials and reviewed inputs separate"
         }
       },
       {
@@ -1027,6 +1177,12 @@
           "test": "v2/test_v2_setup_reconciliation.py",
           "status": "strict_tests_authored_CI_pending",
           "scope": "Exact named registry inventory; injected catalogue response, failure and owner hold contracts; not universal live API implementation"
+        },
+        "common_integration_evidence": {
+          "status": "authored_CI_pending",
+          "code": "v2/package3_common_engine.py",
+          "test": "v2/test_package3_common_engine.py",
+          "scope": "Registry-wide common routing; fixed catalogue fixtures, nonconfigured/retired routes explicit; external credentials and reviewed inputs separate"
         }
       },
       {
@@ -1070,6 +1226,12 @@
           "test": "v2/test_v2_setup_reconciliation.py",
           "status": "strict_tests_authored_CI_pending",
           "scope": "Exact named registry inventory; injected catalogue response, failure and owner hold contracts; not universal live API implementation"
+        },
+        "common_integration_evidence": {
+          "status": "authored_CI_pending",
+          "code": "v2/package3_common_engine.py",
+          "test": "v2/test_package3_common_engine.py",
+          "scope": "Registry-wide common routing; fixed catalogue fixtures, nonconfigured/retired routes explicit; external credentials and reviewed inputs separate"
         }
       },
       {
@@ -1102,7 +1264,13 @@
           "security_gate_run": 48052857327
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "common_integration_evidence": {
+          "status": "authored_CI_pending",
+          "code": "v2/package3_common_engine.py",
+          "test": "v2/test_package3_common_engine.py",
+          "scope": "Common metadata snapshot, decision integrity and existing retry/resume contract"
+        }
       },
       {
         "id": 29,
@@ -1134,7 +1302,13 @@
           "security_gate_run": 48052857327
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "common_integration_evidence": {
+          "status": "authored_CI_pending",
+          "code": "v2/package3_common_engine.py",
+          "test": "v2/test_package3_common_engine.py",
+          "scope": "Common metadata snapshot, decision integrity and existing retry/resume contract"
+        }
       },
       {
         "id": 30,
@@ -1166,7 +1340,13 @@
           "security_gate_run": 48052857327
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "common_integration_evidence": {
+          "status": "authored_CI_pending",
+          "code": "v2/package3_common_engine.py",
+          "test": "v2/test_package3_common_engine.py",
+          "scope": "Common metadata snapshot, decision integrity and existing retry/resume contract"
+        }
       },
       {
         "id": 31,
@@ -1198,7 +1378,13 @@
           "security_gate_run": 48052857327
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "common_integration_evidence": {
+          "status": "authored_CI_pending",
+          "code": "v2/package3_common_engine.py",
+          "test": "v2/test_package3_common_engine.py",
+          "scope": "Common metadata snapshot, decision integrity and existing retry/resume contract"
+        }
       },
       {
         "id": 32,
@@ -1230,7 +1416,13 @@
           "security_gate_run": 48052857327
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "common_integration_evidence": {
+          "status": "authored_CI_pending",
+          "code": "v2/package3_common_engine.py",
+          "test": "v2/test_package3_common_engine.py",
+          "scope": "Common metadata snapshot, decision integrity and existing retry/resume contract"
+        }
       },
       {
         "id": 33,
@@ -1262,7 +1454,13 @@
           "security_gate_run": 48052857327
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "common_integration_evidence": {
+          "status": "authored_CI_pending",
+          "code": "v2/package3_common_engine.py",
+          "test": "v2/test_package3_common_engine.py",
+          "scope": "Common metadata snapshot, decision integrity and existing retry/resume contract"
+        }
       },
       {
         "id": 34,
@@ -1294,7 +1492,13 @@
           "security_gate_run": 48052857327
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "common_integration_evidence": {
+          "status": "authored_CI_pending",
+          "code": "v2/package3_common_engine.py",
+          "test": "v2/test_package3_common_engine.py",
+          "scope": "Common metadata snapshot, decision integrity and existing retry/resume contract"
+        }
       },
       {
         "id": 35,
@@ -1326,7 +1530,13 @@
           "security_gate_run": 48052857327
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "common_integration_evidence": {
+          "status": "authored_CI_pending",
+          "code": "v2/package3_common_engine.py",
+          "test": "v2/test_package3_common_engine.py",
+          "scope": "Common metadata snapshot, decision integrity and existing retry/resume contract"
+        }
       },
       {
         "id": 36,
@@ -1358,7 +1568,13 @@
           "security_gate_run": 48052857327
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "common_integration_evidence": {
+          "status": "authored_CI_pending",
+          "code": "v2/package3_common_engine.py",
+          "test": "v2/test_package3_common_engine.py",
+          "scope": "Common metadata snapshot, decision integrity and existing retry/resume contract"
+        }
       },
       {
         "id": 37,
@@ -2123,7 +2339,13 @@
           "security_gate_run": 48153416748
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "common_integration_evidence": {
+          "status": "authored_CI_pending",
+          "code": "v2/package3_common_engine.py",
+          "test": "v2/test_package3_common_engine.py",
+          "scope": "Common pool and isolated publication regression; no claim of exhaustive legacy callable coverage"
+        }
       },
       {
         "id": 57,
@@ -2195,7 +2417,13 @@
           "security_gate_run": 48153416748
         },
         "uretim_kaniti": null,
-        "kabul_kaniti": null
+        "kabul_kaniti": null,
+        "common_integration_evidence": {
+          "status": "authored_CI_pending",
+          "code": "v2/package3_common_engine.py",
+          "test": "v2/test_block3_publish_transaction.py",
+          "scope": "Common pool and isolated publication regression; no claim of exhaustive legacy callable coverage"
+        }
       },
       {
         "id": 59,
@@ -3302,6 +3530,71 @@
         "failed_run": 48212102258,
         "scope": "collision_plan observed cross-category groups; independent coverage retest pending"
       }
+    },
+    "common_filter_adapter_integration_20261209": {
+      "items": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        56,
+        58
+      ],
+      "base": "0f398990e12e2debd3d6138a29f6dd3e3393a71c",
+      "prior_pr": 1222,
+      "prior_head": "7602f38bc52979ee07649bdd3b981f234a486d55",
+      "prior_pass_runs": [
+        48212361806,
+        48212362063
+      ],
+      "code": [
+        "v2/package2_provider_routing.py",
+        "v2/package3_common_engine.py"
+      ],
+      "tests": [
+        "v2/test_package3_common_engine.py",
+        "v2/test_block3_publish_transaction.py"
+      ],
+      "status": "authored_CI_pending",
+      "scope": "All fixed registered catalogue adapters through shared pool; owner-gated metadata routing; explicit unconfigured/retired routes; isolated publication and gate checks; not proof of every historical callable path or live API acceptance",
+      "live_api_acceptance": false,
+      "actual_archive_acceptance": false,
+      "playlist_modified": false,
+      "channel_search_enabled": false,
+      "scheduler_enabled": false,
+      "section2_enabled": false
     }
   },
   "section1_880_historical_lock_readback_20261207": {
