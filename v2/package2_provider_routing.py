@@ -58,6 +58,10 @@ def capability_plan():
             mode="RETIRED"
         elif provider in SEARCH or provider in FORGES or provider in GITLAB or provider in {"youtube","searxng"}:
             mode="SCOPED_API"
+        elif provider in {"gitee","hugging-face","internet-archive"}:
+            mode="PAGINATED_METADATA"
+        elif provider in {"gist","gitlab-snippets"}:
+            mode="REVIEWED_SNIPPET"
         elif provider in DIRECT_ONLY:
             mode="REVIEWED_CATALOGUE_ONLY"
         else:

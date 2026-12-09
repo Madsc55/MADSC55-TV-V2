@@ -158,20 +158,20 @@ def prepare_hourly_receipt(report):
             "requires_fresh_av_and_distribution_evidence": True}
 
 
-def configured_adapters(sources):
+def configured_adapters(sources, *, reader=None):
     """Reuse the configured catalogue readers; no new network path is introduced."""
     from v2.package2_connectors import read_catalogue
     def read(source):
         if source.get("connector"):
-            text, _ = read_catalogue(source["connector"], source["url"], cooldowns={}, propagate_errors=True)
+            text, _ = read_catalogue(source["connector"], source["url"], cooldowns={}, reader=reader, propagate_errors=True)
         else:
             raise ValueError("Approved source connector required")
         return text
     return {source["id"]: read for source in validate_sources(sources)}
 
 
-def run_configured(sources, raw, **kwargs):
-    return run_catalogues(sources, configured_adapters(sources), raw, **kwargs)
+def run_configured(sources, raw, *, reader=None, **kwargs):
+    return run_catalogues(sources, configured_adapters(sources, reader=reader), raw, **kwargs)
 
 
 def load_decisions(path, secret):
@@ -181,7 +181,15 @@ def load_decisions(path, secret):
         raise ValueError("Authenticated decision ledger required")
     if path.stat().st_size > MAX_CHECKPOINT_BYTES:
         raise ValueError("Decision ledger too large")
-    doc = json.loads(decrypt(path.read_bytes(), secret))
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("Duplicate decision key")
+            result[key] = value
+        return result
+    doc = json.loads(decrypt(_read_regular_bounded(path, MAX_CHECKPOINT_BYTES), secret),
+                     object_pairs_hook=unique)
     if doc.get("schema") != "MADSC55-COMMON-DECISIONS-1":
         raise ValueError("Decision schema mismatch")
     import re
@@ -240,12 +248,13 @@ def production_snapshot(root, env, *, deleted, dedup, reader=None):
     backup=_read_regular_bounded(root/BACKUPS.name,MAX_BYTES)
     parse_inventory(raw.decode("utf-8-sig"))
     sources=json.loads((root/"v2/config/sources.json").read_text())["sources"]
+    inventory=reviewed_provider_inventory(sources,env,{})
     baseline_path=temp/"common-source-baseline.enc"
     baseline=json.loads(decrypt(_read_regular_bounded(baseline_path,MAX_CHECKPOINT_BYTES),secret))
     audit=baseline.get("source_audit")
     if not isinstance(audit,list) or {r.get("source") for r in audit}!={s["id"] for s in sources} or any(r.get("status")!="PARSED_NOT_PLAYBACK_VERIFIED" for r in audit):
         raise ValueError("Complete authenticated source baseline required")
-    adapters=configured_adapters(sources) if reader is None else {s["id"]:reader for s in sources}
+    adapters=configured_adapters(sources, reader=reader)
     report=run_catalogues(sources,adapters,raw,deleted=deleted,dedup=dedup,secret=secret,
                           checkpoint=temp/"common-discovery.enc",decisions=decisions,baseline=baseline,backup_raw=backup)
     if report["status"]!="METADATA_COMPLETE":
@@ -253,8 +262,49 @@ def production_snapshot(root, env, *, deleted, dedup, reader=None):
     candidates=[r for r in report["candidates"] if digest(r["url"].encode()) in rights]
     snapshot={"schema":2,"base_sha256":digest(raw),"backup_sha256":digest(backup),
               "deleted_sha256":digest(deleted),"dedup_sha256":digest(dedup),
-              "sources":report["source_audit"],"candidates":candidates,
+              "sources":report["source_audit"],"provider_inventory":inventory,"candidates":candidates,
               "rights_sha256":digest(json.dumps(rights,sort_keys=True).encode()),
               "decision_sha256":digest(json.dumps(decisions,sort_keys=True).encode())}
     atomic_write(temp/"common-candidate-snapshot.enc",encrypt(json.dumps(snapshot,sort_keys=True).encode(),secret))
     return {"status":"METADATA_COMPLETE","candidate_count":len(candidates),"scheduler_enabled":False,"publication_allowed":False}
+
+
+def reviewed_provider_inventory(sources, env, state):
+    """Describe every provider, including unavailable and retired routes.
+    Metadata search results are never implicitly converted to stream URLs.
+    """
+    from v2.package2_provider_routing import capability_plan
+    from v2.package2_connectors import registry
+    plan=capability_plan()
+    configured=validate_sources(sources)
+    result={provider:dict(row,catalogues=[],live_verified=False)
+            for provider,row in plan.items()}
+    for source in configured:
+        provider=source.get("connector")
+        if provider not in result:
+            raise ValueError("Unregistered common source")
+        result[provider]["catalogues"].append(source["id"])
+    for provider,row in result.items():
+        row["catalogue_configured"]=bool(row["catalogues"])
+        row["requires_reviewed_source"]=not row["catalogue_configured"] and row["mode"]!="RETIRED"
+        row["publication_allowed"]=False
+    return result
+
+
+def reviewed_metadata(provider, query_or_identifier, env, state, *, cooldowns, read, clock=time.time):
+    """Route reviewed metadata through the common owner-gated engine.
+    A response is metadata only; a separately approved catalogue is required.
+    """
+    from v2.package7_manual_discovery import require_owner_context
+    from v2.package2_provider_routing import capability_plan,search_metadata,paginated_metadata,reviewed_snippet
+    require_owner_context(env,state)
+    mode=capability_plan()[provider]["mode"]
+    if mode=="REVIEWED_SNIPPET":
+        report=reviewed_snippet(provider,query_or_identifier,env,state,read=read)
+    elif mode=="PAGINATED_METADATA":
+        report=paginated_metadata(provider,query_or_identifier,env,state,cooldowns=cooldowns,read=read,clock=clock)
+    elif mode=="SCOPED_API":
+        report=search_metadata(provider,query_or_identifier,env,state,cooldowns=cooldowns,read=read,clock=clock)
+    else:
+        return {"status":mode,"rows":[],"publication_allowed":False,"channel_acceptance":False}
+    return dict(report,publication_allowed=False,channel_acceptance=False)
