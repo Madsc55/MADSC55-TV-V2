@@ -12,7 +12,7 @@ def transform(raw, spec, secret, previous=None):
         raise ValueError("Stale command or missing archive key")
     header,buckets,labels=grouped(raw)
     doc=json.loads(decrypt(previous,secret)) if previous else {"schema":1,"categories":{}}
-    if doc.get("schema")!=1 or not isinstance(doc.get("categories"),dict):
+    if not isinstance(doc,dict) or doc.get("schema")!=1 or not isinstance(doc.get("categories"),dict):
         raise ValueError("Invalid category archive")
     saved=doc["categories"]
     ident=key(spec["category"])
@@ -34,6 +34,8 @@ def transform(raw, spec, secret, previous=None):
         if ident in buckets or ident not in saved:
             raise ValueError("Unknown or conflicting category")
         entry=saved[ident]
+        if not isinstance(entry,dict) or not isinstance(entry.get("records"),list) or not isinstance(entry.get("label"),str) or key(entry["label"])!=ident:
+            raise ValueError("Invalid archived category identity")
         rows=[base64.b64decode(r,validate=True) for r in entry["records"]]
         if not rows or checksum(b"".join(rows))!=entry["sha256"] or any(key(category(r))!=ident for r in rows):
             raise ValueError("Category archive integrity failure")
@@ -55,6 +57,8 @@ def transform(raw, spec, secret, previous=None):
         raise ValueError("Unsupported category operation")
     # Keep untouched records byte-identical.
     result=header+b"".join(r for rs in buckets.values() for r in rs)
+    if split_records(result) != (header, [r for rs in buckets.values() for r in rs]):
+        raise ValueError("Category operation would merge or split records")
     if len(split_records(result)[1])!=expected:
         raise ValueError("Record count mismatch")
     payload=json.dumps(doc,ensure_ascii=False,sort_keys=True).encode()
