@@ -50,6 +50,19 @@ def approved_instance(provider, env):
         raise ValueError("Invalid reviewed instance origin")
     return "https://"+p.hostname
 
+# Credential policy describes the implemented route, not a claim about provider pricing.
+REQUIRED_KEYS = {
+    "github": ("GITHUB_READ_API_TOKEN",),
+    "gitlab": ("GITLAB_READ_API_TOKEN",),
+    "gitlab-snippets": ("GITLAB_READ_API_TOKEN",),
+    "codeberg": ("CODEBERG_READ_API_TOKEN",),
+    "brave-search": ("BRAVE_SEARCH_API_KEY",),
+    "youtube": ("YOUTUBE_DATA_API_KEY",),
+    "google-custom-search": ("GOOGLE_CUSTOM_SEARCH_API_KEY","GOOGLE_CUSTOM_SEARCH_ENGINE_ID"),
+    "gitee": ("GITEE_READ_API_TOKEN",),
+    **{p:(key,) for p,(_,key) in {**FORGES,**GITLAB}.items()},
+}
+
 def capability_plan():
     """Pure inventory: a configured URL does not imply a functioning search API."""
     result={}
@@ -66,8 +79,13 @@ def capability_plan():
             mode="REVIEWED_CATALOGUE_ONLY"
         else:
             raise ValueError("Unclassified provider")
+        keys=REQUIRED_KEYS.get(provider,())
+        access=("RETIRED" if mode=="RETIRED" else "PRIVATE_CONFIGURATION_REQUIRED" if keys
+                else "REVIEWED_INSTANCE_REQUIRED" if provider in INSTANCE
+                else "APPROVED_CATALOGUE_REQUIRED" if mode=="REVIEWED_CATALOGUE_ONLY"
+                else "PUBLIC_METADATA")
         result[provider]={"item":row["item"],"mode":mode,"instance_required":provider in INSTANCE,
-                          "live_verified":False}
+                          "live_verified":False,"access":access,"required_keys":keys}
     return result
 
 def _json_read(endpoint, params, headers, read):
@@ -319,6 +337,22 @@ def paginated_metadata(provider,query,env,state,*,cooldowns,max_pages=MAX_PAGES,
         elif provider=="hugging-face":
             # Cursor is in Link header; byte-only reader cannot certify continuation.
             break
+        elif kind=="github" or provider=="internet-archive":
+            # Short pages alone do not prove coverage when totals are advertised.
+            total=(doc.get("total_count") if kind=="github"
+                   else doc["response"].get("numFound"))
+            if total is not None:
+                if type(total) is not int or total<0:
+                    raise ValueError("Invalid metadata result total")
+                if page*PAGE_SIZE>=total and len(batch)==max(0,min(PAGE_SIZE,total-(page-1)*PAGE_SIZE)):
+                    complete=True
+                    break
+                if len(batch)<PAGE_SIZE:
+                    break
+            elif len(batch)<PAGE_SIZE:
+                # Legacy fixtures without totals remain bounded metadata only.
+                complete=True
+                break
         elif len(batch)<PAGE_SIZE:
             complete=True
             break
