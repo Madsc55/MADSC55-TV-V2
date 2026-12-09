@@ -14,6 +14,10 @@ Mevcut 89 madde yeniden numaralandırılmaz. Bu zorunlu alt iş 1–7, 12, 38, 5
 
 - [ ] PAT/PMT ile bir URL içindeki farklı programları ve her programın ayrı video/ses PID'lerini tespit et; HLS çözünürlük alternatifleriyle karıştırma.
 - [ ] Program kimliğini bağımsız kanal kimliği kanıtıyla doğrula; URL + program numarası tek başına yayıncı adı kanıtı değildir.
+- [ ] Her programı kendi program seçicisi ve PID kapsamıyla bağımsız çöz: gerçek görüntü/ses, kesinti/donma, ölçülmüş çözünürlük/bitrate/FPS, tüm desteklenen ses seçeneklerinde ASR, altyazı parçalarında gerçek cue ve Türkçe dil incelemesi. Başka programın AV/dil kanıtı bu programa atanmaz. Sınır nedeniyle incelenmeyen parçalar açıkça eksik olarak raporlanır.
+- [ ] Her programın gerçek kanal adını yayıncı/servis metadata, bağımsız marka/OCR ve güvenilir kaynak kimliği ile doğrula; orijinal logo doğrulaması ayrı tutulur. Yayın kesilmişse önceki doğrulanmış program kimliği kullanılabilir, kimlik yoksa silme durur. Türkçe altyazı ses kanıtı değildir.
+- [ ] Program bazlı rapor ve regresyon: aynı URL'de TRT 1 başarısız, A/B/C/D başarılı; her programın adı, AV durumu, ses dilleri, altyazı durumu ve kalite kanıtı ayrı görünür. OWNER yalnız TRT 1'i kaldırırsa A/B/C/D kayıtları, seçicileri ve URL korunur; başarısız test otomatik silme yetkisi vermez. Türkçe ses/altyazı kanıtı olmayan yayın otomatik hedef kabulü almaz.
+
 - [ ] Keşif, mükerrer kontrolü, silme/taşıma ve arşiv indekslerinde doğrulanmış program düzeyindeki kimliği koru. Aynı URL + farklı doğrulanmış programlar mükerrer sayılmaz; belirsiz ortak URL otomatik kabul veya silmeye uygun değildir.
 - [ ] OWNER yalnız TRT 1'i sil dediğinde yalnız doğrulanmış TRT 1 programına bağlı seçili kayıt arşivlenir. Aynı URL'deki A/B/C/D programları ve diğer yetkisiz kayıtlar korunur; ortak URL tümüyle kara listeye alınmaz. Program düzeyinde arşiv engeli kullanılır. Mevcut URL-düzeyindeki arşiv engelleri yetkisiz biçimde gevşetilmez.
 - [ ] Program kimliği, seçici, mevcut arşiv kapsamı veya oynatıcı desteği belirsizse işlem durur; URL düzeyinde toplu silme yapılmaz.
