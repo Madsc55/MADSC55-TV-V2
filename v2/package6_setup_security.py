@@ -35,7 +35,7 @@ def playlist_integrity(root, *, expected_parts=22):
     root = Path(root)
     playlist = root / PLAYLIST.name
     parts = root / "v2/playlists/parts"
-    if any(p.is_symlink() for p in (playlist, parts, parts / "manifest.json", *parts.glob("*.m3u"))):
+    if any(p.is_symlink() for p in (playlist, *playlist.parents, parts, *parts.parents, parts / "manifest.json", *parts.glob("*.m3u"))):
         raise ValueError("Symlinked playlist input")
     from v2.secure_archive import _read_regular_bounded
     receipt_path = root / "v2/ibo_authorized_change.json"
@@ -77,7 +77,10 @@ def save_recovery(raw, destination, secret, expected_sha):
     path = Path(destination)
     if path.name != "setup-recovery.enc" or any(p.is_symlink() for p in (path, *path.parents)):
         raise ValueError("Unsafe recovery path")
-    atomic_write(path, encrypt(raw, secret))
+    blob = encrypt(raw, secret)
+    if decrypt(blob, secret) != raw:
+        raise ValueError("Recovery roundtrip mismatch before write")
+    atomic_write(path, blob)
     if decrypt(path.read_bytes(), secret) != raw:
         raise ValueError("Recovery roundtrip mismatch")
     return {"source_sha256": expected_sha, "recovery_sha256": checksum(path.read_bytes())}
