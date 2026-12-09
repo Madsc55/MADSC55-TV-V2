@@ -8,6 +8,19 @@ EPG, Google Drive, S3 ve diğer harici bulut yedekleme/geri yükleme işleri **A
 
 Öncelik: yetkili kaynak arama altyapısı, Türkiye/KKTC/Türkî/diaspora TV kimliği, dünya çapında Türkçe ses ve altyazı (yabancı isimli kanallar dahil), bağımsız logo, gerçek AV ve ölçülmüş kalite, ortak URL engeli. Dil ipucu kabul kanıtı değildir. Farklı URL/çözünürlük korunur. Canlı keşif, yeni medya koşuları, saatlik otomasyon ve fiziksel değişiklik kapalı; önceden yetkilendirilmiş salt okunur denetim kesilmez. Bölüm 2 canlı çalıştırma kilidi korunur; çevrimdışı kod/test hazırlığı yapılabilir.
 
+## 2026-12-09 — OWNER öncelikli ortak URL / MPTS koruma işi (AÇIK)
+
+Mevcut 89 madde yeniden numaralandırılmaz. Bu zorunlu alt iş 1–7, 12, 38, 56, 58, 81–83 ile ilişkilidir. Kurulum kodu ve ağsız regresyonları gerçek keşiften önce tamamlanır; canlı ve cihaz kabulü ayrı kalır.
+
+- [ ] PAT/PMT ile bir URL içindeki farklı programları ve her programın ayrı video/ses PID'lerini tespit et; HLS çözünürlük alternatifleriyle karıştırma.
+- [ ] Program kimliğini bağımsız kanal kimliği kanıtıyla doğrula; URL + program numarası tek başına yayıncı adı kanıtı değildir.
+- [ ] Keşif, mükerrer kontrolü, silme/taşıma ve arşiv indekslerinde doğrulanmış program düzeyindeki kimliği koru. Aynı URL + farklı doğrulanmış programlar mükerrer sayılmaz; belirsiz ortak URL otomatik kabul veya silmeye uygun değildir.
+- [ ] OWNER yalnız TRT 1'i sil dediğinde yalnız doğrulanmış TRT 1 programına bağlı seçili kayıt arşivlenir. Aynı URL'deki A/B/C/D programları ve diğer yetkisiz kayıtlar korunur; ortak URL tümüyle kara listeye alınmaz. Program düzeyinde arşiv engeli kullanılır. Mevcut URL-düzeyindeki arşiv engelleri yetkisiz biçimde gevşetilmez.
+- [ ] Program kimliği, seçici, mevcut arşiv kapsamı veya oynatıcı desteği belirsizse işlem durur; URL düzeyinde toplu silme yapılmaz.
+- [ ] Ağsız regresyon: dört programlı ortak URL'de bir programın yetkili kaldırılması diğer üçünü ve URL erişimini korur; tekrar arama yalnız kaldırılan programı engeller; yanlış veya belirsiz seçim fail-closed. İBO Player ayrı program oynatma kabulü gerçek cihazda ayrıca doğrulanır.
+
+Durum: planlanan iş, henüz kod/üretim kabulü tamamlanmadı. Playlist, arşiv, mevcut denetim ve zamanlama değiştirilmez.
+
 ## Paket 1 — Kesin keşif filtreleri
 
 - [ ] 1. Ortak URL normalizasyonu
