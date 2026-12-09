@@ -1801,3 +1801,8 @@ Paket 1 PR #1239: Offline CI 48335174482 ve Production Security Gate 48335174409
 ## 2026-12-09 — OWNER: Saatlik otomasyon kaldırıldı
 
 Madde 37 kalıcı olarak iptal; saatlik otomasyon planlama yardımcı fonksiyonu kaldırıldı. Zamanlanmış GitHub workflow tetikleyicilerinin geri gelmesini önleyen çevrimdışı regresyon eklendi. scheduler_enabled=false güvenlik kilidi ve geçmiş kayıtlar korunur; manuel checkpoint/kurtarma altyapısı silinmez. Kanal araması, yayın denetimi, onarım, üretim yetkisi ve ikinci aşama kapalı. Playlist, arşiv, MPTS ve S3 değişmedi. PR CI bekliyor.
+
+
+## 2026-12-09 — OWNER: Bağımsız mevcut Türk TV onarım yetkisi
+
+existing_turkish_repair_enabled=true yalnızca mevcut, kesin kayıt SHA ve playlist SHA ile bağlı, bağımsız doğrulanmış TR menşeli açık TV için video/ses/ad/logo onarım niyetini salt okunur hazırlamaya izin verir. repair_publication_enabled=false; canlı yürütücü, yayın taraması, URL değiştirme, yeni kanal ekleme, yabancı kategori müdahalesi, MPTS veya ortak URL işlemi yetkilendirilmedi. Her istek ayrı OWNER bağlamı, doğrulanmış kimlik ve iki şifreli dışlama arşivi ile kilitli envanter gerektirir. Kanal keşfi, taşıma, ikinci aşama, Madde 36 ve saatlik otomasyon kapalı; playlist ve arşivler değişmedi. CI bekliyor.

@@ -5848,6 +5848,24 @@
       "scheduler_enabled": false,
       "manual_checkpoint_preserved": true,
       "ci": "pending"
+    },
+    "existing_turkish_repair_enabled": true,
+    "repair_publication_enabled": false,
+    "existing_turkish_repair_scope_20261209": {
+      "status": "read_only_intent_only",
+      "origin": "TR",
+      "operations": [
+        "video",
+        "audio",
+        "name",
+        "logo"
+      ],
+      "live_execution_authorized": false,
+      "publication_authorized": false,
+      "shared_url_and_mpts_excluded": true,
+      "foreign_categories_excluded": true,
+      "requires_authenticated_archives": true,
+      "ci": "pending"
     }
   },
   "section1_880_historical_lock_readback_20261207": {
