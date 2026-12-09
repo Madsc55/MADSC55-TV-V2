@@ -106,6 +106,23 @@ class CommonEngineTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             production_snapshot(root,{},deleted=None,dedup=None,reader=lambda _:self.fail("network"))
 
+    def test_corrupt_authenticated_checkpoint_rejected_before_io(self):
+        from v2.secure_archive import decrypt
+        self.run_engine(dict(a=lambda _:TEXT,b=lambda _:TEXT))
+        doc=json.loads(decrypt(self.path.read_bytes(),SECRET))
+        doc["rows"]["a"]["checked_at"]="invalid"
+        self.path.write_bytes(encrypt(json.dumps(doc).encode(),SECRET))
+        with self.assertRaisesRegex(ValueError,"Invalid checkpoint source record"):
+            self.run_engine(dict(a=lambda _:self.fail("network"),b=lambda _:self.fail("network")))
+
+    def test_symlinked_checkpoint_parent_rejected(self):
+        alias=Path(self.temp.name)/"alias"
+        real=Path(self.temp.name)/"real"
+        real.mkdir()
+        alias.symlink_to(real,target_is_directory=True)
+        with self.assertRaises(ValueError):
+            self.run_engine(dict(a=lambda _:self.fail("network"),b=lambda _:self.fail("network")),checkpoint=alias/"common-discovery.enc")
+
     def test_missing_decision_ledger(self):
         with self.assertRaises(ValueError):
             load_decisions(Path(self.temp.name) / "common-decisions.enc", SECRET)

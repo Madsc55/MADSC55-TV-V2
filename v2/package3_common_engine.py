@@ -40,7 +40,7 @@ def failure(exc, now):
 
 def save_checkpoint(path, encrypted):
     """Atomically replace only the dedicated encrypted progress checkpoint."""
-    if path.name != "common-discovery.enc" or path.is_symlink():
+    if path.name != "common-discovery.enc" or any(p.is_symlink() for p in (path, *path.parents)):
         raise ValueError("Invalid checkpoint path")
     fd, temporary = tempfile.mkstemp(prefix=".common-discovery-", dir=path.parent)
     try:
@@ -76,7 +76,7 @@ def run_catalogues(sources, adapters, raw, *, deleted, dedup, secret, checkpoint
     if set(adapters) != {s["id"] for s in sources}:
         raise ValueError("Incomplete adapter inventory")
     path = Path(checkpoint)
-    if path.name != "common-discovery.enc" or path.is_symlink():
+    if path.name != "common-discovery.enc" or any(p.is_symlink() for p in (path, *path.parents)):
         raise ValueError("Invalid checkpoint path")
     binding = digest(json.dumps(sources, sort_keys=True).encode() + raw +
                      digest(deleted).encode() + digest(dedup).encode() +
@@ -91,8 +91,16 @@ def run_catalogues(sources, adapters, raw, *, deleted, dedup, secret, checkpoint
         rows, cooldowns = saved["rows"], saved["cooldowns"]
         if not isinstance(rows,dict) or not isinstance(cooldowns,dict) or any(type(v) is not int or v<0 for v in cooldowns.values()):
             raise ValueError("Invalid checkpoint state")
-        if not set(rows) <= set(adapters):
+        if not set(rows) <= set(adapters) or not set(cooldowns) <= {__import__("urllib.parse",fromlist=["urlsplit"]).urlsplit(s["url"]).hostname for s in sources}:
             raise ValueError("Unexpected checkpoint source")
+    for row in rows.values():
+        if (not isinstance(row,dict) or row.get("status") not in {"OK","FAILED"}
+                or type(row.get("checked_at")) is not int or row["checked_at"]<0
+                or (row["status"]=="OK" and not isinstance(row.get("text"),str))
+                or (row["status"]=="FAILED" and not isinstance(row.get("reason"),str))):
+            raise ValueError("Invalid checkpoint source record")
+        if row["status"]=="OK":
+            parse_inventory(row["text"])
     if not isinstance(decisions, dict) or any(not isinstance(k,str) or len(k)!=64 or any(c not in "0123456789abcdef" for c in k) or v!="REJECT" for k,v in decisions.items()):
         raise ValueError("Decision index required")
     # Permanent rejections are never undone by a later successful catalogue fetch.
@@ -177,7 +185,7 @@ def run_configured(sources, raw, *, reader=None, **kwargs):
 def load_decisions(path, secret):
     """Read the authenticated permanent rejection ledger; missing is not empty."""
     path = Path(path)
-    if path.name != "common-decisions.enc" or path.is_symlink() or not path.is_file():
+    if path.name != "common-decisions.enc" or any(p.is_symlink() for p in (path,*path.parents)) or not path.is_file():
         raise ValueError("Authenticated decision ledger required")
     if path.stat().st_size > MAX_CHECKPOINT_BYTES:
         raise ValueError("Decision ledger too large")

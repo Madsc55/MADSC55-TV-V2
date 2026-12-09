@@ -4847,6 +4847,23 @@
       "previous_state_blob": "3fe161fcd2e4606bb485d9b1a5cd603f3fc5e06c",
       "legacy_warning_preserved": true,
       "ledger_reconciliation_scope": "Verified existing evidence only; no task closed or acceptance status promoted."
+    },
+    "final_setup_guard_package_20261209": {
+      "base": "c6490e2b67ec8f5f3835e42542773c2997576b0b",
+      "main_offline_ci": 48315559817,
+      "main_security_gate": 48315559650,
+      "prior_pr": 1234,
+      "guard_code_commit": "6601a25e0208bf5987624a2e5b024e7c4f650309",
+      "scope": "Checkpoint validation, command-bound confirmation, category archive integrity and active closure accounting; pending CI, no new acceptance claimed",
+      "active_items": 59,
+      "technical_review": 32,
+      "external": 27,
+      "inactive": [
+        37,
+        49,
+        55
+      ],
+      "live_operations_authorized": false
     }
   },
   "section1_880_historical_lock_readback_20261207": {

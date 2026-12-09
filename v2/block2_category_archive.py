@@ -11,7 +11,14 @@ def transform(raw, spec, secret, previous=None):
     if spec.get("expected_sha256") != checksum(raw) or not secret:
         raise ValueError("Stale command or missing archive key")
     header,buckets,labels=grouped(raw)
-    doc=json.loads(decrypt(previous,secret)) if previous else {"schema":1,"categories":{}}
+    def unique_keys(pairs):
+        result = {}
+        for k, v in pairs:
+            if k in result:
+                raise ValueError("Duplicate category archive key")
+            result[k] = v
+        return result
+    doc=json.loads(decrypt(previous,secret),object_pairs_hook=unique_keys) if previous else {"schema":1,"categories":{}}
     if not isinstance(doc,dict) or doc.get("schema")!=1 or not isinstance(doc.get("categories"),dict):
         raise ValueError("Invalid category archive")
     saved=doc["categories"]

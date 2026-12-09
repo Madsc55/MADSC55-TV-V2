@@ -39,6 +39,10 @@ class FinalIndependentAcceptance(unittest.TestCase):
             send.assert_not_called()
             prepare_bound_chat_command(None, command, digest, b"", [], "", "fixture")
             self.assertFalse(send.call_args.kwargs["submit"])
+            with self.assertRaises(ValueError):
+                prepare_bound_chat_command(None, command, digest, b"", [], "", "fixture", submit=True, confirmation_sha=digest)
+            prepare_bound_chat_command(None, command, digest, b"", [], "", "fixture", submit=True, confirmation_sha=digest, confirmation_command_sha=checksum(command.encode()))
+            self.assertTrue(send.call_args.kwargs["submit"])
 
     def test_category_roundtrip_and_unrelated_mutation_rejection(self):
         secret = "independent-category-fixture"
@@ -83,6 +87,14 @@ class FinalIndependentAcceptance(unittest.TestCase):
         restore = parse_command('"A" kategorisini geri yükle',checksum(reduced))
         with self.assertRaises(ValueError):
             transform(reduced,restore,secret,bad)
+
+    def test_duplicate_category_archive_keys_rejected(self):
+        from v2.secure_archive import encrypt
+        secret = "independent-category-fixture"
+        bad=encrypt(b'{"schema":1,"categories":{},"categories":{}}',secret)
+        spec=parse_command('"A" kategorisini gizle',checksum(RAW))
+        with self.assertRaisesRegex(ValueError,"Duplicate category archive key"):
+            transform(RAW,spec,secret,bad)
 
     def test_name_normalization(self):
         for name, expected in (("  izmir   ışık  ", "İZMİR IŞIK"), ("kanal 7", "KANAL 7")):
