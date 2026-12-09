@@ -153,3 +153,25 @@ class ProviderRoutingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             configured_candidates("github-pages","https://fixture.github.io/list.m3u","TR",main,backup,decisions={"bad":"REJECT"},**args)
         read.assert_not_called()
+
+    def test_common_metadata_complete_pages_and_unavailable_route(self):
+        from v2.package3_common_engine import reviewed_metadata
+        env=dict(ENV,GITHUB_READ_API_TOKEN="fixture")
+        first=[dict(id=i,private=False,archived=False,disabled=False) for i in range(50)]
+        second=[dict(id=50,private=False,archived=False,disabled=False)]
+        read=Mock(side_effect=[json.dumps(dict(incomplete_results=False,items=first)).encode(),
+                               json.dumps(dict(incomplete_results=False,items=second)).encode()])
+        result=reviewed_metadata("github","TR M3U8",env,STATE,cooldowns={},read=read,complete_pages=True)
+        self.assertTrue(result["pagination_complete"])
+        self.assertEqual(len(result["rows"]),51)
+        self.assertFalse(result["publication_allowed"])
+        self.assertFalse(result["channel_acceptance"])
+        read.reset_mock()
+        result=reviewed_metadata("gist","abc123",env,STATE,cooldowns={},read=read,complete_pages=True)
+        self.assertEqual(result["status"],"PAGINATION_UNAVAILABLE")
+        self.assertEqual(result["rows"],[])
+        read.assert_not_called()
+        held={"owner_system_first_plan_20261208":dict(STATE["owner_system_first_plan_20261208"],section2_enabled=False)}
+        with self.assertRaises(ValueError):
+            reviewed_metadata("github","TR M3U8",env,held,cooldowns={},read=read,complete_pages=True)
+        read.assert_not_called()
