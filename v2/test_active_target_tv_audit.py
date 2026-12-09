@@ -15,16 +15,28 @@ class ActiveTargetAuditTests(unittest.TestCase):
             record("ANA ARŞİV (1)","https://example.invalid/archive"),
             record("TÜRK ARŞİVİ (1)","https://example.invalid/turk"),
             record("YABANCI ARŞİVİ (1)","https://example.invalid/foreign"),
-            record("HABER (2)","https://example.invalid/us",country="US")])
+            record("HABER (2)","https://example.invalid/us",country="US"),
+            record("HABER (2)","https://example.invalid/missing",ident="",country="")])
         probe=Mock(return_value=dict(status="VIDEO_AND_AUDIO_DECODED",decoded_video=True,decoded_audio=True))
         result=audit_active(raw,probe=probe)
-        self.assertEqual(result["selected_records"],3)
-        self.assertEqual(probe.call_count,4)
+        self.assertEqual(result["selected_records"],5)
+        self.assertEqual(probe.call_count,8)
         self.assertEqual(len(result["duplicate_urls"]),1)
         self.assertEqual(len(result["active_tvg_id_collisions"]),1)
         self.assertFalse(result["playlist_modified"])
         self.assertEqual({a.args[0].lower().replace(":443","") for a in probe.call_args_list},
-                         {"https://example.invalid/a","https://example.invalid/b"})
+                         {"https://example.invalid/a","https://example.invalid/b","https://example.invalid/us","https://example.invalid/missing"})
+
+    def test_duplicate_membership_separate(self):
+        raw=b"#EXTM3U\n"+b"".join([
+            record("HABER (2)","https://example.invalid/a"),
+            record("HABER (2)","https://example.invalid/a"),
+            record("SPOR (1)","https://example.invalid/a")])
+        result=audit_active(raw,probe=Mock(return_value={}))
+        self.assertEqual(len(result["same_category_url_duplicates"]),1)
+        self.assertEqual(len(result["same_category_url_duplicates"][0]["records"]),2)
+        self.assertEqual(len(result["cross_category_url_memberships"]),1)
+        self.assertEqual(result["active_scope_records"],3)
 
     def test_isolated_trigger(self):
         state={"owner_system_first_plan_20261208":dict(channel_search_enabled=False,
