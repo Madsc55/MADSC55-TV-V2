@@ -26,7 +26,7 @@ def eligible(record):
 def execute(raw,state,env,request,*,blocked,authenticate,logo_registry,read_logo,staging,probe=None):
     require_manual(env,state)
     plan=state["owner_system_first_plan_20261208"]
-    if env.get("GITHUB_EVENT_NAME")!="workflow_dispatch" or plan.get("repair_publication_enabled") is not False or plan.get("existing_turkish_repair_enabled") is not True:
+    if (env.get("GITHUB_EVENT_NAME"),env.get("GITHUB_REF")) not in {("workflow_dispatch","refs/heads/main"),("push","refs/heads/owner/active-audit-request")} or plan.get("repair_publication_enabled") is not False or plan.get("existing_turkish_repair_enabled") is not True:
         raise ValueError("Explicit isolated OWNER repair required")
     if blocked is None or request.get("playlist_sha256")!=checksum(raw) or not authenticate(request):
         raise ValueError("Authenticated revision-bound request required")
