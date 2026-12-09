@@ -164,3 +164,27 @@ class ScopedIntegrationTests(unittest.TestCase):
         self.assertEqual(verified_program_candidates([row],existing,(set(),{k}),{k:proof}),[])
         self.assertEqual(verified_program_candidates([row],[dict(url=URL)],(set(),set()),{k:proof}),[])
         self.assertEqual(verified_program_candidates([row],existing,(set(),set()),{}),[])
+
+
+class ProductionWiringTests(unittest.TestCase):
+    def test_subtitle_independent_samples_and_negative_language(self):
+        from v2.turkish_webvtt_evidence import independent_subtitle_review
+        a="WEBVTT\n\n00:00:01.000 --> 00:00:05.000\n"+("Bugün İstanbul'da hava çok güzel ve herkes dışarıda. "*3)
+        b="WEBVTT\n\n00:00:02.000 --> 00:00:06.000\n"+("Türkiye'de yeni bir gün başladı, şimdi haberleri dinliyoruz. "*3)
+        classifier=Mock(return_value={"language":"tr","confidence":.99})
+        self.assertTrue(independent_subtitle_review([a,b],classifier)["subtitle_language_verified"])
+        self.assertFalse(independent_subtitle_review([a,a],classifier)["subtitle_language_verified"])
+        classifier.return_value={"language":"en","confidence":.99}
+        self.assertFalse(independent_subtitle_review([a,b],classifier)["subtitle_language_verified"])
+
+    def test_candidate_program_review_requires_both_archive_and_backup_inputs(self):
+        from v2.discover import candidate_pool
+        with self.assertRaisesRegex(ValueError,"Both authenticated"):
+            candidate_pool([],"#EXTM3U\n",{},program_proofs={})
+
+    def test_archive_command_rejects_stale_base(self):
+        from v2.package_a_transaction import prepare_transaction
+        spec=dict(authority=OWNER_DIRECT_COMMAND,request="Fixture owner command",
+                  action="program_archive",expected_sha256="0"*64)
+        with self.assertRaisesRegex(ValueError,"Stale owner request"):
+            prepare_transaction(b"#EXTM3U\n",spec,SECRET,{})
