@@ -133,5 +133,50 @@ class CallableProductionHoldIntegration(unittest.TestCase):
         self.assertTrue(result.wasSuccessful(), repr(result.errors + result.failures))
 
 
+
+class StaticProductionCallPaths(unittest.TestCase):
+    """Check direct call ordering on the registered discovery/admission boundaries.
+
+    Metadata-only and retired routes are covered by LegacyEntrypointRegression.
+    This is deliberately not a general dynamic Python call-graph proof.
+    """
+    def node(self, module, name):
+        return functions(ast.parse((ROOT / "v2" / (module + ".py")).read_text(encoding="utf-8-sig")))[name]
+
+    def ordered(self, module, name, *names):
+        node = self.node(module, name)
+        previous = -1
+        for target in names:
+            found = calls(node, target)
+            self.assertTrue(found, (module, name, target))
+            line = min(n.lineno for n in found)
+            self.assertGreater(line, previous, (module, name, target))
+            previous = line
+
+    def test_registered_source_and_publication_paths(self):
+        self.ordered("package7_manual_discovery", "run", "require_owner_context", "archive_inputs", "production_snapshot")
+        self.ordered("package3_common_engine", "production_snapshot", "require_owner_context", "load_decisions", "run_catalogues", "atomic_write")
+        self.ordered("package3_common_engine", "run_catalogues", "authenticated_blocks", "parse_inventory", "candidate_pool")
+        self.ordered("package7_production_proposal", "prepare", "require_owner_context", "archive_inputs", "authenticated_blocks", "collect", "guarded_inventory_candidates", "append_verified")
+        self.ordered("package7_production_proposal", "publish", "require_owner_context", "archive_inputs", "verify_setup_inventory", "load_decisions", "authenticated_blocks", "preflight_proposal")
+        self.ordered("package3_common_engine", "prepare_owner_publication", "require_owner", "guarded_inventory_candidates", "publish")
+        self.ordered("package6_setup_security", "guarded_inventory_candidates", "parse_inventory", "guarded_candidates")
+        self.ordered("package6_setup_security", "guarded_candidates", "authenticated_blocks", "normalized_url", "verified")
+        self.ordered("discover", "main", "require_owner_context", "authenticated_blocks", "parse_inventory", "read_catalogue", "candidate_pool")
+        self.ordered("owner_turkic_live", "main", "require_owner_context", "authenticated_blocks", "run")
+
+    def test_common_candidate_pool_inputs_are_explicit(self):
+        for module, name in (("discover", "main"), ("package3_common_engine", "run_catalogues")):
+            for call in calls(self.node(module, name), "candidate_pool"):
+                keywords = {kw.arg for kw in call.keywords}
+                self.assertTrue({"blocked", "backup_text"} <= keywords, (module, name))
+        node = self.node("package3_common_engine", "run_catalogues")
+        pool = calls(node, "candidate_pool")[0]
+        blocked = next(kw.value for kw in pool.keywords if kw.arg == "blocked")
+        self.assertIsInstance(blocked, ast.BinOp)
+        self.assertIsInstance(blocked.op, ast.BitOr)
+        self.assertEqual({blocked.left.id, blocked.right.id}, {"blocked", "rejected"})
+
+
 if __name__ == "__main__":
     unittest.main()
