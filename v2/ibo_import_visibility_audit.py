@@ -349,8 +349,10 @@ if __name__ == "__main__":
 
 def compare_import_payload(canonical,imported,observation):
     """Separate byte-version mismatch from same-version category mismatch."""
-    if not isinstance(imported,bytes) or not imported:
-        raise ValueError("Actual imported payload bytes required")
+    if not isinstance(canonical,bytes) or not canonical or not isinstance(imported,bytes) or not imported:
+        raise ValueError("Actual canonical and imported payload bytes required")
+    if not isinstance(observation,dict):
+        raise ValueError("Revision-bound device observation required")
     actual=hashlib.sha256(imported).hexdigest()
     if observation.get("playlist_sha256")!=actual:
         raise ValueError("Device observation not bound to imported bytes")
