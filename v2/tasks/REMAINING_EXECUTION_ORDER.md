@@ -997,3 +997,14 @@ Maddeler 1–12, 28, 31–36 (19 madde): `v2/test_independent_setup_acceptance.p
 ## 2026-12-09 — V2 repo içi teknik kapanış kanıtı
 
 Main `54cb6dc62ce43bf72d6753426f072803ac758df7`: Offline CI 48318234805 PASS (ana regresyon 310/310), Production Security Gate 48318234916 PASS. 32 teknik madde için repo içi çevrimdışı test referansı doğrulandı: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 28, 31, 32, 33, 34, 35, 36, 39, 40, 41, 42, 43, 45, 56, 57, 58, 59, 60, 61, 62. Madde 12: kayıtlı üretim çağrı yollarının statik sıralama ve ortak filtre sözleşmesi testi eklendi; yeni CI bekleniyor, dinamik/arbitrary çağrı grafiği için mutlak kanıt değildir. Madde 36: üretim yayın yetkisi OWNER kararıyla kapalı. Madde 62: üç deftere aynı kanıt işlendi; yeni PR CI ve bağımsız tam kabul bekleniyor. Bu kayıt üretim kabulü veya 32 maddenin eksiksiz bağımsız kabulü değildir. 27 dış ortam kabulü açık; 37 iptal, 49 askıda, 55 kapsam dışı. Kanal araması, yayın denetimi, onarım, saatlik otomasyon ve Bölüm 2 kapalı; playlist, arşivler ve MPTS kilitleri değişmedi.
+
+
+## 2026-12-09 — V2 nihai kabul mutabakatı (salt okunur)
+
+Main `55cff2c731cca300f6bc2c5f9d6c1689b15ef108`: Offline CI 48324274397 ve Production Security Gate 48324274604 PASS; ana regresyon 310/310. 32 teknik maddenin çevrimdışı kanıtları doğrulandı; tüm dinamik yolların kesin kabulü iddia edilmez. Madde 12 kayıtlı çağrı yolları statik testleri PASS; madde 36 OWNER üretim kilidi kapalı; madde 62 bu üç defterde mutabakat, yeni PR CI bekliyor.
+
+Gerçek kanonik dosya kontrolü: 18.435 kayıt, 22 parça birebir yeniden birleştirme; SHA-256 d306fec4e7d9ea2740f61390c49ab7e62b4ce0501208981f7943de1f100346f4. 135 kategoriler arası TVG-ID grubu: 61 farklı yayın adresi, 74 aynı yayın adresi; öneriler uygulanmadı. 1000/2000/2500 paket testleri sentetik veriyle PASS, gerçek cihaz kabulü değildir.
+
+Madde 50: 27 Kasım karar hafızası kayıt dizini ve GitHub artifact 15228706985 metadata digest eşleşti; run 46060758978 import ve bağımsız restore işleri PASS, 28.844 satır tarihsel kayıt. Güncel ledger içerik/decryption ve üretim bağlantısı doğrulanmadı. Madde 46–48,51: gerçek B64/SHA-256 ve bağımsız arşiv restore kanıtı erişilebilir değil; sentetik testler PASS, açık kalır. OWNER GitHub izin seviyesi admin doğrulandı; secret isimlerinin workflow referansları mevcut, gerçek secret listesi API bağlantısınca erişilemedi. Setup22 workflow S3 erişimi de içerdiğinden çalıştırılmadı. Madde 52–54: Canlı Cihaz Gözlemi Bekliyor; dosya/kimlik planı ve sentetik paket kanıtı ayrı kaydedildi. Madde 13–27,29,30,38,44: dış ortam kabulü bekliyor, kanal araması veya gerçek işlem başlatılmadı. 37 iptal, 49 AWS S3 askıda, 55 kapsam dışı.
+
+Kanal araması, yayın denetimi, onarım, saatlik otomasyon ve Bölüm 2 kapalı. Playlist, arşivler, MPTS kilitleri ve kod/testler değişmedi. Kesin teknik/üretim kabulü açık kalan kanıtlar nedeniyle verilmedi.
