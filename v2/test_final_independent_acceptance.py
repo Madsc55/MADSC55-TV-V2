@@ -88,6 +88,14 @@ class FinalIndependentAcceptance(unittest.TestCase):
         with self.assertRaises(ValueError):
             transform(reduced,restore,secret,bad)
 
+    def test_duplicate_category_archive_keys_rejected(self):
+        from v2.secure_archive import encrypt
+        secret = "independent-category-fixture"
+        bad=encrypt(b'{"schema":1,"categories":{},"categories":{}}',secret)
+        spec=parse_command('"A" kategorisini gizle',checksum(RAW))
+        with self.assertRaisesRegex(ValueError,"Duplicate category archive key"):
+            transform(RAW,spec,secret,bad)
+
     def test_name_normalization(self):
         for name, expected in (("  izmir   ışık  ", "İZMİR IŞIK"), ("kanal 7", "KANAL 7")):
             self.assertEqual(clean_new_name(name), expected)
