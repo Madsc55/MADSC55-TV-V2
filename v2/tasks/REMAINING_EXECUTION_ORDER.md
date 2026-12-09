@@ -932,3 +932,13 @@ Her madde için `kod_kaniti`, `test_kaniti`, `uretim_kaniti`, `kabul_kaniti` ala
 ## OWNER — Paket 4–6 toplu çevrimdışı devam
 
 Mevcut kod korunarak geçersiz adın logo isteğinden önce reddi, sıra/aralık sınırı, karar JSON tekrar anahtarı reddi, 75 sentetik favori grubunun deterministik kimlik planı, DASH pipe-only regresyonu, bozuk rollback makbuzu ve sınırlı playlist/makbuz okuması eklendi. Kanıt referansları state.json içinde ilgili maddelerin dört alanına ayrıldı; yeni CI sonucu henüz doğrulanmadı. 75 gerçek üretim grubu incelenmiş sayılmaz. #853 fiziksel işlem, gerçek S3/kasa/cihaz kanıtı ve diğer eksikler kapatılmadı. Kanal araması, yayın ve kanal testi, playlist/arşiv yazımı, saatlik otomasyon ve Bölüm 2 kapalı; EPG iptal.
+
+
+## 2026-12-09 — V2 çevrimdışı kurulum paketi
+
+- 18.435 kayıt/22 parça mevcut manifest dayanağı; 61 TVG-ID çakışma grubu hedefi gerçek CI okumasıyla ayrı doğrulanır. Alternatif kimlikler yalnız öneridir, fiziksel değişiklik yok.
+- 1000/2000/2500 sentetik paket birebir doğrulama ve bozuk çıktı reddi; gerçek İBO cihaz kabulü açık.
+- 13–27 kaynak kayıtlarının onaysız origin reddi ağsız test edilir; canlı API erişimi/kapsam kabulü değildir.
+- 46/47/51 iki dolu sentetik şifreli arşivin izole birebir geri yükleme testi; gerçek B64 ve dış ortam kabulü ayrı, S3 askıda.
+- #1216–#1220 doğrulanmış head/merge ve iki PASS koşu kimliği state.json içinde. Yeni testler henüz doğrulanmadı; eski kanıtlar korunur. Madde 55 kapsam dışı.
+- Kanal araması, yayın ve mevcut kanal testi, saatlik otomasyon kapalı; playlist ve arşiv değişmez; EPG iptal.
