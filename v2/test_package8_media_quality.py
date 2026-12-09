@@ -25,6 +25,15 @@ class PackageEightTests(unittest.TestCase):
         self.assertEqual(result["turkish_subtitle_cue_hint_samples"],1)
         self.assertEqual(language_observations([],dict(subtitles,cue_count=0))["turkish_subtitle_cue_hint_samples"],0)
 
+    def test_secondary_audio_track_is_reported_without_admission(self):
+        capture=dict(capture_status="CAPTURED",sample_sha256="a"*64,
+            asr_tracks=[dict(speech_detected=True,detected_language=lang,language_probability=.95)
+                        for lang in ("en","tr")])
+        result=language_observations([capture])
+        self.assertTrue(result["turkish_speech_observed"])
+        self.assertTrue(result["mixed_speech_observed"])
+        self.assertFalse(result["publication_authorized"])
+
     def test_incomplete_is_never_archive(self):
         row={"url_sha256":"a"*64,"rounds":[]}
         self.assertEqual(assess(row,[],None,historical_playable=False)["status"],"REVIEW_REQUIRED")

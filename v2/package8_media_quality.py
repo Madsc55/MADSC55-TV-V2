@@ -41,8 +41,12 @@ def language_observations(captures, rendition=None):
         if not isinstance(digest, str) or not HASH.fullmatch(digest) or digest in seen:
             continue
         seen.add(digest)
-        asr = capture.get("asr")
-        if isinstance(asr, dict):
+        tracks = capture.get("asr_tracks")
+        if not isinstance(tracks,list) or not tracks:
+            tracks = [capture.get("asr")]
+        for asr in tracks[:4]:
+            if not isinstance(asr,dict):
+                continue
             lang = asr.get("detected_language")
             probability = asr.get("language_probability")
             if (isinstance(lang, str) and lang.strip() and
@@ -52,9 +56,12 @@ def language_observations(captures, rendition=None):
                 if lang in TURKISH_LANGUAGES or lang == "tr-tr":
                     lang = "tr"
                 speech[lang].add(digest)
-        cues = capture.get("webvtt")
-        if isinstance(cues, dict) and type(cues.get("cue_count")) is int and cues["cue_count"] > 0 and cues.get("tag_and_text_turkish_hint") is True:
-            subtitle_samples.add(digest)
+        cues_tracks=capture.get("webvtt_tracks")
+        if not isinstance(cues_tracks,list) or not cues_tracks:
+            cues_tracks=[capture.get("webvtt")]
+        for cues in cues_tracks[:4]:
+            if isinstance(cues,dict) and type(cues.get("cue_count")) is int and cues["cue_count"] > 0 and cues.get("tag_and_text_turkish_hint") is True:
+                subtitle_samples.add(digest)
     if isinstance(rendition, dict):
         digest = rendition.get("segment_sha256")
         if (isinstance(digest, str) and HASH.fullmatch(digest)
