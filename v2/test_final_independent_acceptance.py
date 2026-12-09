@@ -116,7 +116,7 @@ class FinalIndependentAcceptance(unittest.TestCase):
             self.assertFalse(dst.exists())
             recover_to_isolated_file(src, dst, secret, receipt)
             self.assertEqual(dst.read_bytes(), RAW)
-            with self.assertRaisesRegex(ValueError,"already exists"):
+            with self.assertRaises(FileExistsError):
                 recover_to_isolated_file(src,dst,secret,receipt)
             self.assertEqual(dst.read_bytes(),RAW)
         head = "a"*40
