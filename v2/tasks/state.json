@@ -5778,6 +5778,67 @@
       "production_acceptance": false,
       "source_mutated": false,
       "s3_suspended": true
+    },
+    "package123_reconciliation_20261209": {
+      "base": "0bab6a26194355b98701e6d28cd5acfa066b2695",
+      "package1": {
+        "pr": 1239,
+        "merge": "1c8e5ef9342ccc8dfd35a32a4c6ebeec8e62d8e8",
+        "offline_ci": 48335174482,
+        "security_gate": 48335174409,
+        "conclusion": "success"
+      },
+      "package2": {
+        "pr": 1240,
+        "merge": "0bab6a26194355b98701e6d28cd5acfa066b2695",
+        "offline_ci": 48336317216,
+        "security_gate": 48336317287,
+        "conclusion": "success"
+      },
+      "package3": {
+        "scope": [
+          36,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62
+        ],
+        "changes": [
+          "bounded_logo_decode",
+          "recovery_prewrite_roundtrip",
+          "playlist_ancestor_symlink_guard"
+        ],
+        "ci": "pending",
+        "production_authorized": false,
+        "technical_acceptance_claimed": false
+      },
+      "archive_pending": [
+        46,
+        47,
+        48,
+        50,
+        51
+      ],
+      "device_pending": [
+        52,
+        53,
+        54
+      ],
+      "section2_enabled": false,
+      "scheduler_enabled": false,
+      "playlist_modified": false,
+      "archives_modified": false
     }
   },
   "section1_880_historical_lock_readback_20261207": {

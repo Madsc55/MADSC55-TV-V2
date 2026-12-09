@@ -104,6 +104,8 @@ def prepare_reviewed_new_channel(candidate, evidence_rows, *, read_asset):
 
 def verify_logo_image(data):
     """Dependency-free, bounded PNG validation. Other formats require Pillow."""
+    if not isinstance(data, bytes) or not 0 < len(data) <= 2_000_000:
+        raise ValueError("Invalid logo bytes")
     if not data.startswith(b"\x89PNG\r\n\x1a\n"):
         import io
         try:
@@ -116,6 +118,8 @@ def verify_logo_image(data):
             ):
                 raise ValueError("Invalid logo image")
             image.verify()
+        with Image.open(io.BytesIO(data)) as image:
+            image.load()
         return
     import struct
     import zlib

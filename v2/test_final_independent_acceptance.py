@@ -139,6 +139,20 @@ class FinalIndependentAcceptance(unittest.TestCase):
         self.assertFalse(exact_head_checks("b"*40, runs))
         self.assertFalse(exact_head_checks(head, runs+[dict(runs[0], run_number=2, conclusion="failure")]))
 
+    def test_recovery_rejects_bad_cipher_before_creating_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp)/"setup-recovery.enc"
+            with patch("v2.package6_setup_security.encrypt",return_value=b"invalid"), patch("v2.package6_setup_security.decrypt",return_value=b"wrong"):
+                with self.assertRaisesRegex(ValueError,"before write"):
+                    save_recovery(RAW,src,"fixture",checksum(RAW))
+            self.assertFalse(src.exists())
+
+    def test_logo_validation_rejects_invalid_direct_inputs(self):
+        from v2.package4_owner_metadata import verify_logo_image
+        for data in (None, b"", "image", b"x"*2000001):
+            with self.subTest(kind=type(data)), self.assertRaisesRegex(ValueError,"Invalid logo bytes"):
+                verify_logo_image(data)
+
     def test_readonly_playlist_and_task_scope(self):
         report = playlist_integrity(ROOT)
         self.assertEqual(report["parts"], 22)
