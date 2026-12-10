@@ -248,3 +248,34 @@ def verify_item_evidence(state, evidence, *, read_artifact, read_runs):
         results[str(item)]=status
     return {"items":results,"verified_bytes_count":sum(v=="EVIDENCE_BYTES_VERIFIED" for v in results.values()),
             "open_ids":scope["open_ids"],"technical_closure":False,"requires_independent_semantic_review":True}
+
+
+PACKAGE4_EXTERNAL = {38:"physical OWNER command",44:"external publisher logo evidence",
+                    46:"authenticated production archive",47:"authenticated production archive",
+                    48:"private vault key",50:"authenticated decision ledger",
+                    51:"independent production restore",52:"physical IBO device",
+                    53:"physical IBO device",54:"physical IBO device"}
+PACKAGE4_INACTIVE = {49:"suspended",55:"excluded"}
+
+def reconcile_package4_ledgers(state, continuation, order):
+    """Compare explicit per-item evidence classifications without asserting closure."""
+    scope=review_setup(state)
+    record=state["package4_offline_reconciliation_20261210"]
+    rows=record["items"]
+    expected={str(i) for i in range(38,63)}
+    if not isinstance(rows,dict) or set(rows)!=expected:
+        raise ValueError("Incomplete package 4 inventory")
+    for ident,row in rows.items():
+        i=int(ident)
+        category=PACKAGE4_INACTIVE.get(i,"external_pending" if i in PACKAGE4_EXTERNAL else "repo_review_pending")
+        if row.get("category")!=category or row.get("accepted") is not False:
+            raise ValueError("Unsubstantiated package 4 acceptance")
+        if i in PACKAGE4_EXTERNAL and row.get("dependency")!=PACKAGE4_EXTERNAL[i]:
+            raise ValueError("External dependency mismatch")
+    marker="PACKAGE4-20261210: "+",".join(str(i)+"="+rows[str(i)]["category"] for i in range(38,63))
+    for ledger in (continuation,order):
+        if not isinstance(ledger,str) or ledger.splitlines().count(marker)!=1:
+            raise ValueError("Package 4 ledger mismatch")
+    return {"items":len(rows),"external_pending":sorted(PACKAGE4_EXTERNAL),
+            "inactive":sorted(PACKAGE4_INACTIVE),"setup_complete":scope["setup_complete"],
+            "production_accepted":False}
