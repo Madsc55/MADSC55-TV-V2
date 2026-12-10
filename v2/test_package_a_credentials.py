@@ -1,0 +1,39 @@
+import unittest
+from urllib.error import HTTPError
+from unittest.mock import Mock, patch
+from v2.package_a_credentials import credential_receipt, main
+
+class PackageACredentialsTests(unittest.TestCase):
+    def test_missing_never_calls_network(self):
+        read = Mock()
+        result = credential_receipt("github", {}, read)
+        self.assertEqual(result["status"], "MISSING_CONFIGURATION")
+        read.assert_not_called()
+
+    def test_github_identity_and_no_secret_in_receipt(self):
+        read = Mock(return_value=b'{"id":123,"login":"fixture"}')
+        result = credential_receipt("github", {"GITHUB_READ_API_TOKEN":"test-secret"}, read)
+        self.assertEqual(result["status"], "ACCESS_VERIFIED")
+        self.assertNotIn("test-secret", str(result))
+        read.assert_called_once_with("https://api.github.com/user", {"Authorization":"Bearer test-secret"})
+
+    def test_http_denial_not_accepted(self):
+        read = Mock(side_effect=HTTPError("https://example.invalid",403,"secret-text",{},None))
+        result = credential_receipt("codeberg", {"CODEBERG_READ_API_TOKEN":"test-secret"}, read)
+        self.assertEqual(result["status"], "HTTP_403")
+        self.assertNotIn("secret", str(result))
+
+    def test_google_requires_both_values(self):
+        read = Mock()
+        result = credential_receipt("google-custom-search", {"GOOGLE_CUSTOM_SEARCH_API_KEY":"test-secret"}, read)
+        self.assertEqual(result["status"], "MISSING_CONFIGURATION")
+        read.assert_not_called()
+
+    def test_youtube_error_envelope_not_accepted(self):
+        result = credential_receipt("youtube", {"YOUTUBE_DATA_API_KEY":"test-secret"}, Mock(return_value=b'{"error":{}}'))
+        self.assertEqual(result["status"], "UNVERIFIED_RESPONSE")
+
+    def test_pr_cannot_run_live_entry(self):
+        with patch.dict("os.environ", {"GITHUB_EVENT_NAME":"pull_request","GITHUB_REF":"refs/heads/main"}, clear=True):
+            with self.assertRaises(SystemExit):
+                main()
