@@ -17,7 +17,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -r v2/requirements-production-runtime.txt
-      - run: PYTHONPATH=v2:. python -m unittest -v v2.test_package_a_credentials v2.test_package_a_receipt_acceptance v2.test_package_b_readonly_acceptance v2.test_legacy_entrypoint_regression v2.test_package3_common_engine v2.test_package_c_isolated_acceptance v2.test_package5_archive_ibo v2.test_authorized_vault_external_restore_acceptance v2.test_owner_physical_pr
+      - run: PYTHONPATH=v2:. python -m unittest -v v2.test_package_a_credentials v2.test_package_a_receipt_acceptance v2.test_package_b_readonly_acceptance v2.test_legacy_entrypoint_regression v2.test_package3_common_engine v2.test_package_c_isolated_acceptance v2.test_package5_archive_ibo v2.test_authorized_vault_external_restore_acceptance v2.test_owner_physical_pr v2.test_package_d_ibo_acceptance v2.test_ibo_device_acceptance v2.test_ibo_package_acceptance v2.test_v2_setup_reconciliation
   main-readonly:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
@@ -69,6 +69,10 @@ jobs:
           V2_COMMON_DECISIONS_B64: ${{ secrets.V2_COMMON_DECISIONS_B64 }}
           V2_COMMON_DECISIONS_SHA256: ${{ secrets.V2_COMMON_DECISIONS_SHA256 }}
         run: PYTHONPATH=v2:. python -m v2.package_c_isolated_acceptance
+      - name: Package D revision-bound IBO readback
+        env:
+          V2_SETUP_IBO_CATEGORY_REPORT_JSON: ${{ secrets.V2_SETUP_IBO_CATEGORY_REPORT_JSON }}
+        run: PYTHONPATH=v2:. python -m v2.package_d_ibo_acceptance
       - name: Verify repository unchanged
         run: git diff --exit-code && git diff --cached --exit-code
       - name: Evaluate read-only acceptance receipts
@@ -83,4 +87,5 @@ jobs:
             ${{ runner.temp }}/package-a-acceptance.json
             ${{ runner.temp }}/package-b-acceptance.json
             ${{ runner.temp }}/package-c-acceptance.json
+            ${{ runner.temp }}/package-d-acceptance.json
           retention-days: 7
