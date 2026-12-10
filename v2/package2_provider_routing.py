@@ -85,7 +85,8 @@ def capability_plan():
                 else "APPROVED_CATALOGUE_REQUIRED" if mode=="REVIEWED_CATALOGUE_ONLY"
                 else "PUBLIC_METADATA")
         result[provider]={"item":row["item"],"mode":mode,"instance_required":provider in INSTANCE,
-                          "live_verified":False,"access":access,"required_keys":keys}
+                          "live_verified":False,"access":access,"required_keys":keys,
+                          "acceptance_status":"API Anahtarı / Canlı Kabul Bekliyor" if keys else "Canlı Kabul Bekliyor"}
     return result
 
 def _json_read(endpoint, params, headers, read):
@@ -259,6 +260,7 @@ def paginated_metadata(provider,query,env,state,*,cooldowns,max_pages=MAX_PAGES,
     page_tokens=set()
     complete=False
     pages=0
+    advertised_total=None
     for page in range(1,max_pages+1):
         p=dict(params)
         if provider=="youtube":
@@ -344,11 +346,16 @@ def paginated_metadata(provider,query,env,state,*,cooldowns,max_pages=MAX_PAGES,
             if total is not None:
                 if type(total) is not int or total<0:
                     raise ValueError("Invalid metadata result total")
+                if advertised_total is not None and total != advertised_total:
+                    break
+                advertised_total=total
                 if page*PAGE_SIZE>=total and len(batch)==max(0,min(PAGE_SIZE,total-(page-1)*PAGE_SIZE)):
                     complete=True
                     break
                 if len(batch)<PAGE_SIZE:
                     break
+            elif advertised_total is not None:
+                break
             elif len(batch)<PAGE_SIZE:
                 # Legacy fixtures without totals remain bounded metadata only.
                 complete=True

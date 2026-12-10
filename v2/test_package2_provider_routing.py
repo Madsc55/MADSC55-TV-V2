@@ -233,3 +233,35 @@ class ProviderRoutingTests(unittest.TestCase):
             if runtime[provider]["required_keys"]:
                 self.assertEqual(row["status"],"API Anahtarı Bekliyor")
                 self.assertEqual(row["required_configuration"],list(runtime[provider]["required_keys"]))
+
+    def test_pagination_rejects_changed_or_disappearing_total(self):
+        from v2.package2_provider_routing import paginated_metadata
+        env=dict(ENV,GITHUB_READ_API_TOKEN="fixture")
+        first=[dict(id=i,private=False,archived=False,disabled=False) for i in range(50)]
+        second=[dict(id=50,private=False,archived=False,disabled=False)]
+        for metadata in ({"total_count":51}, {}):
+            read=Mock(side_effect=[
+                json.dumps(dict(incomplete_results=False,total_count=80,items=first)).encode(),
+                json.dumps(dict(incomplete_results=False,items=second,**metadata)).encode()])
+            result=paginated_metadata("github","TR M3U8",env,STATE,cooldowns={},read=read)
+            self.assertFalse(result["pagination_complete"])
+            self.assertEqual(result["rows"],[])
+            self.assertFalse(result["publication_allowed"])
+
+    def test_explicit_external_acceptance_statuses(self):
+        from pathlib import Path
+        from v2.source_metadata_adapters import CATALOGUE_REPOSITORIES
+        inventory=json.loads((Path(__file__).parent/"config/catalogue_access_inventory.json").read_text())
+        plan=capability_plan()
+        for row in inventory["providers"]:
+            provider=row["provider"]
+            if row["required_configuration"]:
+                self.assertEqual(row["acceptance_status"],"API Anahtarı / Canlı Kabul Bekliyor")
+            if plan[provider]["required_keys"]:
+                self.assertEqual(plan[provider]["acceptance_status"],row["acceptance_status"])
+            if provider in ("legal-iptv","sphinxroot-iptv"):
+                self.assertEqual(row["identity_endpoint"],"https://api.github.com/repos/"+CATALOGUE_REPOSITORIES[provider])
+                self.assertFalse(row["live_verified"])
+        self.assertEqual(inventory["country_coverage"]["CY_NORTH"]["scope"],"CY-NORTH")
+        self.assertTrue(all(not row["live_verified"] for row in inventory["country_coverage"].values()))
+
