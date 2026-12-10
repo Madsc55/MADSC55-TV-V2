@@ -2011,3 +2011,7 @@ PACKAGE4-20261210: 38=external_pending,39=repo_review_pending,40=repo_review_pen
 - 61: test_exact_required_jobs_reject_stale_or_skipped_results
 - 62: test_package4_three_ledgers_and_unsubstantiated_acceptance
 10 harici kabul (38,44,46–48,50–54) ve 2 askıda/kapsam dışı (49,55) sabit. Canlı keşif, yazma, yabancı müdahalesi, madde 36 ve zamanlama kapalı; MPTS ve arşivler değişmedi. Bu kapanış PR'ının CI ve merge kabulü ayrıca beklenir.
+
+
+### 2026-12-10 — Madde 38: gerçek playlist salt okunur OWNER ret matrisi
+Güncel checkout playlist baytları ve sabit 685 envanteri kullanılarak 12 kanıtsız/hatalı OWNER komutu, ağ kapalıyken, izole hedeflerde reddedilme testine eklendi. Önceki fiziksel öneri fixture testleri korunur. Gerçek playlist ve korunan kayıtlar için bayt eşitliği sınanır; onaysız gönderim için istemciye çağrı olmaması sınanır. CI bekliyor. Gerçek doğrulanmış kanal kanıtı ve başarılı gerçek snapshot komut dönüşümleri henüz yok; Madde 38 üretim kabulü açık. Canlı keşif, yazma, yabancı müdahalesi ve madde 36 kapalı; MPTS ve arşivler değişmedi.
