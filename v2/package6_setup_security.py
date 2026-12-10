@@ -39,6 +39,33 @@ def exact_head_checks(head, runs):
         for _, r in selected.values())
 
 
+
+def exact_head_job_checks(head, runs, read_jobs):
+    """Require the named jobs as well as successful latest exact-head workflows."""
+    if not exact_head_checks(head, runs):
+        return False
+    expected = {"Offline CI": "offline-tests",
+                "V2 Main Production Security Gate": "Verify suspended publishers, no cron and immutable IBO"}
+    for workflow, job_name in expected.items():
+        current = max((r for r in runs if r.get("head_sha")==head and r.get("name")==workflow),
+                      key=lambda r:(r.get("run_number",0),r.get("run_attempt",0),r.get("id",0)))
+        ident=current.get("id")
+        if type(ident) is not int or ident<=0:
+            return False
+        jobs=read_jobs(ident)
+        if not isinstance(jobs,(tuple,list)) or any(not isinstance(j,dict) for j in jobs):
+            return False
+        matches=[j for j in jobs if j.get("name")==job_name]
+        if len(matches)!=1:
+            return False
+        job=matches[0]
+        if job.get("status")!="completed" or job.get("conclusion")!="success" or job.get("run_id")!=ident:
+            return False
+        if job.get("head_sha")!=head or job.get("run_attempt")!=current.get("run_attempt",1):
+            return False
+    return True
+
+
 def playlist_integrity(root, *, expected_parts=22):
     root = Path(root)
     playlist = root / PLAYLIST.name
