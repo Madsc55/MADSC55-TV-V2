@@ -175,3 +175,34 @@ class ProviderRoutingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             reviewed_metadata("github","TR M3U8",env,held,cooldowns={},read=read,complete_pages=True)
         read.assert_not_called()
+
+    def test_access_inventory_distinguishes_configuration_and_public_routes(self):
+        plan=capability_plan()
+        self.assertEqual(plan["brave-search"]["access"],"PRIVATE_CONFIGURATION_REQUIRED")
+        self.assertEqual(plan["internet-archive"]["access"],"PUBLIC_METADATA")
+        self.assertEqual(plan["github-pages"]["access"],"APPROVED_CATALOGUE_REQUIRED")
+        self.assertEqual(plan["searxng"]["access"],"REVIEWED_INSTANCE_REQUIRED")
+        self.assertEqual(plan["pagure"]["access"],"RETIRED")
+        self.assertEqual(plan["google-custom-search"]["required_keys"],
+                         ("GOOGLE_CUSTOM_SEARCH_API_KEY","GOOGLE_CUSTOM_SEARCH_ENGINE_ID"))
+
+    def test_common_route_rejects_short_page_with_larger_advertised_total(self):
+        from v2.package3_common_engine import reviewed_metadata
+        row=dict(id=1,private=False,archived=False,disabled=False)
+        read=Mock(return_value=json.dumps(dict(incomplete_results=False,total_count=80,items=[row])).encode())
+        result=reviewed_metadata("github","TR M3U8",dict(ENV,GITHUB_READ_API_TOKEN="fixture"),
+                                 STATE,cooldowns={},read=read,complete_pages=True)
+        self.assertFalse(result["pagination_complete"])
+        self.assertEqual(result["rows"],[])
+        self.assertFalse(result["publication_allowed"])
+        self.assertEqual(result["source_access"],"PRIVATE_CONFIGURATION_REQUIRED")
+        read.assert_called_once()
+
+    def test_public_archive_metadata_common_route(self):
+        from v2.package3_common_engine import reviewed_metadata
+        read=Mock(return_value=b'{"response":{"numFound":1,"docs":[{"identifier":"fixture","mediatype":"collection"}]}}')
+        result=reviewed_metadata("internet-archive","TR M3U8",ENV,STATE,cooldowns={},read=read,complete_pages=True)
+        self.assertTrue(result["pagination_complete"])
+        self.assertEqual(result["source_access"],"PUBLIC_METADATA")
+        self.assertEqual(read.call_args.args[1],{})
+        self.assertFalse(result["channel_acceptance"])
