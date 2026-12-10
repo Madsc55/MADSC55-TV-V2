@@ -278,7 +278,8 @@
         "GITHUB_READ_API_TOKEN"
       ],
       "status": "API Anahtarı Bekliyor",
-      "live_verified": false
+      "live_verified": false,
+      "acceptance_status": "API Anahtarı / Canlı Kabul Bekliyor"
     },
     {
       "provider": "gist",
@@ -296,7 +297,8 @@
         "GITLAB_READ_API_TOKEN"
       ],
       "status": "API Anahtarı Bekliyor",
-      "live_verified": false
+      "live_verified": false,
+      "acceptance_status": "API Anahtarı / Canlı Kabul Bekliyor"
     },
     {
       "provider": "gitlab-snippets",
@@ -306,7 +308,8 @@
         "GITLAB_READ_API_TOKEN"
       ],
       "status": "API Anahtarı Bekliyor",
-      "live_verified": false
+      "live_verified": false,
+      "acceptance_status": "API Anahtarı / Canlı Kabul Bekliyor"
     },
     {
       "provider": "codeberg",
@@ -316,7 +319,8 @@
         "CODEBERG_READ_API_TOKEN"
       ],
       "status": "API Anahtarı Bekliyor",
-      "live_verified": false
+      "live_verified": false,
+      "acceptance_status": "API Anahtarı / Canlı Kabul Bekliyor"
     },
     {
       "provider": "gitea",
@@ -326,7 +330,8 @@
         "GITEA_READ_API_TOKEN"
       ],
       "status": "API Anahtarı Bekliyor",
-      "live_verified": false
+      "live_verified": false,
+      "acceptance_status": "API Anahtarı / Canlı Kabul Bekliyor"
     },
     {
       "provider": "forgejo",
@@ -336,7 +341,8 @@
         "FORGEJO_READ_API_TOKEN"
       ],
       "status": "API Anahtarı Bekliyor",
-      "live_verified": false
+      "live_verified": false,
+      "acceptance_status": "API Anahtarı / Canlı Kabul Bekliyor"
     },
     {
       "provider": "codefloe",
@@ -362,7 +368,8 @@
         "DISROOT_READ_API_TOKEN"
       ],
       "status": "API Anahtarı Bekliyor",
-      "live_verified": false
+      "live_verified": false,
+      "acceptance_status": "API Anahtarı / Canlı Kabul Bekliyor"
     },
     {
       "provider": "bitbucket",
@@ -412,7 +419,8 @@
         "repository read token (documented; adapter pending)"
       ],
       "status": "API Anahtarı Bekliyor",
-      "live_verified": false
+      "live_verified": false,
+      "acceptance_status": "API Anahtarı / Canlı Kabul Bekliyor"
     },
     {
       "provider": "framagit",
@@ -422,7 +430,8 @@
         "FRAMAGIT_READ_API_TOKEN"
       ],
       "status": "API Anahtarı Bekliyor",
-      "live_verified": false
+      "live_verified": false,
+      "acceptance_status": "API Anahtarı / Canlı Kabul Bekliyor"
     },
     {
       "provider": "gitgud",
@@ -432,7 +441,8 @@
         "GITGUD_READ_API_TOKEN"
       ],
       "status": "API Anahtarı Bekliyor",
-      "live_verified": false
+      "live_verified": false,
+      "acceptance_status": "API Anahtarı / Canlı Kabul Bekliyor"
     },
     {
       "provider": "launchpad",
@@ -458,7 +468,8 @@
         "GITEE_READ_API_TOKEN"
       ],
       "status": "API Anahtarı Bekliyor",
-      "live_verified": false
+      "live_verified": false,
+      "acceptance_status": "API Anahtarı / Canlı Kabul Bekliyor"
     },
     {
       "provider": "internet-archive",
@@ -587,7 +598,8 @@
         "BRAVE_SEARCH_API_KEY"
       ],
       "status": "API Anahtarı Bekliyor",
-      "live_verified": false
+      "live_verified": false,
+      "acceptance_status": "API Anahtarı / Canlı Kabul Bekliyor"
     },
     {
       "provider": "searxng",
@@ -606,7 +618,8 @@
         "GOOGLE_CUSTOM_SEARCH_ENGINE_ID"
       ],
       "status": "API Anahtarı Bekliyor",
-      "live_verified": false
+      "live_verified": false,
+      "acceptance_status": "API Anahtarı / Canlı Kabul Bekliyor"
     },
     {
       "provider": "youtube",
@@ -616,7 +629,8 @@
         "YOUTUBE_DATA_API_KEY"
       ],
       "status": "API Anahtarı Bekliyor",
-      "live_verified": false
+      "live_verified": false,
+      "acceptance_status": "API Anahtarı / Canlı Kabul Bekliyor"
     },
     {
       "provider": "official-broadcasters",
@@ -672,7 +686,9 @@
       "catalogues": [],
       "required_configuration": [],
       "status": "Dış doğrulama / onaylı katalog bekliyor",
-      "live_verified": false
+      "live_verified": false,
+      "identity_endpoint": "https://api.github.com/repos/UzunMuhalefet/Legal-IPTV",
+      "identity_check": "v2.source_metadata_adapters.verify"
     },
     {
       "provider": "sphinxroot-iptv",
@@ -680,7 +696,9 @@
       "catalogues": [],
       "required_configuration": [],
       "status": "Dış doğrulama / onaylı katalog bekliyor",
-      "live_verified": false
+      "live_verified": false,
+      "identity_endpoint": "https://api.github.com/repos/SphinxRoot/IPTV",
+      "identity_check": "v2.source_metadata_adapters.verify"
     },
     {
       "provider": "onureroz-catalogue",
@@ -696,5 +714,28 @@
       "live_verified": false
     }
   ],
-  "external_acceptance": false
+  "external_acceptance": false,
+  "country_coverage": {
+    "CY_NORTH": {
+      "scope": "CY-NORTH",
+      "status": "Onaylı bağımsız katalog bekliyor",
+      "live_verified": false
+    },
+    "TM": {
+      "catalogue": "iptv-org-tm",
+      "live_verified": false
+    },
+    "KZ": {
+      "catalogue": "iptv-org-kz",
+      "live_verified": false
+    },
+    "UZ": {
+      "catalogue": "iptv-org-uz",
+      "live_verified": false
+    },
+    "KG": {
+      "catalogue": "iptv-org-kg",
+      "live_verified": false
+    }
+  }
 }
