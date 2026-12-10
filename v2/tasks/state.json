@@ -11586,5 +11586,711 @@
     "playlist_modified": false,
     "publication_authorized": false,
     "rights_and_freshness_verified": false
+  },
+  "source_live_recheck_20261210": {
+    "pr": 1279,
+    "receipt": "v2/reports/source-live-recheck-20261210.json",
+    "schema": 1,
+    "head": "f765abe8b4d79a550fd09615ef15f9dbd4088165",
+    "run": 48651543815,
+    "job": 149528011831,
+    "security_gate": 48651544025,
+    "checked_at": "2026-12-10T21:29:11.005095+00:00",
+    "providers": [
+      {
+        "provider": "github",
+        "item": 13,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata",
+        "credential_presence_verified": false,
+        "distribution_rights_verified": false
+      },
+      {
+        "provider": "gist",
+        "item": 13,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata",
+        "credential_presence_verified": false,
+        "distribution_rights_verified": false
+      },
+      {
+        "provider": "gitlab",
+        "item": 14,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata",
+        "credential_presence_verified": false,
+        "distribution_rights_verified": false
+      },
+      {
+        "provider": "gitlab-snippets",
+        "item": 14,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata",
+        "credential_presence_verified": false,
+        "distribution_rights_verified": false
+      },
+      {
+        "provider": "codeberg",
+        "item": 15,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata",
+        "credential_presence_verified": false,
+        "distribution_rights_verified": false
+      },
+      {
+        "provider": "gitea",
+        "item": 16,
+        "status": "READ_OR_DECODE_ERROR",
+        "scope": "public_metadata",
+        "credential_presence_verified": false,
+        "distribution_rights_verified": false
+      },
+      {
+        "provider": "forgejo",
+        "item": 16,
+        "status": "APPROVED_INSTANCE_PENDING",
+        "scope": "public_metadata",
+        "credential_presence_verified": false,
+        "distribution_rights_verified": false
+      },
+      {
+        "provider": "codefloe",
+        "item": 16,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata",
+        "credential_presence_verified": false,
+        "distribution_rights_verified": false
+      },
+      {
+        "provider": "notabug",
+        "item": 16,
+        "status": "READ_OR_DECODE_ERROR",
+        "scope": "public_metadata",
+        "credential_presence_verified": false,
+        "distribution_rights_verified": false
+      },
+      {
+        "provider": "disroot",
+        "item": 16,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata",
+        "credential_presence_verified": false,
+        "distribution_rights_verified": false
+      },
+      {
+        "provider": "bitbucket",
+        "item": 17,
+        "status": "METADATA_IDENTITY_OK",
+        "scope": "public_metadata",
+        "credential_presence_verified": false,
+        "distribution_rights_verified": false
+      },
+      {
+        "provider": "sourceforge",
+        "item": 17,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata",
+        "credential_presence_verified": false,
+        "distribution_rights_verified": false
+      },
+      {
+        "provider": "sourcehut",
+        "item": 17,
+        "status": "READ_OR_DECODE_ERROR",
+        "scope": "public_metadata",
+        "credential_presence_verified": false,
+        "distribution_rights_verified": false
+      },
+      {
+        "provider": "hugging-face",
+        "item": 18,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata",
+        "credential_presence_verified": false,
+        "distribution_rights_verified": false
+      },
+      {
+        "provider": "gitflic",
+        "item": 18,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata",
+        "credential_presence_verified": false,
+        "distribution_rights_verified": false
+      },
+      {
+        "provider": "gitverse",
+        "item": 18,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata",
+        "credential_presence_verified": false,
+        "distribution_rights_verified": false
+      },
+      {
+        "provider": "framagit",
+        "item": 18,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata",
+        "credential_presence_verified": false,
+        "distribution_rights_verified": false
+      },
+      {
+        "provider": "gitgud",
+        "item": 18,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata",
+        "credential_presence_verified": false,
+        "distribution_rights_verified": false
+      },
+      {
+        "provider": "launchpad",
+        "item": 18,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata",
+        "credential_presence_verified": false,
+        "distribution_rights_verified": false
+      },
+      {
+        "provider": "pagure",
+        "item": 18,
+        "status": "RETIRED",
+        "scope": "none"
+      },
+      {
+        "provider": "gitee",
+        "item": 19,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata",
+        "credential_presence_verified": false,
+        "distribution_rights_verified": false
+      },
+      {
+        "provider": "internet-archive",
+        "item": 19,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata",
+        "credential_presence_verified": false,
+        "distribution_rights_verified": false
+      },
+      {
+        "provider": "github-pages",
+        "item": 20,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata",
+        "credential_presence_verified": false,
+        "distribution_rights_verified": false
+      },
+      {
+        "provider": "gitlab-pages",
+        "item": 20,
+        "status": "READ_OR_DECODE_ERROR",
+        "scope": "public_metadata",
+        "credential_presence_verified": false,
+        "distribution_rights_verified": false
+      },
+      {
+        "provider": "codeberg-pages",
+        "item": 20,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata",
+        "credential_presence_verified": false,
+        "distribution_rights_verified": false
+      },
+      {
+        "provider": "cloudflare-pages",
+        "item": 20,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata",
+        "credential_presence_verified": false,
+        "distribution_rights_verified": false
+      },
+      {
+        "provider": "pastebin",
+        "item": 21,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata",
+        "credential_presence_verified": false,
+        "distribution_rights_verified": false
+      },
+      {
+        "provider": "rentry",
+        "item": 21,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata",
+        "credential_presence_verified": false,
+        "distribution_rights_verified": false
+      },
+      {
+        "provider": "dpaste",
+        "item": 21,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata",
+        "credential_presence_verified": false,
+        "distribution_rights_verified": false
+      },
+      {
+        "provider": "github-raw",
+        "item": 22,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata",
+        "credential_presence_verified": false,
+        "distribution_rights_verified": false
+      },
+      {
+        "provider": "githubusercontent",
+        "item": 22,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata",
+        "credential_presence_verified": false,
+        "distribution_rights_verified": false
+      },
+      {
+        "provider": "jsdelivr",
+        "item": 22,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata",
+        "credential_presence_verified": false,
+        "distribution_rights_verified": false
+      },
+      {
+        "provider": "statically",
+        "item": 22,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata",
+        "credential_presence_verified": false,
+        "distribution_rights_verified": false
+      },
+      {
+        "provider": "brave-search",
+        "item": 23,
+        "status": "OPTIONAL_API_KEY_MISSING",
+        "scope": "public_metadata",
+        "credential_presence_verified": false,
+        "distribution_rights_verified": false
+      },
+      {
+        "provider": "searxng",
+        "item": 23,
+        "status": "APPROVED_INSTANCE_PENDING",
+        "scope": "public_metadata",
+        "credential_presence_verified": false,
+        "distribution_rights_verified": false
+      },
+      {
+        "provider": "google-custom-search",
+        "item": 23,
+        "status": "OPTIONAL_API_KEY_MISSING",
+        "scope": "public_metadata",
+        "credential_presence_verified": false,
+        "distribution_rights_verified": false
+      },
+      {
+        "provider": "youtube",
+        "item": 24,
+        "status": "OFFICIAL_LINK_RESULTS_SEPARATE_API_PENDING",
+        "scope": "public_metadata",
+        "credential_presence_verified": false,
+        "distribution_rights_verified": false
+      },
+      {
+        "provider": "official-broadcasters",
+        "item": 25,
+        "status": "PUBLISHER_RESULTS_SEPARATE",
+        "scope": "public_metadata",
+        "credential_presence_verified": false,
+        "distribution_rights_verified": false
+      },
+      {
+        "provider": "other-authorized-tv-directories",
+        "item": 26,
+        "status": "CATALOGUE_RESULTS_SEPARATE",
+        "scope": "public_metadata",
+        "credential_presence_verified": false,
+        "distribution_rights_verified": false
+      },
+      {
+        "provider": "iptv-org",
+        "item": 27,
+        "status": "METADATA_IDENTITY_OK",
+        "scope": "public_metadata",
+        "credential_presence_verified": false,
+        "distribution_rights_verified": false
+      },
+      {
+        "provider": "free-tv",
+        "item": 27,
+        "status": "METADATA_IDENTITY_OK",
+        "scope": "public_metadata",
+        "credential_presence_verified": false,
+        "distribution_rights_verified": false
+      },
+      {
+        "provider": "legal-iptv",
+        "item": 27,
+        "status": "METADATA_IDENTITY_OK",
+        "scope": "public_metadata",
+        "credential_presence_verified": false,
+        "distribution_rights_verified": false
+      },
+      {
+        "provider": "sphinxroot-iptv",
+        "item": 27,
+        "status": "HTTP_403",
+        "scope": "public_metadata",
+        "credential_presence_verified": false,
+        "distribution_rights_verified": false
+      },
+      {
+        "provider": "onureroz-catalogue",
+        "item": 26,
+        "status": "CATALOGUE_RESULTS_SEPARATE",
+        "scope": "public_metadata",
+        "credential_presence_verified": false,
+        "distribution_rights_verified": false
+      }
+    ],
+    "catalogues": [
+      {
+        "id": "iptv-org",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "distribution_rights_verified": false,
+        "content_freshness_verified": false,
+        "url": "https://iptv-org.github.io/iptv/index.m3u",
+        "diagnosis": "Document header observed; contents and distribution rights not certified"
+      },
+      {
+        "id": "iptv-org-tr",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "distribution_rights_verified": false,
+        "content_freshness_verified": false,
+        "url": "https://iptv-org.github.io/iptv/countries/tr.m3u",
+        "diagnosis": "Document header observed; contents and distribution rights not certified"
+      },
+      {
+        "id": "iptv-org-se",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "distribution_rights_verified": false,
+        "content_freshness_verified": false,
+        "url": "https://iptv-org.github.io/iptv/countries/se.m3u",
+        "diagnosis": "Document header observed; contents and distribution rights not certified"
+      },
+      {
+        "id": "free-tv-independent",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "distribution_rights_verified": false,
+        "content_freshness_verified": false,
+        "url": "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8",
+        "diagnosis": "Document header observed; contents and distribution rights not certified"
+      },
+      {
+        "id": "turkiye-community-independent",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "distribution_rights_verified": false,
+        "content_freshness_verified": false,
+        "url": "https://raw.githubusercontent.com/omerdenizhan/IPTV-M3U/refs/heads/main/m3u/turkiye.m3u",
+        "diagnosis": "Document header observed; contents and distribution rights not certified"
+      },
+      {
+        "id": "hayatiptv-tr",
+        "status": "HTTP_404",
+        "distribution_rights_verified": false,
+        "content_freshness_verified": false,
+        "url": "https://raw.githubusercontent.com/discevisita/hayatiptv/master/TRDECesitlikanallar.m3u",
+        "diagnosis": "Exact configured document not found; replacement identity unverified"
+      },
+      {
+        "id": "akan1970-newlisttr",
+        "status": "HTTP_404",
+        "distribution_rights_verified": false,
+        "content_freshness_verified": false,
+        "url": "https://gist.githubusercontent.com/akan1970/040f6a07995df715c74ef1268b57c92d/raw/4f491cf9bd165340f4008c64dea263d119542eeb/NewlistTR.m3u",
+        "diagnosis": "Exact configured document not found; replacement identity unverified"
+      },
+      {
+        "id": "dearbulut-tr",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "distribution_rights_verified": false,
+        "content_freshness_verified": false,
+        "url": "https://dearbulut.github.io/iptv/playlists/country/tr.m3u",
+        "diagnosis": "Document header observed; contents and distribution rights not certified"
+      },
+      {
+        "id": "dearbulut-online",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "distribution_rights_verified": false,
+        "content_freshness_verified": false,
+        "url": "https://dearbulut.github.io/iptv/playlists/online.m3u",
+        "diagnosis": "Document header observed; contents and distribution rights not certified"
+      },
+      {
+        "id": "omerdenizhan-iptv-org-tr",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "distribution_rights_verified": false,
+        "content_freshness_verified": false,
+        "url": "https://raw.githubusercontent.com/omerdenizhan/IPTV-M3U/main/m3u/turkiye-iptv-org.m3u",
+        "diagnosis": "Document header observed; contents and distribution rights not certified"
+      },
+      {
+        "id": "hayatiptv-tr-master",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "distribution_rights_verified": false,
+        "content_freshness_verified": false,
+        "url": "https://raw.githubusercontent.com/hayatiptv/iptv/master/TRDECesitlikanallar.m3u",
+        "diagnosis": "Document header observed; contents and distribution rights not certified"
+      },
+      {
+        "id": "sayatsirinoglu-tr",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "distribution_rights_verified": false,
+        "content_freshness_verified": false,
+        "url": "https://raw.githubusercontent.com/sayatsirinoglu/IPTV-List/main/tr.m3u",
+        "diagnosis": "Document header observed; contents and distribution rights not certified"
+      },
+      {
+        "id": "iptv-turk-tr",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "distribution_rights_verified": false,
+        "content_freshness_verified": false,
+        "url": "https://raw.githubusercontent.com/iptv-turk-tr/iptv/main/list.m3u",
+        "diagnosis": "Document header observed; contents and distribution rights not certified"
+      },
+      {
+        "id": "discevisita-tr",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "distribution_rights_verified": false,
+        "content_freshness_verified": false,
+        "url": "https://raw.githubusercontent.com/discevisita/iptv/main/tr.m3u",
+        "diagnosis": "Document header observed; contents and distribution rights not certified"
+      },
+      {
+        "id": "qazim-turk",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "distribution_rights_verified": false,
+        "content_freshness_verified": false,
+        "url": "https://qazim.github.io/IPTV/TurkAzeri.m3u",
+        "diagnosis": "Document header observed; contents and distribution rights not certified"
+      },
+      {
+        "id": "iptv-org-tr-streams",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "distribution_rights_verified": false,
+        "content_freshness_verified": false,
+        "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/tr.m3u",
+        "diagnosis": "Document header observed; contents and distribution rights not certified"
+      },
+      {
+        "id": "iptv-org-az",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "distribution_rights_verified": false,
+        "content_freshness_verified": false,
+        "url": "https://iptv-org.github.io/iptv/countries/az.m3u",
+        "diagnosis": "Document header observed; contents and distribution rights not certified"
+      },
+      {
+        "id": "iptv-org-aze-language",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "distribution_rights_verified": false,
+        "content_freshness_verified": false,
+        "url": "https://iptv-org.github.io/iptv/languages/aze.m3u",
+        "diagnosis": "Document header observed; contents and distribution rights not certified"
+      },
+      {
+        "id": "iptv-org-az-streams",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "distribution_rights_verified": false,
+        "content_freshness_verified": false,
+        "url": "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/az.m3u",
+        "diagnosis": "Document header observed; contents and distribution rights not certified"
+      },
+      {
+        "id": "iptv-org-tur-language",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "distribution_rights_verified": false,
+        "content_freshness_verified": false,
+        "url": "https://iptv-org.github.io/iptv/languages/tur.m3u",
+        "diagnosis": "Document header observed; contents and distribution rights not certified"
+      },
+      {
+        "id": "iptv-org-region-asia",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "distribution_rights_verified": false,
+        "content_freshness_verified": false,
+        "url": "https://iptv-org.github.io/iptv/regions/asia.m3u",
+        "diagnosis": "Document header observed; contents and distribution rights not certified"
+      },
+      {
+        "id": "iptv-org-region-europe",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "distribution_rights_verified": false,
+        "content_freshness_verified": false,
+        "url": "https://iptv-org.github.io/iptv/regions/eur.m3u",
+        "diagnosis": "Document header observed; contents and distribution rights not certified"
+      },
+      {
+        "id": "turktv-itasli-archive",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "distribution_rights_verified": false,
+        "content_freshness_verified": false,
+        "url": "https://itasli.github.io/TURKTV/index.m3u",
+        "diagnosis": "Document header observed; contents and distribution rights not certified"
+      },
+      {
+        "id": "iptv-org-gitlab-tur",
+        "status": "UNVERIFIED_OSError",
+        "distribution_rights_verified": false,
+        "content_freshness_verified": false,
+        "url": "https://iptv-org.gitlab.io/iptv/languages/tur.m3u",
+        "diagnosis": "Transport error; exact cause not captured; do not assume removal"
+      },
+      {
+        "id": "iptv-org-gitlab-tr",
+        "status": "UNVERIFIED_OSError",
+        "distribution_rights_verified": false,
+        "content_freshness_verified": false,
+        "url": "https://iptv-org.gitlab.io/iptv/countries/tr.m3u",
+        "diagnosis": "Transport error; exact cause not captured; do not assume removal"
+      },
+      {
+        "id": "dearbulut-all-candidates",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "distribution_rights_verified": false,
+        "content_freshness_verified": false,
+        "url": "https://dearbulut.github.io/iptv/playlists/index.m3u",
+        "diagnosis": "Document header observed; contents and distribution rights not certified"
+      },
+      {
+        "id": "dearbulut-best-ranked",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "distribution_rights_verified": false,
+        "content_freshness_verified": false,
+        "url": "https://dearbulut.github.io/iptv/playlists/best.m3u",
+        "diagnosis": "Document header observed; contents and distribution rights not certified"
+      },
+      {
+        "id": "onureroz-turk-index",
+        "status": "HTTP_403",
+        "distribution_rights_verified": false,
+        "content_freshness_verified": false,
+        "url": "https://onureroz.com/indirmeler/turk/index.m3u",
+        "diagnosis": "HTTP access refused on this run; no bypass"
+      },
+      {
+        "id": "onureroz-turk-all",
+        "status": "HTTP_403",
+        "distribution_rights_verified": false,
+        "content_freshness_verified": false,
+        "url": "https://onureroz.com/indirmeler/turk/all.m3u",
+        "diagnosis": "HTTP access refused on this run; no bypass"
+      },
+      {
+        "id": "onureroz-turk-karma",
+        "status": "HTTP_403",
+        "distribution_rights_verified": false,
+        "content_freshness_verified": false,
+        "url": "https://onureroz.com/indirmeler/turk/karma-index.m3u",
+        "diagnosis": "HTTP access refused on this run; no bypass"
+      },
+      {
+        "id": "onureroz-world-index",
+        "status": "HTTP_403",
+        "distribution_rights_verified": false,
+        "content_freshness_verified": false,
+        "url": "https://onureroz.com/indirmeler/dunya/index.m3u",
+        "diagnosis": "HTTP access refused on this run; no bypass"
+      },
+      {
+        "id": "iptv-org-region-americas",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "distribution_rights_verified": false,
+        "content_freshness_verified": false,
+        "url": "https://iptv-org.github.io/iptv/regions/amer.m3u",
+        "diagnosis": "Document header observed; contents and distribution rights not certified"
+      },
+      {
+        "id": "iptv-org-region-africa",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "distribution_rights_verified": false,
+        "content_freshness_verified": false,
+        "url": "https://iptv-org.github.io/iptv/regions/afr.m3u",
+        "diagnosis": "Document header observed; contents and distribution rights not certified"
+      },
+      {
+        "id": "iptv-org-region-oceania",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "distribution_rights_verified": false,
+        "content_freshness_verified": false,
+        "url": "https://iptv-org.github.io/iptv/regions/oce.m3u",
+        "diagnosis": "Document header observed; contents and distribution rights not certified"
+      },
+      {
+        "id": "iptv-org-tm",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "distribution_rights_verified": false,
+        "content_freshness_verified": false,
+        "url": "https://iptv-org.github.io/iptv/countries/tm.m3u",
+        "diagnosis": "Document header observed; contents and distribution rights not certified"
+      },
+      {
+        "id": "iptv-org-kz",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "distribution_rights_verified": false,
+        "content_freshness_verified": false,
+        "url": "https://iptv-org.github.io/iptv/countries/kz.m3u",
+        "diagnosis": "Document header observed; contents and distribution rights not certified"
+      },
+      {
+        "id": "iptv-org-uz",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "distribution_rights_verified": false,
+        "content_freshness_verified": false,
+        "url": "https://iptv-org.github.io/iptv/countries/uz.m3u",
+        "diagnosis": "Document header observed; contents and distribution rights not certified"
+      },
+      {
+        "id": "iptv-org-kg",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "distribution_rights_verified": false,
+        "content_freshness_verified": false,
+        "url": "https://iptv-org.github.io/iptv/countries/kg.m3u",
+        "diagnosis": "Document header observed; contents and distribution rights not certified"
+      }
+    ],
+    "publishers": [
+      {
+        "publisher": "TRT Haber",
+        "status": "PUBLISHER_LINK_VERIFIED"
+      },
+      {
+        "publisher": "TRT Avaz",
+        "status": "PUBLISHER_LINK_VERIFIED"
+      },
+      {
+        "publisher": "TRT Türk",
+        "status": "PUBLISHER_LINK_VERIFIED"
+      },
+      {
+        "publisher": "Diyanet TV",
+        "status": "PUBLISHER_LINK_VERIFIED"
+      },
+      {
+        "publisher": "A Haber",
+        "status": "PUBLISHER_LINK_VERIFIED"
+      },
+      {
+        "publisher": "TGRT Haber",
+        "status": "PUBLISHER_LINK_VERIFIED"
+      },
+      {
+        "publisher": "ATV",
+        "status": "PUBLISHER_LINK_VERIFIED"
+      },
+      {
+        "publisher": "SÖZCÜ TV",
+        "status": "PUBLISHER_LINK_VERIFIED"
+      }
+    ],
+    "full_acceptance": false,
+    "secret_presence_verified": false,
+    "rights_and_freshness_verified": false,
+    "publication_authorized": false
   }
 }
