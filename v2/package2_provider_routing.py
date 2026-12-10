@@ -438,8 +438,8 @@ def reviewed_repository_identity(provider, identifier, env, state, *, read=api_r
     if provider=="bitbucket":
         endpoint="https://api.bitbucket.org/2.0/repositories/"+identifier
         validate=bitbucket_repository
-    elif provider in CATALOGUE_REPOSITORIES:
-        if identifier != CATALOGUE_REPOSITORIES[provider]:
+    elif provider=="github" or provider in CATALOGUE_REPOSITORIES:
+        if provider!="github" and identifier != CATALOGUE_REPOSITORIES[provider]:
             raise ValueError("Unreviewed catalogue repository")
         endpoint="https://api.github.com/repos/"+identifier
         validate=github_catalogue_repository
@@ -469,3 +469,52 @@ def reviewed_repository_identity(provider, identifier, env, state, *, read=api_r
     identity=validate(doc,identifier)
     return dict(identity,status="PUBLIC_IDENTITY_ONLY",channel_acceptance=False,
                 publication_allowed=False)
+
+
+def reviewed_collection_identity(provider,identifier,env,state,*,read=api_read):
+    """Fixed collection/distribution metadata, never enumerate files."""
+    require_owner_context(env,state)
+    from v2.source_metadata_adapters import archive_collection, launchpad_distribution
+    if provider=="internet-archive":
+        if not isinstance(identifier,str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}",identifier):
+            raise ValueError("Invalid collection identity")
+        endpoint="https://archive.org/metadata/"+identifier
+        validate=archive_collection
+    elif provider=="launchpad":
+        if identifier!="https://api.launchpad.net/1.0/ubuntu":
+            raise ValueError("Unreviewed distribution")
+        endpoint=identifier
+        validate=launchpad_distribution
+    else:
+        raise ValueError("Unreviewed collection adapter")
+    doc=_json_read(endpoint,{}, {},read)
+    if not isinstance(doc,dict):
+        raise ValueError("Invalid collection metadata")
+    return dict(validate(doc,identifier),status="PUBLIC_IDENTITY_ONLY",
+                channel_acceptance=False,publication_allowed=False)
+
+
+def reviewed_source_contract(provider,url,approved_sources,env):
+    """Pure exact configuration check for all reviewed direct sources.
+
+    Host rules alone are not authorization; require the exact reviewed URL.
+    No network I/O, no candidate extraction, no discovery release.
+    """
+    from v2.stage1_metadata_refresh import public_asset
+    from v2.source_setup_special import directory_contract
+    if provider not in DIRECT_ONLY or not isinstance(approved_sources,dict):
+        raise ValueError("No direct source contract")
+    row=approved_sources.get(provider)
+    if not isinstance(row,dict) or row.get("url")!=url or not public_asset(url):
+        raise ValueError("Exact reviewed source required")
+    if provider in INSTANCE:
+        p=urlsplit(url)
+        if "https://"+p.hostname!=approved_instance(provider,env) or p.port not in (None,443):
+            raise ValueError("Unreviewed instance")
+    elif not allowed_source(provider,url):
+        raise ValueError("Provider host/path mismatch")
+    if row.get("kind")=="m3u":
+        directory_contract(row,{row.get("id"):row})
+    return {"provider":provider,"status":"CONFIGURATION_VALIDATED",
+            "live_verified":False,"channel_acceptance":False,
+            "publication_allowed":False}

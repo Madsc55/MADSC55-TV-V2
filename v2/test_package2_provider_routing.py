@@ -366,3 +366,39 @@ class ProviderRoutingTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 reviewed_repository_identity(provider,identity,env,STATE,read=Mock(return_value=json.dumps(dict(doc,private=True)).encode()))
 
+
+    def test_collection_and_github_identity_routes(self):
+        from v2.package2_provider_routing import reviewed_collection_identity, reviewed_repository_identity
+        identity="fixture/repo"
+        doc=dict(full_name=identity,private=False,visibility="public",archived=False,disabled=False,id=1)
+        result=reviewed_repository_identity("github",identity,ENV,STATE,read=Mock(return_value=json.dumps(doc).encode()))
+        self.assertEqual(result["identifier"],identity)
+        self.assertFalse(result["publication_allowed"])
+        for provider,identifier,doc in (
+            ("internet-archive","fixture",{"metadata":{"identifier":"fixture","mediatype":"collection"}}),
+            ("launchpad","https://api.launchpad.net/1.0/ubuntu",{"self_link":"https://api.launchpad.net/1.0/ubuntu","name":"ubuntu","resource_type_link":"https://api.launchpad.net/1.0/#distribution"})):
+            result=reviewed_collection_identity(provider,identifier,ENV,STATE,read=Mock(return_value=json.dumps(doc).encode()))
+            self.assertEqual(result["identifier"],identifier)
+            self.assertFalse(result["channel_acceptance"])
+
+    def test_direct_provider_contracts(self):
+        from v2.package2_provider_routing import reviewed_source_contract, DIRECT_ONLY, INSTANCE
+        from v2.package2_connectors import registry
+        for provider in DIRECT_ONLY:
+            target=registry()[provider]["target"]
+            env=dict(ENV)
+            if provider in INSTANCE:
+                target="fixture.example.invalid"
+                env["V2_"+provider.upper().replace("-","_")+"_ORIGIN"]="https://"+target
+            target=target.replace("*.","fixture.")
+            url="https://"+target+"/list.m3u"
+            row=dict(id=provider,kind="m3u",scope="TR",url=url)
+            approved={provider:row}
+            result=reviewed_source_contract(provider,url,approved,env)
+            self.assertFalse(result["live_verified"])
+            self.assertFalse(result["publication_allowed"])
+            with self.assertRaises(ValueError):
+                reviewed_source_contract(provider,url+"?changed=1",approved,env)
+            with self.assertRaises(ValueError):
+                reviewed_source_contract(provider,url,{},env)
+
