@@ -206,3 +206,25 @@ class ProviderRoutingTests(unittest.TestCase):
         self.assertEqual(result["source_access"],"PUBLIC_METADATA")
         self.assertEqual(read.call_args.args[1],{})
         self.assertFalse(result["channel_acceptance"])
+
+    def test_catalogue_access_inventory_complete_and_no_false_acceptance(self):
+        from pathlib import Path
+        from v2.discover import validate_sources
+        from v2.package3_common_engine import reviewed_provider_inventory
+        config=Path(__file__).parent/"config"
+        inventory=json.loads((config/"catalogue_access_inventory.json").read_text())
+        sources=json.loads((config/"sources.json").read_text())["sources"]
+        self.assertEqual(inventory["catalogues"],sources)
+        self.assertEqual(len(validate_sources(sources)),34)
+        rows={r["provider"]:r for r in inventory["providers"]}
+        self.assertEqual(len(rows),44)
+        self.assertEqual(set(rows),set(registry()))
+        self.assertFalse(inventory["external_acceptance"])
+        runtime=reviewed_provider_inventory(sources,{}, {})
+        for provider,row in rows.items():
+            self.assertEqual(row["catalogues"],runtime[provider]["catalogues"])
+            self.assertFalse(row["live_verified"])
+            self.assertFalse(runtime[provider]["publication_allowed"])
+            if runtime[provider]["required_keys"]:
+                self.assertEqual(row["status"],"API Anahtarı Bekliyor")
+                self.assertEqual(row["required_configuration"],list(runtime[provider]["required_keys"]))
