@@ -11118,5 +11118,473 @@
     "fixture_transformations_planned": 10,
     "real_channel_evidence": false,
     "production_accepted": false
+  },
+  "source_live_readonly_receipt_20261210": {
+    "pr": 1278,
+    "head": "9dc92109b6c27b8254518b0b5b044895c7ee052c",
+    "run": 48648333912,
+    "job": 149516546684,
+    "artifact": 16456463674,
+    "security_gate": 48648334304,
+    "secret_configuration_verified": false,
+    "full_acceptance": false,
+    "providers": [
+      {
+        "provider": "github",
+        "item": 13,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata"
+      },
+      {
+        "provider": "gist",
+        "item": 13,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata"
+      },
+      {
+        "provider": "gitlab",
+        "item": 14,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata"
+      },
+      {
+        "provider": "gitlab-snippets",
+        "item": 14,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata"
+      },
+      {
+        "provider": "codeberg",
+        "item": 15,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata"
+      },
+      {
+        "provider": "gitea",
+        "item": 16,
+        "status": "READ_OR_DECODE_ERROR",
+        "scope": "public_metadata"
+      },
+      {
+        "provider": "forgejo",
+        "item": 16,
+        "status": "APPROVED_ENDPOINT_OR_CONFIGURATION_PENDING",
+        "scope": "public_metadata"
+      },
+      {
+        "provider": "codefloe",
+        "item": 16,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata"
+      },
+      {
+        "provider": "notabug",
+        "item": 16,
+        "status": "READ_OR_DECODE_ERROR",
+        "scope": "public_metadata"
+      },
+      {
+        "provider": "disroot",
+        "item": 16,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata"
+      },
+      {
+        "provider": "bitbucket",
+        "item": 17,
+        "status": "HTTP_404",
+        "scope": "public_metadata"
+      },
+      {
+        "provider": "sourceforge",
+        "item": 17,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata"
+      },
+      {
+        "provider": "sourcehut",
+        "item": 17,
+        "status": "READ_OR_DECODE_ERROR",
+        "scope": "public_metadata"
+      },
+      {
+        "provider": "hugging-face",
+        "item": 18,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata"
+      },
+      {
+        "provider": "gitflic",
+        "item": 18,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata"
+      },
+      {
+        "provider": "gitverse",
+        "item": 18,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata"
+      },
+      {
+        "provider": "framagit",
+        "item": 18,
+        "status": "HTTP_401",
+        "scope": "public_metadata"
+      },
+      {
+        "provider": "gitgud",
+        "item": 18,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata"
+      },
+      {
+        "provider": "launchpad",
+        "item": 18,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata"
+      },
+      {
+        "provider": "pagure",
+        "item": 18,
+        "status": "RETIRED",
+        "scope": "none"
+      },
+      {
+        "provider": "gitee",
+        "item": 19,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata"
+      },
+      {
+        "provider": "internet-archive",
+        "item": 19,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata"
+      },
+      {
+        "provider": "github-pages",
+        "item": 20,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata"
+      },
+      {
+        "provider": "gitlab-pages",
+        "item": 20,
+        "status": "READ_OR_DECODE_ERROR",
+        "scope": "public_metadata"
+      },
+      {
+        "provider": "codeberg-pages",
+        "item": 20,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata"
+      },
+      {
+        "provider": "cloudflare-pages",
+        "item": 20,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata"
+      },
+      {
+        "provider": "pastebin",
+        "item": 21,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata"
+      },
+      {
+        "provider": "rentry",
+        "item": 21,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata"
+      },
+      {
+        "provider": "dpaste",
+        "item": 21,
+        "status": "HTTP_405",
+        "scope": "public_metadata"
+      },
+      {
+        "provider": "github-raw",
+        "item": 22,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata"
+      },
+      {
+        "provider": "githubusercontent",
+        "item": 22,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata"
+      },
+      {
+        "provider": "jsdelivr",
+        "item": 22,
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "public_metadata"
+      },
+      {
+        "provider": "statically",
+        "item": 22,
+        "status": "READ_OR_DECODE_ERROR",
+        "scope": "public_metadata"
+      },
+      {
+        "provider": "brave-search",
+        "item": 23,
+        "status": "OPTIONAL_API_KEY_MISSING",
+        "scope": "public_metadata"
+      },
+      {
+        "provider": "searxng",
+        "item": 23,
+        "status": "APPROVED_ENDPOINT_OR_CONFIGURATION_PENDING",
+        "scope": "public_metadata"
+      },
+      {
+        "provider": "google-custom-search",
+        "item": 23,
+        "status": "OPTIONAL_API_KEY_MISSING",
+        "scope": "public_metadata"
+      },
+      {
+        "provider": "youtube",
+        "item": 24,
+        "status": "APPROVED_ENDPOINT_OR_CONFIGURATION_PENDING",
+        "scope": "public_metadata"
+      },
+      {
+        "provider": "official-broadcasters",
+        "item": 25,
+        "status": "APPROVED_ENDPOINT_OR_CONFIGURATION_PENDING",
+        "scope": "public_metadata"
+      },
+      {
+        "provider": "other-authorized-tv-directories",
+        "item": 26,
+        "status": "APPROVED_ENDPOINT_OR_CONFIGURATION_PENDING",
+        "scope": "public_metadata"
+      },
+      {
+        "provider": "iptv-org",
+        "item": 27,
+        "status": "METADATA_IDENTITY_OK",
+        "scope": "public_metadata"
+      },
+      {
+        "provider": "free-tv",
+        "item": 27,
+        "status": "METADATA_IDENTITY_OK",
+        "scope": "public_metadata"
+      },
+      {
+        "provider": "legal-iptv",
+        "item": 27,
+        "status": "METADATA_IDENTITY_OK",
+        "scope": "public_metadata"
+      },
+      {
+        "provider": "sphinxroot-iptv",
+        "item": 27,
+        "status": "HTTP_403",
+        "scope": "public_metadata"
+      },
+      {
+        "provider": "onureroz-catalogue",
+        "item": 26,
+        "status": "APPROVED_ENDPOINT_OR_CONFIGURATION_PENDING",
+        "scope": "public_metadata"
+      }
+    ],
+    "catalogues": [
+      {
+        "id": "iptv-org",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED"
+      },
+      {
+        "id": "iptv-org-tr",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED"
+      },
+      {
+        "id": "iptv-org-se",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED"
+      },
+      {
+        "id": "free-tv-independent",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED"
+      },
+      {
+        "id": "turkiye-community-independent",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED"
+      },
+      {
+        "id": "hayatiptv-tr",
+        "status": "HTTP_404"
+      },
+      {
+        "id": "akan1970-newlisttr",
+        "status": "HTTP_404"
+      },
+      {
+        "id": "dearbulut-tr",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED"
+      },
+      {
+        "id": "dearbulut-online",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED"
+      },
+      {
+        "id": "omerdenizhan-iptv-org-tr",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED"
+      },
+      {
+        "id": "hayatiptv-tr-master",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED"
+      },
+      {
+        "id": "sayatsirinoglu-tr",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED"
+      },
+      {
+        "id": "iptv-turk-tr",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED"
+      },
+      {
+        "id": "discevisita-tr",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED"
+      },
+      {
+        "id": "qazim-turk",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED"
+      },
+      {
+        "id": "iptv-org-tr-streams",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED"
+      },
+      {
+        "id": "iptv-org-az",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED"
+      },
+      {
+        "id": "iptv-org-aze-language",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED"
+      },
+      {
+        "id": "iptv-org-az-streams",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED"
+      },
+      {
+        "id": "iptv-org-tur-language",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED"
+      },
+      {
+        "id": "iptv-org-region-asia",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED"
+      },
+      {
+        "id": "iptv-org-region-europe",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED"
+      },
+      {
+        "id": "turktv-itasli-archive",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED"
+      },
+      {
+        "id": "iptv-org-gitlab-tur",
+        "status": "UNVERIFIED_OSError"
+      },
+      {
+        "id": "iptv-org-gitlab-tr",
+        "status": "UNVERIFIED_OSError"
+      },
+      {
+        "id": "dearbulut-all-candidates",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED"
+      },
+      {
+        "id": "dearbulut-best-ranked",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED"
+      },
+      {
+        "id": "onureroz-turk-index",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED"
+      },
+      {
+        "id": "onureroz-turk-all",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED"
+      },
+      {
+        "id": "onureroz-turk-karma",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED"
+      },
+      {
+        "id": "onureroz-world-index",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED"
+      },
+      {
+        "id": "iptv-org-region-americas",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED"
+      },
+      {
+        "id": "iptv-org-region-africa",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED"
+      },
+      {
+        "id": "iptv-org-region-oceania",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED"
+      },
+      {
+        "id": "iptv-org-tm",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED"
+      },
+      {
+        "id": "iptv-org-kz",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED"
+      },
+      {
+        "id": "iptv-org-uz",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED"
+      },
+      {
+        "id": "iptv-org-kg",
+        "status": "CATALOGUE_DOCUMENT_OBSERVED"
+      }
+    ],
+    "publishers": [
+      {
+        "publisher": "TRT Haber",
+        "status": "PUBLISHER_LINK_VERIFIED"
+      },
+      {
+        "publisher": "TRT Avaz",
+        "status": "PUBLISHER_LINK_VERIFIED"
+      },
+      {
+        "publisher": "TRT Türk",
+        "status": "PUBLISHER_LINK_VERIFIED"
+      },
+      {
+        "publisher": "Diyanet TV",
+        "status": "PUBLISHER_LINK_VERIFIED"
+      },
+      {
+        "publisher": "A Haber",
+        "status": "PUBLISHER_LINK_VERIFIED"
+      },
+      {
+        "publisher": "TGRT Haber",
+        "status": "PUBLISHER_LINK_VERIFIED"
+      },
+      {
+        "publisher": "ATV",
+        "status": "PUBLISHER_LINK_VERIFIED"
+      },
+      {
+        "publisher": "SÖZCÜ TV",
+        "status": "PUBLISHER_LINK_VERIFIED"
+      }
+    ],
+    "channel_discovery": false,
+    "playlist_modified": false,
+    "publication_authorized": false,
+    "rights_and_freshness_verified": false
   }
 }
