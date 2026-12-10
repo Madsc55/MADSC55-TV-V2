@@ -1202,3 +1202,8 @@ MAIN 5aec124cf5b6d97411f9701e83bf5cd514dbbde8; PR #1256 head bce3c4199651ab2b61d
 ### Paket 2 — 2026-12-10: mevcut ülke kataloglarının ortak bağlantısı
 - `v2/paket4_sources.py` içindeki `PUBLIC_LIST_DOCUMENTS` listesinden TM, KZ, UZ ve KG adresleri `v2/config/sources.json` ortak kayıtlarına aktarıldı; 34 → 38 katalog, 44 sağlayıcı. Yeni adresler mevcut repo kayıtlarından alınmıştır, canlı erişim/izin kabulü değildir.
 - `catalogue_access_inventory.json` ve birim testleri eşitlendi. Yeni katalogların bağımsız, doğrulanmış kaynak baseline kaydı henüz yok; mevcut üretim kapısı değiştirilmedi. KKTC için kesin adres uydurulmadı. Legal-IPTV dış doğrulaması ve SphinxRoot erişimi açık. Canlı keşif ve fiziksel değişiklik yok; MPTS kilitleri korunur.
+
+
+### Paket 3 — 2026-12-10: ortak motor çevrimdışı kabul adayı (28–36)
+- Mevcut katalog/metadata yönlendirmeleri, HTTP/DNS/timeout, kaynak kaybı, retry/resume, tek aday havuzu ve kalıcı karar hafızası regresyonları korunur. Bağımsız şifreli kaynak/yayıncı kanıtı, URL hash, yetki referansı, güncellik ve ayrı kaynak/yayıncı hostu eşleştirmesi eklendi; eksik kanıt kabul edilmez.
+- OWNER üretim girişleri için kapalı durum regresyonu eklendi. Gerçek harici kaynak kanıtı, tüm eski sağlayıcıların canlı kapsamı ve Madde 36 üretim kabulü açık; CI sonucu bekleniyor. Canlı keşif, fiziksel yazma ve yabancı müdahalesi kapalı; MPTS ve arşivler değişmedi.
