@@ -14,6 +14,53 @@ from v2.channel_command_engine import record_url
 from v2.shared_url_identity import url_hashes
 from v2.test_block3_turkic_admission import candidate
 
+
+def real_snapshot_check(original, locked):
+    """Exercise real-record command binding and fail-closed admission, offline.
+
+    Existing playlist metadata is not independent AV evidence. Never fabricate
+    observations or bypass the OWNER gate to make a positive test pass.
+    """
+    from collections import Counter
+    from v2.channel_command_engine import grouped, record_url, record_name
+    from v2.block2_owner_integration import parse_command, bind_exact_selectors
+    from v2.package_a_transaction import protected_group
+    from v2.approved_logo_fill import approved_entries
+    from v2.mpts_program_evidence import record_program
+    registry=approved_entries((ROOT/"v2/approved_logo_sources.json").read_bytes())
+    approved={r["url_sha256"] for r in registry.values() if r["country"]=="TR"}
+    blocked=mandatory_category_blocks(locked)
+    _,buckets,labels=grouped(original)
+    counts=Counter(record_url(r) for r in split_records(original)[1])
+    tested=0
+    with TemporaryDirectory() as tmp, patch("socket.socket.connect",side_effect=AssertionError("network forbidden")), patch("socket.getaddrinfo",side_effect=AssertionError("network forbidden")):
+        for group,records in buckets.items():
+            label=labels[group]
+            if protected_group(label) or '"' in label:
+                continue
+            for pos,record in enumerate(records,1):
+                url=record_url(record)
+                if checksum(url.encode()) not in approved or counts[url]!=1 or url_hashes(url)&blocked or record_program(record) is not None:
+                    continue
+                from v2.playlist_parts_manager import logical
+                command=f'"{logical(label)}" kategorisinin {pos}. sırasındaki kanalın adını "{record_name(record)}" olarak değiştir'
+                spec=bind_exact_selectors(original,parse_command(command,checksum(original)))
+                assert spec["expected_sha256"]==checksum(original)
+                try:
+                    build_proposal(original,command,checksum(original),locked,[],{},"isolated-only",Path(tmp)/str(tested))
+                except ValueError as exc:
+                    assert "Protected or unverified owner channel" in str(exc),str(exc)
+                else:
+                    raise AssertionError("Missing real AV evidence accepted")
+                tested+=1
+                if tested>=3:
+                    break
+            if tested>=3:
+                break
+        assert tested>0,"No eligible real Turkish registry record"
+    assert (ROOT/PLAYLIST).read_bytes()==original
+    print(json.dumps({"real_record_gate_checks":tested,"positive_live_acceptance":False,"published":False}))
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--locked",type=Path,required=True)
@@ -23,6 +70,7 @@ def main():
     assert len(queue)==len({r["url_sha256"] for r in queue})==685
     blocked=mandatory_category_blocks(locked)
     original=(ROOT/PLAYLIST).read_bytes()
+    real_snapshot_check(original, locked)
     protected=[r for r in split_records(original)[1] if url_hashes(record_url(r)) & blocked]
     # Preserve the actual snapshot as an immutable prefix. Append isolated test
     # categories only; use synthetic observations exclusively for fixture URLs.
