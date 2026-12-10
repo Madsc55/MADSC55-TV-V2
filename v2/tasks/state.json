@@ -11108,5 +11108,15 @@
     "production_accepted": false,
     "real_evidence_pending": true,
     "publication_allowed": false
+  },
+  "item38_pinned_artifact_acceptance_20261210": {
+    "item": 38,
+    "run": 44842749390,
+    "artifact": 14681388150,
+    "manifest_sha256": "b001bf48f07437e9ae67ed9f73b12ea9cfcab653523973435cf3b1cee3c31fcc",
+    "ci_pending": true,
+    "fixture_transformations_planned": 10,
+    "real_channel_evidence": false,
+    "production_accepted": false
   }
 }
