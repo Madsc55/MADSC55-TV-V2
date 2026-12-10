@@ -299,3 +299,25 @@ class ProviderRoutingTests(unittest.TestCase):
             pool,_=candidate_pool([(source,text)],live,scopes,blocked=set(),backup_text=live)
             self.assertEqual([x["url"] for x in pool],["https://example.invalid/north"])
 
+
+    def test_fixed_catalogue_and_forge_identity_adapters(self):
+        from v2.package2_provider_routing import reviewed_repository_identity
+        from v2.source_metadata_adapters import CATALOGUE_REPOSITORIES
+        for provider, identifier in CATALOGUE_REPOSITORIES.items():
+            doc=dict(full_name=identifier,private=False,visibility="public",archived=False,disabled=False,id=1)
+            read=Mock(return_value=json.dumps(doc).encode())
+            result=reviewed_repository_identity(provider,identifier,ENV,STATE,read=read)
+            self.assertFalse(result["publication_allowed"])
+            self.assertEqual(result["identifier"],identifier)
+            read.reset_mock()
+            with self.assertRaises(ValueError):
+                reviewed_repository_identity(provider,"other/repo",ENV,STATE,read=read)
+            read.assert_not_called()
+        for provider in ("codeberg","gitea","disroot"):
+            doc=dict(full_name="fixture/repo",private=False,archived=False,id=1)
+            read=Mock(return_value=json.dumps(doc).encode())
+            result=reviewed_repository_identity(provider,"fixture/repo",ENV,STATE,read=read)
+            self.assertFalse(result["channel_acceptance"])
+            with self.assertRaises(ValueError):
+                reviewed_repository_identity(provider,"fixture/repo",ENV,STATE,read=Mock(return_value=json.dumps(dict(doc,private=True)).encode()))
+
