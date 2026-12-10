@@ -1403,3 +1403,7 @@ Kanıt: e140235180314d9aa9fd65bbd9a3ac5e11745a31, Offline CI 48656556162, offlin
 - Madde 27 sphinxroot-iptv: HTTP_403
 - Madde 26 onureroz-catalogue: CATALOGUE_RESULTS_SEPARATE
 Katalog: 30/36 aktif erişilebilir, 2 pasif; GitLab tur/tr UNVERIFIED_OSError; dört Onureroz HTTP 403. Alternatif URL doğrulanmadı, mevcut adresler korundu. 8/8 ilk taraf yayıncı domain ve bağlantısı olumlu. Madde 28 kapsam kabulü açık; 29 dağıtım yetkisi ve içerik güncelliği açık; 30 tam yayıncı kabulü açık. Madde 13–15, 23 ve 24 API: Opsiyonel API Anahtarı Bekliyor (PR ortamına anahtar aktarılmadı; repo secret varlığı doğrulanmadı). Forgejo kamu uç noktası ve SearxNG instance dizini erişilebilir, onaylı arama instance kabulü açık. Test PASS erişim başarısı veya yayın yetkisi anlamına gelmez. Bütün üretim kilitleri korundu.
+
+
+### 2026-12-10 — Toplu Paket A / PR #1281
+Main push kimlik bilgisi denetimi ve salt-okunur kaynak kabul raporu bağlandı. 28–30 için eksik/çift kayıt, onaysız kapsam ve bağımsız kanıt yokluğu kabulü engeller. Son tarihsel gözlem: 30/36 aktif katalog, 8/8 yayıncı bağlantısı; dört Onureroz 403, iki GitLab taşıma hatası, bağımsız KKTC katalog adresi ve yetki/güncellik kanıtı açık. Forgejo/SearXNG onaylı instance bekliyor; kamu sayfası erişimi tam kabul değildir. Yeni canlı sonuç ve CI bekleniyor. Playlist, keşif, yeni kayıt, yabancı müdahalesi, EPG, madde 36 ve saatlik tarama kapalı; MPTS ve arşivler değişmez.

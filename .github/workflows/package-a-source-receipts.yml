@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: PYTHONPATH=v2:. python -m unittest -v v2.test_package_a_credentials
+      - run: PYTHONPATH=v2:. python -m unittest -v v2.test_package_a_credentials v2.test_package_a_receipt_acceptance
   main-readonly:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
@@ -43,6 +43,8 @@ jobs:
           V2_FORGEJO_ORIGIN: ${{ vars.V2_FORGEJO_ORIGIN }}
           V2_SEARXNG_ORIGIN: ${{ vars.V2_SEARXNG_ORIGIN }}
         run: PYTHONPATH=v2:. python -m v2.source_live_readonly
+      - name: Evaluate read-only acceptance receipts
+        run: PYTHONPATH=v2:. python -m v2.package_a_receipt_acceptance
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -50,4 +52,5 @@ jobs:
           path: |
             ${{ runner.temp }}/package-a-credentials.json
             ${{ runner.temp }}/source-live-receipt.json
+            ${{ runner.temp }}/package-a-acceptance.json
           retention-days: 7

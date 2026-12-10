@@ -13343,5 +13343,25 @@
       },
       "secret_presence_verified": false
     }
+  },
+  "package_a_source_acceptance_20261210": {
+    "pr": 1281,
+    "status": "implementation_partial_ci_pending",
+    "historical_pr": 1280,
+    "active_catalogues_observed": 30,
+    "active_catalogues_total": 36,
+    "publisher_links_observed": 8,
+    "publisher_links_total": 8,
+    "open": [
+      "six catalogue endpoints",
+      "independent CY-NORTH catalogue",
+      "approved provider endpoints",
+      "independent distribution rights and freshness",
+      "full publisher and common engine acceptance"
+    ],
+    "playlist_modified": false,
+    "channel_discovery": false,
+    "publication_authorized": false,
+    "scheduler_enabled": false
   }
 }
