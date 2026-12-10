@@ -89,6 +89,23 @@ class LegacyEntrypointRegression(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "hold"):
             require_owner_context(env, state)
 
+
+    def test_registered_legacy_cli_owner_hold_without_network(self):
+        import importlib
+        from unittest.mock import patch
+        env = dict(GITHUB_EVENT_NAME="workflow_dispatch", GITHUB_REF="refs/heads/main",
+                   GITHUB_REPOSITORY="Madsc55/MADSC55-TV-V2",
+                   GITHUB_ACTOR="Madsc55", GITHUB_TRIGGERING_ACTOR="Madsc55")
+        for path in sorted(GUARDED):
+            # Two argument-parsing entrypoints have separate static ordering tests.
+            if path in {"v2/discover.py", "v2/discovery_34.py"}:
+                continue
+            with self.subTest(path=path):
+                module=importlib.import_module(path[:-3].replace("/","."))
+                with patch.dict("os.environ",env,clear=True), patch("socket.socket.connect",side_effect=AssertionError("Network forbidden")), patch("socket.getaddrinfo",side_effect=AssertionError("Network forbidden")):
+                    with self.assertRaises((ValueError,SystemExit)):
+                        module.main()
+
 class CallableProductionHoldIntegration(unittest.TestCase):
     def test_registered_production_routes_and_common_filter_contracts(self):
         import json
