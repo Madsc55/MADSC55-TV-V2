@@ -1921,3 +1921,55 @@ MAIN 5aec124cf5b6d97411f9701e83bf5cd514dbbde8; PR #1256 head bce3c4199651ab2b61d
 | 60 | package6_setup_security.playlist_integrity | test_final_independent_acceptance.test_readonly_playlist_and_task_scope | Bounded offline fixture; no production acceptance |
 | 61 | package6_setup_security.exact_head_checks | test_final_independent_acceptance.test_recovery_integrity_and_exact_head_gate; test_package6_setup_security.test_bundle_rejects_invalid_authorization_on_readback | PR-head checks verified; merge-commit workflow inventory empty |
 | 62 | package6_setup_security.review_closure_evidence | test_package6_setup_security.test_missing_closure_evidence | Three-ledger individual full closure not yet established |
+
+
+## 2026-12-10 — 34 katalog / 44 sağlayıcı erişim mutabakatı
+
+`v2/config/catalogue_access_inventory.json` tüm mevcut katalogları ve sağlayıcıları, API anahtarı veya onaylı adres ihtiyaçlarını içerir. Yeni onaylı doğrudan katalog adresi kanıtı bulunmadığından adres uydurulmadı; 34 mevcut kayıt korunur. Legal-IPTV liste gövdesi doğrulanmamış, SphinxRoot erişimi önceki kayıtta 403. Nötr fixture veya çevrimdışı test, harici kabul değildir. Canlı keşif, fiziksel değişiklik ve MPTS kilitleri korunur. Nihai kabul açık.
+
+| Sağlayıcı | Katalog sayısı | Durum | Gerekli yapılandırma |
+|---|---:|---|---|
+| github | 0 | API Anahtarı Bekliyor | GITHUB_READ_API_TOKEN |
+| gist | 0 | Dış doğrulama / onaylı katalog bekliyor | — |
+| gitlab | 0 | API Anahtarı Bekliyor | GITLAB_READ_API_TOKEN |
+| gitlab-snippets | 0 | API Anahtarı Bekliyor | GITLAB_READ_API_TOKEN |
+| codeberg | 0 | API Anahtarı Bekliyor | CODEBERG_READ_API_TOKEN |
+| gitea | 0 | API Anahtarı Bekliyor | GITEA_READ_API_TOKEN |
+| forgejo | 0 | API Anahtarı Bekliyor | FORGEJO_READ_API_TOKEN |
+| codefloe | 0 | Dış doğrulama / onaylı katalog bekliyor | — |
+| notabug | 0 | Dış doğrulama / onaylı katalog bekliyor | — |
+| disroot | 0 | API Anahtarı Bekliyor | DISROOT_READ_API_TOKEN |
+| bitbucket | 0 | Dış doğrulama / onaylı katalog bekliyor | — |
+| sourceforge | 0 | Dış doğrulama / onaylı katalog bekliyor | — |
+| sourcehut | 0 | Dış doğrulama / onaylı katalog bekliyor | — |
+| hugging-face | 0 | Dış doğrulama / onaylı katalog bekliyor | — |
+| gitflic | 0 | Dış doğrulama / onaylı katalog bekliyor | — |
+| gitverse | 0 | API Anahtarı Bekliyor | repository read token (documented; adapter pending) |
+| framagit | 0 | API Anahtarı Bekliyor | FRAMAGIT_READ_API_TOKEN |
+| gitgud | 0 | API Anahtarı Bekliyor | GITGUD_READ_API_TOKEN |
+| launchpad | 0 | Dış doğrulama / onaylı katalog bekliyor | — |
+| pagure | 0 | EMEKLİ | — |
+| gitee | 0 | API Anahtarı Bekliyor | GITEE_READ_API_TOKEN |
+| internet-archive | 0 | Dış doğrulama / onaylı katalog bekliyor | — |
+| github-pages | 6 | Katalog tanımlı; dış kabul açık | — |
+| gitlab-pages | 2 | Katalog tanımlı; dış kabul açık | — |
+| codeberg-pages | 0 | Dış doğrulama / onaylı katalog bekliyor | — |
+| cloudflare-pages | 0 | Dış doğrulama / onaylı katalog bekliyor | — |
+| pastebin | 0 | Dış doğrulama / onaylı katalog bekliyor | — |
+| rentry | 0 | Dış doğrulama / onaylı katalog bekliyor | — |
+| dpaste | 0 | Dış doğrulama / onaylı katalog bekliyor | — |
+| github-raw | 10 | Katalog tanımlı; dış kabul açık | — |
+| githubusercontent | 1 | Katalog tanımlı; dış kabul açık | — |
+| jsdelivr | 0 | Dış doğrulama / onaylı katalog bekliyor | — |
+| statically | 0 | Dış doğrulama / onaylı katalog bekliyor | — |
+| brave-search | 0 | API Anahtarı Bekliyor | BRAVE_SEARCH_API_KEY |
+| searxng | 0 | Onaylı adres bekliyor | — |
+| google-custom-search | 0 | API Anahtarı Bekliyor | GOOGLE_CUSTOM_SEARCH_API_KEY, GOOGLE_CUSTOM_SEARCH_ENGINE_ID |
+| youtube | 0 | API Anahtarı Bekliyor | YOUTUBE_DATA_API_KEY |
+| official-broadcasters | 0 | Onaylı adres bekliyor | — |
+| other-authorized-tv-directories | 0 | Onaylı adres bekliyor | — |
+| iptv-org | 11 | Katalog tanımlı; dış kabul açık | — |
+| free-tv | 0 | Dış doğrulama / onaylı katalog bekliyor | — |
+| legal-iptv | 0 | Dış doğrulama / onaylı katalog bekliyor | — |
+| sphinxroot-iptv | 0 | Dış doğrulama / onaylı katalog bekliyor | — |
+| onureroz-catalogue | 4 | Katalog tanımlı; dış kabul açık | — |
