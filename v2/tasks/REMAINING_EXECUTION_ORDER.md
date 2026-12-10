@@ -1354,3 +1354,52 @@ Dpaste, Bitbucket, Framagit, Statically olumlu. Pastebin/Rentry/Dpaste yalnız a
 
 ### 2026-12-10 — PR #1279 takip düzeltmesi
 İki kez 404 gözlenen hayatiptv-tr ve akan1970-newlisttr OWNER talebiyle salt-okunur envanterde KALICI_404_PASIF olarak işaretlendi; URL'ler silinmedi, kalıcı sunucu silinmesi kanıtlanmadı. Onureroz istekleri seri ve 2 saniye aralıklı; erişim engeli aşılmaz. HTTP durum, Date, Last-Modified, ETag, domain ve katalog özeti kayda alınır; bağımsız dağıtım yetkisi ve içerik güncelliği kanıtı değildir. GitLab alternatif katalog adresleri ve Gitea/NotABug/SourceHut çalışan uç noktaları henüz doğrulanmadı; SearXNG/Forgejo onaylı instance bekliyor. Secrets mevcudiyeti doğrulanmadı. Yeni CI ve canlı sonuçlar bekleniyor. Üretim kilitleri, MPTS, arşivler ve playlist değişmedi.
+
+
+### 2026-12-10 — PR #1280 gerçek canlı denetim sonucu
+Kanıt: e140235180314d9aa9fd65bbd9a3ac5e11745a31, Offline CI 48656556162, offline-tests 149545824199, Production Security Gate 48656556121 PASS. Gözlem: 2026-12-10T21:55:55.913422+00:00. Ayrıntılı kanıt: v2/reports/source-final-public-endpoints-20261210.json.
+- Madde 13 github: HTTP_403
+- Madde 13 gist: HTTP_403
+- Madde 14 gitlab: SETUP_FIXTURE_OK
+- Madde 14 gitlab-snippets: SETUP_FIXTURE_OK
+- Madde 15 codeberg: SETUP_FIXTURE_OK
+- Madde 16 gitea: READ_OR_DECODE_ERROR / UNVERIFIED_OSError
+- Madde 16 forgejo: APPROVED_INSTANCE_PENDING / METADATA_IDENTITY_OK
+- Madde 16 codefloe: SETUP_FIXTURE_OK
+- Madde 16 notabug: READ_OR_DECODE_ERROR / UNVERIFIED_OSError
+- Madde 16 disroot: SETUP_FIXTURE_OK
+- Madde 17 bitbucket: METADATA_IDENTITY_OK
+- Madde 17 sourceforge: SETUP_FIXTURE_OK
+- Madde 17 sourcehut: READ_OR_DECODE_ERROR / UNVERIFIED_OSError
+- Madde 18 hugging-face: READ_OR_DECODE_ERROR / UNVERIFIED_OSError
+- Madde 18 gitflic: SETUP_FIXTURE_OK
+- Madde 18 gitverse: SETUP_FIXTURE_OK
+- Madde 18 framagit: SETUP_FIXTURE_OK
+- Madde 18 gitgud: SETUP_FIXTURE_OK
+- Madde 18 launchpad: SETUP_FIXTURE_OK
+- Madde 18 pagure: RETIRED
+- Madde 19 gitee: SETUP_FIXTURE_OK
+- Madde 19 internet-archive: SETUP_FIXTURE_OK
+- Madde 20 github-pages: SETUP_FIXTURE_OK
+- Madde 20 gitlab-pages: READ_OR_DECODE_ERROR / PUBLIC_PAGE_OBSERVED
+- Madde 20 codeberg-pages: SETUP_FIXTURE_OK
+- Madde 20 cloudflare-pages: SETUP_FIXTURE_OK
+- Madde 21 pastebin: SETUP_FIXTURE_OK
+- Madde 21 rentry: SETUP_FIXTURE_OK
+- Madde 21 dpaste: SETUP_FIXTURE_OK
+- Madde 22 github-raw: SETUP_FIXTURE_OK
+- Madde 22 githubusercontent: SETUP_FIXTURE_OK
+- Madde 22 jsdelivr: SETUP_FIXTURE_OK
+- Madde 22 statically: SETUP_FIXTURE_OK
+- Madde 23 brave-search: OPTIONAL_API_KEY_MISSING
+- Madde 23 searxng: APPROVED_INSTANCE_PENDING / PUBLIC_INSTANCE_DIRECTORY_OBSERVED
+- Madde 23 google-custom-search: OPTIONAL_API_KEY_MISSING
+- Madde 24 youtube: OFFICIAL_LINK_RESULTS_SEPARATE_API_PENDING
+- Madde 25 official-broadcasters: PUBLISHER_RESULTS_SEPARATE
+- Madde 26 other-authorized-tv-directories: CATALOGUE_RESULTS_SEPARATE
+- Madde 27 iptv-org: HTTP_403
+- Madde 27 free-tv: HTTP_403
+- Madde 27 legal-iptv: HTTP_403
+- Madde 27 sphinxroot-iptv: HTTP_403
+- Madde 26 onureroz-catalogue: CATALOGUE_RESULTS_SEPARATE
+Katalog: 30/36 aktif erişilebilir, 2 pasif; GitLab tur/tr UNVERIFIED_OSError; dört Onureroz HTTP 403. Alternatif URL doğrulanmadı, mevcut adresler korundu. 8/8 ilk taraf yayıncı domain ve bağlantısı olumlu. Madde 28 kapsam kabulü açık; 29 dağıtım yetkisi ve içerik güncelliği açık; 30 tam yayıncı kabulü açık. Madde 13–15, 23 ve 24 API: Opsiyonel API Anahtarı Bekliyor (PR ortamına anahtar aktarılmadı; repo secret varlığı doğrulanmadı). Forgejo kamu uç noktası ve SearxNG instance dizini erişilebilir, onaylı arama instance kabulü açık. Test PASS erişim başarısı veya yayın yetkisi anlamına gelmez. Bütün üretim kilitleri korundu.

@@ -1,0 +1,1038 @@
+{
+  "pr": 1280,
+  "head": "e140235180314d9aa9fd65bbd9a3ac5e11745a31",
+  "offline_ci": 48656556162,
+  "offline_tests": 149545824199,
+  "security_gate": 48656556121,
+  "secret_configuration_verified": false,
+  "optional_api_status": "Opsiyonel API Anahtarı Bekliyor — PR ortamına anahtar aktarılmadı; repo secret mevcudiyeti bilinmiyor",
+  "full_acceptance": false,
+  "checked_at": "2026-12-10T21:55:55.913422+00:00",
+  "providers": [
+    {
+      "diagnostic_status": null,
+      "provider": "github",
+      "item": 13,
+      "status": "HTTP_403",
+      "scope": "public_metadata",
+      "credential_presence_verified": false,
+      "distribution_rights_verified": false
+    },
+    {
+      "diagnostic_status": null,
+      "provider": "gist",
+      "item": 13,
+      "status": "HTTP_403",
+      "scope": "public_metadata",
+      "credential_presence_verified": false,
+      "distribution_rights_verified": false
+    },
+    {
+      "diagnostic_status": null,
+      "provider": "gitlab",
+      "item": 14,
+      "status": "SETUP_FIXTURE_OK",
+      "scope": "public_metadata",
+      "credential_presence_verified": false,
+      "distribution_rights_verified": false
+    },
+    {
+      "diagnostic_status": null,
+      "provider": "gitlab-snippets",
+      "item": 14,
+      "status": "SETUP_FIXTURE_OK",
+      "scope": "public_metadata",
+      "credential_presence_verified": false,
+      "distribution_rights_verified": false
+    },
+    {
+      "diagnostic_status": null,
+      "provider": "codeberg",
+      "item": 15,
+      "status": "SETUP_FIXTURE_OK",
+      "scope": "public_metadata",
+      "credential_presence_verified": false,
+      "distribution_rights_verified": false
+    },
+    {
+      "diagnostic_status": "UNVERIFIED_OSError",
+      "provider": "gitea",
+      "item": 16,
+      "status": "READ_OR_DECODE_ERROR",
+      "scope": "public_metadata",
+      "credential_presence_verified": false,
+      "distribution_rights_verified": false
+    },
+    {
+      "diagnostic_status": "METADATA_IDENTITY_OK",
+      "provider": "forgejo",
+      "item": 16,
+      "status": "APPROVED_INSTANCE_PENDING",
+      "scope": "public_metadata",
+      "credential_presence_verified": false,
+      "distribution_rights_verified": false
+    },
+    {
+      "diagnostic_status": null,
+      "provider": "codefloe",
+      "item": 16,
+      "status": "SETUP_FIXTURE_OK",
+      "scope": "public_metadata",
+      "credential_presence_verified": false,
+      "distribution_rights_verified": false
+    },
+    {
+      "diagnostic_status": "UNVERIFIED_OSError",
+      "provider": "notabug",
+      "item": 16,
+      "status": "READ_OR_DECODE_ERROR",
+      "scope": "public_metadata",
+      "credential_presence_verified": false,
+      "distribution_rights_verified": false
+    },
+    {
+      "diagnostic_status": null,
+      "provider": "disroot",
+      "item": 16,
+      "status": "SETUP_FIXTURE_OK",
+      "scope": "public_metadata",
+      "credential_presence_verified": false,
+      "distribution_rights_verified": false
+    },
+    {
+      "diagnostic_status": null,
+      "provider": "bitbucket",
+      "item": 17,
+      "status": "METADATA_IDENTITY_OK",
+      "scope": "public_metadata",
+      "credential_presence_verified": false,
+      "distribution_rights_verified": false
+    },
+    {
+      "diagnostic_status": null,
+      "provider": "sourceforge",
+      "item": 17,
+      "status": "SETUP_FIXTURE_OK",
+      "scope": "public_metadata",
+      "credential_presence_verified": false,
+      "distribution_rights_verified": false
+    },
+    {
+      "diagnostic_status": "UNVERIFIED_OSError",
+      "provider": "sourcehut",
+      "item": 17,
+      "status": "READ_OR_DECODE_ERROR",
+      "scope": "public_metadata",
+      "credential_presence_verified": false,
+      "distribution_rights_verified": false
+    },
+    {
+      "diagnostic_status": "UNVERIFIED_OSError",
+      "provider": "hugging-face",
+      "item": 18,
+      "status": "READ_OR_DECODE_ERROR",
+      "scope": "public_metadata",
+      "credential_presence_verified": false,
+      "distribution_rights_verified": false
+    },
+    {
+      "diagnostic_status": null,
+      "provider": "gitflic",
+      "item": 18,
+      "status": "SETUP_FIXTURE_OK",
+      "scope": "public_metadata",
+      "credential_presence_verified": false,
+      "distribution_rights_verified": false
+    },
+    {
+      "diagnostic_status": null,
+      "provider": "gitverse",
+      "item": 18,
+      "status": "SETUP_FIXTURE_OK",
+      "scope": "public_metadata",
+      "credential_presence_verified": false,
+      "distribution_rights_verified": false
+    },
+    {
+      "diagnostic_status": null,
+      "provider": "framagit",
+      "item": 18,
+      "status": "SETUP_FIXTURE_OK",
+      "scope": "public_metadata",
+      "credential_presence_verified": false,
+      "distribution_rights_verified": false
+    },
+    {
+      "diagnostic_status": null,
+      "provider": "gitgud",
+      "item": 18,
+      "status": "SETUP_FIXTURE_OK",
+      "scope": "public_metadata",
+      "credential_presence_verified": false,
+      "distribution_rights_verified": false
+    },
+    {
+      "diagnostic_status": null,
+      "provider": "launchpad",
+      "item": 18,
+      "status": "SETUP_FIXTURE_OK",
+      "scope": "public_metadata",
+      "credential_presence_verified": false,
+      "distribution_rights_verified": false
+    },
+    {
+      "provider": "pagure",
+      "item": 18,
+      "status": "RETIRED",
+      "scope": "none"
+    },
+    {
+      "diagnostic_status": null,
+      "provider": "gitee",
+      "item": 19,
+      "status": "SETUP_FIXTURE_OK",
+      "scope": "public_metadata",
+      "credential_presence_verified": false,
+      "distribution_rights_verified": false
+    },
+    {
+      "diagnostic_status": null,
+      "provider": "internet-archive",
+      "item": 19,
+      "status": "SETUP_FIXTURE_OK",
+      "scope": "public_metadata",
+      "credential_presence_verified": false,
+      "distribution_rights_verified": false
+    },
+    {
+      "diagnostic_status": null,
+      "provider": "github-pages",
+      "item": 20,
+      "status": "SETUP_FIXTURE_OK",
+      "scope": "public_metadata",
+      "credential_presence_verified": false,
+      "distribution_rights_verified": false
+    },
+    {
+      "diagnostic_status": "PUBLIC_PAGE_OBSERVED",
+      "provider": "gitlab-pages",
+      "item": 20,
+      "status": "READ_OR_DECODE_ERROR",
+      "scope": "public_metadata",
+      "credential_presence_verified": false,
+      "distribution_rights_verified": false
+    },
+    {
+      "diagnostic_status": null,
+      "provider": "codeberg-pages",
+      "item": 20,
+      "status": "SETUP_FIXTURE_OK",
+      "scope": "public_metadata",
+      "credential_presence_verified": false,
+      "distribution_rights_verified": false
+    },
+    {
+      "diagnostic_status": null,
+      "provider": "cloudflare-pages",
+      "item": 20,
+      "status": "SETUP_FIXTURE_OK",
+      "scope": "public_metadata",
+      "credential_presence_verified": false,
+      "distribution_rights_verified": false
+    },
+    {
+      "diagnostic_status": null,
+      "provider": "pastebin",
+      "item": 21,
+      "status": "SETUP_FIXTURE_OK",
+      "scope": "public_metadata",
+      "credential_presence_verified": false,
+      "distribution_rights_verified": false
+    },
+    {
+      "diagnostic_status": null,
+      "provider": "rentry",
+      "item": 21,
+      "status": "SETUP_FIXTURE_OK",
+      "scope": "public_metadata",
+      "credential_presence_verified": false,
+      "distribution_rights_verified": false
+    },
+    {
+      "diagnostic_status": null,
+      "provider": "dpaste",
+      "item": 21,
+      "status": "SETUP_FIXTURE_OK",
+      "scope": "public_metadata",
+      "credential_presence_verified": false,
+      "distribution_rights_verified": false
+    },
+    {
+      "diagnostic_status": null,
+      "provider": "github-raw",
+      "item": 22,
+      "status": "SETUP_FIXTURE_OK",
+      "scope": "public_metadata",
+      "credential_presence_verified": false,
+      "distribution_rights_verified": false
+    },
+    {
+      "diagnostic_status": null,
+      "provider": "githubusercontent",
+      "item": 22,
+      "status": "SETUP_FIXTURE_OK",
+      "scope": "public_metadata",
+      "credential_presence_verified": false,
+      "distribution_rights_verified": false
+    },
+    {
+      "diagnostic_status": null,
+      "provider": "jsdelivr",
+      "item": 22,
+      "status": "SETUP_FIXTURE_OK",
+      "scope": "public_metadata",
+      "credential_presence_verified": false,
+      "distribution_rights_verified": false
+    },
+    {
+      "diagnostic_status": null,
+      "provider": "statically",
+      "item": 22,
+      "status": "SETUP_FIXTURE_OK",
+      "scope": "public_metadata",
+      "credential_presence_verified": false,
+      "distribution_rights_verified": false
+    },
+    {
+      "diagnostic_status": null,
+      "provider": "brave-search",
+      "item": 23,
+      "status": "OPTIONAL_API_KEY_MISSING",
+      "scope": "public_metadata",
+      "credential_presence_verified": false,
+      "distribution_rights_verified": false
+    },
+    {
+      "diagnostic_status": "PUBLIC_INSTANCE_DIRECTORY_OBSERVED",
+      "provider": "searxng",
+      "item": 23,
+      "status": "APPROVED_INSTANCE_PENDING",
+      "scope": "public_metadata",
+      "credential_presence_verified": false,
+      "distribution_rights_verified": false
+    },
+    {
+      "diagnostic_status": null,
+      "provider": "google-custom-search",
+      "item": 23,
+      "status": "OPTIONAL_API_KEY_MISSING",
+      "scope": "public_metadata",
+      "credential_presence_verified": false,
+      "distribution_rights_verified": false
+    },
+    {
+      "diagnostic_status": null,
+      "provider": "youtube",
+      "item": 24,
+      "status": "OFFICIAL_LINK_RESULTS_SEPARATE_API_PENDING",
+      "scope": "public_metadata",
+      "credential_presence_verified": false,
+      "distribution_rights_verified": false
+    },
+    {
+      "diagnostic_status": null,
+      "provider": "official-broadcasters",
+      "item": 25,
+      "status": "PUBLISHER_RESULTS_SEPARATE",
+      "scope": "public_metadata",
+      "credential_presence_verified": false,
+      "distribution_rights_verified": false
+    },
+    {
+      "diagnostic_status": null,
+      "provider": "other-authorized-tv-directories",
+      "item": 26,
+      "status": "CATALOGUE_RESULTS_SEPARATE",
+      "scope": "public_metadata",
+      "credential_presence_verified": false,
+      "distribution_rights_verified": false
+    },
+    {
+      "diagnostic_status": null,
+      "provider": "iptv-org",
+      "item": 27,
+      "status": "HTTP_403",
+      "scope": "public_metadata",
+      "credential_presence_verified": false,
+      "distribution_rights_verified": false
+    },
+    {
+      "diagnostic_status": null,
+      "provider": "free-tv",
+      "item": 27,
+      "status": "HTTP_403",
+      "scope": "public_metadata",
+      "credential_presence_verified": false,
+      "distribution_rights_verified": false
+    },
+    {
+      "diagnostic_status": null,
+      "provider": "legal-iptv",
+      "item": 27,
+      "status": "HTTP_403",
+      "scope": "public_metadata",
+      "credential_presence_verified": false,
+      "distribution_rights_verified": false
+    },
+    {
+      "diagnostic_status": null,
+      "provider": "sphinxroot-iptv",
+      "item": 27,
+      "status": "HTTP_403",
+      "scope": "public_metadata",
+      "credential_presence_verified": false,
+      "distribution_rights_verified": false
+    },
+    {
+      "diagnostic_status": null,
+      "provider": "onureroz-catalogue",
+      "item": 26,
+      "status": "CATALOGUE_RESULTS_SEPARATE",
+      "scope": "public_metadata",
+      "credential_presence_verified": false,
+      "distribution_rights_verified": false
+    }
+  ],
+  "catalogues": [
+    {
+      "id": "iptv-org",
+      "status": "CATALOGUE_DOCUMENT_OBSERVED",
+      "http_observation": {
+        "http_status": 200,
+        "host": "iptv-org.github.io",
+        "date": "Thu, 10 Dec 2026 21:55:42 GMT",
+        "last_modified": "Thu, 10 Dec 2026 00:13:23 GMT",
+        "etag": "\"6b19eea3-27c7b0\"",
+        "sha256": "c6fd77fc043674308948a2fa94304ce5629beef6b4cb907a5bce69ae65d99e6a"
+      },
+      "distribution_rights_verified": false,
+      "content_freshness_verified": false
+    },
+    {
+      "id": "iptv-org-tr",
+      "status": "CATALOGUE_DOCUMENT_OBSERVED",
+      "http_observation": {
+        "http_status": 200,
+        "host": "iptv-org.github.io",
+        "date": "Thu, 10 Dec 2026 21:55:42 GMT",
+        "last_modified": "Thu, 10 Dec 2026 00:13:23 GMT",
+        "etag": "\"6b19eea3-992f\"",
+        "sha256": "2aea1e7b9ba0086402bebdb79b7a9eb8d25f6b8d6bd53889cffbbd0d5006585f"
+      },
+      "distribution_rights_verified": false,
+      "content_freshness_verified": false
+    },
+    {
+      "id": "iptv-org-se",
+      "status": "CATALOGUE_DOCUMENT_OBSERVED",
+      "http_observation": {
+        "http_status": 200,
+        "host": "iptv-org.github.io",
+        "date": "Thu, 10 Dec 2026 21:55:42 GMT",
+        "last_modified": "Thu, 10 Dec 2026 00:13:23 GMT",
+        "etag": "\"6b19eea3-5b71\"",
+        "sha256": "ad317ad74f934762a0af39892cf0722f09f274298d343a44785f33b14aa9a744"
+      },
+      "distribution_rights_verified": false,
+      "content_freshness_verified": false
+    },
+    {
+      "id": "free-tv-independent",
+      "status": "CATALOGUE_DOCUMENT_OBSERVED",
+      "http_observation": {
+        "http_status": 200,
+        "host": "raw.githubusercontent.com",
+        "date": "Thu, 10 Dec 2026 21:55:42 GMT",
+        "last_modified": null,
+        "etag": "\"35c9713b0c4d708e18c49c7d20347e6e75d40d61b90ef3cd66ca5510a32628eb\"",
+        "sha256": "c9cb0d1facb044920b7ce10a85473c04ed1349474416a6c8eec261c6717ade44"
+      },
+      "distribution_rights_verified": false,
+      "content_freshness_verified": false
+    },
+    {
+      "id": "turkiye-community-independent",
+      "status": "CATALOGUE_DOCUMENT_OBSERVED",
+      "http_observation": {
+        "http_status": 200,
+        "host": "raw.githubusercontent.com",
+        "date": "Thu, 10 Dec 2026 21:55:42 GMT",
+        "last_modified": null,
+        "etag": "\"ba3a1f221ac85207b03b853e83f5e257e2cc0d327c869540677e1f8bf0372075\"",
+        "sha256": "c9ae129fe8873cbbe763d50dc739702d536993b4a1c3ff4c33f9792553fdc7bd"
+      },
+      "distribution_rights_verified": false,
+      "content_freshness_verified": false
+    },
+    {
+      "id": "hayatiptv-tr",
+      "status": "KALICI_404_PASIF",
+      "http_observation": {},
+      "distribution_rights_verified": false,
+      "content_freshness_verified": false
+    },
+    {
+      "id": "akan1970-newlisttr",
+      "status": "KALICI_404_PASIF",
+      "http_observation": {},
+      "distribution_rights_verified": false,
+      "content_freshness_verified": false
+    },
+    {
+      "id": "dearbulut-tr",
+      "status": "CATALOGUE_DOCUMENT_OBSERVED",
+      "http_observation": {
+        "http_status": 200,
+        "host": "dearbulut.github.io",
+        "date": "Thu, 10 Dec 2026 21:55:42 GMT",
+        "last_modified": "Thu, 10 Dec 2026 03:16:38 GMT",
+        "etag": "\"6b1a1996-e4ff\"",
+        "sha256": "4c332fb97833cc1b38ebd9b470e4550992bb46d524619eccca465828894f2cf0"
+      },
+      "distribution_rights_verified": false,
+      "content_freshness_verified": false
+    },
+    {
+      "id": "dearbulut-online",
+      "status": "CATALOGUE_DOCUMENT_OBSERVED",
+      "http_observation": {
+        "http_status": 200,
+        "host": "dearbulut.github.io",
+        "date": "Thu, 10 Dec 2026 21:55:42 GMT",
+        "last_modified": "Thu, 10 Dec 2026 03:16:35 GMT",
+        "etag": "\"6b1a1993-28b0d6\"",
+        "sha256": "cd147994d0d278b71c7e69a727d7cbc5fd73efe4eef17330deeab628e7351c1c"
+      },
+      "distribution_rights_verified": false,
+      "content_freshness_verified": false
+    },
+    {
+      "id": "omerdenizhan-iptv-org-tr",
+      "status": "CATALOGUE_DOCUMENT_OBSERVED",
+      "http_observation": {
+        "http_status": 200,
+        "host": "raw.githubusercontent.com",
+        "date": "Thu, 10 Dec 2026 21:55:42 GMT",
+        "last_modified": null,
+        "etag": "\"21f186d51e8c88b0e794eb2c95a76e3c2335a30d88f342ddd5f7c3e00fc9640e\"",
+        "sha256": "63011990a555062b847daa83b6e7d7843f8d55f88b6b7a013dda4a6d7326d6d3"
+      },
+      "distribution_rights_verified": false,
+      "content_freshness_verified": false
+    },
+    {
+      "id": "hayatiptv-tr-master",
+      "status": "CATALOGUE_DOCUMENT_OBSERVED",
+      "http_observation": {
+        "http_status": 200,
+        "host": "raw.githubusercontent.com",
+        "date": "Thu, 10 Dec 2026 21:55:42 GMT",
+        "last_modified": null,
+        "etag": "\"91c7e086fa00b26a99cb9470dabeabf9d8e21d7bf200d2daed029fed7afc566e\"",
+        "sha256": "c4c36830ff93607e14ceecfedb95d0b65d03e883a9d253664b0333f500a19731"
+      },
+      "distribution_rights_verified": false,
+      "content_freshness_verified": false
+    },
+    {
+      "id": "sayatsirinoglu-tr",
+      "status": "CATALOGUE_DOCUMENT_OBSERVED",
+      "http_observation": {
+        "http_status": 200,
+        "host": "raw.githubusercontent.com",
+        "date": "Thu, 10 Dec 2026 21:55:42 GMT",
+        "last_modified": null,
+        "etag": "\"f50c0c8abb05bec9c8ccb0092c2eed901e874d3196b5c366b29579216edceb5e\"",
+        "sha256": "b9705995ef9e740ebc871fff019b4a66bc1a53c8a24ed45f1ea9274330c1be36"
+      },
+      "distribution_rights_verified": false,
+      "content_freshness_verified": false
+    },
+    {
+      "id": "iptv-turk-tr",
+      "status": "CATALOGUE_DOCUMENT_OBSERVED",
+      "http_observation": {
+        "http_status": 200,
+        "host": "raw.githubusercontent.com",
+        "date": "Thu, 10 Dec 2026 21:55:42 GMT",
+        "last_modified": null,
+        "etag": "\"37cbbf2c084b1d813012d0875bc8cd8902855329bbf94496ae17529f237c6630\"",
+        "sha256": "535e0919093ba3a0ec37011effd828b4badf14f440b10b3b7d57e15443fec187"
+      },
+      "distribution_rights_verified": false,
+      "content_freshness_verified": false
+    },
+    {
+      "id": "discevisita-tr",
+      "status": "CATALOGUE_DOCUMENT_OBSERVED",
+      "http_observation": {
+        "http_status": 200,
+        "host": "raw.githubusercontent.com",
+        "date": "Thu, 10 Dec 2026 21:55:42 GMT",
+        "last_modified": null,
+        "etag": "\"bb2a59161933ac619374fddb03b0554e9ef0565587e0d0436779bdaf24a9e76e\"",
+        "sha256": "4fa314eaad7951f01ecca4a1d3ba6808bba0e4986a6cae0b0f9f5f037560187b"
+      },
+      "distribution_rights_verified": false,
+      "content_freshness_verified": false
+    },
+    {
+      "id": "qazim-turk",
+      "status": "CATALOGUE_DOCUMENT_OBSERVED",
+      "http_observation": {
+        "http_status": 200,
+        "host": "qazim.github.io",
+        "date": "Thu, 10 Dec 2026 21:55:42 GMT",
+        "last_modified": "Wed, 09 Dec 2026 21:21:11 GMT",
+        "etag": "\"6b19c647-12ec\"",
+        "sha256": "de09660c1c0176264bc05974e2bf4bd33085129ec83e1bd4772a960b7ec86909"
+      },
+      "distribution_rights_verified": false,
+      "content_freshness_verified": false
+    },
+    {
+      "id": "iptv-org-tr-streams",
+      "status": "CATALOGUE_DOCUMENT_OBSERVED",
+      "http_observation": {
+        "http_status": 200,
+        "host": "raw.githubusercontent.com",
+        "date": "Thu, 10 Dec 2026 21:55:42 GMT",
+        "last_modified": null,
+        "etag": "\"9c52650fb581c199d7ec8d4ed25815fbe60dff76d03ac97bbb51c3fc445c84bc\"",
+        "sha256": "4d8ce2542ac011abc0eb4f63b140f9e6ff20580fdd6368992a1a7d0b8e2fa678"
+      },
+      "distribution_rights_verified": false,
+      "content_freshness_verified": false
+    },
+    {
+      "id": "iptv-org-az",
+      "status": "CATALOGUE_DOCUMENT_OBSERVED",
+      "http_observation": {
+        "http_status": 200,
+        "host": "iptv-org.github.io",
+        "date": "Thu, 10 Dec 2026 21:55:42 GMT",
+        "last_modified": "Thu, 10 Dec 2026 00:13:23 GMT",
+        "etag": "\"6b19eea3-64c\"",
+        "sha256": "9d7199c5c50346b02600f442fcb65ea17ef968e407433d762de921302bcf498c"
+      },
+      "distribution_rights_verified": false,
+      "content_freshness_verified": false
+    },
+    {
+      "id": "iptv-org-aze-language",
+      "status": "CATALOGUE_DOCUMENT_OBSERVED",
+      "http_observation": {
+        "http_status": 200,
+        "host": "iptv-org.github.io",
+        "date": "Thu, 10 Dec 2026 21:55:42 GMT",
+        "last_modified": "Thu, 10 Dec 2026 00:13:23 GMT",
+        "etag": "\"6b19eea3-8ba\"",
+        "sha256": "8f9e6797e403b61d21ef989f0fa6ff3a0e6a9544ea2fe77aebfefa327fd9d1a8"
+      },
+      "distribution_rights_verified": false,
+      "content_freshness_verified": false
+    },
+    {
+      "id": "iptv-org-az-streams",
+      "status": "CATALOGUE_DOCUMENT_OBSERVED",
+      "http_observation": {
+        "http_status": 200,
+        "host": "raw.githubusercontent.com",
+        "date": "Thu, 10 Dec 2026 21:55:42 GMT",
+        "last_modified": null,
+        "etag": "\"dfd499222f30fbb6c9e2a183c02900d1ba8298024ca063fb0eeba8d9041422a3\"",
+        "sha256": "86960a525bb35999b875ebb83d5d8e857a73ec3d20936f808986e0209b3a45cd"
+      },
+      "distribution_rights_verified": false,
+      "content_freshness_verified": false
+    },
+    {
+      "id": "iptv-org-tur-language",
+      "status": "CATALOGUE_DOCUMENT_OBSERVED",
+      "http_observation": {
+        "http_status": 200,
+        "host": "iptv-org.github.io",
+        "date": "Thu, 10 Dec 2026 21:55:42 GMT",
+        "last_modified": "Thu, 10 Dec 2026 00:13:23 GMT",
+        "etag": "\"6b19eea3-98ce\"",
+        "sha256": "6088662560ad3240a6fbcf73d2302c996733365e6c37d2714e556ebd75d330cf"
+      },
+      "distribution_rights_verified": false,
+      "content_freshness_verified": false
+    },
+    {
+      "id": "iptv-org-region-asia",
+      "status": "CATALOGUE_DOCUMENT_OBSERVED",
+      "http_observation": {
+        "http_status": 200,
+        "host": "iptv-org.github.io",
+        "date": "Thu, 10 Dec 2026 21:55:42 GMT",
+        "last_modified": "Thu, 10 Dec 2026 00:13:24 GMT",
+        "etag": "\"6b19eea4-bb4e9\"",
+        "sha256": "0d54f209bd5da7c5b65a562aa8d10c0958623113c29b576b506c0b1a7bce90ac"
+      },
+      "distribution_rights_verified": false,
+      "content_freshness_verified": false
+    },
+    {
+      "id": "iptv-org-region-europe",
+      "status": "CATALOGUE_DOCUMENT_OBSERVED",
+      "http_observation": {
+        "http_status": 200,
+        "host": "iptv-org.github.io",
+        "date": "Thu, 10 Dec 2026 21:55:42 GMT",
+        "last_modified": "Thu, 10 Dec 2026 00:13:23 GMT",
+        "etag": "\"6b19eea3-fa5f7\"",
+        "sha256": "e3b36b6183d8064aa02dc09daa5c912bf76a9a0f841f34b3fc5851bf5d285713"
+      },
+      "distribution_rights_verified": false,
+      "content_freshness_verified": false
+    },
+    {
+      "id": "turktv-itasli-archive",
+      "status": "CATALOGUE_DOCUMENT_OBSERVED",
+      "http_observation": {
+        "http_status": 200,
+        "host": "itasli.github.io",
+        "date": "Thu, 10 Dec 2026 21:55:42 GMT",
+        "last_modified": "Sun, 09 Oct 2022 09:30:50 GMT",
+        "etag": "\"634294ca-3add\"",
+        "sha256": "20a029fbabe052e6c34b7984fce62bb8ea00fd283294ffea5ae6a2ea67c027cf"
+      },
+      "distribution_rights_verified": false,
+      "content_freshness_verified": false
+    },
+    {
+      "id": "iptv-org-gitlab-tur",
+      "status": "UNVERIFIED_OSError",
+      "http_observation": {},
+      "distribution_rights_verified": false,
+      "content_freshness_verified": false
+    },
+    {
+      "id": "iptv-org-gitlab-tr",
+      "status": "UNVERIFIED_OSError",
+      "http_observation": {},
+      "distribution_rights_verified": false,
+      "content_freshness_verified": false
+    },
+    {
+      "id": "dearbulut-all-candidates",
+      "status": "CATALOGUE_DOCUMENT_OBSERVED",
+      "http_observation": {
+        "http_status": 200,
+        "host": "dearbulut.github.io",
+        "date": "Thu, 10 Dec 2026 21:55:42 GMT",
+        "last_modified": "Thu, 10 Dec 2026 03:16:38 GMT",
+        "etag": "\"6b1a1996-4bbcfc\"",
+        "sha256": "31b0443025a60171e403a13bf53b23cbfc91456d33387fc34fd10a5a79b0c26c"
+      },
+      "distribution_rights_verified": false,
+      "content_freshness_verified": false
+    },
+    {
+      "id": "dearbulut-best-ranked",
+      "status": "CATALOGUE_DOCUMENT_OBSERVED",
+      "http_observation": {
+        "http_status": 200,
+        "host": "dearbulut.github.io",
+        "date": "Thu, 10 Dec 2026 21:55:42 GMT",
+        "last_modified": "Thu, 10 Dec 2026 03:16:38 GMT",
+        "etag": "\"6b1a1996-309b89\"",
+        "sha256": "ccf4477597e8c109835447ec2b938aac079f4cc9c8b61efbf74916dca563cb2c"
+      },
+      "distribution_rights_verified": false,
+      "content_freshness_verified": false
+    },
+    {
+      "id": "iptv-org-region-americas",
+      "status": "CATALOGUE_DOCUMENT_OBSERVED",
+      "http_observation": {
+        "http_status": 200,
+        "host": "iptv-org.github.io",
+        "date": "Thu, 10 Dec 2026 21:55:42 GMT",
+        "last_modified": "Thu, 10 Dec 2026 00:13:24 GMT",
+        "etag": "\"6b19eea4-eb53d\"",
+        "sha256": "f66258b12b27adbea014ee5746500a9d0f8848ac0f9f4a5a76597de4b9d0723c"
+      },
+      "distribution_rights_verified": false,
+      "content_freshness_verified": false
+    },
+    {
+      "id": "iptv-org-region-africa",
+      "status": "CATALOGUE_DOCUMENT_OBSERVED",
+      "http_observation": {
+        "http_status": 200,
+        "host": "iptv-org.github.io",
+        "date": "Thu, 10 Dec 2026 21:55:42 GMT",
+        "last_modified": "Thu, 10 Dec 2026 00:13:23 GMT",
+        "etag": "\"6b19eea3-1fa87\"",
+        "sha256": "e66280e82d4f2c6c9a452c8f0d18c0325b144bafa05accb6607643be1cc1c65d"
+      },
+      "distribution_rights_verified": false,
+      "content_freshness_verified": false
+    },
+    {
+      "id": "iptv-org-region-oceania",
+      "status": "CATALOGUE_DOCUMENT_OBSERVED",
+      "http_observation": {
+        "http_status": 200,
+        "host": "iptv-org.github.io",
+        "date": "Thu, 10 Dec 2026 21:55:42 GMT",
+        "last_modified": "Thu, 10 Dec 2026 00:13:23 GMT",
+        "etag": "\"6b19eea3-c975\"",
+        "sha256": "2dacbd0a494a680f76005b04ed2b95668313379690434af73a35e0118443da05"
+      },
+      "distribution_rights_verified": false,
+      "content_freshness_verified": false
+    },
+    {
+      "id": "iptv-org-tm",
+      "status": "CATALOGUE_DOCUMENT_OBSERVED",
+      "http_observation": {
+        "http_status": 200,
+        "host": "iptv-org.github.io",
+        "date": "Thu, 10 Dec 2026 21:55:42 GMT",
+        "last_modified": "Thu, 10 Dec 2026 00:13:23 GMT",
+        "etag": "\"6b19eea3-57e\"",
+        "sha256": "5c036f0cc349df7b7741fcaf280d4b15ded4ae04e239f48ce699b77594190601"
+      },
+      "distribution_rights_verified": false,
+      "content_freshness_verified": false
+    },
+    {
+      "id": "iptv-org-kz",
+      "status": "CATALOGUE_DOCUMENT_OBSERVED",
+      "http_observation": {
+        "http_status": 200,
+        "host": "iptv-org.github.io",
+        "date": "Thu, 10 Dec 2026 21:55:42 GMT",
+        "last_modified": "Thu, 10 Dec 2026 00:13:23 GMT",
+        "etag": "\"6b19eea3-26cf\"",
+        "sha256": "1c14e2af8e3cffc37bcb57dca1f614ec1ef3190fae5182f0ce08bf86c20794a8"
+      },
+      "distribution_rights_verified": false,
+      "content_freshness_verified": false
+    },
+    {
+      "id": "iptv-org-uz",
+      "status": "CATALOGUE_DOCUMENT_OBSERVED",
+      "http_observation": {
+        "http_status": 200,
+        "host": "iptv-org.github.io",
+        "date": "Thu, 10 Dec 2026 21:55:42 GMT",
+        "last_modified": "Thu, 10 Dec 2026 00:13:23 GMT",
+        "etag": "\"6b19eea3-606\"",
+        "sha256": "8a5b11d5e9706806f2bad6af457b31b658ce392378f571d45c481c342c33975f"
+      },
+      "distribution_rights_verified": false,
+      "content_freshness_verified": false
+    },
+    {
+      "id": "iptv-org-kg",
+      "status": "CATALOGUE_DOCUMENT_OBSERVED",
+      "http_observation": {
+        "http_status": 200,
+        "host": "iptv-org.github.io",
+        "date": "Thu, 10 Dec 2026 21:55:42 GMT",
+        "last_modified": "Thu, 10 Dec 2026 00:13:23 GMT",
+        "etag": "\"6b19eea3-69c\"",
+        "sha256": "483d20a3450bae9738469b5d1641d07df49bc579280eab617a0acaa9280aac3e"
+      },
+      "distribution_rights_verified": false,
+      "content_freshness_verified": false
+    },
+    {
+      "id": "onureroz-turk-index",
+      "status": "HTTP_403",
+      "http_observation": {
+        "http_status": 403,
+        "host": "onureroz.com",
+        "date": "Thu, 10 Dec 2026 21:55:45 GMT",
+        "last_modified": null,
+        "etag": null
+      },
+      "distribution_rights_verified": false,
+      "content_freshness_verified": false
+    },
+    {
+      "id": "onureroz-turk-all",
+      "status": "HTTP_403",
+      "http_observation": {
+        "http_status": 403,
+        "host": "onureroz.com",
+        "date": "Thu, 10 Dec 2026 21:55:48 GMT",
+        "last_modified": null,
+        "etag": null
+      },
+      "distribution_rights_verified": false,
+      "content_freshness_verified": false
+    },
+    {
+      "id": "onureroz-turk-karma",
+      "status": "HTTP_403",
+      "http_observation": {
+        "http_status": 403,
+        "host": "onureroz.com",
+        "date": "Thu, 10 Dec 2026 21:55:51 GMT",
+        "last_modified": null,
+        "etag": null
+      },
+      "distribution_rights_verified": false,
+      "content_freshness_verified": false
+    },
+    {
+      "id": "onureroz-world-index",
+      "status": "HTTP_403",
+      "http_observation": {
+        "http_status": 403,
+        "host": "onureroz.com",
+        "date": "Thu, 10 Dec 2026 21:55:53 GMT",
+        "last_modified": null,
+        "etag": null
+      },
+      "distribution_rights_verified": false,
+      "content_freshness_verified": false
+    }
+  ],
+  "publishers": [
+    {
+      "publisher": "TRT Haber",
+      "status": "PUBLISHER_LINK_VERIFIED",
+      "http_observation": {
+        "http_status": 200,
+        "host": "www.trthaber.com",
+        "date": "Thu, 10 Dec 2026 21:55:54 GMT",
+        "last_modified": null,
+        "etag": null
+      },
+      "expected_domain": "www.trthaber.com",
+      "publisher_domain_verified": true
+    },
+    {
+      "publisher": "TRT Avaz",
+      "status": "PUBLISHER_LINK_VERIFIED",
+      "http_observation": {
+        "http_status": 200,
+        "host": "www.trtavaz.com.tr",
+        "date": "Thu, 10 Dec 2026 21:55:54 GMT",
+        "last_modified": "Thu, 10 Dec 2026 21:50:58 GMT",
+        "etag": null
+      },
+      "expected_domain": "www.trtavaz.com.tr",
+      "publisher_domain_verified": true
+    },
+    {
+      "publisher": "TRT Türk",
+      "status": "PUBLISHER_LINK_VERIFIED",
+      "http_observation": {
+        "http_status": 200,
+        "host": "www.trtturk.com.tr",
+        "date": "Thu, 10 Dec 2026 21:55:54 GMT",
+        "last_modified": "Thu, 10 Dec 2026 21:53:11 GMT",
+        "etag": null
+      },
+      "expected_domain": "www.trtturk.com.tr",
+      "publisher_domain_verified": true
+    },
+    {
+      "publisher": "Diyanet TV",
+      "status": "PUBLISHER_LINK_VERIFIED",
+      "http_observation": {
+        "http_status": 200,
+        "host": "www.diyanet.tv",
+        "date": "Thu, 10 Dec 2026 21:55:55 GMT",
+        "last_modified": null,
+        "etag": null
+      },
+      "expected_domain": "www.diyanet.tv",
+      "publisher_domain_verified": true
+    },
+    {
+      "publisher": "A Haber",
+      "status": "PUBLISHER_LINK_VERIFIED",
+      "http_observation": {
+        "http_status": 200,
+        "host": "www.ahaber.com.tr",
+        "date": "Thu, 10 Dec 2026 21:55:17 GMT",
+        "last_modified": null,
+        "etag": null
+      },
+      "expected_domain": "www.ahaber.com.tr",
+      "publisher_domain_verified": true
+    },
+    {
+      "publisher": "TGRT Haber",
+      "status": "PUBLISHER_LINK_VERIFIED",
+      "http_observation": {
+        "http_status": 200,
+        "host": "www.tgrthaber.com",
+        "date": "Thu, 10 Dec 2026 21:55:54 GMT",
+        "last_modified": null,
+        "etag": null
+      },
+      "expected_domain": "www.tgrthaber.com",
+      "publisher_domain_verified": true
+    },
+    {
+      "publisher": "ATV",
+      "status": "PUBLISHER_LINK_VERIFIED",
+      "http_observation": {
+        "http_status": 200,
+        "host": "www.atv.com.tr",
+        "date": "Thu, 10 Dec 2026 21:46:10 GMT",
+        "last_modified": "Thu, 10 Dec 2026 21:23:57 GMT",
+        "etag": "\"7fe718c4ec88dd1:0\""
+      },
+      "expected_domain": "www.atv.com.tr",
+      "publisher_domain_verified": true
+    },
+    {
+      "publisher": "SÖZCÜ TV",
+      "status": "PUBLISHER_LINK_VERIFIED",
+      "http_observation": {
+        "http_status": 200,
+        "host": "www.sozcu.com.tr",
+        "date": "Thu, 10 Dec 2026 21:55:54 GMT",
+        "last_modified": null,
+        "etag": null
+      },
+      "expected_domain": "www.sozcu.com.tr",
+      "publisher_domain_verified": true
+    }
+  ],
+  "channel_discovery": false,
+  "playlist_modified": false,
+  "publication_authorized": false,
+  "rights_and_freshness_verified": false,
+  "item29_status": "INDEPENDENT_RIGHTS_AND_CONTENT_FRESHNESS_PENDING",
+  "item30_status": "PUBLISHER_LINK_IDENTITY_ONLY",
+  "acceptance_summary": {
+    "item28": {
+      "active_catalogues": 36,
+      "observed_catalogues": 30,
+      "document_access_complete": false,
+      "discovery_coverage_verified": false
+    },
+    "item29": {
+      "distribution_rights_verified": false,
+      "content_freshness_verified": false
+    },
+    "item30": {
+      "first_party_links_verified": 8,
+      "registered_publishers": 8,
+      "full_publisher_acceptance": false
+    },
+    "secret_presence_verified": false
+  }
+}
