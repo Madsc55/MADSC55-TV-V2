@@ -321,3 +321,48 @@ class ProviderRoutingTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 reviewed_repository_identity(provider,"fixture/repo",ENV,STATE,read=Mock(return_value=json.dumps(dict(doc,private=True)).encode()))
 
+
+    def test_google_bounded_pagination(self):
+        from v2.package2_provider_routing import paginated_metadata
+        env=dict(ENV,GOOGLE_CUSTOM_SEARCH_API_KEY="fixture",GOOGLE_CUSTOM_SEARCH_ENGINE_ID="fixture")
+        first=dict(queries={"nextPage":[{"startIndex":11}]},searchInformation={"totalResults":"11"},
+                   items=[{"link":"https://example.invalid/"+str(i)} for i in range(10)])
+        last=dict(queries={},searchInformation={"totalResults":"11"},items=[{"link":"https://example.invalid/10"}])
+        read=Mock(side_effect=[json.dumps(x).encode() for x in (first,last)])
+        result=paginated_metadata("google-custom-search","TR M3U8",env,STATE,cooldowns={},read=read)
+        self.assertTrue(result["pagination_complete"])
+        self.assertEqual(len(result["rows"]),11)
+        self.assertFalse(result["publication_allowed"])
+        self.assertIn("start=11",read.call_args.args[0])
+        self.assertNotIn("key=fixture",read.call_args.args[0])
+        for bad in (dict(first,queries={"nextPage":[{"startIndex":99}]}),dict(first,queries={})):
+            read=Mock(return_value=json.dumps(bad).encode())
+            result=paginated_metadata("google-custom-search","TR M3U8",env,STATE,cooldowns={},read=read)
+            self.assertFalse(result["pagination_complete"])
+            self.assertEqual(result["rows"],[])
+            self.assertEqual(read.call_count,1)
+
+    def test_additional_repository_identity_routes(self):
+        from v2.package2_provider_routing import reviewed_repository_identity
+        env=dict(ENV,GITLAB_READ_API_TOKEN="fixture",FRAMAGIT_READ_API_TOKEN="fixture",
+                 GITGUD_READ_API_TOKEN="fixture",V2_FORGEJO_ORIGIN="https://forge.example.invalid")
+        identity="fixture/repo"
+        gitlab=dict(path_with_namespace=identity,visibility="public",archived=False,id=1)
+        for provider in ("gitlab","framagit","gitgud"):
+            read=Mock(return_value=json.dumps(gitlab).encode())
+            result=reviewed_repository_identity(provider,identity,env,STATE,read=read)
+            self.assertEqual(result["identifier"],identity)
+            self.assertFalse(result["publication_allowed"])
+            self.assertIn("fixture%2Frepo",read.call_args.args[0])
+            self.assertEqual(read.call_args.args[1]["PRIVATE-TOKEN"],"fixture")
+        for provider,doc in (
+            ("forgejo",dict(full_name=identity,private=False,archived=False,id=1)),
+            ("gitee",dict(full_name=identity,private=False,public=True,id=1)),
+            ("hugging-face",dict(id=identity,private=False,gated=False))):
+            read=Mock(return_value=json.dumps(doc).encode())
+            result=reviewed_repository_identity(provider,identity,env,STATE,read=read)
+            self.assertEqual(result["identifier"],identity)
+            self.assertFalse(result["channel_acceptance"])
+            with self.assertRaises(ValueError):
+                reviewed_repository_identity(provider,identity,env,STATE,read=Mock(return_value=json.dumps(dict(doc,private=True)).encode()))
+
