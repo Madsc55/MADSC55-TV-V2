@@ -16,7 +16,7 @@ GUARDED = {
         "owner_turkic_live", "github_source_discovery",
         "federated_m3u_source_discovery", "official_sites_discovery",
         "youtube_discovery", "discovery_34_live_contract",
-        "full_autonomous_pipeline", "discovery_34", "discover",
+        "full_autonomous_pipeline", "discovery_34", "discover", "rediscover_historical_candidates",
     )
 }
 RETIRED = {"v2/turkish_discovery.py", "v2/import_all_available_candidates.py"}
@@ -25,7 +25,7 @@ RETIRED = {"v2/turkish_discovery.py", "v2/import_all_available_candidates.py"}
 REVIEW_ONLY = {
     "v2/" + name + ".py" for name in (
         "discovery_34_integrate", "discovery_archive_readiness",
-        "discovery_metadata_queue", "rediscover_historical_candidates",
+        "discovery_metadata_queue",
         "package7_manual_discovery", "source_setup_metadata_search",
         "restore_discovery_queue",  # Existing encrypted artifact retrieval, not discovery.
     )
@@ -181,6 +181,7 @@ class StaticProductionCallPaths(unittest.TestCase):
         self.ordered("package6_setup_security", "guarded_candidates", "authenticated_blocks", "normalized_url", "verified")
         self.ordered("discover", "main", "require_owner_context", "authenticated_blocks", "parse_inventory", "read_catalogue", "candidate_pool")
         self.ordered("owner_turkic_live", "main", "require_owner_context", "authenticated_blocks", "run")
+        self.ordered("rediscover_historical_candidates", "main", "require_owner_context", "authenticated_blocks", "parse_inventory", "fetch", "candidate_pool")
 
     def test_common_candidate_pool_inputs_are_explicit(self):
         for module, name in (("discover", "main"), ("package3_common_engine", "run_catalogues")):

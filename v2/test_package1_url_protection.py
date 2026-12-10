@@ -190,5 +190,38 @@ class PackageOneURLProtection(unittest.TestCase):
                     discover.main()
 
 
+    def test_archive_coverage_legacy_record_hash_and_distinct_witnesses(self):
+        import base64
+        import hashlib
+        import json
+        from v2.dedup_archive import SCHEMA
+        from v2.discovery_archive_readiness import verify_url_coverage
+        from v2.secure_archive import encrypt
+        secret = "local-regression-only"
+        digest = lambda b: hashlib.sha256(b).hexdigest()
+
+        def ledger(schema, url, reason):
+            block = b"#EXTINF:-1,Fixture\n" + url.encode() + b"\n"
+            return encrypt(json.dumps({"schema": schema, "entries": {"old": {
+                "record_b64": base64.b64encode(block).decode(),
+                "record_sha256": digest(block),
+                "url_sha256": digest(url.encode()), "reason": reason}}}).encode(), secret)
+
+        deleted = ledger(1, "https://EXAMPLE.invalid:443/deleted", "OWNER_DELETED")
+        dedup = ledger(SCHEMA, "https://EXAMPLE.invalid:443/copy", "IDENTICAL_URL_DUPLICATE")
+        args = dict(deleted_sha256=digest(deleted), dedup_sha256=digest(dedup), secret=secret,
+                    expected_urls=["https://example.invalid/deleted", "https://example.invalid/copy"],
+                    distinct_urls=["https://example.invalid/deleted?program=2",
+                                   "https://example.invalid/COPY"])
+        report = verify_url_coverage(deleted, dedup, **args)
+        self.assertTrue(report["url_coverage_witnesses_verified"])
+        self.assertFalse(report["storage_provenance_verified"])
+        self.assertNotIn("https://", str(report))
+        with self.assertRaisesRegex(ValueError, "witness mismatch"):
+            verify_url_coverage(deleted, dedup, **dict(args, distinct_urls=args["expected_urls"]))
+        with self.assertRaisesRegex(ValueError, "witness mismatch"):
+            verify_url_coverage(deleted, dedup, **dict(args, expected_urls=args["distinct_urls"]))
+
+
 if __name__ == "__main__":
     unittest.main()
