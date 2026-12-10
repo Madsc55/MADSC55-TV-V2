@@ -10,10 +10,8 @@ from urllib.parse import urlsplit, urlencode, quote
 from urllib.error import HTTPError
 from v2.package2_connectors import registry, allowed_source, read_catalogue, approved_catalogue_hints
 from v2.private_source_clients import provider_search, api_read, required, QUERIES
-from v2.package_a_transaction import authenticated_blocks
 from v2.discover import parse_inventory
 from v2.discovery_provider_requests import http_error_details, provider_rate_limited, retry_not_before
-from v2.package7_manual_discovery import require_owner_context
 
 SEARCH = {
     "github":"github", "gitlab":"gitlab", "codeberg":"codeberg", "brave-search":"brave",
@@ -107,6 +105,7 @@ def _rows(rows, predicate):
     return [row for row in rows if predicate(row)]
 
 def search_metadata(provider,query,env,state,*,cooldowns,clock=time.time,read=api_read):
+    from v2.package7_manual_discovery import require_owner_context
     require_owner_context(env,state)
     if query not in QUERIES:
         raise ValueError("Unapproved target query")
@@ -167,7 +166,9 @@ def search_metadata(provider,query,env,state,*,cooldowns,clock=time.time,read=ap
 
 def configured_candidates(provider,url,scope,raw,backup_raw,*,deleted,dedup,secret,env,state,cooldowns,reader=None,decisions=None):
     """Single reviewed catalogue route, mandatory inputs before any network I/O."""
+    from v2.package7_manual_discovery import require_owner_context
     require_owner_context(env,state)
+    from v2.package_a_transaction import authenticated_blocks
     blocked=authenticated_blocks(deleted,dedup,secret)
     if not isinstance(decisions,dict) or any(not isinstance(k,str) or not re.fullmatch(r"[a-f0-9]{64}",k) or v!="REJECT" for k,v in decisions.items()):
         raise ValueError("Permanent decision index required")
@@ -197,6 +198,7 @@ PAGINATED_PROVIDERS = frozenset({"github","gitlab","codeberg","youtube","brave-s
 
 def paginated_metadata(provider,query,env,state,*,cooldowns,max_pages=MAX_PAGES,clock=time.time,read=api_read):
     """Bounded, scoped metadata pages; partial results never certify coverage."""
+    from v2.package7_manual_discovery import require_owner_context
     require_owner_context(env,state)
     if query not in QUERIES or type(max_pages) is not int or not 1<=max_pages<=MAX_PAGES:
         raise ValueError("Invalid query or page budget")
@@ -401,6 +403,7 @@ def paginated_metadata(provider,query,env,state,*,cooldowns,max_pages=MAX_PAGES,
 
 def reviewed_snippet(provider,identifier,env,state,*,read=api_read):
     """Fetch one public reviewed identity, never enumerate arbitrary pastes."""
+    from v2.package7_manual_discovery import require_owner_context
     require_owner_context(env,state)
     if provider=="gist":
         if not isinstance(identifier,str) or not re.fullmatch(r"[0-9a-fA-F]{1,64}",identifier):
@@ -427,6 +430,7 @@ def reviewed_snippet(provider,identifier,env,state,*,read=api_read):
 
 def reviewed_repository_identity(provider, identifier, env, state, *, read=api_read):
     """Fixed public repository identity adapters; no listing or catalogue fetch."""
+    from v2.package7_manual_discovery import require_owner_context
     require_owner_context(env,state)
     from v2.source_metadata_adapters import bitbucket_repository, github_catalogue_repository
     from v2.source_metadata_adapters import forge_repository, CATALOGUE_REPOSITORIES, gitlab_repository, gitee_repository, huggingface_model
@@ -473,6 +477,7 @@ def reviewed_repository_identity(provider, identifier, env, state, *, read=api_r
 
 def reviewed_collection_identity(provider,identifier,env,state,*,read=api_read):
     """Fixed collection/distribution metadata, never enumerate files."""
+    from v2.package7_manual_discovery import require_owner_context
     require_owner_context(env,state)
     from v2.source_metadata_adapters import archive_collection, launchpad_distribution
     if provider=="internet-archive":

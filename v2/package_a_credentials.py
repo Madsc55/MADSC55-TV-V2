@@ -1,0 +1,61 @@
+"""Fixed credential probes; never emit credentials, response bodies or result URLs."""
+import json
+import os
+from pathlib import Path
+from urllib.error import HTTPError
+from v2.private_source_clients import api_read, required
+from v2.source_setup_special import search_request, validate_search_response
+
+def credential_receipt(provider, env, read=api_read):
+    specs = {
+        "github": ("GITHUB_READ_API_TOKEN", "https://api.github.com/user", "Authorization", "Bearer "),
+        "gist": ("GITHUB_READ_API_TOKEN", "https://api.github.com/gists?per_page=1", "Authorization", "Bearer "),
+        "gitlab": ("GITLAB_READ_API_TOKEN", "https://gitlab.com/api/v4/user", "PRIVATE-TOKEN", ""),
+        "codeberg": ("CODEBERG_READ_API_TOKEN", "https://codeberg.org/api/v1/user", "Authorization", "token "),
+        "youtube": ("YOUTUBE_DATA_API_KEY", "https://www.googleapis.com/youtube/v3/i18nRegions?part=snippet&hl=en_US", "X-Goog-Api-Key", ""),
+        "brave-search": ("BRAVE_SEARCH_API_KEY", None, None, ""),
+        "google-custom-search": ("GOOGLE_CUSTOM_SEARCH_API_KEY", None, None, ""),
+    }
+    key, url, header, prefix = specs[provider]
+    keys = [key] + (["GOOGLE_CUSTOM_SEARCH_ENGINE_ID"] if provider == "google-custom-search" else [])
+    presence = {k: bool(env.get(k, "").strip()) for k in keys}
+    result = {"provider": provider, "presence": presence, "status": "MISSING_CONFIGURATION"}
+    if not all(presence.values()):
+        return result
+    try:
+        token = required(env, key)
+        if len(token) > 4096:
+            raise ValueError("Invalid credential")
+        if url is None:
+            req = search_request(provider, engine_id=env.get("GOOGLE_CUSTOM_SEARCH_ENGINE_ID"))
+            url, header = req["endpoint"], req["credential_header"]
+        doc = json.loads(read(url, {header: prefix + token}))
+        if provider in ("brave-search", "google-custom-search"):
+            validate_search_response(provider, doc)
+        elif provider == "gist":
+            if not isinstance(doc, list):
+                raise ValueError("Invalid response")
+        elif provider == "youtube":
+            if not isinstance(doc, dict) or doc.get("kind") != "youtube#i18nRegionListResponse" or not doc.get("items"):
+                raise ValueError("Invalid response")
+        elif not isinstance(doc, dict) or not isinstance(doc.get("id"), int) or not doc.get("login" if provider != "gitlab" else "username"):
+            raise ValueError("Invalid identity")
+        result["status"] = "ACCESS_VERIFIED"
+    except HTTPError as exc:
+        result["status"] = "HTTP_" + str(int(exc.code))
+    except Exception:
+        result["status"] = "UNVERIFIED_RESPONSE"
+    return result
+
+def main():
+    if os.environ.get("GITHUB_EVENT_NAME") != "push" or os.environ.get("GITHUB_REF") != "refs/heads/main":
+        raise SystemExit("Trusted main push required")
+    providers = ("github", "gist", "gitlab", "codeberg", "brave-search", "google-custom-search", "youtube")
+    report = {"credentials": [credential_receipt(p, os.environ) for p in providers],
+              "head": os.environ.get("GITHUB_SHA"), "channel_discovery": False,
+              "playlist_modified": False, "publication_authorized": False}
+    Path(os.environ["RUNNER_TEMP"], "package-a-credentials.json").write_text(json.dumps(report, indent=2))
+    print("Credential receipt saved; no response payloads logged.")
+
+if __name__ == "__main__":
+    main()

@@ -8,8 +8,6 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 from v2.discover import candidate_pool, parse_inventory, validate_sources
 from v2.discovery_provider_requests import http_error_details, provider_rate_limited, retry_not_before
-from v2.package_a_transaction import authenticated_blocks
-from v2.secure_archive import encrypt, decrypt, _read_regular_bounded
 import os
 import tempfile
 from v2.shared_url_identity import normalized_url, url_hashes
@@ -77,7 +75,9 @@ def run_catalogues(sources, adapters, raw, *, deleted, dedup, secret, checkpoint
     """All supplied catalogue adapters feed one pool. Never publish from this function.
     The caller supplies reviewed adapters; no provider credentials are stored in reports.
     """
+    from v2.secure_archive import encrypt, decrypt, _read_regular_bounded
     sources = validate_sources(sources)
+    from v2.package_a_transaction import authenticated_blocks
     blocked = authenticated_blocks(deleted, dedup, secret)
     if not isinstance(backup_raw, bytes):
         raise ValueError("Independent YEDEKLER inventory required")
@@ -211,6 +211,7 @@ def load_decisions(path, secret):
                 raise ValueError("Duplicate decision key")
             result[key] = value
         return result
+    from v2.secure_archive import decrypt, _read_regular_bounded
     doc = json.loads(decrypt(_read_regular_bounded(path, MAX_CHECKPOINT_BYTES), secret),
                      object_pairs_hook=unique)
     if doc.get("schema") != "MADSC55-COMMON-DECISIONS-1":
@@ -237,6 +238,7 @@ def prepare_owner_publication(raw, candidates, expected_sha, output, connector, 
     if digest(raw)!=expected_sha:
         raise ValueError("Stale publication source")
     candidates=guarded_inventory_candidates(candidates,raw,backup_raw,deleted=deleted,dedup=dedup,secret=secret)
+    from v2.package_a_transaction import authenticated_blocks
     blocked = authenticated_blocks(deleted, dedup, secret)
     accepted = []
     for row in candidates:
@@ -299,6 +301,7 @@ def load_independent_source_evidence(path, secret):
     path = Path(path)
     if path.name != "common-independent-evidence.enc" or any(p.is_symlink() for p in (path, *path.parents)):
         raise ValueError("Invalid independent evidence path")
+    from v2.secure_archive import decrypt, _read_regular_bounded
     doc = json.loads(decrypt(_read_regular_bounded(path, MAX_CHECKPOINT_BYTES), secret),
                      object_pairs_hook=unique_checkpoint_keys)
     if not isinstance(doc, dict) or set(doc) != {"schema", "evidence"} or doc["schema"] != "MADSC55-INDEPENDENT-SOURCE-1" or not isinstance(doc["evidence"], dict):
@@ -323,6 +326,7 @@ def production_snapshot(root, env, *, deleted, dedup, reader=None):
     historical=historical_blocks(root,temp)
     decisions=load_decisions(temp/"common-decisions.enc",secret)
     decisions.update({h:"REJECT" for h in historical})
+    from v2.secure_archive import encrypt, decrypt, _read_regular_bounded
     raw=_read_regular_bounded(root/LIVE.name,MAX_BYTES)
     backup=_read_regular_bounded(root/BACKUPS.name,MAX_BYTES)
     parse_inventory(raw.decode("utf-8-sig"))

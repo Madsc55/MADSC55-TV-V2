@@ -1,0 +1,56 @@
+name: Package A source setup receipts
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  offline-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: PYTHONPATH=v2:. python -m unittest -v v2.test_package_a_credentials v2.test_package_a_receipt_acceptance
+  main-readonly:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Credential presence and access
+        env:
+          GITHUB_READ_API_TOKEN: ${{ secrets.GITHUB_READ_API_TOKEN }}
+          GITLAB_READ_API_TOKEN: ${{ secrets.GITLAB_READ_API_TOKEN }}
+          CODEBERG_READ_API_TOKEN: ${{ secrets.CODEBERG_READ_API_TOKEN }}
+          BRAVE_SEARCH_API_KEY: ${{ secrets.BRAVE_SEARCH_API_KEY }}
+          GOOGLE_CUSTOM_SEARCH_API_KEY: ${{ secrets.GOOGLE_CUSTOM_SEARCH_API_KEY }}
+          GOOGLE_CUSTOM_SEARCH_ENGINE_ID: ${{ secrets.GOOGLE_CUSTOM_SEARCH_ENGINE_ID }}
+          YOUTUBE_DATA_API_KEY: ${{ secrets.YOUTUBE_DATA_API_KEY }}
+        run: PYTHONPATH=v2:. python -m v2.package_a_credentials
+      - name: Existing public source and catalogue receipts
+        env:
+          V2_FORGEJO_ORIGIN: ${{ vars.V2_FORGEJO_ORIGIN }}
+          V2_SEARXNG_ORIGIN: ${{ vars.V2_SEARXNG_ORIGIN }}
+        run: PYTHONPATH=v2:. python -m v2.source_live_readonly
+      - name: Evaluate read-only acceptance receipts
+        run: PYTHONPATH=v2:. python -m v2.package_a_receipt_acceptance
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: package-a-source-receipts
+          path: |
+            ${{ runner.temp }}/package-a-credentials.json
+            ${{ runner.temp }}/source-live-receipt.json
+            ${{ runner.temp }}/package-a-acceptance.json
+          retention-days: 7
