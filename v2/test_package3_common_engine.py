@@ -196,8 +196,44 @@ class CommonEngineTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"Duplicate decision key"):
             load_decisions(path,SECRET)
 
-if __name__ == "__main__":
-    unittest.main()
+
+    def test_independent_source_review(self):
+        from v2.package3_common_engine import independent_source_review, digest
+        candidate={"url":"https://stream.example.com/live.m3u8"}
+        key=digest(candidate["url"].encode())
+        grant={"url_sha256":key,"publisher_page":"https://publisher.example.com/tv",
+               "authorization_reference":"fixture-grant","expires_at":200,
+               "distribution_rights_verified":True}
+        proof={"url_sha256":key,"source_page":"https://catalogue.example.org/list",
+               "publisher_page":grant["publisher_page"],"authorization_reference":"fixture-grant",
+               "checked_at":90,"publisher_identity_verified":True,"source_origin_verified":True,
+               "distribution_rights_verified":True}
+        self.assertTrue(independent_source_review(candidate,{key:grant},{key:proof},now=100))
+        for change in ({"publisher_identity_verified":False},{"checked_at":101},
+                       {"source_page":grant["publisher_page"]},{"authorization_reference":"other"}):
+            self.assertFalse(independent_source_review(candidate,{key:grant},{key:dict(proof,**change)},now=100))
+        self.assertFalse(independent_source_review(candidate,{key:grant},{},now=100))
+        self.assertFalse(independent_source_review(candidate,{key:grant},{key:proof},now=201))
+
+    def test_independent_evidence_authenticated(self):
+        from v2.package3_common_engine import load_independent_source_evidence
+        path=Path(self.temp.name)/"common-independent-evidence.enc"
+        path.write_bytes(encrypt(json.dumps({"schema":"MADSC55-INDEPENDENT-SOURCE-1","evidence":{}}).encode(),SECRET))
+        self.assertEqual(load_independent_source_evidence(path,SECRET),{})
+        path.write_bytes(b"invalid")
+        with self.assertRaises(Exception):
+            load_independent_source_evidence(path,SECRET)
+
+    def test_owner_proposal_hold_before_publication(self):
+        from v2.package7_production_proposal import prepare, publish
+        root=Path(self.temp.name)
+        (root/"v2/tasks").mkdir(parents=True)
+        (root/"v2/tasks/state.json").write_text(json.dumps({"owner_system_first_plan_20261208":{"section2_enabled":False}}))
+        for operation in (prepare,publish):
+            with self.assertRaises(ValueError):
+                operation(root,{})
+
+
 
     def test_no_scheduled_github_workflow(self):
         import yaml
@@ -209,3 +245,7 @@ if __name__ == "__main__":
             triggers=doc.get("on",doc.get(True,{}))
             events=triggers if isinstance(triggers,(dict,list)) else [triggers]
             self.assertNotIn("schedule",events,path.name)
+
+
+if __name__ == "__main__":
+    unittest.main()
