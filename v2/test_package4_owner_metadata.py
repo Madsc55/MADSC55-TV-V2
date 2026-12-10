@@ -201,5 +201,57 @@ class ExistingRepairScopeTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 prepare()
 
+
+    def test_real_playlist_publisher_logo_registry(self):
+        """Read actual Turkish records; registry match is not a fresh live proof."""
+        from collections import defaultdict, Counter
+        from urllib.parse import urlsplit
+        from v2.owner_physical_pr import PLAYLIST
+        from v2.playlist_parts_manager import ROOT, checksum, split_records, category
+        from v2.channel_command_engine import record_url, record_name
+        from v2.approved_logo_fill import approved_entries, REGISTRY
+        from v2.package_a_transaction import protected_group
+        from v2.owner_metadata_filter import excluded_record
+        from v2.stage1_metadata_refresh import attr, public_asset
+        from v2.mpts_program_evidence import record_program
+        playlist=ROOT/PLAYLIST
+        raw=playlist.read_bytes()
+        registry_raw=(ROOT/REGISTRY).read_bytes()
+        registry=approved_entries(registry_raw)
+        by_url=defaultdict(list)
+        for entry in registry.values():
+            if entry["country"]=="TR" and entry["evidence"]=="PUBLISHER_CONFIRMED_RECORD_AND_LOGO":
+                by_url[entry["url_sha256"]].append(entry)
+        counts=Counter()
+        with patch("socket.socket.connect",side_effect=AssertionError("network forbidden")), patch("socket.getaddrinfo",side_effect=AssertionError("network forbidden")):
+            for record in split_records(raw)[1]:
+                if protected_group(category(record)) or excluded_record(record) or record_program(record) is not None:
+                    continue
+                address=record_url(record)
+                entries=[e for e in by_url.get(checksum(address.encode()),[]) if e["name"]==record_name(record)]
+                if not entries:
+                    continue
+                logo=attr(record.splitlines()[0].decode("utf-8"),"tvg-logo")
+                pairs={(e["logo_url"],e["logo_sha256"]) for e in entries}
+                if len(pairs)!=1:
+                    counts["conflicting_registry"]+=1
+                    continue
+                expected,asset_hash=next(iter(pairs))
+                self.assertTrue(public_asset(expected))
+                for entry in entries:
+                    self.assertEqual(urlsplit(expected).hostname,urlsplit(entry["publisher_page"]).hostname)
+                if logo==expected:
+                    counts["exact_publisher_registry_match"]+=1
+                elif not logo:
+                    counts["missing_logo"]+=1
+                else:
+                    counts["different_logo_unverified"]+=1
+            self.assertGreater(sum(counts.values()),0,"No actual Turkish publisher registry matches")
+            self.assertGreater(counts["exact_publisher_registry_match"],0,"No actual playlist logo matches")
+        self.assertEqual(playlist.read_bytes(),raw)
+        self.assertEqual((ROOT/REGISTRY).read_bytes(),registry_raw)
+        print("Item44 offline publisher registry comparison:",dict(counts),
+              "fresh publisher asset verification: not performed")
+
 if __name__ == "__main__":
     unittest.main()
