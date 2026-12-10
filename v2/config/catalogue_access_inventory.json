@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "base": "8e6493e69c72e51dcf53b8ce3408e9895f1d7e77",
+  "base": "3d55a789903d9c4a40dd3bef5cb0d268e92fdc73",
   "catalogues": [
     {
       "id": "iptv-org",
@@ -238,6 +238,34 @@
       "kind": "m3u",
       "url": "https://iptv-org.github.io/iptv/regions/oce.m3u",
       "scope": "world",
+      "connector": "iptv-org"
+    },
+    {
+      "id": "iptv-org-tm",
+      "kind": "m3u",
+      "url": "https://iptv-org.github.io/iptv/countries/tm.m3u",
+      "scope": "TM",
+      "connector": "iptv-org"
+    },
+    {
+      "id": "iptv-org-kz",
+      "kind": "m3u",
+      "url": "https://iptv-org.github.io/iptv/countries/kz.m3u",
+      "scope": "KZ",
+      "connector": "iptv-org"
+    },
+    {
+      "id": "iptv-org-uz",
+      "kind": "m3u",
+      "url": "https://iptv-org.github.io/iptv/countries/uz.m3u",
+      "scope": "UZ",
+      "connector": "iptv-org"
+    },
+    {
+      "id": "iptv-org-kg",
+      "kind": "m3u",
+      "url": "https://iptv-org.github.io/iptv/countries/kg.m3u",
+      "scope": "KG",
       "connector": "iptv-org"
     }
   ],
@@ -620,7 +648,11 @@
         "iptv-org-region-europe",
         "iptv-org-region-americas",
         "iptv-org-region-africa",
-        "iptv-org-region-oceania"
+        "iptv-org-region-oceania",
+        "iptv-org-tm",
+        "iptv-org-kz",
+        "iptv-org-uz",
+        "iptv-org-kg"
       ],
       "required_configuration": [],
       "status": "Katalog tanımlı; dış kabul açık",

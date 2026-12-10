@@ -215,7 +215,12 @@ class ProviderRoutingTests(unittest.TestCase):
         inventory=json.loads((config/"catalogue_access_inventory.json").read_text())
         sources=json.loads((config/"sources.json").read_text())["sources"]
         self.assertEqual(inventory["catalogues"],sources)
-        self.assertEqual(len(validate_sources(sources)),34)
+        self.assertEqual(len(validate_sources(sources)),38)
+        from v2.paket4_sources import PUBLIC_LIST_DOCUMENTS
+        for country in ('tm','kz','uz','kg'):
+            row=next(x for x in sources if x['id']=='iptv-org-'+country)
+            self.assertIn(row['url'],PUBLIC_LIST_DOCUMENTS)
+            self.assertEqual(row['scope'],country.upper())
         rows={r["provider"]:r for r in inventory["providers"]}
         self.assertEqual(len(rows),44)
         self.assertEqual(set(rows),set(registry()))

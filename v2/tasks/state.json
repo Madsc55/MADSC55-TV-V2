@@ -7133,6 +7133,20 @@
           "live_verified": false
         }
       ]
+    },
+    "package2_country_catalogue_links_20261210": {
+      "registered_catalogues": 38,
+      "providers": 44,
+      "added": [
+        "iptv-org-tm",
+        "iptv-org-kz",
+        "iptv-org-uz",
+        "iptv-org-kg"
+      ],
+      "source": "v2/paket4_sources.py:PUBLIC_LIST_DOCUMENTS",
+      "baseline_pending": true,
+      "external_acceptance": false,
+      "live_discovery": false
     }
   },
   "section1_880_historical_lock_readback_20261207": {
