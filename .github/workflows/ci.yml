@@ -10,6 +10,9 @@ permissions:
   contents: read
 jobs:
   offline-tests:
+    permissions:
+      contents: read
+      actions: read
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -60,6 +63,19 @@ jobs:
       - name: Verify runtime dependency contract offline
         if: steps.move_scope.outputs.eligible != 'true'
         run: PYTHONPATH=v2:. python -m unittest -v v2.test_production_runtime_check
+      - name: Download pinned historical OWNER exclusion evidence
+        if: steps.move_scope.outputs.eligible != 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: v2-497-existing-audit-preview
+          run-id: 44842749390
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/item38-locked
+      - name: Verify pinned OWNER exclusion and isolated command matrix
+        if: steps.move_scope.outputs.eligible != 'true'
+        env:
+          ITEM38_LOCKED: ${{ runner.temp }}/item38-locked/manifest.json
+        run: PYTHONPATH=v2:. python -m v2.item38_pinned_acceptance --locked "$ITEM38_LOCKED"
       - name: Run full offline regression suite
         if: steps.move_scope.outputs.eligible != 'true'
         run: make run
