@@ -201,9 +201,11 @@ class IndependentSetupAcceptance(unittest.TestCase):
             verify_archives(self.deleted,self.dedup,deleted_sha256="0"*64,
                             dedup_sha256=sha(self.dedup),secret=SECRET)
         adapter=Mock(side_effect=AssertionError("Network forbidden"))
-        with self.assertRaises(ValueError):
+        from cryptography.exceptions import InvalidTag
+        with self.assertRaises(InvalidTag):
             self.engine({"one":adapter,"two":adapter},secret="wrong-fixture-key")
         adapter.assert_not_called()
+        self.assertFalse(self.path.exists())
 
 
 if __name__ == "__main__":
