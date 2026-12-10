@@ -1,0 +1,82 @@
+"""Package C read-only receipt. Only private temporary copies; never publishes."""
+import base64
+import hashlib
+import json
+import os
+import tempfile
+from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
+from v2.setup22_live_acceptance import secret_archive_evidence
+from v2.package7_manual_discovery import decode_archive
+from v2.package_b_readonly_acceptance import decision_coverage
+from v2.package3_common_engine import load_decisions
+from v2.secure_archive import atomic_write
+from v2.approved_logo_fill import approved_entries
+from v2.package4_owner_metadata import pinned_logo_reader, verify_logo_image
+from v2.authorized_vault_external_restore_acceptance import verify_retrieved_vault
+
+ROOT=Path(__file__).resolve().parents[1]
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+def logo_receipt(entry, reader=pinned_logo_reader):
+    # Only preapproved registry assets; no discovery or stream requests.
+    try:
+        data=reader(entry["logo_url"],2_000_000,8)
+        verify_logo_image(data)
+        return {"status":"CURRENT_IMAGE_DIGEST_MATCH" if sha(data)==entry["logo_sha256"] else "IMAGE_CHANGED_REVIEW_REQUIRED"}
+    except Exception:
+        return {"status":"UNVERIFIED_IMAGE"}
+    
+def restore_decisions(env,tmp):
+    report=decision_coverage(env)
+    blob=decode_archive(env.get("V2_COMMON_DECISIONS_B64"))
+    target=tmp/"common-decisions.enc"
+    atomic_write(target,blob)
+    if target.read_bytes()!=blob:
+        raise ValueError("Decision ciphertext mismatch")
+    rows=load_decisions(target,env["V2_ARCHIVE_PASSPHRASE"])
+    if len(rows)!=report["decision_count"]:
+        raise ValueError("Decision count mismatch")
+    return dict(report,isolated_restore_verified=True,external_storage_verified=False)
+
+def restore_vault(env,tmp):
+    blob=decode_archive(env.get("V2_AUTHORIZED_VAULT_SOURCE_B64"))
+    digest=env["V2_AUTHORIZED_VAULT_SHA256"]
+    if sha(blob)!=digest:
+        raise ValueError("Pinned vault digest mismatch")
+    source,copy=tmp/"vault-source.enc",tmp/"vault-copy.enc"
+    atomic_write(source,blob)
+    atomic_write(copy,blob)
+    result=verify_retrieved_vault(source,copy,digest,env["V2_AUTHORIZED_VAULT_FERNET_KEY"])
+    return {"status":"LOCAL_CRYPTOGRAPHIC_RESTORE","isolated_restore_verified":result["isolated_restore_contents_identical"],"restored_entry_count":result["restored_entry_count"],"external_storage_verified":False}
+
+def attempt(fn):
+    try:
+        return fn()
+    except Exception:
+        return {"status":"MISSING_OR_UNVERIFIED_EVIDENCE"}
+
+def main():
+    if os.environ.get("GITHUB_EVENT_NAME")!="push" or os.environ.get("GITHUB_REF")!="refs/heads/main":
+        raise SystemExit("Trusted main push required")
+    state=json.loads((ROOT/"v2/tasks/state.json").read_text())["owner_system_first_plan_20261208"]
+    if any(state.get(k) is not False for k in ("channel_search_enabled","channel_transfer_enabled","section2_enabled","scheduler_enabled")):
+        raise SystemExit("Production hold required")
+    report={"playlist_modified":False,"publication_authorized":False,"channel_discovery":False,"item38":{"status":"PINNED_OFFLINE_MATRIX_CI_SEPARATE","positive_real_owner_acceptance":False}}
+    with tempfile.TemporaryDirectory(prefix="package-c-") as directory:
+        tmp=Path(directory)
+        for item,kind in ((46,"DELETED_BROKEN_ARCHIVE"),(47,"DEDUP_ARCHIVE")):
+            report["item"+str(item)]=attempt(lambda:secret_archive_evidence(tmp,kind,os.environ))
+        report["item48"]=attempt(lambda:restore_vault(os.environ,tmp))
+        report["items50_51"]=attempt(lambda:restore_decisions(os.environ,tmp))
+    entries=list(approved_entries((ROOT/"v2/approved_logo_sources.json").read_bytes()).values())
+    # Deduplicate approved identical images to avoid repeated upstream traffic.
+    assets={(r["logo_url"],r["logo_sha256"]):r for r in entries}
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results=list(pool.map(logo_receipt,assets.values()))
+    report["item44"]={"registered_unique_assets":len(assets),"current_digest_matches":sum(r["status"]=="CURRENT_IMAGE_DIGEST_MATCH" for r in results),"changed_assets":sum(r["status"]=="IMAGE_CHANGED_REVIEW_REQUIRED" for r in results),"unverified_assets":sum(r["status"]=="UNVERIFIED_IMAGE" for r in results),"independent_publisher_identity_reverified":False}
+    (Path(os.environ["RUNNER_TEMP"])/"package-c-acceptance.json").write_text(json.dumps(report,indent=2))
+if __name__=="__main__":
+    main()
