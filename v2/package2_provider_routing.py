@@ -396,16 +396,32 @@ def reviewed_snippet(provider,identifier,env,state,*,read=api_read):
 def reviewed_repository_identity(provider, identifier, env, state, *, read=api_read):
     """Fixed public repository identity adapters; no listing or catalogue fetch."""
     require_owner_context(env,state)
-    if provider != "bitbucket":
-        raise ValueError("No reviewed repository identity adapter")
+    from v2.source_metadata_adapters import bitbucket_repository, github_catalogue_repository
+    from v2.source_metadata_adapters import forge_repository, CATALOGUE_REPOSITORIES
     if not isinstance(identifier,str) or not re.fullmatch(r"[A-Za-z0-9_-]+/[A-Za-z0-9_.-]+",identifier):
         raise ValueError("Invalid repository identity")
     if identifier.split("/")[-1] in (".",".."):
         raise ValueError("Invalid repository identity")
-    from v2.source_metadata_adapters import bitbucket_repository
-    doc=_json_read("https://api.bitbucket.org/2.0/repositories/"+identifier,{}, {},read)
+    headers={}
+    if provider=="bitbucket":
+        endpoint="https://api.bitbucket.org/2.0/repositories/"+identifier
+        validate=bitbucket_repository
+    elif provider in CATALOGUE_REPOSITORIES:
+        if identifier != CATALOGUE_REPOSITORIES[provider]:
+            raise ValueError("Unreviewed catalogue repository")
+        endpoint="https://api.github.com/repos/"+identifier
+        validate=github_catalogue_repository
+        if env.get("GITHUB_READ_API_TOKEN"):
+            headers["Authorization"]="Bearer "+_token(env,"GITHUB_READ_API_TOKEN")
+    elif provider in {"codeberg","gitea","disroot"}:
+        origin={"codeberg":"https://codeberg.org","gitea":"https://gitea.com","disroot":"https://git.disroot.org"}[provider]
+        endpoint=origin+"/api/v1/repos/"+identifier
+        validate=forge_repository
+    else:
+        raise ValueError("No reviewed repository identity adapter")
+    doc=_json_read(endpoint,{},headers,read)
     if not isinstance(doc,dict):
         raise ValueError("Invalid repository response")
-    identity=bitbucket_repository(doc,identifier)
+    identity=validate(doc,identifier)
     return dict(identity,status="PUBLIC_IDENTITY_ONLY",channel_acceptance=False,
                 publication_allowed=False)
