@@ -2187,3 +2187,7 @@ Main push kimlik bilgisi denetimi ve salt-okunur kaynak kabul raporu bağlandı.
 
 ### 2026-12-11 — Toplu Paket B (1–12, 31–35)
 API secret adları mevcut canonical adlara öncelik vererek eşlendi; yerleşik GitHub installation token Gist erişimi kanıtı değildir. Gerçek şifreli iki arşiv ve kalıcı karar defteri için salt-okunur main kabul raporu eklendi; eksik veya doğrulanamayan girdiler açık kalır. Mevcut legacy giriş noktası, ortak havuz ve checkpoint regresyonları ayrı CI adımında bağlandı. Eksiksiz legacy callable kapsamı ve eski yalnız-hash kayıtlarının normalizasyonu harici kanıt bekliyor. Üretim yetkisi verilmedi; playlist, arşiv, MPTS, EPG, madde 36 ve saatlik tarama değişmedi.
+
+
+### 2026-12-11 — Toplu Paket C (38, 44, 46–48, 50–51)
+Mevcut gerçek snapshot OWNER negatif kabulü ve izole fixture matrisi korunur; OWNER fiziksel öneri regresyonları ayrı CI adımına bağlandı. Onaylı logo registry görüntülerinin güncel byte/digest doğrulaması ve iki şifreli arşiv, özel kasa, kalıcı karar defteri için salt-okunur geçici kopya geri yükleme raporu eklendi. Gerçek girdiler ve bağımsız yayıncı kimliği/harici depo kanıtları bekleniyor; pozitif gerçek OWNER kabulü tamamlanmadı. Playlist, yeni kanal, yabancı müdahalesi, EPG, madde 36 ve saatlik tarama kapalı, MPTS ve arşivler değişmez.
