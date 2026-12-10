@@ -2068,3 +2068,61 @@ Kanıt: Offline CI 48648333912 / offline-tests 149516546684 / artifact 164564636
 - 27 sphinxroot-iptv: HTTP_403 [HTTP_403]
 - 26 onureroz-catalogue: APPROVED_ENDPOINT_OR_CONFIGURATION_PENDING [APPROVED_ENDPOINT_OR_CONFIGURATION_PENDING]
 Kataloglar: 34/38 belge erişimi; başarısız: hayatiptv-tr=HTTP_404, akan1970-newlisttr=HTTP_404, iptv-org-gitlab-tur=UNVERIFIED_OSError, iptv-org-gitlab-tr=UNVERIFIED_OSError. Yayıncı bağlantıları: 8/8. Pastebin/Rentry açık sayfa yanıtı verdi; katalog kabulü veya dış engel kanıtı yok. 28–30 yetki/güncellik/tam kapsam kabulü açık. Keşif, playlist yazımı, yabancı müdahalesi, EPG, madde 36 ve zamanlama kapalı; MPTS ve arşivler değişmedi.
+
+
+### 2026-12-10 — 13–30 kaynak yeniden erişim denetimi (PR #1279)
+Kanıt: head f765abe8b4d79a550fd09615ef15f9dbd4088165, Offline CI 48651543815, offline-tests 149528011831, Production Security Gate 48651544025 PASS; gözlem 2026-12-10T21:29:11.005095+00:00. Ayrıntılı gerçek sonuç: v2/reports/source-live-recheck-20261210.json. 44 sağlayıcıdan 30 sabit uç nokta olumlu; 38 katalogdan 30 belge erişilebilir; 8/8 yayıncı YouTube bağlantısı doğrulandı. Secrets aktarılmadı; gerçek anahtar mevcudiyeti bilinmiyor. HTTP yanıtı tek başına dağıtım yetkisi/güncellik kabulü değildir.
+- 13 github: Kabul Edildi (sabit uç nokta)
+- 13 gist: Kabul Edildi (sabit uç nokta)
+- 14 gitlab: Kabul Edildi (sabit uç nokta)
+- 14 gitlab-snippets: Kabul Edildi (sabit uç nokta)
+- 15 codeberg: Kabul Edildi (sabit uç nokta)
+- 16 gitea: READ_OR_DECODE_ERROR
+- 16 forgejo: APPROVED_INSTANCE_PENDING
+- 16 codefloe: Kabul Edildi (sabit uç nokta)
+- 16 notabug: READ_OR_DECODE_ERROR
+- 16 disroot: Kabul Edildi (sabit uç nokta)
+- 17 bitbucket: Kabul Edildi (sabit uç nokta)
+- 17 sourceforge: Kabul Edildi (sabit uç nokta)
+- 17 sourcehut: READ_OR_DECODE_ERROR
+- 18 hugging-face: Kabul Edildi (sabit uç nokta)
+- 18 gitflic: Kabul Edildi (sabit uç nokta)
+- 18 gitverse: Kabul Edildi (sabit uç nokta)
+- 18 framagit: Kabul Edildi (sabit uç nokta)
+- 18 gitgud: Kabul Edildi (sabit uç nokta)
+- 18 launchpad: Kabul Edildi (sabit uç nokta)
+- 18 pagure: RETIRED
+- 19 gitee: Kabul Edildi (sabit uç nokta)
+- 19 internet-archive: Kabul Edildi (sabit uç nokta)
+- 20 github-pages: Kabul Edildi (sabit uç nokta)
+- 20 gitlab-pages: READ_OR_DECODE_ERROR
+- 20 codeberg-pages: Kabul Edildi (sabit uç nokta)
+- 20 cloudflare-pages: Kabul Edildi (sabit uç nokta)
+- 21 pastebin: Kabul Edildi (sabit uç nokta)
+- 21 rentry: Kabul Edildi (sabit uç nokta)
+- 21 dpaste: Kabul Edildi (sabit uç nokta)
+- 22 github-raw: Kabul Edildi (sabit uç nokta)
+- 22 githubusercontent: Kabul Edildi (sabit uç nokta)
+- 22 jsdelivr: Kabul Edildi (sabit uç nokta)
+- 22 statically: Kabul Edildi (sabit uç nokta)
+- 23 brave-search: OPTIONAL_API_KEY_MISSING
+- 23 searxng: APPROVED_INSTANCE_PENDING
+- 23 google-custom-search: OPTIONAL_API_KEY_MISSING
+- 24 youtube: OFFICIAL_LINK_RESULTS_SEPARATE_API_PENDING
+- 25 official-broadcasters: PUBLISHER_RESULTS_SEPARATE
+- 26 other-authorized-tv-directories: CATALOGUE_RESULTS_SEPARATE
+- 27 iptv-org: Kabul Edildi (sabit uç nokta)
+- 27 free-tv: Kabul Edildi (sabit uç nokta)
+- 27 legal-iptv: Kabul Edildi (sabit uç nokta)
+- 27 sphinxroot-iptv: HTTP_403
+- 26 onureroz-catalogue: CATALOGUE_RESULTS_SEPARATE
+Başarısız kataloglar (adresler değiştirilmedi; kanıtsız alternatif veya kapsam kaybı yok):
+- hayatiptv-tr: HTTP_404 — Exact configured document not found; replacement identity unverified
+- akan1970-newlisttr: HTTP_404 — Exact configured document not found; replacement identity unverified
+- iptv-org-gitlab-tur: UNVERIFIED_OSError — Transport error; exact cause not captured; do not assume removal
+- iptv-org-gitlab-tr: UNVERIFIED_OSError — Transport error; exact cause not captured; do not assume removal
+- onureroz-turk-index: HTTP_403 — HTTP access refused on this run; no bypass
+- onureroz-turk-all: HTTP_403 — HTTP access refused on this run; no bypass
+- onureroz-turk-karma: HTTP_403 — HTTP access refused on this run; no bypass
+- onureroz-world-index: HTTP_403 — HTTP access refused on this run; no bypass
+Dpaste, Bitbucket, Framagit, Statically olumlu. Pastebin/Rentry/Dpaste yalnız açık sayfa erişimi; onaylı katalog yok. Madde 28–30 tam kapsam, bağımsız dağıtım yetkisi, içerik güncelliği ve yayıncı kabulü açık. Üretim yetkisi, keşif, yazma, yabancı müdahalesi, EPG ve zamanlama kapalı; MPTS ve arşivler değişmedi.
