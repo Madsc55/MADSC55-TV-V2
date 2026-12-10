@@ -11018,5 +11018,87 @@
     "required_job_check_added": true,
     "ledger_regression_added": true,
     "production_accepted": false
+  },
+  "package4_owner_offline_review_closure_20261210": {
+    "items": {
+      "39": {
+        "status": "offline_review_closed",
+        "test": "test_exact_owner_grammar_coverage"
+      },
+      "40": {
+        "status": "offline_review_closed",
+        "test": "test_category_removal_is_lossless_hide"
+      },
+      "41": {
+        "status": "offline_review_closed",
+        "test": "test_category_delta_exact_roundtrip"
+      },
+      "42": {
+        "status": "offline_review_closed",
+        "test": "test_owner_range_limits_before_transform"
+      },
+      "43": {
+        "status": "offline_review_closed",
+        "test": "test_bound_chat_requires_confirmation_before_submit"
+      },
+      "45": {
+        "status": "offline_review_closed",
+        "test": "test_new_name"
+      },
+      "56": {
+        "status": "offline_review_closed",
+        "test": "test_pool_and_last_mile_exclusion_matrix"
+      },
+      "57": {
+        "status": "offline_review_closed",
+        "test": "test_network_isolation_and_decoder_boundary"
+      },
+      "58": {
+        "status": "offline_review_closed",
+        "test": "test_candidate_archive_and_duplicate_guard; test_bundle_rejects_invalid_authorization_on_readback"
+      },
+      "59": {
+        "status": "offline_review_closed",
+        "test": "test_recovery_isolated_no_overwrite"
+      },
+      "60": {
+        "status": "offline_review_closed",
+        "test": "test_protected_snapshot_integrity"
+      },
+      "61": {
+        "status": "offline_review_closed",
+        "test": "test_exact_required_jobs_reject_stale_or_skipped_results"
+      },
+      "62": {
+        "status": "offline_review_closed",
+        "test": "test_package4_three_ledgers_and_unsubstantiated_acceptance"
+      }
+    },
+    "scope": "OWNER-approved bounded repo offline review closure; not full technical or production acceptance",
+    "pr": 1266,
+    "head": "7fd68fbee2fe7ea3ac1379c25238142f374bfa0b",
+    "merge": "5f99957865ac228337cf3dcdcef6bf6a370ddbc5",
+    "offline_ci": 48530283175,
+    "offline_tests": 149095614901,
+    "security_gate": 48530282041,
+    "matched_reviewed_blobs": 10,
+    "separate_main_ci_verified": false,
+    "external_pending": [
+      38,
+      44,
+      46,
+      47,
+      48,
+      50,
+      51,
+      52,
+      53,
+      54
+    ],
+    "inactive": [
+      49,
+      55
+    ],
+    "production_accepted": false
   }
 }

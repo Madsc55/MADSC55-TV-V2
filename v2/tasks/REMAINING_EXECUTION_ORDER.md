@@ -1217,3 +1217,21 @@ MAIN 5aec124cf5b6d97411f9701e83bf5cd514dbbde8; PR #1256 head bce3c4199651ab2b61d
 ### Paket 4 — 2026-12-10: çevrimdışı mutabakat ve zorunlu iş kapısı
 PACKAGE4-20261210: 38=external_pending,39=repo_review_pending,40=repo_review_pending,41=repo_review_pending,42=repo_review_pending,43=repo_review_pending,44=external_pending,45=repo_review_pending,46=external_pending,47=external_pending,48=external_pending,49=suspended,50=external_pending,51=external_pending,52=external_pending,53=external_pending,54=external_pending,55=excluded,56=repo_review_pending,57=repo_review_pending,58=repo_review_pending,59=repo_review_pending,60=repo_review_pending,61=repo_review_pending,62=repo_review_pending
 25 madde için ayrı sınıflandırma, exact-head ve run-attempt bağlı iki zorunlu job doğrulayıcısı ve üç defter mutabakat regresyonu eklendi. CI bekleniyor. Bu kayıt nihai teknik kabul değildir; repo incelemesi ve harici kabul açık. 49 askıda, 55 kapsam dışı. Üretim yetkisi, keşif, yazma, yabancı müdahalesi ve zamanlama kapalı; MPTS ve arşivler değişmedi.
+
+
+### Paket 4 — 2026-12-10: OWNER onaylı çevrimdışı teknik inceleme kapanışı
+39–43, 45, 56–62: 13/13 repo içi inceleme, mevcut çevrimdışı test kapsamı için idari olarak kapatıldı. Kanıt: PR #1266 head 7fd68fbee2fe7ea3ac1379c25238142f374bfa0b; Offline CI 48530283175, offline-tests 149095614901, Production Security Gate 48530282041 PASS; merge 5f99957865ac228337cf3dcdcef6bf6a370ddbc5. İncelenen 10 kaynak/test blob kimliği eşleşti; ayrı MAIN CI kaydı bulunmadı. Tam dinamik veya üretim kabulü iddiası yoktur. Önceki PACKAGE4-20261210 işareti tarihsel regresyon girdisi olarak korunur.
+- 39: test_exact_owner_grammar_coverage
+- 40: test_category_removal_is_lossless_hide
+- 41: test_category_delta_exact_roundtrip
+- 42: test_owner_range_limits_before_transform
+- 43: test_bound_chat_requires_confirmation_before_submit
+- 45: test_new_name
+- 56: test_pool_and_last_mile_exclusion_matrix
+- 57: test_network_isolation_and_decoder_boundary
+- 58: test_candidate_archive_and_duplicate_guard; test_bundle_rejects_invalid_authorization_on_readback
+- 59: test_recovery_isolated_no_overwrite
+- 60: test_protected_snapshot_integrity
+- 61: test_exact_required_jobs_reject_stale_or_skipped_results
+- 62: test_package4_three_ledgers_and_unsubstantiated_acceptance
+10 harici kabul (38,44,46–48,50–54) ve 2 askıda/kapsam dışı (49,55) sabit. Canlı keşif, yazma, yabancı müdahalesi, madde 36 ve zamanlama kapalı; MPTS ve arşivler değişmedi. Bu kapanış PR'ının CI ve merge kabulü ayrıca beklenir.
