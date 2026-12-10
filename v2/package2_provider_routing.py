@@ -391,3 +391,21 @@ def reviewed_snippet(provider,identifier,env,state,*,read=api_read):
         raise ValueError("Unreviewed snippet API")
     return {"status":"PUBLIC_IDENTITY_ONLY","provider":provider,"identifier":identifier,
             "channel_acceptance":False}
+
+
+def reviewed_repository_identity(provider, identifier, env, state, *, read=api_read):
+    """Fixed public repository identity adapters; no listing or catalogue fetch."""
+    require_owner_context(env,state)
+    if provider != "bitbucket":
+        raise ValueError("No reviewed repository identity adapter")
+    if not isinstance(identifier,str) or not re.fullmatch(r"[A-Za-z0-9_-]+/[A-Za-z0-9_.-]+",identifier):
+        raise ValueError("Invalid repository identity")
+    if identifier.split("/")[-1] in (".",".."):
+        raise ValueError("Invalid repository identity")
+    from v2.source_metadata_adapters import bitbucket_repository
+    doc=_json_read("https://api.bitbucket.org/2.0/repositories/"+identifier,{}, {},read)
+    if not isinstance(doc,dict):
+        raise ValueError("Invalid repository response")
+    identity=bitbucket_repository(doc,identifier)
+    return dict(identity,status="PUBLIC_IDENTITY_ONLY",channel_acceptance=False,
+                publication_allowed=False)
