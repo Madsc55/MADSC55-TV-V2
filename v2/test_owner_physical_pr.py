@@ -389,3 +389,58 @@ class OwnerPhysicalPRTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     build_proposal(raw,'"YABANCI ARŞİVİ" kategorisinin 1. sırasındaki kanalın adını "New" olarak değiştir',checksum(raw),b"fixture",[candidate("https://example.invalid/2")],{},"",out)
             self.assertFalse(out.exists())
+
+
+
+class CurrentSnapshotOwnerHoldTests(unittest.TestCase):
+    """Actual checkout is read-only; no real channel evidence is fabricated."""
+    def test_current_snapshot_rejects_unverified_owner_operations(self):
+        import subprocess
+        from v2.playlist_parts_manager import ROOT, split_records
+        from v2.channel_command_engine import grouped, record_url
+        from v2.package_a_transaction import mandatory_category_blocks, protected_group
+        from v2.full_autonomous_pipeline import HISTORICAL_MANIFEST_SHA256
+        from v2.shared_url_identity import url_hashes
+        from v2.package4_owner_metadata import prepare_bound_chat_command
+        raw=(ROOT/PLAYLIST).read_bytes()
+        digest=checksum(raw)
+        paths=subprocess.check_output(["git","ls-files","-z","--","*.json"],cwd=ROOT).decode().split("\0")
+        locked=next((data for p in paths if p and (data:=(ROOT/p).read_bytes()) and checksum(data)==HISTORICAL_MANIFEST_SHA256),None)
+        self.assertIsNotNone(locked,"Pinned exclusion inventory required")
+        blocked=mandatory_category_blocks(locked)
+        _,buckets,labels=grouped(raw)
+        active=next(g for g in buckets if len(buckets[g])>=2 and not protected_group(labels[g]))
+        foreign=next(g for g in buckets if "YABANCI" in labels[g].upper())
+        a=labels[active]
+        f=labels[foreign]
+        commands=[
+            f'"{a}" kategorisinin 1. sırasındaki kanalı "{f}" kategorisinin sonuna taşı',
+            f'"{a}" kategorisinin 1. sırasındaki kanalı sil',
+            '"Fixture" kanalını "https://example.invalid/item38-new" adresiyle ve "https://example.invalid/logo.png" logosuyla yeni "ITEM38 FIXTURE" kategorisine ekle',
+            f'"{a}" kategorisinin 1. sırasındaki kanalın adını "Fixture" olarak değiştir',
+            f'"{a}" kategorisinin 1. sırasındaki kanalın URL adresini "https://example.invalid/item38-new" olarak değiştir',
+            f'"{a}" kategorisinin 1. sırasındaki kanalın logosunu "https://example.invalid/logo.png" olarak değiştir',
+            f'"{a}" kategorisinin 2. sırasındaki kanalı 1. sıraya taşı',
+            f'"{a}" kategorisinin 1. sırasından 2. sırasına kadar olan kanalları "{f}" kategorisinin sonuna taşı',
+            f'"{a}" kategorisini gizle',
+            f'"{f}" kategorisini geri yükle',
+            f'"{f}" kategorisinin 1. sırasındaki kanalın adını "Fixture" olarak değiştir',
+            'hepsini sil',
+        ]
+        client=Mock()
+        with tempfile.TemporaryDirectory() as tmp, patch("socket.socket.connect",side_effect=AssertionError("Network forbidden")), patch("socket.getaddrinfo",side_effect=AssertionError("Network forbidden")):
+            for i,command in enumerate(commands):
+                with self.subTest(operation=i):
+                    output=Path(tmp)/str(i)
+                    with self.assertRaises(ValueError):
+                        build_proposal(raw,command,digest,locked,[],{},"",output)
+                    self.assertFalse(output.exists())
+            with self.assertRaises(ValueError):
+                prepare_bound_chat_command(client,commands[3],digest,locked,[],"",Path(tmp)/"unauthorized",submit=True)
+            self.assertEqual(client.mock_calls,[])
+        # Verify byte conservation for all original occurrences, including protected records.
+        after=(ROOT/PLAYLIST).read_bytes()
+        self.assertEqual(after,raw)
+        self.assertEqual([r for r in split_records(after)[1] if url_hashes(record_url(r)) & blocked],
+                         [r for r in split_records(raw)[1] if url_hashes(record_url(r)) & blocked])
+
