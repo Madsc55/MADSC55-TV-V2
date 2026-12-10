@@ -2183,3 +2183,7 @@ Katalog: 30/36 aktif erişilebilir, 2 pasif; GitLab tur/tr UNVERIFIED_OSError; d
 
 ### 2026-12-10 — Toplu Paket A / PR #1281
 Main push kimlik bilgisi denetimi ve salt-okunur kaynak kabul raporu bağlandı. 28–30 için eksik/çift kayıt, onaysız kapsam ve bağımsız kanıt yokluğu kabulü engeller. Son tarihsel gözlem: 30/36 aktif katalog, 8/8 yayıncı bağlantısı; dört Onureroz 403, iki GitLab taşıma hatası, bağımsız KKTC katalog adresi ve yetki/güncellik kanıtı açık. Forgejo/SearXNG onaylı instance bekliyor; kamu sayfası erişimi tam kabul değildir. Yeni canlı sonuç ve CI bekleniyor. Playlist, keşif, yeni kayıt, yabancı müdahalesi, EPG, madde 36 ve saatlik tarama kapalı; MPTS ve arşivler değişmez.
+
+
+### 2026-12-11 — Toplu Paket B (1–12, 31–35)
+API secret adları mevcut canonical adlara öncelik vererek eşlendi; yerleşik GitHub installation token Gist erişimi kanıtı değildir. Gerçek şifreli iki arşiv ve kalıcı karar defteri için salt-okunur main kabul raporu eklendi; eksik veya doğrulanamayan girdiler açık kalır. Mevcut legacy giriş noktası, ortak havuz ve checkpoint regresyonları ayrı CI adımında bağlandı. Eksiksiz legacy callable kapsamı ve eski yalnız-hash kayıtlarının normalizasyonu harici kanıt bekliyor. Üretim yetkisi verilmedi; playlist, arşiv, MPTS, EPG, madde 36 ve saatlik tarama değişmedi.
