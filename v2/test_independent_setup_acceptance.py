@@ -153,5 +153,58 @@ class IndependentSetupAcceptance(unittest.TestCase):
         self.assertEqual(result["status"],"INCOMPLETE")
         self.assertEqual(result["candidates"],[])
 
+
+    def test_authenticated_index_and_legacy_raw_hash_coverage(self):
+        from v2.discovery_archive_readiness import verify_archives
+        from v2.package_a_transaction import authenticated_blocks
+        from v2.secure_archive import decrypt
+        sha=lambda blob:hashlib.sha256(blob).hexdigest()
+        legacy=sha((BASE+"legacy").encode())
+        doc=json.loads(decrypt(self.deleted,SECRET))
+        doc["stream_policy_blocks"]={legacy:"ENCRYPTED_STREAM"}
+        doc["stream_policy_url_identity_version"]=1
+        deleted=encrypt(json.dumps(doc).encode(),SECRET)
+        original=(deleted,self.dedup)
+        receipt=verify_archives(deleted,self.dedup,deleted_sha256=sha(deleted),
+                                dedup_sha256=sha(self.dedup),secret=SECRET)
+        index=authenticated_blocks(deleted,self.dedup,SECRET)
+        self.assertEqual(receipt["blocked_digest_count"],len(index))
+        self.assertIn(legacy,index)
+        for name in ("dead","copy"):
+            self.assertTrue(url_hashes(BASE+name)<=index)
+            self.assertTrue(url_hashes("https://EXAMPLE.invalid:443/"+name)<=index)
+        payload=catalogue(*[(BASE+n,"TR","Fixture TV") for n in ("dead","copy","legacy","fresh")])
+        report=self.engine({n["id"]:lambda _:payload for n in SOURCES},deleted=deleted)
+        self.assertEqual([r["url"] for r in report["candidates"]],[BASE+"fresh"])
+        accepted=guarded_inventory_candidates([candidate(BASE+n) for n in ("dead","copy","legacy","fresh")],
+                  self.raw,self.backup,deleted=deleted,dedup=self.dedup,secret=SECRET)
+        self.assertEqual([r["url"] for r in accepted],[BASE+"fresh"])
+        self.assertEqual((deleted,self.dedup),original)
+        self.assertFalse(receipt["network_used"])
+        self.assertFalse(receipt["storage_provenance_verified"])
+
+    def test_unversioned_policy_hashes_fail_closed_before_discovery(self):
+        from v2.secure_archive import decrypt
+        doc=json.loads(decrypt(self.deleted,SECRET))
+        doc["stream_policy_blocks"]={hashlib.sha256((BASE+"legacy").encode()).hexdigest():"ENCRYPTED_STREAM"}
+        blob=encrypt(json.dumps(doc).encode(),SECRET)
+        adapter=Mock(side_effect=AssertionError("Network forbidden"))
+        with self.assertRaises(ValueError):
+            self.engine({"one":adapter,"two":adapter},deleted=blob)
+        adapter.assert_not_called()
+        self.assertFalse(self.path.exists())
+
+    def test_wrong_archive_digest_and_key_reject_before_candidate_processing(self):
+        from v2.discovery_archive_readiness import verify_archives
+        sha=lambda blob:hashlib.sha256(blob).hexdigest()
+        with self.assertRaises(ValueError):
+            verify_archives(self.deleted,self.dedup,deleted_sha256="0"*64,
+                            dedup_sha256=sha(self.dedup),secret=SECRET)
+        adapter=Mock(side_effect=AssertionError("Network forbidden"))
+        with self.assertRaises(ValueError):
+            self.engine({"one":adapter,"two":adapter},secret="wrong-fixture-key")
+        adapter.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()
