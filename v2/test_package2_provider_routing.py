@@ -265,3 +265,37 @@ class ProviderRoutingTests(unittest.TestCase):
         self.assertEqual(inventory["country_coverage"]["CY_NORTH"]["scope"],"CY-NORTH")
         self.assertTrue(all(not row["live_verified"] for row in inventory["country_coverage"].values()))
 
+
+    def test_bitbucket_reviewed_repository_identity(self):
+        from v2.package2_provider_routing import reviewed_repository_identity
+        identity="fixture/public-repo"
+        doc=dict(full_name=identity,is_private=False,type="repository",uuid="{fixture}")
+        read=Mock(return_value=json.dumps(doc).encode())
+        result=reviewed_repository_identity("bitbucket",identity,ENV,STATE,read=read)
+        self.assertEqual(result["status"],"PUBLIC_IDENTITY_ONLY")
+        self.assertFalse(result["publication_allowed"])
+        self.assertFalse(result["channel_acceptance"])
+        self.assertTrue(read.call_args.args[0].startswith("https://api.bitbucket.org/2.0/repositories/fixture/public-repo"))
+        for bad in (dict(doc,is_private=True),dict(doc,full_name="other/repo")):
+            with self.assertRaises(ValueError):
+                reviewed_repository_identity("bitbucket",identity,ENV,STATE,read=Mock(return_value=json.dumps(bad).encode()))
+        held={"owner_system_first_plan_20261208":dict(STATE["owner_system_first_plan_20261208"],section2_enabled=False)}
+        read.reset_mock()
+        with self.assertRaises(ValueError):
+            reviewed_repository_identity("bitbucket",identity,ENV,held,read=read)
+        read.assert_not_called()
+
+    def test_existing_catalogue_cy_tur_scope_regression(self):
+        from pathlib import Path
+        from v2.discover import candidate_pool
+        sources=json.loads((Path(__file__).parent/"config/sources.json").read_text())["sources"]
+        self.assertEqual(len(sources),38)
+        scopes={s["id"]:s["scope"] for s in sources}
+        def row(name,country,lang,path,extra=""):
+            return '#EXTINF:-1 tvg-country="'+country+'" tvg-language="'+lang+'" '+extra+','+name+'\nhttps://example.invalid/'+path+'\n'
+        text="#EXTM3U\n"+row("Fixture KKTC TV","CY","tur","north")+row("Foreign TV","CY","ell","south")+row("Unknown TV","CY","","unknown")+row("Fixture KKTC Radyo","CY","tur","radio")+row("Fixture KKTC TV","CY","tur","encrypted",'drm="true"')
+        live="#EXTM3U\n"
+        for source in ("iptv-org","iptv-org-tur-language"):
+            pool,_=candidate_pool([(source,text)],live,scopes,blocked=set(),backup_text=live)
+            self.assertEqual([x["url"] for x in pool],["https://example.invalid/north"])
+
