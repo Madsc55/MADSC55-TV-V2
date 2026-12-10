@@ -6703,6 +6703,436 @@
         }
       ],
       "technical_closure": false
+    },
+    "catalogue_access_reconciliation_20261210": {
+      "inventory": "v2/config/catalogue_access_inventory.json",
+      "catalogues": 34,
+      "providers": 44,
+      "added_catalogues": 0,
+      "external_acceptance": false,
+      "rows": [
+        {
+          "provider": "github",
+          "item": 13,
+          "catalogues": [],
+          "required_configuration": [
+            "GITHUB_READ_API_TOKEN"
+          ],
+          "status": "API Anahtarı Bekliyor",
+          "live_verified": false
+        },
+        {
+          "provider": "gist",
+          "item": 13,
+          "catalogues": [],
+          "required_configuration": [],
+          "status": "Dış doğrulama / onaylı katalog bekliyor",
+          "live_verified": false
+        },
+        {
+          "provider": "gitlab",
+          "item": 14,
+          "catalogues": [],
+          "required_configuration": [
+            "GITLAB_READ_API_TOKEN"
+          ],
+          "status": "API Anahtarı Bekliyor",
+          "live_verified": false
+        },
+        {
+          "provider": "gitlab-snippets",
+          "item": 14,
+          "catalogues": [],
+          "required_configuration": [
+            "GITLAB_READ_API_TOKEN"
+          ],
+          "status": "API Anahtarı Bekliyor",
+          "live_verified": false
+        },
+        {
+          "provider": "codeberg",
+          "item": 15,
+          "catalogues": [],
+          "required_configuration": [
+            "CODEBERG_READ_API_TOKEN"
+          ],
+          "status": "API Anahtarı Bekliyor",
+          "live_verified": false
+        },
+        {
+          "provider": "gitea",
+          "item": 16,
+          "catalogues": [],
+          "required_configuration": [
+            "GITEA_READ_API_TOKEN"
+          ],
+          "status": "API Anahtarı Bekliyor",
+          "live_verified": false
+        },
+        {
+          "provider": "forgejo",
+          "item": 16,
+          "catalogues": [],
+          "required_configuration": [
+            "FORGEJO_READ_API_TOKEN"
+          ],
+          "status": "API Anahtarı Bekliyor",
+          "live_verified": false
+        },
+        {
+          "provider": "codefloe",
+          "item": 16,
+          "catalogues": [],
+          "required_configuration": [],
+          "status": "Dış doğrulama / onaylı katalog bekliyor",
+          "live_verified": false
+        },
+        {
+          "provider": "notabug",
+          "item": 16,
+          "catalogues": [],
+          "required_configuration": [],
+          "status": "Dış doğrulama / onaylı katalog bekliyor",
+          "live_verified": false
+        },
+        {
+          "provider": "disroot",
+          "item": 16,
+          "catalogues": [],
+          "required_configuration": [
+            "DISROOT_READ_API_TOKEN"
+          ],
+          "status": "API Anahtarı Bekliyor",
+          "live_verified": false
+        },
+        {
+          "provider": "bitbucket",
+          "item": 17,
+          "catalogues": [],
+          "required_configuration": [],
+          "status": "Dış doğrulama / onaylı katalog bekliyor",
+          "live_verified": false
+        },
+        {
+          "provider": "sourceforge",
+          "item": 17,
+          "catalogues": [],
+          "required_configuration": [],
+          "status": "Dış doğrulama / onaylı katalog bekliyor",
+          "live_verified": false
+        },
+        {
+          "provider": "sourcehut",
+          "item": 17,
+          "catalogues": [],
+          "required_configuration": [],
+          "status": "Dış doğrulama / onaylı katalog bekliyor",
+          "live_verified": false
+        },
+        {
+          "provider": "hugging-face",
+          "item": 18,
+          "catalogues": [],
+          "required_configuration": [],
+          "status": "Dış doğrulama / onaylı katalog bekliyor",
+          "live_verified": false
+        },
+        {
+          "provider": "gitflic",
+          "item": 18,
+          "catalogues": [],
+          "required_configuration": [],
+          "status": "Dış doğrulama / onaylı katalog bekliyor",
+          "live_verified": false
+        },
+        {
+          "provider": "gitverse",
+          "item": 18,
+          "catalogues": [],
+          "required_configuration": [
+            "repository read token (documented; adapter pending)"
+          ],
+          "status": "API Anahtarı Bekliyor",
+          "live_verified": false
+        },
+        {
+          "provider": "framagit",
+          "item": 18,
+          "catalogues": [],
+          "required_configuration": [
+            "FRAMAGIT_READ_API_TOKEN"
+          ],
+          "status": "API Anahtarı Bekliyor",
+          "live_verified": false
+        },
+        {
+          "provider": "gitgud",
+          "item": 18,
+          "catalogues": [],
+          "required_configuration": [
+            "GITGUD_READ_API_TOKEN"
+          ],
+          "status": "API Anahtarı Bekliyor",
+          "live_verified": false
+        },
+        {
+          "provider": "launchpad",
+          "item": 18,
+          "catalogues": [],
+          "required_configuration": [],
+          "status": "Dış doğrulama / onaylı katalog bekliyor",
+          "live_verified": false
+        },
+        {
+          "provider": "pagure",
+          "item": 18,
+          "catalogues": [],
+          "required_configuration": [],
+          "status": "EMEKLİ",
+          "live_verified": false
+        },
+        {
+          "provider": "gitee",
+          "item": 19,
+          "catalogues": [],
+          "required_configuration": [
+            "GITEE_READ_API_TOKEN"
+          ],
+          "status": "API Anahtarı Bekliyor",
+          "live_verified": false
+        },
+        {
+          "provider": "internet-archive",
+          "item": 19,
+          "catalogues": [],
+          "required_configuration": [],
+          "status": "Dış doğrulama / onaylı katalog bekliyor",
+          "live_verified": false
+        },
+        {
+          "provider": "github-pages",
+          "item": 20,
+          "catalogues": [
+            "dearbulut-tr",
+            "dearbulut-online",
+            "qazim-turk",
+            "turktv-itasli-archive",
+            "dearbulut-all-candidates",
+            "dearbulut-best-ranked"
+          ],
+          "required_configuration": [],
+          "status": "Katalog tanımlı; dış kabul açık",
+          "live_verified": false
+        },
+        {
+          "provider": "gitlab-pages",
+          "item": 20,
+          "catalogues": [
+            "iptv-org-gitlab-tur",
+            "iptv-org-gitlab-tr"
+          ],
+          "required_configuration": [],
+          "status": "Katalog tanımlı; dış kabul açık",
+          "live_verified": false
+        },
+        {
+          "provider": "codeberg-pages",
+          "item": 20,
+          "catalogues": [],
+          "required_configuration": [],
+          "status": "Dış doğrulama / onaylı katalog bekliyor",
+          "live_verified": false
+        },
+        {
+          "provider": "cloudflare-pages",
+          "item": 20,
+          "catalogues": [],
+          "required_configuration": [],
+          "status": "Dış doğrulama / onaylı katalog bekliyor",
+          "live_verified": false
+        },
+        {
+          "provider": "pastebin",
+          "item": 21,
+          "catalogues": [],
+          "required_configuration": [],
+          "status": "Dış doğrulama / onaylı katalog bekliyor",
+          "live_verified": false
+        },
+        {
+          "provider": "rentry",
+          "item": 21,
+          "catalogues": [],
+          "required_configuration": [],
+          "status": "Dış doğrulama / onaylı katalog bekliyor",
+          "live_verified": false
+        },
+        {
+          "provider": "dpaste",
+          "item": 21,
+          "catalogues": [],
+          "required_configuration": [],
+          "status": "Dış doğrulama / onaylı katalog bekliyor",
+          "live_verified": false
+        },
+        {
+          "provider": "github-raw",
+          "item": 22,
+          "catalogues": [
+            "free-tv-independent",
+            "turkiye-community-independent",
+            "hayatiptv-tr",
+            "omerdenizhan-iptv-org-tr",
+            "hayatiptv-tr-master",
+            "sayatsirinoglu-tr",
+            "iptv-turk-tr",
+            "discevisita-tr",
+            "iptv-org-tr-streams",
+            "iptv-org-az-streams"
+          ],
+          "required_configuration": [],
+          "status": "Katalog tanımlı; dış kabul açık",
+          "live_verified": false
+        },
+        {
+          "provider": "githubusercontent",
+          "item": 22,
+          "catalogues": [
+            "akan1970-newlisttr"
+          ],
+          "required_configuration": [],
+          "status": "Katalog tanımlı; dış kabul açık",
+          "live_verified": false
+        },
+        {
+          "provider": "jsdelivr",
+          "item": 22,
+          "catalogues": [],
+          "required_configuration": [],
+          "status": "Dış doğrulama / onaylı katalog bekliyor",
+          "live_verified": false
+        },
+        {
+          "provider": "statically",
+          "item": 22,
+          "catalogues": [],
+          "required_configuration": [],
+          "status": "Dış doğrulama / onaylı katalog bekliyor",
+          "live_verified": false
+        },
+        {
+          "provider": "brave-search",
+          "item": 23,
+          "catalogues": [],
+          "required_configuration": [
+            "BRAVE_SEARCH_API_KEY"
+          ],
+          "status": "API Anahtarı Bekliyor",
+          "live_verified": false
+        },
+        {
+          "provider": "searxng",
+          "item": 23,
+          "catalogues": [],
+          "required_configuration": [],
+          "status": "Onaylı adres bekliyor",
+          "live_verified": false
+        },
+        {
+          "provider": "google-custom-search",
+          "item": 23,
+          "catalogues": [],
+          "required_configuration": [
+            "GOOGLE_CUSTOM_SEARCH_API_KEY",
+            "GOOGLE_CUSTOM_SEARCH_ENGINE_ID"
+          ],
+          "status": "API Anahtarı Bekliyor",
+          "live_verified": false
+        },
+        {
+          "provider": "youtube",
+          "item": 24,
+          "catalogues": [],
+          "required_configuration": [
+            "YOUTUBE_DATA_API_KEY"
+          ],
+          "status": "API Anahtarı Bekliyor",
+          "live_verified": false
+        },
+        {
+          "provider": "official-broadcasters",
+          "item": 25,
+          "catalogues": [],
+          "required_configuration": [],
+          "status": "Onaylı adres bekliyor",
+          "live_verified": false
+        },
+        {
+          "provider": "other-authorized-tv-directories",
+          "item": 26,
+          "catalogues": [],
+          "required_configuration": [],
+          "status": "Onaylı adres bekliyor",
+          "live_verified": false
+        },
+        {
+          "provider": "iptv-org",
+          "item": 27,
+          "catalogues": [
+            "iptv-org",
+            "iptv-org-tr",
+            "iptv-org-se",
+            "iptv-org-az",
+            "iptv-org-aze-language",
+            "iptv-org-tur-language",
+            "iptv-org-region-asia",
+            "iptv-org-region-europe",
+            "iptv-org-region-americas",
+            "iptv-org-region-africa",
+            "iptv-org-region-oceania"
+          ],
+          "required_configuration": [],
+          "status": "Katalog tanımlı; dış kabul açık",
+          "live_verified": false
+        },
+        {
+          "provider": "free-tv",
+          "item": 27,
+          "catalogues": [],
+          "required_configuration": [],
+          "status": "Dış doğrulama / onaylı katalog bekliyor",
+          "live_verified": false
+        },
+        {
+          "provider": "legal-iptv",
+          "item": 27,
+          "catalogues": [],
+          "required_configuration": [],
+          "status": "Dış doğrulama / onaylı katalog bekliyor",
+          "live_verified": false
+        },
+        {
+          "provider": "sphinxroot-iptv",
+          "item": 27,
+          "catalogues": [],
+          "required_configuration": [],
+          "status": "Dış doğrulama / onaylı katalog bekliyor",
+          "live_verified": false
+        },
+        {
+          "provider": "onureroz-catalogue",
+          "item": 26,
+          "catalogues": [
+            "onureroz-turk-index",
+            "onureroz-turk-all",
+            "onureroz-turk-karma",
+            "onureroz-world-index"
+          ],
+          "required_configuration": [],
+          "status": "Katalog tanımlı; dış kabul açık",
+          "live_verified": false
+        }
+      ]
     }
   },
   "section1_880_historical_lock_readback_20261207": {
