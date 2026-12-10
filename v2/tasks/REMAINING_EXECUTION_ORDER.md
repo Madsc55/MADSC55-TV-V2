@@ -1239,3 +1239,7 @@ PACKAGE4-20261210: 38=external_pending,39=repo_review_pending,40=repo_review_pen
 
 ### 2026-12-10 — Madde 38: gerçek playlist salt okunur OWNER ret matrisi
 Güncel checkout playlist baytları ve sabit 685 envanteri kullanılarak 12 kanıtsız/hatalı OWNER komutu, ağ kapalıyken, izole hedeflerde reddedilme testine eklendi. Önceki fiziksel öneri fixture testleri korunur. Gerçek playlist ve korunan kayıtlar için bayt eşitliği sınanır; onaysız gönderim için istemciye çağrı olmaması sınanır. CI bekliyor. Gerçek doğrulanmış kanal kanıtı ve başarılı gerçek snapshot komut dönüşümleri henüz yok; Madde 38 üretim kabulü açık. Canlı keşif, yazma, yabancı müdahalesi ve madde 36 kapalı; MPTS ve arşivler değişmedi.
+
+
+### 2026-12-10 — Madde 38: özgün artifact ile izole kabul matrisi
+Run 44842749390 / artifact 14681388150, manifest.json SHA-256 b001bf48f07437e9ae67ed9f73b12ea9cfcab653523973435cf3b1cee3c31fcc. Offline CI salt okunur artifact erişimi ile 685 benzersiz kimliği ve mevcut playlist kopyasına eklenen test kayıtlarında 10 OWNER dönüşümünü sınayacak. Gerçek kayıtlar değiştirilmez; logo ve kanal kanıtları yalnız sentetik test kayıtları içindir. CI sonucu bekleniyor. Bu, gerçek kanal/üretim kabulü değildir; madde 38 gerçek kanıt beklemeye devam eder. Üretim yetkileri, MPTS, arşivler ve playlist korunur.
