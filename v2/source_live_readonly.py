@@ -121,7 +121,9 @@ def main():
         publishers=list(pool.map(publisher_check,PUBLISHERS))
     report=dict(checked_at=dt.datetime.now(dt.timezone.utc).isoformat(),providers=providers,catalogues=catalogues,publishers=publishers,
                 channel_discovery=False,playlist_modified=False,publication_authorized=False,
-                rights_and_freshness_verified=False,\n                item29_status="INDEPENDENT_RIGHTS_AND_CONTENT_FRESHNESS_PENDING",\n                item30_status="PUBLISHER_LINK_IDENTITY_ONLY")
+                rights_and_freshness_verified=False,
+                item29_status="INDEPENDENT_RIGHTS_AND_CONTENT_FRESHNESS_PENDING",
+                item30_status="PUBLISHER_LINK_IDENTITY_ONLY")
     print(json.dumps(report,ensure_ascii=False,indent=2))
     Path(os.environ["RUNNER_TEMP"],"source-live-receipt.json").write_text(json.dumps(report,ensure_ascii=False))
 if __name__=="__main__":
