@@ -10,6 +10,8 @@ from v2.source_provider_setup import response_matches
 from v2.package2_provider_routing import approved_instance
 import datetime as dt
 import hashlib
+from urllib.parse import urlsplit
+import time
 from v2.package2_connectors import registry, allowed_source
 from v2.official_youtube_links import PUBLISHERS
 from v2.source_setup_special import publisher_identity, search_request, validate_search_response
@@ -97,27 +99,42 @@ def provider_check(provider):
     return {"provider":provider,"item":row["item"],"status":status,"scope":scope,
             "credential_presence_verified":False,"distribution_rights_verified":False}
 
-def catalogue_check(row):
+def catalogue_check(row, *, dispositions=None):
+    observation={}
     def run():
+        if (dispositions or {}).get(row["id"])=="KALICI_404_PASIF":
+            return "KALICI_404_PASIF"
         if not allowed_source(row["connector"],row["url"]):
             return "UNAPPROVED"
         # Only the existing catalogue document, never a referenced channel.
-        _,body=read_fixture(row["url"],max_bytes=25_000_000)
+        # Serial polite requests; an HTTP denial remains a denial.
+        if row["connector"]=="onureroz-catalogue":
+            time.sleep(2)
+        _,body=read_fixture(row["url"],max_bytes=25_000_000,observation=observation)
+        observation["sha256"]=hashlib.sha256(body).hexdigest()
         return "CATALOGUE_DOCUMENT_OBSERVED" if body.lstrip(b"\xef\xbb\xbf \r\n").startswith(b"#EXTM3U") else "UNVERIFIED_FORMAT"
-    return {"id":row["id"],"status":attempt(run),"distribution_rights_verified":False,
-            "content_freshness_verified":False}
+    status=attempt(run)
+    return {"id":row["id"],"status":status,"http_observation":observation,
+            "distribution_rights_verified":False,"content_freshness_verified":False}
 
 def publisher_check(row):
+    observation={}
     def run():
-        _,body=read_fixture(row[1],max_bytes=2_000_000)
+        _,body=read_fixture(row[1],max_bytes=2_000_000,observation=observation)
         return "PUBLISHER_LINK_VERIFIED" if publisher_identity(row[0],body)["link_verified"] else "PUBLISHER_LINK_UNVERIFIED"
-    return {"publisher":row[0],"status":attempt(run)}
+    status=attempt(run)
+    return {"publisher":row[0],"status":status,"http_observation":observation,
+            "expected_domain":urlsplit(row[1]).hostname,
+            "publisher_domain_verified":status=="PUBLISHER_LINK_VERIFIED" and observation.get("host")==urlsplit(row[1]).hostname}
 
 def main():
     inventory=json.loads((Path(__file__).parent/"config/catalogue_access_inventory.json").read_text())
     with ThreadPoolExecutor(max_workers=4) as pool:
         providers=list(pool.map(provider_check,registry()))
-        catalogues=list(pool.map(catalogue_check,inventory["catalogues"]))
+        dispositions=inventory.get("readonly_catalogue_dispositions",{})
+        catalogues=list(pool.map(lambda r: catalogue_check(r,dispositions=dispositions),
+                                 [r for r in inventory["catalogues"] if r["connector"]!="onureroz-catalogue"]))
+        catalogues.extend(catalogue_check(r,dispositions=dispositions) for r in inventory["catalogues"] if r["connector"]=="onureroz-catalogue")
         publishers=list(pool.map(publisher_check,PUBLISHERS))
     report=dict(checked_at=dt.datetime.now(dt.timezone.utc).isoformat(),providers=providers,catalogues=catalogues,publishers=publishers,
                 channel_discovery=False,playlist_modified=False,publication_authorized=False,

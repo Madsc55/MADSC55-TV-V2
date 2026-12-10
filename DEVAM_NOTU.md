@@ -2126,3 +2126,7 @@ Başarısız kataloglar (adresler değiştirilmedi; kanıtsız alternatif veya k
 - onureroz-turk-karma: HTTP_403 — HTTP access refused on this run; no bypass
 - onureroz-world-index: HTTP_403 — HTTP access refused on this run; no bypass
 Dpaste, Bitbucket, Framagit, Statically olumlu. Pastebin/Rentry/Dpaste yalnız açık sayfa erişimi; onaylı katalog yok. Madde 28–30 tam kapsam, bağımsız dağıtım yetkisi, içerik güncelliği ve yayıncı kabulü açık. Üretim yetkisi, keşif, yazma, yabancı müdahalesi, EPG ve zamanlama kapalı; MPTS ve arşivler değişmedi.
+
+
+### 2026-12-10 — PR #1279 takip düzeltmesi
+İki kez 404 gözlenen hayatiptv-tr ve akan1970-newlisttr OWNER talebiyle salt-okunur envanterde KALICI_404_PASIF olarak işaretlendi; URL'ler silinmedi, kalıcı sunucu silinmesi kanıtlanmadı. Onureroz istekleri seri ve 2 saniye aralıklı; erişim engeli aşılmaz. HTTP durum, Date, Last-Modified, ETag, domain ve katalog özeti kayda alınır; bağımsız dağıtım yetkisi ve içerik güncelliği kanıtı değildir. GitLab alternatif katalog adresleri ve Gitea/NotABug/SourceHut çalışan uç noktaları henüz doğrulanmadı; SearXNG/Forgejo onaylı instance bekliyor. Secrets mevcudiyeti doğrulanmadı. Yeni CI ve canlı sonuçlar bekleniyor. Üretim kilitleri, MPTS, arşivler ve playlist değişmedi.

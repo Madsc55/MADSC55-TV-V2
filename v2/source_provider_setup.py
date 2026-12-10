@@ -86,7 +86,7 @@ def setup_metadata_token(host,path,hop):
         return os.environ.get("V2_SETUP_GITHUB_METADATA_TOKEN","")
     return ""
 
-def read_fixture(url, *, max_bytes=MAX_BYTES):
+def read_fixture(url, *, max_bytes=MAX_BYTES, observation=None):
     # DNS/IP pinning also applies to every redirect hop. No credentials follow it.
     from v2.shared_url_safe_probe import vetted_target, PinnedHTTPS
     import email.message
@@ -111,6 +111,8 @@ def read_fixture(url, *, max_bytes=MAX_BYTES):
                     raise ValueError("Redirect limit or missing location")
                 url=approved_redirect(url,location)
                 continue
+            if observation is not None:
+                observation.update(http_status=response.status, host=host, date=response.getheader("Date"), last_modified=response.getheader("Last-Modified"), etag=response.getheader("ETag"))
             if response.status != 200:
                 raise urllib.error.HTTPError(url,response.status,"Metadata request failed",response.headers,None)
             if response.getheader("Content-Encoding","identity").lower()!="identity":

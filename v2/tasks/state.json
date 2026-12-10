@@ -12292,5 +12292,18 @@
     "secret_presence_verified": false,
     "rights_and_freshness_verified": false,
     "publication_authorized": false
+  },
+  "source_live_followup_20261210": {
+    "pr": 1279,
+    "readonly_catalogue_dispositions": {
+      "hayatiptv-tr": "KALICI_404_PASIF",
+      "akan1970-newlisttr": "KALICI_404_PASIF"
+    },
+    "header_observation_added": true,
+    "serial_onureroz_requests": true,
+    "live_recheck_pending": true,
+    "rights_accepted": false,
+    "secret_presence_verified": false,
+    "full_acceptance": false
   }
 }
