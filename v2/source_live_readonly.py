@@ -1,0 +1,95 @@
+"""One-shot source connectivity receipts; never follow catalogue entries."""
+import json
+import os
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from urllib.error import HTTPError
+from v2.source_provider_setup import FIXTURES, check_provider, read_fixture
+from v2.source_metadata_adapters import CATALOGUE_REPOSITORIES, verify
+from v2.package2_connectors import registry, allowed_source
+from v2.official_youtube_links import PUBLISHERS
+from v2.source_setup_special import publisher_identity, search_request, validate_search_response
+from v2.private_source_clients import api_read
+
+ALIASES = {"github":"github-api","gist":"github-gist-api","gitlab":"gitlab-api",
+"gitlab-snippets":"gitlab-snippets-docs","codeberg":"codeberg-repository","gitea":"gitea-repository",
+"codefloe":"codefloe-public-page","notabug":"notabug-connection","disroot":"disroot-forgejo-version",
+"sourceforge":"sourceforge-public-page","sourcehut":"sourcehut-scdoc","hugging-face":"hugging-face-api",
+"gitflic":"gitflic-public-page","gitverse":"gitverse-connection","framagit":"framagit",
+"gitgud":"gitgud-public-page","launchpad":"launchpad-ubuntu-identity","githubusercontent":"githubusercontent-connection"}
+AUTH = {"github":("GITHUB_READ_API_TOKEN","Authorization","Bearer "),
+"gist":("GITHUB_READ_API_TOKEN","Authorization","Bearer "),
+"gitlab":("GITLAB_READ_API_TOKEN","PRIVATE-TOKEN",""),
+"codeberg":("CODEBERG_READ_API_TOKEN","Authorization","token "),
+"gitea":("GITEA_READ_API_TOKEN","Authorization","token "),
+"disroot":("DISROOT_READ_API_TOKEN","Authorization","token "),
+"framagit":("FRAMAGIT_READ_API_TOKEN","PRIVATE-TOKEN",""),
+"hugging-face":("HUGGING_FACE_READ_API_TOKEN","Authorization","Bearer ")}
+
+def attempt(fn):
+    try:
+        return fn()
+    except HTTPError as exc:
+        return "HTTP_"+str(exc.code)
+    except Exception as exc:
+        return "UNVERIFIED_"+type(exc).__name__
+
+def provider_check(provider):
+    row=registry()[provider]
+    if row["mode"]=="retired":
+        return {"provider":provider,"item":row["item"],"status":"RETIRED","scope":"none"}
+    alias=ALIASES.get(provider,provider)
+    scope="public_metadata"
+    def run():
+        nonlocal scope
+        if provider in ("brave-search","google-custom-search"):
+            key="BRAVE_SEARCH_API_KEY" if provider=="brave-search" else "GOOGLE_CUSTOM_SEARCH_API_KEY"
+            token=os.environ.get(key)
+            if not token:
+                return "OPTIONAL_API_KEY_MISSING"
+            req=search_request(provider,engine_id=os.environ.get("GOOGLE_CUSTOM_SEARCH_ENGINE_ID"))
+            scope="authenticated_neutral_query"
+            validate_search_response(provider,json.loads(api_read(req["endpoint"],{req["credential_header"]:token})))
+            return "ACCESS_VERIFIED"
+        if provider in CATALOGUE_REPOSITORIES:
+            return verify(provider)["status"]
+        if alias in FIXTURES:
+            auth=AUTH.get(provider)
+            if auth and os.environ.get(auth[0]):
+                scope="authenticated_fixed_metadata"
+                def reader(url):
+                    return "application/json",api_read(url,{auth[1]:auth[2]+os.environ[auth[0]]})
+                return check_provider(alias,read=reader)["status"]
+            return check_provider(alias)["status"]
+        return "APPROVED_ENDPOINT_OR_CONFIGURATION_PENDING"
+    status=attempt(run)
+    return {"provider":provider,"item":row["item"],"status":status,"scope":scope}
+
+def catalogue_check(row):
+    def run():
+        if not allowed_source(row["connector"],row["url"]):
+            return "UNAPPROVED"
+        # Only the existing catalogue document, never a referenced channel.
+        _,body=read_fixture(row["url"],max_bytes=25_000_000)
+        return "CATALOGUE_DOCUMENT_OBSERVED" if body.lstrip(b"\xef\xbb\xbf \r\n").startswith(b"#EXTM3U") else "UNVERIFIED_FORMAT"
+    return {"id":row["id"],"status":attempt(run)}
+
+def publisher_check(row):
+    def run():
+        _,body=read_fixture(row[1],max_bytes=2_000_000)
+        return "PUBLISHER_LINK_VERIFIED" if publisher_identity(row[0],body)["link_verified"] else "PUBLISHER_LINK_UNVERIFIED"
+    return {"publisher":row[0],"status":attempt(run)}
+
+def main():
+    inventory=json.loads((Path(__file__).parent/"config/catalogue_access_inventory.json").read_text())
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        providers=list(pool.map(provider_check,registry()))
+        catalogues=list(pool.map(catalogue_check,inventory["catalogues"]))
+        publishers=list(pool.map(publisher_check,PUBLISHERS))
+    report=dict(providers=providers,catalogues=catalogues,publishers=publishers,
+                channel_discovery=False,playlist_modified=False,publication_authorized=False,
+                rights_and_freshness_verified=False)
+    print(json.dumps(report,ensure_ascii=False,indent=2))
+    Path(os.environ["RUNNER_TEMP"],"source-live-receipt.json").write_text(json.dumps(report,ensure_ascii=False))
+if __name__=="__main__":
+    main()
