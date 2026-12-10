@@ -155,5 +155,37 @@ class PackageSixTests(unittest.TestCase):
             self.assertEqual(cmd[cmd.index("-i")+1],"pipe:0")
             self.assertEqual(runner.call_args.kwargs["input"],b"synthetic fixture")
 
+
+    def test_exact_required_jobs_reject_stale_or_skipped_results(self):
+        from v2.package6_setup_security import exact_head_job_checks
+        head="a"*40
+        runs=[dict(name=n,id=i,head_sha=head,status="completed",conclusion="success",run_attempt=2)
+              for i,n in enumerate(("Offline CI","V2 Main Production Security Gate"),1)]
+        names={1:"offline-tests",2:"Verify suspended publishers, no cron and immutable IBO"}
+        def jobs(i):
+            return [dict(name=names[i],run_id=i,run_attempt=2,head_sha=head,status="completed",conclusion="success")]
+        self.assertTrue(exact_head_job_checks(head,runs,jobs))
+        for change in (dict(run_attempt=1),dict(head_sha="b"*40),dict(run_id=99),
+                       dict(conclusion="skipped"),dict(conclusion="failure"),dict(status="in_progress")):
+            self.assertFalse(exact_head_job_checks(head,runs,lambda i:[dict(jobs(i)[0],**change)]))
+        self.assertFalse(exact_head_job_checks(head,runs,lambda i:[]))
+        self.assertFalse(exact_head_job_checks(head,runs,lambda i:jobs(i)*2))
+
+    def test_package4_three_ledgers_and_unsubstantiated_acceptance(self):
+        from v2.package6_setup_security import reconcile_package4_ledgers
+        state=json.loads((ROOT/"v2/tasks/state.json").read_text())
+        continuation=(ROOT/"DEVAM_NOTU.md").read_text()
+        order=(ROOT/"v2/tasks/REMAINING_EXECUTION_ORDER.md").read_text()
+        report=reconcile_package4_ledgers(state,continuation,order)
+        self.assertEqual(report["items"],25)
+        self.assertEqual(report["inactive"],[49,55])
+        self.assertFalse(report["production_accepted"])
+        with self.assertRaises(ValueError):
+            reconcile_package4_ledgers(state,continuation,"")
+        row=state["package4_offline_reconciliation_20261210"]["items"]["52"]
+        row["accepted"]=True
+        with self.assertRaises(ValueError):
+            reconcile_package4_ledgers(state,continuation,order)
+
 if __name__ == "__main__":
     unittest.main()
