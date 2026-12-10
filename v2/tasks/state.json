@@ -10901,5 +10901,122 @@
     "exhaustive_dynamic_coverage": false,
     "live_discovery": false,
     "production_authorized": false
+  },
+  "package4_offline_reconciliation_20261210": {
+    "items": {
+      "38": {
+        "category": "external_pending",
+        "accepted": false,
+        "dependency": "physical OWNER command"
+      },
+      "39": {
+        "category": "repo_review_pending",
+        "accepted": false
+      },
+      "40": {
+        "category": "repo_review_pending",
+        "accepted": false
+      },
+      "41": {
+        "category": "repo_review_pending",
+        "accepted": false
+      },
+      "42": {
+        "category": "repo_review_pending",
+        "accepted": false
+      },
+      "43": {
+        "category": "repo_review_pending",
+        "accepted": false
+      },
+      "44": {
+        "category": "external_pending",
+        "accepted": false,
+        "dependency": "external publisher logo evidence"
+      },
+      "45": {
+        "category": "repo_review_pending",
+        "accepted": false
+      },
+      "46": {
+        "category": "external_pending",
+        "accepted": false,
+        "dependency": "authenticated production archive"
+      },
+      "47": {
+        "category": "external_pending",
+        "accepted": false,
+        "dependency": "authenticated production archive"
+      },
+      "48": {
+        "category": "external_pending",
+        "accepted": false,
+        "dependency": "private vault key"
+      },
+      "49": {
+        "category": "suspended",
+        "accepted": false
+      },
+      "50": {
+        "category": "external_pending",
+        "accepted": false,
+        "dependency": "authenticated decision ledger"
+      },
+      "51": {
+        "category": "external_pending",
+        "accepted": false,
+        "dependency": "independent production restore"
+      },
+      "52": {
+        "category": "external_pending",
+        "accepted": false,
+        "dependency": "physical IBO device"
+      },
+      "53": {
+        "category": "external_pending",
+        "accepted": false,
+        "dependency": "physical IBO device"
+      },
+      "54": {
+        "category": "external_pending",
+        "accepted": false,
+        "dependency": "physical IBO device"
+      },
+      "55": {
+        "category": "excluded",
+        "accepted": false
+      },
+      "56": {
+        "category": "repo_review_pending",
+        "accepted": false
+      },
+      "57": {
+        "category": "repo_review_pending",
+        "accepted": false
+      },
+      "58": {
+        "category": "repo_review_pending",
+        "accepted": false
+      },
+      "59": {
+        "category": "repo_review_pending",
+        "accepted": false
+      },
+      "60": {
+        "category": "repo_review_pending",
+        "accepted": false
+      },
+      "61": {
+        "category": "repo_review_pending",
+        "accepted": false
+      },
+      "62": {
+        "category": "repo_review_pending",
+        "accepted": false
+      }
+    },
+    "required_job_check_added": true,
+    "ledger_regression_added": true,
+    "production_accepted": false
   }
 }
