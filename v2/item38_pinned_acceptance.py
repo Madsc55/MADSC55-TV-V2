@@ -29,8 +29,8 @@ def main():
     def row(group,name,i):
         return f'#EXTINF:-1 group-title="{group}",{name}\nhttps://example.invalid/item38/{i}\n'.encode()
     raw=original+(b"" if original.endswith(b"\n") else b"\n")
-    raw+=row("ITEM38 A (2)","ONE",1)+row("ITEM38 A (2)","TWO",2)+row("ITEM38 B (1)","THREE",3)
-    evidence=[candidate(f"https://example.invalid/item38/{i}") for i in range(1,6)]
+    raw+=row("ITEM38 A (3)","ONE",1)+row("ITEM38 A (3)","TWO",2)+row("ITEM38 A (3)","FOUR",6)+row("ITEM38 B (1)","THREE",3)
+    evidence=[candidate(f"https://example.invalid/item38/{i}") for i in range(1,7)]
     logo="https://example.invalid/item38/logo.png"
     secret="item38-fixture-only"
     commands=[
@@ -48,6 +48,7 @@ def main():
     commands[7]='"ITEM38 A" kategorisinin 1. sırasından 2. sırasına kadar olan kanalları "ITEM38 B" kategorisinin sonuna taşı'
     with TemporaryDirectory() as tmp, patch("socket.socket.connect",side_effect=AssertionError("network forbidden")), patch("socket.getaddrinfo",side_effect=AssertionError("network forbidden")), patch("v2.package4_owner_metadata.require_original_logo",return_value=logo):
         for i,command in enumerate(commands):
+            print(f"OWNER fixture operation {i+1}",flush=True)
             files=build_proposal(raw,command,checksum(raw),locked,evidence,{},secret,Path(tmp)/str(i))
             assert files and files[PLAYLIST]!=raw
             verify_payloads(files,checksum(raw))
