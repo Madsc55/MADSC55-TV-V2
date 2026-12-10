@@ -6,7 +6,7 @@ Unknown provider APIs are not guessed; reviewed direct catalogue paths remain us
 import json
 import re
 import time
-from urllib.parse import urlsplit, urlencode
+from urllib.parse import urlsplit, urlencode, quote
 from urllib.error import HTTPError
 from v2.package2_connectors import registry, allowed_source, read_catalogue, approved_catalogue_hints
 from v2.private_source_clients import provider_search, api_read, required, QUERIES
@@ -193,7 +193,7 @@ EXTRA_APIS={
     "internet-archive":("https://archive.org/advancedsearch.php",None,None),
     "gist":("https://api.github.com/gists/public","GITHUB_READ_API_TOKEN","bearer"),
 }
-PAGINATED_PROVIDERS = frozenset({"github","gitlab","codeberg","youtube","brave-search",*FORGES,*GITLAB,"gitee","hugging-face","internet-archive"})
+PAGINATED_PROVIDERS = frozenset({"github","gitlab","codeberg","youtube","brave-search","google-custom-search",*FORGES,*GITLAB,"gitee","hugging-face","internet-archive"})
 
 def paginated_metadata(provider,query,env,state,*,cooldowns,max_pages=MAX_PAGES,clock=time.time,read=api_read):
     """Bounded, scoped metadata pages; partial results never certify coverage."""
@@ -230,6 +230,13 @@ def paginated_metadata(provider,query,env,state,*,cooldowns,max_pages=MAX_PAGES,
         # API key in header, never URL or error receipts.
         headers["X-Goog-Api-Key"]=_token(env,"YOUTUBE_DATA_API_KEY")
         params={"part":"snippet","type":"channel","q":query,"maxResults":PAGE_SIZE}
+    elif provider=="google-custom-search":
+        endpoint="https://customsearch.googleapis.com/customsearch/v1"
+        engine=required(env,"GOOGLE_CUSTOM_SEARCH_ENGINE_ID")
+        if not re.fullmatch(r"[A-Za-z0-9:_-]{1,128}",engine):
+            raise ValueError("Invalid reviewed search engine")
+        headers["X-Goog-Api-Key"]=_token(env,"GOOGLE_CUSTOM_SEARCH_API_KEY")
+        params={"q":query,"cx":engine,"num":10}
     elif provider=="brave-search":
         endpoint="https://api.search.brave.com/res/v1/web/search"
         headers["X-Subscription-Token"]=_token(env,"BRAVE_SEARCH_API_KEY")
@@ -266,6 +273,8 @@ def paginated_metadata(provider,query,env,state,*,cooldowns,max_pages=MAX_PAGES,
         if provider=="youtube":
             if cursor:
                 p["pageToken"]=cursor
+        elif provider=="google-custom-search":
+            p["start"]=1+(page-1)*10
         elif provider=="brave-search":
             p["offset"]=page-1
         elif provider!="hugging-face":
@@ -299,6 +308,11 @@ def paginated_metadata(provider,query,env,state,*,cooldowns,max_pages=MAX_PAGES,
         elif provider=="youtube":
             batch=doc["items"]
             valid=lambda r:isinstance(r.get("id"),dict) and r["id"].get("kind")=="youtube#channel" and bool(re.fullmatch(r"UC[A-Za-z0-9_-]{22}",str(r["id"].get("channelId",""))))
+        elif provider=="google-custom-search":
+            if not isinstance(doc,dict) or "error" in doc or "errors" in doc or not isinstance(doc.get("queries"),dict):
+                raise ValueError("Invalid Google search envelope")
+            batch=doc.get("items",[])
+            valid=lambda r:isinstance(r.get("link"),str) and urlsplit(r["link"]).scheme=="https" and urlsplit(r["link"]).hostname is not None and urlsplit(r["link"]).username is None and urlsplit(r["link"]).password is None
         elif provider=="brave-search":
             batch=doc["web"]["results"]
             valid=lambda r:isinstance(r.get("url"),str) and urlsplit(r["url"]).scheme=="https"
@@ -330,6 +344,24 @@ def paginated_metadata(provider,query,env,state,*,cooldowns,max_pages=MAX_PAGES,
                 break
             page_tokens.add(next_cursor)
             cursor=next_cursor
+        elif provider=="google-custom-search":
+            next_page=doc["queries"].get("nextPage")
+            total=doc.get("searchInformation",{}).get("totalResults")
+            if not isinstance(total,str) or not total.isdecimal():
+                break
+            total=int(total)
+            if advertised_total is not None and total!=advertised_total:
+                break
+            advertised_total=total
+            if len(batch)!=max(0,min(10,total-(page-1)*10)):
+                break
+            if next_page is None:
+                complete=total<=page*10
+                break
+            if (not isinstance(next_page,list) or len(next_page)!=1
+                    or not isinstance(next_page[0],dict)
+                    or next_page[0].get("startIndex")!=1+page*10):
+                break
         elif provider=="brave-search":
             if doc.get("query",{}).get("more_results_available") is False:
                 complete=True
@@ -397,7 +429,7 @@ def reviewed_repository_identity(provider, identifier, env, state, *, read=api_r
     """Fixed public repository identity adapters; no listing or catalogue fetch."""
     require_owner_context(env,state)
     from v2.source_metadata_adapters import bitbucket_repository, github_catalogue_repository
-    from v2.source_metadata_adapters import forge_repository, CATALOGUE_REPOSITORIES
+    from v2.source_metadata_adapters import forge_repository, CATALOGUE_REPOSITORIES, gitlab_repository, gitee_repository, huggingface_model
     if not isinstance(identifier,str) or not re.fullmatch(r"[A-Za-z0-9_-]+/[A-Za-z0-9_.-]+",identifier):
         raise ValueError("Invalid repository identity")
     if identifier.split("/")[-1] in (".",".."):
@@ -413,8 +445,20 @@ def reviewed_repository_identity(provider, identifier, env, state, *, read=api_r
         validate=github_catalogue_repository
         if env.get("GITHUB_READ_API_TOKEN"):
             headers["Authorization"]="Bearer "+_token(env,"GITHUB_READ_API_TOKEN")
-    elif provider in {"codeberg","gitea","disroot"}:
-        origin={"codeberg":"https://codeberg.org","gitea":"https://gitea.com","disroot":"https://git.disroot.org"}[provider]
+    elif provider in {"gitlab",*GITLAB}:
+        search,key=GITLAB.get(provider,("https://gitlab.com/api/v4/projects","GITLAB_READ_API_TOKEN"))
+        endpoint=search+"/"+quote(identifier,safe="")
+        headers["PRIVATE-TOKEN"]=_token(env,key)
+        validate=gitlab_repository
+    elif provider=="gitee":
+        endpoint="https://gitee.com/api/v5/repos/"+identifier
+        validate=gitee_repository
+    elif provider=="hugging-face":
+        endpoint="https://huggingface.co/api/models/"+identifier
+        validate=huggingface_model
+    elif provider in {"codeberg",*FORGES}:
+        origin={"codeberg":"https://codeberg.org","gitea":"https://gitea.com","disroot":"https://git.disroot.org"}.get(provider)
+        origin=origin or approved_instance(provider,env)
         endpoint=origin+"/api/v1/repos/"+identifier
         validate=forge_repository
     else:
