@@ -6,6 +6,10 @@ from pathlib import Path
 from urllib.error import HTTPError
 from v2.source_provider_setup import FIXTURES, check_provider, read_fixture
 from v2.source_metadata_adapters import CATALOGUE_REPOSITORIES, verify
+from v2.source_provider_setup import response_matches
+from v2.package2_provider_routing import approved_instance
+import datetime as dt
+import hashlib
 from v2.package2_connectors import registry, allowed_source
 from v2.official_youtube_links import PUBLISHERS
 from v2.source_setup_special import publisher_identity, search_request, validate_search_response
@@ -34,11 +38,17 @@ def attempt(fn):
     except Exception as exc:
         return "UNVERIFIED_"+type(exc).__name__
 
+# New diagnostics do not overwrite historical fixture identities.
+RECHECK = {"dpaste":"dpaste-connection","gitea":"gitea-api",
+           "notabug":"notabug-connection","gitlab-pages":"gitlab-pages",
+           "statically":"statically-connection","framagit":"framagit-connection"}
+DIAGNOSTICS = {"bitbucket":"bitbucket-python-diagnostic"}
+
 def provider_check(provider):
     row=registry()[provider]
     if row["mode"]=="retired":
         return {"provider":provider,"item":row["item"],"status":"RETIRED","scope":"none"}
-    alias=ALIASES.get(provider,provider)
+    alias=RECHECK.get(provider,ALIASES.get(provider,provider))
     scope="public_metadata"
     def run():
         nonlocal scope
@@ -51,11 +61,32 @@ def provider_check(provider):
             scope="authenticated_neutral_query"
             validate_search_response(provider,json.loads(api_read(req["endpoint"],{req["credential_header"]:token})))
             return "ACCESS_VERIFIED"
+        if provider in DIAGNOSTICS:
+            return verify(DIAGNOSTICS[provider])["status"]
         if provider in CATALOGUE_REPOSITORIES:
             return verify(provider)["status"]
+        if provider=="searxng":
+            if not os.environ.get("V2_SEARXNG_ORIGIN"):
+                return "APPROVED_INSTANCE_PENDING"
+            req=search_request(provider,approved_instance=approved_instance(provider,os.environ))
+            validate_search_response(provider,json.loads(api_read(req["endpoint"],{})))
+            return "ACCESS_VERIFIED"
+        if provider=="forgejo":
+            if not os.environ.get("V2_FORGEJO_ORIGIN"):
+                return "APPROVED_INSTANCE_PENDING"
+            endpoint=approved_instance(provider,os.environ)+"/api/v1/version"
+            from v2.source_metadata_adapters import forge_version
+            forge_version(json.loads(api_read(endpoint,{})),"approved-instance")
+            return "ACCESS_VERIFIED"
+        if provider=="youtube":
+            return "OFFICIAL_LINK_RESULTS_SEPARATE_API_PENDING"
+        if provider=="official-broadcasters":
+            return "PUBLISHER_RESULTS_SEPARATE"
+        if provider in ("other-authorized-tv-directories","onureroz-catalogue"):
+            return "CATALOGUE_RESULTS_SEPARATE"
         if alias in FIXTURES:
             auth=AUTH.get(provider)
-            if auth and os.environ.get(auth[0]):
+            if auth and FIXTURES[alias][1] in {"identity","version","gist-shape","archive-item"} and os.environ.get(auth[0]):
                 scope="authenticated_fixed_metadata"
                 def reader(url):
                     return "application/json",api_read(url,{auth[1]:auth[2]+os.environ[auth[0]]})
@@ -63,7 +94,8 @@ def provider_check(provider):
             return check_provider(alias)["status"]
         return "APPROVED_ENDPOINT_OR_CONFIGURATION_PENDING"
     status=attempt(run)
-    return {"provider":provider,"item":row["item"],"status":status,"scope":scope}
+    return {"provider":provider,"item":row["item"],"status":status,"scope":scope,
+            "credential_presence_verified":False,"distribution_rights_verified":False}
 
 def catalogue_check(row):
     def run():
@@ -72,7 +104,8 @@ def catalogue_check(row):
         # Only the existing catalogue document, never a referenced channel.
         _,body=read_fixture(row["url"],max_bytes=25_000_000)
         return "CATALOGUE_DOCUMENT_OBSERVED" if body.lstrip(b"\xef\xbb\xbf \r\n").startswith(b"#EXTM3U") else "UNVERIFIED_FORMAT"
-    return {"id":row["id"],"status":attempt(run)}
+    return {"id":row["id"],"status":attempt(run),"distribution_rights_verified":False,
+            "content_freshness_verified":False}
 
 def publisher_check(row):
     def run():
@@ -86,9 +119,9 @@ def main():
         providers=list(pool.map(provider_check,registry()))
         catalogues=list(pool.map(catalogue_check,inventory["catalogues"]))
         publishers=list(pool.map(publisher_check,PUBLISHERS))
-    report=dict(providers=providers,catalogues=catalogues,publishers=publishers,
+    report=dict(checked_at=dt.datetime.now(dt.timezone.utc).isoformat(),providers=providers,catalogues=catalogues,publishers=publishers,
                 channel_discovery=False,playlist_modified=False,publication_authorized=False,
-                rights_and_freshness_verified=False)
+                rights_and_freshness_verified=False,\n                item29_status="INDEPENDENT_RIGHTS_AND_CONTENT_FRESHNESS_PENDING",\n                item30_status="PUBLISHER_LINK_IDENTITY_ONLY")
     print(json.dumps(report,ensure_ascii=False,indent=2))
     Path(os.environ["RUNNER_TEMP"],"source-live-receipt.json").write_text(json.dumps(report,ensure_ascii=False))
 if __name__=="__main__":
