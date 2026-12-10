@@ -1983,3 +1983,8 @@ MAIN 5aec124cf5b6d97411f9701e83bf5cd514dbbde8; PR #1256 head bce3c4199651ab2b61d
 ### Paket 3 — 2026-12-10: ortak motor çevrimdışı kabul adayı (28–36)
 - Mevcut katalog/metadata yönlendirmeleri, HTTP/DNS/timeout, kaynak kaybı, retry/resume, tek aday havuzu ve kalıcı karar hafızası regresyonları korunur. Bağımsız şifreli kaynak/yayıncı kanıtı, URL hash, yetki referansı, güncellik ve ayrı kaynak/yayıncı hostu eşleştirmesi eklendi; eksik kanıt kabul edilmez.
 - OWNER üretim girişleri için kapalı durum regresyonu eklendi. Gerçek harici kaynak kanıtı, tüm eski sağlayıcıların canlı kapsamı ve Madde 36 üretim kabulü açık; CI sonucu bekleniyor. Canlı keşif, fiziksel yazma ve yabancı müdahalesi kapalı; MPTS ve arşivler değişmedi.
+
+
+### Paket 1 — 2026-12-10: şifreli indeks ve eski girişler çevrimdışı regresyonu
+- İki şifreli sentetik arşiv girdisinin SHA-256 ve kimlik doğrulaması, ortak keşif havuzu ve son kabul filtresi ile birlikte sınanır. Eski ham politika hashleri korunur; sürümsüz politika hashleri, hatalı digest ve anahtar reddedilir. Kayıtlı eski CLI girişlerinin OWNER kilidi ağ kapalıyken sınanır; iki argüman işleyen giriş için mevcut statik sıralama kontrolleri korunur.
+- CI bekleniyor. Gerçek şifreli üretim girdisi, özgün URL'si bilinmeyen eski hashlerin tüm eşdeğer biçimleri ve tüm dinamik çağrı yollarının kapsamı ayrı açık kalır. Canlı keşif, fiziksel yazma, yabancı müdahalesi ve madde 36 yetkisi kapalı; MPTS ve arşiv içerikleri değişmedi.
