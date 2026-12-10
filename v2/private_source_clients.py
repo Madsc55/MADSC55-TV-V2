@@ -5,8 +5,6 @@ import re
 from urllib.parse import urlencode
 from urllib.error import HTTPError
 from v2.shared_url_safe_probe import vetted_target, PinnedHTTPS
-from v2.discovery_archive_readiness import verify_archives, MAX_ARCHIVE_BYTES
-from v2.package5_archive_ibo import s3_backup
 
 KINDS=("DELETED_BROKEN_ARCHIVE","DEDUP_ARCHIVE")
 SHA=re.compile(r"[0-9a-f]{64}")
@@ -50,6 +48,9 @@ def create_s3_client(env, *, factory=None):
                    aws_secret_access_key=secret,aws_session_token=session,**options)
 
 def load_s3_archives(env, *, factory=None):
+    # Provider-only receipt jobs do not load archive dependencies.
+    from v2.discovery_archive_readiness import verify_archives, MAX_ARCHIVE_BYTES
+
     _,bucket,prefix=s3_settings(env)
     passphrase=required(env,"V2_ARCHIVE_PASSPHRASE")
     specs=[]
@@ -84,7 +85,7 @@ def backup_s3_archive(env,kind,blob,*,factory=None):
     secret=required(env,"V2_ARCHIVE_PASSPHRASE")
     if kind not in KINDS:
         raise ValueError("Unknown archive kind")
-    from v2.package5_archive_ibo import verify_archive
+    from v2.package5_archive_ibo import s3_backup, verify_archive
     verify_archive(kind,blob,hashlib.sha256(blob).hexdigest(),secret)
     return s3_backup(create_s3_client(env,factory=factory),bucket,prefix,kind,blob,secret)
 

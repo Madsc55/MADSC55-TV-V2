@@ -1,9 +1,22 @@
+import os
+import subprocess
+import sys
 import unittest
 from urllib.error import HTTPError
 from unittest.mock import Mock, patch
 from v2.package_a_credentials import credential_receipt, main
 
 class PackageACredentialsTests(unittest.TestCase):
+    def test_receipt_modules_import_without_site_packages(self):
+        env = {**os.environ, "PYTHONPATH": "v2:."}
+        result = subprocess.run(
+            [sys.executable, "-S", "-c",
+             "import v2.package_a_credentials; import v2.source_live_readonly; "
+             "import v2.package_a_receipt_acceptance"],
+            env=env, capture_output=True, text=True, timeout=15,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_missing_never_calls_network(self):
         read = Mock()
         result = credential_receipt("github", {}, read)
