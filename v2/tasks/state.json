@@ -10858,5 +10858,25 @@
     "external_restore_verified": false,
     "scheduler_enabled": false,
     "issue_closed": false
+  },
+  "package3_offline_common_acceptance_20261210": {
+    "items": [
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36
+    ],
+    "independent_evidence_verifier_added": true,
+    "offline_regressions_added": true,
+    "live_provider_coverage_verified": false,
+    "external_acceptance": false,
+    "production_authorized": false,
+    "live_discovery": false,
+    "playlist_write": false
   }
 }
