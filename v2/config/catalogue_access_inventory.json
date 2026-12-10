@@ -737,5 +737,10 @@
       "catalogue": "iptv-org-kg",
       "live_verified": false
     }
-  }
+  },
+  "readonly_catalogue_dispositions": {
+    "hayatiptv-tr": "KALICI_404_PASIF",
+    "akan1970-newlisttr": "KALICI_404_PASIF"
+  },
+  "readonly_disposition_basis": "Repeated HTTP 404 in runs 48648333912 and 48651543815; owner requested administrative suspension, not proof of permanent upstream removal. Inventory preserved."
 }
