@@ -46,6 +46,38 @@ RECHECK = {"dpaste":"dpaste-connection","gitea":"gitea-api",
            "statically":"statically-connection","framagit":"framagit-connection"}
 DIAGNOSTICS = {"bitbucket":"bitbucket-python-diagnostic"}
 
+# Fixed, credential-free diagnostics. These do not authorize discovery.
+PUBLIC_DIAGNOSTICS = {
+    "gitea": ("https://gitea.com/api/v1/version", "forge_version"),
+    "forgejo": ("https://codeberg.org/api/v1/version", "forge_version"),
+    "notabug": ("https://notabug.org/", "html"),
+    "sourcehut": ("https://sourcehut.org/", "html"),
+    "hugging-face": ("https://huggingface.co/api/models/openai-community/gpt2", "model"),
+    "gitlab-pages": ("https://docs.gitlab.com/user/project/pages/", "html"),
+    "searxng": ("https://searx.space/data/instances.json", "instance_directory"),
+}
+
+def public_diagnostic(provider):
+    url,kind=PUBLIC_DIAGNOSTICS[provider]
+    observation={}
+    mime,body=read_fixture(url,max_bytes=2_000_000,observation=observation)
+    if kind=="html":
+        if mime!="text/html" or b"<title" not in body.lower():
+            raise ValueError("Expected public HTML")
+        return "PUBLIC_PAGE_OBSERVED"
+    if mime!="application/json" and not mime.endswith("+json"):
+        raise ValueError("Expected JSON metadata")
+    doc=json.loads(body)
+    if kind=="forge_version":
+        from v2.source_metadata_adapters import forge_version
+        forge_version(doc,provider)
+    elif kind=="model":
+        from v2.source_metadata_adapters import huggingface_model
+        huggingface_model(doc,"openai-community/gpt2")
+    elif not isinstance(doc.get("instances"),dict) or not doc["instances"]:
+        raise ValueError("Expected public instance directory")
+    return "PUBLIC_INSTANCE_DIRECTORY_OBSERVED" if kind=="instance_directory" else "METADATA_IDENTITY_OK"
+
 def provider_check(provider):
     row=registry()[provider]
     if row["mode"]=="retired":
@@ -96,7 +128,8 @@ def provider_check(provider):
             return check_provider(alias)["status"]
         return "APPROVED_ENDPOINT_OR_CONFIGURATION_PENDING"
     status=attempt(run)
-    return {"provider":provider,"item":row["item"],"status":status,"scope":scope,
+    diagnostic=attempt(lambda: public_diagnostic(provider)) if provider in PUBLIC_DIAGNOSTICS else None
+    return {"diagnostic_status":diagnostic,"provider":provider,"item":row["item"],"status":status,"scope":scope,
             "credential_presence_verified":False,"distribution_rights_verified":False}
 
 def catalogue_check(row, *, dispositions=None):
@@ -127,6 +160,18 @@ def publisher_check(row):
             "expected_domain":urlsplit(row[1]).hostname,
             "publisher_domain_verified":status=="PUBLISHER_LINK_VERIFIED" and observation.get("host")==urlsplit(row[1]).hostname}
 
+def acceptance_summary(providers,catalogues,publishers):
+    active=[r for r in catalogues if r["status"]!="KALICI_404_PASIF"]
+    observed=sum(r["status"]=="CATALOGUE_DOCUMENT_OBSERVED" for r in active)
+    domains=sum(r.get("publisher_domain_verified") is True for r in publishers)
+    return {"item28":{"active_catalogues":len(active),"observed_catalogues":observed,
+                      "document_access_complete":bool(active) and observed==len(active),
+                      "discovery_coverage_verified":False},
+            "item29":{"distribution_rights_verified":False,"content_freshness_verified":False},
+            "item30":{"first_party_links_verified":domains,"registered_publishers":len(publishers),
+                      "full_publisher_acceptance":False},
+            "secret_presence_verified":False}
+
 def main():
     inventory=json.loads((Path(__file__).parent/"config/catalogue_access_inventory.json").read_text())
     with ThreadPoolExecutor(max_workers=4) as pool:
@@ -141,6 +186,7 @@ def main():
                 rights_and_freshness_verified=False,
                 item29_status="INDEPENDENT_RIGHTS_AND_CONTENT_FRESHNESS_PENDING",
                 item30_status="PUBLISHER_LINK_IDENTITY_ONLY")
+    report["acceptance_summary"]=acceptance_summary(providers,catalogues,publishers)
     print(json.dumps(report,ensure_ascii=False,indent=2))
     Path(os.environ["RUNNER_TEMP"],"source-live-receipt.json").write_text(json.dumps(report,ensure_ascii=False))
 if __name__=="__main__":

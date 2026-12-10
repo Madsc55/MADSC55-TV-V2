@@ -77,11 +77,11 @@ jobs:
           ITEM38_LOCKED: ${{ runner.temp }}/item38-locked/manifest.json
         run: PYTHONPATH=v2:. python -m v2.item38_pinned_acceptance --locked "$ITEM38_LOCKED"
       - name: One-shot source access receipts (public metadata only)
-        if: github.event_name == 'pull_request' && github.head_ref == 'dev/source-live-recheck-20261210' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == 'Madsc55'
+        if: github.event_name == 'pull_request' && github.head_ref == 'dev/source-final-public-endpoints-20261210' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == 'Madsc55'
         timeout-minutes: 10
         run: PYTHONPATH=v2:. python -m v2.source_live_readonly
       - name: Upload source access receipts
-        if: github.event_name == 'pull_request' && github.head_ref == 'dev/source-live-recheck-20261210' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == 'Madsc55'
+        if: github.event_name == 'pull_request' && github.head_ref == 'dev/source-final-public-endpoints-20261210' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == 'Madsc55'
         uses: actions/upload-artifact@v4
         with:
           name: source-live-readonly-receipt

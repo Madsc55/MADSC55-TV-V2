@@ -16,7 +16,7 @@ class SourceLiveRecheckTests(unittest.TestCase):
         self.assertFalse(result["credential_presence_verified"])
 
     def test_missing_instance_does_not_make_network_request(self):
-        with patch.dict("os.environ",{},clear=True),patch("v2.source_live_readonly.api_read") as read:
+        with patch.dict("os.environ",{},clear=True),patch("v2.source_live_readonly.api_read") as read,patch("v2.source_live_readonly.public_diagnostic",return_value="UNVERIFIED"):
             self.assertEqual(provider_check("searxng")["status"],"APPROVED_INSTANCE_PENDING")
             self.assertEqual(provider_check("forgejo")["status"],"APPROVED_INSTANCE_PENDING")
         read.assert_not_called()
@@ -28,3 +28,11 @@ class SourceLiveRecheckTests(unittest.TestCase):
         self.assertEqual(result["status"],"CATALOGUE_DOCUMENT_OBSERVED")
         self.assertFalse(result["distribution_rights_verified"])
         self.assertFalse(result["content_freshness_verified"])
+
+    def test_summary_does_not_infer_rights_from_http(self):
+        from v2.source_live_readonly import acceptance_summary
+        result=acceptance_summary([], [{"status":"CATALOGUE_DOCUMENT_OBSERVED"}], [{"publisher_domain_verified":True}])
+        self.assertTrue(result["item28"]["document_access_complete"])
+        self.assertFalse(result["item28"]["discovery_coverage_verified"])
+        self.assertFalse(result["item29"]["distribution_rights_verified"])
+        self.assertFalse(result["item30"]["full_publisher_acceptance"])
