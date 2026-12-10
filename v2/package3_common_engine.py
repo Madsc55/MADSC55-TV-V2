@@ -251,6 +251,61 @@ def prepare_owner_publication(raw, candidates, expected_sha, output, connector, 
                    deleted=deleted, dedup=dedup, secret=secret, backup_raw=backup_raw)
 
 
+
+def independent_source_review(candidate, rights, evidence, *, now):
+    """Match independently authenticated evidence, never candidate-supplied flags.
+
+    The caller must authenticate the evidence document before invoking this
+    pure verifier. No network or publication is performed here.
+    """
+    from v2.stage1_metadata_refresh import public_asset
+    import math
+    if not all(isinstance(x, dict) for x in (candidate, rights, evidence)):
+        return False
+    url = candidate.get("url")
+    if not isinstance(url, str) or not url:
+        return False
+    key = digest(url.encode())
+    grant = rights.get(key)
+    proof = evidence.get(key)
+    if not isinstance(grant, dict) or not isinstance(proof, dict):
+        return False
+    if proof.get("url_sha256") != key or grant.get("url_sha256") != key:
+        return False
+    source = proof.get("source_page")
+    publisher = proof.get("publisher_page")
+    if not public_asset(source) or not public_asset(publisher):
+        return False
+    from urllib.parse import urlsplit
+    if urlsplit(source).hostname == urlsplit(publisher).hostname:
+        return False
+    checked = proof.get("checked_at")
+    expiry = grant.get("expires_at")
+    if any(type(x) not in (int, float) or not math.isfinite(x) for x in (now, checked, expiry)):
+        return False
+    return (0 <= now - checked <= FRESH_SECONDS and now < expiry
+            and publisher == grant.get("publisher_page")
+            and isinstance(grant.get("authorization_reference"), str)
+            and bool(grant["authorization_reference"].strip())
+            and proof.get("authorization_reference") == grant["authorization_reference"]
+            and grant.get("distribution_rights_verified") is True
+            and proof.get("publisher_identity_verified") is True
+            and proof.get("source_origin_verified") is True
+            and proof.get("distribution_rights_verified") is True)
+
+
+def load_independent_source_evidence(path, secret):
+    """Read a dedicated authenticated evidence document; never fabricate one."""
+    path = Path(path)
+    if path.name != "common-independent-evidence.enc" or any(p.is_symlink() for p in (path, *path.parents)):
+        raise ValueError("Invalid independent evidence path")
+    doc = json.loads(decrypt(_read_regular_bounded(path, MAX_CHECKPOINT_BYTES), secret),
+                     object_pairs_hook=unique_checkpoint_keys)
+    if not isinstance(doc, dict) or set(doc) != {"schema", "evidence"} or doc["schema"] != "MADSC55-INDEPENDENT-SOURCE-1" or not isinstance(doc["evidence"], dict):
+        raise ValueError("Invalid independent evidence document")
+    return doc["evidence"]
+
+
 def production_snapshot(root, env, *, deleted, dedup, reader=None):
     """Single metadata runtime, with authenticated inputs before source requests."""
     from v2.package7_manual_discovery import require_owner_context
@@ -264,6 +319,7 @@ def production_snapshot(root, env, *, deleted, dedup, reader=None):
     if not temp.is_dir() or temp==root or root in temp.parents:
         raise ValueError("Private isolated runner storage required")
     rights=rights_registry(env)
+    evidence=load_independent_source_evidence(temp/"common-independent-evidence.enc",secret)
     historical=historical_blocks(root,temp)
     decisions=load_decisions(temp/"common-decisions.enc",secret)
     decisions.update({h:"REJECT" for h in historical})
@@ -285,7 +341,7 @@ def production_snapshot(root, env, *, deleted, dedup, reader=None):
                           checkpoint=temp/"common-discovery.enc",decisions=decisions,baseline=baseline,backup_raw=backup)
     if report["status"]!="METADATA_COMPLETE":
         raise ValueError("Incomplete common source snapshot")
-    candidates=[r for r in report["candidates"] if digest(r["url"].encode()) in rights]
+    candidates=[r for r in report["candidates"] if independent_source_review(r, rights, evidence, now=time.time())]
     snapshot={"schema":2,"base_sha256":digest(raw),"backup_sha256":digest(backup),
               "deleted_sha256":digest(deleted),"dedup_sha256":digest(dedup),
               "sources":report["source_audit"],"provider_inventory":inventory,"candidates":candidates,
