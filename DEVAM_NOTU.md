@@ -1973,3 +1973,8 @@ MAIN 5aec124cf5b6d97411f9701e83bf5cd514dbbde8; PR #1256 head bce3c4199651ab2b61d
 | legal-iptv | 0 | Dış doğrulama / onaylı katalog bekliyor | — |
 | sphinxroot-iptv | 0 | Dış doğrulama / onaylı katalog bekliyor | — |
 | onureroz-catalogue | 4 | Katalog tanımlı; dış kabul açık | — |
+
+
+### Paket 2 — 2026-12-10: mevcut ülke kataloglarının ortak bağlantısı
+- `v2/paket4_sources.py` içindeki `PUBLIC_LIST_DOCUMENTS` listesinden TM, KZ, UZ ve KG adresleri `v2/config/sources.json` ortak kayıtlarına aktarıldı; 34 → 38 katalog, 44 sağlayıcı. Yeni adresler mevcut repo kayıtlarından alınmıştır, canlı erişim/izin kabulü değildir.
+- `catalogue_access_inventory.json` ve birim testleri eşitlendi. Yeni katalogların bağımsız, doğrulanmış kaynak baseline kaydı henüz yok; mevcut üretim kapısı değiştirilmedi. KKTC için kesin adres uydurulmadı. Legal-IPTV dış doğrulaması ve SphinxRoot erişimi açık. Canlı keşif ve fiziksel değişiklik yok; MPTS kilitleri korunur.
