@@ -9,7 +9,7 @@ from v2.source_setup_special import search_request, validate_search_response
 def credential_receipt(provider, env, read=api_read):
     specs = {
         "github": ("GITHUB_READ_API_TOKEN", "https://api.github.com/user", "Authorization", "Bearer "),
-        "gist": ("GITHUB_READ_API_TOKEN", "https://api.github.com/gists?per_page=1", "Authorization", "Bearer "),
+        "gist": ("GIST_READ_API_TOKEN" if env.get("GIST_READ_API_TOKEN") else "GITHUB_READ_API_TOKEN", "https://api.github.com/gists?per_page=1", "Authorization", "Bearer "),
         "gitlab": ("GITLAB_READ_API_TOKEN", "https://gitlab.com/api/v4/user", "PRIVATE-TOKEN", ""),
         "codeberg": ("CODEBERG_READ_API_TOKEN", "https://codeberg.org/api/v1/user", "Authorization", "token "),
         "youtube": ("YOUTUBE_DATA_API_KEY", "https://www.googleapis.com/youtube/v3/i18nRegions?part=snippet&hl=en_US", "X-Goog-Api-Key", ""),
@@ -29,6 +29,14 @@ def credential_receipt(provider, env, read=api_read):
         if url is None:
             req = search_request(provider, engine_id=env.get("GOOGLE_CUSTOM_SEARCH_ENGINE_ID"))
             url, header = req["endpoint"], req["credential_header"]
+        if provider in ("github", "gist") and token.startswith("ghs_"):
+            # Installation tokens cannot use user/Gist identity APIs.
+            if provider == "gist":
+                return dict(result, status="INSTALLATION_TOKEN_GIST_UNSUPPORTED")
+            doc = json.loads(read("https://api.github.com/repos/Madsc55/MADSC55-TV-V2", {header: prefix + token}))
+            if doc.get("full_name") != "Madsc55/MADSC55-TV-V2":
+                raise ValueError("Invalid repository identity")
+            return dict(result, status="REPOSITORY_METADATA_ACCESS_VERIFIED")
         doc = json.loads(read(url, {header: prefix + token}))
         if provider in ("brave-search", "google-custom-search"):
             validate_search_response(provider, doc)
