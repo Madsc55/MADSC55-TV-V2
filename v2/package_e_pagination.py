@@ -54,6 +54,56 @@ def next_link_page(link, endpoint, params):
         raise ValueError("Invalid cursor")
     return int(q["page"][0])
 
+def gitlab_rows(doc):
+    """Same parser for live and fixture data; never accept API errors."""
+    if isinstance(doc, list):
+        return doc
+    if isinstance(doc, dict) and "error" not in doc and "message" not in doc:
+        candidates = [doc[k] for k in ("projects", "items", "data") if k in doc]
+        if len(candidates) == 1 and isinstance(candidates[0], list):
+            return candidates[0]
+    raise ValueError("Invalid GitLab response")
+
+
+def gitlab_next_page(headers, endpoint, params, page):
+    # GitLab's numeric continuation is sufficient when present; independently
+    # validate any Link origin, and reject conflicting next-page numbers.
+    explicit = headers.get("x-next-page")
+    if explicit is not None and explicit and not explicit.isdecimal():
+        raise ValueError("Invalid GitLab next page")
+    nxt = int(explicit) if explicit else None
+    if headers.get("link"):
+        try:
+            linked = next_link_page(headers["link"], endpoint, params)
+        except ValueError:
+            # Do not follow server URLs. A valid numeric header can be used
+            # to reconstruct the exact fixed query even if Link adds defaults.
+            if explicit is None:
+                raise
+            links = re.findall(r"<([^>]+)>", headers["link"])
+            if not links:
+                raise
+            for link in links:
+                target, origin = urlsplit(link), urlsplit(endpoint)
+                if (target.scheme,target.netloc,target.path,target.fragment) != (origin.scheme,origin.netloc,origin.path,""):
+                    raise ValueError("Unapproved GitLab link")
+            next_links = [u for u, attrs in re.findall(r"<([^>]+)>([^<]*)", headers["link"])
+                          if re.search(r'\brel\s*=\s*(?:"next"|next\b)', attrs)]
+            if nxt is None and next_links:
+                raise ValueError("Conflicting terminal cursor")
+            if nxt is not None:
+                if len(next_links) != 1 or parse_qs(urlsplit(next_links[0]).query).get("page") != [str(nxt)]:
+                    raise ValueError("Conflicting GitLab page")
+            linked = nxt
+        if explicit is not None and linked != nxt:
+            raise ValueError("Conflicting GitLab cursors")
+        if explicit is None:
+            nxt = linked
+    if nxt is not None and nxt != page+1:
+        raise ValueError("Invalid GitLab continuation")
+    return nxt
+
+
 def pagination_receipt(provider, env, read=read_page, *, clock=time.monotonic, budget_seconds=180, query=QUERY, identities=None, sleep=time.sleep):
     endpoint, key, header, prefix = SPECS[provider]
     out = {"provider": provider, "status": "MISSING_CONFIGURATION", "pages": 0,
@@ -104,16 +154,8 @@ def pagination_receipt(provider, env, read=read_page, *, clock=time.monotonic, b
                 if type(total) is not int or total < 0:
                     raise ValueError("Missing total")
             elif provider == "gitlab":
-                if isinstance(doc, list):
-                    rows = doc
-                elif isinstance(doc, dict) and "error" not in doc and "message" not in doc:
-                    envelopes = [doc[k] for k in ("projects", "items", "data") if k in doc]
-                    if len(envelopes) != 1 or not isinstance(envelopes[0], list):
-                        raise ValueError("Invalid GitLab envelope")
-                    rows = envelopes[0]
-                else:
-                    raise ValueError("Invalid GitLab response")
-                if h.get("x-total", "").strip():
+                rows = gitlab_rows(doc)
+                if h.get("x-total"):
                     total = int(h["x-total"])
             elif provider == "codeberg":
                 if doc.get("ok") is not True:
@@ -150,7 +192,18 @@ def pagination_receipt(provider, env, read=read_page, *, clock=time.monotonic, b
             if expected_total is not None and len(seen) > expected_total and provider != "github":
                 raise ValueError("Count exceeds total")
             next_page, terminal = None, None
-            if provider in {"github", "gitlab", "codeberg"}:
+            if provider == "gitlab":
+                next_page = gitlab_next_page(h, endpoint, params, page)
+                if next_page is None:
+                    if expected_total is not None and len(seen) == expected_total:
+                        terminal = "STABLE_TOTAL_MATCH"
+                    elif expected_total is None and ("x-next-page" in h or "link" in h):
+                        terminal = "SERVER_CURSOR_EXHAUSTED"
+                    elif expected_total is None and not rows:
+                        terminal = "EMPTY_TERMINAL_PAGE"
+                    elif expected_total is None:
+                        next_page = page+1
+            elif provider in {"github", "codeberg"}:
                 if "link" in h:
                     next_page = next_link_page(h["link"], endpoint, params)
                 if "x-next-page" in h:
@@ -347,6 +400,23 @@ def github_exhaustive_receipt(env, read=read_page, *, clock=time.monotonic,
         result.update(status="UNVERIFIED_RESPONSE",terminal_evidence="INVALID_RESPONSE")
     return result
 
+def codeberg_live_receipt(env, read=read_page, *, clock=time.monotonic, sleep=time.sleep):
+    # Same pinned HTTPS transport, public version endpoint and empty auth
+    # used by credential_receipt. Version success is not search coverage.
+    from v2.package_a_credentials import credential_receipt
+    probe = credential_receipt("codeberg", env,
+        read=lambda url, headers: bounded_read("codeberg", read, url, headers,
+            clock, clock()+90, sleep)[0])
+    if probe["status"] not in {"PUBLIC_ENDPOINT_VERIFIED","ACCESS_VERIFIED"}:
+        return {"provider":"codeberg","status":probe["status"],"pages":0,
+                "rows_observed":0,"full_coverage_verified":False,
+                "continuation_verified":False,"terminal_evidence":"API_PREFLIGHT_FAILED"}
+    sleep(3)
+    result = pagination_receipt("codeberg",env,read,clock=clock,sleep=sleep,budget_seconds=300)
+    result["api_preflight"] = probe["status"]
+    return result
+
+
 def main():
     if os.environ.get("GITHUB_EVENT_NAME") != "push" or os.environ.get("GITHUB_REF") != "refs/heads/main":
         raise SystemExit("Trusted MAIN push required")
@@ -357,10 +427,11 @@ def main():
     if prior.is_file():
         previous = json.loads(prior.read_text())
         checkpoint = next((r.get("checkpoint") for r in previous["providers"] if r.get("provider") == "github"), None)
-    github = github_exhaustive_receipt(os.environ, checkpoint=checkpoint)
+    github = github_exhaustive_receipt(os.environ, checkpoint=checkpoint, budget_seconds=420)
+    # Retry only resumable work within the existing 30-minute MAIN budget.
     if github.get("terminal_evidence") == "TIME_BUDGET_EXHAUSTED" and github.get("checkpoint"):
         github = github_exhaustive_receipt(os.environ, checkpoint=github["checkpoint"], budget_seconds=180)
-    report = {"head": os.environ.get("GITHUB_SHA"), "providers": [github if p == "github" else pagination_receipt(p, os.environ) for p in SPECS],
+    report = {"head": os.environ.get("GITHUB_SHA"), "providers": [github if p == "github" else codeberg_live_receipt(os.environ) if p == "codeberg" else pagination_receipt(p, os.environ) for p in SPECS],
               "channel_discovery": False, "playlist_modified": False, "publication_authorized": False}
     Path(os.environ["RUNNER_TEMP"], "package-e-pagination.json").write_text(json.dumps(report, indent=2))
     print("Neutral pagination receipts saved; full coverage requires terminal evidence.")
