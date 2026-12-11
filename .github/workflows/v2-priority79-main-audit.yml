@@ -1,0 +1,70 @@
+name: Priority 7-9 Existing Target TV Read-only Audit
+on:
+  push:
+    branches: [main]
+    paths: ['v2/tasks/PRIORITY79_AUDIT_REQUEST.json']
+permissions:
+  contents: read
+concurrency:
+  group: active-target-tv-readonly-audit
+  cancel-in-progress: false
+jobs:
+  audit:
+    if: github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && github.triggering_actor == 'Madsc55' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate exact MAIN request before network
+        env:
+          V2_PRIORITY79_MAIN: '1'
+        run: PYTHONPATH=v2:. python -m v2.active_target_tv_audit --validate-request
+      - name: Install local FFmpeg
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          /usr/bin/ffmpeg -version >/dev/null
+          /usr/bin/ffprobe -version >/dev/null
+      - name: Provision local language models before authorized audit
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          python -m pip install -r v2/requirements-production-runtime.txt 'numpy==1.26.4' 'fasttext==0.9.3' 'faster-whisper==1.2.1'
+          python -m pip check
+          PYTHONPATH=v2:. python -m v2.production_runtime_check active-audit
+          model_dir="$(mktemp -d "$RUNNER_TEMP/v2-audit-models.XXXXXX")"
+          digest=8f3472cfe8738a7b6099e8e999c3cbfae0dcd15696aac7d7738a8039db603e83
+          curl --fail --location --silent --show-error --proto '=https' --proto-redir '=https' --connect-timeout 10 --max-time 60 --max-filesize 2000000 'https://dl.fbaipublicfiles.com/fasttext/supervised-models/lid.176.ftz' --output "$model_dir/lid.176.ftz"
+          echo "$digest  $model_dir/lid.176.ftz" | sha256sum -c -
+          chmod 0444 "$model_dir/lid.176.ftz"
+          python - "$model_dir/whisper" <<'PY'
+          import sys
+          from huggingface_hub import snapshot_download
+          snapshot_download(repo_id="Systran/faster-whisper-tiny",local_dir=sys.argv[1])
+          PY
+          printf 'V2_SUBTITLE_MODEL_PATH=%s\nV2_SUBTITLE_MODEL_SHA256=%s\nV2_AUDIT_WHISPER_MODEL=%s\n' "$model_dir/lid.176.ftz" "$digest" "$model_dir/whisper" >> "$GITHUB_ENV"
+      - name: Audit existing selected active records only
+        env:
+          V2_PRIORITY79_MAIN: '1'
+        run: |
+          set -euo pipefail
+          umask 077
+          PYTHONPATH=v2:. python -m v2.active_target_tv_audit
+      - name: Verify repository unchanged
+        if: always()
+        run: git diff --exit-code && git diff --cached --exit-code && test -z "$(git status --porcelain --untracked-files=no)"
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: priority79-active-target-tv-audit
+          path: ${{ runner.temp }}/active-target-tv-audit.json
+          if-no-files-found: error
+          retention-days: 7
