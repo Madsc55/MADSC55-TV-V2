@@ -7,6 +7,27 @@ class PackageBReadOnlyAcceptanceTests(unittest.TestCase):
     def test_decision_missing_fails_closed(self):
         with self.assertRaises(ValueError):
             decision_coverage({})
+    def test_authenticated_decision_receipt_uses_runtime_decoder(self):
+        import base64
+        from hashlib import sha256
+        from v2.secure_archive import encrypt
+
+        secret = "local-test-passphrase"
+        plaintext = ('{"schema":"MADSC55-COMMON-DECISIONS-1",'
+                     '"decisions":{"' + 'a' * 64 + '":"REJECT"}}').encode()
+        ciphertext = encrypt(plaintext, secret)
+        env = {
+            "V2_COMMON_DECISIONS_B64": base64.b64encode(ciphertext).decode(),
+            "V2_COMMON_DECISIONS_SHA256": sha256(ciphertext).hexdigest(),
+            "V2_ARCHIVE_PASSPHRASE": secret,
+        }
+        receipt = decision_coverage(env)
+        self.assertEqual(receipt["decision_count"], 1)
+        self.assertFalse(receipt["runtime_integration_accepted"])
+        self.assertNotIn("a" * 64, str(receipt))
+        with self.assertRaisesRegex(ValueError, "digest mismatch"):
+            decision_coverage({**env, "V2_COMMON_DECISIONS_SHA256": "0" * 64})
+
     def test_pr_cannot_read_private_inputs(self):
         with patch.dict("os.environ",{"GITHUB_EVENT_NAME":"pull_request","GITHUB_REF":"refs/heads/main"},clear=True):
             with self.assertRaises(SystemExit):

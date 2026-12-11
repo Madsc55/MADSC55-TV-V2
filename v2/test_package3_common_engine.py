@@ -193,7 +193,7 @@ class CommonEngineTests(unittest.TestCase):
         key="a"*64
         raw=('{"schema":"MADSC55-COMMON-DECISIONS-1","decisions":{"'+key+'":"REJECT","'+key+'":"REJECT"}}').encode()
         path.write_bytes(encrypt(raw,SECRET))
-        with self.assertRaisesRegex(ValueError,"Duplicate decision key"):
+        with self.assertRaisesRegex(ValueError,"Duplicate checkpoint key"):
             load_decisions(path,SECRET)
 
 

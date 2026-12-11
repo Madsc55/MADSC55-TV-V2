@@ -204,19 +204,20 @@ def load_decisions(path, secret):
         raise ValueError("Authenticated decision ledger required")
     if path.stat().st_size > MAX_CHECKPOINT_BYTES:
         raise ValueError("Decision ledger too large")
-    def unique(pairs):
-        result = {}
-        for key, value in pairs:
-            if key in result:
-                raise ValueError("Duplicate decision key")
-            result[key] = value
-        return result
-    from v2.secure_archive import decrypt, _read_regular_bounded
-    doc = json.loads(decrypt(_read_regular_bounded(path, MAX_CHECKPOINT_BYTES), secret),
-                     object_pairs_hook=unique)
-    if doc.get("schema") != "MADSC55-COMMON-DECISIONS-1":
-        raise ValueError("Decision schema mismatch")
+    from v2.secure_archive import _read_regular_bounded
+    return decode_decisions(_read_regular_bounded(path, MAX_CHECKPOINT_BYTES), secret)
+
+
+def decode_decisions(encrypted, secret):
+    """Authenticate and validate the same decision format in runtime and readback."""
+    from v2.secure_archive import decrypt
     import re
+
+    if not isinstance(encrypted, bytes) or not 0 < len(encrypted) <= MAX_CHECKPOINT_BYTES:
+        raise ValueError("Invalid encrypted decision ledger size")
+    doc = json.loads(decrypt(encrypted, secret), object_pairs_hook=unique_checkpoint_keys)
+    if not isinstance(doc, dict) or doc.get("schema") != "MADSC55-COMMON-DECISIONS-1":
+        raise ValueError("Decision schema mismatch")
     rows = doc.get("decisions")
     if not isinstance(rows, dict) or any(
         not re.fullmatch(r"[a-f0-9]{64}", k) or v != "REJECT" for k, v in rows.items()
