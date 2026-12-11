@@ -139,6 +139,7 @@ SETUP_DIAGNOSTIC_REPOSITORIES = {
 
 ADAPTERS = {"launchpad-ubuntu-identity": launchpad_distribution, "github-api": github_fixed_repository, "hugging-face-api": huggingface_model,
             "codeberg-repository": forge_repository, "gitea-repository": forge_repository,
+            "gitea-current-repository": forge_repository,
             "gitlab-api": gitlab_repository, "bitbucket": bitbucket_repository,
             "gitee": gitee_repository, "internet-archive": archive_collection,
             **dict.fromkeys(CATALOGUE_REPOSITORIES, github_catalogue_repository),

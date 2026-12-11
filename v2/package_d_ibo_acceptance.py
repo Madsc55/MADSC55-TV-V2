@@ -97,9 +97,10 @@ def main():
         comparison = checked["category_observation"]
         receipt["item52"]["category_count_comparison"] = {
             field: comparison[field] for field in (
-                "compared_to_this_file", "unknown_categories", "unreported_categories", "count_mismatches"
+                "compared_to_this_file", "unreported_categories", "count_mismatches"
             )
         }
+        receipt["item52"]["category_count_comparison"]["unknown_category_count"] = len(comparison["unknown_categories"])
     except Exception:
         receipt["item52"]["category_report_status"]="MISSING_OR_UNVERIFIED_DEVICE_REPORT"
     if path.read_bytes()!=raw:
