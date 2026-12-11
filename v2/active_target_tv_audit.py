@@ -29,7 +29,7 @@ REPO="Madsc55/MADSC55-TV-V2"
 def sha(value):
     return hashlib.sha256(value).hexdigest()
 
-def select(raw):
+def select(raw, *, owner_category_review=False):
     selected=[]
     skipped=Counter()
     for pos,record in enumerate(split_records(raw)[1],1):
@@ -56,6 +56,9 @@ def select(raw):
             # Explicit target origin/language or recognizable target metadata;
             # never infer nationality solely from an active category.
             target_hint=turkish_candidate(row,"candidate")
+            if owner_category_review and not target_hint and (row.get("country") or row.get("language")):
+                skipped["EXPLICIT_NON_TARGET_METADATA"]+=1
+                continue
             selected.append(dict(position=pos,category=group,name=name.decode("utf-8").strip(),
                 tvg_id=row["tvg_id"].strip().casefold(),url=url,record_sha256=sha(record),
                 target_metadata_hint=target_hint,program_number=row.get("program_number")))
@@ -90,8 +93,8 @@ def attempts(url,blocked,probe):
         status="MULTIPROGRAM_REQUIRES_SELECTION"
     return dict(status=status,attempts=results,permanently_broken_verified=False)
 
-def audit_active(raw,*,probe=scoped_probe,target_only=False):
-    selected,skipped=select(raw)
+def audit_active(raw,*,probe=scoped_probe,target_only=False,owner_category_review=False):
+    selected,skipped=select(raw,owner_category_review=owner_category_review)
     if target_only:
         skipped["TARGET_METADATA_UNVERIFIED"] = sum(not r["target_metadata_hint"] for r in selected)
         selected = [r for r in selected if r["target_metadata_hint"]]
@@ -180,7 +183,7 @@ def audit_active(raw,*,probe=scoped_probe,target_only=False):
                         if len(r["records"])>1],active_tvg_id_collisions=collisions,
         historical_global_collision_reference=dict(groups=BASELINE_GLOBAL_COLLISIONS,
             playlist_sha256=BASELINE_SHA,recomputed=False),
-        archive_categories_scanned=True,turkish_archive_scanned=False,foreign_archive_scanned=False,main_archive_scanned=False,playlist_modified=False,discovery_enabled=False,
+        archive_categories_scanned=False,turkish_archive_scanned=False,foreign_archive_scanned=False,main_archive_scanned=False,playlist_modified=False,discovery_enabled=False,
         scheduler_enabled=False,epg_enabled=False,device_verified=False,
         permanent_failure_verified=False)
 
@@ -239,7 +242,7 @@ def main():
     if classifier is None:
         raise ValueError("Pinned subtitle classifier required")
     model=WhisperModel(os.environ["V2_AUDIT_WHISPER_MODEL"],device="cpu",compute_type="int8",local_files_only=True)
-    report=audit_active(raw,probe=partial(scoped_probe,observe_sample=partial(observe_sample,model=model,classifier=classifier)),target_only=os.environ.get("V2_PRIORITY79_MAIN")=="1")
+    report=audit_active(raw,probe=partial(scoped_probe,observe_sample=partial(observe_sample,model=model,classifier=classifier)),owner_category_review=os.environ.get("V2_PRIORITY79_MAIN")=="1")
     if PLAYLIST.read_bytes()!=raw:
         raise ValueError("Playlist changed during audit")
     with (temp/"active-target-tv-audit.json").open("x",encoding="utf-8") as handle:
