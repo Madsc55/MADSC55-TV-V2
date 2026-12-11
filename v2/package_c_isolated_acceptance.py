@@ -35,6 +35,23 @@ def verify_registered_png(data):
         image.load()
 
 
+def verify_registered_svg_structure(data):
+    """Recognize a pinned SVG as XML without rendering it or loading references."""
+    import re
+    from xml.etree import ElementTree
+
+    if not 0 < len(data) <= 2_000_000:
+        raise ValueError("Invalid SVG size")
+    text = data.decode("utf-8-sig")
+    if re.search(r"<!\s*(?:DOCTYPE|ENTITY)\b", text, re.IGNORECASE):
+        raise ValueError("SVG document declarations are not allowed")
+    namespace = "{http://www.w3.org/2000/svg}"
+    root = ElementTree.fromstring(text)
+    graphic_tags = {namespace + kind for kind in ("path", "rect", "circle", "image", "use", "polygon")}
+    if root.tag != namespace + "svg" or not any(element.tag in graphic_tags for element in root.iter()):
+        raise ValueError("Expected SVG structure with graphic elements")
+
+
 def logo_receipt(entry, reader=pinned_logo_reader):
     # Only preapproved registry assets; no discovery or stream requests.
     try:
@@ -42,10 +59,18 @@ def logo_receipt(entry, reader=pinned_logo_reader):
         observed = sha(data)
         try:
             verify_logo_image(data)
-        except ValueError:
+        except (ValueError, OSError):
             if observed != entry["logo_sha256"]:
                 raise
-            verify_registered_png(data)
+            if data.startswith(b"\x89PNG\r\n\x1a\n"):
+                verify_registered_png(data)
+            else:
+                verify_registered_svg_structure(data)
+                return {
+                    "status": "PINNED_SVG_STRUCTURE_MATCH",
+                    "observed_sha256": observed,
+                    "rendering_verified": False,
+                }
         return {
             "status": "CURRENT_IMAGE_DIGEST_MATCH" if observed == entry["logo_sha256"] else "IMAGE_CHANGED_REVIEW_REQUIRED",
             "observed_sha256": observed,
@@ -138,6 +163,9 @@ def main():
         links=list(pool.map(publisher_logo_link_receipt,publisher_assets.values()))
     report["item44"]={"publisher_asset_pairs":len(links),"publisher_logo_links_observed":sum(r["publisher_logo_link_observed"] for r in links),"registered_unique_assets":len(assets),"current_digest_matches":sum(r["status"]=="CURRENT_IMAGE_DIGEST_MATCH" for r in results),"changed_assets":sum(r["status"]=="IMAGE_CHANGED_REVIEW_REQUIRED" for r in results),"unverified_assets":sum(r["status"]=="UNVERIFIED_IMAGE" for r in results),"independent_publisher_identity_reverified":False}
     report["item44"]["asset_evidence"] = asset_evidence
+    report["item44"]["svg_structure_matches"] = sum(
+        item["status"] == "PINNED_SVG_STRUCTURE_MATCH" for item in asset_evidence
+    )
     (Path(os.environ["RUNNER_TEMP"])/"package-c-acceptance.json").write_text(json.dumps(report,indent=2))
 if __name__=="__main__":
     main()
