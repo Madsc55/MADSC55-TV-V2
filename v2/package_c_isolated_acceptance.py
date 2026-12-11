@@ -29,6 +29,35 @@ def logo_receipt(entry, reader=pinned_logo_reader):
     except Exception:
         return {"status":"UNVERIFIED_IMAGE"}
     
+def publisher_logo_link_receipt(entry, reader=None):
+    """Read only the registered publisher page; never follow its links."""
+    from urllib.parse import urljoin, urlsplit
+    from html.parser import HTMLParser
+    from v2.source_provider_setup import read_fixture
+    reader = reader or read_fixture
+    class Images(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.refs = set()
+        def handle_starttag(self, tag, attrs):
+            values = dict(attrs)
+            if tag == "img" and values.get("src"):
+                self.refs.add(values["src"])
+            if tag == "meta" and values.get("property") in {"og:image","og:image:url"} and values.get("content"):
+                self.refs.add(values["content"])
+    try:
+        observation = {}
+        kind, body = reader(entry["publisher_page"],max_bytes=2_000_000,observation=observation)
+        if kind != "text/html" or len(body)>2_000_000 or observation.get("host") != urlsplit(entry["publisher_page"]).hostname:
+            raise ValueError("Unverified publisher page")
+        parser = Images()
+        parser.feed(body.decode("utf-8"))
+        linked = entry["logo_url"] in {urljoin(entry["publisher_page"],ref) for ref in parser.refs}
+        return {"publisher_logo_link_observed":linked,"independent_channel_identity_verified":False}
+    except Exception:
+        return {"publisher_logo_link_observed":False,"independent_channel_identity_verified":False}
+
+
 def restore_decisions(env,tmp):
     report=decision_coverage(env)
     blob=decode_archive(env.get("V2_COMMON_DECISIONS_B64"))
@@ -76,7 +105,10 @@ def main():
     assets={(r["logo_url"],r["logo_sha256"]):r for r in entries}
     with ThreadPoolExecutor(max_workers=2) as pool:
         results=list(pool.map(logo_receipt,assets.values()))
-    report["item44"]={"registered_unique_assets":len(assets),"current_digest_matches":sum(r["status"]=="CURRENT_IMAGE_DIGEST_MATCH" for r in results),"changed_assets":sum(r["status"]=="IMAGE_CHANGED_REVIEW_REQUIRED" for r in results),"unverified_assets":sum(r["status"]=="UNVERIFIED_IMAGE" for r in results),"independent_publisher_identity_reverified":False}
+    publisher_assets={(r["publisher_page"],r["logo_url"]):r for r in entries}
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        links=list(pool.map(publisher_logo_link_receipt,publisher_assets.values()))
+    report["item44"]={"publisher_asset_pairs":len(links),"publisher_logo_links_observed":sum(r["publisher_logo_link_observed"] for r in links),"registered_unique_assets":len(assets),"current_digest_matches":sum(r["status"]=="CURRENT_IMAGE_DIGEST_MATCH" for r in results),"changed_assets":sum(r["status"]=="IMAGE_CHANGED_REVIEW_REQUIRED" for r in results),"unverified_assets":sum(r["status"]=="UNVERIFIED_IMAGE" for r in results),"independent_publisher_identity_reverified":False}
     (Path(os.environ["RUNNER_TEMP"])/"package-c-acceptance.json").write_text(json.dumps(report,indent=2))
 if __name__=="__main__":
     main()

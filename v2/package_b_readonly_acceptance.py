@@ -40,6 +40,12 @@ def decision_coverage(env):
         raise ValueError("Invalid decision index")
     return {"status":"AUTHENTICATED_DECISION_INDEX", "decision_count":len(doc["decisions"]), "runtime_integration_accepted":False}
 
+def input_readiness(env, names):
+    # Presence only: no values, paths, ciphertext or key material in receipts.
+    return {"missing_inputs":[name for name in names if not env.get(name)],
+            "input_presence_only":True}
+
+
 def main():
     if os.environ.get("GITHUB_EVENT_NAME") != "push" or os.environ.get("GITHUB_REF") != "refs/heads/main":
         raise SystemExit("Trusted main push required")
@@ -48,11 +54,11 @@ def main():
         deleted,dedup = archive_inputs(os.environ)
         report["archives"] = archive_coverage(deleted,dedup,os.environ)
     except Exception:
-        report["archives"] = {"status":"MISSING_OR_UNVERIFIED_INPUT"}
+        report["archives"] = dict(status="MISSING_OR_UNVERIFIED_INPUT", **input_readiness(os.environ, ("DELETED_BROKEN_ARCHIVE_B64","DEDUP_ARCHIVE_B64","DELETED_BROKEN_ARCHIVE_SHA256","DEDUP_ARCHIVE_SHA256","V2_ARCHIVE_PASSPHRASE")))
     try:
         report["decisions"] = decision_coverage(os.environ)
     except Exception:
-        report["decisions"] = {"status":"MISSING_OR_UNVERIFIED_INPUT"}
+        report["decisions"] = dict(status="MISSING_OR_UNVERIFIED_INPUT", **input_readiness(os.environ, ("V2_COMMON_DECISIONS_B64","V2_COMMON_DECISIONS_SHA256","V2_ARCHIVE_PASSPHRASE")))
     (Path(os.environ["RUNNER_TEMP"])/"package-b-acceptance.json").write_text(json.dumps(report,indent=2))
 if __name__ == "__main__":
     main()
