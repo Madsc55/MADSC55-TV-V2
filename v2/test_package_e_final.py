@@ -1,7 +1,7 @@
 import json
 import unittest
 from unittest.mock import Mock
-from v2.package_e_pagination import pagination_receipt, next_link_page
+from v2.package_e_pagination import pagination_receipt, next_link_page, github_exhaustive_receipt, bounded_read
 from v2.package_a_credentials import credential_receipt
 
 class PackageEFinalTests(unittest.TestCase):
@@ -58,3 +58,54 @@ class PackageEFinalTests(unittest.TestCase):
 
     def test_codeberg_invalid_public_version(self):
         self.assertEqual(credential_receipt("codeberg", {}, Mock(return_value=b'{"error":"denied"}'))["status"],"UNVERIFIED_RESPONSE")
+
+    def test_gitlab_blank_total_and_default_link(self):
+        link = '<https://gitlab.com/api/v4/projects?search=python+documentation&page=2&per_page=50&visibility=public&pagination=offset&order_by=created_at&sort=desc>; rel="next"'
+        read = Mock(side_effect=[(b'[{"id":1}]',{"x-total":"","link":link,"x-next-page":"2"}),(b'[{"id":2}]',{"x-total":"","x-next-page":""})])
+        self.assertTrue(pagination_receipt("gitlab",{"GITLAB_READ_API_TOKEN":"fixture"},read)["full_coverage_verified"])
+
+    def test_codeberg_retry_after(self):
+        from urllib.error import HTTPError
+        read = Mock(side_effect=[HTTPError("https://codeberg.org",429,"limited",{"Retry-After":"3"},None),(b'{"ok":true,"data":[]}',{})])
+        sleep = Mock()
+        result = pagination_receipt("codeberg",{},read,sleep=sleep)
+        sleep.assert_called_once_with(3)
+        self.assertTrue(result["full_coverage_verified"])
+
+    def test_github_single_slice_terminal(self):
+        read = Mock(return_value=self.page(1,3,3,{}))
+        result = github_exhaustive_receipt({"GITHUB_READ_API_TOKEN":"fixture"},read)
+        self.assertTrue(result["exhaustive_complete"])
+        self.assertEqual(result["rows_observed"],3)
+
+    def test_github_unsplittable_cap_is_not_complete(self):
+        from datetime import date
+        read = Mock(return_value=self.page(1,50,1001,{}))
+        result = github_exhaustive_receipt({"GITHUB_READ_API_TOKEN":"fixture"},read,today=date(2008,1,1))
+        self.assertFalse(result["exhaustive_complete"])
+        self.assertEqual(result["terminal_evidence"],"UNSPLITTABLE_DAY_CAP")
+
+    def test_github_split_over_cap(self):
+        from datetime import date
+        from urllib.parse import urlsplit, parse_qs, urlencode
+        def read(url, headers):
+            q = parse_qs(urlsplit(url).query)
+            query = q["q"][0]
+            if query.endswith("2008-01-01..2008-01-02"):
+                return self.page(1,50,1002,{})
+            p = int(q["page"][0])
+            first = 1 if query.endswith("2008-01-01..2008-01-01") else 502
+            nxt = {"q":query,"page":p+1,"per_page":50}
+            link = {"link": '<https://api.github.com/search/repositories?'+urlencode(nxt)+'>; rel="next"'} if p<11 else {}
+            return self.page(first+(p-1)*50,50 if p<11 else 1,501,link)
+        result = github_exhaustive_receipt({"GITHUB_READ_API_TOKEN":"fixture"},read,today=date(2008,1,2))
+        self.assertTrue(result["exhaustive_complete"])
+        self.assertEqual(result["rows_observed"],1002)
+        self.assertEqual(result["pages"],22)
+
+    def test_workflow_retains_approved_secret_bindings(self):
+        from pathlib import Path
+        yaml = (Path(__file__).resolve().parents[1]/".github/workflows/package-a-source-receipts.yml").read_text()
+        for name in ("BRAVE_SEARCH_API_KEY", "BRAVE_API_KEY", "GOOGLE_CUSTOM_SEARCH_API_KEY", "GOOGLE_SEARCH_API_KEY",
+                     "GOOGLE_CUSTOM_SEARCH_ENGINE_ID", "GOOGLE_CSE_ID", "YOUTUBE_DATA_API_KEY", "YOUTUBE_API_KEY", "YT_API_KEY"):
+            self.assertIn("secrets."+name, yaml)
