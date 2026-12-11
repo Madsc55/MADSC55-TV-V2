@@ -14242,4 +14242,16 @@
     "publication_authorized": false,
     "scheduler_enabled": false
   }
+,
+  "priority56_readonly_candidate_20261211": {
+  "status": "authored_ci_pending",
+  "archive_restore_fixture_tests_added": true,
+  "ibo_fixture_tests_added": true,
+  "real_archive_restore_verified": false,
+  "external_storage_verified": false,
+  "device_favorites_verified": false,
+  "production_accepted": false,
+  "playlist_modified": false,
+  "epg_tested": false
+}
 }
