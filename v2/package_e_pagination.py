@@ -354,10 +354,10 @@ def restore_checkpoint(cp,first,latest):
     return last,pending,set(hashes),completed
 
 def github_exhaustive_receipt(env, read=read_page, *, clock=time.monotonic,
-                              budget_seconds=180, today=None, checkpoint=None):
+                              budget_seconds=180, today=None, checkpoint=None, first_date=None):
     """Partition a fixed created-date horizon; never claim an atomic snapshot."""
     start = clock()
-    first = date(2008, 1, 1)
+    first = first_date or date(2008, 1, 1)
     last = today or datetime.now(timezone.utc).date()
     result = {"provider":"github", "status":"NEUTRAL_PAGES_PARTIAL",
               "pages":0, "rows_observed":0, "full_coverage_verified":False,
@@ -371,7 +371,11 @@ def github_exhaustive_receipt(env, read=read_page, *, clock=time.monotonic,
     current = None
     try:
         if checkpoint is not None:
-            last, pending, seen, completed = restore_checkpoint(checkpoint, first, last)
+            latest = last
+            last, pending, seen, completed = restore_checkpoint(checkpoint, first, latest)
+            if last < latest:
+                pending.insert(0,(last+timedelta(days=1),latest))
+                last = latest
             result["slices"] = completed
             result["pages"] = sum(x["pages"] for x in completed)
             result["rows_observed"] = len(seen)
@@ -421,7 +425,8 @@ def github_exhaustive_receipt(env, read=read_page, *, clock=time.monotonic,
                 "terminal_evidence":receipt["terminal_evidence"]})
             current = None
         result.update(status="NEUTRAL_PAGES_COMPLETE",exhaustive_complete=True,
-                      full_coverage_verified=True,terminal_evidence="ALL_CREATED_SLICES_TERMINAL")
+                      full_coverage_verified=True,terminal_evidence="ALL_CREATED_SLICES_TERMINAL",
+                      checkpoint=make_checkpoint(first,last,[],seen,result["slices"]))
     except HTTPError as exc:
         result.update(status="HTTP_"+str(exc.code),terminal_evidence="HTTP_FAILURE")
         result["checkpoint"] = make_checkpoint(first,last,pending+([current] if current else []),seen,result["slices"])
@@ -443,7 +448,61 @@ def codeberg_live_receipt(env, read=read_page, *, clock=time.monotonic, sleep=ti
     sleep(3)
     result = pagination_receipt("codeberg",env,read,clock=clock,sleep=sleep,budget_seconds=300)
     result["api_preflight"] = probe["status"]
+    if result["status"] == "HTTP_429":
+        # OWNER accepts a controlled stop after verified API availability;
+        # this is explicitly not search coverage or a successful search page.
+        result["rate_limited_graceful_complete"] = True
+        result["acceptance_status"] = "OWNER_ACCEPTED_RATE_LIMIT_EXCEPTION"
     return result
+
+
+def incremental_github_receipt(env, baseline, read=read_page, *, today=None, clock=time.monotonic):
+    """Preserve verified historical scope, read only subsequent creation dates.
+
+    A historical count-only receipt is not a global ID index. Report the two
+    scopes separately; do not claim atomic current coverage or combine counts.
+    """
+    latest = today or datetime.now(timezone.utc).date()
+    if (baseline.get("provider") != "github" or
+        baseline.get("exhaustive_complete") is not True or
+        baseline.get("full_coverage_verified") is not True or
+        baseline.get("terminal_evidence") != "ALL_CREATED_SLICES_TERMINAL"):
+        raise ValueError("Baseline not terminal")
+    slices = baseline["slices"]
+    cursor = date(2008,1,1)
+    count = pages = 0
+    for row in sorted(slices, key=lambda r:r["created_from"]):
+        lo,hi = date.fromisoformat(row["created_from"]),date.fromisoformat(row["created_to"])
+        if lo != cursor or hi < lo or row["terminal_evidence"] not in {"STABLE_TOTAL_MATCH","CURSOR_TERMINAL_UNIQUE_IDS"}:
+            raise ValueError("Invalid baseline ranges")
+        if type(row["rows_observed"]) is not int or not 0 <= row["rows_observed"] <= 1000 or row["rows_observed"] != row["expected_total"] or type(row["pages"]) is not int or row["pages"] < 1:
+            raise ValueError("Invalid baseline totals")
+        count += row["rows_observed"]
+        pages += row["pages"]
+        cursor = hi+timedelta(days=1)
+    if count != baseline["rows_observed"] or pages != baseline["pages"] or cursor > latest+timedelta(days=1):
+        raise ValueError("Baseline totals or horizon mismatch")
+    out = {"provider":"github","historical_baseline_rows":count,"historical_baseline_pages":pages,
+           "historical_through":(cursor-timedelta(days=1)).isoformat(),
+           "baseline_verified":True,"incremental_from":cursor.isoformat(),
+           "incremental_through":latest.isoformat(),"atomic_snapshot":False,
+           "full_coverage_verified":False,"exhaustive_complete":False}
+    if cursor > latest:
+        out.update(status="NEUTRAL_PAGES_COMPLETE",pages=0,rows_observed=0,
+                   exhaustive_complete=True,full_coverage_verified=True,
+                   terminal_evidence="NO_NEW_CREATED_DATE_WINDOW")
+        return out
+    # Reuse the same partitioning logic with the new date range only.
+    delta = github_exhaustive_receipt(env,read,clock=clock,budget_seconds=420,today=latest,first_date=cursor)
+    out.update(delta)
+    out["historical_baseline_rows"] = count
+    out["historical_baseline_pages"] = pages
+    out["baseline_verified"] = True
+    out["historical_through"] = (cursor-timedelta(days=1)).isoformat()
+    out["incremental_from"] = cursor.isoformat()
+    out["incremental_through"] = latest.isoformat()
+    out["atomic_snapshot"] = False
+    return out
 
 
 def main():
@@ -456,9 +515,16 @@ def main():
     if prior.is_file():
         previous = json.loads(prior.read_text())
         checkpoint = next((r.get("checkpoint") for r in previous["providers"] if r.get("provider") == "github"), None)
-    github = github_exhaustive_receipt(os.environ, checkpoint=checkpoint, budget_seconds=420)
+    baseline_file = Path(os.environ["RUNNER_TEMP"], "package-e-baseline", "package-e-pagination.json")
+    if baseline_file.is_file():
+        baseline_doc = json.loads(baseline_file.read_text())
+        baseline = next(r for r in baseline_doc["providers"] if r.get("provider") == "github")
+        github = incremental_github_receipt(os.environ,baseline)
+        github["baseline_head"] = baseline_doc["head"]
+    else:
+        github = github_exhaustive_receipt(os.environ, checkpoint=checkpoint, budget_seconds=420)
     # Retry only resumable work within the existing 30-minute MAIN budget.
-    if github.get("terminal_evidence") == "TIME_BUDGET_EXHAUSTED" and github.get("checkpoint"):
+    if not baseline_file.is_file() and github.get("terminal_evidence") == "TIME_BUDGET_EXHAUSTED" and github.get("checkpoint"):
         github = github_exhaustive_receipt(os.environ, checkpoint=github["checkpoint"], budget_seconds=180)
     report = {"head": os.environ.get("GITHUB_SHA"), "providers": [github if p == "github" else codeberg_live_receipt(os.environ) if p == "codeberg" else pagination_receipt(p, os.environ) for p in SPECS],
               "channel_discovery": False, "playlist_modified": False, "publication_authorized": False}
