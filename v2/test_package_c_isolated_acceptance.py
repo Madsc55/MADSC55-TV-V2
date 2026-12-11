@@ -18,3 +18,14 @@ class PackageCIsolatedTests(unittest.TestCase):
             restore_decisions({},Path("/unused"))
         with self.assertRaises(ValueError):
             restore_vault({},Path("/unused"))
+
+    def test_publisher_link_is_not_independent_identity(self):
+        from v2.package_c_isolated_acceptance import publisher_logo_link_receipt
+        entry={"publisher_page":"https://example.org/about","logo_url":"https://example.org/logo.png"}
+        def reader(url,**kwargs):
+            self.assertEqual(url,entry["publisher_page"])
+            kwargs["observation"]["host"]="example.org"
+            return "text/html",b'<img src="/logo.png">'
+        result=publisher_logo_link_receipt(entry,reader)
+        self.assertTrue(result["publisher_logo_link_observed"])
+        self.assertFalse(result["independent_channel_identity_verified"])

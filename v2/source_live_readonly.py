@@ -48,7 +48,7 @@ DIAGNOSTICS = {"bitbucket":"bitbucket-python-diagnostic"}
 
 # Fixed, credential-free diagnostics. These do not authorize discovery.
 PUBLIC_DIAGNOSTICS = {
-    "gitea": ("https://gitea.com/api/v1/version", "forge_version"),
+    "gitea": ("https://gitea.cn/api/v1/version", "forge_version"),
     "forgejo": ("https://codeberg.org/api/v1/version", "forge_version"),
     "notabug": ("https://notabug.org/", "html"),
     "sourcehut": ("https://sourcehut.org/", "html"),
@@ -77,6 +77,15 @@ def public_diagnostic(provider):
     elif not isinstance(doc.get("instances"),dict) or not doc["instances"]:
         raise ValueError("Expected public instance directory")
     return "PUBLIC_INSTANCE_DIRECTORY_OBSERVED" if kind=="instance_directory" else "METADATA_IDENTITY_OK"
+
+def setup_disposition(status, diagnostic):
+    """Distinguish public connectivity from configured API access."""
+    if status in {"SETUP_FIXTURE_OK","METADATA_IDENTITY_OK","ACCESS_VERIFIED"}:
+        return "READONLY_SETUP_OBSERVED"
+    if diagnostic in {"METADATA_IDENTITY_OK","PUBLIC_PAGE_OBSERVED","PUBLIC_INSTANCE_DIRECTORY_OBSERVED"}:
+        return "PUBLIC_DIAGNOSTIC_OBSERVED_FULL_ACCESS_PENDING"
+    return "EXTERNAL_ACCESS_PENDING"
+
 
 def provider_check(provider):
     row=registry()[provider]
@@ -129,7 +138,7 @@ def provider_check(provider):
         return "APPROVED_ENDPOINT_OR_CONFIGURATION_PENDING"
     status=attempt(run)
     diagnostic=attempt(lambda: public_diagnostic(provider)) if provider in PUBLIC_DIAGNOSTICS else None
-    return {"diagnostic_status":diagnostic,"provider":provider,"item":row["item"],"status":status,"scope":scope,
+    return {"setup_disposition":setup_disposition(status,diagnostic),"diagnostic_status":diagnostic,"provider":provider,"item":row["item"],"status":status,"scope":scope,
             "credential_presence_verified":False,"distribution_rights_verified":False}
 
 # These are existing canonical counterparts, not independent replacement sources.
@@ -229,6 +238,8 @@ def main():
                 item30_status="PUBLISHER_LINK_IDENTITY_ONLY")
     report["acceptance_summary"]=acceptance_summary(providers,catalogues,publishers)
     report["package_e_catalogue_closure"] = closure_catalogue_summary(inventory, catalogues)
+    report["external_optional_pending"] = ["independent-cy-north"] + [r["provider"] for r in providers if r["status"] in {"OPTIONAL_API_KEY_MISSING","OFFICIAL_LINK_RESULTS_SEPARATE_API_PENDING","APPROVED_INSTANCE_PENDING"}]
+    report["readonly_setup_only"] = True
     print(json.dumps(report,ensure_ascii=False,indent=2))
     Path(os.environ["RUNNER_TEMP"],"source-live-receipt.json").write_text(json.dumps(report,ensure_ascii=False))
 if __name__=="__main__":

@@ -14165,5 +14165,72 @@
     "channel_discovery": false,
     "publication_authorized": false,
     "scheduler_enabled": false
+  },
+  "final_repo_readonly_closure_20261211": {
+    "status": "final_pr_candidate",
+    "package_e": {
+      "status": "OWNER_SCOPED_CLOSED",
+      "closed_items": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "head": "5f62f4dfadfb530827b5479ddfc87fe5e14697b1",
+      "run_id": 48810064035,
+      "artifact_id": 16535377039,
+      "sha256": "641fb86c7c090f961c9b5cb0beb918f4630fec11e9aca02232968e859a134b59",
+      "github_historical_rows": 14291,
+      "github_historical_pages": 297,
+      "github_historical_slices": 21,
+      "github_terminal": "NO_NEW_CREATED_DATE_WINDOW",
+      "gitlab_rows": 368,
+      "gitlab_pages": 8,
+      "codeberg_graceful_complete": true,
+      "codeberg_full_search_verified": false
+    },
+    "package_a": {
+      "external_optional_pending": [
+        "independent-cy-north",
+        "brave-search",
+        "google-custom-search",
+        "youtube"
+      ],
+      "provider_access_pending": [
+        "gitea",
+        "notabug",
+        "sourcehut",
+        "hugging-face",
+        "gitlab-pages",
+        "forgejo",
+        "searxng"
+      ]
+    },
+    "package_b": {
+      "archives": "MISSING_OR_UNVERIFIED_INPUT",
+      "decisions": "MISSING_OR_UNVERIFIED_INPUT"
+    },
+    "package_c": {
+      "logo_digest_matches": 31,
+      "logo_unverified": 19,
+      "independent_publisher_identity_reverified": false,
+      "restore_inputs": "MISSING_OR_UNVERIFIED_EVIDENCE"
+    },
+    "package_d": {
+      "status": "OWNER_PHYSICAL_TV_CONTROL_PENDING",
+      "physical_records": 18435,
+      "category_count": 16,
+      "device_verified": false,
+      "missing_ids": 17412,
+      "distinct_url_id_collision_groups": 75,
+      "ambiguous_records": 2
+    },
+    "repo_ci_final_verified": false,
+    "playlist_modified": false,
+    "channel_discovery": false,
+    "publication_authorized": false,
+    "scheduler_enabled": false
   }
 }
