@@ -7,6 +7,11 @@ class PackageDTests(unittest.TestCase):
         r=inventory(raw)
         self.assertEqual(r["item52"]["physical_records"],2)
         self.assertEqual(r["item53"]["distinct_url_id_collision_groups"],1)
+        group, = r["item53"]["collision_review"]
+        self.assertEqual(group["distinct_normalized_urls"], 2)
+        self.assertEqual([row["ordinal"] for row in group["records"]], [1, 2])
+        self.assertEqual(len({row["record_sha256"] for row in group["records"]}), 2)
+        self.assertNotIn("example.invalid", str(group))
         self.assertFalse(r["item54"]["1000"]["exact_target"])
         self.assertFalse(r["production_accepted"])
     def test_missing_package_rejected(self):

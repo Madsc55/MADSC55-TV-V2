@@ -3,7 +3,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
-from collections import defaultdict
+from collections import Counter, defaultdict
 from v2.ibo_import_visibility_audit import audit, record_fields, load_observation
 from v2.ibo_device_acceptance import validate_category_report
 from v2.ibo_package_acceptance import verify_bound_package
@@ -20,22 +20,39 @@ def digest(raw):
 def inventory(raw):
     summary=audit(raw)
     header,records=split_records(raw)
-    ids=defaultdict(set)
+    ids=defaultdict(list)
+    issues=Counter()
     missing=ambiguous=0
-    for record in records:
+    for ordinal, record in enumerate(records, 1):
         try:
             attrs,_,findings=record_fields(record)
             values=attrs.get(b"tvg-id",[])
             identity=normalized_url(record_url(record))
             if findings or len(values)>1 or not identity:
                 ambiguous+=1
+                issues.update(findings or ({"REPEATED_ID"} if len(values)>1 else {"INVALID_URL_IDENTITY"}))
                 continue
             if not values or not values[0].strip():
                 missing+=1
                 continue
-            ids[values[0].decode().strip().casefold()].add(identity)
+            identifier = values[0].decode().strip().casefold()
+            ids[identifier].append((ordinal, digest(record), digest(identity.encode())))
         except (ValueError,UnicodeError):
             ambiguous+=1
+            issues["UNPARSEABLE_IDENTITY"] += 1
+    collisions = []
+    for identifier, rows in ids.items():
+        distinct = len({url_hash for _, _, url_hash in rows})
+        if distinct > 1:
+            collisions.append({
+                "tvg_id_sha256": digest(identifier.encode()),
+                "distinct_normalized_urls": distinct,
+                "records": [
+                    {"ordinal": ordinal, "record_sha256": record_hash, "normalized_url_sha256": url_hash}
+                    for ordinal, record_hash, url_hash in rows
+                ],
+            })
+    collisions.sort(key=lambda group: group["records"][0]["ordinal"])
     packages={}
     for target in TARGETS:
         rows=records[:target]
@@ -49,7 +66,8 @@ def inventory(raw):
     return {"playlist_sha256":digest(raw),"item52":{"physical_records":len(records),
         "category_count":summary["category_count"],"header_mismatches":sum(r["header_matches_records"] is False for r in summary["categories"].values()),
         "malformed_records":len(summary["malformed_records"]),"device_verified":False,"cache_cause_verified":False},
-        "item53":{"distinct_url_id_collision_groups":sum(len(v)>1 for v in ids.values()),
+        "item53":{"distinct_url_id_collision_groups":len(collisions),
+        "collision_review":collisions,"ambiguity_reasons":dict(issues),
         "missing_ids":missing,"ambiguous_records":ambiguous,"favorites_interaction_verified":False},
         "item54":packages,"playlist_modified":False,"production_accepted":False}
 
@@ -76,6 +94,12 @@ def main():
         observation=load_observation(os.environ["V2_SETUP_IBO_CATEGORY_REPORT_JSON"])
         checked=validate_category_report(observation,raw)
         receipt["item52"]["category_report_status"]=checked["status"]
+        comparison = checked["category_observation"]
+        receipt["item52"]["category_count_comparison"] = {
+            field: comparison[field] for field in (
+                "compared_to_this_file", "unknown_categories", "unreported_categories", "count_mismatches"
+            )
+        }
     except Exception:
         receipt["item52"]["category_report_status"]="MISSING_OR_UNVERIFIED_DEVICE_REPORT"
     if path.read_bytes()!=raw:
