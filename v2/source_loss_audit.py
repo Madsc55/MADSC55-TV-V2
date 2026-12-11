@@ -32,7 +32,11 @@ def compare(previous, current, threshold=0.5):
             findings.append({"source": source, "reason": "SOURCE_MISSING", "previous": prior, "current": None})
             continue
         status = after.get("status")
-        if status in ("FETCH_FAILED", "COOLDOWN_PENDING"):
+        if (status in ("FETCH_FAILED", "COOLDOWN_PENDING", "TIMEOUT", "DNS_ERROR",
+                       "CONNECTION_ERROR", "READ_ERROR", "RATE_LIMITED", "SIZE_LIMIT",
+                       "NOT_CHANNEL_LIST", "EMPTY_OR_NO_RECORDS", "EXTERNAL_API_AUTH_REQUIRED",
+                       "TRANSPORT_INCOMPLETE", "METADATA_PAGES_PARTIAL")
+                or (isinstance(status, str) and status.startswith("HTTP_"))):
             findings.append({"source": source, "reason": status, "previous": prior, "current": None})
             continue
         now = after.get("distinct_stream_urls", after.get("entries", 0))

@@ -194,6 +194,37 @@ def observe(providers=None):
             "channel_discovery_coverage_verified": False}
 
 
+def provider_access_plan():
+    """Offline access inventory; public setup fixtures do not prove API access."""
+    from pathlib import Path
+    from v2.package2_provider_routing import REQUIRED_KEYS, PAGINATED_PROVIDERS, INSTANCE
+    platform_rows = json.loads((Path(__file__).parent / "config/source_platforms.json").read_text(encoding="utf-8"))["platforms"]
+    result = {}
+    for row in platform_rows:
+        name = row["id"]
+        keys = REQUIRED_KEYS.get(name, ())
+        limit = row.get("setup_limit")
+        if limit == "CLOSED_TO_NEW_CUSTOMERS":
+            access = "LEGACY_API_ACCESS_REQUIRED"
+        elif keys or limit in {"API_KEY_REQUIRED", "REPOSITORY_READ_TOKEN_REQUIRED"}:
+            access = "EXTERNAL_API_AUTH_REQUIRED"
+        elif name in INSTANCE or limit == "NO_APPROVED_INSTANCE":
+            access = "REVIEWED_ENDPOINT_REQUIRED"
+        else:
+            access = "PUBLIC_SETUP_OR_REVIEWED_CATALOGUE"
+        result[name] = {"access": access, "required_configuration": list(keys),
+                        "pagination_adapter_registered": name in PAGINATED_PROVIDERS,
+                        "live_verified": False}
+    return result
+
+
+def reviewed_metadata_pages(provider, query, env, state, *, cooldowns, read, clock):
+    """Reuse the owner-gated common engine; never enable discovery here."""
+    from v2.package3_common_engine import reviewed_metadata
+    return reviewed_metadata(provider, query, env, state, cooldowns=cooldowns,
+                             read=read, clock=clock, complete_pages=True)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--provider", action="append", choices=sorted(FIXTURES))
