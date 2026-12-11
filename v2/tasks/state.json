@@ -14312,4 +14312,79 @@
   "scheduler_enabled": false,
   "epg_enabled": false
 }
+,
+  "priority79_fullscan_receipt_20261211": {
+  "status": "LIVE_AV_SCOPE_NEAR_COMPLETE_ASR_VALUEERROR_BLOCKED",
+  "run_id": 48886744473,
+  "artifact_id": 16576441502,
+  "main_sha": "c83862ab048757ce0252e67325ffb291daa6809a",
+  "artifact_sha256": "3f1e1820b8e8566d1c68d0685e7ca248ca8d047520e5a0f66d87cfe73f117a7b",
+  "playlist_sha256": "d306fec4e7d9ea2740f61390c49ab7e62b4ce0501208981f7943de1f100346f4",
+  "target_records": 2116,
+  "selected_records": 2115,
+  "non_tv_or_protected_skipped": 1,
+  "outside_active_scope": 16319,
+  "target_metadata_unverified_records": 1456,
+  "unique_urls": 1267,
+  "scope_results": {
+    "active": {
+      "records": 791,
+      "working": 493,
+      "not_working_in_samples": 271,
+      "intermittent": 27
+    },
+    "backups": {
+      "records": 1324,
+      "working": 532,
+      "not_working_in_samples": 779,
+      "intermittent": 13
+    }
+  },
+  "url_counts": {
+    "both_samples_av": 490,
+    "both_samples_neither": 759,
+    "both_samples_video_only": 6,
+    "both_samples_audio_only": 0,
+    "mixed": 12
+  },
+  "record_counts": {
+    "both_samples_av": 1025,
+    "both_samples_neither": 1040,
+    "both_samples_video_only": 10,
+    "both_samples_audio_only": 0,
+    "mixed": 40
+  },
+  "resolution_first_measured_url": {
+    "SD": 85,
+    "HD": 197,
+    "FHD": 226,
+    "unmeasured": 759
+  },
+  "fps_first_measured_url": {
+    "15": 6,
+    "24": 10,
+    "25": 402,
+    "30": 34,
+    "50": 31,
+    "60": 3,
+    "29.97002997002997": 16,
+    "59.94005994005994": 2,
+    "23.976023976023978": 2,
+    "0.02": 2
+  },
+  "asr_typeerror_tracks": 0,
+  "asr_valueerror_tracks": 992,
+  "asr_error_location": "spoken_language_sample_review.py:29",
+  "audio_unavailable_tracks": 1016,
+  "turkish_speech_observed_urls": 0,
+  "production_accepted": false,
+  "permanent_failure_verified": false,
+  "full_target_identity_verified": false,
+  "playlist_modified": false,
+  "foreign_archive_scanned": false,
+  "archive_categories_scanned": false,
+  "discovery_enabled": false,
+  "scheduler_enabled": false,
+  "epg_enabled": false
+}
 }
