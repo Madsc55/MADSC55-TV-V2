@@ -13465,5 +13465,16 @@
     "channel_discovery": false,
     "publication_authorized": false,
     "scheduler_enabled": false
+  },
+  "package_e_final_catalogue_access_20261211": {
+    "status": "authored_ci_pending",
+    "catalogue_access_verified": false,
+    "independent_cy_north_verified": false,
+    "api_acceptance_verified": false,
+    "pagination_acceptance_verified": false,
+    "channel_discovery": false,
+    "playlist_modified": false,
+    "publication_authorized": false,
+    "scheduler_enabled": false
   }
 }
