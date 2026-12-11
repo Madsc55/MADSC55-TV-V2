@@ -83,5 +83,34 @@ def main(candidate_sink=None):
     if report["sources_ok"] == 0:
         raise SystemExit("All sources failed: no usable source audit")
 
+# Previously observed failures remain visible even if a different catalogue works.
+UNRESOLVED_CATALOGUES = frozenset({
+    "iptv-org-gitlab-tur", "iptv-org-gitlab-tr", "onureroz-turk-index",
+    "onureroz-turk-all", "onureroz-turk-karma", "onureroz-world-index",
+})
+
+
+def configured_coverage_plan(config):
+    """Offline metadata coverage only, with no automatic fallback or network call."""
+    from v2.source_metadata_checkpoint import AUDIT_SCOPES, select_sources
+    from v2.package3_common_engine import configured_adapters
+    sources = select_sources(config, [row["id"] for row in config["sources"]
+                                     if row.get("kind") == "m3u" and row.get("scope") in AUDIT_SCOPES])
+    adapters = configured_adapters(sources)
+    direct = {row["scope"] for row in sources}
+    ids = {row["id"] for row in sources}
+    return {"configured_catalogues": len(sources),
+            "common_adapter_ids": sorted(adapters),
+            "unresolved_catalogues": sorted(UNRESOLVED_CATALOGUES & ids),
+            "missing_historical_catalogues": sorted(UNRESOLVED_CATALOGUES - ids),
+            "independent_cy_north_configured": any(
+                row["scope"] == "CY-NORTH" and row.get("connector") != "iptv-org"
+                for row in sources),
+            "direct_target_scopes": sorted(direct),
+            "diaspora_catalogues_configured": bool(direct & {"world", "SE"}),
+            "live_access_verified": False, "publication_allowed": False,
+            "channel_discovery": False}
+
+
 if __name__ == "__main__":
     main()

@@ -13451,5 +13451,19 @@
     "channel_discovery": false,
     "publication_authorized": false,
     "scheduler_enabled": false
+  },
+  "package_e_source_access_20261211": {
+    "status": "authored_ci_pending",
+    "scope": "offline source access contracts",
+    "open": [
+      "six historical catalogue access failures",
+      "independent CY-NORTH catalogue",
+      "external API authorization",
+      "live pagination acceptance"
+    ],
+    "playlist_modified": false,
+    "channel_discovery": false,
+    "publication_authorized": false,
+    "scheduler_enabled": false
   }
 }

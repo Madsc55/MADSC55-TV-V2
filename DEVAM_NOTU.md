@@ -2195,3 +2195,8 @@ Mevcut gerçek snapshot OWNER negatif kabulü ve izole fixture matrisi korunur; 
 
 ### 2026-12-11 — Toplu Paket D / Birinci bölüm nihai mutabakat (52–54)
 Paket A–C MAIN birleşimleri: #1281, #1282, #1283; repo testleri ile gerçek üretim kabulü ayrı tutulur. İBO kategori fiziksel sayımı, aynı tvg-id farklı normalize URL çakışmaları ve 1000/2000/2500 yapısal kopya readback raporu main-only salt-okunur olarak bağlandı. Üç hedef için bağımsız AV kanıtı bağlama sözleşmesi ve mevcut çevrimdışı regresyonlar eklendi. Gerçek cihaz kategori/görünürlük/önbellek, favori etkileşimi, bağımsız AV ve fiziksel paket import kabulü açık. Önceki A–C harici kabul açıkları kapanmış sayılmaz. Birinci bölüm nihai üretim kabulü tamamlanmadı; tüm üretim kilitleri, playlist, MPTS, arşivler ve EPG değişmez.
+
+
+## 2026-12-11 — Paket E kaynak erişimi (CI ve harici kabul açık)
+
+Hedef/diaspora katalog denetimi genişletildi; API yetki planı, OWNER kilitli ortak sayfalama bağlantısı ve kaynak kaybı hata sınıflandırması eklendi. Çevrimdışı regresyon testleri eklendi; CI henüz doğrulanmadı. Altı tarihsel başarısız katalog ve bağımsız KKTC kataloğu gerçek erişim/bağlantı kabulü açık. Playlist yazımı, yeni kanal keşfi/ekleme, yabancı müdahalesi, EPG, Madde 36 ve saatlik tarama kapalı; MPTS ve arşivler değişmedi. Üretim kabulü verilmedi.
