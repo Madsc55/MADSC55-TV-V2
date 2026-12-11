@@ -29,7 +29,7 @@ class PackageESourceAccessTests(unittest.TestCase):
     def test_configured_coverage_does_not_claim_missing_catalogue(self):
         config = json.loads((Path(__file__).parent / "config/sources.json").read_text())
         result = configured_coverage_plan(config)
-        self.assertEqual(set(result["unresolved_catalogues"]), UNRESOLVED_CATALOGUES)
+        self.assertEqual(set(result["unresolved_catalogues"]) | set(result["missing_historical_catalogues"]), UNRESOLVED_CATALOGUES)
         self.assertEqual(len(result["common_adapter_ids"]), result["configured_catalogues"])
         self.assertTrue({"TR", "AZ", "TM", "KZ", "UZ", "KG"} <= set(result["direct_target_scopes"]))
         self.assertTrue(result["diaspora_catalogues_configured"])

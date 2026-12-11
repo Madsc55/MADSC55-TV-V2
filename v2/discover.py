@@ -192,6 +192,16 @@ def turkish_candidate(entry, scope):
         return True
     return False
 
+def cy_turkish_metadata(entry):
+    """Require explicit Turkish language or Turkish-Cypriot identity; no country fallback."""
+    from v2.owner_metadata_filter import only_target_languages, TURKISH_LANGUAGES
+    language = entry.get("language")
+    if language:
+        return only_target_languages(language, TURKISH_LANGUAGES)
+    fields = " ".join(str(entry.get(k, "")) for k in ("name", "group", "tvg_id"))
+    return bool(re.search(r"(?i)\b(?:KKTC|TRNC|Kıbrıs Türk|Kibris Turk|BRTK)\b", fields))
+
+
 def candidate_language_hint(entry, scope):
     """Report metadata-based language hints, never claim verified audio."""
     fields = " ".join(str(entry.get(k, "")) for k in ("group", "tvg_id", "name"))
@@ -227,6 +237,7 @@ def candidate_pool(source_texts, live_text, scopes, *, blocked=frozenset(), back
     for url, claims in by_url.items():
         target = [(source, entry) for source, entry in claims
                   if turkish_candidate(entry, scopes.get(source, "candidate"))
+                  and (source != "iptv-org-cy-turkish-filtered" or cy_turkish_metadata(entry))
                   and not excluded_claim(entry)]
         if not target:
             continue

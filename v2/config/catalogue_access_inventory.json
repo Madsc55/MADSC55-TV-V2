@@ -267,6 +267,15 @@
       "url": "https://iptv-org.github.io/iptv/countries/kg.m3u",
       "scope": "KG",
       "connector": "iptv-org"
+    },
+    {
+      "id": "iptv-org-cy-turkish-filtered",
+      "kind": "m3u",
+      "url": "https://iptv-org.github.io/iptv/countries/cy.m3u",
+      "scope": "world",
+      "connector": "iptv-org",
+      "label": "Kıbrıs / KKTC Türk Yayıncı Filtreli Katalog",
+      "independent_cy_north": false
     }
   ],
   "providers": [
@@ -666,7 +675,8 @@
         "iptv-org-tm",
         "iptv-org-kz",
         "iptv-org-uz",
-        "iptv-org-kg"
+        "iptv-org-kg",
+        "iptv-org-cy-turkish-filtered"
       ],
       "required_configuration": [],
       "status": "Katalog tanımlı; dış kabul açık",
@@ -718,8 +728,10 @@
   "country_coverage": {
     "CY_NORTH": {
       "scope": "CY-NORTH",
-      "status": "Onaylı bağımsız katalog bekliyor",
-      "live_verified": false
+      "filtered_catalogue": "iptv-org-cy-turkish-filtered",
+      "status": "Harici Kaynak Bekliyor",
+      "live_verified": false,
+      "independent": false
     },
     "TM": {
       "catalogue": "iptv-org-tm",
@@ -740,7 +752,13 @@
   },
   "readonly_catalogue_dispositions": {
     "hayatiptv-tr": "KALICI_404_PASIF",
-    "akan1970-newlisttr": "KALICI_404_PASIF"
+    "akan1970-newlisttr": "KALICI_404_PASIF",
+    "iptv-org-gitlab-tur": "PASSIVE_ALIAS",
+    "iptv-org-gitlab-tr": "PASSIVE_ALIAS"
   },
-  "readonly_disposition_basis": "Repeated HTTP 404 in runs 48648333912 and 48651543815; owner requested administrative suspension, not proof of permanent upstream removal. Inventory preserved."
+  "readonly_disposition_basis": "Repeated HTTP 404 in runs 48648333912 and 48651543815; owner requested administrative suspension, not proof of permanent upstream removal. Inventory preserved.",
+  "catalogue_aliases": {
+    "iptv-org-gitlab-tur": "iptv-org-tur-language",
+    "iptv-org-gitlab-tr": "iptv-org-tr"
+  }
 }

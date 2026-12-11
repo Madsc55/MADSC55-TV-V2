@@ -164,20 +164,6 @@
       "connector": "github-pages"
     },
     {
-      "id": "iptv-org-gitlab-tur",
-      "kind": "m3u",
-      "url": "https://iptv-org.gitlab.io/iptv/languages/tur.m3u",
-      "scope": "TR",
-      "connector": "gitlab-pages"
-    },
-    {
-      "id": "iptv-org-gitlab-tr",
-      "kind": "m3u",
-      "url": "https://iptv-org.gitlab.io/iptv/countries/tr.m3u",
-      "scope": "TR",
-      "connector": "gitlab-pages"
-    },
-    {
       "id": "dearbulut-all-candidates",
       "kind": "m3u",
       "url": "https://dearbulut.github.io/iptv/playlists/index.m3u",
@@ -267,6 +253,15 @@
       "url": "https://iptv-org.github.io/iptv/countries/kg.m3u",
       "scope": "KG",
       "connector": "iptv-org"
+    },
+    {
+      "id": "iptv-org-cy-turkish-filtered",
+      "kind": "m3u",
+      "url": "https://iptv-org.github.io/iptv/countries/cy.m3u",
+      "scope": "world",
+      "connector": "iptv-org",
+      "label": "Kıbrıs / KKTC Türk Yayıncı Filtreli Katalog",
+      "independent_cy_north": false
     }
   ],
   "discovery_groups": [
@@ -333,6 +328,20 @@
       "scope": "TR,CY-NORTH,AZ,TM,KZ,UZ,KG,diaspora-tr",
       "status": "configured_pending_adapter_and_access_validation",
       "metadata_only": true
+    }
+  ],
+  "passive_catalogue_aliases": [
+    {
+      "id": "iptv-org-gitlab-tur",
+      "canonical_id": "iptv-org-tur-language",
+      "status": "PASSIVE_ALIAS",
+      "original_url": "https://iptv-org.gitlab.io/iptv/languages/tur.m3u"
+    },
+    {
+      "id": "iptv-org-gitlab-tr",
+      "canonical_id": "iptv-org-tr",
+      "status": "PASSIVE_ALIAS",
+      "original_url": "https://iptv-org.gitlab.io/iptv/countries/tr.m3u"
     }
   ]
 }

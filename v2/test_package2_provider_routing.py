@@ -214,8 +214,15 @@ class ProviderRoutingTests(unittest.TestCase):
         config=Path(__file__).parent/"config"
         inventory=json.loads((config/"catalogue_access_inventory.json").read_text())
         sources=json.loads((config/"sources.json").read_text())["sources"]
-        self.assertEqual(inventory["catalogues"],sources)
-        self.assertEqual(len(validate_sources(sources)),38)
+        aliases = inventory["catalogue_aliases"]
+        self.assertEqual(aliases, {"iptv-org-gitlab-tur":"iptv-org-tur-language", "iptv-org-gitlab-tr":"iptv-org-tr"})
+        self.assertEqual([r for r in inventory["catalogues"] if r["id"] not in aliases], sources)
+        self.assertEqual(len(validate_sources(sources)),37)
+        self.assertEqual(len(inventory["catalogues"]),39)
+        for alias, canonical in aliases.items():
+            self.assertEqual(inventory["readonly_catalogue_dispositions"][alias], "PASSIVE_ALIAS")
+            self.assertIn(canonical, {r["id"] for r in sources})
+            self.assertNotIn(alias, {r["id"] for r in sources})
         from v2.paket4_sources import PUBLIC_LIST_DOCUMENTS
         for country in ('tm','kz','uz','kg'):
             row=next(x for x in sources if x['id']=='iptv-org-'+country)
@@ -227,7 +234,7 @@ class ProviderRoutingTests(unittest.TestCase):
         self.assertFalse(inventory["external_acceptance"])
         runtime=reviewed_provider_inventory(sources,{}, {})
         for provider,row in rows.items():
-            self.assertEqual(row["catalogues"],runtime[provider]["catalogues"])
+            self.assertEqual([i for i in row["catalogues"] if i not in aliases],runtime[provider]["catalogues"])
             self.assertFalse(row["live_verified"])
             self.assertFalse(runtime[provider]["publication_allowed"])
             if runtime[provider]["required_keys"]:
@@ -289,13 +296,17 @@ class ProviderRoutingTests(unittest.TestCase):
         from pathlib import Path
         from v2.discover import candidate_pool
         sources=json.loads((Path(__file__).parent/"config/sources.json").read_text())["sources"]
-        self.assertEqual(len(sources),38)
+        self.assertEqual(len(sources),37)
+        cy = next(r for r in sources if r["id"] == "iptv-org-cy-turkish-filtered")
+        self.assertEqual(cy["url"], "https://iptv-org.github.io/iptv/countries/cy.m3u")
+        self.assertEqual(cy["scope"], "world")
+        self.assertFalse(cy["independent_cy_north"])
         scopes={s["id"]:s["scope"] for s in sources}
         def row(name,country,lang,path,extra=""):
             return '#EXTINF:-1 tvg-country="'+country+'" tvg-language="'+lang+'" '+extra+','+name+'\nhttps://example.invalid/'+path+'\n'
         text="#EXTM3U\n"+row("Fixture KKTC TV","CY","tur","north")+row("Foreign TV","CY","ell","south")+row("Unknown TV","CY","","unknown")+row("Fixture KKTC Radyo","CY","tur","radio")+row("Fixture KKTC TV","CY","tur","encrypted",'drm="true"')
         live="#EXTM3U\n"
-        for source in ("iptv-org","iptv-org-tur-language"):
+        for source in ("iptv-org","iptv-org-tur-language","iptv-org-cy-turkish-filtered"):
             pool,_=candidate_pool([(source,text)],live,scopes,blocked=set(),backup_text=live)
             self.assertEqual([x["url"] for x in pool],["https://example.invalid/north"])
 
