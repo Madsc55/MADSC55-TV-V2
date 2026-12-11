@@ -57,10 +57,10 @@ PUBLIC_DIAGNOSTICS = {
     "searxng": ("https://searx.space/data/instances.json", "instance_directory"),
 }
 
-def public_diagnostic(provider):
+def public_diagnostic(provider, *, reader=None):
     url,kind=PUBLIC_DIAGNOSTICS[provider]
     observation={}
-    mime,body=read_fixture(url,max_bytes=2_000_000,observation=observation)
+    mime,body=(reader or read_fixture)(url,max_bytes=2_000_000,observation=observation)
     if kind=="html":
         if mime!="text/html" or b"<title" not in body.lower():
             raise ValueError("Expected public HTML")
@@ -68,6 +68,8 @@ def public_diagnostic(provider):
     if mime!="application/json" and not mime.endswith("+json"):
         raise ValueError("Expected JSON metadata")
     doc=json.loads(body)
+    if not isinstance(doc, dict):
+        raise ValueError("Expected public metadata object")
     if kind=="forge_version":
         from v2.source_metadata_adapters import forge_version
         forge_version(doc,provider)
