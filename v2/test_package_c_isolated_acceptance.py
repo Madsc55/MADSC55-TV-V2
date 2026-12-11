@@ -4,6 +4,25 @@ from v2.package_c_isolated_acceptance import logo_receipt,attempt,main,restore_d
 class PackageCIsolatedTests(unittest.TestCase):
     def test_bad_image_never_accepted(self):
         self.assertEqual(logo_receipt({"logo_url":"https://example.invalid/logo.png","logo_sha256":"a"*64},Mock(return_value=b"not an image"))["status"],"UNVERIFIED_IMAGE")
+    def test_pinned_palette_png_can_be_read_without_widening_publication_validation(self):
+        from hashlib import sha256
+        from io import BytesIO
+        from PIL import Image
+        from v2.package4_owner_metadata import verify_logo_image
+
+        output = BytesIO()
+        Image.new("P", (2, 2)).save(output, format="PNG")
+        data = output.getvalue()
+        with self.assertRaisesRegex(ValueError, "Unsupported PNG encoding"):
+            verify_logo_image(data)
+        digest = sha256(data).hexdigest()
+        entry = {"logo_url": "https://example.invalid/logo.png", "logo_sha256": digest}
+        self.assertEqual(logo_receipt(entry, Mock(return_value=data)), {
+            "status": "CURRENT_IMAGE_DIGEST_MATCH", "observed_sha256": digest,
+        })
+        entry["logo_sha256"] = "0" * 64
+        self.assertEqual(logo_receipt(entry, Mock(return_value=data))["status"], "UNVERIFIED_IMAGE")
+
     def test_error_redaction(self):
         def fail():
             raise ValueError("private secret")

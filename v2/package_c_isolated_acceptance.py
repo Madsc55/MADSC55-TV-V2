@@ -20,12 +20,36 @@ ROOT=Path(__file__).resolve().parents[1]
 def sha(data):
     return hashlib.sha256(data).hexdigest()
 
+def verify_registered_png(data):
+    """Decode a hash-matched PNG for read-only evidence, including palette PNGs."""
+    from io import BytesIO
+    from PIL import Image
+
+    if not 0 < len(data) <= 2_000_000 or not data.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise ValueError("Invalid registered PNG")
+    with Image.open(BytesIO(data), formats=["PNG"]) as image:
+        if not (1 <= image.width <= 4096 and 1 <= image.height <= 4096) or image.n_frames != 1:
+            raise ValueError("Unsupported registered PNG dimensions or frames")
+        image.verify()
+    with Image.open(BytesIO(data), formats=["PNG"]) as image:
+        image.load()
+
+
 def logo_receipt(entry, reader=pinned_logo_reader):
     # Only preapproved registry assets; no discovery or stream requests.
     try:
         data=reader(entry["logo_url"],2_000_000,8)
-        verify_logo_image(data)
-        return {"status":"CURRENT_IMAGE_DIGEST_MATCH" if sha(data)==entry["logo_sha256"] else "IMAGE_CHANGED_REVIEW_REQUIRED"}
+        observed = sha(data)
+        try:
+            verify_logo_image(data)
+        except ValueError:
+            if observed != entry["logo_sha256"]:
+                raise
+            verify_registered_png(data)
+        return {
+            "status": "CURRENT_IMAGE_DIGEST_MATCH" if observed == entry["logo_sha256"] else "IMAGE_CHANGED_REVIEW_REQUIRED",
+            "observed_sha256": observed,
+        }
     except Exception:
         return {"status":"UNVERIFIED_IMAGE"}
     
@@ -105,10 +129,15 @@ def main():
     assets={(r["logo_url"],r["logo_sha256"]):r for r in entries}
     with ThreadPoolExecutor(max_workers=2) as pool:
         results=list(pool.map(logo_receipt,assets.values()))
+    asset_evidence = [
+        {"asset_url_sha256": sha(url.encode()), "registered_sha256": expected, **result}
+        for (url, expected), result in zip(assets, results, strict=True)
+    ]
     publisher_assets={(r["publisher_page"],r["logo_url"]):r for r in entries}
     with ThreadPoolExecutor(max_workers=2) as pool:
         links=list(pool.map(publisher_logo_link_receipt,publisher_assets.values()))
     report["item44"]={"publisher_asset_pairs":len(links),"publisher_logo_links_observed":sum(r["publisher_logo_link_observed"] for r in links),"registered_unique_assets":len(assets),"current_digest_matches":sum(r["status"]=="CURRENT_IMAGE_DIGEST_MATCH" for r in results),"changed_assets":sum(r["status"]=="IMAGE_CHANGED_REVIEW_REQUIRED" for r in results),"unverified_assets":sum(r["status"]=="UNVERIFIED_IMAGE" for r in results),"independent_publisher_identity_reverified":False}
+    report["item44"]["asset_evidence"] = asset_evidence
     (Path(os.environ["RUNNER_TEMP"])/"package-c-acceptance.json").write_text(json.dumps(report,indent=2))
 if __name__=="__main__":
     main()

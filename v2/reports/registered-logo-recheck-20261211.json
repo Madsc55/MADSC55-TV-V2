@@ -1,0 +1,395 @@
+{
+  "scope": "REGISTERED_LOGO_DIGEST_RECHECK_ONLY",
+  "registry_sha256": "2f511579b870bfbdd090d33de580e8fc68892cc27f654713e58ad9d3a9b83f10",
+  "transport": "CONFIGURED_HTTPS_PROXY",
+  "playlist_modified": false,
+  "independent_publisher_identity_reverified": false,
+  "counts": {
+    "CURRENT_IMAGE_DIGEST_MATCH": 31,
+    "UNVERIFIED_IMAGE": 19
+  },
+  "results": [
+    {
+      "name": "SDM TV",
+      "registered_logo_sha256": "531de687dfb30b94cee2f321eebc5d4badf11e6fb883232e60b1368966a2defe",
+      "status": "CURRENT_IMAGE_DIGEST_MATCH",
+      "http_status": 200
+    },
+    {
+      "name": "TRT 2",
+      "registered_logo_sha256": "fedefaca6a01cde1e3f356ab36f9787d7dee201760307635311468b91c67ea03",
+      "status": "CURRENT_IMAGE_DIGEST_MATCH",
+      "http_status": 200
+    },
+    {
+      "name": "TRT AVAZ",
+      "registered_logo_sha256": "d97c0a9f69124cc04103a6daecfbcb6f1da30e760f3f156a5c6df6533003eb3a",
+      "status": "CURRENT_IMAGE_DIGEST_MATCH",
+      "http_status": 200
+    },
+    {
+      "name": "TRT GENC",
+      "registered_logo_sha256": "c0fbdec596ae69578a64128b62531d8f8c56ae98ea42744632e545831d1b5757",
+      "status": "CURRENT_IMAGE_DIGEST_MATCH",
+      "http_status": 200
+    },
+    {
+      "name": "TRT SPOR (720P)",
+      "registered_logo_sha256": "1e5d8afd21f8273ecd1008ef93fc2de1757f37659035a78286e8365ba0efb21d",
+      "status": "CURRENT_IMAGE_DIGEST_MATCH",
+      "http_status": 200
+    },
+    {
+      "name": "TRT SPOR YILDIZ YENI YEDEK ADAY",
+      "registered_logo_sha256": "fb4adafd602a90745e2c7cee15c9585994b7cb957c5c2b5ac90f0beff568af58",
+      "status": "CURRENT_IMAGE_DIGEST_MATCH",
+      "http_status": 200
+    },
+    {
+      "name": "TRT TÜRK",
+      "registered_logo_sha256": "5e1cfb27ed21cc62786168defd10a3fe431763fa0e7ad3abc098358e5f4f5f72",
+      "status": "CURRENT_IMAGE_DIGEST_MATCH",
+      "http_status": 200
+    },
+    {
+      "name": "BURSA AS TV (720P) [GEO-BLOCKED]",
+      "registered_logo_sha256": "6f1a48c72e955095b1a330c579be34db8b877356b76eaff7814db9716509ed21",
+      "status": "CURRENT_IMAGE_DIGEST_MATCH",
+      "http_status": 200
+    },
+    {
+      "name": "LALEGUL TV",
+      "registered_logo_sha256": "76ba50b72d84b48158b18d8d7f24bd0c3a3c272695b46ca881b297f0a5ea0721",
+      "status": "CURRENT_IMAGE_DIGEST_MATCH",
+      "http_status": 200
+    },
+    {
+      "name": "TV 8 (1080P) [NOT 24/7]",
+      "registered_logo_sha256": "e768f978f20530e47789f975e8bb89feced4951f7ebf2193fde0c32612a425c7",
+      "status": "CURRENT_IMAGE_DIGEST_MATCH",
+      "http_status": 200
+    },
+    {
+      "name": "Jambyl (360p)",
+      "registered_logo_sha256": "9200125199c67e0e0a9a387e5e6ca51aaa6cb32eea4ac945a20c5970a089a735",
+      "status": "UNVERIFIED_IMAGE",
+      "http_status": 200,
+      "followup": {
+        "status": "PINNED_RASTER_DECODE_OK",
+        "content_type": "image/png"
+      }
+    },
+    {
+      "name": "Sport+ Qazaqstan (1080p)",
+      "registered_logo_sha256": "53e048b736fea9a887179cae9a4dbab79e730ff7a69cbbefef17736ff5150674",
+      "status": "CURRENT_IMAGE_DIGEST_MATCH",
+      "http_status": 200
+    },
+    {
+      "name": "Cheksiz TV",
+      "registered_logo_sha256": "3e0d366c03c4904fccaa1b17441feeacc5a171e5b1afcc2e644948a22c26490b",
+      "status": "UNVERIFIED_IMAGE",
+      "http_status": 200,
+      "followup": {
+        "status": "PINNED_BYTES_FORMAT_UNVERIFIED",
+        "content_type": "image/svg+xml"
+      }
+    },
+    {
+      "name": "Semei (1080p)",
+      "registered_logo_sha256": "baca311fae559fb474f1993408f15b24ee2f900b7a3aa71f111c7ecf3aa988bc",
+      "status": "UNVERIFIED_IMAGE",
+      "http_status": 200,
+      "followup": {
+        "status": "PINNED_RASTER_DECODE_OK",
+        "content_type": "image/png"
+      }
+    },
+    {
+      "name": "DIYANET TV",
+      "registered_logo_sha256": "420b8769ff21deecc195828a7df129d49f95f8ef8602b9cd326cfe75849061ee",
+      "status": "CURRENT_IMAGE_DIGEST_MATCH",
+      "http_status": 200
+    },
+    {
+      "name": "DMAX",
+      "registered_logo_sha256": "44c74d6ecd74e8bff640b7dd402835c3d211fe5ddc5d7399f9b43f24a3012db1",
+      "status": "UNVERIFIED_IMAGE",
+      "http_status": 200,
+      "followup": {
+        "status": "PINNED_BYTES_FORMAT_UNVERIFIED",
+        "content_type": "image/svg+xml"
+      }
+    },
+    {
+      "name": "SÖZCÜ TV YOUTUBE",
+      "registered_logo_sha256": "bbfa8861b06a9d4cb36693fda8b558086c65733338b8bcdd262ab2001bc40840",
+      "status": "CURRENT_IMAGE_DIGEST_MATCH",
+      "http_status": 200
+    },
+    {
+      "name": "Ictimai TV",
+      "registered_logo_sha256": "818cf2326a9c6e24693c80958c202eb1b7a966cb862bad945adf4beef002879a",
+      "status": "CURRENT_IMAGE_DIGEST_MATCH",
+      "http_status": 200
+    },
+    {
+      "name": "BIZ Cinema (720p) [TEST]",
+      "registered_logo_sha256": "a18bd0f2840fa22f52fe61a98e585118f4345d1b166e87de7af824d9f60bc65f",
+      "status": "CURRENT_IMAGE_DIGEST_MATCH",
+      "http_status": 200
+    },
+    {
+      "name": "BIZ TV (720p) [TEST]",
+      "registered_logo_sha256": "4789ccd8e03e045676276e2d37ed4fda6fac9f4b786a266a6bf19b5f72b6c37e",
+      "status": "CURRENT_IMAGE_DIGEST_MATCH",
+      "http_status": 200
+    },
+    {
+      "name": "24 TV HD",
+      "registered_logo_sha256": "cb417a306050c679a47244afdd43bf0df236b0df0a3f08b2baff1e512cb63c87",
+      "status": "CURRENT_IMAGE_DIGEST_MATCH",
+      "http_status": 200
+    },
+    {
+      "name": "ÇİFTÇİ TV",
+      "registered_logo_sha256": "6b7d4f67997ac2c990c365b1274688f91b4ebeaa5f31ac44ff2799ab08f588cd",
+      "status": "UNVERIFIED_IMAGE",
+      "http_status": 200,
+      "followup": {
+        "status": "PINNED_BYTES_FORMAT_UNVERIFIED",
+        "content_type": "image/svg+xml"
+      }
+    },
+    {
+      "name": "DOST TV",
+      "registered_logo_sha256": "750551b55047b796b9abc2022e0d5b1b0fd9b5924b9347805271187f66b098d0",
+      "status": "CURRENT_IMAGE_DIGEST_MATCH",
+      "http_status": 200
+    },
+    {
+      "name": "ILKE TV",
+      "registered_logo_sha256": "8d74c2b4e8403ea6446d5bd77652040cea827f1eebf93524dace0fee5b3fd7bd",
+      "status": "CURRENT_IMAGE_DIGEST_MATCH",
+      "http_status": 200
+    },
+    {
+      "name": "KANAL B",
+      "registered_logo_sha256": "a1b547239d37b250cdfaca4142d780cf06bd526f7cd11556898197734a3928c6",
+      "status": "CURRENT_IMAGE_DIGEST_MATCH",
+      "http_status": 200
+    },
+    {
+      "name": "MELTEM TV",
+      "registered_logo_sha256": "7f99a0aec9a62b0dfb524a5b3ac63321256908d86d58ffe11db7f25d9717f3be",
+      "status": "CURRENT_IMAGE_DIGEST_MATCH",
+      "http_status": 200
+    },
+    {
+      "name": "NR 1 TURK",
+      "registered_logo_sha256": "06360cba41a8f79add5b27bc03f8e53a8ab6e5fe3446cbdfae1abb88dfc16343",
+      "status": "CURRENT_IMAGE_DIGEST_MATCH",
+      "http_status": 200
+    },
+    {
+      "name": "NUMBER 1 TV (720P)",
+      "registered_logo_sha256": "56fd73f4f7d9c990a19369f94083e113e2fe0a423545f9c2c9adb4b70af5b12a",
+      "status": "CURRENT_IMAGE_DIGEST_MATCH",
+      "http_status": 200
+    },
+    {
+      "name": "SEMERKAND TV",
+      "registered_logo_sha256": "e1dd997be0d7fa6e6c0e4e9dd1cabf7e18d0bba68d9629de2cfe87da32738503",
+      "status": "UNVERIFIED_IMAGE",
+      "http_status": 200,
+      "followup": {
+        "status": "BYTES_CHANGED",
+        "observed_sha256": "d89f832c6bdfb617383644deffc321ea8a79af1c7af504d5487bf20421eb4e2f",
+        "content_type": "text/html"
+      }
+    },
+    {
+      "name": "YOL TV",
+      "registered_logo_sha256": "63451db5c103aaa6d40024d81aa11b2b452bfeb3430a3331c9a53df437775c89",
+      "status": "CURRENT_IMAGE_DIGEST_MATCH",
+      "http_status": 200
+    },
+    {
+      "name": "24 TV",
+      "registered_logo_sha256": "2314d82845b7467d82568a5050291006c2a0082d7907a2cf2d4eb8e79ab8a146",
+      "status": "UNVERIFIED_IMAGE",
+      "http_status": 200,
+      "followup": {
+        "status": "PINNED_RASTER_DECODE_OK",
+        "content_type": "image/png"
+      }
+    },
+    {
+      "name": "EURO D",
+      "registered_logo_sha256": "8417b01da255b49dbeebb4b91c9242bcff9d37ad4f4e4bc98a246942252054db",
+      "status": "CURRENT_IMAGE_DIGEST_MATCH",
+      "http_status": 200
+    },
+    {
+      "name": "EUROSTAR",
+      "registered_logo_sha256": "22493eadfb74ca9aca8e218ef876a4ce17086fc37ec36d64a555c8affec3ca58",
+      "status": "CURRENT_IMAGE_DIGEST_MATCH",
+      "http_status": 200
+    },
+    {
+      "name": "HT SPOR",
+      "registered_logo_sha256": "57784e12bdddfe7b44b7029dbc18e04942c7effa8f0e00be46f3897dd4422590",
+      "status": "CURRENT_IMAGE_DIGEST_MATCH",
+      "http_status": 200
+    },
+    {
+      "name": "SPORTS TV (720P) [GEO-BLOCKED]",
+      "registered_logo_sha256": "a0676ffe692cea7455360630d5571d0cb063c93edd6b0cbe36a99f3c63ec019c",
+      "status": "CURRENT_IMAGE_DIGEST_MATCH",
+      "http_status": 200
+    },
+    {
+      "name": "TLC YENI YEDEK ADAY",
+      "registered_logo_sha256": "cc381081ace166d5aec054245657bbfb85ef2246c2ba907c9b0d519c46113d64",
+      "status": "CURRENT_IMAGE_DIGEST_MATCH",
+      "http_status": 200
+    },
+    {
+      "name": "TV DEN",
+      "registered_logo_sha256": "7d377ce9bb36ac001e1a20acdfed06e5add108a4991b30ec5d31e41289c7a9ff",
+      "status": "CURRENT_IMAGE_DIGEST_MATCH",
+      "http_status": 200
+    },
+    {
+      "name": "TV4",
+      "registered_logo_sha256": "39e171555dc3d7fcc125b08cc2c428bcb64388bf080a1cba754e93aefc845682",
+      "status": "CURRENT_IMAGE_DIGEST_MATCH",
+      "http_status": 200
+    },
+    {
+      "name": "Aqjaiyq (576p)",
+      "registered_logo_sha256": "73e304fd2fc9333b33d1ba7a6dca5de09e46620833256a02450077a5a9524451",
+      "status": "UNVERIFIED_IMAGE",
+      "http_status": 200,
+      "followup": {
+        "status": "PINNED_RASTER_DECODE_OK",
+        "content_type": "image/png"
+      }
+    },
+    {
+      "name": "Aqtobe (576p)",
+      "registered_logo_sha256": "7d5d7577fc9be7a05aa34c2692440bf08a9c7b3076de066cbb50f914556893fd",
+      "status": "UNVERIFIED_IMAGE",
+      "http_status": 200,
+      "followup": {
+        "status": "PINNED_RASTER_DECODE_OK",
+        "content_type": "image/png"
+      }
+    },
+    {
+      "name": "Atyray (720p)",
+      "registered_logo_sha256": "c541ab1313592566b5c633a82f7c19b97a6284faa6fc351ba30fa6cd8a3f543d",
+      "status": "UNVERIFIED_IMAGE",
+      "http_status": 200,
+      "followup": {
+        "status": "PINNED_RASTER_DECODE_OK",
+        "content_type": "image/png"
+      }
+    },
+    {
+      "name": "Ertis (1080p)",
+      "registered_logo_sha256": "bc8ae9bca4848c0ce849d79a26337c15e3ada3258306ceaaf38378ab388e44e8",
+      "status": "UNVERIFIED_IMAGE",
+      "http_status": 200,
+      "followup": {
+        "status": "PINNED_RASTER_DECODE_OK",
+        "content_type": "image/png"
+      }
+    },
+    {
+      "name": "Kokshe (720p)",
+      "registered_logo_sha256": "f067f374678fbcd67cb67012a2d7701337f638182dcd67e91c886cd4c2183043",
+      "status": "UNVERIFIED_IMAGE",
+      "http_status": 200,
+      "followup": {
+        "status": "PINNED_RASTER_DECODE_OK",
+        "content_type": "image/png"
+      }
+    },
+    {
+      "name": "Qostanai (576p)",
+      "registered_logo_sha256": "2a1374b0a0fffd4575633dffb5e36162af1fe03f04cac5eb8777d9fc0b7ba5a3",
+      "status": "UNVERIFIED_IMAGE",
+      "http_status": 200,
+      "followup": {
+        "status": "PINNED_RASTER_DECODE_OK",
+        "content_type": "image/png"
+      }
+    },
+    {
+      "name": "Qyzyljar (720p)",
+      "registered_logo_sha256": "9561ee8a8ee9ccfe49186361569a52234edeba30b2f2a673ef5c8b026b7a910c",
+      "status": "UNVERIFIED_IMAGE",
+      "http_status": 200,
+      "followup": {
+        "status": "PINNED_RASTER_DECODE_OK",
+        "content_type": "image/png"
+      }
+    },
+    {
+      "name": "Saryarqa (720p)",
+      "registered_logo_sha256": "91a7e11c5d3848dbd448c93ade603d7e95c10ce01c41436bb2335c5d270e2af0",
+      "status": "UNVERIFIED_IMAGE",
+      "http_status": 200,
+      "followup": {
+        "status": "PINNED_RASTER_DECODE_OK",
+        "content_type": "image/png"
+      }
+    },
+    {
+      "name": "Qyzylorda (720p)",
+      "registered_logo_sha256": "be52dd7fa4fa8fb035e588fa557128bc10ce9c6b653ef6eaaacbcbc967c03abf",
+      "status": "UNVERIFIED_IMAGE",
+      "http_status": 200,
+      "followup": {
+        "status": "PINNED_RASTER_DECODE_OK",
+        "content_type": "image/png"
+      }
+    },
+    {
+      "name": "Ontustik (360p)",
+      "registered_logo_sha256": "e41bebda527a470172d296207b17f02a479c96985bccbe5fa953d6c3fca8ace2",
+      "status": "UNVERIFIED_IMAGE",
+      "http_status": 200,
+      "followup": {
+        "status": "PINNED_RASTER_DECODE_OK",
+        "content_type": "image/png"
+      }
+    },
+    {
+      "name": "TV 41 (720P) [NOT 24/7]",
+      "registered_logo_sha256": "37506db7d0c94a566a6fe6210ded0652212d76e7076b292630279b603e0544c7",
+      "status": "UNVERIFIED_IMAGE",
+      "http_status": 200,
+      "followup": {
+        "status": "PINNED_RASTER_DECODE_OK",
+        "content_type": "image/png"
+      }
+    },
+    {
+      "name": "Astana TV (576p)",
+      "registered_logo_sha256": "49a7d91dcbdf763af3901aa2e90b5fe8ee9c850f6f7c2fdf556646559d2c50bb",
+      "status": "UNVERIFIED_IMAGE",
+      "http_status": 200,
+      "followup": {
+        "status": "PINNED_RASTER_DECODE_OK",
+        "content_type": "image/png"
+      }
+    }
+  ],
+  "followup_counts": {
+    "PINNED_RASTER_DECODE_OK": 15,
+    "PINNED_BYTES_FORMAT_UNVERIFIED": 3,
+    "BYTES_CHANGED": 1
+  }
+}
