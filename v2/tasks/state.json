@@ -13562,5 +13562,90 @@
     "channel_discovery": false,
     "playlist_modified": false,
     "publication_authorized": false
+  },
+  "package_e_main_terminal_receipt_20261211": {
+    "head": "be9c139255779c5c56037c259833b2d6ef5e7532",
+    "run_id": 48756141670,
+    "artifact_id": 16505927325,
+    "artifact_sha256": "472dee420b4bf8a7e42e4546d555ea8b90b507804a08bdcf0ad9ce14bb5395f4",
+    "status": "partial_live_acceptance",
+    "closed_items": [
+      1,
+      2,
+      3,
+      6
+    ],
+    "open_items": [
+      4,
+      5
+    ],
+    "independent_cy_north_verified": false,
+    "api": {
+      "github": "REPOSITORY_METADATA_ACCESS_VERIFIED",
+      "gist": "PUBLIC_ENDPOINT_VERIFIED",
+      "gitlab": "ACCESS_VERIFIED",
+      "codeberg": "PUBLIC_ENDPOINT_VERIFIED",
+      "brave": "MISSING_CONFIGURATION",
+      "google": "MISSING_CONFIGURATION",
+      "youtube": "MISSING_CONFIGURATION"
+    },
+    "missing_credentials": [
+      "BRAVE_SEARCH_API_KEY",
+      "GOOGLE_CUSTOM_SEARCH_API_KEY",
+      "GOOGLE_CUSTOM_SEARCH_ENGINE_ID",
+      "YOUTUBE_DATA_API_KEY"
+    ],
+    "codeberg_token_present": false,
+    "pagination": [
+      {
+        "provider": "github",
+        "pages": 20,
+        "rows_observed": 1000,
+        "status": "NEUTRAL_PAGES_PARTIAL",
+        "terminal_evidence": "MISSING_OR_TRUNCATED_CONTINUATION",
+        "continuation_verified": true,
+        "full_coverage_verified": false
+      },
+      {
+        "provider": "gitlab",
+        "pages": 1,
+        "rows_observed": 50,
+        "status": "UNVERIFIED_RESPONSE",
+        "terminal_evidence": "INVALID_RESPONSE",
+        "continuation_verified": false,
+        "full_coverage_verified": false
+      },
+      {
+        "provider": "codeberg",
+        "pages": 0,
+        "rows_observed": 0,
+        "status": "HTTP_429",
+        "terminal_evidence": "HTTP_FAILURE",
+        "full_coverage_verified": false
+      },
+      {
+        "provider": "brave-search",
+        "pages": 0,
+        "rows_observed": 0,
+        "status": "MISSING_CONFIGURATION",
+        "terminal_evidence": null,
+        "full_coverage_verified": false
+      },
+      {
+        "provider": "google-custom-search",
+        "pages": 0,
+        "rows_observed": 0,
+        "status": "MISSING_CONFIGURATION",
+        "terminal_evidence": null,
+        "full_coverage_verified": false
+      }
+    ],
+    "youtube_pagination_reported": false,
+    "api_acceptance_verified": false,
+    "pagination_acceptance_verified": false,
+    "playlist_modified": false,
+    "channel_discovery": false,
+    "publication_authorized": false,
+    "scheduler_enabled": false
   }
 }
