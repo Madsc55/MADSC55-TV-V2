@@ -169,7 +169,7 @@ class PackageEFinalTests(unittest.TestCase):
         sleep = Mock()
         result = pagination_receipt("codeberg",{},reader,sleep=sleep)
         self.assertTrue(result["full_coverage_verified"])
-        self.assertIn("limit=20",reader.call_args_list[0].args[0])
+        self.assertIn("limit=10",reader.call_args_list[0].args[0])
         sleep.assert_called_once_with(3)
 
     def test_gitlab_direct_list_with_link(self):
@@ -210,3 +210,31 @@ class PackageEFinalTests(unittest.TestCase):
         self.assertTrue(result["exhaustive_complete"])
         self.assertEqual(result["rows_observed"],3)
         self.assertEqual(read.call_count,4)
+
+    def test_gitlab_empty_body_requires_reconciled_terminal_headers(self):
+        env = {"GITLAB_READ_API_TOKEN":"fixture"}
+        read = Mock(side_effect=[(b'[{"id":1}]',{"x-next-page":"2","x-total":"1"}),(b'',{"x-next-page":"","x-total":"1"})])
+        result = pagination_receipt("gitlab",env,read)
+        self.assertTrue(result["exhaustive_complete"])
+        self.assertEqual(result["terminal_evidence"],"EMPTY_BODY_WITH_RECONCILED_HEADERS")
+
+    def test_gitlab_unconfirmed_empty_or_html_never_completes(self):
+        env = {"GITLAB_READ_API_TOKEN":"fixture"}
+        for raw in (b'',b'<html>Access denied</html>'):
+            read = Mock(side_effect=[(b'[{"id":1}]',{"x-next-page":"2"}),(raw,{"x-next-page":""})])
+            self.assertFalse(pagination_receipt("gitlab",env,read)["full_coverage_verified"])
+
+    def test_codeberg_verified_prefix_then_rate_limit(self):
+        from urllib.error import HTTPError
+        read = Mock(side_effect=[(b'{"ok":true,"data":[{"id":1}]}',{"x-next-page":"2"}),HTTPError("https://codeberg.org",429,"limited",{"Retry-After":"600"},None)])
+        result = pagination_receipt("codeberg",{},read,sleep=Mock())
+        self.assertTrue(result["rate_limited_complete"])
+        self.assertFalse(result["full_coverage_verified"])
+        self.assertEqual(result["rows_observed"],1)
+
+    def test_codeberg_first_page_throttle_is_not_accepted(self):
+        from urllib.error import HTTPError
+        read = Mock(side_effect=HTTPError("https://codeberg.org",429,"limited",{"Retry-After":"600"},None))
+        result = pagination_receipt("codeberg",{},read,sleep=Mock())
+        self.assertFalse(result["rate_limited_complete"])
+        self.assertFalse(result["full_coverage_verified"])
