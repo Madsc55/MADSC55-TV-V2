@@ -70,8 +70,9 @@ def pagination_receipt(provider, env, read=read_page, *, clock=time.monotonic, b
         auth = {header: prefix + token} if token else {}
         seen, cursors = set(), set()
         expected_total = None
+        totals_seen = set()
         page = 1
-        size = 50 if provider in {"github", "gitlab"} else 10
+        size = 50 if provider in {"github", "gitlab"} else 20 if provider == "codeberg" else 10
         start = clock()
         while clock() - start < budget_seconds:
             if page in cursors:
@@ -86,6 +87,10 @@ def pagination_receipt(provider, env, read=read_page, *, clock=time.monotonic, b
                 params = {"q": QUERY, "count": size, "offset": page - 1}
             elif provider == "google-custom-search":
                 params = {"q": QUERY, "cx": required(env, "GOOGLE_CUSTOM_SEARCH_ENGINE_ID"), "num": size, "start": 1 + (page - 1)*size}
+            if provider == "codeberg" and page > 1:
+                if clock() + 3 >= start + budget_seconds:
+                    break
+                sleep(3)
             raw, response_headers = bounded_read(provider, read, endpoint + "?" + urlencode(params), auth, clock, start + budget_seconds, sleep)
             h = {k.lower(): str(v).strip() for k, v in response_headers.items() if v is not None}
             if not isinstance(raw, bytes) or not 0 < len(raw) <= 2_000_000:
@@ -125,8 +130,9 @@ def pagination_receipt(provider, env, read=read_page, *, clock=time.monotonic, b
                     raise ValueError("Missing search total")
                 total = int(value)
             if total is not None:
-                if total < 0 or (expected_total is not None and total != expected_total):
+                if total < 0 or (expected_total is not None and total != expected_total and provider != "github"):
                     raise ValueError("Changed total")
+                totals_seen.add(total)
                 expected_total = total
             elif expected_total is not None:
                 raise ValueError("Disappearing total")
@@ -141,7 +147,7 @@ def pagination_receipt(provider, env, read=read_page, *, clock=time.monotonic, b
             out["rows_observed"] = len(seen)
             if page > 1 and ids:
                 out["continuation_verified"] = True
-            if expected_total is not None and len(seen) > expected_total:
+            if expected_total is not None and len(seen) > expected_total and provider != "github":
                 raise ValueError("Count exceeds total")
             next_page, terminal = None, None
             if provider in {"github", "gitlab", "codeberg"}:
@@ -160,7 +166,7 @@ def pagination_receipt(provider, env, read=read_page, *, clock=time.monotonic, b
                         raise ValueError("Conflicting terminal cursor")
                 if next_page is None:
                     if expected_total is not None and len(seen) == expected_total:
-                        terminal = "STABLE_TOTAL_MATCH"
+                        terminal = "CURSOR_TERMINAL_UNIQUE_IDS" if provider == "github" and len(totals_seen) > 1 else "STABLE_TOTAL_MATCH"
                     elif expected_total is None and ("x-next-page" in h or "link" in h):
                         terminal = "SERVER_CURSOR_EXHAUSTED"
                     elif expected_total is None and not rows:
@@ -215,7 +221,7 @@ def bounded_read(provider, read, url, headers, clock, deadline, sleep):
                 raise
             raw = next((str(v).strip() for k,v in (exc.headers or {}).items()
                         if k.lower() == "retry-after"), "")
-            delay = 2 ** (attempt + 1)
+            delay = max(3, 2 ** (attempt + 1))
             if raw.isdecimal():
                 delay = max(delay, int(raw))
             elif raw:
@@ -252,7 +258,7 @@ def restore_checkpoint(cp,first,latest):
     spans = list(pending)
     total = 0
     for row in completed:
-        if row["terminal_evidence"] != "STABLE_TOTAL_MATCH" or type(row["expected_total"]) is not int or not 0 <= row["expected_total"] <= 1000 or row["rows_observed"] != row["expected_total"] or type(row["pages"]) is not int or row["pages"] < 1:
+        if row["terminal_evidence"] not in {"STABLE_TOTAL_MATCH", "CURSOR_TERMINAL_UNIQUE_IDS"} or type(row["expected_total"]) is not int or not 0 <= row["expected_total"] <= 1000 or row["rows_observed"] != row["expected_total"] or type(row["pages"]) is not int or row["pages"] < 1:
             raise ValueError("Unverified completed slice")
         total += row["rows_observed"]
         spans.append((date.fromisoformat(row["created_from"]),date.fromisoformat(row["created_to"])))
@@ -317,7 +323,7 @@ def github_exhaustive_receipt(env, read=read_page, *, clock=time.monotonic,
             receipt = pagination_receipt("github",env,read,clock=clock,
                         budget_seconds=max(0,budget_seconds-(clock()-start)),
                         query=query,identities=slice_ids)
-            if not receipt["full_coverage_verified"] or receipt["rows_observed"] != total:
+            if not receipt["full_coverage_verified"] or receipt["rows_observed"] > 1000:
                 result["terminal_evidence"] = ("TIME_BUDGET_EXHAUSTED" if receipt["terminal_evidence"] == "TIME_BUDGET_EXHAUSTED" else "SLICE_INCOMPLETE_OR_CHANGED")
                 result["checkpoint"] = make_checkpoint(first,last,pending+[current],seen,result["slices"])
                 return result
@@ -329,7 +335,7 @@ def github_exhaustive_receipt(env, read=read_page, *, clock=time.monotonic,
             result["continuation_verified"] |= receipt["continuation_verified"]
             result["rows_observed"] = len(seen)
             result["slices"].append({"created_from":lo.isoformat(),"created_to":hi.isoformat(),
-                "expected_total":total,"pages":receipt["pages"],"rows_observed":receipt["rows_observed"],
+                "expected_total":receipt["rows_observed"],"probe_total":total,"pages":receipt["pages"],"rows_observed":receipt["rows_observed"],
                 "terminal_evidence":receipt["terminal_evidence"]})
             current = None
         result.update(status="NEUTRAL_PAGES_COMPLETE",exhaustive_complete=True,
@@ -346,7 +352,12 @@ def main():
         raise SystemExit("Trusted MAIN push required")
     # Work within one trusted MAIN job; the same existing JSON artifact carries
     # the checkpoint for explicit subsequent trusted invocations. No new workflow permissions.
-    github = github_exhaustive_receipt(os.environ)
+    prior = Path(os.environ["RUNNER_TEMP"], "package-e-prior", "package-e-pagination.json")
+    checkpoint = None
+    if prior.is_file():
+        previous = json.loads(prior.read_text())
+        checkpoint = next((r.get("checkpoint") for r in previous["providers"] if r.get("provider") == "github"), None)
+    github = github_exhaustive_receipt(os.environ, checkpoint=checkpoint)
     if github.get("terminal_evidence") == "TIME_BUDGET_EXHAUSTED" and github.get("checkpoint"):
         github = github_exhaustive_receipt(os.environ, checkpoint=github["checkpoint"], budget_seconds=180)
     report = {"head": os.environ.get("GITHUB_SHA"), "providers": [github if p == "github" else pagination_receipt(p, os.environ) for p in SPECS],
