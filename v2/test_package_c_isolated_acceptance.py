@@ -2,6 +2,19 @@ import unittest
 from unittest.mock import Mock,patch
 from v2.package_c_isolated_acceptance import logo_receipt,attempt,main,restore_decisions,restore_vault
 class PackageCIsolatedTests(unittest.TestCase):
+    def test_transient_logo_read_retries_once_but_other_failures_do_not(self):
+        entry = {"logo_url": "https://example.invalid/logo.png", "logo_sha256": "a" * 64}
+        reader = Mock(side_effect=[TimeoutError(), ConnectionResetError()])
+        self.assertEqual(logo_receipt(entry, reader), {
+            "status": "UNVERIFIED_IMAGE", "failure_stage": "TRANSIENT_TRANSPORT", "attempts": 2,
+        })
+        self.assertEqual(reader.call_count, 2)
+        reader = Mock(side_effect=ValueError("private response"))
+        self.assertEqual(logo_receipt(entry, reader), {
+            "status": "UNVERIFIED_IMAGE", "failure_stage": "ASSET_READ", "attempts": 1,
+        })
+        reader.assert_called_once()
+
     def test_bad_image_never_accepted(self):
         self.assertEqual(logo_receipt({"logo_url":"https://example.invalid/logo.png","logo_sha256":"a"*64},Mock(return_value=b"not an image"))["status"],"UNVERIFIED_IMAGE")
     def test_pinned_palette_png_can_be_read_without_widening_publication_validation(self):
