@@ -1,4 +1,13 @@
 {
+  "package_f_authenticated_inputs_20261211": {
+    "main_sha": "53be16477833e37e783edf83f79c9cf06d45eb9d",
+    "run_id": 48815683498,
+    "artifact_id": 16539185965,
+    "zip_sha256": "f307d2555a95ad6a04026bbeddfce4fc9535d917a885d059f1080f3c4e04696e",
+    "archive_status": "MISSING_OR_UNVERIFIED_INPUT",
+    "decision_status": "MISSING_OR_UNVERIFIED_INPUT",
+    "production_accepted": false
+  },
   "section1_package1_policy_20261208": {
     "status": "partial_offline_implementation",
     "pr": 1170,
