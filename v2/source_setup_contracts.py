@@ -15,7 +15,7 @@ ITEMS={
 13:("github-api","github-gist-api"),
 14:("gitlab-api","gitlab-snippets-docs"),
 15:("codeberg-repository","codeberg"),
-16:("gitea-repository","gitea-owned","disroot-owned","codefloe-public-page","notabug-connection"),
+16:("gitea-current-repository","gitea-owned","disroot-owned","codefloe-public-page","notabug-connection"),
 17:("bitbucket-project","sourceforge","sourcehut-scdoc"),
 18:("hugging-face-api","gitflic-public-page","gitverse-connection","framagit-project","gitgud-public-page","launchpad-ubuntu-identity","pagure"),
 19:("gitee","internet-archive"),

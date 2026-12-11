@@ -40,6 +40,7 @@ FIXTURES = {
     "gitlab-api": ("https://gitlab.com/api/v4/projects/gitlab-org%2Fgitlab", "identity", "path_with_namespace", "gitlab-org/gitlab"),
     "codeberg-repository": ("https://codeberg.org/api/v1/repos/forgejo/forgejo", "identity", "full_name", "forgejo/forgejo"),
     "gitea-repository": ("https://gitea.com/api/v1/repos/gitea/helm-chart", "identity", "full_name", "gitea/helm-chart"),
+    "gitea-current-repository": ("https://gitea.com/api/v1/repos/gitea/helm-gitea", "identity", "full_name", "gitea/helm-gitea"),
     "codeberg-api": ("https://codeberg.org/api/v1/version", "version", "version", ""),
     "gitea-api": ("https://gitea.com/api/v1/version", "version", "version", ""),
     "hugging-face-api": ("https://huggingface.co/api/models/openai-community/gpt2", "identity", "id", "openai-community/gpt2"),

@@ -18,7 +18,7 @@ from v2.source_setup_special import publisher_identity, search_request, validate
 from v2.private_source_clients import api_read
 
 ALIASES = {"github":"github-api","gist":"github-gist-api","gitlab":"gitlab-api",
-"gitlab-snippets":"gitlab-snippets-docs","codeberg":"codeberg-repository","gitea":"gitea-repository",
+"gitlab-snippets":"gitlab-snippets-docs","codeberg":"codeberg-repository","gitea":"gitea-current-repository",
 "codefloe":"codefloe-public-page","notabug":"notabug-connection","disroot":"disroot-forgejo-version",
 "sourceforge":"sourceforge-public-page","sourcehut":"sourcehut-scdoc","hugging-face":"hugging-face-api",
 "gitflic":"gitflic-public-page","gitverse":"gitverse-connection","framagit":"framagit",
@@ -41,7 +41,7 @@ def attempt(fn):
         return "UNVERIFIED_"+type(exc).__name__
 
 # New diagnostics do not overwrite historical fixture identities.
-RECHECK = {"dpaste":"dpaste-connection","gitea":"gitea-api",
+RECHECK = {"dpaste":"dpaste-connection",
            "notabug":"notabug-connection","gitlab-pages":"gitlab-pages",
            "statically":"statically-connection","framagit":"framagit-connection"}
 DIAGNOSTICS = {"bitbucket":"bitbucket-python-diagnostic"}
@@ -104,6 +104,14 @@ def provider_check(provider):
             scope="authenticated_neutral_query"
             validate_search_response(provider,json.loads(api_read(req["endpoint"],{req["credential_header"]:token})))
             return "ACCESS_VERIFIED"
+        if provider == "gitea":
+            token = os.environ.get(AUTH[provider][0])
+            if token:
+                scope = "authenticated_fixed_metadata"
+                return verify(alias, read=lambda endpoint: (
+                    "application/json", api_read(endpoint, {"Authorization": "token " + token})
+                ))["status"]
+            return verify(alias)["status"]
         if provider in DIAGNOSTICS:
             return verify(DIAGNOSTICS[provider])["status"]
         if provider in CATALOGUE_REPOSITORIES:
