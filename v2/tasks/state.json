@@ -14139,5 +14139,31 @@
     "channel_discovery": false,
     "publication_authorized": false,
     "scheduler_enabled": false
+  },
+  "package_e_owner_scoped_closure_20261211": {
+    "status": "closure_candidate_ci_and_main_pending",
+    "owner_accepted_codeberg_rate_limit_exception": true,
+    "codeberg_full_search_verified": false,
+    "github_historical_run": 48796744605,
+    "github_historical_rows": 14291,
+    "github_historical_pages": 297,
+    "github_historical_slices": 21,
+    "gitlab_terminal_run": 48801369770,
+    "gitlab_terminal_rows": 368,
+    "incremental_main_verified": false,
+    "closed_items": [
+      1,
+      2,
+      3,
+      4,
+      6
+    ],
+    "open_items": [
+      5
+    ],
+    "playlist_modified": false,
+    "channel_discovery": false,
+    "publication_authorized": false,
+    "scheduler_enabled": false
   }
 }

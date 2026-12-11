@@ -238,3 +238,40 @@ class PackageEFinalTests(unittest.TestCase):
         result = pagination_receipt("codeberg",{},read,sleep=Mock())
         self.assertFalse(result["rate_limited_complete"])
         self.assertFalse(result["full_coverage_verified"])
+
+    def test_incremental_historical_baseline_same_day_no_rescan(self):
+        from datetime import date
+        from v2.package_e_pagination import incremental_github_receipt
+        baseline = {"provider":"github","exhaustive_complete":True,"full_coverage_verified":True,
+            "terminal_evidence":"ALL_CREATED_SLICES_TERMINAL","rows_observed":1,"pages":1,
+            "slices":[{"created_from":"2008-01-01","created_to":"2008-01-01",
+             "expected_total":1,"rows_observed":1,"pages":1,"terminal_evidence":"STABLE_TOTAL_MATCH"}]}
+        reader = Mock()
+        result = incremental_github_receipt({},baseline,reader,today=date(2008,1,1))
+        self.assertTrue(result["exhaustive_complete"])
+        self.assertEqual(result["historical_baseline_rows"],1)
+        reader.assert_not_called()
+
+    def test_incremental_reads_only_new_date(self):
+        from datetime import date
+        from urllib.parse import urlsplit, parse_qs
+        from v2.package_e_pagination import incremental_github_receipt
+        baseline = {"provider":"github","exhaustive_complete":True,"full_coverage_verified":True,
+            "terminal_evidence":"ALL_CREATED_SLICES_TERMINAL","rows_observed":1,"pages":1,
+            "slices":[{"created_from":"2008-01-01","created_to":"2008-01-01",
+             "expected_total":1,"rows_observed":1,"pages":1,"terminal_evidence":"STABLE_TOTAL_MATCH"}]}
+        reader = Mock(return_value=self.page(2,1,1,{}))
+        result = incremental_github_receipt({"GITHUB_READ_API_TOKEN":"fixture"},baseline,reader,today=date(2008,1,2))
+        self.assertTrue(result["exhaustive_complete"])
+        self.assertEqual(result["rows_observed"],1)
+        for call in reader.call_args_list:
+            self.assertTrue(parse_qs(urlsplit(call.args[0]).query)["q"][0].endswith("2008-01-02..2008-01-02"))
+
+    def test_codeberg_owner_graceful_stop_is_not_full_search(self):
+        from v2.package_e_pagination import codeberg_live_receipt
+        from urllib.error import HTTPError
+        read = Mock(side_effect=[(b'{"version":"1.21.0"}',{}),HTTPError("https://codeberg.org",429,"limited",{"Retry-After":"600"},None)])
+        result = codeberg_live_receipt({},read,sleep=Mock())
+        self.assertTrue(result["rate_limited_graceful_complete"])
+        self.assertFalse(result["full_coverage_verified"])
+        self.assertEqual(result["pages"],0)
