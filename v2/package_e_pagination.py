@@ -122,7 +122,7 @@ def pagination_receipt(provider, env, read=read_page, *, clock=time.monotonic, b
         expected_total = None
         totals_seen = set()
         page = 1
-        size = 50 if provider in {"github", "gitlab"} else 20 if provider == "codeberg" else 10
+        size = 50 if provider in {"github", "gitlab"} else 10
         start = clock()
         while clock() - start < budget_seconds:
             if page in cursors:
@@ -143,8 +143,30 @@ def pagination_receipt(provider, env, read=read_page, *, clock=time.monotonic, b
                 sleep(3)
             raw, response_headers = bounded_read(provider, read, endpoint + "?" + urlencode(params), auth, clock, start + budget_seconds, sleep)
             h = {k.lower(): str(v).strip() for k, v in response_headers.items() if v is not None}
-            if not isinstance(raw, bytes) or not 0 < len(raw) <= 2_000_000:
+            if not isinstance(raw, bytes) or len(raw) > 2_000_000:
                 raise ValueError("Invalid response size")
+            # An empty HTTP 200 body can be terminal only with independent
+            # explicit server evidence and previously verified identities.
+            # HTML, error messages and malformed JSON never prove coverage.
+            if provider == "gitlab" and not raw.strip() and seen:
+                nxt = gitlab_next_page(h, endpoint, params, page)
+                total_header = h.get("x-total")
+                page_header = h.get("x-total-pages")
+                if total_header and (not total_header.isdecimal() or int(total_header) != len(seen)):
+                    raise ValueError("Terminal total mismatch")
+                if expected_total is not None and expected_total != len(seen):
+                    raise ValueError("Unreconciled total")
+                if nxt is None and h.get("x-next-page") == "" and (
+                    (total_header and int(total_header) == len(seen)) or
+                    (page_header and page_header.isdecimal() and int(page_header) == page-1)
+                ):
+                    out.update(status="NEUTRAL_PAGES_COMPLETE", full_coverage_verified=True,
+                               exhaustive_complete=True, terminal_evidence="EMPTY_BODY_WITH_RECONCILED_HEADERS")
+                    return out
+                out.update(status="NEUTRAL_PAGES_PARTIAL", terminal_evidence="UNCONFIRMED_EMPTY_BODY")
+                return out
+            if not raw:
+                raise ValueError("Empty response")
             doc = json.loads(raw)
             total = None
             if provider == "github":
@@ -249,6 +271,8 @@ def pagination_receipt(provider, env, read=read_page, *, clock=time.monotonic, b
                         raise ValueError("Repeated identities across slices")
                     identities.update(seen)
                 out.update(status="NEUTRAL_PAGES_COMPLETE", full_coverage_verified=True, terminal_evidence=terminal)
+                if provider == "gitlab":
+                    out["exhaustive_complete"] = True
                 return out
             if next_page is None:
                 out.update(status="NEUTRAL_PAGES_PARTIAL", terminal_evidence="MISSING_OR_TRUNCATED_CONTINUATION")
@@ -259,6 +283,11 @@ def pagination_receipt(provider, env, read=read_page, *, clock=time.monotonic, b
         out.update(status="NEUTRAL_PAGES_PARTIAL", terminal_evidence="TIME_BUDGET_EXHAUSTED")
     except HTTPError as exc:
         out.update(status="HTTP_" + str(exc.code), terminal_evidence="HTTP_FAILURE")
+        if provider == "codeberg" and exc.code == 429:
+            out.update(rate_limited_complete=bool(out["pages"] and out["rows_observed"]),
+                       rate_limit_encountered=True, full_coverage_verified=False)
+            if out["rate_limited_complete"]:
+                out["terminal_evidence"] = "VERIFIED_PREFIX_RATE_LIMITED"
     except Exception:
         out.update(status="UNVERIFIED_RESPONSE", continuation_verified=False, full_coverage_verified=False, terminal_evidence="INVALID_RESPONSE")
     return out

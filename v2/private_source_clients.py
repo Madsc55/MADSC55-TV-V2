@@ -103,7 +103,7 @@ def api_read(url,headers,limit=2_000_000, *, with_headers=False):
         if response.getheader("Content-Encoding","identity").lower()!="identity" or (length is not None and (not length.isdecimal() or int(length)>limit)):
             raise ValueError("Unsupported API response")
         raw=response.read(limit+1)
-        if not 0<len(raw)<=limit or (length is not None and len(raw)!=int(length)):
+        if not (0 <= len(raw) <= limit if with_headers else 0 < len(raw) <= limit) or (length is not None and len(raw)!=int(length)):
             raise ValueError("Incomplete API response")
         if with_headers:
             return raw, {k.lower(): response.getheader(k) for k in ("Link", "X-Next-Page", "X-Total", "X-Total-Pages") if response.getheader(k) is not None}
