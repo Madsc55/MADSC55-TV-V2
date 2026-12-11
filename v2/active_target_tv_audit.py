@@ -90,8 +90,11 @@ def attempts(url,blocked,probe):
         status="MULTIPROGRAM_REQUIRES_SELECTION"
     return dict(status=status,attempts=results,permanently_broken_verified=False)
 
-def audit_active(raw,*,probe=scoped_probe):
+def audit_active(raw,*,probe=scoped_probe,target_only=False):
     selected,skipped=select(raw)
+    if target_only:
+        skipped["TARGET_METADATA_UNVERIFIED"] = sum(not r["target_metadata_hint"] for r in selected)
+        selected = [r for r in selected if r["target_metadata_hint"]]
     by_url=defaultdict(list)
     by_id=defaultdict(list)
     for row in selected:
@@ -185,8 +188,10 @@ def require_manual(env,state):
     expected=dict(GITHUB_REPOSITORY=REPO,GITHUB_ACTOR="Madsc55",GITHUB_TRIGGERING_ACTOR="Madsc55")
     if any(env.get(k)!=v for k,v in expected.items()):
         raise ValueError("Explicit OWNER authorization required")
-    if (env.get("GITHUB_EVENT_NAME"),env.get("GITHUB_REF")) not in (
-        ("workflow_dispatch","refs/heads/main"),("push","refs/heads/owner/active-audit-request")):
+    allowed = {("workflow_dispatch","refs/heads/main"),("push","refs/heads/owner/active-audit-request")}
+    if env.get("V2_PRIORITY79_MAIN") == "1":
+        allowed = {("push","refs/heads/main")}
+    if (env.get("GITHUB_EVENT_NAME"),env.get("GITHUB_REF")) not in allowed:
         raise ValueError("Unapproved audit trigger")
     plan=state["owner_system_first_plan_20261208"]
     if any(plan.get(k) is not False for k in ("channel_search_enabled","channel_transfer_enabled",
@@ -195,7 +200,8 @@ def require_manual(env,state):
 
 def request_sha(env,root=ROOT):
     if env.get("GITHUB_EVENT_NAME")=="push":
-        path=root/"v2/tasks/ACTIVE_TV_AUDIT_REQUEST.json"
+        name = "PRIORITY79_AUDIT_REQUEST.json" if env.get("V2_PRIORITY79_MAIN") == "1" else "ACTIVE_TV_AUDIT_REQUEST.json"
+        path=root/"v2/tasks"/name
         if path.is_symlink() or path.stat().st_size>4096:
             raise ValueError("Invalid isolated request")
         req=json.loads(path.read_text())
@@ -233,7 +239,7 @@ def main():
     if classifier is None:
         raise ValueError("Pinned subtitle classifier required")
     model=WhisperModel(os.environ["V2_AUDIT_WHISPER_MODEL"],device="cpu",compute_type="int8",local_files_only=True)
-    report=audit_active(raw,probe=partial(scoped_probe,observe_sample=partial(observe_sample,model=model,classifier=classifier)))
+    report=audit_active(raw,probe=partial(scoped_probe,observe_sample=partial(observe_sample,model=model,classifier=classifier)),target_only=os.environ.get("V2_PRIORITY79_MAIN")=="1")
     if PLAYLIST.read_bytes()!=raw:
         raise ValueError("Playlist changed during audit")
     with (temp/"active-target-tv-audit.json").open("x",encoding="utf-8") as handle:
