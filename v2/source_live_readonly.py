@@ -132,23 +132,64 @@ def provider_check(provider):
     return {"diagnostic_status":diagnostic,"provider":provider,"item":row["item"],"status":status,"scope":scope,
             "credential_presence_verified":False,"distribution_rights_verified":False}
 
-def catalogue_check(row, *, dispositions=None):
-    observation={}
+# These are existing canonical counterparts, not independent replacement sources.
+GITLAB_COUNTERPARTS = {
+    "iptv-org-gitlab-tur": "iptv-org-tur-language",
+    "iptv-org-gitlab-tr": "iptv-org-tr",
+}
+
+
+def catalogue_check(row, *, dispositions=None, reader=None, sleeper=None):
+    from v2.discover import parse_inventory
+    reader = reader or read_fixture
+    sleeper = sleeper or time.sleep
+    observation = {}
     def run():
-        if (dispositions or {}).get(row["id"])=="KALICI_404_PASIF":
+        if (dispositions or {}).get(row["id"]) == "KALICI_404_PASIF":
             return "KALICI_404_PASIF"
-        if not allowed_source(row["connector"],row["url"]):
+        if not allowed_source(row["connector"], row["url"]):
             return "UNAPPROVED"
-        # Only the existing catalogue document, never a referenced channel.
-        # Serial polite requests; an HTTP denial remains a denial.
-        if row["connector"]=="onureroz-catalogue":
-            time.sleep(2)
-        _,body=read_fixture(row["url"],max_bytes=25_000_000,observation=observation)
-        observation["sha256"]=hashlib.sha256(body).hexdigest()
-        return "CATALOGUE_DOCUMENT_OBSERVED" if body.lstrip(b"\xef\xbb\xbf \r\n").startswith(b"#EXTM3U") else "UNVERIFIED_FORMAT"
-    status=attempt(run)
-    return {"id":row["id"],"status":status,"http_observation":observation,
-            "distribution_rights_verified":False,"content_freshness_verified":False}
+        # Do not retry refusals, spoof identity, or follow channel URLs.
+        if row["connector"] == "onureroz-catalogue":
+            sleeper(3)
+        kind, body = reader(row["url"], max_bytes=25_000_000, observation=observation)
+        if len(body) > 25_000_000 or kind == "text/html":
+            return "UNVERIFIED_FORMAT"
+        observation["sha256"] = hashlib.sha256(body).hexdigest()
+        try:
+            _, entries = parse_inventory(body.decode("utf-8-sig"))
+        except (ValueError, UnicodeError):
+            return "UNVERIFIED_FORMAT"
+        return "CATALOGUE_DOCUMENT_OBSERVED" if entries else "UNVERIFIED_FORMAT"
+    status = attempt(run)
+    return {"id": row["id"], "status": status, "http_observation": observation,
+            "distribution_rights_verified": False, "content_freshness_verified": False}
+
+
+def closure_catalogue_summary(inventory, receipts):
+    """Keep original failures distinct from already configured canonical counterparts."""
+    rows = {r["id"]: r for r in inventory["catalogues"]}
+    by_id = {r["id"]: r for r in receipts}
+    if len(by_id) != len(receipts) or set(by_id) != set(rows):
+        raise ValueError("Incomplete or duplicate catalogue receipt")
+    def observed(identity):
+        return by_id.get(identity, {}).get("status") == "CATALOGUE_DOCUMENT_OBSERVED"
+    mirrors = {identity: {"original_status": by_id[identity]["status"],
+                          "canonical_id": counterpart,
+                          "canonical_observed": observed(counterpart),
+                          "original_access_verified": observed(identity)}
+               for identity, counterpart in GITLAB_COUNTERPARTS.items()}
+    onureroz = {identity: by_id[identity]["status"] for identity, row in rows.items()
+                if row["connector"] == "onureroz-catalogue"}
+    # A configured country label alone cannot prove independent provenance.
+    independent = [identity for identity, row in rows.items()
+                   if row.get("scope") == "CY-NORTH"
+                   and row.get("connector") != "iptv-org"
+                   and observed(identity)]
+    return {"gitlab": mirrors, "onureroz": onureroz,
+            "cy_north_observed_candidates": independent,
+            "independent_cy_north_verified": False,
+            "publication_authorized": False, "channel_discovery": False}
 
 def publisher_check(row):
     observation={}
@@ -187,6 +228,7 @@ def main():
                 item29_status="INDEPENDENT_RIGHTS_AND_CONTENT_FRESHNESS_PENDING",
                 item30_status="PUBLISHER_LINK_IDENTITY_ONLY")
     report["acceptance_summary"]=acceptance_summary(providers,catalogues,publishers)
+    report["package_e_catalogue_closure"] = closure_catalogue_summary(inventory, catalogues)
     print(json.dumps(report,ensure_ascii=False,indent=2))
     Path(os.environ["RUNNER_TEMP"],"source-live-receipt.json").write_text(json.dumps(report,ensure_ascii=False))
 if __name__=="__main__":

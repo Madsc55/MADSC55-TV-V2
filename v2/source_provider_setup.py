@@ -99,7 +99,9 @@ def read_fixture(url, *, max_bytes=MAX_BYTES, observation=None):
             token = setup_metadata_token(host,path,hop)
             connection.request("GET",path,headers={
                 "User-Agent":"MADSC55-TV-V2/2.0 (read-only metadata client)",
-                "Accept":"application/vnd.github+json" if host=="api.github.com" else "application/json, text/plain, text/html, image/png",
+                "Accept":("application/vnd.github+json" if host=="api.github.com" else
+                          "application/vnd.apple.mpegurl, application/x-mpegURL, audio/x-mpegurl, text/plain, application/octet-stream" if host=="onureroz.com" else
+                          "application/json, text/plain, text/html, image/png"),
                 "Accept-Encoding":"identity",
                 **({"Authorization":"Bearer "+token} if token else {}),
                 **({"X-GitHub-Api-Version":"2022-11-28"} if host=="api.github.com" else {}),

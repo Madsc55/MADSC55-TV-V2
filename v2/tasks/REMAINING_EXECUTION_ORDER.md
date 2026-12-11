@@ -1424,3 +1424,8 @@ Paket A–C MAIN birleşimleri: #1281, #1282, #1283; repo testleri ile gerçek �
 ## 2026-12-11 — Paket E kaynak erişimi (CI ve harici kabul açık)
 
 Hedef/diaspora katalog denetimi genişletildi; API yetki planı, OWNER kilitli ortak sayfalama bağlantısı ve kaynak kaybı hata sınıflandırması eklendi. Çevrimdışı regresyon testleri eklendi; CI henüz doğrulanmadı. Altı tarihsel başarısız katalog ve bağımsız KKTC kataloğu gerçek erişim/bağlantı kabulü açık. Playlist yazımı, yeni kanal keşfi/ekleme, yabancı müdahalesi, EPG, Madde 36 ve saatlik tarama kapalı; MPTS ve arşivler değişmedi. Üretim kabulü verilmedi.
+
+
+## 2026-12-11 — Paket E nihai erişim doğrulama altyapısı
+
+GitLab katalogları mevcut kanonik karşılıklarıyla ayrı raporlanır; Onureroz 403 başarısızlık olarak korunur. Bağımsız KKTC kaynağı henüz doğrulanmış değildir. MAIN push üzerindeki salt-okunur API yetki ve nötr sayfalama kabulü eklenmiştir. Eksik anahtar, tekrarlanan sayfa, erişim engeli veya doğrulanmamış kaynak başarı sayılmaz. CI ve harici kabul bekleniyor. Canlı kanal keşfi, playlist yazımı, yabancı müdahalesi, EPG, Madde 36 ve saatlik tarama kapalı; MPTS ve arşivler değişmedi.
