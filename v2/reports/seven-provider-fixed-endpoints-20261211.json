@@ -1,0 +1,63 @@
+{
+  "scope": "SEVEN_FIXED_PUBLIC_PROVIDER_CHECKS",
+  "transport": "CONFIGURED_HTTPS_PROXY",
+  "results": [
+    {
+      "provider": "gitea",
+      "endpoint": "https://gitea.com/api/v1/repos/gitea/helm-gitea",
+      "status": "METADATA_IDENTITY_OK",
+      "configured_access": "FIXED_ENDPOINT_ONLY"
+    },
+    {
+      "provider": "notabug",
+      "endpoint": "https://notabug.org/robots.txt",
+      "status": "SETUP_FIXTURE_OK",
+      "configured_access": "FIXED_ENDPOINT_ONLY"
+    },
+    {
+      "provider": "sourcehut",
+      "endpoint": "https://git.sr.ht/~sircmpwn/scdoc",
+      "status": "SETUP_FIXTURE_OK",
+      "configured_access": "FIXED_ENDPOINT_ONLY"
+    },
+    {
+      "provider": "hugging-face",
+      "endpoint": "https://huggingface.co/api/models/openai-community/gpt2",
+      "status": "METADATA_IDENTITY_OK",
+      "configured_access": "FIXED_ENDPOINT_ONLY"
+    },
+    {
+      "provider": "gitlab-pages",
+      "endpoint": "https://pages.gitlab.io/plain-html/",
+      "status": "SETUP_FIXTURE_OK",
+      "configured_access": "FIXED_ENDPOINT_ONLY"
+    },
+    {
+      "provider": "forgejo",
+      "endpoint": "https://codeberg.org/api/v1/version",
+      "status": "METADATA_IDENTITY_OK",
+      "configured_access": "APPROVED_INSTANCE_PENDING"
+    },
+    {
+      "provider": "searxng",
+      "endpoint": "https://searx.space/data/instances.json",
+      "status": "PUBLIC_INSTANCE_DIRECTORY_OBSERVED",
+      "configured_access": "APPROVED_INSTANCE_PENDING"
+    }
+  ],
+  "channel_search_ran": false,
+  "full_api_accepted": false,
+  "previous_main_evidence": {
+    "run_id": 48849337785,
+    "artifact_id": 16559040106,
+    "statuses": {
+      "gitea": "READ_ERROR",
+      "notabug": "READ_OR_DECODE_ERROR",
+      "sourcehut": "READ_OR_DECODE_ERROR",
+      "hugging-face": "READ_OR_DECODE_ERROR",
+      "gitlab-pages": "READ_OR_DECODE_ERROR",
+      "forgejo": "APPROVED_INSTANCE_PENDING",
+      "searxng": "APPROVED_INSTANCE_PENDING"
+    }
+  }
+}
