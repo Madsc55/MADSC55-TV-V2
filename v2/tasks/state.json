@@ -13476,5 +13476,50 @@
     "playlist_modified": false,
     "publication_authorized": false,
     "scheduler_enabled": false
+  },
+  "package_e_live_receipt_reconciliation_20261211": {
+    "head": "4dbe5cafad770023170b449a75964971fca6c22a",
+    "run_id": 48747740650,
+    "artifact_id": 16502706520,
+    "artifact_sha256": "9cec8492d50fd62c30a3b5fddfa56366088983e3436bd3afb7388207c30eb37d",
+    "catalogues": {
+      "active": 36,
+      "observed": 34,
+      "passive": 2,
+      "gitlab_original": "UNVERIFIED_OSError",
+      "gitlab_canonical_observed": 2,
+      "onureroz_observed": 4
+    },
+    "independent_cy_north_verified": false,
+    "api": {
+      "github": "REPOSITORY_METADATA_ACCESS_VERIFIED",
+      "gist": "INSTALLATION_TOKEN_GIST_UNSUPPORTED",
+      "gitlab": "ACCESS_VERIFIED",
+      "codeberg": "MISSING_CONFIGURATION",
+      "brave": "MISSING_CONFIGURATION",
+      "google": "MISSING_CONFIGURATION",
+      "youtube": "MISSING_CONFIGURATION"
+    },
+    "pagination": {
+      "github": "TWO_NEUTRAL_PAGES_OBSERVED",
+      "gitlab": "TWO_NEUTRAL_PAGES_OBSERVED",
+      "codeberg": "MISSING_CONFIGURATION",
+      "brave": "MISSING_CONFIGURATION",
+      "google": "MISSING_CONFIGURATION",
+      "full_coverage_verified": false
+    },
+    "closed_items": [
+      2,
+      6
+    ],
+    "open_items": [
+      1,
+      3,
+      4,
+      5
+    ],
+    "publication_authorized": false,
+    "channel_discovery": false,
+    "playlist_modified": false
   }
 }
