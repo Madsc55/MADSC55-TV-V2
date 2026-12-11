@@ -457,10 +457,15 @@ class SourceMetadataCheckpointTests(unittest.TestCase):
         read.assert_not_called()
 
     def test_only_explicit_reviewed_target_catalogues_can_be_selected(self):
-        foreign = dict(SOURCES[0], id="world", scope="world", url="https://example.invalid/world")
-        configured = {"sources": SOURCES + [foreign]}
+        additional = [dict(SOURCES[0], id=scope, scope=scope,
+                           url="https://example.invalid/" + scope)
+                      for scope in ("CY-NORTH", "TM", "KZ", "UZ", "KG", "SE", "world")]
+        non_catalogue = dict(SOURCES[0], id="api", kind="search_api",
+                             url="https://example.invalid/api")
+        configured = {"sources": SOURCES + additional + [non_catalogue]}
         self.assertEqual(select_sources(configured, ["az", "tr"]), SOURCES)
-        for selection in ([], ["missing"], ["world"], ["tr", "tr"]):
+        self.assertEqual(select_sources(configured, [row["id"] for row in additional]), additional)
+        for selection in ([], ["missing"], ["api"], ["tr", "tr"]):
             with self.subTest(selection=selection), self.assertRaises(ValueError):
                 select_sources(configured, selection)
 
@@ -476,13 +481,23 @@ class ConfiguredSourceAccessTests(unittest.TestCase):
             {"id": "az", "kind": "m3u", "scope": "AZ", "url": "https://catalogue.invalid/az"},
             {"id": "world", "kind": "m3u", "scope": "world", "url": "https://catalogue.invalid/world"},
         ]}
-        def read(url):
+        config["sources"].extend(
+            {"id": scope, "kind": "m3u", "scope": scope, "url": "https://catalogue.invalid/" + scope}
+            for scope in ("CY-NORTH", "TM", "KZ", "UZ", "KG", "SE"))
+        config["sources"].append({"id": "api", "kind": "search_api", "scope": "TR",
+                                  "url": "https://catalogue.invalid/api"})
+        allowed = {row["url"] for row in config["sources"] if row["kind"] == "m3u"}
+        def checked_read(url):
+            self.assertIn(url, allowed)
             if url.endswith("/az"):
                 return "text/html", b"<html>not a catalogue</html>"
-            self.assertEqual(url, "https://catalogue.invalid/tr")
             return "text/plain", fixture.encode()
-        result = observe(config, read)
-        self.assertEqual([row["status"] for row in result["sources"]], ["METADATA_PARSED", "NOT_CHANNEL_LIST"])
+        reader = Mock(side_effect=checked_read)
+        result = observe(config, reader)
+        self.assertEqual({call.args[0] for call in reader.call_args_list}, allowed)
+        self.assertEqual(reader.call_count, len(allowed))
+        self.assertEqual([row["status"] for row in result["sources"]],
+                         ["METADATA_PARSED", "NOT_CHANNEL_LIST"] + ["METADATA_PARSED"] * 7)
         self.assertNotIn("fixture-only", json.dumps(result))
         self.assertFalse(result["playback_tested"])
         self.assertFalse(result["redistribution_authorization_verified"])
