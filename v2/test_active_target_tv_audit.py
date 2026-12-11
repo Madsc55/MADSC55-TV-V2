@@ -127,6 +127,40 @@ class ActiveAuditMediaTests(unittest.TestCase):
         self.assertEqual(report["attempts"][0]["media_observation"],observation)
         measure.assert_called_once_with(b"fixture","mpegts")
 
+    def test_subtitle_acceptance_requires_distinct_text_on_same_track(self):
+        from v2.active_target_tv_audit import verified_subtitle_tracks
+        def observation(digest, index=0, turkish=True):
+            tracks = [{"track_index": index, "classified_text_sha256": [digest],
+                       "all_samples_turkish": turkish}]
+            return {"video": True, "audio": True, "media_observation": {
+                "status": "SAMPLE_OBSERVED", "sample": {"subtitle_independent_review": {"tracks": tracks}}}}
+        a, b = "a" * 64, "b" * 64
+        first = observation(a)
+        self.assertEqual(verified_subtitle_tracks([first, observation(b)]), [0])
+        for other in (first, observation(b, 1), observation(b, turkish=False),
+                      dict(observation(b), multiprogram=True)):
+            self.assertEqual(verified_subtitle_tracks([first, other]), [])
+
+    def test_black_frozen_video_without_audio_is_reported_as_partial(self):
+        import shutil
+        import subprocess
+        from v2.active_audit_media import observe_sample
+        exe = shutil.which("ffmpeg")
+        if not exe:
+            self.skipTest("local FFmpeg unavailable")
+        sample = subprocess.run(
+            [exe, "-v", "error", "-f", "lavfi", "-i", "color=black:s=128x96:r=10:d=4",
+             "-c:v", "mpeg2video", "-f", "mpegts", "pipe:1"],
+            check=True, capture_output=True, timeout=20).stdout
+        observation = observe_sample(sample, [], exe, None, None,
+                                     measure=Mock(return_value={}), languages=Mock(return_value={}))
+        evidence = observation["sample"]["sample_quality"]
+        self.assertIn("BLACK_INTERVAL", evidence["quality_flags"])
+        self.assertIn("FREEZE_INTERVAL", evidence["quality_flags"])
+        self.assertTrue(evidence["video"])
+        self.assertFalse(evidence["audio"])
+        self.assertFalse(evidence["full_sample"])
+
     def test_global_plan_no_archive_probe(self):
         raw=b"#EXTM3U\n"+record("HABER (1)","https://example.invalid/a")+record("TÜRK ARŞİVİ (1)","https://example.invalid/b")
         probe=Mock(return_value={})

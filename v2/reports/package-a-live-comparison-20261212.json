@@ -1,0 +1,109 @@
+{
+  "artifact": 16584975068,
+  "asr_track_errors": {},
+  "asr_track_status": {
+    "AUDIO_UNAVAILABLE": 1043,
+    "LANGUAGE_MODEL_HINT_ONLY": 1017
+  },
+  "backup_match_proposals": 2,
+  "broadcaster_identity_verified": false,
+  "comparison_artifact": 16576441502,
+  "comparison_run": 48886744473,
+  "comparison_zip_sha256": "3f1e1820b8e8566d1c68d0685e7ca248ca8d047520e5a0f66d87cfe73f117a7b",
+  "continuous_playback_verified": false,
+  "identity_unconfirmed_records": 1456,
+  "logo_metadata_counts": {
+    "all_selected": {
+      "missing": 380,
+      "present_unverified": 1735
+    },
+    "identity_unconfirmed": {
+      "missing": 312,
+      "present_unverified": 1144
+    }
+  },
+  "main": "6a383a4674aea248cba40ef520ff4215b81e7cca",
+  "matched_records": 2115,
+  "playlist_sha256": "d306fec4e7d9ea2740f61390c49ab7e62b4ce0501208981f7943de1f100346f4",
+  "record_transitions": {
+    "av_both_attempts": {
+      "av_both_attempts": 1012,
+      "neither_in_either_attempt": 3,
+      "variable": 10
+    },
+    "neither_in_either_attempt": {
+      "av_both_attempts": 20,
+      "neither_in_either_attempt": 1019,
+      "variable": 1
+    },
+    "variable": {
+      "av_both_attempts": 32,
+      "variable": 8
+    },
+    "video_only_both_attempts": {
+      "video_only_both_attempts": 10
+    }
+  },
+  "run": 48895172838,
+  "scope_results": {
+    "active": {
+      "counts": {
+        "INTERMITTENT": 11,
+        "NOT_WORKING_IN_SAMPLES": 263,
+        "WORKING_SAMPLE": 517
+      },
+      "records": 791,
+      "unique_urls": 379
+    },
+    "backups": {
+      "counts": {
+        "INTERMITTENT": 8,
+        "NOT_WORKING_IN_SAMPLES": 769,
+        "WORKING_SAMPLE": 547
+      },
+      "records": 1324,
+      "unique_urls": 1226
+    }
+  },
+  "unique_urls": 1267,
+  "urls_by_distinct_turkish_speech_samples": {
+    "0": 994,
+    "1": 153,
+    "2": 120
+  },
+  "urls_with_positive_measurement": {
+    "fps": 518,
+    "height": 518,
+    "video_bitrate": 129,
+    "width": 518
+  },
+  "working_backup_review": [
+    {
+      "active_name": "BEYAZ TV 2 1080P FHD",
+      "active_position": 181,
+      "alternatives": [
+        {
+          "category": "yedekler",
+          "position": 933,
+          "url_sha256": "a7c50f1ac87dee5a676922ca9684ecd672f2b429f2900dc18d2cdcf03e9dbf64"
+        }
+      ],
+      "automatic_replacement_allowed": false,
+      "identity_verified": false
+    },
+    {
+      "active_name": "TV8.5 2 1080P FHD",
+      "active_position": 496,
+      "alternatives": [
+        {
+          "category": "yedekler",
+          "position": 2030,
+          "url_sha256": "7868991defda35032905be16b648a7539964d2fadf62707af46243ae3b5ace13"
+        }
+      ],
+      "automatic_replacement_allowed": false,
+      "identity_verified": false
+    }
+  ],
+  "zip_sha256": "4c1bda737c295b1536b6da60256ce38f4a6c0fdf89f0846f5eab1f2e4d329999"
+}

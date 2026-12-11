@@ -104,6 +104,7 @@ def independent_subtitle_review(samples, classify):
         text=" ".join(texts).strip()
         if len(text)<80:
             continue
+        text = " ".join(text.split())[:4096]
         key=hashlib.sha256(text.encode()).hexdigest()
         if key in seen:
             continue
@@ -115,7 +116,8 @@ def independent_subtitle_review(samples, classify):
         except Exception:
             verdicts.append(False)
     return dict(subtitle_language_verified=len(verdicts)>=2 and all(verdicts),
-                independent_text_samples=len(verdicts),publication_authorized=False)
+                independent_text_samples=len(verdicts),publication_authorized=False,
+                classified_text_sha256=sorted(seen), all_samples_turkish=bool(verdicts) and all(verdicts))
 
 
 def local_subtitle_classifier(model_path, expected_sha256, *, loader=None):

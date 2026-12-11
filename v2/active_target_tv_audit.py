@@ -71,6 +71,24 @@ def scoped_probe(url,blocked,*,observe_sample=None):
     with owner_iptv_scope(url,blocked,{url},active_audit=True):
         return decode_url(url,follow_manifest_redirect=True,observe_sample=observe_sample)
 
+def verified_subtitle_tracks(attempts):
+    """Match independently classified texts across both single-program AV samples."""
+    observations = []
+    for attempt in attempts:
+        media = attempt.get("media_observation") or {}
+        if (attempt.get("multiprogram") or not attempt.get("video") or not attempt.get("audio")
+                or media.get("status") != "SAMPLE_OBSERVED"):
+            return []
+        tracks = media["sample"].get("subtitle_independent_review", {}).get("tracks", [])
+        observations.append({t["track_index"]: t["classified_text_sha256"][0] for t in tracks
+                             if t.get("all_samples_turkish") is True
+                             and len(t.get("classified_text_sha256", [])) == 1})
+    if len(observations) != 2:
+        return []
+    first, second = observations
+    return sorted(index for index in first.keys() & second.keys() if first[index] != second[index])
+
+
 def attempts(url,blocked,probe):
     results=[]
     for _ in range(2):
@@ -91,7 +109,8 @@ def attempts(url,blocked,probe):
             "NOT_WORKING_IN_SAMPLES")
     if any(r.get("multiprogram") for r in results):
         status="MULTIPROGRAM_REQUIRES_SELECTION"
-    return dict(status=status,attempts=results,permanently_broken_verified=False)
+    return dict(status=status,attempts=results,permanently_broken_verified=False,
+                verified_turkish_subtitle_tracks=verified_subtitle_tracks(results))
 
 def audit_active(raw,*,probe=scoped_probe,target_only=False,owner_category_review=False):
     selected,skipped=select(raw,owner_category_review=owner_category_review)

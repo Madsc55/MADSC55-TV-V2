@@ -159,7 +159,7 @@ def quality(data,fmt,exe,seconds=20):
     """Observe up to 20.5 seconds of local media, not a 20-second network promise."""
     cmd=[exe,"-nostdin","-hide_banner","-nostats","-loglevel","info","-threads","1",
          "-filter_threads","1","-protocol_whitelist","pipe","-f",fmt,"-i","pipe:0",
-         "-map","0:v:0","-map","0:a:0","-t",str(seconds+0.5),
+         "-map","0:v:0","-map","0:a:0?","-t",str(seconds+0.5),
          "-vf","blackdetect=d=2:pix_th=0.10,freezedetect=n=-60dB:d=2,showinfo",
          "-af","silencedetect=n=-50dB:d=2,ashowinfo",
          "-threads","1","-f","null","pipe:1"]
