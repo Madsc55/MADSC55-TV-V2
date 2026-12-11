@@ -20,7 +20,7 @@ class PackageEFinalTests(unittest.TestCase):
             p = int(q["page"][0])
             nxt = {"q":"python documentation","page":p+1,"per_page":50}
             link = {"link": '<https://api.github.com/search/repositories?'+urlencode(nxt)+'>; rel="next"'} if p<12 else {}
-            return self.page((p-1)*50, 50 if p<12 else 3, 553, link)
+            return self.page(1 + (p-1)*50, 50 if p<12 else 3, 553, link)
         result = pagination_receipt("github", {"GITHUB_READ_API_TOKEN":"fixture"}, read)
         self.assertEqual(result["pages"],12)
         self.assertEqual(result["rows_observed"],553)
