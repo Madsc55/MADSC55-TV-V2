@@ -23,6 +23,23 @@ class PackageCIsolatedTests(unittest.TestCase):
         entry["logo_sha256"] = "0" * 64
         self.assertEqual(logo_receipt(entry, Mock(return_value=data))["status"], "UNVERIFIED_IMAGE")
 
+    def test_pinned_svg_yields_structure_evidence_only(self):
+        from hashlib import sha256
+
+        svg = b'<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0 L1 1"/></svg>'
+        def receipt(data, digest):
+            entry = {"logo_url": "https://example.invalid/logo.svg", "logo_sha256": digest}
+            return logo_receipt(entry, Mock(return_value=data))
+        digest = sha256(svg).hexdigest()
+        self.assertEqual(receipt(svg, digest), {
+            "status": "PINNED_SVG_STRUCTURE_MATCH",
+            "observed_sha256": digest,
+            "rendering_verified": False,
+        })
+        declared = b'<!DOCTYPE svg>' + svg
+        self.assertEqual(receipt(declared, sha256(declared).hexdigest())["status"], "UNVERIFIED_IMAGE")
+        self.assertEqual(receipt(svg, "0" * 64)["status"], "UNVERIFIED_IMAGE")
+
     def test_error_redaction(self):
         def fail():
             raise ValueError("private secret")
