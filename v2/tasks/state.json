@@ -14049,5 +14049,95 @@
     "channel_discovery": false,
     "publication_authorized": false,
     "scheduler_enabled": false
+  },
+  "package_e_gitlab_terminal_main_receipt_20261211": {
+    "head": "23fe746964d00307e5e348a00a5eae18686d8ae2",
+    "run_id": 48801369770,
+    "artifact_id": 16532065756,
+    "artifact_sha256": "14e0514e261e3eeb5fc4da915d623063edefdd663e79db5769c7e6a35be2ba18",
+    "status": "partial_live_acceptance",
+    "closed_items": [
+      1,
+      2,
+      3,
+      4,
+      6
+    ],
+    "open_items": [
+      5
+    ],
+    "active_catalogues": 35,
+    "observed_catalogues": 35,
+    "independent_cy_north_verified": false,
+    "api_acceptance_verified": true,
+    "api": {
+      "github": "REPOSITORY_METADATA_ACCESS_VERIFIED",
+      "gist": "PUBLIC_ENDPOINT_VERIFIED",
+      "gitlab": "ACCESS_VERIFIED",
+      "codeberg": "PUBLIC_ENDPOINT_VERIFIED",
+      "brave": "OPTIONAL_KEY_NOT_CONFIGURED",
+      "google": "OPTIONAL_KEY_NOT_CONFIGURED",
+      "youtube": "OPTIONAL_KEY_NOT_CONFIGURED"
+    },
+    "codeberg_token_present": false,
+    "pagination_acceptance_verified": false,
+    "pagination": [
+      {
+        "provider": "github",
+        "status": "NEUTRAL_PAGES_PARTIAL",
+        "pages": 169,
+        "rows_observed": 8065,
+        "completed_slices": 12,
+        "exhaustive_complete": false,
+        "continuation_verified": true,
+        "full_coverage_verified": false,
+        "terminal_evidence": "SLICE_INCOMPLETE_OR_CHANGED",
+        "checkpoint": {
+          "version": 1,
+          "identity_hash_count": 8065,
+          "pending": [
+            [
+              "2026-05-10",
+              "2026-12-11"
+            ],
+            [
+              "2026-03-17",
+              "2026-05-09"
+            ],
+            [
+              "2026-01-22",
+              "2026-03-16"
+            ]
+          ]
+        },
+        "prior_terminal_run": 48796744605
+      },
+      {
+        "provider": "gitlab",
+        "status": "NEUTRAL_PAGES_COMPLETE",
+        "pages": 8,
+        "rows_observed": 368,
+        "continuation_verified": true,
+        "exhaustive_complete": true,
+        "full_coverage_verified": true,
+        "terminal_evidence": "STABLE_TOTAL_MATCH"
+      },
+      {
+        "provider": "codeberg",
+        "status": "HTTP_429",
+        "pages": 0,
+        "rows_observed": 0,
+        "continuation_verified": false,
+        "full_coverage_verified": false,
+        "terminal_evidence": "HTTP_FAILURE",
+        "rate_limited_complete": false,
+        "rate_limit_encountered": true,
+        "api_preflight": "PUBLIC_ENDPOINT_VERIFIED"
+      }
+    ],
+    "playlist_modified": false,
+    "channel_discovery": false,
+    "publication_authorized": false,
+    "scheduler_enabled": false
   }
 }
