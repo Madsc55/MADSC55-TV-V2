@@ -2265,3 +2265,8 @@ Paket E OWNER kapsam kabulü 6/6 KAPALI: MAIN 5f62f4dfadfb530827b5479ddfc87fe5e1
 ## 2026-12-11 — Toplu Paket F giriş mutabakatı
 
 #1301 MAIN `53be16477833e37e783edf83f79c9cf06d45eb9d` için Package A source setup receipts çalıştırması 48815683498 başarılı. Artifact 16539185965 (ZIP SHA-256 `f307d2555a95ad6a04026bbeddfce4fc9535d917a885d059f1080f3c4e04696e`) içindeki salt okunur arşiv ve karar raporunda iki şifreli arşiv, karar hafızası ve ilgili üç SHA-256 girdisi eksik. Çalıştırma başarısı kriptografik kabul sayılmaz. Üretim akışı ve karar makbuzu aynı doğrulayıcıyı kullanır. Keşif, playlist ve arşiv yazımı yapılmadı.
+
+
+## 2026-12-11 — Öncelik 5+6 salt-okunur kabul adayı
+
+#1309 MAIN 28e1ac8f3a854e1c102e910ef999483fba9f5933 sonrası izole şifreli arşiv çiftinin byte/digest ve özel izin readback kontrolü, İBO kimlik çakışması/kategori raporu ve değişiklik yapmayan favori planı kabul yardımcıları ile sentetik regresyonlar eklendi. CI ve gerçek şifreli girdiler, bağımsız depolama ve fiziksel İBO kategori/favori kanıtı bekliyor. Üretim kabulü yok; yabancı, EPG, playlist, MPTS, gerçek arşiv yazımı ve kilitli 7–15 işlemleri kapalı.
