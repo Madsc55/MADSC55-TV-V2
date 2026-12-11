@@ -14398,4 +14398,83 @@
   "turkish_speech_observed_urls": 273,
   "identity_unconfirmed_records": 1456
 }
+,
+  "priority79_asr_success_receipt": {
+  "status": "LIVE_ASR_ERRORS_RESOLVED_IDENTITY_AND_STABILITY_PENDING",
+  "run_id": 48895172838,
+  "artifact_id": 16584975068,
+  "main_sha": "6a383a4674aea248cba40ef520ff4215b81e7cca",
+  "artifact_sha256": "4c1bda737c295b1536b6da60256ce38f4a6c0fdf89f0846f5eab1f2e4d329999",
+  "playlist_sha256": "d306fec4e7d9ea2740f61390c49ab7e62b4ce0501208981f7943de1f100346f4",
+  "target_records": 2116,
+  "selected_records": 2115,
+  "non_tv_or_protected_skipped": 1,
+  "outside_active_scope": 16319,
+  "target_metadata_unverified_records": 1456,
+  "unique_urls": 1267,
+  "scope_results": {
+    "active": {
+      "records": 791,
+      "working": 517,
+      "not_working_in_samples": 263,
+      "intermittent": 11
+    },
+    "backups": {
+      "records": 1324,
+      "working": 547,
+      "not_working_in_samples": 769,
+      "intermittent": 8
+    }
+  },
+  "url_counts": {
+    "both_samples_av": 506,
+    "both_samples_neither": 749,
+    "both_samples_video_only": 6,
+    "both_samples_audio_only": 0,
+    "mixed": 6
+  },
+  "record_counts": {
+    "both_samples_av": 1064,
+    "both_samples_neither": 1022,
+    "both_samples_video_only": 10,
+    "both_samples_audio_only": 0,
+    "mixed": 19
+  },
+  "resolution_first_measured_url": {
+    "SD": 88,
+    "HD": 203,
+    "FHD": 227,
+    "unmeasured": 749
+  },
+  "fps_first_measured_url": {
+    "15": 6,
+    "24": 12,
+    "25": 406,
+    "30": 34,
+    "50": 36,
+    "60": 3,
+    "29.970": 16,
+    "59.940": 3,
+    "0.02": 2
+  },
+  "asr_typeerror_tracks": 0,
+  "asr_valueerror_tracks": 0,
+  "asr_success_tracks": 1017,
+  "audio_unavailable_tracks": 1043,
+  "turkish_speech_observed_urls": 273,
+  "turkish_speech_observed_records": 650,
+  "turkish_speech_both_samples_urls": 192,
+  "turkish_speech_both_samples_records": 481,
+  "any_speech_observed_urls": 394,
+  "any_speech_observed_records": 890,
+  "production_accepted": false,
+  "permanent_failure_verified": false,
+  "full_target_identity_verified": false,
+  "playlist_modified": false,
+  "foreign_archive_scanned": false,
+  "archive_categories_scanned": false,
+  "discovery_enabled": false,
+  "scheduler_enabled": false,
+  "epg_enabled": false
+}
 }
