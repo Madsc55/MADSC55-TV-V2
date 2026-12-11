@@ -176,3 +176,37 @@ class PackageEFinalTests(unittest.TestCase):
         link = '<https://gitlab.com/api/v4/projects?search=python+documentation&page=2&per_page=50&visibility=public>; rel="next"'
         reader = Mock(side_effect=[(b'[{"id":1}]',{"link":link}),(b'[{"id":2}]',{"x-next-page":""})])
         self.assertTrue(pagination_receipt("gitlab",{"GITLAB_READ_API_TOKEN":"fixture"},reader)["full_coverage_verified"])
+
+    def test_gitlab_shared_list_parser_and_numeric_cursor(self):
+        from v2.package_e_pagination import gitlab_rows
+        self.assertEqual(gitlab_rows([{"id":1}]), [{"id":1}])
+        with self.assertRaises(ValueError):
+            gitlab_rows({"message":"denied"})
+        link = '<https://gitlab.com/api/v4/projects?search=python+documentation&page=2&per_page=50&visibility=public&simple=true>; rel="next"'
+        read = Mock(side_effect=[(b'[{"id":1}]',{"link":link,"x-next-page":"2"}),(b'[{"id":2}]',{"x-next-page":""})])
+        self.assertTrue(pagination_receipt("gitlab",{"GITLAB_READ_API_TOKEN":"fixture"},read)["full_coverage_verified"])
+
+    def test_codeberg_live_preflight_is_not_search_coverage(self):
+        from v2.package_e_pagination import codeberg_live_receipt
+        from urllib.error import HTTPError
+        read = Mock(side_effect=[(b'{"version":"1.21.0"}',{}),HTTPError("https://codeberg.org",429,"limited",{"Retry-After":"600"},None)])
+        sleep = Mock()
+        result = codeberg_live_receipt({},read,sleep=sleep)
+        self.assertEqual(result["api_preflight"],"PUBLIC_ENDPOINT_VERIFIED")
+        self.assertEqual(result["status"],"HTTP_429")
+        self.assertFalse(result["full_coverage_verified"])
+        read.assert_any_call("https://codeberg.org/api/v1/version",{})
+        sleep.assert_called_once_with(3)
+
+    def test_resume_two_pending_ranges_to_terminal(self):
+        from datetime import date
+        from v2.package_e_pagination import make_checkpoint, identity_digest
+        first, second, third = date(2008,1,1),date(2008,1,2),date(2008,1,3)
+        cp = make_checkpoint(first,third,[(third,third),(second,second)],{identity_digest(1)},[
+            {"created_from":first.isoformat(),"created_to":first.isoformat(),
+             "expected_total":1,"rows_observed":1,"pages":1,"terminal_evidence":"STABLE_TOTAL_MATCH"}])
+        read = Mock(side_effect=[self.page(2,1,1,{}),self.page(2,1,1,{}),self.page(3,1,1,{}),self.page(3,1,1,{})])
+        result = github_exhaustive_receipt({"GITHUB_READ_API_TOKEN":"fixture"},read,today=third,checkpoint=cp)
+        self.assertTrue(result["exhaustive_complete"])
+        self.assertEqual(result["rows_observed"],3)
+        self.assertEqual(read.call_count,4)
