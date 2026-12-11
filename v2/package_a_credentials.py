@@ -7,6 +7,18 @@ from v2.private_source_clients import api_read, required
 from v2.source_setup_special import search_request, validate_search_response
 
 def credential_receipt(provider, env, read=api_read):
+    if provider == "codeberg" and not env.get("CODEBERG_READ_API_TOKEN"):
+        result = {"provider": provider, "presence": {"CODEBERG_READ_API_TOKEN": False}, "status": "UNVERIFIED_RESPONSE"}
+        try:
+            doc = json.loads(read("https://codeberg.org/api/v1/version", {}))
+            import re
+            if isinstance(doc, dict) and isinstance(doc.get("version"), str) and re.fullmatch(r"[vV]?\d+\.\d+[^\s]*", doc["version"]):
+                result["status"] = "PUBLIC_ENDPOINT_VERIFIED"
+        except HTTPError as exc:
+            result["status"] = "HTTP_" + str(exc.code)
+        except Exception:
+            pass
+        return result
     if provider == "gist":
         token = env.get("GIST_READ_API_TOKEN") or env.get("GIST_TOKEN") or ""
         headers = {"Authorization": "Bearer " + token} if token and not token.startswith("ghs_") else {}
