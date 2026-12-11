@@ -262,6 +262,9 @@ def main():
         raise ValueError("Pinned subtitle classifier required")
     model=WhisperModel(os.environ["V2_AUDIT_WHISPER_MODEL"],device="cpu",compute_type="int8",local_files_only=True)
     report=audit_active(raw,probe=partial(scoped_probe,observe_sample=partial(observe_sample,model=model,classifier=classifier)),owner_category_review=os.environ.get("V2_PRIORITY79_MAIN")=="1")
+    if os.environ.get("V2_PRIORITY79_MAIN") == "1":
+        from v2.active_audit_identity import review_identities
+        report["publisher_review"] = review_identities(raw, report)
     if PLAYLIST.read_bytes()!=raw:
         raise ValueError("Playlist changed during audit")
     with (temp/"active-target-tv-audit.json").open("x",encoding="utf-8") as handle:
