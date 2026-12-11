@@ -46,6 +46,8 @@ def credential_receipt(provider, env, read=api_read):
     presence = {k: bool(env.get(k, "").strip()) for k in keys}
     result = {"provider": provider, "presence": presence, "status": "MISSING_CONFIGURATION"}
     if not all(presence.values()):
+        if provider in {"brave-search", "google-custom-search", "youtube"}:
+            result["status"] = "OPTIONAL_KEY_NOT_CONFIGURED"
         return result
     try:
         token = required(env, key)

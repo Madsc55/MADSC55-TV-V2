@@ -109,3 +109,51 @@ class PackageEFinalTests(unittest.TestCase):
         for name in ("BRAVE_SEARCH_API_KEY", "BRAVE_API_KEY", "GOOGLE_CUSTOM_SEARCH_API_KEY", "GOOGLE_SEARCH_API_KEY",
                      "GOOGLE_CUSTOM_SEARCH_ENGINE_ID", "GOOGLE_CSE_ID", "YOUTUBE_DATA_API_KEY", "YOUTUBE_API_KEY", "YT_API_KEY"):
             self.assertIn("secrets."+name, yaml)
+
+    def test_resume_completed_slice_without_restarting(self):
+        from datetime import date
+        from v2.package_e_pagination import make_checkpoint, identity_digest
+        first = date(2008,1,1)
+        last = date(2008,1,2)
+        cp = make_checkpoint(first,last,[(last,last)],{identity_digest(1)},[
+            {"created_from":first.isoformat(),"created_to":first.isoformat(),
+             "expected_total":1,"rows_observed":1,"pages":1,"terminal_evidence":"STABLE_TOTAL_MATCH"}])
+        read = Mock(return_value=self.page(2,1,1,{}))
+        result = github_exhaustive_receipt({"GITHUB_READ_API_TOKEN":"fixture"},read,today=last,checkpoint=cp)
+        self.assertTrue(result["exhaustive_complete"])
+        self.assertEqual(result["rows_observed"],2)
+        self.assertEqual(result["pages"],2)
+        self.assertEqual(read.call_count,2)
+
+    def test_checkpoint_rejects_missing_range(self):
+        from datetime import date
+        from v2.package_e_pagination import make_checkpoint
+        first = date(2008,1,1)
+        last = date(2008,1,2)
+        cp = make_checkpoint(first,last,[(last,last)],set(),[])
+        reader = Mock()
+        result = github_exhaustive_receipt({"GITHUB_READ_API_TOKEN":"fixture"},reader,today=last,checkpoint=cp)
+        self.assertFalse(result["exhaustive_complete"])
+        reader.assert_not_called()
+
+    def test_budget_checkpoint_can_resume(self):
+        from datetime import date
+        first = date(2008,1,1)
+        reader = Mock()
+        result = github_exhaustive_receipt({"GITHUB_READ_API_TOKEN":"fixture"},reader,today=first,budget_seconds=0)
+        self.assertEqual(result["terminal_evidence"],"TIME_BUDGET_EXHAUSTED")
+        self.assertIn("checkpoint",result)
+        reader.assert_not_called()
+        resumed = github_exhaustive_receipt({"GITHUB_READ_API_TOKEN":"fixture"},Mock(return_value=self.page(1,1,1,{})),today=first,checkpoint=result["checkpoint"])
+        self.assertTrue(resumed["exhaustive_complete"])
+
+    def test_gitlab_dict_and_unquoted_link(self):
+        link = '<https://gitlab.com/api/v4/projects?search=python+documentation&page=2&per_page=50&visibility=public>; rel=next'
+        read = Mock(side_effect=[(b'{"projects":[{"id":1}]}',{"Link":link,"X-Next-Page":"2"}),(b'{"projects":[{"id":2}]}',{"X-Next-Page":""})])
+        self.assertTrue(pagination_receipt("gitlab",{"GITLAB_READ_API_TOKEN":"fixture"},read)["full_coverage_verified"])
+
+    def test_optional_pagination_no_network(self):
+        reader = Mock()
+        for p in ("brave-search","google-custom-search"):
+            self.assertEqual(pagination_receipt(p,{},reader)["status"],"OPTIONAL_KEY_NOT_CONFIGURED")
+        reader.assert_not_called()

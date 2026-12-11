@@ -39,7 +39,7 @@ class PackageACredentialsTests(unittest.TestCase):
     def test_google_requires_both_values(self):
         read = Mock()
         result = credential_receipt("google-custom-search", {"GOOGLE_CUSTOM_SEARCH_API_KEY":"test-secret"}, read)
-        self.assertEqual(result["status"], "MISSING_CONFIGURATION")
+        self.assertEqual(result["status"], "OPTIONAL_KEY_NOT_CONFIGURED")
         read.assert_not_called()
 
     def test_youtube_error_envelope_not_accepted(self):
@@ -50,3 +50,9 @@ class PackageACredentialsTests(unittest.TestCase):
         with patch.dict("os.environ", {"GITHUB_EVENT_NAME":"pull_request","GITHUB_REF":"refs/heads/main"}, clear=True):
             with self.assertRaises(SystemExit):
                 main()
+
+    def test_optional_missing_credentials_never_read(self):
+        reader = Mock()
+        for provider in ("brave-search","google-custom-search","youtube"):
+            self.assertEqual(credential_receipt(provider,{},reader)["status"],"OPTIONAL_KEY_NOT_CONFIGURED")
+        reader.assert_not_called()
