@@ -180,3 +180,42 @@ class Priority79FullScopeTests(unittest.TestCase):
             self.assertTrue(result["speech_detected"])
             self.assertEqual(result["detected_language"],"tr")
             self.assertFalse(result["spoken_turkish_verified"])
+
+
+class Priority79PipeRegressionTests(unittest.TestCase):
+    def test_ffmpeg_pipe_pcm_written_as_bounded_seekable_wav(self):
+        import subprocess
+        import shutil
+        import wave
+        from types import SimpleNamespace
+        from v2.stage2_unified_runner import language_tracks
+        exe=shutil.which("ffmpeg")
+        if not exe:
+            self.skipTest("local FFmpeg unavailable")
+        fixture=subprocess.run([exe,"-nostdin","-v","error","-f","lavfi","-i",
+            "sine=frequency=440:sample_rate=16000:duration=2","-c:a","mp2",
+            "-f","mpegts","pipe:1"],capture_output=True,check=True,timeout=20).stdout
+        observed=[]
+        def transcriber(path,model):
+            with wave.open(str(path),"rb") as wav:
+                self.assertEqual((wav.getnchannels(),wav.getsampwidth(),wav.getframerate()),(1,2,16000))
+                frames=wav.getnframes()
+                self.assertTrue(8000<frames<=320000)
+                self.assertEqual(len(wav.readframes(frames)),frames*2)
+                observed.append(frames)
+            return {"status":"LANGUAGE_MODEL_HINT_ONLY","detected_language":"tr",
+                    "language_probability":.98,"speech_detected":True}
+        report=language_tracks(fixture,"mpegts",exe,None,transcriber=transcriber)
+        self.assertEqual(report["asr"]["status"],"LANGUAGE_MODEL_HINT_ONLY")
+        self.assertEqual(len(observed),1)
+        self.assertEqual(report["asr_tracks"][1]["status"],"AUDIO_UNAVAILABLE")
+
+    def test_odd_pcm_rejected_before_model(self):
+        from types import SimpleNamespace
+        from v2.stage2_unified_runner import language_tracks
+        transcriber=Mock()
+        def runner(cmd,**kwargs):
+            return SimpleNamespace(returncode=0,stdout=b"x"*16001)
+        report=language_tracks(b"fixture","mpegts","ffmpeg",None,runner=runner,transcriber=transcriber)
+        self.assertEqual(report["asr"]["status"],"AUDIO_UNAVAILABLE")
+        transcriber.assert_not_called()

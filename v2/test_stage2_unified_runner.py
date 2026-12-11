@@ -118,7 +118,11 @@ class Stage2Tests(unittest.TestCase):
             return SimpleNamespace(returncode=0,stdout=payload)
         def asr(wav,model):
             self.assertIsInstance(wav,Path)
-            self.assertEqual(wav.read_bytes(),b"a"*32000)
+            import wave
+            with wave.open(str(wav),"rb") as audio:
+                self.assertEqual((audio.getnchannels(),audio.getsampwidth(),audio.getframerate()),(1,2,16000))
+                self.assertEqual(audio.getnframes(),16000)
+                self.assertEqual(audio.readframes(16000),b"a"*32000)
             raise TypeError("fixture")
         value=language_tracks(b"sample","mpegts",Path("/usr/bin/ffmpeg"),None,runner,asr)
         self.assertEqual(value["asr"]["error"],"TypeError")

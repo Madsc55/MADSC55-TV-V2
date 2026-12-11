@@ -327,12 +327,17 @@ def language_tracks(data,fmt,exe,model,runner=None,transcriber=None):
             "-threads","1","-protocol_whitelist","pipe","-f",fmt,"-i","pipe:0",*args],
             input=data,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=45,check=False)
     def asr(index=0):
-        p=decode(["-map",f"0:a:{index}","-t","20","-ac","1","-ar","16000","-f","wav","pipe:1"])
-        if p.returncode or not 16000<len(p.stdout)<1000000:
+        p=decode(["-map",f"0:a:{index}","-t","20","-ac","1","-ar","16000","-c:a","pcm_s16le","-f","s16le","pipe:1"])
+        if p.returncode or not 16000<len(p.stdout)<=20*16000*2 or len(p.stdout)%2:
             return {"status":"AUDIO_UNAVAILABLE"}
         with tempfile.TemporaryDirectory() as work:
             wav=Path(work)/"sample.wav"
-            wav.write_bytes(p.stdout)
+            # A non-seekable FFmpeg WAV pipe advertises unknown RIFF/data sizes.
+            # Write bounded raw PCM into a seekable WAV with exact frame count.
+            import wave
+            with wave.open(str(wav),"wb") as audio:
+                audio.setparams((1,2,16000,0,"NONE","not compressed"))
+                audio.writeframes(p.stdout)
             return transcriber(wav,model)
     def ocr():
         p=decode(["-map","0:v:0","-frames:v","1","-vf","scale=640:-2","-f","image2pipe","-vcodec","png","pipe:1"])
