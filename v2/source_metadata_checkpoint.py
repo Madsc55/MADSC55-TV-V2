@@ -1,4 +1,4 @@
-"""Resume a manual metadata-only audit of explicitly selected TR/AZ catalogues.
+"""Resume a manual metadata-only audit of explicitly selected target and diaspora catalogues.
 
 Only catalogue URLs are fetched. Checkpoints contain aggregate metadata, never
 stream URLs, authorization decisions, or evidence of playback.
@@ -15,11 +15,11 @@ import urllib.error
 from urllib.parse import urlsplit
 
 if __package__:
-    from .discover import SOURCES, read_source, validate_sources
+    from .discover import SOURCES, read_source, validate_sources, TARGET
     from .source_loss_audit import compare
     from .discovery_provider_requests import header, provider_rate_limited, retry_not_before
 else:
-    from discover import SOURCES, read_source, validate_sources
+    from discover import SOURCES, read_source, validate_sources, TARGET
     from source_loss_audit import compare
     from discovery_provider_requests import header, provider_rate_limited, retry_not_before
 
@@ -34,14 +34,19 @@ def digest(sources):
     return hashlib.sha256(canonical.encode()).hexdigest()
 
 
+# World and Swedish catalogues may contain diaspora records. This is only
+# source metadata scope; the existing channel admission policy is unchanged.
+AUDIT_SCOPES = frozenset(TARGET | {"SE", "world", "candidate"})
+
+
 def select_sources(config, ids):
     sources = validate_sources(config["sources"])
     by_id = {source["id"]: source for source in sources}
     if not ids or len(ids) != len(set(ids)) or any(
         name not in by_id or by_id[name].get("kind") != "m3u"
-        or by_id[name].get("scope") not in {"TR", "AZ"} for name in ids
+        or by_id[name].get("scope") not in AUDIT_SCOPES for name in ids
     ):
-        raise ValueError("Select distinct configured TR/AZ M3U sources")
+        raise ValueError("Select distinct configured target/diaspora M3U sources")
     # Canonical configuration order lets the same selection resume across calls.
     return [source for source in sources if source["id"] in ids]
 
@@ -190,7 +195,7 @@ def audit(sources, path, *, baseline=None, reader=read_catalogue, clock=time.tim
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", action="append", required=True, help="Configured TR/AZ M3U source ID")
+    parser.add_argument("--source", action="append", required=True, help="Configured target/diaspora M3U source ID")
     parser.add_argument("--checkpoint", type=Path, required=True, help="Separate local JSON file")
     parser.add_argument("--baseline", type=Path,
                         help="Separate known-good checkpoint for the same selected sources")

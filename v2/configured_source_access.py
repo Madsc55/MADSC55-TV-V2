@@ -1,4 +1,4 @@
-"""One-off metadata access audit for configured TR/AZ catalogues. No playback."""
+"""One-off metadata access audit for configured target and diaspora catalogues. No playback."""
 import concurrent.futures
 import datetime as dt
 import json
@@ -8,10 +8,10 @@ import urllib.request
 
 if __package__:
     from .discover import HLS_MANIFEST, SOURCES, entries, excluded_claim
-    from .source_metadata_checkpoint import digest, select_sources
+    from .source_metadata_checkpoint import AUDIT_SCOPES, digest, select_sources
 else:
     from discover import HLS_MANIFEST, SOURCES, entries, excluded_claim
-    from source_metadata_checkpoint import digest, select_sources
+    from source_metadata_checkpoint import AUDIT_SCOPES, digest, select_sources
 
 
 MAX_BYTES = 2_000_000
@@ -52,6 +52,8 @@ def inspect_source(source, read=read_catalogue):
         error.close()
         return dict(info, status=f"HTTP_{error.code}")
     except urllib.error.URLError as error:
+        if isinstance(error.reason, TimeoutError):
+            return dict(info, status="TIMEOUT")
         return dict(info, status="DNS_ERROR" if isinstance(error.reason, socket.gaierror) else "CONNECTION_ERROR")
     except TimeoutError:
         return dict(info, status="TIMEOUT")
@@ -61,12 +63,12 @@ def inspect_source(source, read=read_catalogue):
 
 def observe(config, read=read_catalogue):
     selected = select_sources(config, [row["id"] for row in config["sources"]
-                                       if row.get("scope") in {"TR", "AZ"} and row.get("kind") == "m3u"])
+                                       if row.get("scope") in AUDIT_SCOPES and row.get("kind") == "m3u"])
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
         results = list(pool.map(lambda row: inspect_source(row, read), selected))
     return {
         "version": 1, "observed_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
-        "scope": "CONFIGURED_TR_AZ_CATALOGUE_METADATA_ONLY", "configuration_sha256": digest(selected),
+        "scope": "CONFIGURED_TARGET_DIASPORA_CATALOGUE_METADATA_ONLY", "configuration_sha256": digest(selected),
         "sources": results, "playback_tested": False, "redistribution_authorization_verified": False,
     }
 
