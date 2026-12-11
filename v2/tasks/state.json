@@ -13647,5 +13647,130 @@
     "channel_discovery": false,
     "publication_authorized": false,
     "scheduler_enabled": false
+  },
+  "package_e_dated_slice_receipt_20261211": {
+    "head": "d4fae56b3a5672c8ad5c289df2cf837d38c8bb91",
+    "run_id": 48764567672,
+    "artifact_id": 16512191823,
+    "artifact_sha256": "db3cf2315cc933d6cdcc7ed70a61943835566101987607ada5b9863cbcab1992",
+    "status": "partial_live_acceptance",
+    "closed_items": [
+      1,
+      2,
+      3,
+      6
+    ],
+    "open_items": [
+      4,
+      5
+    ],
+    "active_catalogues": 35,
+    "observed_catalogues": 35,
+    "independent_cy_north_verified": false,
+    "api": {
+      "github": "REPOSITORY_METADATA_ACCESS_VERIFIED",
+      "gist": "PUBLIC_ENDPOINT_VERIFIED",
+      "gitlab": "ACCESS_VERIFIED",
+      "codeberg": "PUBLIC_ENDPOINT_VERIFIED",
+      "brave": "MISSING_CONFIGURATION",
+      "google": "MISSING_CONFIGURATION",
+      "youtube": "MISSING_CONFIGURATION"
+    },
+    "missing_credentials": [
+      "BRAVE_SEARCH_API_KEY",
+      "GOOGLE_CUSTOM_SEARCH_API_KEY",
+      "GOOGLE_CUSTOM_SEARCH_ENGINE_ID",
+      "YOUTUBE_DATA_API_KEY"
+    ],
+    "codeberg_token_present": false,
+    "pagination": [
+      {
+        "provider": "github",
+        "status": "NEUTRAL_PAGES_PARTIAL",
+        "pages": 58,
+        "rows_observed": 2725,
+        "full_coverage_verified": false,
+        "continuation_verified": true,
+        "exhaustive_complete": false,
+        "terminal_evidence": "TIME_BUDGET_EXHAUSTED",
+        "slices": [
+          {
+            "created_from": "2008-01-01",
+            "created_to": "2017-06-21",
+            "expected_total": 603,
+            "pages": 13,
+            "rows_observed": 603,
+            "terminal_evidence": "STABLE_TOTAL_MATCH"
+          },
+          {
+            "created_from": "2017-06-22",
+            "created_to": "2019-11-03",
+            "expected_total": 768,
+            "pages": 16,
+            "rows_observed": 768,
+            "terminal_evidence": "STABLE_TOTAL_MATCH"
+          },
+          {
+            "created_from": "2019-11-04",
+            "created_to": "2021-01-09",
+            "expected_total": 651,
+            "pages": 14,
+            "rows_observed": 651,
+            "terminal_evidence": "STABLE_TOTAL_MATCH"
+          },
+          {
+            "created_from": "2021-01-10",
+            "created_to": "2022-03-17",
+            "expected_total": 703,
+            "pages": 15,
+            "rows_observed": 703,
+            "terminal_evidence": "STABLE_TOTAL_MATCH"
+          }
+        ]
+      },
+      {
+        "provider": "gitlab",
+        "status": "UNVERIFIED_RESPONSE",
+        "pages": 1,
+        "continuation_verified": false,
+        "full_coverage_verified": false,
+        "terminal_evidence": "INVALID_RESPONSE",
+        "rows_observed": 50
+      },
+      {
+        "provider": "codeberg",
+        "status": "HTTP_429",
+        "pages": 0,
+        "continuation_verified": false,
+        "full_coverage_verified": false,
+        "terminal_evidence": "HTTP_FAILURE",
+        "rows_observed": 0
+      },
+      {
+        "provider": "brave-search",
+        "status": "MISSING_CONFIGURATION",
+        "pages": 0,
+        "continuation_verified": false,
+        "full_coverage_verified": false,
+        "terminal_evidence": null,
+        "rows_observed": 0
+      },
+      {
+        "provider": "google-custom-search",
+        "status": "MISSING_CONFIGURATION",
+        "pages": 0,
+        "continuation_verified": false,
+        "full_coverage_verified": false,
+        "terminal_evidence": null,
+        "rows_observed": 0
+      }
+    ],
+    "youtube_pagination_reported": false,
+    "api_acceptance_verified": false,
+    "pagination_acceptance_verified": false,
+    "playlist_modified": false,
+    "channel_discovery": false,
+    "publication_authorized": false,
+    "scheduler_enabled": false
   }
 }
