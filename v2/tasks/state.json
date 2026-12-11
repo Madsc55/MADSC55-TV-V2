@@ -14254,4 +14254,62 @@
   "playlist_modified": false,
   "epg_tested": false
 }
+,
+  "priority79_live_receipt_20261211": {
+  "status": "PARTIAL_LIVE_EVIDENCE_ASR_ERROR",
+  "run_id": 48882538916,
+  "artifact_id": 16574595156,
+  "main_sha": "0eeb76dc607feb5bec5f412165d059422be4e5cd",
+  "artifact_sha256": "066eb848e65d6a8c341c16d8ecb4c91af2aedba2c1ae668ce6675c75c3ab85d7",
+  "playlist_sha256": "d306fec4e7d9ea2740f61390c49ab7e62b4ce0501208981f7943de1f100346f4",
+  "target_records": 2116,
+  "selected_records": 659,
+  "unscanned_records": 1457,
+  "metadata_unverified_skipped": 1456,
+  "non_tv_or_protected_skipped": 1,
+  "unique_urls": 389,
+  "active_records": 274,
+  "backup_records": 385,
+  "url_counts": {
+    "both_samples_av": 108,
+    "both_samples_neither": 277,
+    "both_samples_video_only": 3,
+    "both_samples_audio_only": 0,
+    "mixed": 1
+  },
+  "record_counts": {
+    "both_samples_av": 266,
+    "both_samples_neither": 386,
+    "both_samples_video_only": 6,
+    "both_samples_audio_only": 0,
+    "mixed": 1
+  },
+  "resolution_first_measured_url": {
+    "SD": 9,
+    "HD": 54,
+    "FHD": 49,
+    "unmeasured": 277
+  },
+  "fps_first_measured_url": {
+    "24": 1,
+    "25": 89,
+    "30": 7,
+    "50": 10,
+    "23.976": 2,
+    "29.97": 2,
+    "0.02": 1
+  },
+  "turkish_speech_observed_urls": 0,
+  "asr_typeerror_tracks": 217,
+  "asr_other_error_tracks": 2,
+  "audio_unavailable_tracks": 229,
+  "permanent_failure_verified": false,
+  "full_coverage_verified": false,
+  "production_accepted": false,
+  "playlist_modified": false,
+  "foreign_archive_scanned": false,
+  "discovery_enabled": false,
+  "scheduler_enabled": false,
+  "epg_enabled": false
+}
 }
