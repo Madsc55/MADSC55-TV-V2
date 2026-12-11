@@ -2215,3 +2215,8 @@ MAIN 4dbe5cafad770023170b449a75964971fca6c22a; Actions 48747740650, artifact 165
 ## 2026-12-11 — Paket E alias ve kabul takibi
 
 İki GitLab kaydı tarihsel envanterde PASSIVE_ALIAS; mevcut HTTP 200 GitHub karşılıkları aktiftir. Kıbrıs genel kataloğu Türk yayıncı metadata filtresiyle yapılandırıldı; canlı kabul bekliyor, bağımsız KKTC kaynağı Harici Kaynak Bekliyor. Gist açık uç nokta alternatifi eklendi; anahtarsız API sağlayıcıları Anahtar Bekliyor, çalıştığı kanıtlanmayan uç noktalar aktif sayılmaz. Nötr sayfalama 10 sayfa bütçesi ve bitiş kanıtı; bütçe dolarsa kısmi kalır. Yeni CI ve canlı kabul henüz doğrulanmadı. Üretim kilitleri, MPTS ve arşivler değişmedi.
+
+
+## 2026-12-11 — Paket E MAIN kabul ve imleçli sayfalama
+
+MAIN 258451469ab068adaab8fb8f431f56ae4bb1043f, Actions 48753322570, artifact 16503308628: 35/35 aktif katalog HTTP 200; iki GitLab PASSIVE_ALIAS, iki önceden pasif kayıt; Onureroz 4/4; Kıbrıs filtreli katalog HTTP 200, bağımsız KKTC dış kaynak bekliyor. GitHub depo metadata, Gist public ve GitLab API erişim kabulü kayıtlı. Önceki 10 sayfa sınırı tam kapsam kanıtı değildir. Yeni imleçli döngü Link/X-Next-Page, tutarlı toplam, tekrarsız kimlik ve bitiş kanıtı kontrol eder; sağlayıcı üst sınırı, zaman bütçesi, HTTP hatası veya eksik imleç tam kabul sayılmaz. Codeberg anahtarsız sürüm uç noktası ve nötr public arama doğrulaması eklendi; yeni MAIN canlı kanıtı ve CI bekleniyor. Brave, Google CSE, YouTube anahtarları bekliyor. Playlist, keşif, yabancı, EPG, Madde 36, saatlik tarama, MPTS ve arşiv korumaları değişmedi.

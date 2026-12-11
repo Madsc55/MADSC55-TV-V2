@@ -13535,5 +13535,32 @@
     "playlist_modified": false,
     "channel_discovery": false,
     "publication_authorized": false
+  },
+  "package_e_terminal_pagination_20261211": {
+    "status": "authored_ci_pending",
+    "prior_main": "258451469ab068adaab8fb8f431f56ae4bb1043f",
+    "receipt_run": 48753322570,
+    "artifact_id": 16503308628,
+    "active_catalogues": 35,
+    "observed_catalogues": 35,
+    "gitlab_aliases": 2,
+    "onureroz_observed": 4,
+    "cy_filtered_document_observed": true,
+    "independent_cy_north_verified": false,
+    "previous_api_verified": [
+      "github_repository_metadata",
+      "gist_public",
+      "gitlab"
+    ],
+    "missing_credentials": [
+      "brave-search",
+      "google-custom-search",
+      "youtube"
+    ],
+    "codeberg_public_acceptance_pending": true,
+    "terminal_pagination_acceptance_pending": true,
+    "channel_discovery": false,
+    "playlist_modified": false,
+    "publication_authorized": false
   }
 }
