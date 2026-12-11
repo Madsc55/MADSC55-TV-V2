@@ -7,6 +7,19 @@ from v2.private_source_clients import api_read, required
 from v2.source_setup_special import search_request, validate_search_response
 
 def credential_receipt(provider, env, read=api_read):
+    if provider == "gist":
+        token = env.get("GIST_READ_API_TOKEN") or env.get("GIST_TOKEN") or ""
+        headers = {"Authorization": "Bearer " + token} if token and not token.startswith("ghs_") else {}
+        result = {"provider": provider, "presence": {"GIST_READ_API_TOKEN": bool(token)}, "status": "UNVERIFIED_RESPONSE"}
+        try:
+            doc = json.loads(read("https://api.github.com/gists/public?per_page=1", headers))
+            if isinstance(doc, list) and doc and all(isinstance(r, dict) and r.get("public") is True and isinstance(r.get("id"), str) for r in doc):
+                result["status"] = "ACCESS_VERIFIED" if headers else "PUBLIC_ENDPOINT_VERIFIED"
+        except HTTPError as exc:
+            result["status"] = "HTTP_" + str(exc.code)
+        except Exception:
+            pass
+        return result
     specs = {
         "github": ("GITHUB_READ_API_TOKEN", "https://api.github.com/user", "Authorization", "Bearer "),
         "gist": ("GIST_READ_API_TOKEN" if env.get("GIST_READ_API_TOKEN") else "GITHUB_READ_API_TOKEN", "https://api.github.com/gists?per_page=1", "Authorization", "Bearer "),

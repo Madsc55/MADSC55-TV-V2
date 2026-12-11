@@ -19,9 +19,11 @@ def evaluate(receipt, inventory, sources):
     expected = {r["id"] for r in catalogues}
     providers = registry()
     provider_inventory = reviewed_provider_inventory(sources, {}, {})
-    coverage = set(provider_inventory) == set(providers) and {i for p in provider_inventory.values() for i in p["catalogues"]} == expected
-    observed = exact(receipt.get("catalogues"), "id", expected, lambda r: r.get("status") == ("KALICI_404_PASIF" if dispositions.get(r["id"]) == "KALICI_404_PASIF" else "CATALOGUE_DOCUMENT_OBSERVED"))
+    coverage = set(provider_inventory) == set(providers) and {i for p in provider_inventory.values() for i in p["catalogues"]} == (expected - {k for k, v in dispositions.items() if v == "PASSIVE_ALIAS"})
+    observed = exact(receipt.get("catalogues"), "id", expected, lambda r: r.get("status") == (dispositions[r["id"]] if dispositions.get(r["id"]) in {"KALICI_404_PASIF", "PASSIVE_ALIAS"} else "CATALOGUE_DOCUMENT_OBSERVED"))
     rows = receipt.get("catalogues", [])
+    by_id = {r["id"]: r for r in rows}
+    observed = observed and all(by_id.get(target, {}).get("status") == "CATALOGUE_DOCUMENT_OBSERVED" for target in inventory.get("catalogue_aliases", {}).values())
     kktc = any(r.get("scope") == "CY-NORTH" and dispositions.get(r["id"]) != "KALICI_404_PASIF" and any(o.get("id") == r["id"] and o.get("status") == "CATALOGUE_DOCUMENT_OBSERVED" for o in rows) for r in catalogues)
     provider_receipts = exact(receipt.get("providers"), "provider", providers, lambda r: True)
     links = exact(receipt.get("publishers"), "publisher", {r[0] for r in PUBLISHERS}, lambda r: r.get("publisher_domain_verified") is True)

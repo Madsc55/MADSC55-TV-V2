@@ -145,8 +145,8 @@ def catalogue_check(row, *, dispositions=None, reader=None, sleeper=None):
     sleeper = sleeper or time.sleep
     observation = {}
     def run():
-        if (dispositions or {}).get(row["id"]) == "KALICI_404_PASIF":
-            return "KALICI_404_PASIF"
+        if (dispositions or {}).get(row["id"]) in {"KALICI_404_PASIF", "PASSIVE_ALIAS"}:
+            return dispositions[row["id"]]
         if not allowed_source(row["connector"], row["url"]):
             return "UNAPPROVED"
         # Do not retry refusals, spoof identity, or follow channel URLs.
@@ -202,7 +202,7 @@ def publisher_check(row):
             "publisher_domain_verified":status=="PUBLISHER_LINK_VERIFIED" and observation.get("host")==urlsplit(row[1]).hostname}
 
 def acceptance_summary(providers,catalogues,publishers):
-    active=[r for r in catalogues if r["status"]!="KALICI_404_PASIF"]
+    active=[r for r in catalogues if r["status"] not in {"KALICI_404_PASIF", "PASSIVE_ALIAS"}]
     observed=sum(r["status"]=="CATALOGUE_DOCUMENT_OBSERVED" for r in active)
     domains=sum(r.get("publisher_domain_verified") is True for r in publishers)
     return {"item28":{"active_catalogues":len(active),"observed_catalogues":observed,

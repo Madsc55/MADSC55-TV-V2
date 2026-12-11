@@ -13521,5 +13521,19 @@
     "publication_authorized": false,
     "channel_discovery": false,
     "playlist_modified": false
+  },
+  "package_e_alias_and_pagination_20261211": {
+    "status": "authored_ci_pending",
+    "aliases": {
+      "iptv-org-gitlab-tur": "iptv-org-tur-language",
+      "iptv-org-gitlab-tr": "iptv-org-tr"
+    },
+    "cy_filtered_catalogue": "iptv-org-cy-turkish-filtered",
+    "independent_cy_north": "Harici Kaynak Bekliyor",
+    "missing_api_keys": "Anahtar Bekliyor",
+    "live_pagination_verified": false,
+    "playlist_modified": false,
+    "channel_discovery": false,
+    "publication_authorized": false
   }
 }

@@ -1434,3 +1434,8 @@ GitLab katalogları mevcut kanonik karşılıklarıyla ayrı raporlanır; Onurer
 ## 2026-12-11 — Paket E MAIN gerçek kabul mutabakatı
 
 MAIN 4dbe5cafad770023170b449a75964971fca6c22a; Actions 48747740650, artifact 16502706520. 36 aktif katalogdan 34 erişilebilir; Onureroz dört katalog HTTP 200 ve katalog belgesi doğrulandı (madde 2 kapalı). GitLab iki orijinal URL OSError; kanonik GitHub karşılıkları 2/2 HTTP 200, orijinal erişim açık. Bağımsız KKTC doğrulanmadı. GitHub depo metadata ve GitLab API erişimi doğrulandı; Gist installation token desteklenmiyor; Codeberg, Brave, Google CSE, YouTube yapılandırması eksik. GitHub/GitLab nötr iki farklı sayfa gözlendi, tam kapsama kanıtı yok. Madde 6 önceki PR #1286 ile kapalı. 2/6 kapalı, 4/6 açık. Üretim yetkisi verilmedi; playlist, yabancı, EPG, Madde 36, saatlik tarama, MPTS ve arşiv korumaları devam ediyor.
+
+
+## 2026-12-11 — Paket E alias ve kabul takibi
+
+İki GitLab kaydı tarihsel envanterde PASSIVE_ALIAS; mevcut HTTP 200 GitHub karşılıkları aktiftir. Kıbrıs genel kataloğu Türk yayıncı metadata filtresiyle yapılandırıldı; canlı kabul bekliyor, bağımsız KKTC kaynağı Harici Kaynak Bekliyor. Gist açık uç nokta alternatifi eklendi; anahtarsız API sağlayıcıları Anahtar Bekliyor, çalıştığı kanıtlanmayan uç noktalar aktif sayılmaz. Nötr sayfalama 10 sayfa bütçesi ve bitiş kanıtı; bütçe dolarsa kısmi kalır. Yeni CI ve canlı kabul henüz doğrulanmadı. Üretim kilitleri, MPTS ve arşivler değişmedi.

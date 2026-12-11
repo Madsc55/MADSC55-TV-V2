@@ -27,7 +27,7 @@ def pagination_receipt(provider, env, read=api_read):
         if len(token) > 4096:
             raise ValueError("Invalid credential")
         seen = set()
-        for page in (1, 2):
+        for page in range(1, 11):
             params = {"q": QUERY, "page": page, "per_page": 2}
             if provider == "gitlab":
                 params = {"search": QUERY, "page": page, "per_page": 2, "visibility": "public"}
@@ -55,7 +55,7 @@ def pagination_receipt(provider, env, read=api_read):
                 rows = doc["web"]["results"]
             else:
                 rows = doc["items"]
-            if not isinstance(rows, list) or not 1 <= len(rows) <= 2 or any(not isinstance(r, dict) for r in rows):
+            if not isinstance(rows, list) or not 0 <= len(rows) <= 2 or any(not isinstance(r, dict) for r in rows):
                 raise ValueError("Invalid page")
             field = "url" if provider == "brave-search" else "link" if provider == "google-custom-search" else "id"
             ids = [r.get(field) for r in rows]
@@ -63,11 +63,30 @@ def pagination_receipt(provider, env, read=api_read):
                 raise ValueError("Repeated or invalid page identities")
             seen.update(ids)
             out["pages"] += 1
-        out.update(status="TWO_NEUTRAL_PAGES_OBSERVED", continuation_verified=True)
+            out["continuation_verified"] = page > 1 and bool(ids)
+            if provider == "github":
+                total = doc.get("total_count")
+                if type(total) is int and total >= 0 and len(seen) == total:
+                    out.update(status="NEUTRAL_PAGES_COMPLETE", full_coverage_verified=True)
+                    return out
+            elif provider in {"gitlab", "codeberg"} and len(rows) < 2:
+                out.update(status="NEUTRAL_PAGES_COMPLETE", full_coverage_verified=True)
+                return out
+            elif provider == "brave-search" and doc.get("query", {}).get("more_results_available") is False:
+                out.update(status="NEUTRAL_PAGES_COMPLETE", full_coverage_verified=True)
+                return out
+            elif provider == "google-custom-search" and isinstance(doc.get("queries"), dict) and "nextPage" not in doc["queries"]:
+                total = doc.get("searchInformation", {}).get("totalResults")
+                if isinstance(total, str) and total.isdecimal() and int(total) == len(seen):
+                    out.update(status="NEUTRAL_PAGES_COMPLETE", full_coverage_verified=True)
+                    return out
+            if not rows:
+                break
+        out.update(status="NEUTRAL_PAGES_PARTIAL")
     except HTTPError as exc:
         out["status"] = "HTTP_" + str(exc.code)
     except Exception:
-        out["status"] = "UNVERIFIED_RESPONSE"
+        out.update(status="UNVERIFIED_RESPONSE", continuation_verified=False, full_coverage_verified=False)
     return out
 
 def main():
