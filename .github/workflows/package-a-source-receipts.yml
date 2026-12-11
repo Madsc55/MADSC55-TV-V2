@@ -36,19 +36,19 @@ jobs:
           GITHUB_READ_API_TOKEN: ${{ secrets.GITHUB_READ_API_TOKEN || secrets.GH_TOKEN || github.token }}
           GITLAB_READ_API_TOKEN: ${{ secrets.GITLAB_READ_API_TOKEN || secrets.GITLAB_TOKEN }}
           CODEBERG_READ_API_TOKEN: ${{ secrets.CODEBERG_READ_API_TOKEN || secrets.CODEBERG_TOKEN }}
-          BRAVE_SEARCH_API_KEY: ${{ secrets.BRAVE_SEARCH_API_KEY || secrets.BRAVE_API_KEY }}
-          GOOGLE_CUSTOM_SEARCH_API_KEY: ${{ secrets.GOOGLE_CUSTOM_SEARCH_API_KEY || secrets.GOOGLE_SEARCH_API_KEY || secrets.GOOGLE_API_KEY }}
-          GOOGLE_CUSTOM_SEARCH_ENGINE_ID: ${{ secrets.GOOGLE_CUSTOM_SEARCH_ENGINE_ID || secrets.GOOGLE_CSE_ID || vars.GOOGLE_CSE_ID }}
-          YOUTUBE_DATA_API_KEY: ${{ secrets.YOUTUBE_DATA_API_KEY || secrets.YOUTUBE_API_KEY || secrets.YT_API_KEY }}
+          BRAVE_SEARCH_API_KEY: ${{ secrets.BRAVE_SEARCH_API_KEY || secrets.BRAVE_API_KEY || secrets.BRAVE_SEARCH_KEY || secrets.BRAVE_TOKEN || secrets.BRAVE_SEARCH_TOKEN }}
+          GOOGLE_CUSTOM_SEARCH_API_KEY: ${{ secrets.GOOGLE_CUSTOM_SEARCH_API_KEY || secrets.GOOGLE_SEARCH_API_KEY || secrets.GOOGLE_API_KEY || secrets.GOOGLE_CSE_API_KEY || secrets.GOOGLE_CUSTOM_SEARCH_KEY || secrets.GOOGLE_CSE_KEY }}
+          GOOGLE_CUSTOM_SEARCH_ENGINE_ID: ${{ secrets.GOOGLE_CUSTOM_SEARCH_ENGINE_ID || secrets.GOOGLE_CSE_ID || secrets.GOOGLE_CSE_ENGINE_ID || secrets.GOOGLE_SEARCH_ENGINE_ID || secrets.GOOGLE_CX || secrets.CSE_ID || vars.GOOGLE_CSE_ID }}
+          YOUTUBE_DATA_API_KEY: ${{ secrets.YOUTUBE_DATA_API_KEY || secrets.YOUTUBE_API_KEY || secrets.YT_API_KEY || secrets.YOUTUBE_DATA_V3_API_KEY || secrets.YOUTUBE_DATA_V3_KEY || secrets.YOUTUBE_KEY }}
         run: PYTHONPATH=v2:. python -m v2.package_a_credentials
       - name: Package E neutral pagination receipt
         env:
           GITHUB_READ_API_TOKEN: ${{ secrets.GITHUB_READ_API_TOKEN || secrets.GH_TOKEN || github.token }}
           GITLAB_READ_API_TOKEN: ${{ secrets.GITLAB_READ_API_TOKEN || secrets.GITLAB_TOKEN }}
           CODEBERG_READ_API_TOKEN: ${{ secrets.CODEBERG_READ_API_TOKEN || secrets.CODEBERG_TOKEN }}
-          BRAVE_SEARCH_API_KEY: ${{ secrets.BRAVE_SEARCH_API_KEY || secrets.BRAVE_API_KEY }}
-          GOOGLE_CUSTOM_SEARCH_API_KEY: ${{ secrets.GOOGLE_CUSTOM_SEARCH_API_KEY || secrets.GOOGLE_SEARCH_API_KEY || secrets.GOOGLE_API_KEY }}
-          GOOGLE_CUSTOM_SEARCH_ENGINE_ID: ${{ secrets.GOOGLE_CUSTOM_SEARCH_ENGINE_ID || secrets.GOOGLE_CSE_ID || vars.GOOGLE_CSE_ID }}
+          BRAVE_SEARCH_API_KEY: ${{ secrets.BRAVE_SEARCH_API_KEY || secrets.BRAVE_API_KEY || secrets.BRAVE_SEARCH_KEY || secrets.BRAVE_TOKEN || secrets.BRAVE_SEARCH_TOKEN }}
+          GOOGLE_CUSTOM_SEARCH_API_KEY: ${{ secrets.GOOGLE_CUSTOM_SEARCH_API_KEY || secrets.GOOGLE_SEARCH_API_KEY || secrets.GOOGLE_API_KEY || secrets.GOOGLE_CSE_API_KEY || secrets.GOOGLE_CUSTOM_SEARCH_KEY || secrets.GOOGLE_CSE_KEY }}
+          GOOGLE_CUSTOM_SEARCH_ENGINE_ID: ${{ secrets.GOOGLE_CUSTOM_SEARCH_ENGINE_ID || secrets.GOOGLE_CSE_ID || secrets.GOOGLE_CSE_ENGINE_ID || secrets.GOOGLE_SEARCH_ENGINE_ID || secrets.GOOGLE_CX || secrets.CSE_ID || vars.GOOGLE_CSE_ID }}
         run: PYTHONPATH=v2:. python -m v2.package_e_pagination
       - name: Existing public source and catalogue receipts
         env:

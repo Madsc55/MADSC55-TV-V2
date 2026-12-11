@@ -3,6 +3,8 @@ import json
 import os
 import re
 import time
+from datetime import datetime, date, timedelta, timezone
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 from urllib.parse import urlencode, urlsplit, parse_qs
 from urllib.error import HTTPError
@@ -34,14 +36,20 @@ def next_link_page(link, endpoint, params):
     if (target.scheme, target.netloc, target.path, target.fragment) != (origin.scheme, origin.netloc, origin.path, ""):
         raise ValueError("Unapproved cursor origin")
     q = parse_qs(target.query, keep_blank_values=True)
+    if origin.netloc == "gitlab.com":
+        for k, default in {"pagination":"offset", "order_by":"created_at", "sort":"desc"}.items():
+            if k in q and q[k] != [default]:
+                raise ValueError("Changed GitLab pagination defaults")
+    elif set(q) != set(params):
+        raise ValueError("Unexpected cursor parameters")
     for k, v in params.items():
         if k != "page" and q.get(k) != [str(v)]:
             raise ValueError("Changed query")
-    if set(q) != set(params) or len(q.get("page", [])) != 1 or not q["page"][0].isdecimal():
+    if set(q) - set(params) - {"pagination", "order_by", "sort"} or len(q.get("page", [])) != 1 or not q["page"][0].isdecimal():
         raise ValueError("Invalid cursor")
     return int(q["page"][0])
 
-def pagination_receipt(provider, env, read=read_page, *, clock=time.monotonic, budget_seconds=180):
+def pagination_receipt(provider, env, read=read_page, *, clock=time.monotonic, budget_seconds=180, query=QUERY, identities=None, sleep=time.sleep):
     endpoint, key, header, prefix = SPECS[provider]
     out = {"provider": provider, "status": "MISSING_CONFIGURATION", "pages": 0,
            "continuation_verified": False, "full_coverage_verified": False,
@@ -62,7 +70,7 @@ def pagination_receipt(provider, env, read=read_page, *, clock=time.monotonic, b
             if page in cursors:
                 raise ValueError("Repeated cursor")
             cursors.add(page)
-            params = {"q": QUERY, "page": page, "per_page": size}
+            params = {"q": query, "page": page, "per_page": size}
             if provider == "gitlab":
                 params = {"search": QUERY, "page": page, "per_page": size, "visibility": "public"}
             elif provider == "codeberg":
@@ -71,7 +79,7 @@ def pagination_receipt(provider, env, read=read_page, *, clock=time.monotonic, b
                 params = {"q": QUERY, "count": size, "offset": page - 1}
             elif provider == "google-custom-search":
                 params = {"q": QUERY, "cx": required(env, "GOOGLE_CUSTOM_SEARCH_ENGINE_ID"), "num": size, "start": 1 + (page - 1)*size}
-            raw, response_headers = read(endpoint + "?" + urlencode(params), auth)
+            raw, response_headers = bounded_read(provider, read, endpoint + "?" + urlencode(params), auth, clock, start + budget_seconds, sleep)
             h = {k.lower(): v for k, v in response_headers.items()}
             if not isinstance(raw, bytes) or not 0 < len(raw) <= 2_000_000:
                 raise ValueError("Invalid response size")
@@ -85,7 +93,7 @@ def pagination_receipt(provider, env, read=read_page, *, clock=time.monotonic, b
                     raise ValueError("Missing total")
             elif provider == "gitlab":
                 rows = doc
-                if "x-total" in h:
+                if h.get("x-total", "").strip():
                     total = int(h["x-total"])
             elif provider == "codeberg":
                 if doc.get("ok") is not True:
@@ -125,11 +133,11 @@ def pagination_receipt(provider, env, read=read_page, *, clock=time.monotonic, b
                 if "link" in h:
                     next_page = next_link_page(h["link"], endpoint, params)
                 if "x-next-page" in h:
-                    value = h["x-next-page"]
+                    value = h["x-next-page"].strip()
                     if value and not value.isdecimal():
                         raise ValueError("Invalid next page")
                     explicit = int(value) if value else None
-                    if "link" in h and next_page != explicit:
+                    if next_page is not None and next_page != explicit:
                         raise ValueError("Conflicting cursors")
                     next_page = explicit
                 if next_page is None:
@@ -159,6 +167,10 @@ def pagination_receipt(provider, env, read=read_page, *, clock=time.monotonic, b
                 elif len(seen) == expected_total:
                     terminal = "STABLE_TOTAL_MATCH"
             if terminal:
+                if identities is not None:
+                    if identities.intersection(seen):
+                        raise ValueError("Repeated identities across slices")
+                    identities.update(seen)
                 out.update(status="NEUTRAL_PAGES_COMPLETE", full_coverage_verified=True, terminal_evidence=terminal)
                 return out
             if next_page is None:
@@ -174,10 +186,92 @@ def pagination_receipt(provider, env, read=read_page, *, clock=time.monotonic, b
         out.update(status="UNVERIFIED_RESPONSE", continuation_verified=False, full_coverage_verified=False, terminal_evidence="INVALID_RESPONSE")
     return out
 
+
+def bounded_read(provider, read, url, headers, clock, deadline, sleep):
+    """Retry Codeberg throttling only; respect server delay and shared budget."""
+    for attempt in range(4):
+        try:
+            return read(url, headers)
+        except HTTPError as exc:
+            if provider != "codeberg" or exc.code != 429 or attempt == 3:
+                raise
+            raw = next((str(v).strip() for k,v in (exc.headers or {}).items()
+                        if k.lower() == "retry-after"), "")
+            delay = 2 ** attempt
+            if raw.isdecimal():
+                delay = max(delay, int(raw))
+            elif raw:
+                try:
+                    delay = max(delay, (parsedate_to_datetime(raw) -
+                               datetime.now(timezone.utc)).total_seconds())
+                except (ValueError, TypeError, OverflowError):
+                    raise exc
+            if clock() + delay >= deadline:
+                raise
+            sleep(delay)
+
+def github_exhaustive_receipt(env, read=read_page, *, clock=time.monotonic,
+                              budget_seconds=180, today=None):
+    """Partition a fixed created-date horizon; never claim an atomic snapshot."""
+    start = clock()
+    first = date(2008, 1, 1)
+    last = today or datetime.now(timezone.utc).date()
+    result = {"provider":"github", "status":"NEUTRAL_PAGES_PARTIAL",
+              "pages":0, "rows_observed":0, "full_coverage_verified":False,
+              "continuation_verified":False, "exhaustive_complete":False,
+              "terminal_evidence":None, "slices":[]}
+    if not env.get("GITHUB_READ_API_TOKEN"):
+        result["status"] = "MISSING_CONFIGURATION"
+        return result
+    seen = set()
+    pending = [(first,last)]
+    try:
+        while pending:
+            remaining = budget_seconds - (clock()-start)
+            if remaining <= 0:
+                result["terminal_evidence"] = "TIME_BUDGET_EXHAUSTED"
+                return result
+            lo,hi = pending.pop()
+            query = QUERY + " created:" + lo.isoformat() + ".." + hi.isoformat()
+            # Probe the exact slice before paging, so capped parents are not counted.
+            endpoint,key,header,prefix = SPECS["github"]
+            raw,_ = read(endpoint+"?"+urlencode({"q":query,"page":1,"per_page":50}),
+                         {header:prefix+required(env,key)})
+            doc = json.loads(raw)
+            total = doc.get("total_count")
+            if doc.get("incomplete_results") is not False or type(total) is not int or total < 0:
+                raise ValueError("Unverified slice total")
+            if total > 1000:
+                if lo == hi:
+                    result["terminal_evidence"] = "UNSPLITTABLE_DAY_CAP"
+                    return result
+                mid = lo + timedelta(days=(hi-lo).days//2)
+                pending.extend([(mid+timedelta(days=1),hi),(lo,mid)])
+                continue
+            receipt = pagination_receipt("github",env,read,clock=clock,
+                        budget_seconds=max(0,budget_seconds-(clock()-start)),
+                        query=query,identities=seen)
+            result["pages"] += receipt["pages"]
+            result["continuation_verified"] |= receipt["continuation_verified"]
+            result["rows_observed"] = len(seen)
+            result["slices"].append({"created_from":lo.isoformat(),"created_to":hi.isoformat(),
+                "expected_total":total,"pages":receipt["pages"],"rows_observed":receipt["rows_observed"],
+                "terminal_evidence":receipt["terminal_evidence"]})
+            if not receipt["full_coverage_verified"] or receipt["rows_observed"] != total:
+                result["terminal_evidence"] = "SLICE_INCOMPLETE_OR_CHANGED"
+                return result
+        result.update(status="NEUTRAL_PAGES_COMPLETE",exhaustive_complete=True,
+                      full_coverage_verified=True,terminal_evidence="ALL_CREATED_SLICES_TERMINAL")
+    except HTTPError as exc:
+        result.update(status="HTTP_"+str(exc.code),terminal_evidence="HTTP_FAILURE")
+    except Exception:
+        result.update(status="UNVERIFIED_RESPONSE",terminal_evidence="INVALID_RESPONSE")
+    return result
+
 def main():
     if os.environ.get("GITHUB_EVENT_NAME") != "push" or os.environ.get("GITHUB_REF") != "refs/heads/main":
         raise SystemExit("Trusted MAIN push required")
-    report = {"head": os.environ.get("GITHUB_SHA"), "providers": [pagination_receipt(p, os.environ) for p in SPECS],
+    report = {"head": os.environ.get("GITHUB_SHA"), "providers": [github_exhaustive_receipt(os.environ) if p == "github" else pagination_receipt(p, os.environ) for p in SPECS],
               "channel_discovery": False, "playlist_modified": False, "publication_authorized": False}
     Path(os.environ["RUNNER_TEMP"], "package-e-pagination.json").write_text(json.dumps(report, indent=2))
     print("Neutral pagination receipts saved; full coverage requires terminal evidence.")
