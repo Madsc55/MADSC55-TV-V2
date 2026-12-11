@@ -1,0 +1,1681 @@
+{
+  "artifact": 16584975068,
+  "asr_track_errors": {},
+  "asr_track_status": {
+    "AUDIO_UNAVAILABLE": 1043,
+    "LANGUAGE_MODEL_HINT_ONLY": 1017
+  },
+  "backup_match_proposals": 2,
+  "broadcaster_identity_verified": false,
+  "comparison_artifact": 16576441502,
+  "comparison_run": 48886744473,
+  "comparison_zip_sha256": "3f1e1820b8e8566d1c68d0685e7ca248ca8d047520e5a0f66d87cfe73f117a7b",
+  "continuous_playback_verified": false,
+  "directory_identity_review": {
+    "counts": {
+      "directory_only": 172,
+      "no_unambiguous_exact_directory_match": 1261,
+      "target_origin_unconfirmed": 23
+    },
+    "directory_sources": [
+      {
+        "sha256": "6f7c4f402a66efcd67f1a4749e9599ca0edc8cb3846944d91773ee862be171f1",
+        "url": "https://iptv-org.github.io/api/channels.json"
+      },
+      {
+        "sha256": "2cc45857cc55e5784bc8e7ba2ef7510f06a704e59a0a65f21eed76ef2b4e8530",
+        "url": "https://iptv-org.github.io/api/streams.json"
+      },
+      {
+        "sha256": "b66450009e079ec8525b3200cd749a0e2d122767b29958656867dcced0427efc",
+        "url": "https://iptv-org.github.io/api/logos.json"
+      }
+    ],
+    "exact_target_directory_candidates": [
+      {
+        "directory_channel": "Novoetelevidenie.kz@SD",
+        "exact_label_and_stream": false,
+        "position": 1527,
+        "publisher_page": "https://novoetv.kz/smotret-onlajn/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "ecc2a886f7a0298e1d0206b7c53afa212151f85d984377087513022fda12adcf"
+      },
+      {
+        "directory_channel": "Qazaqstan.kz@SD",
+        "exact_label_and_stream": false,
+        "position": 1653,
+        "publisher_page": "https://qazaqstan.tv/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "7051383fb1d0d7dacde2312f65cf07d637c6b2991500af8e6588356c9c2cc2b2"
+      },
+      {
+        "directory_channel": "KanalDDrama.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1370,
+        "publisher_page": "https://kanalddrama.com/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "079c59d087f6e4f313fdd28efd279f001117f3d7ee14cf890c306c4969a94f65"
+      },
+      {
+        "directory_channel": "BloombergHT.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 107,
+        "publisher_page": "https://www.bloomberght.com/tv",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "d120272572e3789adfe9b11d28c0c3d1d870219753a55dab91332090cf154539"
+      },
+      {
+        "directory_channel": "BloombergHT.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 193,
+        "publisher_page": "https://www.bloomberght.com/tv",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "8f5868625cd0eb1ac719eaf824d3a027cf3a3fd3ee88655b1d00703ce96190c9"
+      },
+      {
+        "directory_channel": "BloombergHT.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 967,
+        "publisher_page": "https://www.bloomberght.com/tv",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "68799402063e2bdff5d041a04e70660ebc24c93f17cf9adb4206262f28eb2edc"
+      },
+      {
+        "directory_channel": "FBTV.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 233,
+        "publisher_page": "https://www.fenerbahce.org/fbtv/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "74f6b43dc52c295ef4011fac07bd96efae6b60b7e4ff888a909812eb2923e1eb"
+      },
+      {
+        "directory_channel": "FBTV.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1150,
+        "publisher_page": "https://www.fenerbahce.org/fbtv/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "912f8b99f6283d8460285f3d33593ec9b5afe6e00af6e96f93c5ce8bd2d4b7d7"
+      },
+      {
+        "directory_channel": "KapazTV.az@SD",
+        "exact_label_and_stream": false,
+        "position": 1389,
+        "publisher_page": "https://www.azernews.az/tags/43134/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "faab5cc5d42541d93fefb63e7415104d945e654df74fe1f48ca3237f14ae817f"
+      },
+      {
+        "directory_channel": "KTK.kz@HD",
+        "exact_label_and_stream": false,
+        "position": 1436,
+        "publisher_page": "https://www.ktk.kz/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "f457c92c640902d8ad65e98cfeff69ba49492a328c8f3fbbef4d46682eb910f2"
+      },
+      {
+        "directory_channel": "ElTR.kg@SD",
+        "exact_label_and_stream": false,
+        "position": 1106,
+        "publisher_page": "https://eltr.kg",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "2aac54fa5d2e92c2f8865bab402b1defc8a1f547d9da0ccf23574534f076d5aa"
+      },
+      {
+        "directory_channel": "BilimIlim.kg@SD",
+        "exact_label_and_stream": false,
+        "position": 941,
+        "publisher_page": "https://eltr.kg/eltr-bilim-ilim/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "02e756bc3b357879b9310116bada4b028a932ef20710ed8e7edf8b29a6ef56a9"
+      },
+      {
+        "directory_channel": "TV15.kg@SD",
+        "exact_label_and_stream": false,
+        "position": 2040,
+        "publisher_page": "https://pyramida.kg",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "58403ebcb944a9382dbebd4a39340c1697fc28af9e3854d7b1386663dbca9c5a"
+      },
+      {
+        "directory_channel": "OshPirim.kg@SD",
+        "exact_label_and_stream": false,
+        "position": 1592,
+        "publisher_page": "https://oshpirim.kg",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "4150804e0b5467766f80dbec2dd59b5609eaa0baf9e589d9e6d9361dbf54d37f"
+      },
+      {
+        "directory_channel": "Novoetelevidenie.kz@SD",
+        "exact_label_and_stream": false,
+        "position": 1528,
+        "publisher_page": "https://novoetv.kz/smotret-onlajn/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "c6406c021618c29318c0fcbeccbe4f799502f535261ad51fe25a48121903f12f"
+      },
+      {
+        "directory_channel": "DHA.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1049,
+        "publisher_page": "https://www.dha.com.tr/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "8147306158a314a73c1ce0cc3e0063b61bcd0697bb3c23223b4299d4110a2272"
+      },
+      {
+        "directory_channel": "AbaiTV.kz@SD",
+        "exact_label_and_stream": false,
+        "position": 829,
+        "publisher_page": "https://abaitv.kz/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "1158bc8faa8f401e5b589774ee989ee94531f56dc20916101dce93bf2ada2c29"
+      },
+      {
+        "directory_channel": "AlanyaPostaTV.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 148,
+        "publisher_page": "https://www.alanyapostatv.com/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "5d247d446d3e0bbcf8115153017b3a72077ce6234df4937ddfc84757109745f0"
+      },
+      {
+        "directory_channel": "AlanyaPostaTV.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 699,
+        "publisher_page": "https://www.alanyapostatv.com/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "2ca99794f2969972c143a02d8d3f5b4af571cf4fab058e5452297d1062d8071d"
+      },
+      {
+        "directory_channel": "AlanyaPostaTV.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 854,
+        "publisher_page": "https://www.alanyapostatv.com/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "db33bf13176e7391e431ededc3df6daae6c5611eb16f1d9a0c63c5705a915ec3"
+      },
+      {
+        "directory_channel": "TV264.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 504,
+        "publisher_page": "https://tv264.com.tr/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "5cd6232b6b60b1de9363ce3f22db5f2d70aaf9b2cf3e9970c3bb45008f3fd70a"
+      },
+      {
+        "directory_channel": "TV264.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 762,
+        "publisher_page": "https://tv264.com.tr/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "7cc50a11d3246cc4faec6c347e8b1e1a7edbcc7c674bc6cc73fe680b13b296b8"
+      },
+      {
+        "directory_channel": "TV264.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 2062,
+        "publisher_page": "https://tv264.com.tr/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "bcdd3cfa4fe160d5e3950a79e709e0e249ae2169467b3a407b9cd5309098d6ff"
+      },
+      {
+        "directory_channel": "TGRTBelgesel.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 420,
+        "publisher_page": "https://www.tgrtbelgesel.com.tr/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "0a2b24b0b7e229abc0114295d00b839b86218df72c4623c906acdf6b5d4456ef"
+      },
+      {
+        "directory_channel": "TGRTBelgesel.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 637,
+        "publisher_page": "https://www.tgrtbelgesel.com.tr/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "f2981f04b3385c0cd5b48814d0291dbdd2f7bd7bfd9893107d2b5cc1b33b2cf0"
+      },
+      {
+        "directory_channel": "TGRTBelgesel.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1821,
+        "publisher_page": "https://www.tgrtbelgesel.com.tr/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "2cf4d2205311439366525402e5e1ca29e6067beb64418bbddadbcab57defab4e"
+      },
+      {
+        "directory_channel": "FlashHaberTV.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 238,
+        "publisher_page": "https://flashhabertv.com/canli-yayin.html",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "dcf34049002ce6488c1bb82563f51840d949a6a23893f9a91520546a0416f3cd"
+      },
+      {
+        "directory_channel": "FlashHaberTV.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 546,
+        "publisher_page": "https://flashhabertv.com/canli-yayin.html",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "e354c751bd8c71053d3cf6bc69d4890c7bbfc9c4399b8465684f14dabcd72926"
+      },
+      {
+        "directory_channel": "FlashHaberTV.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1163,
+        "publisher_page": "https://flashhabertv.com/canli-yayin.html",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "6e257766d40658b496115d4d4161cd9b0a90016a8a57aa1a2630df170e1fa57c"
+      },
+      {
+        "directory_channel": "GEMTV.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1198,
+        "publisher_page": "https://www.gemgroup.tv/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "9e7a2b90b0461df2ea9b0467226ec88131ff512815a5da7e7c7c2a43b5529014"
+      },
+      {
+        "directory_channel": "GEM24B.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1175,
+        "publisher_page": "https://www.gemgroup.tv/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "30819d56fb96dc5a06f60f98d8cfb5b8c5dd01d798d3193373a94dff83bfa548"
+      },
+      {
+        "directory_channel": "GEMBollywood.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1176,
+        "publisher_page": "https://www.gemgroup.tv/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "4f54e73ca8282d48f168bdf451a32443ca8d48fc88f207d0fc4a125a2c78d133"
+      },
+      {
+        "directory_channel": "GEMClassic.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1177,
+        "publisher_page": "https://www.gemgroup.tv/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "8bd0e0df49de53b693131b3c59aed1cdb7ccedaa45b6c65567e0775c7393c2fd"
+      },
+      {
+        "directory_channel": "GEMComedy.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1178,
+        "publisher_page": "https://www.gemgroup.tv/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "31db3a10eade73b0cb32744bfbfde26d8d7b65e085337ff545168243c55ac759"
+      },
+      {
+        "directory_channel": "GEMDrama.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1179,
+        "publisher_page": "https://www.gemgroup.tv/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "fc0c9475e850ec43e70276645615f553cf9988b8857dd7a51a75a9d33298f3e2"
+      },
+      {
+        "directory_channel": "GEMDramaPlus.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1180,
+        "publisher_page": "https://www.gemgroup.tv/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "671096518e9ba141e27b5c952788f6955f659c46fc905e33a2a7f8604d395854"
+      },
+      {
+        "directory_channel": "GEMEntertainment.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1181,
+        "publisher_page": "https://www.gemgroup.tv/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "35cc28c6713d28009822eb11aee8f57e836466e41fb097e077f2378511544289"
+      },
+      {
+        "directory_channel": "GEMFilm.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1182,
+        "publisher_page": "https://www.gemgroup.tv/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "14de3827f92d267786781edb8399c5072ae7291b0399b7470d9b95a0d4c4b22e"
+      },
+      {
+        "directory_channel": "GEMFit.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1183,
+        "publisher_page": "https://www.gemgroup.tv/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "b851e7b1172f42c21bd94003731d16a927cb1fad7363e6ee13c0148dac2ce804"
+      },
+      {
+        "directory_channel": "GEMFood.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1184,
+        "publisher_page": "https://www.gemgroup.tv/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "5eec81e0d097e817b2132c69141ef4600e9e1f0b918035eb1b5a84dc04460bd9"
+      },
+      {
+        "directory_channel": "GEMJunior.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1185,
+        "publisher_page": "https://www.gemgroup.tv/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "a73399bcf8305e0a983b34ea6b8b9d74a845851183d145b6856deb081c62aa41"
+      },
+      {
+        "directory_channel": "GEMKids.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1186,
+        "publisher_page": "https://www.gemgroup.tv/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "56a5f4f1f8167f2645ac8268c758c160db51a9da08e4745f6ac57a52e311b2b3"
+      },
+      {
+        "directory_channel": "GEMLife.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1187,
+        "publisher_page": "https://www.gemgroup.tv/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "fdf32139b5beea8275cc2461ddbe082cbffc30e7c3b4af637a7425aed8877c65"
+      },
+      {
+        "directory_channel": "GEMMifa.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1188,
+        "publisher_page": "https://www.gemgroup.tv/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "95e9ed2d7a5d9d01330b34cb88506aefbd0c5adf20eaf519ce6118913124b70e"
+      },
+      {
+        "directory_channel": "GEMMifaPlus.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1189,
+        "publisher_page": "https://www.gemgroup.tv/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "77f6e413a7a31a7936c310abde7179340a705266e747e2a7779a69e9a090178d"
+      },
+      {
+        "directory_channel": "GEMNature.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1190,
+        "publisher_page": "https://www.gemgroup.tv/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "1293334ab60478271ef732e5068c05cc6464e690c1e89f43cb9dff5d5171ff5a"
+      },
+      {
+        "directory_channel": "GEMOnyx.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1191,
+        "publisher_page": "https://www.gemgroup.tv/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "145d459075f8572117a52eb658635b40368cbaaf20a838db122b90eb0842398a"
+      },
+      {
+        "directory_channel": "GEMPixel.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1192,
+        "publisher_page": "https://www.gemgroup.tv/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "c457baeec8a70b1f1df9dff73919559996030f85e2ed2083e7eaa9825310a444"
+      },
+      {
+        "directory_channel": "GEMRiver.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1193,
+        "publisher_page": "https://www.gemgroup.tv/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "56823a54915ff7530afb33e9486da1dd53c998856a34b340748b9f694fa04e07"
+      },
+      {
+        "directory_channel": "GEMRiverPlus.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1194,
+        "publisher_page": "https://www.gemgroup.tv/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "af4015649713c0192dac6d21db11d28dcfa7536f9d67092cd1ab968943b066c9"
+      },
+      {
+        "directory_channel": "GEMRubix.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1195,
+        "publisher_page": "https://www.gemgroup.tv/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "8d110a192fd36d9df079e8395425973daf661d4e3eced2accaff5ffa849f711e"
+      },
+      {
+        "directory_channel": "GEMRubixPlus.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1196,
+        "publisher_page": "https://www.gemgroup.tv/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "bfbce2927d285fe3adaefff8a527329c8ec89fdf173f1b719e68b64f51f16fce"
+      },
+      {
+        "directory_channel": "GEMSeriesPlus.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1197,
+        "publisher_page": "https://www.gemgroup.tv/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "246d24f1974ad39e8802893882db22cb5b954a8ed2330ad45cc35404a7a7b354"
+      },
+      {
+        "directory_channel": "GEMTVPlus.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1199,
+        "publisher_page": "https://www.gemgroup.tv/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "361069f46f6640884e41fb8e521fc24792058137aaac4183f5bbc012636c3a60"
+      },
+      {
+        "directory_channel": "TGRTHaber.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 425,
+        "publisher_page": "https://www.tgrthaber.com.tr/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "1e60ad79a5c48ce3829f89b4ff5bbf3b327f743f1bb779d96aa300db3b6efbdc"
+      },
+      {
+        "directory_channel": "TGRTHaber.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1836,
+        "publisher_page": "https://www.tgrthaber.com.tr/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "85c51d5370c11057a0d2174a99cb3d19eb3769fec3087a4ade6d0a11df39f5ac"
+      },
+      {
+        "directory_channel": "Cine1.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1007,
+        "publisher_page": "https://www.cine1.com.tr/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "df80734039a38d5821adf89c758ac6ff551f83e603851fa41614199ab9abbd88"
+      },
+      {
+        "directory_channel": "Kanal23.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 283,
+        "publisher_page": "https://www.kanal23.com/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "885d166eba03308e1a2eb031b9010656e6d144907e6f43eb150d3a018bdf2208"
+      },
+      {
+        "directory_channel": "Kanal23.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 726,
+        "publisher_page": "https://www.kanal23.com/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "e1b9308bd5a573c942569861fd88fc3ec37b057c48a707cc62b3a4197fd885f1"
+      },
+      {
+        "directory_channel": "Kanal23.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1316,
+        "publisher_page": "https://www.kanal23.com/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "ad46f90569f4c2952fa48549729e6f715db45e9e84ffcc037ed1503a895f46f4"
+      },
+      {
+        "directory_channel": "KanalDDrama.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1371,
+        "publisher_page": "https://kanalddrama.com/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "64858efa23b08c69aef65041bf5b745f62d18d3a1c9f0f09c53248c9f2757bac"
+      },
+      {
+        "directory_channel": "Ekoturk.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 97,
+        "publisher_page": "https://www.ekoturk.com/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "d2f9b2c9f0918c2dfa652eb9cdea2347ba615206eaf021c771fa07f9afc705f8"
+      },
+      {
+        "directory_channel": "Ekoturk.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 218,
+        "publisher_page": "https://www.ekoturk.com/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "5f15e1a2fede44796a672718654970f676b27f5b2ff136e08a9e84bea2e865bc"
+      },
+      {
+        "directory_channel": "Ekoturk.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 543,
+        "publisher_page": "https://www.ekoturk.com/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "0324278849e2fed559d7017042b632e0f5fd5cd6c980b2091cb2169c7d45ac08"
+      },
+      {
+        "directory_channel": "Ekoturk.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1104,
+        "publisher_page": "https://www.ekoturk.com/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "3b5308567b4821e7fbe6a85a282d1378c1646afe7aacf9e81e8a9efb9f02c47a"
+      },
+      {
+        "directory_channel": "KNMusicTV.az@SD",
+        "exact_label_and_stream": false,
+        "position": 311,
+        "publisher_page": "https://www.live.knmusictv.com/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "946ff3dea31160e96f4b824e89a52cd3231aff838c39e53709a56af871980869"
+      },
+      {
+        "directory_channel": "KNMusicTV.az@SD",
+        "exact_label_and_stream": false,
+        "position": 664,
+        "publisher_page": "https://www.live.knmusictv.com/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "b5f086fb520869e1fd6ebbcd494f2a96c3739ee3a47d7b8b1a689998602df174"
+      },
+      {
+        "directory_channel": "KNMusicTV.az@SD",
+        "exact_label_and_stream": false,
+        "position": 1409,
+        "publisher_page": "https://www.live.knmusictv.com/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "626aaabff80dad0d19ab514608d490e305f9c72323ece312504de5ba02ccdcb7"
+      },
+      {
+        "directory_channel": "SilkWay.kz@SD",
+        "exact_label_and_stream": false,
+        "position": 1721,
+        "publisher_page": "https://silkwaytv.kz/en",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "171547a55cc1bc982ca454408a9112fa8e53a6f6a7e533015f433b2935a41017"
+      },
+      {
+        "directory_channel": "KralPopTV.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1425,
+        "publisher_page": "https://www.kralmuzik.com.tr/tv/kral-pop-tv",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "964a9b52ba9bd7adf7fed84ad6e3290836b0b662da1d5f00a48945d20db99856"
+      },
+      {
+        "directory_channel": "BirTV.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 187,
+        "publisher_page": "https://birtv.tv/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "e125940d6dd5cb744fb0bd2da4b7e1fedd1ef2b3f9ae305d26b61b14aa5bdaa3"
+      },
+      {
+        "directory_channel": "BirTV.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 947,
+        "publisher_page": "https://birtv.tv/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "7713c5de6f80669cf793556d1c03d7520dcc33ce17b82a54b42edf3a8877ad46"
+      },
+      {
+        "directory_channel": "MTurkTV.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 751,
+        "publisher_page": "https://www.mturktv.com/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "150c61a927415e9420ae98240033639cc5d4e1fa9ed897d8b8e5ed1690b9ae5e"
+      },
+      {
+        "directory_channel": "BIZTV.uz@SD",
+        "exact_label_and_stream": false,
+        "position": 956,
+        "publisher_page": "https://biztv.uz/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "8de6ac51280c9123d8fb80388fd3894efcab74b1728ab65f47bed195798b5ca0"
+      },
+      {
+        "directory_channel": "CheksizTV.uz@SD",
+        "exact_label_and_stream": false,
+        "position": 1005,
+        "publisher_page": "https://cheksiztv.uz/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "6fbb845c73d351178f8df368d3a3f48c1e37399a555954fc713c0630e2d4be9c"
+      },
+      {
+        "directory_channel": "BIZCinema.uz@SD",
+        "exact_label_and_stream": false,
+        "position": 950,
+        "publisher_page": "https://biztv.uz/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "89503fe4978b9de8de3de0e98aaada8af5f1e1139df139f71af8fe169a38105f"
+      },
+      {
+        "directory_channel": "24KZ.kz@SD",
+        "exact_label_and_stream": false,
+        "position": 794,
+        "publisher_page": "https://24.kz/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "6e2720dabffb4ef9e00c7e1b9e2a97001a5865ff70c2eb47a948ff1ebf13d487"
+      },
+      {
+        "directory_channel": "Channel7.kz@SD",
+        "exact_label_and_stream": false,
+        "position": 1002,
+        "publisher_page": "https://tv7.kz/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "7b72b3571ce2ef57f58fb2a0c092efdc1e43194752f19bb12649b21b208ef111"
+      },
+      {
+        "directory_channel": "AstanaTV.kz@SD",
+        "exact_label_and_stream": false,
+        "position": 883,
+        "publisher_page": "https://astanatv.kz/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "1eb42ca1be9e15d9434296ff300932750124ed89082e91d075bf49bbae8f615d"
+      },
+      {
+        "directory_channel": "AtamekenBusiness.kz@SD",
+        "exact_label_and_stream": false,
+        "position": 889,
+        "publisher_page": "https://inbusiness.kz/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "ce532ac765e0945a5b1b35b559f114cd13ada7691e00c99f7e3e04120f4c1c5b"
+      },
+      {
+        "directory_channel": "Khabar.kz@SD",
+        "exact_label_and_stream": false,
+        "position": 1403,
+        "publisher_page": "https://khabar.kz/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "effa72ac8006ff80fd81516b170ee2c697749553164bf5cf599b029686b0ce3a"
+      },
+      {
+        "directory_channel": "ChannelOneEurasia.kz@SD",
+        "exact_label_and_stream": false,
+        "position": 1004,
+        "publisher_page": "https://1tv.kz/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "bde6f937402ff2ee7807dc30a1e7902a15e0fe8ff00b8daa450e0e4c42a54958"
+      },
+      {
+        "directory_channel": "Qazaqstan.kz@SD",
+        "exact_label_and_stream": false,
+        "position": 1654,
+        "publisher_page": "https://qazaqstan.tv/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "9c77ce28568716d2b5e5497b3afa09e4384cf9402da9e5a108f530d24da64367"
+      },
+      {
+        "directory_channel": "SportPlusQazaqstan.kz@SD",
+        "exact_label_and_stream": false,
+        "position": 1744,
+        "publisher_page": "https://www.sportplustv.kz/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "c005a222844923789f421c62e9fe76e03fe616d0d56e07529458366a631dc72c"
+      },
+      {
+        "directory_channel": "GrandCinema.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1205,
+        "publisher_page": "https://grandcinema.wns.live/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "e17bdeb09451126161e40917a73b9744fac4043365d60f52af1ef7b0b2c7cff5"
+      },
+      {
+        "directory_channel": "GZT.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1216,
+        "publisher_page": "https://www.gzt.com/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "ef2297e1de84885c5240d78f03d27533acf1cdc738319790a0a0d8dc50d5250d"
+      },
+      {
+        "directory_channel": "SilkWay.kz@SD",
+        "exact_label_and_stream": false,
+        "position": 1722,
+        "publisher_page": "https://silkwaytv.kz/en",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "e8dbe11c6cd986e404d8fca4944ff6edb62beb40da59156b66ef3f358aedf9a1"
+      },
+      {
+        "directory_channel": "CNBCe.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 18,
+        "publisher_page": "https://cnbce.com/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "4e28514a4659701849161db401daec81b57e62a58604e30193977240c748dd71"
+      },
+      {
+        "directory_channel": "CNBCe.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 81,
+        "publisher_page": "https://cnbce.com/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "25b1dc1226b0fd88237ba900781225510407478b11d6c141c5a771cbc359638e"
+      },
+      {
+        "directory_channel": "CNBCe.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 199,
+        "publisher_page": "https://cnbce.com/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "dbde39244b8827d4e8c09cbe1683d21157c15961d4ab769ebf7de4ef7c36fa10"
+      },
+      {
+        "directory_channel": "CNBCe.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 517,
+        "publisher_page": "https://cnbce.com/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "247a0a6de94af3670e0e39be683a1a308e51d5e7ad291a14d48d85f5794a66ba"
+      },
+      {
+        "directory_channel": "CNBCe.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1018,
+        "publisher_page": "https://cnbce.com/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "1e2e7aa6214c783be28d1e1ce5c51f4a2a97b9ad9cebe456c9333b138cd5ffe6"
+      },
+      {
+        "directory_channel": "Kanal7.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1290,
+        "publisher_page": "https://www.kanal7.com/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "29f4303764d7124a2f675f46a8203f2f8c452e5917fa31a4a09890ac9c6b77d6"
+      },
+      {
+        "directory_channel": "AnadoluNetTV.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 152,
+        "publisher_page": "https://www.anadolunettv.com/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "5a8882304aff491b2e27433443c1f180e4978b62168aca5960d47f341ac84408"
+      },
+      {
+        "directory_channel": "AnadoluNetTV.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 702,
+        "publisher_page": "https://www.anadolunettv.com/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "9ce414a4e8d73b0fe53943ce419a8885a51d8c17d126491220a7f00f280d96ad"
+      },
+      {
+        "directory_channel": "AnadoluNetTV.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 860,
+        "publisher_page": "https://www.anadolunettv.com/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "32aed524dd12148b2b3ab7102f1af91bd7e104c9deca8d53fe0dfeeb69d3610d"
+      },
+      {
+        "directory_channel": "CiftciTV.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 202,
+        "publisher_page": "https://www.ciftcitv.com/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "738f5f0bb2a487257f0323ceb8d7bbd9b24586941ace5d9d99118a0467312d4a"
+      },
+      {
+        "directory_channel": "CiftciTV.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 628,
+        "publisher_page": "https://www.ciftcitv.com/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "bef23224335a1f8d9080f8cf27812ff5155616a7133c3b938af5c0ec5e3910a2"
+      },
+      {
+        "directory_channel": "CiftciTV.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1036,
+        "publisher_page": "https://www.ciftcitv.com/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "4690dd992bbc580fb7068596bb7dd4486a624ad29629d38e56f0f080b3cb8472"
+      },
+      {
+        "directory_channel": "Kanal12.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 278,
+        "publisher_page": "https://www.kanal12.net/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "2e5c0a515c963c4b36c9bdd4664ccba2b8001441d135d927869ebc33fc1a0770"
+      },
+      {
+        "directory_channel": "Kanal12.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 724,
+        "publisher_page": "https://www.kanal12.net/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "43ede7effdac7052b60d77a01bd89565cab36cd3cdaa637f80a415dc41ef6de6"
+      },
+      {
+        "directory_channel": "Kanal12.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1306,
+        "publisher_page": "https://www.kanal12.net/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "2b9e3fdb408f666bb837812c1363da914dfbaac41d89be0b81d1613ab4023ed7"
+      },
+      {
+        "directory_channel": "Kanal15.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 279,
+        "publisher_page": "https://www.kanal15.com.tr/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "8c02ccb18f31dcd0a9ad0a461d1b1365c1d276d521fde8eb1fa73d372ae68329"
+      },
+      {
+        "directory_channel": "Kanal15.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 519,
+        "publisher_page": "https://www.kanal15.com.tr/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "fad1b2d412f4e64d7bd7d755b6114ceb2498545075af8241c092383f7fa6bd9f"
+      },
+      {
+        "directory_channel": "Kanal15.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1308,
+        "publisher_page": "https://www.kanal15.com.tr/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "503c332614ca6cfbd131a7dcd389f0df415b1d1242c89f1e31f9e2fb005aaff0"
+      },
+      {
+        "directory_channel": "Kanal23.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 282,
+        "publisher_page": "https://www.kanal23.com/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "cd48f95c3513965d2b56c454b1feeaa444765f0c6cd97fc1e7a8e9dbfe30aa6c"
+      },
+      {
+        "directory_channel": "Kanal23.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 728,
+        "publisher_page": "https://www.kanal23.com/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "8eccc0b5d273d2a417dc670893357ffd31860d8d83f57ac89502e4036e755915"
+      },
+      {
+        "directory_channel": "Kanal23.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1314,
+        "publisher_page": "https://www.kanal23.com/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "316e101ae346a1676ba17952f0d0f7ea02b196d3fd6810409a7ed8a4f834dcad"
+      },
+      {
+        "directory_channel": "Kanal58.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 290,
+        "publisher_page": "https://kanal58.com.tr/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "4258e28be6e9b8ebbeaa10332cad2e4cb638bcf43a0a401a22968deef750966e"
+      },
+      {
+        "directory_channel": "Kanal58.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 734,
+        "publisher_page": "https://kanal58.com.tr/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "148632a3e235c700919958b56dbfa99846189f241a2f21a075247814986b51df"
+      },
+      {
+        "directory_channel": "Kanal58.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1336,
+        "publisher_page": "https://kanal58.com.tr/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "ec8610729cc6d1e900d9ab4b3c62ae6ede5de942bd91c709dd1a4643bf8aa950"
+      },
+      {
+        "directory_channel": "KonyaOlayTV.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 315,
+        "publisher_page": "https://www.konyaolaytv.com/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "e17d7ef880ea52c93571ae9cfbfefbed6af9cf1bff0a1e0399ca236f2948bd43"
+      },
+      {
+        "directory_channel": "KonyaOlayTV.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 744,
+        "publisher_page": "https://www.konyaolaytv.com/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "c1ad473f45b3d777ff02e971c57a9c242093100847785697c92ec9859183b6a0"
+      },
+      {
+        "directory_channel": "KonyaOlayTV.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1418,
+        "publisher_page": "https://www.konyaolaytv.com/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "5a66354294e4f5b1039da526c75ab94000a0f47ea1e9f0894d5823a3f43a0153"
+      },
+      {
+        "directory_channel": "PowerTV.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 375,
+        "publisher_page": "https://www.powerapp.com.tr/powerfm/sayfalar/power-tv.html",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "6ca29c81bd845ea3ad2ada3a51731411adba5ece5c63b28fea25d73dcdf97957"
+      },
+      {
+        "directory_channel": "PowerTV.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 683,
+        "publisher_page": "https://www.powerapp.com.tr/powerfm/sayfalar/power-tv.html",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "36a932615a0773fdb7a750f4760684e51b9212e91f26328512435a0dcd768eaa"
+      },
+      {
+        "directory_channel": "PowerTV.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1648,
+        "publisher_page": "https://www.powerapp.com.tr/powerfm/sayfalar/power-tv.html",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "ab4220e7ceced9702e36daf9edc6bece6cec3cc74d9b55ee71e389cf3ad1f361"
+      },
+      {
+        "directory_channel": "IctimaiTV.az@SD",
+        "exact_label_and_stream": false,
+        "position": 1273,
+        "publisher_page": "https://itv.az/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "52c03714f59f0d1db3f2c9ffd8b8a5d903ac68693368a03dc0454b6fb37e6c74"
+      },
+      {
+        "directory_channel": "Novoetelevidenie.kz@SD",
+        "exact_label_and_stream": false,
+        "position": 1529,
+        "publisher_page": "https://novoetv.kz/smotret-onlajn/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "5c3d6f989ce4910212655f50405bd07fe249befcf1c05e4195972e45c3443710"
+      },
+      {
+        "directory_channel": "KanalS.az@SD",
+        "exact_label_and_stream": false,
+        "position": 305,
+        "publisher_page": "https://www.kanal-s.az/canli-izl%C9%99.html",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "e958eae7cdc21b0225ccc84ebe62eb18b0e540a097683a608e24df0714257e41"
+      },
+      {
+        "directory_channel": "KanalS.az@SD",
+        "exact_label_and_stream": false,
+        "position": 1381,
+        "publisher_page": "https://www.kanal-s.az/canli-izl%C9%99.html",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "829ec97b0931406df91768e0563cb8783b52b8281be84ab8ad405484f0609e07"
+      },
+      {
+        "directory_channel": "PowerDance.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 363,
+        "publisher_page": "https://www.powerapp.com.tr/radios/powerdance/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "f642972f25c98531ad1cde7df936d28591e7e9819433b8a432fcc5e15cd35e56"
+      },
+      {
+        "directory_channel": "PowerDance.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 676,
+        "publisher_page": "https://www.powerapp.com.tr/radios/powerdance/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "fe79efc07e83f2c12c4b77d1f7fd34caec0d343b4bde9be97a76d4b8d8f62e51"
+      },
+      {
+        "directory_channel": "PowerDance.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1604,
+        "publisher_page": "https://www.powerapp.com.tr/radios/powerdance/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "d277033e5163c5faca9389b45f22310129eca45010bd5f0bac6f64e39cf89006"
+      },
+      {
+        "directory_channel": "PowerLove.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 365,
+        "publisher_page": "https://www.powerapp.com.tr/radios/powerlove/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "977476baf90ee33bec3f98a8491cfb398ba74bcdbc85196505d27e380c91f996"
+      },
+      {
+        "directory_channel": "PowerLove.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 678,
+        "publisher_page": "https://www.powerapp.com.tr/radios/powerlove/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "99583df381ec85fc8f63a905a79a3f4f4773c4d886ca1c905179f56c4336d382"
+      },
+      {
+        "directory_channel": "PowerLove.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1611,
+        "publisher_page": "https://www.powerapp.com.tr/radios/powerlove/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "e9e3d21a1ced0311d37957bfba9c830cbf8b12f71697b58e93b4973d9c53b9e6"
+      },
+      {
+        "directory_channel": "PowerTV.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 374,
+        "publisher_page": "https://www.powerapp.com.tr/powerfm/sayfalar/power-tv.html",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "c53e7b1ae20a551707c53003d3138be974772ae9bc831ba8c1cb077e09c0527b"
+      },
+      {
+        "directory_channel": "PowerTV.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 682,
+        "publisher_page": "https://www.powerapp.com.tr/powerfm/sayfalar/power-tv.html",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "ae992744f88b943d2ddba8bfb8431f86f19969efc4d9747ebffa1bace056d006"
+      },
+      {
+        "directory_channel": "PowerTV.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1646,
+        "publisher_page": "https://www.powerapp.com.tr/powerfm/sayfalar/power-tv.html",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "bdaa89a8eb906ddb37cff4f1d0b249890966547117da27e70303f4de65a71e67"
+      },
+      {
+        "directory_channel": "PowerTurkAkustik.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 366,
+        "publisher_page": "https://www.powerapp.com.tr/radios/powerturkakustik/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "94a9ed51a73f60c12d59ee60b890d0a837470f52d15d48c9857b9c29636e1f9b"
+      },
+      {
+        "directory_channel": "PowerTurkAkustik.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 684,
+        "publisher_page": "https://www.powerapp.com.tr/radios/powerturkakustik/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "f08c786262d833dc792bfaeb23e7cebb4d859f998b5e76b40c39b9de133d43d8"
+      },
+      {
+        "directory_channel": "PowerTurkAkustik.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1633,
+        "publisher_page": "https://www.powerapp.com.tr/radios/powerturkakustik/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "1fe66129e639a291c8bc1b492373dbee36436563e6ab8c07adf666ec22c14bcb"
+      },
+      {
+        "directory_channel": "PowerTurkSlow.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 368,
+        "publisher_page": "https://www.powerapp.com.tr/radios/powerturkslow/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "9bd506aa7ac4b2aad15e7965c41de145d0672c33647e035e89386b10ce2c14a0"
+      },
+      {
+        "directory_channel": "PowerTurkSlow.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 686,
+        "publisher_page": "https://www.powerapp.com.tr/radios/powerturkslow/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "4bff5b795aadf3b0cd7e68d2a65bac929132ecb83f016175af7c5d65339556e5"
+      },
+      {
+        "directory_channel": "PowerTurkSlow.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1636,
+        "publisher_page": "https://www.powerapp.com.tr/radios/powerturkslow/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "370c120d7154f19a5db387a9f2d07c4e19e2da5b437d9038e34e853f3a748a7d"
+      },
+      {
+        "directory_channel": "PowerTurkTaptaze.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 370,
+        "publisher_page": "https://www.powerapp.com.tr/radios/powerturktaptaze/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "72945741e349605f8bb0496901840105b37b44343516796cc2489745c22588f7"
+      },
+      {
+        "directory_channel": "PowerTurkTaptaze.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 688,
+        "publisher_page": "https://www.powerapp.com.tr/radios/powerturktaptaze/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "5e24215013b97871e22d8af8fe8c3b26a947233e4f8c4a98f1e507eee6264775"
+      },
+      {
+        "directory_channel": "PowerTurkTaptaze.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1638,
+        "publisher_page": "https://www.powerapp.com.tr/radios/powerturktaptaze/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "7813e817d762d817ea6a3c236305a4c926a680a575a457d459ce39816c94224c"
+      },
+      {
+        "directory_channel": "Kanal7Avrupa.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 122,
+        "publisher_page": "https://www.kanal7avrupa.com/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "dfe9a82e3b7b12787b07a320e6925b076d98aeb4b012bdb3bf312b406d41faec"
+      },
+      {
+        "directory_channel": "Kanal7Avrupa.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 277,
+        "publisher_page": "https://www.kanal7avrupa.com/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "5156423ced5f548109ea3361121fe1ced583c7b1a22aecac063ae720cea095b0"
+      },
+      {
+        "directory_channel": "Kanal7Avrupa.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1303,
+        "publisher_page": "https://www.kanal7avrupa.com/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "0351f3edfc416e0b5008d0b8d9687ebf7a43e02e08d694c59e1eed3751bca72c"
+      },
+      {
+        "directory_channel": "MekameleenTV.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1470,
+        "publisher_page": "https://www.mekameleen.tv/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "6209c3a76392edb5e8acac7a2d55c1b8c7972e8c56393197e55e61846252fcba"
+      },
+      {
+        "directory_channel": "VavTV.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 514,
+        "publisher_page": "https://www.vavtv.com.tr/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "06b862c60ef8aa93c83fc531aac260fae3e293d1412ec813a24f383d2f02cc52"
+      },
+      {
+        "directory_channel": "VavTV.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 786,
+        "publisher_page": "https://www.vavtv.com.tr/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "dd10b7e05744b241f7b27b35893d569a01d93f5a5cb6c0a0e4765d8ce454623f"
+      },
+      {
+        "directory_channel": "VavTV.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 2108,
+        "publisher_page": "https://www.vavtv.com.tr/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "ca3b22d1ccce79135c6dab398ec22e0c2644a30790d6901314d107883697176e"
+      },
+      {
+        "directory_channel": "Qazaqstan.kz@HD",
+        "exact_label_and_stream": false,
+        "position": 1656,
+        "publisher_page": "https://qazaqstan.tv/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "326810003dfe529ff9e7c0dda1906fdf96cdda84b111fe4950e6c367f45ce697"
+      },
+      {
+        "directory_channel": "QazSport.kz@SD",
+        "exact_label_and_stream": false,
+        "position": 1659,
+        "publisher_page": "https://qazsporttv.kz/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "daea2c0bcbd5a9ba29d6a1bede5e26ca0751865180df99b54d68299882f31ec7"
+      },
+      {
+        "directory_channel": "SozcuTV.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 395,
+        "publisher_page": "https://www.szctv.com.tr/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "57c9cfdb2a375062bd9eae42ece873fb63a77d6327c519e5313d2588777a97b9"
+      },
+      {
+        "directory_channel": "SozcuTV.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 593,
+        "publisher_page": "https://www.szctv.com.tr/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "3df9d6b29b6cb4dfe4b48953b3ded5d898117d75be225d048fb92e4a6542abfa"
+      },
+      {
+        "directory_channel": "ShowPlusTV.az@SD",
+        "exact_label_and_stream": false,
+        "position": 1702,
+        "publisher_page": "https://showplus.az/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "aab06fc76a55b9fc0e563395469ed8ba20686da63cb3cd05faad3aeb7993d56d"
+      },
+      {
+        "directory_channel": "QonaevMedia.kz@SD",
+        "exact_label_and_stream": false,
+        "position": 1661,
+        "publisher_page": "https://qonaevtv.kz/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "28a34ea1177de42981ee1c16e021068f92c2a689b15330c38121c603ba595a2f"
+      },
+      {
+        "directory_channel": "IlkeTV.tr@HD",
+        "exact_label_and_stream": false,
+        "position": 80,
+        "publisher_page": "https://www.ilketv.com.tr",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "ba23074aa42e5120126052d7f9de0b1b951ade83e0540895b2443584dc197d6e"
+      },
+      {
+        "directory_channel": "IlkeTV.tr@HD",
+        "exact_label_and_stream": false,
+        "position": 272,
+        "publisher_page": "https://www.ilketv.com.tr",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "3589153f03c931b511b1d6b916806500f67b95995066d7937c8067dba0853f03"
+      },
+      {
+        "directory_channel": "IlkeTV.tr@HD",
+        "exact_label_and_stream": false,
+        "position": 563,
+        "publisher_page": "https://www.ilketv.com.tr",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "c725bba3de1af5c9f1cd84bf6e19df1820c51319862195d0ec76cd2f4339736a"
+      },
+      {
+        "directory_channel": "IlkeTV.tr@HD",
+        "exact_label_and_stream": false,
+        "position": 1277,
+        "publisher_page": "https://www.ilketv.com.tr",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "e1423906e3af7b1503200738696185450c87bed1f0c2c023a0c18998f4913cd1"
+      },
+      {
+        "directory_channel": "Mangystay.kz@SD",
+        "exact_label_and_stream": false,
+        "position": 1459,
+        "publisher_page": "https://mangystautv.kz/kz",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "0beee8248de3583149d882d19a8927bd77d116fc475e34785538b5078f48aefa"
+      },
+      {
+        "directory_channel": "Semei.kz@SD",
+        "exact_label_and_stream": false,
+        "position": 1685,
+        "publisher_page": "https://semeitv.kz/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "f3b7cdb853f24c13e7ef0ecbc43a38b6386a39e115ad483a82e97124a8c6e125"
+      },
+      {
+        "directory_channel": "Jambyl.kz@SD",
+        "exact_label_and_stream": false,
+        "position": 1280,
+        "publisher_page": "https://jambyltv.kz/kz",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "d669e29aae3ddbae07ace4e4124b48f0bef6ab00cc70b5dadc384d8671eb8c68"
+      },
+      {
+        "directory_channel": "JibekJoly.kz@HD",
+        "exact_label_and_stream": false,
+        "position": 1281,
+        "publisher_page": "https://jjtv.kz/en",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "63361945c624ff2116dfbf26dc3a591f22398a34de3e1f1ed180123ce7d0939d"
+      },
+      {
+        "directory_channel": "SilkWayCinema.kz@SD",
+        "exact_label_and_stream": false,
+        "position": 1723,
+        "publisher_page": "https://silkwaycinema.tv/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "1689a0389c929606dd8d83b5aa0570a7b2126f2c1924f643ef9c914888ccce62"
+      },
+      {
+        "directory_channel": "MuzzOne.kz@SD",
+        "exact_label_and_stream": false,
+        "position": 1514,
+        "publisher_page": "https://muzzone.tv/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "e5fb654ca9b405816075465fbfea35ab30f2a98a586d090525cf9007265a1c9e"
+      },
+      {
+        "directory_channel": "TJKTV2.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1856,
+        "publisher_page": "https://www.tjk.org/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "9f5478696a602b2b29ceec26f246c10d2a3f1649ae12486856a6dbd837159705"
+      },
+      {
+        "directory_channel": "TV4.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 2008,
+        "publisher_page": "https://www.tv4.com.tr/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "5250785967452b788f7845aa98eecabcc54923f4de5ac54aed1e349c26fccc54"
+      },
+      {
+        "directory_channel": "TrabzonBuyuksehirBelediyesiTV.tr@FHD",
+        "exact_label_and_stream": false,
+        "position": 1879,
+        "publisher_page": "https://tbbweb.tv/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "9c363cf10cf37e0fe7fc3a65ccc1d48d7783b28bdec8b34edbf3e5dfb397929a"
+      },
+      {
+        "directory_channel": "MTRK.kz@SD",
+        "exact_label_and_stream": false,
+        "position": 1508,
+        "publisher_page": "https://mtrk.kz/ru/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "cd51eb3a2ac90807491ab25e264f852d67a4bd05b6c7e4351c297fd8e28609f0"
+      },
+      {
+        "directory_channel": "TVNET.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 2071,
+        "publisher_page": "https://www.tvnet.com.tr/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "6cf8338fc1d007af78190b6578159b20f5e3907c93861c6d1c5ab8e7157de1ac"
+      },
+      {
+        "directory_channel": "NOW.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1530,
+        "publisher_page": "https://www.nowtv.com.tr",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "e4d3bc025431f51d1537df65a408264e43fe25c465c33920d014e0cddb678a83"
+      },
+      {
+        "directory_channel": "Qazaqstan.kz@SD",
+        "exact_label_and_stream": false,
+        "position": 1655,
+        "publisher_page": "https://qazaqstan.tv/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "baae117fcece64db9fd3b244fe0ef80208988cf2a73adb0da9d52762fca26a0b"
+      },
+      {
+        "directory_channel": "ErzurumWebTV.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 221,
+        "publisher_page": "https://erzurumwebtv.com/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "5959a1a321fe509469333ce77331956c11c54ed8179a6ce550dead0d1fa9dc27"
+      },
+      {
+        "directory_channel": "ErzurumWebTV.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 710,
+        "publisher_page": "https://erzurumwebtv.com/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "76e2d120aa3d1b87fe2225cb4818db8345de4eddf3f449eba9b56018c33b9cee"
+      },
+      {
+        "directory_channel": "ErzurumWebTV.tr@SD",
+        "exact_label_and_stream": false,
+        "position": 1117,
+        "publisher_page": "https://erzurumwebtv.com/",
+        "publisher_page_sha256": null,
+        "publisher_page_status": "DNS_UNVERIFIED",
+        "record_sha256": "6e5aba5cbb25b35f6755f62dd1f3f61ab2cc19e572646352368783bba352a0d9"
+      }
+    ],
+    "scope_records": 1456
+  },
+  "identity_unconfirmed_records": 1456,
+  "logo_metadata_counts": {
+    "all_selected": {
+      "missing": 380,
+      "present_unverified": 1735
+    },
+    "identity_unconfirmed": {
+      "missing": 312,
+      "present_unverified": 1144
+    }
+  },
+  "main": "6a383a4674aea248cba40ef520ff4215b81e7cca",
+  "matched_records": 2115,
+  "playlist_sha256": "d306fec4e7d9ea2740f61390c49ab7e62b4ce0501208981f7943de1f100346f4",
+  "record_transitions": {
+    "av_both_attempts": {
+      "av_both_attempts": 1012,
+      "neither_in_either_attempt": 3,
+      "variable": 10
+    },
+    "neither_in_either_attempt": {
+      "av_both_attempts": 20,
+      "neither_in_either_attempt": 1019,
+      "variable": 1
+    },
+    "variable": {
+      "av_both_attempts": 32,
+      "variable": 8
+    },
+    "video_only_both_attempts": {
+      "video_only_both_attempts": 10
+    }
+  },
+  "run": 48895172838,
+  "scope_results": {
+    "active": {
+      "counts": {
+        "INTERMITTENT": 11,
+        "NOT_WORKING_IN_SAMPLES": 263,
+        "WORKING_SAMPLE": 517
+      },
+      "records": 791,
+      "unique_urls": 379
+    },
+    "backups": {
+      "counts": {
+        "INTERMITTENT": 8,
+        "NOT_WORKING_IN_SAMPLES": 769,
+        "WORKING_SAMPLE": 547
+      },
+      "records": 1324,
+      "unique_urls": 1226
+    }
+  },
+  "unique_urls": 1267,
+  "urls_by_distinct_turkish_speech_samples": {
+    "0": 994,
+    "1": 153,
+    "2": 120
+  },
+  "urls_with_positive_measurement": {
+    "fps": 518,
+    "height": 518,
+    "video_bitrate": 129,
+    "width": 518
+  },
+  "working_backup_review": [
+    {
+      "active_name": "BEYAZ TV 2 1080P FHD",
+      "active_position": 181,
+      "alternatives": [
+        {
+          "category": "yedekler",
+          "position": 933,
+          "url_sha256": "a7c50f1ac87dee5a676922ca9684ecd672f2b429f2900dc18d2cdcf03e9dbf64"
+        }
+      ],
+      "automatic_replacement_allowed": false,
+      "identity_verified": false
+    },
+    {
+      "active_name": "TV8.5 2 1080P FHD",
+      "active_position": 496,
+      "alternatives": [
+        {
+          "category": "yedekler",
+          "position": 2030,
+          "url_sha256": "7868991defda35032905be16b648a7539964d2fadf62707af46243ae3b5ace13"
+        }
+      ],
+      "automatic_replacement_allowed": false,
+      "identity_verified": false
+    }
+  ],
+  "zip_sha256": "4c1bda737c295b1536b6da60256ce38f4a6c0fdf89f0846f5eab1f2e4d329999"
+}

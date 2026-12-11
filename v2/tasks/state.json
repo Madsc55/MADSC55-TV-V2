@@ -14386,6 +14386,17 @@
   "discovery_enabled": false,
   "scheduler_enabled": false,
   "epg_enabled": false
+},
+"package_a_live_comparison_20261212": {
+  "status": "OPEN",
+  "run": 48895172838,
+  "artifact": 16584975068,
+  "zip_sha256": "4c1bda737c295b1536b6da60256ce38f4a6c0fdf89f0846f5eab1f2e4d329999",
+  "reference": "v2/reports/package-a-live-comparison-20261212.json",
+  "matched_records": 2115,
+  "asr_valueerror_tracks": 0,
+  "turkish_speech_observed_urls": 273,
+  "identity_unconfirmed_records": 1456
 }
 ,
   "priority79_asr_success_receipt": {

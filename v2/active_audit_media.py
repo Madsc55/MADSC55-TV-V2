@@ -1,13 +1,13 @@
 """Read-only local observations from exact bounded MPEG-TS bytes."""
 import subprocess
-from collections import defaultdict
+from v2.yedekler_quality_review import quality
 from v2.stage2_unified_runner import local_measurement, language_tracks
 from v2.turkish_webvtt_evidence import independent_subtitle_review
 from v2.package8_media_quality import language_observations
 from v2.playlist_parts_manager import checksum
 
 def observe_sample(data, programs, exe, model, classifier, *, runner=subprocess.run,
-                   measure=local_measurement, languages=language_tracks):
+                   measure=local_measurement, languages=language_tracks, quality_probe=quality):
     if not 0 < len(data) <= 3_000_000:
         raise ValueError("Invalid bounded sample")
     def local(sample):
@@ -17,6 +17,10 @@ def observe_sample(data, programs, exe, model, classifier, *, runner=subprocess.
             out["measurements"]=measure(sample,"mpegts")
         except Exception:
             out["measurement_status"]="UNAVAILABLE"
+        try:
+            out["sample_quality"] = quality_probe(sample, "mpegts", exe)
+        except (OSError, ValueError, subprocess.SubprocessError):
+            out["sample_quality"] = {"status": "UNAVAILABLE"}
         try:
             tracks=languages(sample,"mpegts",exe,model)
             capture=dict(capture_status="CAPTURED",sample_sha256=checksum(sample),
