@@ -103,8 +103,9 @@ class PackageEFinalTests(unittest.TestCase):
         self.assertEqual(result["rows_observed"],1002)
         self.assertEqual(result["pages"],22)
 
-    def test_workflow_explicit_secret_aliases(self):
+    def test_workflow_retains_approved_secret_bindings(self):
         from pathlib import Path
         yaml = (Path(__file__).resolve().parents[1]/".github/workflows/package-a-source-receipts.yml").read_text()
-        for name in ("BRAVE_SEARCH_KEY","BRAVE_SEARCH_TOKEN","GOOGLE_CSE_API_KEY","GOOGLE_CSE_ENGINE_ID","GOOGLE_CX","YOUTUBE_DATA_V3_API_KEY","YOUTUBE_KEY"):
+        for name in ("BRAVE_SEARCH_API_KEY", "BRAVE_API_KEY", "GOOGLE_CUSTOM_SEARCH_API_KEY", "GOOGLE_SEARCH_API_KEY",
+                     "GOOGLE_CUSTOM_SEARCH_ENGINE_ID", "GOOGLE_CSE_ID", "YOUTUBE_DATA_API_KEY", "YOUTUBE_API_KEY", "YT_API_KEY"):
             self.assertIn("secrets."+name, yaml)
