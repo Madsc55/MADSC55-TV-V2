@@ -134,3 +134,49 @@ class ActiveAuditMediaTests(unittest.TestCase):
         self.assertFalse(report["turkish_archive_scanned"])
         self.assertEqual(report["global_tvg_id_plan"]["group_count"],1)
         self.assertTrue(all(c.args[0]=="https://example.invalid/a" for c in probe.call_args_list))
+
+
+class Priority79FullScopeTests(unittest.TestCase):
+    def test_owner_categories_unknown_included_explicit_foreign_excluded(self):
+        raw=b"#EXTM3U\n"+b"".join([
+            record("HABER (1)","https://example.invalid/unknown",ident="",country=""),
+            record("YEDEKLER (1)","https://example.invalid/backup",country="TR"),
+            record("SPOR (1)","https://example.invalid/us",country="US"),
+            record("YABANCI ARŞİVİ (1)","https://example.invalid/foreign",country="TR"),
+            record("TÜRK ARŞİVİ (1)","https://example.invalid/archive",country="TR")])
+        probe=Mock(return_value={})
+        report=audit_active(raw,probe=probe,owner_category_review=True)
+        self.assertEqual(report["selected_records"],2)
+        self.assertEqual(report["target_metadata_unverified_records"],1)
+        self.assertEqual(report["skipped"]["EXPLICIT_NON_TARGET_METADATA"],1)
+        self.assertEqual({c.args[0] for c in probe.call_args_list},{"https://example.invalid/unknown","https://example.invalid/backup"})
+        self.assertFalse(report["playlist_modified"])
+
+    def test_pcm_bypasses_incompatible_path_decoder(self):
+        import wave
+        import tempfile
+        from pathlib import Path
+        from types import SimpleNamespace
+        try:
+            import numpy as np
+        except ImportError:
+            self.skipTest("numpy installed in live ASR runtime")
+        from v2.spoken_language_sample_review import transcribe_sample
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"audio.wav"
+            with wave.open(str(path),"wb") as stream:
+                stream.setparams((1,2,16000,0,"NONE","not compressed"))
+                stream.writeframes(b"\x00\x40"*16000)
+            model=Mock()
+            def transcribe(source, **kwargs):
+                if isinstance(source,str):
+                    raise TypeError("metadata_errors")
+                self.assertEqual(source.dtype,np.float32)
+                self.assertEqual(len(source),16000)
+                self.assertAlmostEqual(float(source[0]),0.5)
+                return iter([SimpleNamespace(text="fixture")]),SimpleNamespace(language="tr",language_probability=.98)
+            model.transcribe.side_effect=transcribe
+            result=transcribe_sample(path,model)
+            self.assertTrue(result["speech_detected"])
+            self.assertEqual(result["detected_language"],"tr")
+            self.assertFalse(result["spoken_turkish_verified"])

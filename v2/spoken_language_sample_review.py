@@ -18,7 +18,23 @@ REPORTS = Path(__file__).resolve().parent / "reports"
 
 def transcribe_sample(wav, model):
     """Summarize the model's own language prediction without retaining speech."""
-    segments, info = model.transcribe(str(wav), beam_size=1, vad_filter=True)
+    # FFmpeg already produced local mono 16 kHz PCM. Avoid the incompatible
+    # faster-whisper 1.2.1 / PyAV 19 metadata_errors decode path.
+    # Other callers may provide noncanonical WAV, so retain their legacy decoder.
+    import wave
+    with wave.open(str(wav), "rb") as audio:
+        canonical = (audio.getnchannels(), audio.getsampwidth(), audio.getframerate(), audio.getcomptype()) == (1, 2, 16000, "NONE")
+        if canonical:
+            if not 0 < audio.getnframes() <= 16000 * 60:
+                raise ValueError("Invalid bounded PCM audio length")
+            import numpy as np
+            pcm = audio.readframes(audio.getnframes())
+            if len(pcm) != audio.getnframes() * 2:
+                raise ValueError("Truncated PCM audio")
+            source = np.frombuffer(pcm, dtype="<i2").astype(np.float32) / 32768.0
+        else:
+            source = str(wav)
+    segments, info = model.transcribe(source, beam_size=1, vad_filter=True)
     speech = any(segment.text.strip() for segment in segments)
     probability = float(info.language_probability)
     if not math.isfinite(probability) or not 0 <= probability <= 1:

@@ -88,10 +88,19 @@ class SampleReviewTests(unittest.TestCase):
     def test_silence_and_invalid_language_probability(self):
         info = SimpleNamespace(language="tr", language_probability=0.97)
         model = SimpleNamespace(transcribe=lambda *a, **k: ([], info))
-        self.assertFalse(transcribe_sample("unused", model)["speech_detected"])
-        info.language_probability = float("nan")
-        with self.assertRaises(ValueError):
-            transcribe_sample("unused", model)
+        # Use a real local WAV fixture rather than a nonexistent path.
+        # Noncanonical sample rate exercises the legacy model input contract
+        # without requiring numpy in the security-only test environment.
+        import wave
+        with tempfile.TemporaryDirectory() as work:
+            wav = Path(work) / "silence.wav"
+            with wave.open(str(wav), "wb") as stream:
+                stream.setparams((1, 2, 8000, 0, "NONE", "not compressed"))
+                stream.writeframes(b"\x00\x00" * 8000)
+            self.assertFalse(transcribe_sample(wav, model)["speech_detected"])
+            info.language_probability = float("nan")
+            with self.assertRaises(ValueError):
+                transcribe_sample(wav, model)
 
     def test_capture_receipt_and_archive_identity(self):
         url = "https://8.8.8.8/example"
