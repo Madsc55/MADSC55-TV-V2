@@ -54,8 +54,16 @@ def verify_registered_svg_structure(data):
 
 def logo_receipt(entry, reader=pinned_logo_reader):
     # Only preapproved registry assets; no discovery or stream requests.
+    for attempt_number in (1, 2):
+        try:
+            data = reader(entry["logo_url"], 2_000_000, 8)
+            break
+        except (TimeoutError, ConnectionResetError):
+            if attempt_number == 2:
+                return {"status": "UNVERIFIED_IMAGE", "failure_stage": "TRANSIENT_TRANSPORT", "attempts": 2}
+        except Exception:
+            return {"status": "UNVERIFIED_IMAGE", "failure_stage": "ASSET_READ", "attempts": attempt_number}
     try:
-        data=reader(entry["logo_url"],2_000_000,8)
         observed = sha(data)
         try:
             verify_logo_image(data)
@@ -76,7 +84,7 @@ def logo_receipt(entry, reader=pinned_logo_reader):
             "observed_sha256": observed,
         }
     except Exception:
-        return {"status":"UNVERIFIED_IMAGE"}
+        return {"status": "UNVERIFIED_IMAGE", "failure_stage": "IMAGE_VALIDATION", "attempts": attempt_number}
     
 def publisher_logo_link_receipt(entry, reader=None):
     """Read only the registered publisher page; never follow its links."""
