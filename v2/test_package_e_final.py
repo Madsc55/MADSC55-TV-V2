@@ -157,3 +157,22 @@ class PackageEFinalTests(unittest.TestCase):
         for p in ("brave-search","google-custom-search"):
             self.assertEqual(pagination_receipt(p,{},reader)["status"],"OPTIONAL_KEY_NOT_CONFIGURED")
         reader.assert_not_called()
+
+    def test_github_probe_drift_with_terminal_unique_ids(self):
+        reader = Mock(side_effect=[self.page(1,3,3,{}),self.page(1,2,2,{})])
+        result = github_exhaustive_receipt({"GITHUB_READ_API_TOKEN":"fixture"},reader)
+        self.assertTrue(result["exhaustive_complete"])
+        self.assertEqual(result["rows_observed"],2)
+
+    def test_codeberg_limit_and_spacing(self):
+        reader = Mock(side_effect=[(b'{"ok":true,"data":[{"id":1}]}',{"x-next-page":"2"}),(b'{"ok":true,"data":[{"id":2}]}',{"x-next-page":""})])
+        sleep = Mock()
+        result = pagination_receipt("codeberg",{},reader,sleep=sleep)
+        self.assertTrue(result["full_coverage_verified"])
+        self.assertIn("limit=20",reader.call_args_list[0].args[0])
+        sleep.assert_called_once_with(3)
+
+    def test_gitlab_direct_list_with_link(self):
+        link = '<https://gitlab.com/api/v4/projects?search=python+documentation&page=2&per_page=50&visibility=public>; rel="next"'
+        reader = Mock(side_effect=[(b'[{"id":1}]',{"link":link}),(b'[{"id":2}]',{"x-next-page":""})])
+        self.assertTrue(pagination_receipt("gitlab",{"GITLAB_READ_API_TOKEN":"fixture"},reader)["full_coverage_verified"])
