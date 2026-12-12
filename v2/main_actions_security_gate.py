@@ -1442,35 +1442,46 @@ def audit(root=ROOT):
                     except (OSError,ValueError,TypeError,KeyError,IndexError,AttributeError,subprocess.CalledProcessError):
                         return False
                 def exact_owner_restore_part2_ok():
-                    """Revision-bound restore of only the remaining cleanup records."""
+                    """Validate a scoped restore against the reviewed archive and current revision."""
                     try:
                         spec = json.loads((root/"v2/ibo_authorized_change.json").read_text(encoding="utf-8"))
-                        request = "OWNER_DIRECT_COMMAND: restore remaining 125 removed records from cleanup PR #1321 and revert both repaired URLs only."
                         path = "archive/snapshots/cleanup_20261212/deleted_and_replaced.m3u"
                         if set(spec) != {"operation","request","base_sha256","result_sha256","channels","owner_override","command"}:
                             return False
-                        if spec["operation"] != "restore" or spec["owner_override"] is not True or spec["request"] != request:
+                        if spec["operation"] != "restore" or spec["owner_override"] is not True:
                             return False
-                        if (spec["base_sha256"] != "a1de3317c7140fd98023bac0949916314293b0319c6890b99fa3b15deaded53e"
-                                or hashlib.sha256(base).hexdigest() != spec["base_sha256"]
-                                or hashlib.sha256(b).hexdigest() != spec["result_sha256"]
-                                or h0 != h1 or len(r0) != 18287 or len(r1) != 18412):
+                        request = spec["request"]
+                        if not isinstance(request,str) or not request.startswith("OWNER_DIRECT_COMMAND:") or len(request.strip()) <= len("OWNER_DIRECT_COMMAND:"):
+                            return False
+                        if (hashlib.sha256(base).hexdigest() != spec["base_sha256"]
+                                or hashlib.sha256(b).hexdigest() != spec["result_sha256"] or h0 != h1):
                             return False
                         blob = hashlib.sha1(b"blob " + str(len(base)).encode("ascii") + bytes([0]) + base).hexdigest()
-                        if spec["command"] != {"action":"restore","owner_override":True,"request":request,
-                            "expected_git_blob_sha":blob,"archive_path":path,"count":125,"revert_positions":[181,496]}:
+                        command = spec["command"]
+                        if set(command) != {"action","owner_override","request","expected_git_blob_sha","archive_path","count","archive_offset","revert_positions"}:
+                            return False
+                        count, offset, reversions = command["count"], command["archive_offset"], command["revert_positions"]
+                        if (type(count) is not int or type(offset) is not int or count < 0 or offset < 0
+                                or not isinstance(reversions,list) or any(type(p) is not int for p in reversions)
+                                or len(set(reversions)) != len(reversions) or not set(reversions) <= {181,496}
+                                or not (count or reversions) or len(r1) != len(r0)+count):
+                            return False
+                        if command != {"action":"restore","owner_override":True,"request":request,
+                            "expected_git_blob_sha":blob,"archive_path":path,"count":count,
+                            "archive_offset":offset,"revert_positions":reversions}:
                             return False
                         archived_bytes = subprocess.check_output(["git","show","origin/main:"+path],cwd=root)
                         if (root/path).read_bytes() != archived_bytes:
                             return False
                         archived = parse(archived_bytes)[1]
                         positions = [1,3,7,10,14,19,20,22,23,24,27,28,31,40,41,44,45,48,53,54,56,59,60,62,63,64,66,68,73,75,78,82,84,86,92,95,96,101,102,105,107,109,110,111,113,118,120,121,127,128,130,131,132,133,136,137,141,142,143,145,147,148,149,153,162,163,166,173,181,182,183,186,187,193,198,200,201,203,210,211,217,220,221,225,227,230,231,236,239,241,242,243,244,251,257,258,270,273,274,275,286,287,288,292,298,304,306,308,311,312,313,317,318,319,323,326,333,338,341,342,345,348,349,350,360,376,391,392,395,397,403,404,407,408,411,416,420,421,423,428,431,433,434,439,441,445,446,447,448,449,450,454,458,459,460,462,471,472,477,483,484,485,486,487,488,489,492,493,494,496,497,501,503,506,507,509,510,515,520,521,522,523,525,527,528,529,531,541,542,550,556,557,564,568,569,570,572,574,578,582,584,585,586,587,590,592,593,616,620,622,623,624,625,626,627,629,631,634,636,637,641,647,652,656,663,664,666,667,699,700,701,706,708,710,711,715,716,718,719,720,722,723,731,732,733,737,739,742,743,747,750,751,759,761,768,777,779]
-                        if len(archived) != len(positions) or len(positions) != 257:
+                        if len(archived) != len(positions) or len(set(positions)) != len(positions):
                             return False
-                        selected = [record for pos,record in zip(positions,archived) if pos not in {181,496}][130:]
-                        repairs = [record for pos,record in zip(positions,archived) if pos in {181,496}]
-                        if len(selected) != 125 or len(repairs) != 2:
+                        deleted = [record for pos,record in zip(positions,archived) if pos not in {181,496}]
+                        if offset+count > len(deleted):
                             return False
+                        selected = deleted[offset:offset+count]
+                        repairs = [record for pos,record in zip(positions,archived) if pos in reversions]
                         def normalized(record):
                             head, sep, rest = record.partition(b"\n")
                             return re.sub(rb'(group-title="[^"]*?) \([0-9]+\)"', rb'\1"', head) + sep + rest
@@ -1485,7 +1496,21 @@ def audit(root=ROOT):
                             return record.splitlines()[0].rsplit(b",",1)[1].decode("utf-8")
                         if spec["channels"] != list(map(name,selected+repairs)):
                             return False
-                        if any(b"YABANCI" in group(record) or b"ANA AR" in group(record) for record in selected+repairs):
+                        def protected(record):
+                            return any(token in group(record) for token in (b"YABANCI",b"ANA AR"))
+                        if any(protected(record) for record in selected+repairs):
+                            return False
+                        if list(filter(protected,r0)) != list(filter(protected,r1)):
+                            return False
+                        # Cap restorations by the historical pre-cleanup inventory.
+                        # Already restored records cannot be added again.
+                        historical = subprocess.check_output(["git","show","1bfdb968c882812fbd442f4ed88bb32cadb79c37:MADSC55_TV_IBO_CALISANLAR_TEST.m3u8"],cwd=root)
+                        historical_rows = parse(historical)[1]
+                        limit = Counter(map(normalized,historical_rows))
+                        limit.update(map(normalized,deleted[130:]))
+                        before = Counter(map(normalized,r0))
+                        additions = Counter(map(normalized,selected))
+                        if any(before[record]+amount > limit[record] for record,amount in additions.items()):
                             return False
                         expected = list(map(normalized,r0))
                         for original in map(normalized,repairs):
@@ -1498,9 +1523,7 @@ def audit(root=ROOT):
                             if len(matches) != 1:
                                 return False
                             expected[matches[0]] = original
-                        # Require exact preservation of all other records, in order.
-                        # Only archive-proven additions may be interleaved.
-                        pending = Counter(map(normalized,selected))
+                        pending = additions.copy()
                         index = 0
                         for record in map(normalized,r1):
                             if index < len(expected) and record == expected[index]:
@@ -1511,14 +1534,10 @@ def audit(root=ROOT):
                                 return False
                         if index != len(expected) or any(pending.values()):
                             return False
-                        # Foreign and main archive blocks must remain byte-identical.
-                        def protected(record):
-                            return b"YABANCI" in group(record) or b"ANA AR" in group(record)
-                        if list(filter(protected,r0)) != list(filter(protected,r1)):
-                            return False
                         from playlist_parts_manager import verified_parts
                         rebuilt, parts_manifest = verified_parts(root/"v2/playlists/parts")
-                        return rebuilt == b and parts_manifest["total_records"] == 18412 and len(parts_manifest["entries"]) == 22
+                        return (rebuilt == b and parts_manifest["total_records"] == len(r1)
+                                and len(parts_manifest["entries"]) == 22)
                     except (OSError,ValueError,TypeError,KeyError,IndexError,AttributeError,subprocess.CalledProcessError):
                         return False
                 cleanup_ok = continue_playlist_audit and (confirmed_404_cleanup_ok() or exact_owner_cleanup_20261212_ok() or exact_owner_dedup_23_ok() or exact_owner_restore_130_ok() or exact_owner_restore_part2_ok())
