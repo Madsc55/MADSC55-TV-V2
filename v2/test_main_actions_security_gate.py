@@ -538,3 +538,13 @@ class ApprovedLogoFillTests(unittest.TestCase):
 
 if __name__=="__main__":
     unittest.main()
+
+
+class Package8OneShotGateTests(unittest.TestCase):
+    def test_exact_readonly_workflow_and_drift(self):
+        from main_actions_security_gate import ROOT, audit_one
+        name = "package8-live-discovery.yml"
+        source = (ROOT / ".github/workflows" / name).read_text()
+        self.assertEqual(audit_one(name, source), [])
+        for changed in (source.replace("contents: read", "contents: write"), source.replace("push:", "schedule:"), source.replace("persist-credentials: false", "persist-credentials: true"), source.replace("github.run_attempt == 1", "true")):
+            self.assertTrue(audit_one(name, changed))

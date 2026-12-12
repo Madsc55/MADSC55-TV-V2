@@ -160,8 +160,10 @@ class FinalIndependentAcceptance(unittest.TestCase):
         state = json.loads((ROOT/"v2/tasks/state.json").read_text())
         plan = state["owner_system_first_plan_20261208"]
         self.assertEqual(sorted(r["id"] for r in plan["items"]), list(range(1,90)))
-        for flag in ("channel_search_enabled", "channel_transfer_enabled", "section2_enabled", "scheduler_enabled"):
+        for flag in ("channel_search_enabled", "channel_transfer_enabled",
+                     "section2_enabled", "scheduler_enabled"):
             self.assertIs(plan[flag], False)
+        self.assertIs(plan["epg_cancelled"], True)
         self.assertEqual(next(r for r in plan["items"] if r["id"]==37)["status"], "cancelled")
 
 if __name__ == "__main__":

@@ -1,0 +1,141 @@
+"""One-shot Package 8 discovery; no publication or archive mutation."""
+import hashlib
+import json
+import os
+import time
+from pathlib import Path
+from v2.package7_manual_discovery import archive_inputs, decode_archive
+from v2.package_b_readonly_acceptance import verified_decision_blob, archive_coverage
+from v2.package7_production_proposal import historical_blocks
+from v2.package8_workflow import configured_rights
+from v2.package3_common_engine import run_catalogues, configured_adapters, independent_source_review, load_independent_source_evidence
+from v2.owner_metadata_filter import target_channel, excluded_metadata, eligible_catalogue_channel
+from v2.stage1_metadata_refresh import fetch, directory_index, directory_match
+from v2.stage2_unified_runner import catalogue_identity, publisher_identity
+from v2.package8_media_quality import review_stream
+from v2.secure_archive import atomic_write
+from v2.shared_url_identity import normalized_url, url_hashes
+from v2.package_a_transaction import authenticated_blocks
+from v2.yedekler_quality_review import get_quality_decoder
+
+def require_context(env, state):
+    plan = state["owner_system_first_plan_20261208"]
+    receipt = state.get("package8_one_shot_20261212") or {}
+    workflow = ".github/workflows/package8-live-discovery.yml"
+    if (env.get("GITHUB_EVENT_NAME") != "push" or env.get("GITHUB_REF") != "refs/heads/main"
+        or env.get("GITHUB_REPOSITORY") != "Madsc55/MADSC55-TV-V2"
+        or env.get("GITHUB_RUN_ATTEMPT") != "1"
+        or env.get("GITHUB_ACTOR") != "Madsc55"
+        or env.get("GITHUB_TRIGGERING_ACTOR") != "Madsc55"
+        or env.get("GITHUB_WORKFLOW_REF") != f"Madsc55/MADSC55-TV-V2/{workflow}@refs/heads/main"
+        or receipt.get("authorized") is not True
+        or receipt.get("workflow") != workflow
+        or receipt.get("scheduler_enabled") is not False
+        or receipt.get("publication_allowed") is not False
+        or plan.get("owner_authorized_package") != 8
+        or plan.get("owner_section2_authorized") is not True
+        or plan.get("channel_search_enabled") is not False
+        or plan.get("section2_enabled") is not False
+        or plan.get("scheduler_enabled") is not False
+        or plan.get("channel_transfer_enabled") is not False
+        or plan.get("epg_cancelled") is not True):
+        raise ValueError("Package 8 authorization unavailable")
+
+def scope(row):
+    if not target_channel(row) or excluded_metadata(row):
+        return None
+    country = row.get("country")
+    if country in ("TR", "CY-NORTH", "CY"):
+        return "8.1"
+    if country in ("AZ", "TM"):
+        return "8.2"
+    if country in ("KZ", "UZ", "KG"):
+        return "8.3"
+    return "8.4" if country else None
+
+def run(root, env, report):
+    require_context(env, json.loads((root/"v2/tasks/state.json").read_text()))
+    temp = Path(env["RUNNER_TEMP"]).resolve()
+    if temp == root or root in temp.parents:
+        raise ValueError("Private runner required")
+    secret = env["V2_ARCHIVE_PASSPHRASE"]
+    deleted, dedup = archive_inputs(env)
+    archive_coverage(deleted, dedup, env)
+    _, decisions = verified_decision_blob(env)
+    decisions.update({h:"REJECT" for h in historical_blocks(root,temp)})
+    blocked = authenticated_blocks(deleted,dedup,secret) | set(decisions)
+    rights = configured_rights(env)
+    blob = decode_archive(env.get("V2_INDEPENDENT_SOURCE_EVIDENCE_B64"))
+    if hashlib.sha256(blob).hexdigest() != env.get("V2_INDEPENDENT_SOURCE_EVIDENCE_SHA256"):
+        raise ValueError("Independent evidence digest mismatch")
+    evidence_path = temp/"common-independent-evidence.enc"
+    atomic_write(evidence_path,blob)
+    evidence = load_independent_source_evidence(evidence_path,secret)
+    raw = (root/"MADSC55_TV_IBO_CALISANLAR_TEST.m3u8").read_bytes()
+    backup = (root/"YEDEKLER_PLAYLISTESI.m3u8").read_bytes()
+    sources = json.loads((root/"v2/config/sources.json").read_text())["sources"]
+    report["stage"] = "CATALOGUE_DISCOVERY"
+    result = run_catalogues(sources,configured_adapters(sources),raw,deleted=deleted,dedup=dedup,
+                           secret=secret,checkpoint=temp/"common-discovery.enc",decisions=decisions,backup_raw=backup)
+    report["source_status"] = result["status"]
+    if result["status"] != "METADATA_COMPLETE":
+        raise ValueError("Incomplete catalogue snapshot")
+    eligible = [r for r in result["candidates"] if independent_source_review(r,rights,evidence,now=time.time())]
+    report["authorized_candidates"] = len(eligible)
+    if not eligible:
+        report["stage"] = "NO_AUTHORIZED_CANDIDATES"
+        return
+    index = directory_index(*(json.loads(fetch("https://iptv-org.github.io/api/"+n+".json",25_000_000)) for n in ("channels","streams")),[])
+    exe = get_quality_decoder()
+    if not exe:
+        raise ValueError("Decoder unavailable")
+    from faster_whisper import WhisperModel
+    model = WhisperModel("base",device="cpu",compute_type="int8")
+    report["stage"] = "LIVE_MEDIA"
+    seen = set()
+    for candidate in eligible:
+        url = candidate["url"]
+        identity = normalized_url(url)
+        if not identity or identity in seen or url_hashes(url)&blocked:
+            continue
+        channel = eligible_catalogue_channel(index,url)
+        group = scope(channel) if channel else None
+        if not group or report["scopes"][group]["attempted"] >= 2:
+            continue
+        digest = hashlib.sha256(url.encode()).hexdigest()
+        match = directory_match(dict(url=url,tvg_id=""),index)
+        if not match or match[1] != rights[digest]["publisher_page"]:
+            continue
+        cat = catalogue_identity(dict(url=url,tvg_id=""),index)
+        if not cat or not cat[1]:
+            continue
+        seen.add(identity)
+        report["scopes"][group]["attempted"] += 1
+        try:
+            if not independent_source_review(candidate,rights,evidence,now=time.time()):
+                continue
+            if publisher_identity(dict(url=url,tvg_id=""),index).get("publisher_url_confirmed") is not True:
+                continue
+            row = dict(channel,url=url,url_sha256=digest,channel_id=cat[0],
+                       distribution_rights_verified=True,publisher_url_confirmed=True)
+            result = review_stream(row,cat,exe,model,set(),blocked)
+            if result.get("status") == "STABLE_REVIEWED" and result.get("observed_channel_id") == cat[0]:
+                report["scopes"][group]["verified"].append({"name":channel["name"],"url_sha256":digest,"quality":result["quality_label"]})
+        except Exception:
+            continue
+    report["stage"] = "BOUNDED_REVIEW_COMPLETE"
+
+def main():
+    report = {"stage":"PREFLIGHT","historical_28844_import_verified":False,"playlist_modified":False,
+              "publication_authorized":False,"scheduler_enabled":False,
+              "scopes":{k:{"attempted":0,"verified":[]} for k in ("8.1","8.2","8.3","8.4")}}
+    try:
+        run(Path(__file__).resolve().parents[1],os.environ,report)
+    except Exception:
+        report["blocked"] = True
+        raise SystemExit("Package 8 stopped at authenticated preflight or bounded review") from None
+    finally:
+        atomic_write(Path(os.environ["RUNNER_TEMP"])/"package8-discovery-report.json",json.dumps(report,sort_keys=True).encode())
+
+if __name__ == "__main__":
+    main()

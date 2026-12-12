@@ -73,10 +73,16 @@ class LegacyEntrypointRegression(unittest.TestCase):
                         n, (ast.Import, ast.ImportFrom)))
                     self.assertIsInstance(first, ast.Expr, path)
                     self.assertIn(first.value, guard, path)
+            elif path == "v2/package8_live_discovery.py":
+                seen.add(path)
+                self.assertIsNotNone(main)
+                run = functions(tree)["run"]
+                self.assertTrue(calls(main, "run"))
+                self.assertEqual(run.body[0].value.func.id, "require_context")
             elif main and re.search(r"discover|autonomous|import_all_available",
                                     Path(path).stem) and path not in REVIEW_ONLY:
                 unknown.append(path)
-        self.assertEqual(seen, GUARDED | RETIRED)
+        self.assertEqual(seen, GUARDED | RETIRED | {"v2/package8_live_discovery.py"})
         self.assertFalse(unknown, "Unreviewed discovery entrypoints: " + repr(unknown))
 
     def test_current_owner_hold_rejects_even_valid_dispatch(self):
@@ -171,6 +177,7 @@ class StaticProductionCallPaths(unittest.TestCase):
             previous = line
 
     def test_registered_source_and_publication_paths(self):
+        self.ordered("package8_live_discovery", "run", "require_context", "archive_inputs", "verified_decision_blob", "configured_rights", "load_independent_source_evidence", "run_catalogues", "review_stream")
         self.ordered("package7_manual_discovery", "run", "require_owner_context", "archive_inputs", "production_snapshot")
         self.ordered("package3_common_engine", "production_snapshot", "require_owner_context", "load_decisions", "run_catalogues", "atomic_write")
         self.ordered("package3_common_engine", "run_catalogues", "authenticated_blocks", "parse_inventory", "candidate_pool")
