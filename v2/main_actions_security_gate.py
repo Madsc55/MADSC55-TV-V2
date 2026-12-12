@@ -1322,7 +1322,49 @@ def audit(root=ROOT):
                 archive_sort_ok = continue_playlist_audit and ana_archive_alphabetical_sort_ok()
                 counter_correction_ok = continue_playlist_audit and category_counter_correction_ok()
                 move_685_ok = continue_playlist_audit and authorized_685_migration_ok()
-                cleanup_ok = continue_playlist_audit and confirmed_404_cleanup_ok()
+                def exact_owner_cleanup_20261212_ok():
+                    try:
+                        spec=json.loads((root/"v2/ibo_authorized_change.json").read_text(encoding="utf-8"))
+                        if spec != {"operation":"remove","request":"OWNER_DIRECT_COMMAND: archive 257 failed active originals, repair BEYAZ TV 2 FHD and TV8.5 2 FHD from existing backups, remove remaining 255 only.","base_sha256":"d306fec4e7d9ea2740f61390c49ab7e62b4ce0501208981f7943de1f100346f4","result_sha256":"765261f97376de97bc86c0adb9944e85dc84599138ce859342099bb986a79b82","channels":["BEYAZ TV 2 FHD","TV8.5 2 FHD"]}:
+                            return False
+                        if hashlib.sha256(base).hexdigest()!=spec["base_sha256"] or hashlib.sha256(b).hexdigest()!=spec["result_sha256"] or h0!=h1:
+                            return False
+                        positions=[1,3,7,10,14,19,20,22,23,24,27,28,31,40,41,44,45,48,53,54,56,59,60,62,63,64,66,68,73,75,78,82,84,86,92,95,96,101,102,105,107,109,110,111,113,118,120,121,127,128,130,131,132,133,136,137,141,142,143,145,147,148,149,153,162,163,166,173,181,182,183,186,187,193,198,200,201,203,210,211,217,220,221,225,227,230,231,236,239,241,242,243,244,251,257,258,270,273,274,275,286,287,288,292,298,304,306,308,311,312,313,317,318,319,323,326,333,338,341,342,345,348,349,350,360,376,391,392,395,397,403,404,407,408,411,416,420,421,423,428,431,433,434,439,441,445,446,447,448,449,450,454,458,459,460,462,471,472,477,483,484,485,486,487,488,489,492,493,494,496,497,501,503,506,507,509,510,515,520,521,522,523,525,527,528,529,531,541,542,550,556,557,564,568,569,570,572,574,578,582,584,585,586,587,590,592,593,616,620,622,623,624,625,626,627,629,631,634,636,637,641,647,652,656,663,664,666,667,699,700,701,706,708,710,711,715,716,718,719,720,722,723,731,732,733,737,739,742,743,747,750,751,759,761,768,777,779]
+                        repairs={181:933,496:2030}
+                        if len(r0)!=18435 or len(r1)!=18180 or len(positions)!=257 or len(set(positions))!=257:
+                            return False
+                        snapshot=root/"archive/snapshots/cleanup_20261212"
+                        archived=parse((snapshot/"deleted_and_replaced.m3u").read_bytes())[1]
+                        if archived != [r0[p-1] for p in positions]:
+                            return False
+                        source=json.loads((snapshot/"source_receipts.json").read_text(encoding="utf-8"))
+                        if source != {"schema":1,"baseline_sha256":"d306fec4e7d9ea2740f61390c49ab7e62b4ce0501208981f7943de1f100346f4","result_sha256":"765261f97376de97bc86c0adb9944e85dc84599138ce859342099bb986a79b82","source_runs":[48886744473,48895172838],"scope":"existing backup provenance only; no new source or independent identity certification","repairs":[{"name":"BEYAZ TV 2 FHD","original_position":181,"backup_position":933},{"name":"TV8.5 2 FHD","original_position":496,"backup_position":2030}]}:
+                            return False
+                        def url(record):
+                            urls=[line for line in record.splitlines(keepends=True) if line.startswith((b"http://",b"https://"))]
+                            if len(urls)!=1:
+                                raise ValueError("ambiguous URL")
+                            return urls[0]
+                        expected=[]
+                        for p,record in enumerate(r0,1):
+                            if p in repairs:
+                                replacement=r0[repairs[p]-1]
+                                if b"YEDEKLER" not in replacement.splitlines()[0]:
+                                    return False
+                                name={181:b"BEYAZ TV 2 1080P FHD",496:b"TV8.5 2 1080P FHD"}[p]
+                                if not record.splitlines()[0].endswith(b","+name) or not replacement.splitlines()[0].endswith(b","+name):
+                                    return False
+                                expected.append(record.replace(url(record),url(replacement),1))
+                            elif p not in positions:
+                                expected.append(record)
+                        if expected!=r1:
+                            return False
+                        from playlist_parts_manager import verified_parts
+                        rebuilt,parts_manifest=verified_parts(root/"v2/playlists/parts")
+                        return rebuilt==b and parts_manifest["total_records"]==18180
+                    except (OSError,ValueError,TypeError,KeyError,IndexError,AttributeError):
+                        return False
+                cleanup_ok = continue_playlist_audit and (confirmed_404_cleanup_ok() or exact_owner_cleanup_20261212_ok())
                 batch_ok=continue_playlist_audit and batch_migration_ok()
                 if continue_playlist_audit and not reorder_ok and not batch_ok and not cleanup_ok and not move_685_ok and not counter_correction_ok and not archive_sort_ok and not parts_move_ok:
                     # An explicitly requested category operation must carry a

@@ -14519,5 +14519,45 @@
     "full_api_access_accepted": false,
     "discovery_ran": false,
     "production_write_authorized": false
+  },
+  "package_a_third_live_receipt_20261212": {
+    "run": 48902170317,
+    "artifact": 16587009400,
+    "zip_sha256": "6acee038eedd56bcaa2e40b17039e680f5074ebf8c0e5b763cee540d7f52f5b8",
+    "audit_commit": "79bd203dd72b69a4bd825db057f9602e3c9fcbc4",
+    "audit_playlist_sha256": "d306fec4e7d9ea2740f61390c49ab7e62b4ce0501208981f7943de1f100346f4",
+    "cleanup_commit": "ed503572a1c346d91ab3c4872ee351ee21872190",
+    "cleanup_playlist_sha256": "765261f97376de97bc86c0adb9944e85dc84599138ce859342099bb986a79b82",
+    "matched_records": 2115,
+    "coverage": {
+      "resolution_and_fps": 1057,
+      "packet_bitrate": 326,
+      "turkish_speech_hint": 630,
+      "black_interval": 13,
+      "freeze_interval": 23,
+      "silence_interval": 56,
+      "subtitle_verified": 0,
+      "publisher_match": 0,
+      "logo_match": 0,
+      "directory_only": 314,
+      "directory_match_unverified": 1801
+    },
+    "no_av_in_all_three": {
+      "active": 253,
+      "yedekler": 754
+    },
+    "archived_positions_with_recovered_av": [
+      458,
+      459,
+      460,
+      656
+    ],
+    "later_backup_sample": {
+      "beyaz_tv_2": "WORKING_SAMPLE",
+      "tv85_2": "INTERMITTENT"
+    },
+    "continuous_playback_verified": false,
+    "physical_revision_accepted": false,
+    "publication_authorized": false
   }
 }

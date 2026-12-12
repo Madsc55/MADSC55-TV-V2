@@ -1,60 +1,10 @@
 {
-  "base_sha256": "78260357d5fda59fbefe5a52f542c85462f74f05cbffb89f46d2e6a7045d062f",
-  "result_sha256": "d306fec4e7d9ea2740f61390c49ab7e62b4ce0501208981f7943de1f100346f4",
-  "operation": "move",
-  "request": "OWNER_DIRECT_COMMAND: İBO fotoğraflarında doğrulanan yedi YEDEKLER kaydını YABANCI ARŞİVİ’ne taşı.",
+  "operation": "remove",
+  "request": "OWNER_DIRECT_COMMAND: archive 257 failed active originals, repair BEYAZ TV 2 FHD and TV8.5 2 FHD from existing backups, remove remaining 255 only.",
+  "base_sha256": "d306fec4e7d9ea2740f61390c49ab7e62b4ce0501208981f7943de1f100346f4",
+  "result_sha256": "765261f97376de97bc86c0adb9944e85dc84599138ce859342099bb986a79b82",
   "channels": [
-    "VIASAT EXPLORE",
-    "VIASAT HISTORY (720P)",
-    "VILAYET TV",
-    "UZREPORT TV (1080P)",
-    "ULYTAU (720P)",
-    "TURKMEN OWAZY (406P)",
-    "TURKMEN OWAZY (406P) [NOT 24/7]"
-  ],
-  "owner_override": true,
-  "command": {
-    "action": "move",
-    "owner_override": true,
-    "request": "OWNER_DIRECT_COMMAND: İBO fotoğraflarında doğrulanan yedi YEDEKLER kaydını YABANCI ARŞİVİ’ne taşı.",
-    "archive_moves": [
-      {
-        "position": 1322,
-        "name": "VIASAT EXPLORE",
-        "target": "YABANCI ARŞİVİ"
-      },
-      {
-        "position": 1323,
-        "name": "VIASAT HISTORY (720P)",
-        "target": "YABANCI ARŞİVİ"
-      },
-      {
-        "position": 1324,
-        "name": "VILAYET TV",
-        "target": "YABANCI ARŞİVİ"
-      },
-      {
-        "position": 1304,
-        "name": "UZREPORT TV (1080P)",
-        "target": "YABANCI ARŞİVİ"
-      },
-      {
-        "position": 1299,
-        "name": "ULYTAU (720P)",
-        "target": "YABANCI ARŞİVİ"
-      },
-      {
-        "position": 1210,
-        "name": "TURKMEN OWAZY (406P)",
-        "target": "YABANCI ARŞİVİ"
-      },
-      {
-        "position": 1211,
-        "name": "TURKMEN OWAZY (406P) [NOT 24/7]",
-        "target": "YABANCI ARŞİVİ"
-      }
-    ],
-    "expected_git_blob_sha": "11305768e8c059d9f14b0da38f2944dd2f99c585",
-    "expected_sha256": "78260357d5fda59fbefe5a52f542c85462f74f05cbffb89f46d2e6a7045d062f"
-  }
+    "BEYAZ TV 2 FHD",
+    "TV8.5 2 FHD"
+  ]
 }

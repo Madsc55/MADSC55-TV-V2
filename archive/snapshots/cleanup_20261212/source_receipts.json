@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "baseline_sha256": "d306fec4e7d9ea2740f61390c49ab7e62b4ce0501208981f7943de1f100346f4",
+  "result_sha256": "765261f97376de97bc86c0adb9944e85dc84599138ce859342099bb986a79b82",
+  "source_runs": [
+    48886744473,
+    48895172838
+  ],
+  "scope": "existing backup provenance only; no new source or independent identity certification",
+  "repairs": [
+    {
+      "name": "BEYAZ TV 2 FHD",
+      "original_position": 181,
+      "backup_position": 933
+    },
+    {
+      "name": "TV8.5 2 FHD",
+      "original_position": 496,
+      "backup_position": 2030
+    }
+  ]
+}
