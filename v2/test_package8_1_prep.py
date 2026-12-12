@@ -122,7 +122,9 @@ class OneShotHoldIsolationTests(unittest.TestCase):
         with TemporaryDirectory() as temp, patch.object(discovery, "require_context"):
             with self.assertRaises(KeyError):
                 discovery.run(Path(__file__).resolve().parents[1], {"RUNNER_TEMP": temp}, report)
-        self.assertEqual(report, {"stage": "ARCHIVE_AUTHENTICATION"})
+        self.assertEqual(report["stage"], "ARCHIVE_AUTHENTICATION")
+        self.assertEqual(report["authenticated_inputs"], {})
+        self.assertEqual(len(report["missing_inputs"]), 6)
 
     def test_exact_one_shot_keeps_general_routes_locked(self):
         from v2.package8_live_discovery import require_context

@@ -28,6 +28,26 @@ class PackageFiveTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     verify_archive(kind, blob, "0"*64, SECRET)
 
+    def test_drive_restore_is_bound_to_retained_revision(self):
+        from v2.package5_archive_ibo import drive_backup, drive_restore
+        blob = encrypt(b'{"schema":1,"entries":{}}', SECRET)
+        kind = "DELETED_BROKEN_ARCHIVE"
+        service = Mock()
+        service.files().create().execute.return_value = dict(id="file", headRevisionId="rev",
+            parents=["folder"], sha256Checksum=digest(blob), size=str(len(blob)))
+        receipt = drive_backup(service, "folder", kind, blob, SECRET, media_upload=Mock())
+        revisions = service.revisions()
+        revisions.get().execute.return_value = dict(id="rev", size=str(len(blob)), keepForever=True)
+        revisions.get_media().execute.return_value = blob
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / (kind + ".enc")
+            self.assertTrue(drive_restore(service, receipt, dest, SECRET)["isolated_restore_verified"])
+            self.assertEqual(dest.read_bytes(), blob)
+            revisions.get_media.assert_called_with(fileId="file", revisionId="rev")
+            revisions.get().execute.return_value["id"] = "different"
+            with self.assertRaisesRegex(ValueError, "revision"):
+                drive_restore(service, receipt, dest, SECRET)
+
     def test_s3_versioned_restore_contract(self):
         kind = "DELETED_BROKEN_ARCHIVE"
         blob = encrypt(b'{"schema":1,"entries":{}}', SECRET)

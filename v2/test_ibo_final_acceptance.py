@@ -43,6 +43,13 @@ class AcceptanceTests(unittest.TestCase):
             with self.subTest(original=type(original).__name__, ciphertext=type(ciphertext).__name__), self.assertRaises(ValueError):
                 audit_encrypted_archive(original, ciphertext, "offline-test-passphrase-2026")
 
+    def test_all_three_requested_sizes_reach_the_final_gate(self):
+        for size in (1000, 2000, 2500):
+            report = dict(target=size, records=size, sha256="a"*64, status="EVIDENCE_GATED")
+            archive = dict(status="ROUNDTRIP_BYTES_MATCH", sha256="a"*64, bytes=123)
+            with self.subTest(size=size):
+                self.assertFalse(final_gate(report, archive)["production_accepted"])
+
     def test_invalid_final_reports_fail_closed(self):
         valid={"target":1000,"records":1000,"sha256":"a"*64,"status":"EVIDENCE_GATED"}
         archive={"status":"ROUNDTRIP_BYTES_MATCH","sha256":"a"*64,"bytes":128,"external_restore_verified":True,"external_archive_sha256":"c"*64}

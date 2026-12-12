@@ -53,7 +53,7 @@ def final_gate(package_report, archive_report, independent_restore=False, live_a
     if not all(k in package_report for k in required):
         raise ValueError("incomplete package evidence")
     if (type(package_report["target"]) is not int or type(package_report["records"]) is not int
-            or package_report["target"] not in (1000,2000)
+            or package_report["target"] not in (1000,2000,2500)
             or package_report["records"] != package_report["target"]
             or package_report["status"] != "EVIDENCE_GATED"
             or not isinstance(package_report["sha256"], str)

@@ -27,6 +27,8 @@ jobs:
           run-id: 44842556117
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/package7-locked
+      - name: Verify the canonical playlist against its authorized receipt and 22 parts
+        run: PYTHONPATH=v2:. python -c "from v2.package6_setup_security import playlist_integrity; print(playlist_integrity('.'))"
       - name: Authenticated bounded discovery
         env:
           DELETED_BROKEN_ARCHIVE_B64: ${{ secrets.DELETED_BROKEN_ARCHIVE_B64 }}

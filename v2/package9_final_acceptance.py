@@ -12,7 +12,11 @@ from v2.secure_archive import atomic_write
 def device_review(raw, report, playback, *, read_evidence):
     """Validate device assertions and retrieve exact evidence bytes; human signoff remains required."""
     category = validate_category_report(report, raw)
-    records = {checksum(r): r for r in split_records(raw)[1]}
+    from collections import Counter
+    inventory = split_records(raw)[1]
+    records = {checksum(r): r for r in inventory}
+    favorite_ids = (attr(r.splitlines()[0].decode(), "tvg-id") for r in inventory)
+    id_counts = Counter(value.casefold() for value in favorite_ids if value)
     if not isinstance(playback, dict) or playback.get("playlist_sha256") != checksum(raw):
         raise ValueError("Stale device playback evidence")
     if playback.get("session_id") != report["session_id"]:
@@ -28,7 +32,7 @@ def device_review(raw, report, playback, *, read_evidence):
             raise ValueError("Unknown or duplicate device record")
         seen.add(h)
         tvg=attr(records[h].splitlines()[0].decode(),"tvg-id")
-        if not tvg or tvg!=row.get("tvg_id") or tvg in ids:
+        if not tvg or tvg!=row.get("tvg_id") or tvg in ids or id_counts[tvg.casefold()] != 1:
             raise ValueError("Ambiguous favorite identity")
         ids.add(tvg)
         if not all(row.get(k) is True for k in ("video_observed","audio_observed","favorite_roundtrip_observed")) or type(row.get("seconds")) is not int or row["seconds"]<60:
@@ -110,9 +114,11 @@ def hourly_activation_preflight(state, report, *, head, runs, playlist_sha256,
         raise ValueError("EPG/XMLTV exclusion required")
     archive_ok = (archive_receipt.get("status") == "ARCHIVE_INPUTS_AUTHENTICATED"
                   and archive_receipt.get("storage_provenance_verified") is True
-                  and archive_receipt.get("playlist_sha256") == playlist_sha256)
+                  and archive_receipt.get("playlist_sha256") == playlist_sha256
+                  and archive_receipt.get("head_sha") == head)
     device_ok = (device_receipt.get("playlist_sha256") == playlist_sha256
-                 and device_receipt.get("production_accepted") is True)
+                 and device_receipt.get("production_accepted") is True
+                 and device_receipt.get("head_sha") == head)
     revision_ok = report.get("playlist_sha256") == playlist_sha256 and report.get("head_sha") == head
     receipt = common_hourly_preflight(state, report, head=head, runs=runs,
                                        archive_verified=archive_ok, device_verified=device_ok)

@@ -81,6 +81,44 @@ def s3_restore(client, receipt, destination, secret):
     return dict(result, version_id=receipt["version_id"])
 
 
+def drive_backup(service, folder_id, kind, blob, secret, *, media_upload=None):
+    """Create a new binary Drive file and pin its immutable revision for restore."""
+    import io
+    if not isinstance(folder_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]+", folder_id):
+        raise ValueError("Invalid Drive folder ID")
+    sha = digest(blob)
+    receipt = verify_archive(kind, blob, sha, secret)
+    if media_upload is None:
+        from googleapiclient.http import MediaIoBaseUpload as media_upload
+    upload = media_upload(io.BytesIO(blob), mimetype="application/octet-stream", resumable=True)
+    file = service.files().create(
+        body={"name": kind + "-" + sha + ".enc", "parents": [folder_id]},
+        media_body=upload, keepRevisionForever=True, fields="id,headRevisionId,sha256Checksum,size,parents"
+    ).execute()
+    if (not file.get("id") or not file.get("headRevisionId") or file.get("parents") != [folder_id]
+            or file.get("sha256Checksum") != sha or file.get("size") != str(len(blob))):
+        raise ValueError("Drive upload receipt mismatch")
+    return dict(receipt, file_id=file["id"], revision_id=file["headRevisionId"],
+                independent_restore_verified=False)
+
+
+def drive_restore(service, receipt, destination, secret):
+    revisions = service.revisions()
+    params = {"fileId": receipt["file_id"], "revisionId": receipt["revision_id"]}
+    revision = revisions.get(**params, fields="id,size,keepForever").execute()
+    size = int(revision["size"])
+    if revision.get("id") != params["revisionId"] or revision.get("keepForever") is not True or not 0 < size <= MAX_BYTES:
+        raise ValueError("Invalid pinned Drive revision")
+    blob = revisions.get_media(**params).execute()
+    if len(blob) != size:
+        raise ValueError("Truncated Drive revision")
+    verified = verify_archive(receipt["kind"], blob, receipt["cipher_sha256"], secret)
+    if verified["plain_sha256"] != receipt["plain_sha256"]:
+        raise ValueError("Restore plaintext digest mismatch")
+    result = restore_independent(receipt["kind"], blob, destination, receipt["cipher_sha256"], secret)
+    return dict(result, revision_id=params["revisionId"])
+
+
 def reconcile_history(old_rows, current_rows):
     """Match exact legacy or normalized hashes, never infer identity from labels."""
     index = defaultdict(set)
