@@ -452,3 +452,67 @@ class CurrentSnapshotOwnerHoldTests(unittest.TestCase):
             self.assertEqual([r for r in split_records(after)[1] if url_hashes(record_url(r)) & blocked],
                              [r for r in split_records(raw)[1] if url_hashes(record_url(r)) & blocked])
 
+
+
+class OwnerCLIReadbackTests(unittest.TestCase):
+    def test_check_only_reads_operator_files_and_materializes_a_local_proposal(self):
+        import contextlib
+        import io
+        import os
+        import sys
+        from v2 import owner_physical_pr as cli
+
+        raw = ('#EXTM3U\n#EXTINF:-1 group-title="HABER (1)",One\nhttps://example.invalid/1\n'
+               '#EXTINF:-1 group-title="YABANCI ARŞİVİ (1)",Foreign\nhttps://example.invalid/2\n').encode()
+        digest = checksum(raw)
+        client = Mock(spec=["head", "commit", "tree", "blob", "repo", "put_blob"])
+        client.head.return_value = "1" * 40
+        client.commit.return_value = {"tree": {"sha": "2" * 40}}
+        client.tree.return_value = {PLAYLIST: (git_blob(raw), "100644")}
+        client.blob.side_effect = lambda key: {git_blob(raw): raw}[key]
+        client.repo.side_effect = AssertionError("Remote writes are outside check-only")
+        client.put_blob.side_effect = AssertionError("Remote writes are outside check-only")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            command, locked, observation = (root / n for n in ("command.txt", "locked.bin", "verified.json"))
+            command.write_text('"HABER" kategorisinin 1. sırasındaki kanalın adını "New" olarak değiştir\n',
+                               encoding="utf-8")
+            locked.write_bytes(b"fixture")
+            observation.write_text(json.dumps([candidate("https://example.invalid/1")]), encoding="utf-8")
+            output = root / "proposal"
+            args = ["owner_physical_pr", "--command-file", str(command), "--expected-sha256", digest,
+                    "--locked", str(locked), "--verified-scope", str(observation),
+                    "--output", str(output), "--check-only"]
+            # The existing pinned-base gate test separately exercises the gate subprocess.
+            # Here the real CLI, input readers, build, and payload verifier are under test.
+            def verify_local_payloads(base, expected, payloads):
+                self.assertEqual((base, expected), ("1" * 40, digest))
+                verify_payloads(payloads, digest)
+                self.assertEqual(payloads[PLAYLIST], (output / PLAYLIST).read_bytes())
+
+            with (patch.object(sys, "argv", args),
+                  patch.dict(os.environ, {"V2_ARCHIVE_PASSPHRASE": "fixture-local-only"}),
+                  patch.object(cli, "GitHubOwner", return_value=client),
+                  patch.object(cli, "preflight_proposal", side_effect=verify_local_payloads) as gate,
+                  patch.object(cli, "mandatory_category_blocks", return_value=set()),
+                  patch("v2.package_a_transaction.mandatory_category_blocks", return_value=set()),
+                  patch("socket.socket.connect", side_effect=AssertionError("Fixture forbids network")),
+                  contextlib.redirect_stdout(io.StringIO()) as stdout):
+                index = args.index("--expected-sha256") + 1
+                args[index] = "0" * 64
+                with self.assertRaisesRegex(ValueError, "Stale explicit owner command"):
+                    cli.main()
+                gate.assert_not_called()
+                self.assertFalse(output.exists())
+                self.assertEqual(stdout.getvalue(), "")
+                args[index] = digest
+                cli.main()
+                gate.assert_called_once()
+            proposed = (output / PLAYLIST).read_bytes()
+            self.assertEqual(proposed, raw.replace(b",One\n", b",New\n"))
+            self.assertEqual(json.loads(stdout.getvalue()), {
+                "status": "LOCAL_PREFLIGHT_PASS", "base_sha256": digest,
+                "result_sha256": checksum(proposed), "published": False,
+            })
+            client.repo.assert_not_called()
+            client.put_blob.assert_not_called()

@@ -2373,3 +2373,7 @@ OWNER kararı: ek fiziksel silme yapılmadan Paket 1 mükerrer denetim kapsamı 
 ## 12 Aralık 2026 — OWNER Paket 7 teknik kapanış adayı
 
 Taban MAIN `3d2dd0172860f61217cbb58204e1e868bdf499cc` (Paket 1 #1339 dahil). Gerçek checkout üzerinde ana playlist, bayt düzeyinde doğrulanan 22 parçayla aynı: 18.157 kayıt, SHA-256 `f76355dd1845727075cec37778435f39478708ea672481d9c1668e6e50c731cf`. Mevcut izole kesinti/toparlanma ve güvenli sınır testleri yeniden yazılmadan güncel taban üzerinde ilgili 21 test geçti. Taban Production Security Gate 48988246050 PASS; Offline CI 48988246061 ve kaynak kontrolleri 48988246054 ayrı iş akışlarıdır. Bu dalın yeni CI sonucu ve üretim kabulü açık. Playlist, arşivler, yabancı kanallar, EPG, MPTS, Madde 36 ve saatlik otomasyon kilitleri korundu; 1. Bölüm kapanışı veya fiziksel cihaz kabulü yapılmadı.
+
+## 12 Aralık 2026 — Paket 5 OWNER CLI çevrimdışı doğrulaması
+
+Taban MAIN `7ff95474f4b06218c39241c528ca5ff43e6b9e8b`. Mevcut OWNER testleri tekrar yazılmadı. Yeni çevrimdışı test, komut ve kanıt dosyalarından gerçek CLI girişini çalıştırır: eski playlist özeti çıktı üretmeden reddedilir, doğru özet izole ve doğrulanabilir değişiklik önerisi üretir, GitHub yazma çağrısı yapılmaz. Yerel güvenlik ön kontrolünün çağrısı bu testte izole; gerçek güvenlik kapısı ayrı mevcut testte sınanır. İlgili 29 test geçti. Gerçek OWNER yayınlama ve cihaz kabulü açık; playlist ve arşivler değişmedi.
