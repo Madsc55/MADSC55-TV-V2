@@ -100,5 +100,28 @@ class PackageTwoDecisionTests(unittest.TestCase):
         self.assertFalse(any(x["selected"] for x in decide_package2(rows)["decisions"]))
 
 
+    def test_exact_identity_not_display_name_normalization(self):
+        from v2.stream_quality_decision import decide_package2
+        rows = [self.row("a", channel_id="TRT-1", observed_channel_id="TRT 1"),
+                self.row("b", channel_id="TRT-1", observed_channel_id="TRT-1"),
+                self.row("c", channel_id="TRT 1", observed_channel_id="TRT 1")]
+        out = decide_package2(rows)["decisions"]
+        self.assertEqual(out[0]["status"], "IDENTITY_MISMATCH")
+        self.assertIsNone(out[0]["resolution_label"])
+        self.assertEqual([x["url_sha256"] for x in out if x["selected"]], ["b"*64, "c"*64])
+
+    def test_shared_url_and_program_entries_are_not_alternatives(self):
+        from v2.stream_quality_decision import decide_package2
+        rows = [self.row("a"),
+                self.row("a", channel_id="TRT 2", observed_channel_id="TRT 2"),
+                self.row("b", program_number=5),
+                self.row("c", multiprogram=True),
+                self.row("d")]
+        out = decide_package2(rows)["decisions"]
+        self.assertEqual([x["status"] for x in out[:4]],
+                         ["URL_IDENTITY_REVIEW_REQUIRED"]*2 + ["PROGRAM_OUT_OF_SCOPE"]*2)
+        self.assertEqual([x["url_sha256"] for x in out if x["selected"]], ["d"*64])
+
+
 if __name__ == "__main__":
     unittest.main()
