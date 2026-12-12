@@ -1395,7 +1395,53 @@ def audit(root=ROOT):
                         return rebuilt == b and parts_manifest["total_records"] == 18157 and len(parts_manifest["entries"]) == 22
                     except (OSError,ValueError,TypeError,KeyError,IndexError,AttributeError):
                         return False
-                cleanup_ok = continue_playlist_audit and (confirmed_404_cleanup_ok() or exact_owner_cleanup_20261212_ok() or exact_owner_dedup_23_ok())
+                def exact_owner_restore_130_ok():
+                    """One revision-bound OWNER restore; never a general write exemption."""
+                    try:
+                        spec = json.loads((root/"v2/ibo_authorized_change.json").read_text(encoding="utf-8"))
+                        if set(spec) != {"operation","request","base_sha256","result_sha256","channels","owner_override","command"}:
+                            return False
+                        if spec["operation"] != "restore" or spec["owner_override"] is not True:
+                            return False
+                        if (spec["base_sha256"] != "be21b125a93607864255ddacbb6b91bcdf74c86aa453431822f43d81c9d8272c"
+                                or spec["result_sha256"] != "a1de3317c7140fd98023bac0949916314293b0319c6890b99fa3b15deaded53e"
+                                or hashlib.sha256(base).hexdigest() != spec["base_sha256"]
+                                or hashlib.sha256(b).hexdigest() != spec["result_sha256"]
+                                or h0 != h1 or len(r0) != 18157 or len(r1) != 18287):
+                            return False
+                        request = "OWNER_DIRECT_COMMAND: restore the first 130 removed records from cleanup PR #1321; defer remaining 125 and both URL reversions."
+                        blob = hashlib.sha1(b"blob " + str(len(base)).encode("ascii") + bytes([0]) + base).hexdigest()
+                        path = "archive/snapshots/cleanup_20261212/deleted_and_replaced.m3u"
+                        if spec["request"] != request or spec["command"] != {
+                            "action":"restore","owner_override":True,"request":request,
+                            "expected_git_blob_sha":blob,"archive_path":path,"count":130
+                        }:
+                            return False
+                        archived_bytes = subprocess.check_output(["git","show","origin/main:"+path],cwd=root)
+                        if (root/path).read_bytes() != archived_bytes:
+                            return False
+                        archived = parse(archived_bytes)[1]
+                        if len(archived) != 257:
+                            return False
+                        # The two URL replacements are not deletions; their
+                        # indices in the original ordered archive are excluded.
+                        positions = [1,3,7,10,14,19,20,22,23,24,27,28,31,40,41,44,45,48,53,54,56,59,60,62,63,64,66,68,73,75,78,82,84,86,92,95,96,101,102,105,107,109,110,111,113,118,120,121,127,128,130,131,132,133,136,137,141,142,143,145,147,148,149,153,162,163,166,173,181,182,183,186,187,193,198,200,201,203,210,211,217,220,221,225,227,230,231,236,239,241,242,243,244,251,257,258,270,273,274,275,286,287,288,292,298,304,306,308,311,312,313,317,318,319,323,326,333,338,341,342,345,348,349,350,360,376,391,392,395,397,403,404,407,408]
+                        selected = [record for pos,record in zip(positions,archived) if pos not in {181,496}][:130]
+                        if len(selected) != 130:
+                            return False
+                        def normalized(record):
+                            head, sep, rest = record.partition(b"\n")
+                            return re.sub(rb'(group-title="[^"]*?) \([0-9]+\)"', rb'\1"', head) + sep + rest
+                        if spec["channels"] != [record.splitlines()[0].rsplit(b",",1)[1].decode("utf-8") for record in selected]:
+                            return False
+                        if Counter(map(normalized,r1)) != Counter(map(normalized,r0)) + Counter(map(normalized,selected)):
+                            return False
+                        from playlist_parts_manager import verified_parts
+                        rebuilt, parts_manifest = verified_parts(root/"v2/playlists/parts")
+                        return rebuilt == b and parts_manifest["total_records"] == 18287 and len(parts_manifest["entries"]) == 22
+                    except (OSError,ValueError,TypeError,KeyError,IndexError,AttributeError,subprocess.CalledProcessError):
+                        return False
+                cleanup_ok = continue_playlist_audit and (confirmed_404_cleanup_ok() or exact_owner_cleanup_20261212_ok() or exact_owner_dedup_23_ok() or exact_owner_restore_130_ok())
                 batch_ok=continue_playlist_audit and batch_migration_ok()
                 if continue_playlist_audit and not reorder_ok and not batch_ok and not cleanup_ok and not move_685_ok and not counter_correction_ok and not archive_sort_ok and not parts_move_ok:
                     # An explicitly requested category operation must carry a
