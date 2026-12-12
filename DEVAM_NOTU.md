@@ -2357,3 +2357,8 @@ Taban MAIN `6e7c51db499cc72dec0d814b65aca0b1c16ff21c`. `v2/test_package8_1_prep.
 ## 12 Aralık 2026 — OWNER Paket 4 teknik kapanış adayı
 
 Taban MAIN `07d145074783c0704e44065963de350de1d188cd`. #1324 izole 4.1–4.6 teknik kapsamı korunur; önceki PR için Offline CI 48913618278 ve Production Security Gate 48913618256 SUCCESS. Yeni odak testi tarihsel makbuzdaki 28.844 satır ölçeğinde SENTETİK ret kayıtlarını şifreli uzlaştırma, güncel ortak motor, normalleştirilmiş URL engeli ve checkpoint replay üzerinden sınar; gerçek 28.844 kayıt veya olumlu kararlar doğrulanmış sayılmaz. Yeni PR zorunlu kontrolleri bekleniyor. Üretim DELETED_BROKEN, DEDUP, özel kasa, güncel karar ledger ve bağımsız S3/Drive restore anahtar/girdi kabulü açık; 49 askıda. Gerçek arşivler, playlist ve bütün OWNER kilitleri korunur.
+
+
+## 12 Aralık 2026 — OWNER Paket 7 teknik kapanış adayı
+
+Taban MAIN `a565a63ba3c81ef6d778cfbc170b98af5582f40b`. Offline CI 48979776022 ve Production Security Gate 48979776059 SUCCESS; diğer Offline CI çalışmaları son sorguda devam ediyor. Manifest ve OWNER makbuzu 18.157 kayıt, 22 parça ve `f76355dd1845727075cec37778435f39478708ea672481d9c1668e6e50c731cf` üzerinde mutabık. Yeni test gerçek checkout üzerinde salt okunur bütünlük, izole kesinti sonrası yeniden deneme, yanlış anahtar, bozuk ciphertext ve hedef çakışması kabulünü sınar; yeni CI bekleniyor. Bu kayıt %100 teknik veya üretim kabulü değildir. Playlist, arşivler, yabancı kanallar, EPG, MPTS, Madde 36 ve saatlik otomasyon kilitleri korunur.

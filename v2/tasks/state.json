@@ -14886,5 +14886,26 @@
     ],
     "archive_modified": false,
     "playlist_modified": false
+  },
+  "owner_package7_final_20261212": {
+    "base_main": "a565a63ba3c81ef6d778cfbc170b98af5582f40b",
+    "status": "TECHNICAL_CLOSURE_CANDIDATE_CI_PENDING",
+    "offline_ci_success": 48979776022,
+    "security_gate_success": 48979776059,
+    "other_offline_ci_pending": [
+      48980084691,
+      48979875950
+    ],
+    "manifest_records": 18157,
+    "manifest_parts": 22,
+    "playlist_sha256": "f76355dd1845727075cec37778435f39478708ea672481d9c1668e6e50c731cf",
+    "test": "v2/test_package7_final_recovery.py",
+    "new_tests_verified": false,
+    "section1_complete": false,
+    "production_accepted": false,
+    "playlist_modified": false,
+    "archives_modified": false,
+    "scheduler_enabled": false,
+    "section2_enabled": false
   }
 }
