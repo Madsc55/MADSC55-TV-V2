@@ -1,0 +1,25 @@
+{
+  "status": "PARTIAL_TWO_ARTIFACT_COMPARISON",
+  "artifacts": [
+    {
+      "id": 16576441502,
+      "sha256": "3f1e1820b8e8566d1c68d0685e7ca248ca8d047520e5a0f66d87cfe73f117a7b"
+    },
+    {
+      "id": 16611187128,
+      "sha256": "f015421241677d3ad498606e6596e6263bc1676f9818813e6df7c386df85ded8"
+    }
+  ],
+  "common_records": 1833,
+  "working_both_records": 961,
+  "working_both_urls": 476,
+  "working_both_current_full_sample_records": 0,
+  "working_both_verified_identity_records": 0,
+  "catalogue_only_logo_candidates": 52,
+  "physical_logo_updates": 0,
+  "primary_selection_verified": false,
+  "production_accepted": false,
+  "playlist_modified": false,
+  "new_scan": false,
+  "locks_preserved": true
+}
