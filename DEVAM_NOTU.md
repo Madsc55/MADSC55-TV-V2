@@ -2352,3 +2352,8 @@ Paket 5 taşıma/kopyalama fixture düzeltmesi: 8d661e2c için GitHub 4891659954
 ## 12 Aralık 2026 — OWNER Paket 8.1 salt okunur hazırlık
 
 Taban MAIN `6e7c51db499cc72dec0d814b65aca0b1c16ff21c`. `v2/test_package8_1_prep.py` mevcut ortak kuralları sentetik ülke/diaspora, KKTC filtresi, ana liste/YEDEKLER/iki arşiv hash engeli, tekil aday ve alternatif, bağımsız yayıncı yetkisi ve harici API/instance ayrımı ile sınar. Ağ bağlantısı ve DNS testte engellenir; gerçek arşivler okunmaz. Makefile çevrimdışı test zincirine eklendi. CI henüz doğrulanmadı; gerçek keşif, yayın ve üretim kabulü yok. Fiziksel ekleme, yabancı kanallar, EPG, MPTS, arşivler, Madde 36 ve saatlik otomasyon kilitli; diğer paket durumları korunur.
+
+
+## 12 Aralık 2026 — OWNER Paket 4 teknik kapanış adayı
+
+Taban MAIN `07d145074783c0704e44065963de350de1d188cd`. #1324 izole 4.1–4.6 teknik kapsamı korunur; önceki PR için Offline CI 48913618278 ve Production Security Gate 48913618256 SUCCESS. Yeni odak testi tarihsel makbuzdaki 28.844 satır ölçeğinde SENTETİK ret kayıtlarını şifreli uzlaştırma, güncel ortak motor, normalleştirilmiş URL engeli ve checkpoint replay üzerinden sınar; gerçek 28.844 kayıt veya olumlu kararlar doğrulanmış sayılmaz. Yeni PR zorunlu kontrolleri bekleniyor. Üretim DELETED_BROKEN, DEDUP, özel kasa, güncel karar ledger ve bağımsız S3/Drive restore anahtar/girdi kabulü açık; 49 askıda. Gerçek arşivler, playlist ve bütün OWNER kilitleri korunur.
