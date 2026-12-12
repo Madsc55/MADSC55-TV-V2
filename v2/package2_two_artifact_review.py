@@ -49,6 +49,11 @@ def review(old, current, retry=None):
         })
     report = {"common_record_keys": len(common),
               "ambiguous_common_keys": len(ambiguous),
+              "ambiguous_groups": [
+                  {"url_sha256": key[0], "record_sha256": key[1],
+                   "old_positions": sorted(record["position"] for _, record in a[key]),
+                   "current_positions": sorted(record["position"] for _, record in b[key])}
+                  for key in sorted(ambiguous)],
               "unambiguous_common_records": len(common - ambiguous),
               "working_both_records": len(rows),
               "working_both_urls": len({r["url_sha256"] for r in rows}),
