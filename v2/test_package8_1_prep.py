@@ -1,0 +1,93 @@
+"""OWNER package 8.1: synthetic, read-only preparation; no live discovery."""
+import hashlib
+import unittest
+from unittest.mock import patch
+from v2.discover import candidate_pool
+from v2.package3_common_engine import independent_source_review
+from v2.package2_provider_routing import capability_plan
+from v2.shared_url_identity import normalized_url, url_hashes
+
+HEADER = "#EXTM3U\n"
+
+def row(name, url, country="TR", language="tur", extra=""):
+    return f'#EXTINF:-1 tvg-country="{country}" tvg-language="{language}" {extra},{name}\n{url}\n'
+
+def pool(text, main=HEADER, backup=HEADER, blocked=frozenset(), source="fixture"):
+    return candidate_pool([(source, HEADER + text)], main, {source: "candidate"},
+                          blocked=blocked, backup_text=backup)[0]
+
+class Package81Preparation(unittest.TestCase):
+    def setUp(self):
+        for target in ("socket.socket.connect", "socket.getaddrinfo"):
+            guard = patch(target, side_effect=AssertionError("network forbidden"))
+            guard.start()
+            self.addCleanup(guard.stop)
+
+    def test_country_and_world_diaspora_matrix(self):
+        targets = {"TR":"tur", "CY-NORTH":"tur", "AZ":"aze", "TM":"tuk",
+                   "KZ":"kaz", "UZ":"uzb", "KG":"kir"}
+        diaspora = ("DE", "NL", "FR", "BE", "AT", "CH", "GB", "US",
+                    "BG", "GR", "MK", "XK", "RU", "AU", "CA")
+        expected = set(targets) | set(diaspora)
+        text = "".join(row(code, f"https://example.invalid/{code}", code, lang)
+                       for code, lang in targets.items())
+        text += "".join(row(code, f"https://example.invalid/{code}", code)
+                        for code in diaspora)
+        text += row("Foreign", "https://example.invalid/foreign", "DE", "deu")
+        text += row("Foreign target", "https://example.invalid/foreign-target", "TR", "eng")
+        text += row("Non-Turkish diaspora", "https://example.invalid/az-de", "DE", "aze")
+        self.assertEqual({r["name"] for r in pool(text)}, expected)
+
+    def test_filtered_cyprus_requires_turkish_identity(self):
+        text = row("BRTK", "https://example.invalid/north", "CY", "tur")
+        text += row("Greek TV", "https://example.invalid/south", "CY", "ell")
+        self.assertEqual([r["name"] for r in pool(text, source="iptv-org-cy-turkish-filtered")], ["BRTK"])
+
+    def test_four_inventory_exclusions_and_single_candidate(self):
+        main = HEADER + row("Main", "https://example.invalid/main")
+        backup = HEADER + row("Backup", "https://example.invalid/backup")
+        blocked = url_hashes("https://example.invalid/deleted") | url_hashes("https://example.invalid/dedup")
+        text = "".join(row(name, "https://EXAMPLE.INVALID:443/" + name)
+                       for name in ("main", "backup", "deleted", "dedup", "fresh"))
+        text += row("fresh", "https://example.invalid/fresh")
+        text += row("fresh", "https://example.invalid/fresh?variant=2")
+        text += row("Radio", "https://example.invalid/radio")
+        text += row("Protected", "https://example.invalid/drm", extra='drm="true"')
+        result = pool(text, main, backup, blocked)
+        self.assertEqual({normalized_url(r["url"]) for r in result},
+                         {"https://example.invalid/fresh", "https://example.invalid/fresh?variant=2"})
+        self.assertEqual(len(result), 2)
+        with self.assertRaises(ValueError):
+            pool(text, main, backup, None)
+
+    def test_publisher_rights_are_independent_and_current(self):
+        candidate = {"url":"https://stream.example.com/live", "distribution_rights_verified":True}
+        key = hashlib.sha256(candidate["url"].encode()).hexdigest()
+        grant = dict(url_sha256=key, publisher_page="https://publisher.example.com/tv",
+                     authorization_reference="synthetic", expires_at=200, distribution_rights_verified=True)
+        proof = dict(url_sha256=key, source_page="https://catalogue.example.org/list",
+                     publisher_page=grant["publisher_page"], authorization_reference="synthetic",
+                     checked_at=90, publisher_identity_verified=True, source_origin_verified=True,
+                     distribution_rights_verified=True)
+        self.assertTrue(independent_source_review(candidate, {key:grant}, {key:proof}, now=100))
+        self.assertFalse(independent_source_review(candidate, {}, {}, now=100))
+        for change in ({"publisher_identity_verified":False}, {"source_origin_verified":False},
+                       {"distribution_rights_verified":False}, {"authorization_reference":"wrong"},
+                       {"url_sha256":"0"*64}, {"checked_at":101}):
+            with self.subTest(change=change):
+                self.assertFalse(independent_source_review(candidate, {key:grant}, {key:dict(proof, **change)}, now=100))
+        self.assertFalse(independent_source_review(candidate, {key:grant}, {key:proof}, now=200))
+
+    def test_external_configuration_is_not_live_acceptance(self):
+        plan = capability_plan()
+        for provider in ("gitlab-snippets", "forgejo", "brave-search", "google-custom-search", "youtube"):
+            with self.subTest(provider=provider):
+                self.assertTrue(plan[provider]["required_keys"])
+                self.assertEqual(plan[provider]["access"], "PRIVATE_CONFIGURATION_REQUIRED")
+        self.assertTrue(plan["forgejo"]["instance_required"])
+        self.assertTrue(plan["searxng"]["instance_required"])
+        self.assertEqual(plan["searxng"]["access"], "REVIEWED_INSTANCE_REQUIRED")
+        self.assertTrue(all(not r["live_verified"] for r in plan.values()))
+
+if __name__ == "__main__":
+    unittest.main()
