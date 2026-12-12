@@ -69,3 +69,49 @@ def decide(rows):
         best = min(candidates, key=lambda x: (-x["height"], -x["width"], -x["video_bitrate"], x["startup_seconds"] if x["startup_seconds"] is not None else float("inf"), x["url_sha256"]))
         best["selected"] = True
     return {"policy": "READ_ONLY_REVIEW_NO_PLAYLIST_MUTATION", "decisions": decisions}
+
+
+def decide_package2(rows):
+    """Strict, read-only ranking of independently reviewed, target-scope rows.
+
+    Inputs must carry explicit evidence; absence is not a clean observation.
+    An observed defect excludes a candidate, not its URL or archive record.
+    No publication, deletion, or continuous-playback acceptance is implied.
+    """
+    defects = {"BLACK_INTERVAL", "FREEZE_INTERVAL", "SILENCE_INTERVAL"}
+    output = []
+    groups = defaultdict(list)
+    for row in rows:
+        result = decide([row])["decisions"][0]
+        result["selected"] = False
+        flags = row.get("quality_flags")
+        fps = row.get("fps")
+        valid_fps = (type(fps) in (int, float) and math.isfinite(fps)
+                     and 1 <= fps <= 240)
+        if isinstance(flags, list) and any(isinstance(f, str) and f in defects for f in flags):
+            result["status"] = "DEFECT_OBSERVED"
+        elif row.get("target_scope_verified") is not True:
+            result["status"] = "SCOPE_REVIEW_REQUIRED"
+        elif result["status"] != "ELIGIBLE":
+            pass
+        elif (flags != [] or row.get("two_distinct_full_quality_samples_verified") is not True
+              or not valid_fps or not result["resolution_label"]
+              or row.get("bitrate_method") != "video_packet_bytes_per_observed_second"):
+            result["status"] = "QUALITY_REVIEW_REQUIRED"
+        elif (row.get("turkish_audio_verified") is not True
+              or row.get("turkish_subtitle_status") not in ("VERIFIED", "ABSENT_VERIFIED")
+              or row.get("publisher_logo_match_verified") is not True):
+            result["status"] = "LANGUAGE_OR_LOGO_REVIEW_REQUIRED"
+        result["fps"] = fps if valid_fps else None
+        output.append(result)
+        if result["status"] == "ELIGIBLE":
+            groups[normalize(row["channel_id"])].append(result)
+    for group in groups.values():
+        winner = min(group, key=lambda x: (-x["height"], -x["width"],
+                     -x["video_bitrate"], -x["fps"],
+                     x["startup_seconds"] if x["startup_seconds"] is not None else float("inf"),
+                     x["url_sha256"]))
+        winner["selected"] = True
+    return {"policy": "PACKAGE2_READ_ONLY_REVIEW", "decisions": output,
+            "publication_authorized": False, "playlist_modified": False,
+            "continuous_playback_verified": False}

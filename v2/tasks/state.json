@@ -14559,5 +14559,27 @@
     "continuous_playback_verified": false,
     "physical_revision_accepted": false,
     "publication_authorized": false
+  },
+  "package2_readonly_decision_20261212": {
+    "status": "partial_rule_and_tests_added_not_run",
+    "source_runs": [
+      48886744473,
+      48895172838,
+      48902170317
+    ],
+    "third_run_ledger_pr": 1322,
+    "black_observations": 13,
+    "freeze_observations": 23,
+    "silence_observations": 56,
+    "quality_measurements": 1057,
+    "packet_bitrate_measurements": 326,
+    "turkish_speech_hints": 630,
+    "catalogue_matches": 314,
+    "unverified_matches": 1801,
+    "independent_language_logo_acceptance": false,
+    "actual_ranking_completed": false,
+    "publication_authorized": false,
+    "playlist_modified": false,
+    "tests_executed": false
   }
 }
