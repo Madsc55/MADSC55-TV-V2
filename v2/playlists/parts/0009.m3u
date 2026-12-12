@@ -4,16 +4,8 @@ https://live.duhnet.tv/S2/HLS_LIVE/dreamturknp/playlist.m3u8
 https://live.duhnet.tv/S2/HLS_LIVE/dreamturknp/track_4_1250/playlist.m3u8
 #EXTINF:-1 tvg-id="ttlji9eholru11x" tvg-name="DREAM TÜRK" tvg-logo="https://www.lyngsat.com/logo/tv/dd/dream_tv_tr_turk.png" group-title="🎧 MÜZİK (38)",DREAM TÜRK 720P HD
 https://live.duhnet.tv//S2/HLS_LIVE/dreamturknp/playlist.m3u8
-#EXTINF:-1 tvg-name="FİNEST TV" tvg-logo="https://i.imgur.com/1uoP10V.png" group-title="🎧 MÜZİK (38)",FİNEST TV
-https://media.finest.tv/hls/live.m3u8
-#EXTINF:-1 tvg-name="KN MUSİC TV" tvg-logo="https://www.knmusictv.com/wp-content/uploads/2026/01/LOGO2112.png" group-title="🎧 MÜZİK (38)",KN MUSİC TV 1080P FHD
-https://cdn4.yayin.com.tr/kntv/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="KralPopTV.tr@SD" tvg-name="KRAL POP TV" tvg-logo="https://i.ibb.co/4ntLXmKw/N5-EVE5b0-SFu6-Uwcg-AJVxxw.webp" group-title="🎧 MÜZİK (38)",KRAL POP TV 720P HD
 https://dogus.daioncdn.net/kralpoptv/kralpoptv.m3u8?app=kralpoptv_web
-#EXTINF:-1 tvg-name="KRAL POP TV" tvg-logo="https://www.tvlogo.org/turkey/kral-pop-tr.png" group-title="🎧 MÜZİK (38)",KRAL POP TV 1080P FHD
-http://dygvideo.dygdigital.com/live/hls/kralpop
-#EXTINF:-1 tvg-name="KRAL TV" tvg-logo="https://www.tvlogo.org/turkey/kral-tv-tr.png" group-title="🎧 MÜZİK (38)",KRAL TV 1080P FHD
-http://dygvideo.dygdigital.com/live/hls/kralpop?m3u8
 #EXTINF:-1 tvg-id="MedMuzik.tr@SD" tvg-logo="https://i.imgur.com/gtUFmCD.png" group-title="🎧 MÜZİK (38)",MED MUZİK 1080P
 http://54.36.110.140/live3/live3.m3u8
 #EXTINF:-1 tvg-id="Number1Ask.tr@SD" tvg-name="NUMBER 1 ASK 720P" tvg-logo="https://i.imgur.com/slwbux7.png" group-title="🎧 MÜZİK (38)",NUMBER 1 ASK 720P
