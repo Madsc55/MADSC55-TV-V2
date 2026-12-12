@@ -14476,5 +14476,48 @@
   "discovery_enabled": false,
   "scheduler_enabled": false,
   "epg_enabled": false
-}
+},
+  "package_b_provider_live_blockers_20261212": {
+    "main_commit": "556c537f9b9d49ee70e7039bd9ee55ab8ee9fcab",
+    "github_run": 48906606593,
+    "artifact_id": 16585698754,
+    "zip_sha256": "efce81f126f92f19e11381b72bbb2ba11da0e1c80fdb638f3e70a96ce058a906",
+    "production_security_gate_run": 48906606627,
+    "offline_ci_run": 48906606680,
+    "provider_rows": {
+      "gitea": {
+        "access": "READ_ERROR",
+        "diagnostic": "METADATA_IDENTITY_OK"
+      },
+      "forgejo": {
+        "access": "APPROVED_INSTANCE_PENDING",
+        "diagnostic": "METADATA_IDENTITY_OK"
+      },
+      "notabug": {
+        "access": "READ_OR_DECODE_ERROR",
+        "diagnostic": "TRANSPORT_FAILED"
+      },
+      "sourcehut": {
+        "access": "READ_OR_DECODE_ERROR",
+        "diagnostic": "TRANSPORT_FAILED"
+      },
+      "hugging-face": {
+        "access": "SETUP_FIXTURE_OK",
+        "diagnostic": "METADATA_IDENTITY_OK"
+      },
+      "gitlab-pages": {
+        "access": "READ_OR_DECODE_ERROR",
+        "diagnostic": "PUBLIC_PAGE_OBSERVED"
+      },
+      "searxng": {
+        "access": "APPROVED_INSTANCE_PENDING",
+        "diagnostic": "PUBLIC_INSTANCE_DIRECTORY_OBSERVED"
+      }
+    },
+    "archives": "MISSING_OR_UNVERIFIED_INPUT",
+    "permanent_decisions": "MISSING_OR_UNVERIFIED_INPUT",
+    "full_api_access_accepted": false,
+    "discovery_ran": false,
+    "production_write_authorized": false
+  }
 }
