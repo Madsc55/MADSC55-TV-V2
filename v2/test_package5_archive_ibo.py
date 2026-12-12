@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock
 from v2.secure_archive import encrypt
+from v2.test_owner_package4_isolated_acceptance import Package4IsolatedAcceptance
 from v2.package5_archive_ibo import verify_archive, restore_independent, s3_backup, s3_restore, reconcile_history, favorite_plan, digest
 from v2.dedup_archive import SCHEMA
 from v2.test_ibo_package_acceptance import fixture

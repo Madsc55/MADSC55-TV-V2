@@ -1364,7 +1364,34 @@ def audit(root=ROOT):
                         return rebuilt==b and parts_manifest["total_records"]==18180
                     except (OSError,ValueError,TypeError,KeyError,IndexError,AttributeError):
                         return False
-                cleanup_ok = continue_playlist_audit and (confirmed_404_cleanup_ok() or exact_owner_cleanup_20261212_ok())
+                def exact_owner_dedup_23_ok():
+                    try:
+                        spec = json.loads((root/"v2/ibo_authorized_change.json").read_text(encoding="utf-8"))
+                        if spec != {"operation":"remove","request":"OWNER_DIRECT_COMMAND: remove exactly 23 byte-identical same-category duplicates with AV evidence in runs 48886744473 and 48895172838; preserve all other records.","base_sha256":"765261f97376de97bc86c0adb9944e85dc84599138ce859342099bb986a79b82","result_sha256":"f76355dd1845727075cec37778435f39478708ea672481d9c1668e6e50c731cf","channels":["ATV 4 480P SD","ATV 6 360P SD","ATV 7 360P SD","SHOW TV 1080P FHD","STAR TV 2 720P HD","STAR TV 4 720P HD","TRT TÜRK 2 720P HD","TRT TÜRK 1440P QHD","HABERTÜRK 2 1080P FHD","HABERTÜRK 3 1080P FHD","HABERTÜRK 4 1080P FHD","TRT HABER 4 720P HD","TRT HABER 1440P QHD","TRT ÇOCUK 2 1080P FHD","DREAM TÜRK 1 720P HD","DREAM TÜRK 2 720P HD","DREAM TÜRK 720P HD","TRT MÜZİK 1440P QHD","DİYANET TV 2 1080P FHD","DİYANET TV 1080P FHD","SAT 7 TÜRK 360P SD","SEMERKAND TV 1 1080P FHD","SEMERKAND TV 2 1080P FHD"]}:
+                            return False
+                        if h0 != h1 or len(r0) != 18180 or len(r1) != 18157 or hashlib.sha256(base).hexdigest() != spec["base_sha256"] or hashlib.sha256(b).hexdigest() != spec["result_sha256"]:
+                            return False
+                        pairs = [[98,99],[100,101],[102,103],[266,267],[269,270],[272,273],[318,319],[320,321],[365,392],[366,393],[367,394],[383,398],[384,399],[431,437],[438,468],[439,469],[440,470],[465,471],[519,532],[520,533],[526,534],[528,535],[529,536]]
+                        positions = {q for p,q in pairs}
+                        if len(positions) != 23 or any(p in positions or r0[p-1] != r0[q-1] for p,q in pairs):
+                            return False
+                        if r1 != [record for i,record in enumerate(r0,1) if i not in positions]:
+                            return False
+                        folder = root/"archive/snapshots/dedup_20261212_23"
+                        backup = (folder/"duplicates.m3u").read_bytes()
+                        if hashlib.sha256(backup).hexdigest() != "be9024949c7700a365a03767a0c3a8194e97c4bb02fb409a31e2fd6772a78d4e" or backup != h0 + b"".join(r0[q-1] for p,q in pairs):
+                            return False
+                        receipt = json.loads((folder/"receipt.json").read_text(encoding="utf-8"))
+                        if receipt["source_runs"] != [48886744473,48895172838] or receipt["base_sha256"] != spec["base_sha256"] or receipt["result_sha256"] != spec["result_sha256"] or receipt["backup_sha256"] != "be9024949c7700a365a03767a0c3a8194e97c4bb02fb409a31e2fd6772a78d4e":
+                            return False
+                        if [(r["keep_position"],r["remove_position"],r["record_sha256"]) for r in receipt["records"]] != [(p,q,hashlib.sha256(r0[q-1]).hexdigest()) for p,q in pairs]:
+                            return False
+                        from playlist_parts_manager import verified_parts
+                        rebuilt, parts_manifest = verified_parts(root/"v2/playlists/parts")
+                        return rebuilt == b and parts_manifest["total_records"] == 18157 and len(parts_manifest["entries"]) == 22
+                    except (OSError,ValueError,TypeError,KeyError,IndexError,AttributeError):
+                        return False
+                cleanup_ok = continue_playlist_audit and (confirmed_404_cleanup_ok() or exact_owner_cleanup_20261212_ok() or exact_owner_dedup_23_ok())
                 batch_ok=continue_playlist_audit and batch_migration_ok()
                 if continue_playlist_audit and not reorder_ok and not batch_ok and not cleanup_ok and not move_685_ok and not counter_correction_ok and not archive_sort_ok and not parts_move_ok:
                     # An explicitly requested category operation must carry a

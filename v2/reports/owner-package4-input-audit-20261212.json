@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "scope": "OWNER Package 4 (4.1–4.6), read-only input inventory; not production acceptance",
+  "base_sha": "6896700526752e58906062712fe023422b4dad9b",
+  "status": "BLOCKED_MISSING_AUTHENTICATED_INPUTS",
+  "checks": {
+    "4.1": "BLOCKED: no identified production DELETED_BROKEN source and independently retrieved copy with pinned digest and key",
+    "4.2": "BLOCKED: no identified production DEDUP source and independently retrieved copy with pinned digest and key",
+    "4.3": "BLOCKED: no identified authorized Turkish Fernet external backup and key",
+    "4.4": "PARTIAL_HISTORICAL_ONLY: decision index records 28844 restored rows; external decryption and current engine use not verified",
+    "4.5": "PARTIAL_HISTORICAL_ONLY: pinned artifact digest metadata agrees; no current archive plaintext or restore parity",
+    "4.6": "BLOCKED: authenticated production archive inputs unavailable"
+  },
+  "observations": {
+    "drive_folder_items": 6,
+    "drive_targeted_name_search_matches": 0,
+    "github_package_f_artifact_id": 16539185965,
+    "github_package_f_artifact_digest": "f307d2555a95ad6a04026bbeddfce4fc9535d917a885d059f1080f3c4e04696e",
+    "github_package_f_artifact_expired": false,
+    "github_package_f_archive_status": "MISSING_OR_UNVERIFIED_INPUT",
+    "github_package_f_decision_status": "MISSING_OR_UNVERIFIED_INPUT",
+    "decision_receipt": "v2/reports/decision-memory-20261127-index.json"
+  },
+  "new_restore_executed": false,
+  "offline_tests_repeated": false,
+  "production_accepted": false,
+  "archive_modified": false,
+  "playlist_modified": false,
+  "channel_addition": false,
+  "foreign_channel_changes": false,
+  "epg": false,
+  "mpts": false,
+  "item36": false,
+  "hourly_scheduler": false
+}
