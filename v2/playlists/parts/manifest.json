@@ -1,20 +1,20 @@
 {
   "version": 1,
   "header_hex": "234558544d33550a",
-  "source_sha256": "78260357d5fda59fbefe5a52f542c85462f74f05cbffb89f46d2e6a7045d062f",
-  "total_records": 18435,
+  "source_sha256": "d306fec4e7d9ea2740f61390c49ab7e62b4ce0501208981f7943de1f100346f4",
+  "total_records": 18180,
   "entries": [
     {
       "file": "0000.m3u",
       "group": "⭐ FAVORİLER (65)",
-      "records": 65,
-      "sha256": "ad147efa3ce14f2d6f6dd6f0ce9cfe49978cf64acbb92252e2e464f33d57faf4"
+      "records": 39,
+      "sha256": "af1fbd31dc403eda8b15dd4e5d310c49f3b238dfd90e7bd50634b4c088230f5e"
     },
     {
       "file": "0001.m3u",
       "group": "⭐ FAVORİLER 1 (60)",
-      "records": 60,
-      "sha256": "a9c6ad361ebb62a556f58ca2800d2a9a5a5c5292c461609d4df2954d7d47108e"
+      "records": 38,
+      "sha256": "03c51d411d23d66aa6637c095c4f7e8bc8252c81d808a52cd38df2bd0d9af13d"
     },
     {
       "file": "0002.m3u",
@@ -25,56 +25,56 @@
     {
       "file": "0003.m3u",
       "group": "🇹🇷 ULUSAL-HEPSİ (390)",
-      "records": 390,
-      "sha256": "99e2bd1f915547055f9d528efa9bf92c529ea1286c99cda0254084760edec4e6"
+      "records": 262,
+      "sha256": "f3e8d898cc789f436b77194541b136bb5394d4713c673530f131e2a2f71671f5"
     },
     {
       "file": "0004.m3u",
       "group": "🎬 SİNEMA (5)",
-      "records": 5,
-      "sha256": "2ae1ee0d3762b2b93b6c98ceb459f01a7778b53e82d4eeafa7626b4829087053"
+      "records": 3,
+      "sha256": "da480908c1d7164ddaacc538869a40aad7a71d8a8f3607cb269283e179dfad46"
     },
     {
       "file": "0005.m3u",
       "group": "📺 HABER (83)",
-      "records": 83,
-      "sha256": "6d6736dd4cfaf94f3cbb99fa118e5c77dd8c938d0cc6125d0b869efdd967c618"
+      "records": 56,
+      "sha256": "6acc96a34d16fe5dc2442f91684c230215ac50f2b3c98f66bbc313290c4bdda1"
     },
     {
       "file": "0006.m3u",
       "group": "⚽️ SPOR (23)",
-      "records": 23,
-      "sha256": "2f2b327137366d094dfd8980b587f993337d0211898ee2d590795f16ee3e01c8"
+      "records": 15,
+      "sha256": "9247d32d7a26209b466a64eeacc6724c6074801f5bc6d52d51a7d44d6332be3b"
     },
     {
       "file": "0007.m3u",
       "group": "🌍 BELGESEL (10)",
-      "records": 10,
-      "sha256": "e1bea369c618775f407e6e0fcc465ad017ba5dbe3ac753253c7502a65eaac849"
+      "records": 5,
+      "sha256": "a4f756ec61f7310db9ea45977ea1625b8fea10650bf7d7d6b136598377a40a52"
     },
     {
       "file": "0008.m3u",
       "group": "🧸 ÇOCUK (22)",
-      "records": 22,
-      "sha256": "4c8f69ce9eabf9e1bddea5b27e4d841c3b8832430ed3abfaf3751054b78b3d89"
+      "records": 18,
+      "sha256": "2eeca04f878f1f7153b1e1cd4fc752ec098d33a7c61461bc101d145519e0c5a0"
     },
     {
       "file": "0009.m3u",
       "group": "🎧 MÜZİK (38)",
-      "records": 38,
-      "sha256": "d219cbed8e3e60c745727a623139d4e0cd0f93209dacd90b41e91a318e479b44"
+      "records": 34,
+      "sha256": "a58bd1e08a60de1fceaf0bd2334b7f9b32345d15ae8d8458caa5f6ea7abb0c9a"
     },
     {
       "file": "0010.m3u",
       "group": "📍 YEREL (72)",
-      "records": 72,
-      "sha256": "42d98540465af33c353779de930dbf3a14de1627fd393a51c6464a859ed025cd"
+      "records": 45,
+      "sha256": "62f7f74b308c98279eab0912d083c02894a29bbb351731e314df99bd969438a2"
     },
     {
       "file": "0011.m3u",
       "group": "🕌 DİNİ (22)",
-      "records": 22,
-      "sha256": "a3be4635ce488e29bf482e27bc549051f71d2559b185310d2511ed61f99a4cf4"
+      "records": 20,
+      "sha256": "f90ed120b2b165e8af9183ef40744a04226ce4c39e4c01b9926f47f10d10018c"
     },
     {
       "file": "0012.m3u",
