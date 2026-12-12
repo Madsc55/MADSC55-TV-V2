@@ -59,11 +59,18 @@ def run(root, env, report):
     if temp == root or root in temp.parents:
         raise ValueError("Private runner required")
     report["stage"] = "ARCHIVE_AUTHENTICATION"
+    names = ("DELETED_BROKEN_ARCHIVE", "DEDUP_ARCHIVE", "V2_COMMON_DECISIONS")
+    report["missing_inputs"] = [name + suffix for name in names for suffix in ("_B64", "_SHA256")
+                                if not env.get(name + suffix)]
+    report["authenticated_inputs"] = {}
     secret = env["V2_ARCHIVE_PASSPHRASE"]
     deleted, dedup = archive_inputs(env)
     archive_coverage(deleted, dedup, env)
+    for name, blob in zip(names[:2], (deleted, dedup)):
+        report["authenticated_inputs"][name] = hashlib.sha256(blob).hexdigest()
     report["stage"] = "DECISION_MEMORY"
-    _, decisions = verified_decision_blob(env)
+    ledger, decisions = verified_decision_blob(env)
+    report["authenticated_inputs"][names[2]] = hashlib.sha256(ledger).hexdigest()
     report["stage"] = "HISTORICAL_EXCLUSIONS"
     decisions.update({h:"REJECT" for h in historical_blocks(root,temp)})
     blocked = authenticated_blocks(deleted,dedup,secret) | set(decisions)

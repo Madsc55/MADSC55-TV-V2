@@ -15611,5 +15611,31 @@
     "production_accepted": false,
     "device_verified": false,
     "historical_import_verified": false
+  },
+  "master_wave_b_20261212": {
+    "base": "7886b601dcd3c7ef037d0b61d15b7bad8e1281a3",
+    "source_receipt_run": 49025223429,
+    "source_receipt_artifact": 16638831089,
+    "missing_inputs": [
+      "DELETED_BROKEN_ARCHIVE_B64",
+      "DELETED_BROKEN_ARCHIVE_SHA256",
+      "DEDUP_ARCHIVE_B64",
+      "DEDUP_ARCHIVE_SHA256",
+      "V2_COMMON_DECISIONS_B64",
+      "V2_COMMON_DECISIONS_SHA256"
+    ],
+    "playlist_sha256": "be21b125a93607864255ddacbb6b91bcdf74c86aa453431822f43d81c9d8272c",
+    "parts": 22,
+    "records": 18157,
+    "ibo_final_gate_targets": [
+      1000,
+      2000,
+      2500
+    ],
+    "device_verified": false,
+    "external_restore_verified": false,
+    "production_inputs_verified": false,
+    "scheduler_enabled": false,
+    "issue_905_closed": false
   }
 }
