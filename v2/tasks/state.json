@@ -14952,5 +14952,23 @@
     "audit_counts_recomputed": true,
     "nonoverlap_all_records_target_metadata_groups": 5,
     "artifact_sha256": "f015421241677d3ad498606e6596e6263bc1676f9818813e6df7c386df85ded8"
-  }
+  },
+  "items_1_10_technical_reconciliation_20261212": {
+  "base": "3d2dd0172860f61217cbb58204e1e868bdf499cc",
+  "report": "v2/reports/package2-two-artifact-final-review.json",
+  "ambiguous_groups": 27,
+  "publisher_player_transport_matches": [
+    996,
+    1160
+  ],
+  "catalogue_only_logo_candidates": 52,
+  "registered_route_and_isolated_acceptance_tests_passed": 49,
+  "previous_merged_prs": [
+    1330,
+    1336,
+    1338
+  ],
+  "production_accepted": false,
+  "playlist_modified": false
+}
 }
