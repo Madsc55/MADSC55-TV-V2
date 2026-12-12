@@ -69,6 +69,15 @@ class PackageEightTests(unittest.TestCase):
         self.assertEqual(relay_readiness(dict(country="TR",publisher_link_confirmed=True,youtube_channel_page="https://www.youtube.com/@example"),now=1)["status"],"BLOCKED")
 
 class WorkflowRuntimeTests(unittest.TestCase):
+    def test_quality_preflight_requires_authenticated_permanent_decisions(self):
+        from v2 import package8_workflow as workflow
+        from pathlib import Path
+        root = Path(__file__).resolve().parents[1]
+        with patch.object(workflow, "require_owner_context"), patch.object(workflow, "archive_inputs", return_value=(b"a", b"b")), patch.object(workflow, "configured_rights") as rights:
+            with self.assertRaises(ValueError):
+                workflow.preflight(root, {})
+            rights.assert_not_called()
+
     def test_production_entrypoints_import_without_network(self):
         from v2 import package7_production_proposal, package8_workflow
         from v2 import package8_media_quality, owner_prefix_live
@@ -84,6 +93,8 @@ class WorkflowRuntimeTests(unittest.TestCase):
         raw=(b'#EXTM3U\n'
              b'#EXTINF:-1 tvg-id="main" group-title="HABER (1)",TEST TV\nhttps://example.invalid/main.m3u8\n'
              b'#EXTINF:-1 tvg-id="backup" group-title="YEDEKLER (1)",TEST TV\nhttps://example.invalid/alt.m3u8\n')
+        unrelated = b'#EXTINF:-1 tvg-id="other" group-title="YEDEKLER (99)",OTHER\nhttps://example.invalid/other\n'
+        raw = raw.replace(b'#EXTINF:-1 tvg-id="backup"', unrelated + b'#EXTINF:-1 tvg-id="backup"')
         main=checksum(b'https://example.invalid/main.m3u8')
         alt=checksum(b'https://example.invalid/alt.m3u8')
         plan={'base_sha256':checksum(raw),'plans':[{'primary_tvg_id':'main','winner_url_sha256':alt,
@@ -91,13 +102,14 @@ class WorkflowRuntimeTests(unittest.TestCase):
         evidence=[dict(url_sha256=h,channel_id='Test.tr',region_identity='Test.tr',status='STABLE_REVIEWED') for h in (main,alt)]
         result,parts,manifest=physical_proposal(raw,plan,evidence)
         records=split_records(result)[1]
-        self.assertEqual(len(records),2)
+        self.assertEqual(len(records),3)
+        self.assertEqual(records.pop(1), unrelated)
         self.assertEqual(record_url(records[0]),'https://example.invalid/alt.m3u8')
         self.assertEqual(attr(records[0].splitlines()[0].decode(),'tvg-id'),'main')
         self.assertEqual(record_name(records[0]),'TEST TV 1080P FHD')
         self.assertEqual(key(category(records[1])),key('YEDEKLER'))
         self.assertEqual(attr(records[1].splitlines()[0].decode(),'tvg-id'),'main.alt.'+main)
         self.assertEqual(record_name(records[1]),'TEST TV 720P HD')
-        self.assertEqual(manifest['total_records'],2)
+        self.assertEqual(manifest['total_records'],3)
         with self.assertRaises(ValueError):
             physical_proposal(raw,plan,evidence[:1])

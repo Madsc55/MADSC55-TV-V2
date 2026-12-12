@@ -15594,5 +15594,22 @@
     "xmltv_enabled": false,
     "playlist_modified": false
   },
-  "package8_one_shot_20261212": {"authorized": true, "base_main": "7479a6a1dc75bb9b4cdd96cfb8dfb4b8038d82f1", "workflow": ".github/workflows/package8-live-discovery.yml", "live_verified": false, "historical_28844_import_verified": false, "scheduler_enabled": false, "publication_allowed": false}
+  "package8_one_shot_20261212": {"authorized": true, "base_main": "7479a6a1dc75bb9b4cdd96cfb8dfb4b8038d82f1", "workflow": ".github/workflows/package8-live-discovery.yml", "live_verified": false, "historical_28844_import_verified": false, "scheduler_enabled": false, "publication_allowed": false},
+  "master_wave_a_20261212": {
+    "base": "6d3fd3ebf11ee15904e2c4fc3375267eec4f9303",
+    "run_id": 49023915942,
+    "artifact_id": 16637549823,
+    "stage": "PREFLIGHT",
+    "conclusion": "failure",
+    "attempted": 0,
+    "verified": 0,
+    "source_receipts_artifact": 16637988505,
+    "missing_archive_and_decision_inputs": 6,
+    "physical_records": 18157,
+    "category_header_mismatches": 0,
+    "targeted_offline_tests": 107,
+    "production_accepted": false,
+    "device_verified": false,
+    "historical_import_verified": false
+  }
 }

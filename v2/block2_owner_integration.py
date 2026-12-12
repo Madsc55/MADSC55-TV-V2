@@ -215,10 +215,17 @@ def bind_exact_selectors(raw,spec):
         return spec
     if spec["action"]=="delete" and "positions" in spec:
         positions = spec["positions"]
+        rows = split_records(raw)[1]
         if ("channels" in spec or "range" in spec or not isinstance(positions,list)
-                or not 1<=len(positions)<=2500 or any(type(p) is not int or not 1<=p<=len(split_records(raw)[1]) for p in positions)
+                or not 1<=len(positions)<=2500 or any(type(p) is not int or not 1<=p<=len(rows) for p in positions)
                 or len(set(positions))!=len(positions)):
             raise ValueError("Invalid or ambiguous deletion selection")
+        if "source" in spec:
+            from playlist_parts_manager import category
+            from channel_command_engine import key
+            source = lookup_category(spec["source"], grouped(raw)[1])
+            if any(key(category(rows[p-1])) != source for p in positions):
+                raise ValueError("Invalid or ambiguous deletion selection")
         return spec
     _,buckets,_=grouped(raw)
     selected=resolve_selectors(buckets,spec)

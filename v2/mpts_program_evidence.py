@@ -12,6 +12,7 @@ import subprocess
 from collections import Counter
 from fractions import Fraction
 
+from v2.package3_common_engine import unique_checkpoint_keys
 from v2.shared_url_identity import normalized_url, url_hashes
 from v2.shared_url_safe_probe import program_table
 from v2.stage2_unified_runner import language_tracks, broadcast_label_match, packet_video_bitrate
@@ -111,11 +112,13 @@ def verify_name_logo(url, number, observations, publisher, logo_bytes=None, *, d
             or normalized_label(name) not in {normalized_label(x) for x in labels}
             or not isinstance(publisher.get("page_sha256"),str) or not HASH.fullmatch(publisher["page_sha256"])):
         return result
-    samples={o.get("sample_sha256") for o in observations
+    matched = [o for o in observations
              if o.get("program_number")==number and o.get("status")=="PROGRAM_OBSERVED"
              and isinstance(o.get("sample_sha256"),str) and HASH.fullmatch(o["sample_sha256"])
-             and broadcast_label_match(o.get("branding_text",""),labels)}
-    if len(samples)<2:
+             and isinstance(o.get("program_sample_sha256"), str) and HASH.fullmatch(o["program_sample_sha256"])
+             and broadcast_label_match(o.get("branding_text",""),labels)]
+    samples = {o["sample_sha256"] for o in matched}
+    if len(samples)<2 or len({o["program_sample_sha256"] for o in matched}) < 2:
         return result
     result.update(identity_verified=True,name=name,branding_samples=len(samples))
     if (isinstance(logo_bytes,bytes) and 0<len(logo_bytes)<=4_000_000
@@ -134,7 +137,7 @@ def archive_indexes(deleted,dedup,secret):
         raise ValueError("Both archives required")
     whole,programs=set(),set()
     for cipher,schema in ((deleted,1),(dedup,SCHEMA)):
-        doc=json.loads(decrypt(cipher,secret))
+        doc=json.loads(decrypt(cipher,secret), object_pairs_hook=unique_checkpoint_keys)
         if doc.get("schema")!=schema or not isinstance(doc.get("entries"),dict):
             raise ValueError("Invalid ledger")
         policy=doc.get("stream_policy_blocks",{})
@@ -205,7 +208,7 @@ def archive_program_proposal(raw,spec,identity,deleted,dedup,secret):
         cipher,schema=dedup,SCHEMA
     else:
         raise ValueError("Unsupported reason")
-    doc=json.loads(decrypt(cipher,secret))
+    doc=json.loads(decrypt(cipher,secret), object_pairs_hook=unique_checkpoint_keys)
     doc["entries"][checksum(raw)+":"+str(pos)]=dict(
         record_b64=base64.b64encode(record).decode(),record_sha256=checksum(record),
         url_sha256=checksum(url.encode()),program_key=k,scope="PROGRAM",reason=reason,
@@ -363,6 +366,8 @@ def prepare_verified_program_measurements(url, samples, number, exe, model, *,
         row = observe_program(data, number, exe, model, runner=runner, transcriber=transcriber)
         if (row.get("status") != "PROGRAM_OBSERVED" or row.get("program_number") != number
                 or row.get("sample_sha256") != digest
+                or not isinstance(row.get("program_sample_sha256"), str)
+                or not HASH.fullmatch(row["program_sample_sha256"])
                 or row.get("publication_authorized") is not False):
             raise ValueError("Selected program measurement incomplete")
         observations.append(row)

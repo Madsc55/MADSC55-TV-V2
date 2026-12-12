@@ -280,7 +280,7 @@ def independent_source_review(candidate, rights, evidence, *, now):
     if not public_asset(source) or not public_asset(publisher):
         return False
     from urllib.parse import urlsplit
-    if urlsplit(source).hostname == urlsplit(publisher).hostname:
+    if urlsplit(source).hostname.rstrip(".") == urlsplit(publisher).hostname.rstrip("."):
         return False
     checked = proof.get("checked_at")
     expiry = grant.get("expires_at")

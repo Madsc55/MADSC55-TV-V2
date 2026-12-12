@@ -210,7 +210,8 @@ class CommonEngineTests(unittest.TestCase):
                "distribution_rights_verified":True}
         self.assertTrue(independent_source_review(candidate,{key:grant},{key:proof},now=100))
         for change in ({"publisher_identity_verified":False},{"checked_at":101},
-                       {"source_page":grant["publisher_page"]},{"authorization_reference":"other"}):
+                       {"source_page":grant["publisher_page"]},{"source_page":"https://publisher.example.com./index"},
+                       {"authorization_reference":"other"}):
             self.assertFalse(independent_source_review(candidate,{key:grant},{key:dict(proof,**change)},now=100))
         self.assertFalse(independent_source_review(candidate,{key:grant},{},now=100))
         self.assertFalse(independent_source_review(candidate,{key:grant},{key:proof},now=201))

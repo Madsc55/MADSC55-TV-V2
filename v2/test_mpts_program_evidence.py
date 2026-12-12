@@ -69,13 +69,15 @@ class ProgramEvidenceTests(unittest.TestCase):
         publisher=dict(program_key=program_key(URL,101),name="Fixture TV",labels=["Fixture TV"],
             publisher_program_verified=True,page_sha256="a"*64,official_logo_program_verified=True,
             logo_sha256=checksum(logo))
-        obs=[dict(program_number=101,status="PROGRAM_OBSERVED",sample_sha256=c*64,branding_text="Fixture TV")
+        obs=[dict(program_number=101,status="PROGRAM_OBSERVED",sample_sha256=c*64,program_sample_sha256=c*64,branding_text="Fixture TV")
              for c in ("b","c")]
         decode=Mock()
         value=verify_name_logo(URL,101,obs,publisher,logo,decode_logo=decode)
         self.assertTrue(value["identity_verified"])
         self.assertTrue(value["logo_verified"])
         decode.assert_called_once_with(logo)
+        repeated_program = [dict(o, program_sample_sha256="b"*64) for o in obs]
+        self.assertFalse(verify_name_logo(URL,101,repeated_program,publisher,logo)["identity_verified"])
         self.assertFalse(verify_name_logo(URL,202,obs,publisher)["identity_verified"])
         self.assertFalse(verify_name_logo(URL,101,[obs[0],obs[0]],publisher)["identity_verified"])
         self.assertFalse(verify_name_logo(URL,101,obs,publisher,b"wrong",decode_logo=decode)["logo_verified"])

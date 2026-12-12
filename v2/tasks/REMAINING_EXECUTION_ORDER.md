@@ -1638,3 +1638,9 @@ GitHub ZIP fiziksel olarak indirildi (22035701 bayt); ZIP, before.enc, ibo-scan-
 ## 12 Aralık 2026 — OWNER Paket 8 tek seferlik keşif
 
 OWNER onayı yalnız Paket 8’in tek seferlik makbuzuna bağlı; genel kanal araması ve ikinci bölüm bayrakları kapalı kalır. MAIN push ve iş akışı dosyası değişikliği ile sınırlı, zamanlamasız, salt okunur keşif; iki arşiv, güncel kalıcı ret defteri, bağımsız kaynak kanıtı ve dağıtım yetkisi doğrulanmadan çalışmaz. Dört kapsamda en fazla ikişer aday gerçek AV/dil/kimlik incelemesine alınır. 28.844 tarihsel aktarım ayrı açık; EPG/XMLTV, MPTS, yabancı kanallar, arşivler ve playlist değişmez. Gerçek RUN ve CI henüz doğrulanmadı.
+
+## 12 Aralık 2026 — Toplu teknik kabul
+
+MAIN `6d3fd3eb` üzerindeki Paket 8 koşusu 49023915942 ön kontrolde durdu. Artifact 16637549823 kapsamında dört bölgede toplam 0 deneme ve 0 doğrulanmış aday var. Aynı MAIN'in 16637988505 numaralı makbuzunda iki arşiv girdisi, iki arşiv özeti, karar girdisi ve karar özeti eksik. İBO makbuzu 18.157 kayıt ve 0 kategori başlığı farkı gösteriyor. Fiziksel cihaz kabulü açık.
+
+Kalite yolu arşivlere ek olarak şifreli kalıcı kararları denetler. Dağıtım izni ölçüm bitiminde yeniden kontrol edilir. Kalite değişimi yalnız seçilen kayıtların yerlerine uygulanır. MPTS kimlik ve logo incelemesi farklı taşıyıcı örneklerinde aynı programın tekrarlanan içeriğini bağımsız kanıt saymaz. OWNER genel silme sırası kategoriyle karıştırılamaz. İBO kimlik incelemesi belirsiz öznitelikli kayıtları reddeder. Hedefli 107 çevrimdışı test geçti. Gerçek yayıncı/dağıtım kanıtı, tarihsel üretim aktarımı, MPTS üretim kabulü ve #693 cihaz kabulü açık.

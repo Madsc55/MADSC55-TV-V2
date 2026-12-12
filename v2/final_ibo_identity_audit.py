@@ -137,9 +137,12 @@ def reviewed_alternative_ids(raw, expected_sha256, reviews):
     selected, _ = select(raw, owner_category_review=True)
     active = {r["position"]: r for r in selected if r["category"] in ACTIVE}
     by_id = defaultdict(list)
+    ambiguous_positions = set()
     for position, record in enumerate(records, 1):
         try:
             attrs, _, findings = record_fields(record)
+            if findings:
+                ambiguous_positions.add(position)
             for value in attrs.get(b"tvg-id", []):
                 by_id[value.decode("utf-8").strip().casefold()].append(position)
         except (ValueError, UnicodeError):
@@ -156,6 +159,8 @@ def reviewed_alternative_ids(raw, expected_sha256, reviews):
             raise ValueError("Repeated identity review")
         seen.add(folded)
         positions = by_id.get(folded, [])
+        if ambiguous_positions.intersection(positions):
+            raise ValueError("Ambiguous identity attributes in reviewed group")
         claims = review.get("occurrences", [])
         if (len(positions) < 2 or not isinstance(claims, list)
                 or len(claims) != len(positions)
@@ -172,7 +177,7 @@ def reviewed_alternative_ids(raw, expected_sha256, reviews):
                     or not isinstance(review.get("channel_identity"), str)
                     or not review["channel_identity"]):
                 raise ValueError("Unverified or protected identity occurrence")
-            if record_program(records[pos-1]) is not None or b"#EXTVLCOPT:program" in records[pos-1]:
+            if record_program(records[pos-1]) is not None or b"#extvlcopt:program" in records[pos-1].lower():
                 raise ValueError("Program-specific identity requires separate review")
             feeds[sha(normalized_url(row["url"]).encode("utf-8"))].append(pos)
         primary = review.get("primary_url_sha256")
