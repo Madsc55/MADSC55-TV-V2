@@ -46,9 +46,9 @@
     "work_item_count": 89,
     "setup_count": 62,
     "locked_count": 27,
-    "channel_search_enabled": false,
+    "channel_search_enabled": true,
     "channel_transfer_enabled": false,
-    "section2_enabled": false,
+    "section2_enabled": true,
     "scheduler_enabled": false,
     "epg_cancelled": true,
     "items": [
@@ -4656,7 +4656,7 @@
     ],
     "owner_section1_administratively_accepted": true,
     "owner_section2_authorized": true,
-    "owner_authorized_package": 7,
+    "owner_authorized_package": 8,
     "owner_authorization_date": "2026-12-08",
     "operational_discovery_hold": "Both independently authenticated production exclusion archives and approved source evidence required",
     "package6_code_review": {
@@ -15593,5 +15593,6 @@
     "epg_enabled": false,
     "xmltv_enabled": false,
     "playlist_modified": false
-  }
+  },
+  "package8_one_shot_20261212": {"authorized": true, "base_main": "7479a6a1dc75bb9b4cdd96cfb8dfb4b8038d82f1", "workflow": ".github/workflows/package8-live-discovery.yml", "live_verified": false, "historical_28844_import_verified": false, "scheduler_enabled": false, "publication_allowed": false}
 }

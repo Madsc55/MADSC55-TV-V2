@@ -85,6 +85,18 @@ class Package81Preparation(unittest.TestCase):
         with self.assertRaises(ValueError):
             configured_rights({"OWNER_APPROVED_DISCOVERY_RIGHTS_JSON": "[]"})
 
+    def test_package8_one_shot_scope_and_context(self):
+        from v2.package8_live_discovery import scope, require_context
+        self.assertEqual(scope(dict(country="TR", languages=["tur"])), "8.1")
+        self.assertEqual(scope(dict(country="AZ", languages=["aze"])), "8.2")
+        self.assertEqual(scope(dict(country="KZ", languages=["kaz"])), "8.3")
+        self.assertEqual(scope(dict(country="DE", languages=["tur"])), "8.4")
+        self.assertIsNone(scope(dict(country="DE", languages=["deu"])))
+        self.assertIsNone(scope(dict(country="TR", name="Radio")))
+        self.assertIsNone(scope(dict(country="TR", drm=True)))
+        with self.assertRaises((ValueError, KeyError)):
+            require_context({}, {"owner_system_first_plan_20261208":{}})
+
     def test_external_configuration_is_not_live_acceptance(self):
         plan = capability_plan()
         for provider in ("gitlab-snippets", "forgejo", "brave-search", "google-custom-search", "youtube"):

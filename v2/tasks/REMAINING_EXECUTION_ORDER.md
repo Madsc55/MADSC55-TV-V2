@@ -1634,3 +1634,7 @@ Mevcut MAIN salt okunur Package A/B makbuz akışına gerçek şifreli karar gir
 ## 12 Aralık 2026 — Artifact 15228706985 doğrulaması
 
 GitHub ZIP fiziksel olarak indirildi (22035701 bayt); ZIP, before.enc, ibo-scan-progress.enc ve fresh-observations.zip.enc SHA-256 değerleri sabit MAIN referansıyla eşleşti. Kanıt: `v2/reports/artifact-15228706985-verification.json`. İzole çalışma ortamında anahtar bulunmadı; 28.844 satır tarihsel referanstır, gerçek aktarım yapılmadı. Paket 8 mevcut OWNER dağıtım yetkisi defterine fail-closed yapılandırma ile bağlı; açık kaynak katalog lisansı yayın dağıtım izni değildir. Gerçek yetki kayıtları doğrulanmadı, yeni yetki verilmedi. EPG/XMLTV, yabancı kanallar, arşivler, playlist ve otomasyon değişmedi; canlı keşif başlatılmadı.
+
+## 12 Aralık 2026 — OWNER Paket 8 tek seferlik keşif
+
+OWNER yalnız Paket 8 için keşif ve ikinci bölüm bayraklarını açtı. MAIN push ve iş akışı dosyası değişikliği ile sınırlı, zamanlamasız, salt okunur keşif; iki arşiv, güncel kalıcı ret defteri, bağımsız kaynak kanıtı ve dağıtım yetkisi doğrulanmadan çalışmaz. Dört kapsamda en fazla ikişer aday gerçek AV/dil/kimlik incelemesine alınır. 28.844 tarihsel aktarım ayrı açık; EPG/XMLTV, MPTS, yabancı kanallar, arşivler ve playlist değişmez. Gerçek RUN ve CI henüz doğrulanmadı.
