@@ -220,15 +220,20 @@ def require_manual(env,state):
                                             "section2_enabled","scheduler_enabled")):
         raise ValueError("Required holds must remain closed")
 
-def request_sha(env,root=ROOT):
+def audit_request(env,root=ROOT):
+    mode = "READ_ONLY_ACTIVE_TV"
     if env.get("GITHUB_EVENT_NAME")=="push":
         name = "PRIORITY79_AUDIT_REQUEST.json" if env.get("V2_PRIORITY79_MAIN") == "1" else "ACTIVE_TV_AUDIT_REQUEST.json"
         path=root/"v2/tasks"/name
         if path.is_symlink() or path.stat().st_size>4096:
             raise ValueError("Invalid isolated request")
         req=json.loads(path.read_text())
-        if set(req)!={"confirmation","playlist_sha256"} or req["confirmation"]!="READ_ONLY_ACTIVE_TV":
+        allowed = {"READ_ONLY_ACTIVE_TV"}
+        if env.get("V2_PRIORITY79_MAIN") == "1":
+            allowed.add("READ_ONLY_SHORT_QUALITY_RETRY")
+        if set(req)!={"confirmation","playlist_sha256"} or req["confirmation"] not in allowed:
             raise ValueError("Invalid audit request")
+        mode=req["confirmation"]
         value=req["playlist_sha256"]
     else:
         if env.get("V2_ACTIVE_AUDIT_CONFIRM")!="READ_ONLY_ACTIVE_TV":
@@ -236,12 +241,17 @@ def request_sha(env,root=ROOT):
         value=env.get("V2_ACTIVE_AUDIT_SHA256")
     if not isinstance(value,str) or not re.fullmatch(r"[a-f0-9]{64}",value):
         raise ValueError("Invalid playlist SHA-256")
-    return value
+    return value, mode
+
+
+def request_sha(env,root=ROOT):
+    return audit_request(env,root)[0]
 
 def main():
     require_manual(os.environ,json.loads((ROOT/"v2/tasks/state.json").read_text()))
     raw=PLAYLIST.read_bytes()
-    if sha(raw)!=request_sha(os.environ):
+    expected, mode = audit_request(os.environ)
+    if sha(raw)!=expected:
         raise ValueError("Explicit current playlist SHA-256 required")
     import sys
     if sys.argv[1:]==["--validate-request"]:
@@ -253,18 +263,22 @@ def main():
     temp=Path(os.environ["RUNNER_TEMP"]).resolve()
     if temp==ROOT or ROOT in temp.parents or not temp.is_dir():
         raise ValueError("External runner temp required")
-    from functools import partial
-    from faster_whisper import WhisperModel
-    from v2.turkish_webvtt_evidence import configured_subtitle_classifier
-    from v2.active_audit_media import observe_sample
-    classifier=configured_subtitle_classifier(os.environ)
-    if classifier is None:
-        raise ValueError("Pinned subtitle classifier required")
-    model=WhisperModel(os.environ["V2_AUDIT_WHISPER_MODEL"],device="cpu",compute_type="int8",local_files_only=True)
-    report=audit_active(raw,probe=partial(scoped_probe,observe_sample=partial(observe_sample,model=model,classifier=classifier)),owner_category_review=os.environ.get("V2_PRIORITY79_MAIN")=="1")
-    if os.environ.get("V2_PRIORITY79_MAIN") == "1":
-        from v2.active_audit_identity import review_identities
-        report["publisher_review"] = review_identities(raw, report)
+    if mode == "READ_ONLY_SHORT_QUALITY_RETRY":
+        from v2.short_sample_retry import review, targets
+        report = review(targets(raw), get_local_ffmpeg())
+    else:
+        from functools import partial
+        from faster_whisper import WhisperModel
+        from v2.turkish_webvtt_evidence import configured_subtitle_classifier
+        from v2.active_audit_media import observe_sample
+        classifier=configured_subtitle_classifier(os.environ)
+        if classifier is None:
+            raise ValueError("Pinned subtitle classifier required")
+        model=WhisperModel(os.environ["V2_AUDIT_WHISPER_MODEL"],device="cpu",compute_type="int8",local_files_only=True)
+        report=audit_active(raw,probe=partial(scoped_probe,observe_sample=partial(observe_sample,model=model,classifier=classifier)),owner_category_review=os.environ.get("V2_PRIORITY79_MAIN")=="1")
+        if os.environ.get("V2_PRIORITY79_MAIN") == "1":
+            from v2.active_audit_identity import review_identities
+            report["publisher_review"] = review_identities(raw, report)
     if PLAYLIST.read_bytes()!=raw:
         raise ValueError("Playlist changed during audit")
     with (temp/"active-target-tv-audit.json").open("x",encoding="utf-8") as handle:

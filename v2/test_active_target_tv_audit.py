@@ -253,3 +253,29 @@ class Priority79PipeRegressionTests(unittest.TestCase):
         report=language_tracks(b"fixture","mpegts","ffmpeg",None,runner=runner,transcriber=transcriber)
         self.assertEqual(report["asr"]["status"],"AUDIO_UNAVAILABLE")
         transcriber.assert_not_called()
+
+
+class ShortSampleRetryTests(unittest.TestCase):
+    def test_scoped_retry_uses_the_two_rounds_and_counts_record_memberships(self):
+        from v2.short_sample_retry import review
+        group = [{"url": "https://example.invalid/a", "position": i} for i in [3, 5]]
+        quality = dict(full_sample=True, decoder_returncode=0, video=True, audio=True, quality_flags=[])
+        metrics = dict(height=720, width=1280, fps=25, video_bitrate=2000000,
+                       bitrate_method="video_packet_bytes_per_observed_second")
+        def attempt(digest):
+            sample = dict(sample_sha256=digest, sample_quality=quality, measurements=metrics)
+            return dict(video=True, audio=True, media_observation=dict(status="SAMPLE_OBSERVED", sample=sample))
+        pause = Mock()
+        probe = Mock(side_effect=[attempt("a"*64), attempt("b"*64)])
+        self.assertEqual(review([group], "ffmpeg", probe=probe, pause=pause)["decision_counts"],
+                         {"MEASURED_CANDIDATE": 2})
+        self.assertEqual(probe.call_count, 2)
+        pause.assert_called_once_with(21)
+        probe = Mock(return_value=attempt("a"*64))
+        self.assertEqual(review([group], "ffmpeg", probe=probe, pause=pause)["decision_counts"],
+                         {"INSUFFICIENT_QUALITY_EVIDENCE": 2})
+
+    def test_unrelated_snapshot_is_rejected(self):
+        from v2.short_sample_retry import targets
+        with self.assertRaises(ValueError):
+            targets(b"#EXTM3U")
