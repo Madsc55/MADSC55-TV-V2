@@ -58,11 +58,3 @@ https://tv-trtmuzik.medya.trt.com.tr/master.m3u8
 https://streamcdnb2-4c4b867c89244861ac216426883d1ad0.msvdn.net/live/S62628868/uhdWBlkC1AoO/chunklist_b2428000.m3u8
 #EXTINF:-1 tvg-logo="https://i.ibb.co/4SsJS4R/dreamturk.png" group-title="🎧 MÜZİK (38)",DREAM TÜRK
 http://live.duhnet.tv/S2/HLS_LIVE/dreamturknp/playlist.m3u8
-#EXTINF:-1 tvg-id="ttlji9eholru11x" tvg-name="DREAM TÜRK 1" tvg-logo="https://www.lyngsat.com/logo/tv/dd/dream_tv_tr_turk.png" group-title="🎧 MÜZİK (38)",DREAM TÜRK 1 720P HD
-https://live.duhnet.tv/S2/HLS_LIVE/dreamturknp/playlist.m3u8
-#EXTINF:-1 tvg-id="ttlji9eholru11x" tvg-name="DREAM TÜRK 2" tvg-logo="https://www.lyngsat.com/logo/tv/dd/dream_tv_tr_turk.png" group-title="🎧 MÜZİK (38)",DREAM TÜRK 2 720P HD
-https://live.duhnet.tv/S2/HLS_LIVE/dreamturknp/track_4_1250/playlist.m3u8
-#EXTINF:-1 tvg-id="ttlji9eholru11x" tvg-name="DREAM TÜRK" tvg-logo="https://www.lyngsat.com/logo/tv/dd/dream_tv_tr_turk.png" group-title="🎧 MÜZİK (38)",DREAM TÜRK 720P HD
-https://live.duhnet.tv//S2/HLS_LIVE/dreamturknp/playlist.m3u8
-#EXTINF:-1 tvg-id="18ws4yk42js588h" tvg-name="TRT MÜZİK" tvg-logo="https://i.ibb.co/d6Zfm2P/trtmuzik21c.png" group-title="🎧 MÜZİK (38)",TRT MÜZİK 1440P QHD
-https://tv-trtmuzik.medya.trt.com.tr/master.m3u8

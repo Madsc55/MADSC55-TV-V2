@@ -19,7 +19,7 @@ def collision_plan(raw):
             attrs, name, findings=record_fields(record)
             ids=attrs.get(b"tvg-id",[])
             cats=attrs.get(b"group-title",[])
-            if len(ids)!=1 or len(cats)!=1 or not name.decode("utf-8").strip():
+            if findings or len(ids)!=1 or len(cats)!=1 or not name.decode("utf-8").strip():
                 continue
             ident=ids[0].decode("utf-8").strip()
             cat=key(cats[0].decode("utf-8"))

@@ -29,13 +29,14 @@ def parse(text):
         if line.startswith("#EXTINF:"):
             if pending is not None:
                 raise ValueError("unpaired EXTINF")
-            if "," not in line:
+            fields = re.fullmatch(r'#EXTINF:((?:[^",]|"[^"]*")*),(.*)', line)
+            if fields is None:
                 raise ValueError("missing channel name")
-            duration_field = line[len("#EXTINF:"):].split(",", 1)[0].strip()
+            duration_field = fields[1].strip()
             duration = duration_field.split(None, 1)[0] if duration_field else ""
             if re.fullmatch(r"-1|[0-9]+(?:\.[0-9]+)?", duration) is None:
                 raise ValueError("invalid EXTINF duration")
-            pending = (line, line.rsplit(",", 1)[1].strip())
+            pending = (line, fields[2].strip())
             if not pending[1]:
                 raise ValueError("empty channel name")
         elif line and not line.startswith("#"):

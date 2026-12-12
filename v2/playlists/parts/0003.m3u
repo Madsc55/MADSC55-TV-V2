@@ -38,14 +38,8 @@ https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv_1080p.m3u8
 https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv_1080p.m3u8
 #EXTINF:-1 tvg-id="2zkzbuscxwyjc4k" tvg-name="ATV 4" tvg-logo="https://gbzottvsc25.tvplus.com.tr:33207/CPS/images/universal/film/logo/202506/20250623/71/0916028009315eb88428_op_0_XL.webp" group-title="🇹🇷 ULUSAL-HEPSİ (390)",ATV 4 480P SD
 https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv_480p.m3u8
-#EXTINF:-1 tvg-id="2zkzbuscxwyjc4k" tvg-name="ATV 4" tvg-logo="https://gbzottvsc25.tvplus.com.tr:33207/CPS/images/universal/film/logo/202506/20250623/71/0916028009315eb88428_op_0_XL.webp" group-title="🇹🇷 ULUSAL-HEPSİ (390)",ATV 4 480P SD
-https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv_480p.m3u8
 #EXTINF:-1 tvg-id="2zkzbuscxwyjc4k" tvg-name="ATV 6" tvg-logo="https://gbzottvsc25.tvplus.com.tr:33207/CPS/images/universal/film/logo/202506/20250623/71/0916028009315eb88428_op_0_XL.webp" group-title="🇹🇷 ULUSAL-HEPSİ (390)",ATV 6 360P SD
 https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv_360p.m3u8
-#EXTINF:-1 tvg-id="2zkzbuscxwyjc4k" tvg-name="ATV 6" tvg-logo="https://gbzottvsc25.tvplus.com.tr:33207/CPS/images/universal/film/logo/202506/20250623/71/0916028009315eb88428_op_0_XL.webp" group-title="🇹🇷 ULUSAL-HEPSİ (390)",ATV 6 360P SD
-https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv_360p.m3u8
-#EXTINF:-1 tvg-id="2zkzbuscxwyjc4k" tvg-name="ATV 7" tvg-logo="https://gbzottvsc25.tvplus.com.tr:33207/CPS/images/universal/film/logo/202506/20250623/71/0916028009315eb88428_op_0_XL.webp" group-title="🇹🇷 ULUSAL-HEPSİ (390)",ATV 7 360P SD
-http://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv_360p.m3u8
 #EXTINF:-1 tvg-id="2zkzbuscxwyjc4k" tvg-name="ATV 7" tvg-logo="https://gbzottvsc25.tvplus.com.tr:33207/CPS/images/universal/film/logo/202506/20250623/71/0916028009315eb88428_op_0_XL.webp" group-title="🇹🇷 ULUSAL-HEPSİ (390)",ATV 7 360P SD
 http://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv_360p.m3u8
 #EXTINF:-1 tvg-id="2zkzbuscxwyjc4k" tvg-name="ATV" tvg-logo="https://gbzottvsc25.tvplus.com.tr:33207/CPS/images/universal/film/logo/202506/20250623/71/0916028009315eb88428_op_0_XL.webp" group-title="🇹🇷 ULUSAL-HEPSİ (390)",ATV 1080P FHD
@@ -374,18 +368,12 @@ https://ciner.daioncdn.net/showtv/showtv.m3u8?ce=3&app=4bc856ef-4c68-4a94-bc87-3
 https://rmtftbjlne.turknet.ercdn.net/bpeytmnqyp/showtv/showtv_1080p.m3u8
 #EXTINF:-1 tvg-id="pvr08e5grfsebfw" tvg-name="SHOW TV" tvg-logo="https://d3ckc0u56niq67.cloudfront.net/conf/images/show_tv_SpJ.png" group-title="🇹🇷 ULUSAL-HEPSİ (390)",SHOW TV 1080P FHD
 https://ciner.daioncdn.net/showtv/showtv.m3u8?app=showtv_web&ce=3
-#EXTINF:-1 tvg-id="pvr08e5grfsebfw" tvg-name="SHOW TV" tvg-logo="https://d3ckc0u56niq67.cloudfront.net/conf/images/show_tv_SpJ.png" group-title="🇹🇷 ULUSAL-HEPSİ (390)",SHOW TV 1080P FHD
-https://ciner.daioncdn.net/showtv/showtv.m3u8?app=showtv_web&ce=3
 #EXTINF:-1 tvg-id="" tvg-name="SPACETOON TURKEY 720P" tvg-logo="https://upload.wikimedia.org/wikipedia/tr/2/2b/Spacetoon_logo.png" group-title="🇹🇷 ULUSAL-HEPSİ (390)",SPACETOON TURKEY 720P
 https://live-tr-next.spacetoongo.com/ST_TR_NEXT/hls/h7qefeiwfbjn1.m3u8
 #EXTINF:-1 tvg-id="75tz02ooforewap" tvg-name="STAR TV 2" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/star-tv-tr.png" group-title="🇹🇷 ULUSAL-HEPSİ (390)",STAR TV 2 720P HD
 https://dogus.daioncdn.net/startv/startv.m3u8?ce=3&app=1740db13-3ee9-4858-8d2c-b1a9cfaa3718
-#EXTINF:-1 tvg-id="75tz02ooforewap" tvg-name="STAR TV 2" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/star-tv-tr.png" group-title="🇹🇷 ULUSAL-HEPSİ (390)",STAR TV 2 720P HD
-https://dogus.daioncdn.net/startv/startv.m3u8?ce=3&app=1740db13-3ee9-4858-8d2c-b1a9cfaa3718
 #EXTINF:-1 tvg-id="75tz02ooforewap" tvg-name="STAR TV 3" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/star-tv-tr.png" group-title="🇹🇷 ULUSAL-HEPSİ (390)",STAR TV 3 720P HD
 https://dogus.daioncdn.net/startv/startv_720p.m3u8?app=a20ac41e-bdc3-4aa1-934d-26b484480ac9&ce=3&sid=8l4w3lst4co5
-#EXTINF:-1 tvg-id="75tz02ooforewap" tvg-name="STAR TV 4" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/star-tv-tr.png" group-title="🇹🇷 ULUSAL-HEPSİ (390)",STAR TV 4 720P HD
-https://dogus.daioncdn.net/startv/startv_720p.m3u8?&sid=8l4w3lst4co5&app=a20ac41e-bdc3-4aa1-934d-26b484480ac9&ce=3
 #EXTINF:-1 tvg-id="75tz02ooforewap" tvg-name="STAR TV 4" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/star-tv-tr.png" group-title="🇹🇷 ULUSAL-HEPSİ (390)",STAR TV 4 720P HD
 https://dogus.daioncdn.net/startv/startv_720p.m3u8?&sid=8l4w3lst4co5&app=a20ac41e-bdc3-4aa1-934d-26b484480ac9&ce=3
 #EXTINF:-1 tvg-id="" tvg-name="STİNGRAY NATURESCAPE" tvg-logo="https://www.google.com/s2/favicons?domain=stingray.com&sz=256" group-title="🇹🇷 ULUSAL-HEPSİ (390)",STINGRAY NATURESCAPE 1080P FHD
@@ -478,10 +466,6 @@ https://tv-trtturk.medya.trt.com.tr/master_1080.m3u8
 https://tv-trtturk.medya.trt.com.tr/master_1440.m3u8
 #EXTINF:-1 tvg-id="xe24vekaidpsql3" tvg-name="TRT TÜRK 2" tvg-logo="https://i.ibb.co/swtn1kV/trtturk.png" group-title="🇹🇷 ULUSAL-HEPSİ (390)",TRT TÜRK 2 720P HD
 https://tv-trtturk.medya.trt.com.tr/master_720.m3u8
-#EXTINF:-1 tvg-id="xe24vekaidpsql3" tvg-name="TRT TÜRK 2" tvg-logo="https://i.ibb.co/swtn1kV/trtturk.png" group-title="🇹🇷 ULUSAL-HEPSİ (390)",TRT TÜRK 2 720P HD
-https://tv-trtturk.medya.trt.com.tr/master_720.m3u8
-#EXTINF:-1 tvg-id="xe24vekaidpsql3" tvg-name="TRT TÜRK" tvg-logo="https://i.ibb.co/swtn1kV/trtturk.png" group-title="🇹🇷 ULUSAL-HEPSİ (390)",TRT TÜRK 1440P QHD
-https://tv-trtturk.medya.trt.com.tr/master.m3u8
 #EXTINF:-1 tvg-id="xe24vekaidpsql3" tvg-name="TRT TÜRK" tvg-logo="https://i.ibb.co/swtn1kV/trtturk.png" group-title="🇹🇷 ULUSAL-HEPSİ (390)",TRT TÜRK 1440P QHD
 https://tv-trtturk.medya.trt.com.tr/master.m3u8
 #EXTINF:-1 tvg-id="j1x67766q1lr7r6" tvg-name="TRT WORLD 1" tvg-logo="https://cdn-i.pr.trt.com.tr/trttv/w750/h750/q100/7834584.png" group-title="🇹🇷 ULUSAL-HEPSİ (390)",TRT WORLD 1 1440P QHD

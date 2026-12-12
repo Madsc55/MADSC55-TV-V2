@@ -1,0 +1,72 @@
+{
+  "independent_device_input_present": false,
+  "item52": {
+    "cache_cause_verified": false,
+    "category_count": 16,
+    "device_verified": false,
+    "header_mismatches": 11,
+    "malformed_records": 0,
+    "physical_category_counts": {
+      "ANA ARŞİV": 1,
+      "TÜRK ARŞİVİ": 446,
+      "YABANCI ARŞİVİ": 15872,
+      "⚽️ SPOR": 15,
+      "⭐ FAVORİLER": 39,
+      "⭐ FAVORİLER 1": 38,
+      "⭐ FAVORİLER 2": 1,
+      "🇹🇷 ULUSAL-HEPSİ": 254,
+      "🌍 BELGESEL": 5,
+      "🎧 MÜZİK": 30,
+      "🎬 SİNEMA": 3,
+      "📍 YEREL": 45,
+      "📺 HABER": 51,
+      "🕌 DİNİ": 15,
+      "🗂️ YEDEKLER": 1325,
+      "🧸 ÇOCUK": 17
+    },
+    "physical_records": 18157,
+    "uncounted_records": 0,
+    "verified_parts": 22
+  },
+  "item53": {
+    "ambiguity_reasons": {
+      "ADJACENT_ATTRIBUTES": 1,
+      "REPEATED_IDENTITY_ATTRIBUTE": 1
+    },
+    "ambiguous_records": 2,
+    "distinct_url_id_collision_groups": 75,
+    "favorites_interaction_verified": false,
+    "missing_ids": 17325
+  },
+  "item54": {
+    "1000": {
+      "device_import_verified": false,
+      "exact_target": true,
+      "independent_av_verified": false,
+      "records": 1000,
+      "source_bound_sha256": "b7eb423aca946a9c1068cb303249864e20e51a697873cac415db666a72be7bd1",
+      "structural_readback_verified": true
+    },
+    "2000": {
+      "device_import_verified": false,
+      "exact_target": true,
+      "independent_av_verified": false,
+      "records": 2000,
+      "source_bound_sha256": "f069b0be24f851cabc87097e5b4188de2cb21ceef5923e753a176273213cf89f",
+      "structural_readback_verified": true
+    },
+    "2500": {
+      "device_import_verified": false,
+      "exact_target": true,
+      "independent_av_verified": false,
+      "records": 2500,
+      "source_bound_sha256": "9fd3dd17d0b00a484045547ffc2f8e880f37492ff34c32fbf67915246ff36c57",
+      "structural_readback_verified": true
+    }
+  },
+  "playlist_modified": false,
+  "playlist_sha256": "f76355dd1845727075cec37778435f39478708ea672481d9c1668e6e50c731cf",
+  "production_accepted": false,
+  "report_scope": "READ_ONLY_CANONICAL_AND_PARTS",
+  "source_main_sha": "f7993359ca9a792cd3258c3c76572c762d5eb6fc"
+}

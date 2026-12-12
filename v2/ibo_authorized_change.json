@@ -1,10 +1,31 @@
 {
   "operation": "remove",
-  "request": "OWNER_DIRECT_COMMAND: archive 257 failed active originals, repair BEYAZ TV 2 FHD and TV8.5 2 FHD from existing backups, remove remaining 255 only.",
-  "base_sha256": "d306fec4e7d9ea2740f61390c49ab7e62b4ce0501208981f7943de1f100346f4",
-  "result_sha256": "765261f97376de97bc86c0adb9944e85dc84599138ce859342099bb986a79b82",
+  "request": "OWNER_DIRECT_COMMAND: remove exactly 23 byte-identical same-category duplicates with AV evidence in runs 48886744473 and 48895172838; preserve all other records.",
+  "base_sha256": "765261f97376de97bc86c0adb9944e85dc84599138ce859342099bb986a79b82",
+  "result_sha256": "f76355dd1845727075cec37778435f39478708ea672481d9c1668e6e50c731cf",
   "channels": [
-    "BEYAZ TV 2 FHD",
-    "TV8.5 2 FHD"
+    "ATV 4 480P SD",
+    "ATV 6 360P SD",
+    "ATV 7 360P SD",
+    "SHOW TV 1080P FHD",
+    "STAR TV 2 720P HD",
+    "STAR TV 4 720P HD",
+    "TRT TÜRK 2 720P HD",
+    "TRT TÜRK 1440P QHD",
+    "HABERTÜRK 2 1080P FHD",
+    "HABERTÜRK 3 1080P FHD",
+    "HABERTÜRK 4 1080P FHD",
+    "TRT HABER 4 720P HD",
+    "TRT HABER 1440P QHD",
+    "TRT ÇOCUK 2 1080P FHD",
+    "DREAM TÜRK 1 720P HD",
+    "DREAM TÜRK 2 720P HD",
+    "DREAM TÜRK 720P HD",
+    "TRT MÜZİK 1440P QHD",
+    "DİYANET TV 2 1080P FHD",
+    "DİYANET TV 1080P FHD",
+    "SAT 7 TÜRK 360P SD",
+    "SEMERKAND TV 1 1080P FHD",
+    "SEMERKAND TV 2 1080P FHD"
   ]
 }

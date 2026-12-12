@@ -6,8 +6,8 @@ from pathlib import Path
 from collections import Counter, defaultdict
 from v2.ibo_import_visibility_audit import audit, record_fields, load_observation
 from v2.ibo_device_acceptance import validate_category_report
-from v2.ibo_package_acceptance import verify_bound_package
-from v2.playlist_parts_manager import split_records
+from v2.ibo_package_acceptance import package, verify_bound_package
+from v2.playlist_parts_manager import split_records, verified_parts
 from v2.channel_command_engine import record_url
 from v2.shared_url_identity import normalized_url
 
@@ -81,6 +81,37 @@ def package_receipts(source, inputs, read_evidence):
         result[str(target)]={"records":checked["records"],"evidence_bytes_verified":checked["evidence_bytes_verified"],"device_import_verified":False}
     return result
 
+def physical_inventory(raw, parts_dir):
+    reconstructed, manifest = verified_parts(parts_dir)
+    if reconstructed != raw:
+        raise ValueError("Canonical playlist and parts differ")
+    report = inventory(raw)
+    report["item52"]["physical_category_counts"] = {
+        row["label"]: row["file_records"] for row in audit(raw)["categories"].values()
+    }
+    report["item52"]["verified_parts"] = len(manifest["entries"])
+    report["item52"]["uncounted_records"] = report["item52"]["physical_records"] - sum(
+        report["item52"]["physical_category_counts"].values())
+    return report
+
+
+def prepare_bound_packages(source, evidence, read_evidence):
+    """Prepare three packages in memory, without publishing or claiming device acceptance."""
+    if not isinstance(source, bytes):
+        raise ValueError("Exact source bytes required")
+    text = source.decode("utf-8")
+    inputs = {}
+    for target in TARGETS:
+        output, manifest = package(text, target, evidence)
+        inputs[target] = {"output": output.encode("utf-8"), "manifest": manifest,
+                          "evidence": evidence}
+    receipts = package_receipts(text, inputs, read_evidence)
+    return {target: {"output": inputs[target]["output"],
+                     "manifest": inputs[target]["manifest"],
+                     "receipt": receipts[str(target)]}
+            for target in TARGETS}
+
+
 def main():
     if os.environ.get("GITHUB_EVENT_NAME")!="push" or os.environ.get("GITHUB_REF")!="refs/heads/main":
         raise SystemExit("Trusted main push required")
@@ -89,7 +120,7 @@ def main():
         raise SystemExit("Production hold required")
     path=ROOT/"MADSC55_TV_IBO_CALISANLAR_TEST.m3u8"
     raw=path.read_bytes()
-    receipt=inventory(raw)
+    receipt=physical_inventory(raw, ROOT/"v2/playlists/parts")
     try:
         observation=load_observation(os.environ["V2_SETUP_IBO_CATEGORY_REPORT_JSON"])
         checked=validate_category_report(observation,raw)

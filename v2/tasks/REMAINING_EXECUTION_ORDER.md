@@ -1528,6 +1528,36 @@ Paket A kayıt karşılaştırması (RUN 48895172838). Önceki 1.040 başarısı
 MAIN `6896700526752e58906062712fe023422b4dad9b` temelinde salt okunur GitHub ve Drive envanteri incelendi. Paket F artefaktı 16539185965 süresi dolmamış; kayıtlı archive/decision durumu MISSING_OR_UNVERIFIED_INPUT. Bilinen Drive klasöründe altı dosya görüldü; hedefli ad araması DELETED_BROKEN, DEDUP veya yetkili Fernet kasasını tanımlamadı. Bu arama yokluğun kesin kanıtı değildir. 4.1–4.3 ve 4.6 gerçek girdi/bağımsız kopya/anahtar kanıtı bekliyor; 4.4–4.5 yalnız tarihsel kısmi kanıt, güncel kabul açık. Yeni restore veya çevrimdışı test yapılmadı; gerçek arşiv, playlist, yeni kanal, yabancı kanal, EPG, MPTS, madde 36 ve saatlik otomasyon değişmedi. Önceki görev durumları korunur. Kanıt: `v2/reports/owner-package4-input-audit-20261212.json`. Gerçek girdiler ve bağımsız doğrulama sağlanmadan paket kapatılmaz.
 
 
+## 12 Aralık 2026 — OWNER Paket 1 / #1326 sonrası kanıt mutabakatı
+
+#1326 MAIN merge `2f0196f45a19e71147f07b4fbb65fa5471856127`; PR head `927e7d8b34cde0ec2e7cf7bef71a7613bbc36ccf`, Offline CI 48914518754 ve Production Security Gate 48914518802 SUCCESS. 18.180 → 18.157 kayıt; 23 birebir aynı kategori kopyası ayrı `archive/snapshots/dedup_20261212_23/` yedeğine alındı, 22 parça. Playlist SHA-256 `f76355dd1845727075cec37778435f39478708ea672481d9c1668e6e50c731cf`. Bu fiziksel değişiklik kabulü, güncel revizyonun canlı AV kabulü değildir.
+
+Tarihsel RUN 48886744473 / 48895172838: 2.115 eşleşen kayıt, 1.012 iki koşuda da iki örnekte AV; ikinci koşuda 10 yalnız görüntülü, 19 değişken, 1.022 iki örnekte AV yok; 650 Türkçe konuşma ipucu (481 iki örnekte), 172 yalnız katalog eşleşmesi. RUN 48902170317: 13 siyah ekran, 23 donma, 56 sessizlik gözlemi, 630 Türkçe konuşma ipucu, 314 yalnız katalog eşleşmesi, 1.801 doğrulanmamış eşleşme; bağımsız altyazı/yayıncı/logo ve süreklilik kabulü yok. Önceki konumlar güncel revizyona doğrudan uygulanmaz; kalan sayı güncel kayıt hash eşleştirmesi olmadan kesinleştirilmez. TRT EBA ve TRT GENÇ dört tarihsel kayıt geri dönme adayı, TV8.5 2 değişken; otomatik geri ekleme veya değişim yok. Paket 1 açık: güncel revizyona bağlı canlı AV, Türkçe ses/altyazı, süreklilik, yayıncı/kimlik/logo ve ölçüm kabulü bekliyor. Yeni tarama veya playlist yazımı yapılmadı; yabancı kanallar, EPG, MPTS, eski arşivler, Madde 36 ve saatlik otomasyon kilitli.
+
+
+## 2026-12-12 — Paket 2 salt okunur karar kuralı (kısmi)
+
+Mevcut MAIN görev defterindeki RUN 48886744473 / 48895172838 karşılaştırması ve üçüncü RUN 48902170317 (#1322) kayıtları esas alındı; ZIP yeniden indirilmedi. Üçüncü koşuda 13 siyah ekran, 23 donma, 56 sessizlik gözlemi (örtüşebilir), 1057 kalite/çözünürlük/FPS ve 326 paket-bitrate ölçümü, 630 Türkçe konuşma ipucu, 314 katalog eşleşmesi ve 1801 doğrulanmamış eşleşme kayıtlı. Bağımsız Türkçe altyazı ve yayıncı/logo kabulü eksik. Yeni decide_package2 kuralı aday seviyesinde kusurları dışlar; açık kapsam, bağımsız kimlik/logo, ses/altyazı durumu, iki temiz örnek ve ölçülen çözünürlük/bitrate/FPS gerektirir. Testler eklendi, çalıştırılmadı. Gerçek kayıt bazlı sıralama ve canlı kabul açık; playlist, yabancı kanallar, EPG, MPTS, arşivler, Madde 36 ve saatlik otomasyon değişmedi.
+
+
+### 2026-12-12 — Paket 2: kayıtlı örneklerden kalite kararı (kısmi)
+
+48886744473, 48895172838 ve 48902170317 koşularının SHA-256 doğrulanmış ZIP'leri aynı temizlik öncesi 2.115 kayda bağlandı. Siyah ekran, donma veya sessizlik görülen 71 kayıt sıralamadan çıktı; 13/23/56 gözlemi örtüşüyor. İki tam, temiz ve farklı ölçüm örneği bulunmadığı için 965 kayıt kalite sıralamasına girmedi; 1.079 kaydın son koşu görüntü/ses kabulü yok. 630 Türkçe konuşma ipucu; bağımsız Türkçe altyazı, yayıncı kimliği ve logo eşleşmesi doğrulanmadı. Seçim ve üretim kabulü yok. Kanıt: `v2/reports/package2-sample-review-20261212.json`. Yeni tarama ve playlist değişikliği yapılmadı.
+
+
+### 2026-12-12 — Paket 3: kaynak kurulum hata kanıtı (çevrimdışı, kısmi)
+
+`4cdc4de5`: Sabit kaynak kontrolündeki DNS, TLS, zaman aşımı, HTTP ve yanıt doğrulama nedenleri kamu tanısından ayrı kaydediliyor. Kamu yanıtı yetkili API erişimi veya yayın dağıtım yetkisi sayılmıyor. 51 ilgili çevrimdışı test geçti. Gitea ve GitLab Pages asıl erişimi, NotABug ve SourceHut erişimi, Forgejo ve SearXNG onaylı sunucusu ve GitLab Snippets yetkili erişimi açık. Hugging Face için önceki sabit kurulum kanıtı geçerli; tam API kabulü değil. Yeni canlı kanal taraması, playlist veya arşiv yazımı yapılmadı.
+
+## 2026-12-12 — Paket 6 teknik aday
+
+Taban 6896700526752e58906062712fe023422b4dad9b. #693 belirsiz metadata yanlış kimlik çakışması kanıtı engellendi; virgüllü EXTINF ayrıştırma düzeltildi; fiziksel playlist/parts sayım doğrulaması ve üç AV-kanıt bağlı paket için bellekte hazırlama eklendi. Regresyonlar Makefile zincirinde; CI bekliyor. #1320 tekrar edilmedi. Eksik gerçek kimlik kanıtı, fiziksel metadata yazımı, gerçek AV girdileri ve OWNER cihaz testi açık. Playlist, yabancı kanallar, arşivler, MPTS, EPG, Madde 36 ve saatlik tarama kilitli; üretim kabulü yok.
+
+### 2026-12-12 — Paket 6: güncel MAIN salt okunur İBO kanıtı
+`f7993359` için 18,157 kayıt ve 22 SHA-256 bağlı parça byte olarak eşleşti; 16 kategori, 11 sayaç etiketi farkı, 0 bozuk kayıt. 1.000, 2.000 ve 2.500 önekleri yapısal olarak doğrulandı; gerçek görüntü/ses ve cihaz içe aktarımı doğrulanmadı. Kanıt: `v2/reports/package6-ibo-readback-20261212.json`. Playlist, arşiv ve OWNER kilitleri değişmedi.
+
 ## 12 Aralık 2026 — OWNER Paket 5 (5.1–5.5) izole kabul
 
 Geçici sentetik dosyada kanal ekleme/düzenleme/silme, taşıma/kopyalama, kategori oluşturma/sıralama, gizleme/kaldırma/kayıpsız geri yükleme ve sohbet komutundan SHA bağlı fiziksel öneriye zincir testleri eklendi. Mevcut Offline CI test modülüne dahil edildi. CI henüz doğrulanmadı; gerçek üretim kabulü iddia edilmez. Gerçek playlist, arşiv, yabancı kanallar, EPG, MPTS, Madde 36 ve saatlik otomasyon değişmez. Paket 5 açık; PR/merge yok.
+
+Paket 5 taşıma/kopyalama fixture düzeltmesi: 8d661e2c için GitHub 48916599541 PASS. İzin kuralları değişmedi; izole test sonucu üretim kabulü değildir.
