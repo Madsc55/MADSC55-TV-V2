@@ -1351,8 +1351,8 @@ def audit(root=ROOT):
                                 replacement=r0[repairs[p]-1]
                                 if b"YEDEKLER" not in replacement.splitlines()[0]:
                                     return False
-                                name=spec["channels"][0 if p==181 else 1].encode()
-                                if name not in record.splitlines()[0]:
+                                name={181:b"BEYAZ TV 2 1080P FHD",496:b"TV8.5 2 1080P FHD"}[p]
+                                if not record.splitlines()[0].endswith(b","+name) or not replacement.splitlines()[0].endswith(b","+name):
                                     return False
                                 expected.append(record.replace(url(record),url(replacement),1))
                             elif p not in positions:
