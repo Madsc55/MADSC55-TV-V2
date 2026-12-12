@@ -76,3 +76,39 @@ class PackageBReadOnlyAcceptanceTests(unittest.TestCase):
         self.assertFalse(result["discovery_ran"])
         with self.assertRaises(ValueError):
             decision_runtime_roundtrip(dict(env,V2_COMMON_DECISIONS_SHA256="0"*64))
+
+
+    def test_historical_migrator_preserves_positive_and_failure_without_new_rejects(self):
+        from v2.decision_memory_migrator import migrate, digest, canonical
+        from v2.scan_checkpoint import SCHEMA, checkpoint_row
+        from v2.secure_archive import encrypt
+        from v2.package3_common_engine import decode_decisions
+        secret = "historical-fixture-secret"
+        urls = ["https://EXAMPLE.invalid:443/a", "https://example.invalid/b",
+                "https://example.invalid/c"]
+        positive = dict(decoded_av_verified=True,decode_status="DECODED_AV",
+                        verified_quality={"av_verified":True})
+        rows = [checkpoint_row(url, positive if i==1 else None, {},
+                               checked_at=100) for i,url in enumerate(urls)]
+        checkpoint = encrypt(canonical(dict(schema=SCHEMA,worldwide=True,rows=rows)),secret)
+        observations = encrypt(b"fixture unmatched observation bytes",secret)
+        decisions = encrypt(canonical(dict(schema="MADSC55-COMMON-DECISIONS-1",
+                    decisions={digest(urls[0].encode()):"REJECT"})),secret)
+        receipt=dict(checkpoint_sha256=digest(checkpoint),observations_sha256=digest(observations),
+                     restored_rows=3,prior_positive_rows_preserved=1)
+        opts=dict(receipt=receipt,decision_sha256=digest(decisions))
+        first, report = migrate(checkpoint,decisions,observations,secret,**opts)
+        second, again = migrate(checkpoint,decisions,observations,secret,**opts)
+        self.assertEqual(report,again)
+        self.assertEqual(decode_decisions(first,secret),decode_decisions(second,secret))
+        self.assertEqual(set(decode_decisions(first,secret)),{digest(urls[0].encode()),
+                         digest(b"https://example.invalid/a")})
+        self.assertEqual(report["historical_rows"],3)
+        self.assertEqual(report["historical_positive_rows"],1)
+        self.assertFalse(report["publication_authorized"])
+        with self.assertRaises(ValueError):
+            migrate(checkpoint,decisions,observations,secret,
+                    receipt=dict(receipt,checkpoint_sha256="0"*64),decision_sha256=digest(decisions))
+        with self.assertRaises(ValueError):
+            migrate(checkpoint,decisions,observations,secret,
+                    receipt=dict(receipt,restored_rows=4),decision_sha256=digest(decisions))

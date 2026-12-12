@@ -2401,3 +2401,8 @@ MPTS seçili program ölçümü ve SHA bağlı arşiv ön kontrolü ile 60 dakik
 ## Wave 2 — karar girdisi çalışma zamanı ön kabulü (12 Aralık 2026)
 
 Mevcut MAIN salt okunur Package A/B makbuz akışına gerçek şifreli karar girdisinin izole çalışma zamanı okuyucusu ile birebir kontrolü eklendi. Tarihsel 28.844 kayıt referansı ve artifact 15228706985 saklıdır; tarihsel formatın güncel ret defterine aktarımı kanıtlanmadı. DELETED_BROKEN / DEDUP gerçek girdileri ve bağımsız dağıtım hakları bekliyor; kaynak erişimi izin değildir. S3/Google Drive kurtarma anahtarları ayrı açık iş. Keşif, yayınlama, cron, EPG/XMLTV başlatılmadı; playlist ve yabancı arşiv değişmedi.
+
+
+## 12 Aralık 2026 — Tarihsel karar aktarımı
+
+`v2/decision_memory_migrator.py` tarihsel SHA bağlı tarama ve gözlem girdilerini kayıpsız şifreli saklar, yalnızca mevcut yetkili REJECT kararlarının normalize edilmiş eşlerini deterministik çalışma zamanı şemasına aktarır. Başarısız AV örneği kalıcı ret değildir; olumlu gözlem güncel AV veya dağıtım izni değildir. 28.844 gerçek kayıt için artifact 15228706985 ve güncel şifreli ret defteri/anahtar gereklidir; gerçek aktarım yapılmadı. İzole fixture testi eklendi. EPG/XMLTV, playlist, yabancı kanallar ve arşivler değişmedi.
