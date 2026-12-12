@@ -14864,4 +14864,27 @@
     "production_accepted": false,
     "external_credentials": "pending separate live acceptance"
   }
+,
+  "owner_package4_final_20261212": {
+    "base_sha": "07d145074783c0704e44065963de350de1d188cd",
+    "prior_pr": 1324,
+    "prior_required_runs": [
+      48913618278,
+      48913618256
+    ],
+    "scope": "isolated technical closure candidate; new gates pending",
+    "historical_receipt_rows": 28844,
+    "synthetic_integration_test": "v2/test_package4_final_decision_integration.py",
+    "actual_production_rows_verified": false,
+    "production_accepted": false,
+    "external_pending": [
+      "DELETED_BROKEN",
+      "DEDUP",
+      "private vault",
+      "current decision ledger",
+      "independent S3/Drive restore"
+    ],
+    "archive_modified": false,
+    "playlist_modified": false
+  }
 }
