@@ -14887,4 +14887,26 @@
     "archive_modified": false,
     "playlist_modified": false
   }
+,
+  "owner_package1_final_audit_20261212": {
+    "status": "OWNER_SCOPED_AUDIT_CLOSED_NO_PHYSICAL_CHANGE",
+    "base_main": "a565a63ba3c81ef6d778cfbc170b98af5582f40b",
+    "run_id": 48957443497,
+    "artifact_id": 16611187128,
+    "prior_reported_same_category_groups": 85,
+    "prior_reported_records": 190,
+    "prior_reported_cross_category_overlap_groups": 64,
+    "prior_reported_nonoverlap_groups": 21,
+    "prior_reported_cross_category_urls": 236,
+    "prior_counts_recomputed": false,
+    "publisher_identity_verified": 0,
+    "playlist_records": 18157,
+    "parts": 22,
+    "playlist_sha256": "f76355dd1845727075cec37778435f39478708ea672481d9c1668e6e50c731cf",
+    "base_offline_ci": 48980158303,
+    "base_production_security_gate": 48979776059,
+    "physical_changes": 0,
+    "live_production_accepted": false,
+    "locks_preserved": true
+  }
 }
