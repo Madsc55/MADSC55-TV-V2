@@ -4,7 +4,7 @@ PYTHON ?= python3
 run: test
 
 test:
-	PYTHONPATH=v2:. $(PYTHON) -m unittest -v v2.test_ibo_category_count_preview
+	PYTHONPATH=v2:. $(PYTHON) -m unittest -v v2.test_ibo_category_count_preview v2.test_package6_ibo_remaining
 	PYTHONPATH=v2:. $(PYTHON) -m unittest -v v2.test_package_a_receipt_comparison
 	PYTHONPATH=v2:. $(PYTHON) -m unittest -v v2.test_active_target_tv_audit v2.test_active_audit_identity v2.test_mpts_program_evidence v2.test_v2_setup_reconciliation
 	PYTHONPATH=v2:. $(PYTHON) -m unittest -v v2.test_final_ibo_identity_audit

@@ -116,12 +116,12 @@ def audit(data: bytes, observed=None) -> dict:
         global_urls[url].append(ident)
         # Repeated metadata is a hypothesis, not proof of device behavior.
         tvg_id = values.get(b"tvg-id", "")
-        if tvg_id:
+        if tvg_id and not findings:
             records_by_tvg_id[tvg_id.casefold()].append((index, ident, url))
         metadata_by_group[ident].append({
             "name": name,
             "tvg_name": values.get(b"tvg-name", ""),
-            "tvg_id": tvg_id,
+            "tvg_id": tvg_id if not findings else "",
             "tvg_logo": values.get(b"tvg-logo", ""),
         })
 
