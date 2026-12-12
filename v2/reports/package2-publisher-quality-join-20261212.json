@@ -1,0 +1,58 @@
+{
+  "playlist_sha256": "f76355dd1845727075cec37778435f39478708ea672481d9c1668e6e50c731cf",
+  "measurement_run": 48963660014,
+  "publisher_matched_records": 2,
+  "publisher_matched_measured_records": 2,
+  "rows": [
+    {
+      "position": 996,
+      "name": "ILKE TV",
+      "url_sha256": "7a9a514c7b93bf56a0223dfdcf289822429772e1b47eb12a06e40508a134bfa7",
+      "record_sha256": "6aaa85931f1c2f179e4f083aefd35eaa86f0c9ae5754ceffc2b6f753194287f1",
+      "decision": "MEASURED_CANDIDATE",
+      "measured_score": [
+        3,
+        4383362,
+        25.0
+      ],
+      "same_url_positions_in_retry": [
+        49,
+        173,
+        365,
+        996,
+        999
+      ],
+      "primary_selected": false
+    },
+    {
+      "position": 1160,
+      "name": "LALEGUL TV",
+      "url_sha256": "f17b2e9ac22cf674269f662bc299f8d762bcb559e5b6e3d5001692e37ff79139",
+      "record_sha256": "731ec887442e0c0605291b73de0f34a1748d157949320f72969b3e619abb77d0",
+      "decision": "MEASURED_CANDIDATE",
+      "measured_score": [
+        2,
+        423576,
+        25.0
+      ],
+      "same_url_positions_in_retry": [
+        204,
+        506,
+        1160,
+        1165
+      ],
+      "primary_selected": false
+    }
+  ],
+  "distribution_rights_verified": false,
+  "playlist_modified": false,
+  "publication_authorized": false,
+  "primary_selected": false,
+  "status": "PARTIAL_PUBLISHER_BOUND_QUALITY_EVIDENCE",
+  "new_live_test": false,
+  "source_artifacts": [
+    16576441502,
+    16611187128,
+    16614047346
+  ]
+}

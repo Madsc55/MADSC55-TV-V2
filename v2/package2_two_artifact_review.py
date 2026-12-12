@@ -1,8 +1,9 @@
-"""Read-only comparison of the two pinned Package 2 audit artifacts."""
+"""Read-only comparison of pinned Package 2 audit and publisher evidence."""
+import argparse
 from collections import Counter
 import hashlib
 import json
-import sys
+import re
 import zipfile
 
 DIGESTS = (
@@ -26,7 +27,7 @@ def index(doc):
             result.setdefault(key, []).append((url, record))
     return result
 
-def review(old, current, retry=None):
+def review(old, current, retry=None, publisher=None):
     a, b = index(old), index(current)
     common = a.keys() & b.keys()
     ambiguous = {key for key in common if len(a[key]) != 1 or len(b[key]) != 1}
@@ -60,7 +61,61 @@ def review(old, current, retry=None):
               "rows": rows, "primary_selection_verified": False}
     if retry is not None:
         report["retry"] = compare_retry(current, retry, rows)
+    if publisher is not None:
+        if retry is None:
+            raise ValueError("publisher quality join requires retry evidence")
+        report["publisher_quality"] = join_publisher_quality(current, retry, publisher)
     return report
+
+
+def join_publisher_quality(current, retry, publisher):
+    """Join a recorded publisher observation, never approve publication or rank aliases."""
+    compare_retry(current, retry, [])
+    if (publisher["playlist_sha256"] != current["playlist_sha256"]
+            or publisher["measurement_run"] != 48963660014):
+        raise ValueError("publisher receipt snapshot mismatch")
+    indexed = {}
+    for url in current["results"]:
+        for record in url["records"]:
+            key = record["position"]
+            if key in indexed:
+                raise ValueError("duplicate audit position")
+            indexed[key] = (url["url_sha256"], record["record_sha256"], record["name"])
+    samples = {p: row for row in retry["results"] for p in row["positions"]}
+    matched = {}
+    for entry in publisher["rows"]:
+        pos = entry["position"]
+        url_hash = entry["transport_url_sha256"]
+        pair = (url_hash, entry["record_sha256"], entry["name"])
+        if (indexed.get(pos) != pair
+                or not re.fullmatch(r"[a-f0-9]{64}", entry["page_sha256"])):
+            raise ValueError("publisher receipt record mismatch")
+        if url_hash in matched:
+            raise ValueError("duplicate publisher transport")
+        sample = samples.get(pos)
+        measured = sample is not None and sample["decision"] == "MEASURED_CANDIDATE"
+        matched[url_hash] = {
+            "position": pos,
+            "name": entry["name"],
+            "url_sha256": url_hash,
+            "record_sha256": entry["record_sha256"],
+            "decision": sample["decision"] if sample else "NOT_IN_TARGETED_RETRY",
+            "measured_score": sample["measured_score"] if measured else None,
+            "same_url_positions_in_retry": sorted(sample["positions"]) if sample else [],
+            "primary_selected": False,
+        }
+    return {
+        "playlist_sha256": current["playlist_sha256"],
+        "measurement_run": publisher["measurement_run"],
+        "publisher_matched_records": len(matched),
+        "publisher_matched_measured_records": sum(
+            r["decision"] == "MEASURED_CANDIDATE" for r in matched.values()),
+        "rows": sorted(matched.values(), key=lambda r: r["position"]),
+        "distribution_rights_verified": False,
+        "playlist_modified": False,
+        "publication_authorized": False,
+        "primary_selected": False,
+    }
 
 
 def compare_retry(current, retry, rows):
@@ -91,8 +146,16 @@ def compare_retry(current, retry, rows):
     }
 
 if __name__ == "__main__":
-    if len(sys.argv) not in (3, 4):
-        raise SystemExit("usage: python -m v2.package2_two_artifact_review OLD.zip CURRENT.zip [RETRY.zip]")
-    old, current = (load(p, d) for p, d in zip(sys.argv[1:3], DIGESTS))
-    retry = load(sys.argv[3], RETRY_DIGEST) if len(sys.argv) == 4 else None
-    print(json.dumps(review(old, current, retry), indent=2))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("old")
+    parser.add_argument("current")
+    parser.add_argument("retry", nargs="?")
+    parser.add_argument("--publisher-receipt", type=argparse.FileType("r", encoding="utf-8"))
+    args = parser.parse_args()
+    old, current = (load(p, d) for p, d in zip((args.old, args.current), DIGESTS))
+    retry = load(args.retry, RETRY_DIGEST) if args.retry else None
+    publisher = None
+    if args.publisher_receipt:
+        with args.publisher_receipt as receipt:
+            publisher = json.load(receipt)["publisher_player_followup"]
+    print(json.dumps(review(old, current, retry, publisher), indent=2))
