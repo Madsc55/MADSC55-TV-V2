@@ -23,7 +23,7 @@ class SourceLiveRecheckTests(unittest.TestCase):
 
     def test_catalogue_http_success_is_not_rights_or_freshness(self):
         row={"id":"example","connector":"github-raw","url":"https://raw.githubusercontent.com/example/example/main/list.m3u"}
-        with patch("v2.source_live_readonly.read_fixture",return_value=("text/plain",b"#EXTM3U\n")):
+        with patch("v2.source_live_readonly.read_fixture",return_value=("text/plain",b'#EXTM3U\n#EXTINF:-1,Fixture\nhttps://fixture.invalid/live.m3u8\n')):
             result=catalogue_check(row)
         self.assertEqual(result["status"],"CATALOGUE_DOCUMENT_OBSERVED")
         self.assertFalse(result["distribution_rights_verified"])
@@ -36,3 +36,33 @@ class SourceLiveRecheckTests(unittest.TestCase):
         self.assertFalse(result["item28"]["discovery_coverage_verified"])
         self.assertFalse(result["item29"]["distribution_rights_verified"])
         self.assertFalse(result["item30"]["full_publisher_acceptance"])
+
+    def test_primary_failure_is_separate_from_public_diagnostic_success(self):
+        import socket
+        from urllib.error import HTTPError
+
+        fixtures = (
+            ("gitea", socket.gaierror(socket.EAI_NONAME, "private detail"), "READ_ERROR", "DNS_UNVERIFIED"),
+            ("notabug", TimeoutError("private detail"), "READ_OR_DECODE_ERROR", "TIMEOUT"),
+            ("sourcehut", HTTPError("https://example.test/", 429, "private detail", {}, None), "HTTP_429", "HTTP_RESPONSE"),
+        )
+        for provider, error, status, reason in fixtures:
+            with self.subTest(provider=provider), patch.dict("os.environ", {}, clear=True), \
+                 patch("v2.source_live_readonly.read_fixture", side_effect=error) as primary, \
+                 patch("v2.source_live_readonly.public_diagnostic_evidence", return_value=("PUBLIC_PAGE_OBSERVED", None)):
+                result = provider_check(provider)
+                primary.assert_called_once()
+                self.assertEqual(result["status"], status)
+                self.assertEqual(result["primary_failure_reason"], reason)
+                self.assertEqual(result["setup_disposition"], "PUBLIC_DIAGNOSTIC_OBSERVED_FULL_ACCESS_PENDING")
+                self.assertIsNone(result["diagnostic_failure_reason"])
+                self.assertNotIn("private detail", repr(result))
+                self.assertFalse(result["distribution_rights_verified"])
+
+    def test_primary_validation_failure_is_not_transport_failure(self):
+        with patch("v2.source_live_readonly.read_fixture", return_value=("text/html", b"<title>Wrong site</title>")), \
+             patch("v2.source_live_readonly.public_diagnostic_evidence", return_value=("UNVERIFIED_SSLError", "TLS_FAILED")):
+            result = provider_check("gitlab-pages")
+        self.assertEqual(result["status"], "UNEXPECTED_RESPONSE")
+        self.assertEqual(result["primary_failure_reason"], "RESPONSE_VALIDATION_FAILED")
+        self.assertEqual(result["diagnostic_failure_reason"], "TLS_FAILED")

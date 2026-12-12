@@ -6,7 +6,7 @@ Unknown provider APIs are not guessed; reviewed direct catalogue paths remain us
 import json
 import re
 import time
-from urllib.parse import urlsplit, urlencode, quote
+from urllib.parse import urlsplit, urlencode, quote, parse_qsl
 from urllib.error import HTTPError
 from v2.package2_connectors import registry, allowed_source, read_catalogue, approved_catalogue_hints
 from v2.private_source_clients import provider_search, api_read, required, QUERIES
@@ -196,6 +196,41 @@ EXTRA_APIS={
 }
 PAGINATED_PROVIDERS = frozenset({"github","gitlab","codeberg","youtube","brave-search","google-custom-search",*FORGES,*GITLAB,"gitee","hugging-face","internet-archive"})
 
+def _huggingface_next(link, endpoint, params):
+    """Accept only a scoped HTTPS cursor on the original dataset endpoint."""
+    if link is None:
+        return None
+    if not isinstance(link, str) or not link or len(link) > 16384:
+        raise ValueError("Invalid Hugging Face Link")
+    # The Hub emits one or more RFC 8288 link values.
+    targets = []
+    for value in re.split(r",\s*(?=<)", link):
+        match = re.fullmatch(r'\s*<([^<>]+)>\s*;\s*rel\s*=\s*(?:"([^"]+)"|([a-zA-Z]+))\s*', value)
+        if not match:
+            raise ValueError("Invalid Hugging Face Link")
+        if "next" in (match[2] or match[3]).split():
+            targets.append(match[1])
+    if not targets:
+        return None
+    if len(targets) != 1:
+        raise ValueError("Ambiguous Hugging Face cursor")
+    target = targets[0]
+    if any(c.isspace() or ord(c) < 32 or ord(c) == 127 or c == "\\" for c in target):
+        raise ValueError("Invalid Hugging Face cursor URL")
+    parsed = urlsplit(target)
+    original = urlsplit(endpoint)
+    if (parsed.scheme, parsed.netloc, parsed.path) != (original.scheme, original.netloc, original.path) or parsed.fragment:
+        raise ValueError("Unapproved Hugging Face cursor origin")
+    pairs = parse_qsl(parsed.query, keep_blank_values=True, strict_parsing=True, max_num_fields=4)
+    values = dict(pairs)
+    expected = {key: str(value) for key, value in params.items()}
+    if (len(pairs) != len(values) or set(values) != set(expected) | {"cursor"}
+            or any(values[key] != value for key, value in expected.items())
+            or not values["cursor"] or len(values["cursor"]) > 8192):
+        raise ValueError("Unapproved Hugging Face cursor scope")
+    return target, values["cursor"]
+
+
 def paginated_metadata(provider,query,env,state,*,cooldowns,max_pages=MAX_PAGES,clock=time.time,read=api_read):
     """Bounded, scoped metadata pages; partial results never certify coverage."""
     from v2.package7_manual_discovery import require_owner_context
@@ -282,7 +317,18 @@ def paginated_metadata(provider,query,env,state,*,cooldowns,max_pages=MAX_PAGES,
         elif provider!="hugging-face":
             p["page"]=page
         try:
-            doc=_json_read(endpoint,p,headers,read)
+            if provider=="hugging-face":
+                url=cursor or endpoint+"?"+urlencode(p)
+                response=read(url,headers,with_headers=True)
+                if (not isinstance(response,tuple) or len(response)!=2
+                        or not isinstance(response[0],bytes) or not 0<len(response[0])<=2_000_000
+                        or not isinstance(response[1],dict)):
+                    return {"status":"METADATA_PAGES_PARTIAL","rows":[],"pages":pages,
+                            "pagination_complete":False,"publication_allowed":False,"channel_acceptance":False}
+                doc=json.loads(response[0])
+                link=response[1].get("link")
+            else:
+                doc=_json_read(endpoint,p,headers,read)
         except HTTPError as exc:
             details=http_error_details(exc)
             if provider_rate_limited(details):
@@ -371,8 +417,18 @@ def paginated_metadata(provider,query,env,state,*,cooldowns,max_pages=MAX_PAGES,
             if not batch:
                 break
         elif provider=="hugging-face":
-            # Cursor is in Link header; byte-only reader cannot certify continuation.
-            break
+            try:
+                next_page=_huggingface_next(link,endpoint,params)
+            except ValueError:
+                break
+            if next_page is None:
+                complete=True
+                break
+            next_url,next_token=next_page
+            if next_token in page_tokens or not batch:
+                break
+            page_tokens.add(next_token)
+            cursor=next_url
         elif kind=="github" or provider=="internet-archive":
             # Short pages alone do not prove coverage when totals are advertised.
             total=(doc.get("total_count") if kind=="github"

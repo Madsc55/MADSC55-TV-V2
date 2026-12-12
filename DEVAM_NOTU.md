@@ -2319,3 +2319,8 @@ Mevcut MAIN görev defterindeki RUN 48886744473 / 48895172838 karşılaştırmas
 ### 2026-12-12 — Paket 2: kayıtlı örneklerden kalite kararı (kısmi)
 
 48886744473, 48895172838 ve 48902170317 koşularının SHA-256 doğrulanmış ZIP'leri aynı temizlik öncesi 2.115 kayda bağlandı. Siyah ekran, donma veya sessizlik görülen 71 kayıt sıralamadan çıktı; 13/23/56 gözlemi örtüşüyor. İki tam, temiz ve farklı ölçüm örneği bulunmadığı için 965 kayıt kalite sıralamasına girmedi; 1.079 kaydın son koşu görüntü/ses kabulü yok. 630 Türkçe konuşma ipucu; bağımsız Türkçe altyazı, yayıncı kimliği ve logo eşleşmesi doğrulanmadı. Seçim ve üretim kabulü yok. Kanıt: `v2/reports/package2-sample-review-20261212.json`. Yeni tarama ve playlist değişikliği yapılmadı.
+
+
+### 2026-12-12 — Paket 3: kaynak kurulum hata kanıtı (çevrimdışı, kısmi)
+
+`4cdc4de5`: Sabit kaynak kontrolündeki DNS, TLS, zaman aşımı, HTTP ve yanıt doğrulama nedenleri kamu tanısından ayrı kaydediliyor. Kamu yanıtı yetkili API erişimi veya yayın dağıtım yetkisi sayılmıyor. 51 ilgili çevrimdışı test geçti. Gitea ve GitLab Pages asıl erişimi, NotABug ve SourceHut erişimi, Forgejo ve SearXNG onaylı sunucusu ve GitLab Snippets yetkili erişimi açık. Hugging Face için önceki sabit kurulum kanıtı geçerli; tam API kabulü değil. Yeni canlı kanal taraması, playlist veya arşiv yazımı yapılmadı.
