@@ -1,8 +1,8 @@
 {
   "version": 1,
   "header_hex": "234558544d33550a",
-  "source_sha256": "d306fec4e7d9ea2740f61390c49ab7e62b4ce0501208981f7943de1f100346f4",
-  "total_records": 18180,
+  "source_sha256": "f76355dd1845727075cec37778435f39478708ea672481d9c1668e6e50c731cf",
+  "total_records": 18157,
   "entries": [
     {
       "file": "0000.m3u",
@@ -25,8 +25,8 @@
     {
       "file": "0003.m3u",
       "group": "🇹🇷 ULUSAL-HEPSİ (390)",
-      "records": 262,
-      "sha256": "f3e8d898cc789f436b77194541b136bb5394d4713c673530f131e2a2f71671f5"
+      "records": 254,
+      "sha256": "e147db129f5fd3812b915d302010f672d60f321a0e67c6026ad6610d3e2076c9"
     },
     {
       "file": "0004.m3u",
@@ -37,8 +37,8 @@
     {
       "file": "0005.m3u",
       "group": "📺 HABER (83)",
-      "records": 56,
-      "sha256": "6acc96a34d16fe5dc2442f91684c230215ac50f2b3c98f66bbc313290c4bdda1"
+      "records": 51,
+      "sha256": "e5ef2b9c788c30f89e734bbb51ba88e31152e2bfe31aa30f9ae5b7854ea05b17"
     },
     {
       "file": "0006.m3u",
@@ -55,14 +55,14 @@
     {
       "file": "0008.m3u",
       "group": "🧸 ÇOCUK (22)",
-      "records": 18,
-      "sha256": "2eeca04f878f1f7153b1e1cd4fc752ec098d33a7c61461bc101d145519e0c5a0"
+      "records": 17,
+      "sha256": "568550ef4c83f88656859716fd3aad62496b0f921e129d2da33efbe2f6bd1a16"
     },
     {
       "file": "0009.m3u",
       "group": "🎧 MÜZİK (38)",
-      "records": 34,
-      "sha256": "a58bd1e08a60de1fceaf0bd2334b7f9b32345d15ae8d8458caa5f6ea7abb0c9a"
+      "records": 30,
+      "sha256": "9bd5114fc902040a5cd893a3472fb6a954ba3964dce7594266467c89124d95a0"
     },
     {
       "file": "0010.m3u",
@@ -73,8 +73,8 @@
     {
       "file": "0011.m3u",
       "group": "🕌 DİNİ (22)",
-      "records": 20,
-      "sha256": "f90ed120b2b165e8af9183ef40744a04226ce4c39e4c01b9926f47f10d10018c"
+      "records": 15,
+      "sha256": "08325b0dd9f65651fc5252528efcb90f32093df337834002f9f1a4dd817d9c71"
     },
     {
       "file": "0012.m3u",

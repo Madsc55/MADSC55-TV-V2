@@ -159,3 +159,28 @@ class V2SetupTests(unittest.TestCase):
                     self.assertEqual(inspect_configured(provider,url,reader=read,cooldowns=cooldown,clock=lambda:100)["status"],"RATE_LIMITED")
                     self.assertEqual(inspect_configured(provider,url,reader=read,cooldowns=cooldown,clock=lambda:101)["status"],"COOLDOWN_ACTIVE")
                     read.assert_called_once()
+
+
+class OwnerDedup23ReceiptTests(unittest.TestCase):
+    def test_exact_dedup_receipt_and_parts(self):
+        import hashlib, json
+        from pathlib import Path
+        from v2.playlist_parts_manager import verified_parts, split_records
+        root = Path(__file__).resolve().parents[1]
+        folder = root / "archive/snapshots/dedup_20261212_23"
+        receipt = json.loads((folder / "receipt.json").read_text())
+        raw = (root / "MADSC55_TV_IBO_CALISANLAR_TEST.m3u8").read_bytes()
+        backup = (folder / "duplicates.m3u").read_bytes()
+        digest = lambda data: hashlib.sha256(data).hexdigest()
+        self.assertEqual(digest(backup), receipt["backup_sha256"])
+        self.assertEqual(len(split_records(backup)[1]), 23)
+        self.assertEqual([digest(r) for r in split_records(backup)[1]], [r["record_sha256"] for r in receipt["records"]])
+        self.assertEqual(receipt["before"] - receipt["removed"], 18157)
+        if digest(raw) == receipt["result_sha256"]:
+            rebuilt, manifest = verified_parts(root / "v2/playlists/parts")
+            self.assertEqual(rebuilt, raw)
+            self.assertEqual(len(split_records(raw)[1]), 18157)
+            self.assertEqual(manifest["total_records"], 18157)
+            self.assertEqual(len(manifest["entries"]), 22)
+            current = {digest(r) for r in split_records(raw)[1]}
+            self.assertTrue(all(r["record_sha256"] in current for r in receipt["records"]))

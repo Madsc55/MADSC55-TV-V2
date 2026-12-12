@@ -1,0 +1,163 @@
+{
+  "schema": 1,
+  "base_commit": "6896700526752e58906062712fe023422b4dad9b",
+  "base_sha256": "765261f97376de97bc86c0adb9944e85dc84599138ce859342099bb986a79b82",
+  "result_sha256": "f76355dd1845727075cec37778435f39478708ea672481d9c1668e6e50c731cf",
+  "before": 18180,
+  "after": 18157,
+  "removed": 23,
+  "backup_sha256": "be9024949c7700a365a03767a0c3a8194e97c4bb02fb409a31e2fd6772a78d4e",
+  "source_runs": [
+    48886744473,
+    48895172838
+  ],
+  "source_artifacts": [
+    16576441502,
+    16584975068
+  ],
+  "source_zip_sha256": [
+    "3f1e1820b8e8566d1c68d0685e7ca248ca8d047520e5a0f66d87cfe73f117a7b",
+    "4c1bda737c295b1536b6da60256ce38f4a6c0fdf89f0846f5eab1f2e4d329999"
+  ],
+  "scope": "same category, byte-identical records, both audit runs AV positive in both attempts, non-multiprogram; not continuous playback or independent broadcaster verification",
+  "records": [
+    {
+      "keep_position": 98,
+      "remove_position": 99,
+      "name": "ATV 4 480P SD",
+      "record_sha256": "fbcc6a70fcdcc7192fc04833ef8aafa6a9d3aa06bc08104543c055f7a94c1570"
+    },
+    {
+      "keep_position": 100,
+      "remove_position": 101,
+      "name": "ATV 6 360P SD",
+      "record_sha256": "a58d8e3091c29f994406ecf18a985629693f9a6de579abcfb3c2152c66d56fc3"
+    },
+    {
+      "keep_position": 102,
+      "remove_position": 103,
+      "name": "ATV 7 360P SD",
+      "record_sha256": "1db14207789d0058c554955b4d1227aa2f181d3bfc07721927121b1e3da08c19"
+    },
+    {
+      "keep_position": 266,
+      "remove_position": 267,
+      "name": "SHOW TV 1080P FHD",
+      "record_sha256": "694647dbe0e4057cfd0be85c44319d72c1b3eb98ef28753f705658079d537499"
+    },
+    {
+      "keep_position": 269,
+      "remove_position": 270,
+      "name": "STAR TV 2 720P HD",
+      "record_sha256": "1ef126a4260c5a253cd42b05daaa4f0d9ba9b8ff2c1c5fc289653f2310fa9e08"
+    },
+    {
+      "keep_position": 272,
+      "remove_position": 273,
+      "name": "STAR TV 4 720P HD",
+      "record_sha256": "4150755e7038ce7d3bfdfc81302ee7520d63f52acf5ae219049b43390396bbb8"
+    },
+    {
+      "keep_position": 318,
+      "remove_position": 319,
+      "name": "TRT TÜRK 2 720P HD",
+      "record_sha256": "c59f8ae919189042368fb146e59681c0b2f3aaf768ec277ad6c950d8f13b5a1e"
+    },
+    {
+      "keep_position": 320,
+      "remove_position": 321,
+      "name": "TRT TÜRK 1440P QHD",
+      "record_sha256": "9c5ca95d32227c9676f01715a5018cfa90328aacee8a224b6d301d445adcc5d3"
+    },
+    {
+      "keep_position": 365,
+      "remove_position": 392,
+      "name": "HABERTÜRK 2 1080P FHD",
+      "record_sha256": "a14c9558553bbecb875365f58b53c66f95409e59360ec37aecb39a732a2e2de1"
+    },
+    {
+      "keep_position": 366,
+      "remove_position": 393,
+      "name": "HABERTÜRK 3 1080P FHD",
+      "record_sha256": "2874c995f0f360120f12a03a1f3e54c80e85865f9aec36a73fc41e0a6dffc222"
+    },
+    {
+      "keep_position": 367,
+      "remove_position": 394,
+      "name": "HABERTÜRK 4 1080P FHD",
+      "record_sha256": "8773b801d4e5f995bb4cb76a42e4282640496ba2c1422af2cc39a1a829a17050"
+    },
+    {
+      "keep_position": 383,
+      "remove_position": 398,
+      "name": "TRT HABER 4 720P HD",
+      "record_sha256": "f881d54374d92c337c1091909e06805a9554b89064942961d7e3a9a2d0af19df"
+    },
+    {
+      "keep_position": 384,
+      "remove_position": 399,
+      "name": "TRT HABER 1440P QHD",
+      "record_sha256": "5e3cb3bb8f5b6420468a2d498e08664a7fcc7940174fcfe68e66ddb42e7e9eaf"
+    },
+    {
+      "keep_position": 431,
+      "remove_position": 437,
+      "name": "TRT ÇOCUK 2 1080P FHD",
+      "record_sha256": "3ea1ddaed32adcc00b852aa4a51bb0647b49a7d114f7291709ccea8b22a3718f"
+    },
+    {
+      "keep_position": 438,
+      "remove_position": 468,
+      "name": "DREAM TÜRK 1 720P HD",
+      "record_sha256": "9f4a3f5e356b8d4d8d8e6ebda86fb087512f5acb9162737c8df5106962c03123"
+    },
+    {
+      "keep_position": 439,
+      "remove_position": 469,
+      "name": "DREAM TÜRK 2 720P HD",
+      "record_sha256": "e2a269bd3e422cc288115bcdffad29f6b9a8af6d01ca362ba125ff8fdc565222"
+    },
+    {
+      "keep_position": 440,
+      "remove_position": 470,
+      "name": "DREAM TÜRK 720P HD",
+      "record_sha256": "b86aa5d83085b2e622c6f6148cdb3c07dc66ea3a47c1de196c04de33d569ecfb"
+    },
+    {
+      "keep_position": 465,
+      "remove_position": 471,
+      "name": "TRT MÜZİK 1440P QHD",
+      "record_sha256": "67544c46d9755feaf8f529283e26acff4bb096982b3a87f0f79f2db96fccd61e"
+    },
+    {
+      "keep_position": 519,
+      "remove_position": 532,
+      "name": "DİYANET TV 2 1080P FHD",
+      "record_sha256": "29bc9b69643e5089cdcb58cf8d6a42f414ab4c325164b0b0e3ee06f81054893b"
+    },
+    {
+      "keep_position": 520,
+      "remove_position": 533,
+      "name": "DİYANET TV 1080P FHD",
+      "record_sha256": "734044343cbf2f998092551343d89eadcafabe1f25fd45d00abf803e716fbe6e"
+    },
+    {
+      "keep_position": 526,
+      "remove_position": 534,
+      "name": "SAT 7 TÜRK 360P SD",
+      "record_sha256": "8c987c642272d00013952b67e6e89c9d5e5e3b0fbe994566726664f62299d3ca"
+    },
+    {
+      "keep_position": 528,
+      "remove_position": 535,
+      "name": "SEMERKAND TV 1 1080P FHD",
+      "record_sha256": "75d0836c138f41db62493701f686bf77f8bd5a049e57a869efa08c6b8a25fd8e"
+    },
+    {
+      "keep_position": 529,
+      "remove_position": 536,
+      "name": "SEMERKAND TV 2 1080P FHD",
+      "record_sha256": "b269f307b7b3975b8d8ff5d8c274bdcdc89588d2e72f2649907d7d71c8228c06"
+    }
+  ]
+}
