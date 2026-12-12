@@ -1,0 +1,67 @@
+{
+  "confirmed_alternative_selection": false,
+  "continuous_playback_verified": false,
+  "decisions": {
+    "ACTIVE": {
+      "AV_UNCONFIRMED": 289,
+      "BLACK_INTERVAL": 6,
+      "DEFECT_OBSERVED": 19,
+      "FREEZE_INTERVAL": 10,
+      "INSUFFICIENT_QUALITY_EVIDENCE": 483,
+      "SILENCE_INTERVAL": 11
+    },
+    "YEDEKLER": {
+      "AV_UNCONFIRMED": 790,
+      "BLACK_INTERVAL": 7,
+      "DEFECT_OBSERVED": 52,
+      "FREEZE_INTERVAL": 13,
+      "INSUFFICIENT_QUALITY_EVIDENCE": 482,
+      "SILENCE_INTERVAL": 45
+    }
+  },
+  "eligible_quality_scope": "SINGLE_PROGRAM_ONLY",
+  "inputs": [
+    {
+      "artifact": 16576441502,
+      "run": 48886744473,
+      "zip_sha256": "3f1e1820b8e8566d1c68d0685e7ca248ca8d047520e5a0f66d87cfe73f117a7b"
+    },
+    {
+      "artifact": 16584975068,
+      "run": 48895172838,
+      "zip_sha256": "4c1bda737c295b1536b6da60256ce38f4a6c0fdf89f0846f5eab1f2e4d329999"
+    },
+    {
+      "artifact": 16587009400,
+      "run": 48902170317,
+      "zip_sha256": "6acee038eedd56bcaa2e40b17039e680f5074ebf8c0e5b763cee540d7f52f5b8"
+    }
+  ],
+  "latest_sample_coverage": {
+    "ACTIVE": {
+      "BLACK_INTERVAL": 6,
+      "FREEZE_INTERVAL": 10,
+      "SILENCE_INTERVAL": 11,
+      "fps_observed": 508,
+      "packet_bitrate_measured": 180,
+      "quality_sample_observed": 508,
+      "records": 791,
+      "resolution_observed": 508,
+      "turkish_speech_hint": 339
+    },
+    "YEDEKLER": {
+      "BLACK_INTERVAL": 7,
+      "FREEZE_INTERVAL": 13,
+      "SILENCE_INTERVAL": 45,
+      "fps_observed": 549,
+      "packet_bitrate_measured": 146,
+      "quality_sample_observed": 549,
+      "records": 1324,
+      "resolution_observed": 549,
+      "turkish_speech_hint": 291
+    }
+  },
+  "matched_records": 2115,
+  "playlist_sha256": "d306fec4e7d9ea2740f61390c49ab7e62b4ce0501208981f7943de1f100346f4",
+  "publication_authorized": false
+}
