@@ -2302,3 +2302,8 @@ Paket A kayıt karşılaştırması (RUN 48895172838). Önceki 1.040 başarısı
 ## 12 Aralık 2026 — OWNER Paket 4 (4.1–4.6) gerçek kabul girdi denetimi
 
 MAIN `6896700526752e58906062712fe023422b4dad9b` temelinde salt okunur GitHub ve Drive envanteri incelendi. Paket F artefaktı 16539185965 süresi dolmamış; kayıtlı archive/decision durumu MISSING_OR_UNVERIFIED_INPUT. Bilinen Drive klasöründe altı dosya görüldü; hedefli ad araması DELETED_BROKEN, DEDUP veya yetkili Fernet kasasını tanımlamadı. Bu arama yokluğun kesin kanıtı değildir. 4.1–4.3 ve 4.6 gerçek girdi/bağımsız kopya/anahtar kanıtı bekliyor; 4.4–4.5 yalnız tarihsel kısmi kanıt, güncel kabul açık. Yeni restore veya çevrimdışı test yapılmadı; gerçek arşiv, playlist, yeni kanal, yabancı kanal, EPG, MPTS, madde 36 ve saatlik otomasyon değişmedi. Önceki görev durumları korunur. Kanıt: `v2/reports/owner-package4-input-audit-20261212.json`. Gerçek girdiler ve bağımsız doğrulama sağlanmadan paket kapatılmaz.
+
+
+## 12 Aralık 2026 — OWNER Paket 5 (5.1–5.5) izole kabul
+
+Geçici sentetik dosyada kanal ekleme/düzenleme/silme, taşıma/kopyalama, kategori oluşturma/sıralama, gizleme/kaldırma/kayıpsız geri yükleme ve sohbet komutundan SHA bağlı fiziksel öneriye zincir testleri eklendi. Mevcut Offline CI test modülüne dahil edildi. CI henüz doğrulanmadı; gerçek üretim kabulü iddia edilmez. Gerçek playlist, arşiv, yabancı kanallar, EPG, MPTS, Madde 36 ve saatlik otomasyon değişmez. Paket 5 açık; PR/merge yok.
