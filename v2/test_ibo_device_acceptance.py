@@ -124,3 +124,34 @@ class CategoryReadbackTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FavoriteReadbackTests(unittest.TestCase):
+    def test_revision_and_collision_bindings(self):
+        from v2.ibo_device_acceptance import validate_favorite_evidence
+        from v2.package_d_ibo_acceptance import inventory
+        raw = (b'#EXTM3U\n#EXTINF:-1 tvg-id="same" group-title="A (2)",ONE\nhttps://example.invalid/1\n'
+               b'#EXTINF:-1 tvg-id="same" group-title="A (2)",TWO\nhttps://example.invalid/2\n')
+        group, = inventory(raw)["item53"]["collision_review"]
+        evidence = b"synthetic observation"
+        ref = hashlib.sha256(evidence).hexdigest()
+        report = fixture()
+        del report["channel_results"]
+        del report["ui_checks"]
+        report.update(schema_version=3, playlist_sha256=hashlib.sha256(raw).hexdigest(),
+                      evidence_refs=[ref], collision_observations=[{
+                          "group_sha256": group["tvg_id_sha256"],
+                          "records": [{k: row[k] for k in ("ordinal", "record_sha256")} for row in group["records"]],
+                          "distinct_favorites_observed": True, "persisted_after_reload": True,
+                          "evidence_refs": [ref]}])
+        result = validate_favorite_evidence(report, raw, read_evidence=lambda _: evidence)
+        self.assertTrue(result["coverage_complete"])
+        self.assertFalse(result["production_accepted"])
+        self.assertFalse(result["epg_tested"])
+        with self.assertRaises(ValueError):
+            validate_favorite_evidence(report, raw+b"\n", read_evidence=lambda _: evidence)
+        with self.assertRaises(ValueError):
+            validate_favorite_evidence(report, raw, read_evidence=lambda _: b"wrong")
+        report["collision_observations"][0]["records"].pop()
+        with self.assertRaises(ValueError):
+            validate_favorite_evidence(report, raw, read_evidence=lambda _: evidence)

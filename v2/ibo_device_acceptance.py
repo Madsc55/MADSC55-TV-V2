@@ -187,3 +187,56 @@ def validate_import_evidence(report,canonical,imported,*,read_evidence):
     compared=compare_import_payload(canonical,imported,{"playlist_sha256":report["playlist_sha256"],"counts":report["category_counts"]})
     return {"status":compared["status"],"category_report":result,"import_comparison":compared,
             "evidence_bytes_verified":True,"production_accepted":False,"player_cache_cause_verified":False}
+
+
+def validate_favorite_evidence(report, playlist_bytes, *, read_evidence):
+    """Revision-bound manual favorite observations; no EPG or playlist writes."""
+    import hashlib
+    from v2.package_d_ibo_acceptance import inventory
+    fields = (TOP_LEVEL_KEYS - {"channel_results", "ui_checks"}) | {"collision_observations"}
+    _session_header(report, fields, 3)
+    current = inventory(playlist_bytes)
+    if report["playlist_sha256"] != current["playlist_sha256"]:
+        raise ValueError("Stale favorite observation")
+    groups = {g["tvg_id_sha256"]: {r["ordinal"]: r["record_sha256"] for r in g["records"]}
+              for g in current["item53"]["collision_review"]}
+    observations = report["collision_observations"]
+    if not isinstance(observations, list) or not observations:
+        raise ValueError("Missing collision observations")
+    if not isinstance(report["errors"], list) or any(not _nonempty(x) for x in report["errors"]):
+        raise ValueError("Invalid error observations")
+    def verify_refs(refs):
+        if not isinstance(refs, list) or not refs:
+            raise ValueError("Missing evidence")
+        for ref in refs:
+            if not isinstance(ref, str) or not SHA256.fullmatch(ref):
+                raise ValueError("Invalid evidence digest")
+            data = read_evidence(ref)
+            if not isinstance(data, bytes) or not 0 < len(data) <= 64 * 1024 * 1024 or hashlib.sha256(data).hexdigest() != ref:
+                raise ValueError("Evidence digest mismatch")
+    verify_refs(report["evidence_refs"])
+    seen = set()
+    failures = 0
+    for row in observations:
+        if not isinstance(row, dict) or set(row) != {"group_sha256", "records", "distinct_favorites_observed", "persisted_after_reload", "evidence_refs"}:
+            raise ValueError("Invalid favorite observation fields")
+        key = row["group_sha256"]
+        if not isinstance(key, str) or key in seen or key not in groups:
+            raise ValueError("Unknown or duplicate collision group")
+        records = row["records"]
+        if not isinstance(records, list) or any(not isinstance(x, dict) or set(x) != {"ordinal", "record_sha256"} or type(x["ordinal"]) is not int for x in records):
+            raise ValueError("Invalid record bindings")
+        if len(records) != len(groups[key]) or {x["ordinal"]: x["record_sha256"] for x in records} != groups[key]:
+            raise ValueError("Incomplete collision group binding")
+        checks = (row["distinct_favorites_observed"], row["persisted_after_reload"])
+        if any(type(x) is not bool for x in checks):
+            raise ValueError("Explicit favorite observations required")
+        verify_refs(row["evidence_refs"])
+        failures += not all(checks)
+        seen.add(key)
+    return {"status": "OBSERVATIONS_RECORDED_REQUIRES_HUMAN_REVIEW",
+            "groups_reviewed": len(seen), "groups_total": len(groups),
+            "coverage_complete": seen == set(groups), "groups_with_failures": failures,
+            "errors_recorded": len(report["errors"]), "evidence_bytes_verified": True,
+            "device_certified": False, "production_accepted": False,
+            "playlist_modified": False, "epg_tested": False}
