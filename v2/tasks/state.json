@@ -14241,242 +14241,238 @@
     "channel_discovery": false,
     "publication_authorized": false,
     "scheduler_enabled": false
-  }
-,
+  },
   "priority56_readonly_candidate_20261211": {
-  "status": "authored_ci_pending",
-  "archive_restore_fixture_tests_added": true,
-  "ibo_fixture_tests_added": true,
-  "real_archive_restore_verified": false,
-  "external_storage_verified": false,
-  "device_favorites_verified": false,
-  "production_accepted": false,
-  "playlist_modified": false,
-  "epg_tested": false
-}
-,
+    "status": "authored_ci_pending",
+    "archive_restore_fixture_tests_added": true,
+    "ibo_fixture_tests_added": true,
+    "real_archive_restore_verified": false,
+    "external_storage_verified": false,
+    "device_favorites_verified": false,
+    "production_accepted": false,
+    "playlist_modified": false,
+    "epg_tested": false
+  },
   "priority79_live_receipt_20261211": {
-  "status": "PARTIAL_LIVE_EVIDENCE_ASR_ERROR",
-  "run_id": 48882538916,
-  "artifact_id": 16574595156,
-  "main_sha": "0eeb76dc607feb5bec5f412165d059422be4e5cd",
-  "artifact_sha256": "066eb848e65d6a8c341c16d8ecb4c91af2aedba2c1ae668ce6675c75c3ab85d7",
-  "playlist_sha256": "d306fec4e7d9ea2740f61390c49ab7e62b4ce0501208981f7943de1f100346f4",
-  "target_records": 2116,
-  "selected_records": 659,
-  "unscanned_records": 1457,
-  "metadata_unverified_skipped": 1456,
-  "non_tv_or_protected_skipped": 1,
-  "unique_urls": 389,
-  "active_records": 274,
-  "backup_records": 385,
-  "url_counts": {
-    "both_samples_av": 108,
-    "both_samples_neither": 277,
-    "both_samples_video_only": 3,
-    "both_samples_audio_only": 0,
-    "mixed": 1
+    "status": "PARTIAL_LIVE_EVIDENCE_ASR_ERROR",
+    "run_id": 48882538916,
+    "artifact_id": 16574595156,
+    "main_sha": "0eeb76dc607feb5bec5f412165d059422be4e5cd",
+    "artifact_sha256": "066eb848e65d6a8c341c16d8ecb4c91af2aedba2c1ae668ce6675c75c3ab85d7",
+    "playlist_sha256": "d306fec4e7d9ea2740f61390c49ab7e62b4ce0501208981f7943de1f100346f4",
+    "target_records": 2116,
+    "selected_records": 659,
+    "unscanned_records": 1457,
+    "metadata_unverified_skipped": 1456,
+    "non_tv_or_protected_skipped": 1,
+    "unique_urls": 389,
+    "active_records": 274,
+    "backup_records": 385,
+    "url_counts": {
+      "both_samples_av": 108,
+      "both_samples_neither": 277,
+      "both_samples_video_only": 3,
+      "both_samples_audio_only": 0,
+      "mixed": 1
+    },
+    "record_counts": {
+      "both_samples_av": 266,
+      "both_samples_neither": 386,
+      "both_samples_video_only": 6,
+      "both_samples_audio_only": 0,
+      "mixed": 1
+    },
+    "resolution_first_measured_url": {
+      "SD": 9,
+      "HD": 54,
+      "FHD": 49,
+      "unmeasured": 277
+    },
+    "fps_first_measured_url": {
+      "24": 1,
+      "25": 89,
+      "30": 7,
+      "50": 10,
+      "23.976": 2,
+      "29.97": 2,
+      "0.02": 1
+    },
+    "turkish_speech_observed_urls": 0,
+    "asr_typeerror_tracks": 217,
+    "asr_other_error_tracks": 2,
+    "audio_unavailable_tracks": 229,
+    "permanent_failure_verified": false,
+    "full_coverage_verified": false,
+    "production_accepted": false,
+    "playlist_modified": false,
+    "foreign_archive_scanned": false,
+    "discovery_enabled": false,
+    "scheduler_enabled": false,
+    "epg_enabled": false
   },
-  "record_counts": {
-    "both_samples_av": 266,
-    "both_samples_neither": 386,
-    "both_samples_video_only": 6,
-    "both_samples_audio_only": 0,
-    "mixed": 1
-  },
-  "resolution_first_measured_url": {
-    "SD": 9,
-    "HD": 54,
-    "FHD": 49,
-    "unmeasured": 277
-  },
-  "fps_first_measured_url": {
-    "24": 1,
-    "25": 89,
-    "30": 7,
-    "50": 10,
-    "23.976": 2,
-    "29.97": 2,
-    "0.02": 1
-  },
-  "turkish_speech_observed_urls": 0,
-  "asr_typeerror_tracks": 217,
-  "asr_other_error_tracks": 2,
-  "audio_unavailable_tracks": 229,
-  "permanent_failure_verified": false,
-  "full_coverage_verified": false,
-  "production_accepted": false,
-  "playlist_modified": false,
-  "foreign_archive_scanned": false,
-  "discovery_enabled": false,
-  "scheduler_enabled": false,
-  "epg_enabled": false
-}
-,
   "priority79_fullscan_receipt_20261211": {
-  "status": "LIVE_AV_SCOPE_NEAR_COMPLETE_ASR_VALUEERROR_BLOCKED",
-  "run_id": 48886744473,
-  "artifact_id": 16576441502,
-  "main_sha": "c83862ab048757ce0252e67325ffb291daa6809a",
-  "artifact_sha256": "3f1e1820b8e8566d1c68d0685e7ca248ca8d047520e5a0f66d87cfe73f117a7b",
-  "playlist_sha256": "d306fec4e7d9ea2740f61390c49ab7e62b4ce0501208981f7943de1f100346f4",
-  "target_records": 2116,
-  "selected_records": 2115,
-  "non_tv_or_protected_skipped": 1,
-  "outside_active_scope": 16319,
-  "target_metadata_unverified_records": 1456,
-  "unique_urls": 1267,
-  "scope_results": {
-    "active": {
-      "records": 791,
-      "working": 493,
-      "not_working_in_samples": 271,
-      "intermittent": 27
+    "status": "LIVE_AV_SCOPE_NEAR_COMPLETE_ASR_VALUEERROR_BLOCKED",
+    "run_id": 48886744473,
+    "artifact_id": 16576441502,
+    "main_sha": "c83862ab048757ce0252e67325ffb291daa6809a",
+    "artifact_sha256": "3f1e1820b8e8566d1c68d0685e7ca248ca8d047520e5a0f66d87cfe73f117a7b",
+    "playlist_sha256": "d306fec4e7d9ea2740f61390c49ab7e62b4ce0501208981f7943de1f100346f4",
+    "target_records": 2116,
+    "selected_records": 2115,
+    "non_tv_or_protected_skipped": 1,
+    "outside_active_scope": 16319,
+    "target_metadata_unverified_records": 1456,
+    "unique_urls": 1267,
+    "scope_results": {
+      "active": {
+        "records": 791,
+        "working": 493,
+        "not_working_in_samples": 271,
+        "intermittent": 27
+      },
+      "backups": {
+        "records": 1324,
+        "working": 532,
+        "not_working_in_samples": 779,
+        "intermittent": 13
+      }
     },
-    "backups": {
-      "records": 1324,
-      "working": 532,
-      "not_working_in_samples": 779,
-      "intermittent": 13
-    }
+    "url_counts": {
+      "both_samples_av": 490,
+      "both_samples_neither": 759,
+      "both_samples_video_only": 6,
+      "both_samples_audio_only": 0,
+      "mixed": 12
+    },
+    "record_counts": {
+      "both_samples_av": 1025,
+      "both_samples_neither": 1040,
+      "both_samples_video_only": 10,
+      "both_samples_audio_only": 0,
+      "mixed": 40
+    },
+    "resolution_first_measured_url": {
+      "SD": 85,
+      "HD": 197,
+      "FHD": 226,
+      "unmeasured": 759
+    },
+    "fps_first_measured_url": {
+      "15": 6,
+      "24": 10,
+      "25": 402,
+      "30": 34,
+      "50": 31,
+      "60": 3,
+      "29.97002997002997": 16,
+      "59.94005994005994": 2,
+      "23.976023976023978": 2,
+      "0.02": 2
+    },
+    "asr_typeerror_tracks": 0,
+    "asr_valueerror_tracks": 992,
+    "asr_error_location": "spoken_language_sample_review.py:29",
+    "audio_unavailable_tracks": 1016,
+    "turkish_speech_observed_urls": 0,
+    "production_accepted": false,
+    "permanent_failure_verified": false,
+    "full_target_identity_verified": false,
+    "playlist_modified": false,
+    "foreign_archive_scanned": false,
+    "archive_categories_scanned": false,
+    "discovery_enabled": false,
+    "scheduler_enabled": false,
+    "epg_enabled": false
   },
-  "url_counts": {
-    "both_samples_av": 490,
-    "both_samples_neither": 759,
-    "both_samples_video_only": 6,
-    "both_samples_audio_only": 0,
-    "mixed": 12
+  "package_a_live_comparison_20261212": {
+    "status": "OPEN",
+    "run": 48895172838,
+    "artifact": 16584975068,
+    "zip_sha256": "4c1bda737c295b1536b6da60256ce38f4a6c0fdf89f0846f5eab1f2e4d329999",
+    "reference": "v2/reports/package-a-live-comparison-20261212.json",
+    "matched_records": 2115,
+    "asr_valueerror_tracks": 0,
+    "turkish_speech_observed_urls": 273,
+    "identity_unconfirmed_records": 1456
   },
-  "record_counts": {
-    "both_samples_av": 1025,
-    "both_samples_neither": 1040,
-    "both_samples_video_only": 10,
-    "both_samples_audio_only": 0,
-    "mixed": 40
-  },
-  "resolution_first_measured_url": {
-    "SD": 85,
-    "HD": 197,
-    "FHD": 226,
-    "unmeasured": 759
-  },
-  "fps_first_measured_url": {
-    "15": 6,
-    "24": 10,
-    "25": 402,
-    "30": 34,
-    "50": 31,
-    "60": 3,
-    "29.97002997002997": 16,
-    "59.94005994005994": 2,
-    "23.976023976023978": 2,
-    "0.02": 2
-  },
-  "asr_typeerror_tracks": 0,
-  "asr_valueerror_tracks": 992,
-  "asr_error_location": "spoken_language_sample_review.py:29",
-  "audio_unavailable_tracks": 1016,
-  "turkish_speech_observed_urls": 0,
-  "production_accepted": false,
-  "permanent_failure_verified": false,
-  "full_target_identity_verified": false,
-  "playlist_modified": false,
-  "foreign_archive_scanned": false,
-  "archive_categories_scanned": false,
-  "discovery_enabled": false,
-  "scheduler_enabled": false,
-  "epg_enabled": false
-},
-"package_a_live_comparison_20261212": {
-  "status": "OPEN",
-  "run": 48895172838,
-  "artifact": 16584975068,
-  "zip_sha256": "4c1bda737c295b1536b6da60256ce38f4a6c0fdf89f0846f5eab1f2e4d329999",
-  "reference": "v2/reports/package-a-live-comparison-20261212.json",
-  "matched_records": 2115,
-  "asr_valueerror_tracks": 0,
-  "turkish_speech_observed_urls": 273,
-  "identity_unconfirmed_records": 1456
-}
-,
   "priority79_asr_success_receipt": {
-  "status": "LIVE_ASR_ERRORS_RESOLVED_IDENTITY_AND_STABILITY_PENDING",
-  "run_id": 48895172838,
-  "artifact_id": 16584975068,
-  "main_sha": "6a383a4674aea248cba40ef520ff4215b81e7cca",
-  "artifact_sha256": "4c1bda737c295b1536b6da60256ce38f4a6c0fdf89f0846f5eab1f2e4d329999",
-  "playlist_sha256": "d306fec4e7d9ea2740f61390c49ab7e62b4ce0501208981f7943de1f100346f4",
-  "target_records": 2116,
-  "selected_records": 2115,
-  "non_tv_or_protected_skipped": 1,
-  "outside_active_scope": 16319,
-  "target_metadata_unverified_records": 1456,
-  "unique_urls": 1267,
-  "scope_results": {
-    "active": {
-      "records": 791,
-      "working": 517,
-      "not_working_in_samples": 263,
-      "intermittent": 11
+    "status": "LIVE_ASR_ERRORS_RESOLVED_IDENTITY_AND_STABILITY_PENDING",
+    "run_id": 48895172838,
+    "artifact_id": 16584975068,
+    "main_sha": "6a383a4674aea248cba40ef520ff4215b81e7cca",
+    "artifact_sha256": "4c1bda737c295b1536b6da60256ce38f4a6c0fdf89f0846f5eab1f2e4d329999",
+    "playlist_sha256": "d306fec4e7d9ea2740f61390c49ab7e62b4ce0501208981f7943de1f100346f4",
+    "target_records": 2116,
+    "selected_records": 2115,
+    "non_tv_or_protected_skipped": 1,
+    "outside_active_scope": 16319,
+    "target_metadata_unverified_records": 1456,
+    "unique_urls": 1267,
+    "scope_results": {
+      "active": {
+        "records": 791,
+        "working": 517,
+        "not_working_in_samples": 263,
+        "intermittent": 11
+      },
+      "backups": {
+        "records": 1324,
+        "working": 547,
+        "not_working_in_samples": 769,
+        "intermittent": 8
+      }
     },
-    "backups": {
-      "records": 1324,
-      "working": 547,
-      "not_working_in_samples": 769,
-      "intermittent": 8
-    }
+    "url_counts": {
+      "both_samples_av": 506,
+      "both_samples_neither": 749,
+      "both_samples_video_only": 6,
+      "both_samples_audio_only": 0,
+      "mixed": 6
+    },
+    "record_counts": {
+      "both_samples_av": 1064,
+      "both_samples_neither": 1022,
+      "both_samples_video_only": 10,
+      "both_samples_audio_only": 0,
+      "mixed": 19
+    },
+    "resolution_first_measured_url": {
+      "SD": 88,
+      "HD": 203,
+      "FHD": 227,
+      "unmeasured": 749
+    },
+    "fps_first_measured_url": {
+      "15": 6,
+      "24": 12,
+      "25": 406,
+      "30": 34,
+      "50": 36,
+      "60": 3,
+      "29.970": 16,
+      "59.940": 3,
+      "0.02": 2
+    },
+    "asr_typeerror_tracks": 0,
+    "asr_valueerror_tracks": 0,
+    "asr_success_tracks": 1017,
+    "audio_unavailable_tracks": 1043,
+    "turkish_speech_observed_urls": 273,
+    "turkish_speech_observed_records": 650,
+    "turkish_speech_both_samples_urls": 192,
+    "turkish_speech_both_samples_records": 481,
+    "any_speech_observed_urls": 394,
+    "any_speech_observed_records": 890,
+    "production_accepted": false,
+    "permanent_failure_verified": false,
+    "full_target_identity_verified": false,
+    "playlist_modified": false,
+    "foreign_archive_scanned": false,
+    "archive_categories_scanned": false,
+    "discovery_enabled": false,
+    "scheduler_enabled": false,
+    "epg_enabled": false
   },
-  "url_counts": {
-    "both_samples_av": 506,
-    "both_samples_neither": 749,
-    "both_samples_video_only": 6,
-    "both_samples_audio_only": 0,
-    "mixed": 6
-  },
-  "record_counts": {
-    "both_samples_av": 1064,
-    "both_samples_neither": 1022,
-    "both_samples_video_only": 10,
-    "both_samples_audio_only": 0,
-    "mixed": 19
-  },
-  "resolution_first_measured_url": {
-    "SD": 88,
-    "HD": 203,
-    "FHD": 227,
-    "unmeasured": 749
-  },
-  "fps_first_measured_url": {
-    "15": 6,
-    "24": 12,
-    "25": 406,
-    "30": 34,
-    "50": 36,
-    "60": 3,
-    "29.970": 16,
-    "59.940": 3,
-    "0.02": 2
-  },
-  "asr_typeerror_tracks": 0,
-  "asr_valueerror_tracks": 0,
-  "asr_success_tracks": 1017,
-  "audio_unavailable_tracks": 1043,
-  "turkish_speech_observed_urls": 273,
-  "turkish_speech_observed_records": 650,
-  "turkish_speech_both_samples_urls": 192,
-  "turkish_speech_both_samples_records": 481,
-  "any_speech_observed_urls": 394,
-  "any_speech_observed_records": 890,
-  "production_accepted": false,
-  "permanent_failure_verified": false,
-  "full_target_identity_verified": false,
-  "playlist_modified": false,
-  "foreign_archive_scanned": false,
-  "archive_categories_scanned": false,
-  "discovery_enabled": false,
-  "scheduler_enabled": false,
-  "epg_enabled": false
-},
   "package_b_provider_live_blockers_20261212": {
     "main_commit": "556c537f9b9d49ee70e7039bd9ee55ab8ee9fcab",
     "github_run": 48906606593,
@@ -14559,8 +14555,7 @@
     "continuous_playback_verified": false,
     "physical_revision_accepted": false,
     "publication_authorized": false
-  }
-,
+  },
   "owner_package4_input_audit_20261212": {
     "schema": 1,
     "scope": "OWNER Package 4 (4.1–4.6), read-only input inventory; not production acceptance",
@@ -14595,5 +14590,51 @@
     "mpts": false,
     "item36": false,
     "hourly_scheduler": false
+  },
+  "owner_package1_post_dedup_reconciliation_20261212": {
+    "status": "OPEN_LIVE_ACCEPTANCE_PENDING",
+    "dedup_merge": "2f0196f45a19e71147f07b4fbb65fa5471856127",
+    "ledger_base": "2f0196f45a19e71147f07b4fbb65fa5471856127",
+    "pr": 1326,
+    "playlist_sha256": "f76355dd1845727075cec37778435f39478708ea672481d9c1668e6e50c731cf",
+    "records": 18157,
+    "parts": 22,
+    "removed_duplicates": 23,
+    "backup": "archive/snapshots/dedup_20261212_23/receipt.json",
+    "verified_pr_checks": {
+      "head": "927e7d8b34cde0ec2e7cf7bef71a7613bbc36ccf",
+      "offline_ci": 48914518754,
+      "security_gate": 48914518802,
+      "conclusion": "success"
+    },
+    "historical_runs": [
+      48886744473,
+      48895172838,
+      48902170317
+    ],
+    "historical_counts": {
+      "matched": 2115,
+      "av_both_runs": 1012,
+      "second_video_only": 10,
+      "second_intermittent": 19,
+      "second_no_av": 1022,
+      "second_turkish_speech_hint": 650,
+      "second_two_sample_hint": 481,
+      "second_directory_only": 172,
+      "third_black": 13,
+      "third_freeze": 23,
+      "third_silence": 56,
+      "third_turkish_hint": 630,
+      "third_directory_only": 314,
+      "third_identity_unverified": 1801
+    },
+    "current_remaining_count_verified": false,
+    "current_live_accepted": false,
+    "independent_language_accepted": false,
+    "continuous_playback_verified": false,
+    "broadcaster_identity_verified": false,
+    "new_scan": false,
+    "playlist_modified": false,
+    "locks_preserved": true
   }
 }
