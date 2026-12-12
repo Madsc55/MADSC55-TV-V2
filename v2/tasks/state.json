@@ -14628,14 +14628,16 @@
       "third_directory_only": 314,
       "third_identity_unverified": 1801
     },
-    "current_remaining_count_verified": false,
+    "current_remaining_count_verified": true,
     "current_live_accepted": false,
     "independent_language_accepted": false,
     "continuous_playback_verified": false,
     "broadcaster_identity_verified": false,
     "new_scan": false,
     "playlist_modified": false,
-    "locks_preserved": true
+    "locks_preserved": true,
+    "current_sample_receipt": "owner_package1_current_live_receipt_20261212",
+    "current_sample_revision_verified": true
   },
   "package2_readonly_decision_20261212": {
     "status": "partial_rule_and_tests_added_not_run",
@@ -14732,5 +14734,65 @@
     "owner_locks_preserved": true,
     "prior_branch_head": "8d661e2c0627f18655b1a44bb42fe1ce19cc0c05",
     "prior_offline_ci_run": 48916599541
+  },
+  "owner_package1_current_live_receipt_20261212": {
+    "status": "CURRENT_SAMPLE_EVIDENCE_VERIFIED_FINAL_ACCEPTANCE_OPEN",
+    "run": 48957443497,
+    "artifact": 16611187128,
+    "artifact_sha256": "f015421241677d3ad498606e6596e6263bc1676f9818813e6df7c386df85ded8",
+    "audit_commit": "df488cefb560134aed279bf7ff65c5f96c5dc856",
+    "playlist_sha256": "f76355dd1845727075cec37778435f39478708ea672481d9c1668e6e50c731cf",
+    "playlist_records": 18157,
+    "selected_records": 1837,
+    "unique_urls": 1263,
+    "skipped_non_tv_or_protected": 1,
+    "skipped_outside_scope": 16319,
+    "active": {
+      "records": 513,
+      "working_sample": 470,
+      "intermittent": 25,
+      "not_working_in_samples": 18
+    },
+    "backups": {
+      "records": 1324,
+      "working_sample": 537,
+      "intermittent": 15,
+      "not_working_in_samples": 772
+    },
+    "record_totals": {
+      "working_sample": 1007,
+      "intermittent": 40,
+      "not_working_in_samples": 790
+    },
+    "url_totals": {
+      "working_sample": 498,
+      "intermittent": 13,
+      "not_working_in_samples": 752
+    },
+    "coverage": {
+      "resolution_fps": 1057,
+      "packet_bitrate": 340,
+      "turkish_speech_hint": 611,
+      "turkish_hint_both": 390,
+      "independent_spoken_turkish_verified": 0,
+      "independent_subtitle_verified": 0,
+      "black_interval": 3,
+      "freeze_interval": 18,
+      "silence_interval": 37,
+      "full_media_sample": 0,
+      "directory_only": 282,
+      "directory_match_unverified": 1555,
+      "publisher_identity_verified": 0
+    },
+    "video_only_attempts": 12,
+    "target_metadata_unverified": 1265,
+    "continuous_playback_verified": false,
+    "permanent_failure_verified": false,
+    "production_accepted": false,
+    "playlist_modified": false,
+    "foreign_archive_scanned": false,
+    "scheduler_enabled": false,
+    "epg_enabled": false,
+    "locks_preserved": true
   }
 }
