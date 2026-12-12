@@ -5,6 +5,7 @@ from collections import Counter
 import hashlib
 import io
 import json
+import math
 from pathlib import Path
 import re
 import zipfile
@@ -81,6 +82,71 @@ def inventory(receipt):
     return index
 
 
+def _positive(value):
+    return type(value) in (float, int) and 0 < value <= 1e12 and math.isfinite(value)
+
+
+def recent_coverage(receipt, index):
+    """Count independently observed evidence without equating samples with uptime."""
+    counts = {scope: Counter() for scope in ("ACTIVE", "YEDEKLER")}
+    defects = {"BLACK_INTERVAL", "FREEZE_INTERVAL", "SILENCE_INTERVAL"}
+    for result in receipt["results"]:
+        for record in result["records"]:
+            position = record["position"]
+            _, scope, _ = index[position]
+            row_counts = counts[scope]
+            row_counts["records"] += 1
+            selector = record.get("program_number")
+            distinct = {}
+            for attempt in result["attempts"]:
+                media = attempt.get("media_observation") or {}
+                if selector is None and not attempt.get("multiprogram") and media.get("status") == "SAMPLE_OBSERVED":
+                    sample = media.get("sample") or {}
+                elif type(selector) is int and media.get("status") == "PROGRAM_SCOPED":
+                    matches = [p for p in media.get("programs", []) if p.get("program_number") == selector]
+                    sample = matches[0] if len(matches) == 1 else {}
+                else:
+                    sample = {}
+                sha = sample.get("sample_sha256")
+                if isinstance(sha, str) and re.fullmatch(r"[a-f0-9]{64}", sha):
+                    distinct.setdefault(sha, sample)
+            measurements = [s.get("measurements") or {} for s in distinct.values()]
+            qualities = [s["sample_quality"] for s in distinct.values()
+                         if isinstance(s.get("sample_quality"), dict)
+                         and s["sample_quality"].get("decoder_returncode") == 0]
+            if any(_positive(m.get("width")) and _positive(m.get("height")) for m in measurements):
+                row_counts["resolution_observed"] += 1
+            if any(_positive(m.get("fps")) for m in measurements):
+                row_counts["fps_observed"] += 1
+            if any(_positive(m.get("video_bitrate")) and
+                   m.get("bitrate_method") == "video_packet_bytes_per_observed_second" for m in measurements):
+                row_counts["packet_bitrate_measured"] += 1
+            if any((s.get("speech") or {}).get("turkish_speech_observed") is True for s in distinct.values()):
+                row_counts["turkish_speech_hint"] += 1
+            if len(distinct) >= 2 and selector is None and result.get("verified_turkish_subtitle_tracks"):
+                row_counts["turkish_subtitle_verified_in_samples"] += 1
+            if qualities:
+                row_counts["quality_sample_observed"] += 1
+            if sum(q.get("full_sample") is True for q in qualities) >= 2:
+                row_counts["two_full_quality_samples"] += 1
+            for flag in defects:
+                if any(flag in (q.get("quality_flags") or []) for q in qualities):
+                    row_counts[flag] += 1
+
+    publisher_seen = set()
+    for row in (receipt.get("publisher_review") or {}).get("records", []):
+        position = row["position"]
+        if position not in index or position in publisher_seen or row["record_sha256"] != index[position][0][0]:
+            raise ValueError("Publisher evidence is not bound to a unique audited record")
+        publisher_seen.add(position)
+        _, scope, _ = index[position]
+        if row.get("status") == "PUBLISHER_LABEL_AND_STREAM_MATCH":
+            counts[scope]["publisher_label_and_stream_match"] += 1
+            if row.get("published_logo_url_matches") is True:
+                counts[scope]["publisher_logo_url_match"] += 1
+    return {scope: dict(sorted(values.items())) for scope, values in counts.items()}
+
+
 def compare(before, after):
     revision = digest(before["playlist_sha256"])
     if revision != after["playlist_sha256"]:
@@ -94,6 +160,8 @@ def compare(before, after):
     return {"playlist_sha256": revision, "matched_records": len(old),
             "transitions": {scope: dict(sorted(counts.items()))
                             for scope, counts in groups.items()},
+            "latest_sample_coverage": recent_coverage(after, new),
+            "continuous_playback_verified": False,
             "permanent_failure_verified": False, "publication_authorized": False}
 
 

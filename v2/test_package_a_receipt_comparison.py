@@ -63,6 +63,36 @@ class ReceiptComparisonTests(unittest.TestCase):
             attempt["programs"].append({"program_number": 2, "audio": False, "video": True})
         self.assertEqual(compare(d, d)["transitions"]["ACTIVE"], {"VIDEO_ONLY->VIDEO_ONLY": 1})
 
+    def test_coverage_counts_distinct_samples_and_does_not_claim_uptime(self):
+        old, new = receipt(), receipt()
+        row = new["results"][0]
+        observation = {"status": "SAMPLE_OBSERVED", "sample": {
+            "sample_sha256": "e" * 64,
+            "measurements": {"width": 1920, "height": 1080, "fps": 25,
+                             "video_bitrate": 900000, "bitrate_method": "stream_reported"},
+            "sample_quality": {"full_sample": True, "decoder_returncode": 0,
+                               "quality_flags": ["FREEZE_INTERVAL"]}}}
+        row["verified_turkish_subtitle_tracks"] = [0]
+        for attempt in row["attempts"]:
+            attempt["media_observation"] = copy.deepcopy(observation)
+        coverage = compare(old, new)["latest_sample_coverage"]["ACTIVE"]
+        self.assertEqual(coverage["resolution_observed"], 1)
+        self.assertEqual(coverage["FREEZE_INTERVAL"], 1)
+        self.assertNotIn("packet_bitrate_measured", coverage)
+        self.assertNotIn("two_full_quality_samples", coverage)
+        self.assertNotIn("turkish_subtitle_verified_in_samples", coverage)
+        row["attempts"][1]["media_observation"]["sample"]["sample_sha256"] = "f" * 64
+        result = compare(old, new)
+        self.assertEqual(result["latest_sample_coverage"]["ACTIVE"]["two_full_quality_samples"], 1)
+        self.assertFalse(result["continuous_playback_verified"])
+
+    def test_rejects_publisher_evidence_for_different_record(self):
+        old, new = receipt(), receipt()
+        new["publisher_review"] = {"records": [{"position": 11, "record_sha256": "d" * 64,
+                                                "status": "PUBLISHER_LABEL_AND_STREAM_MATCH"}]}
+        with self.assertRaisesRegex(ValueError, "Publisher evidence"):
+            compare(old, new)
+
     def test_zip_digest_and_exact_member_required(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "audit.zip"
