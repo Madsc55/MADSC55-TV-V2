@@ -1,0 +1,90 @@
+{
+  "playlist_sha256": "765261f97376de97bc86c0adb9944e85dc84599138ce859342099bb986a79b82",
+  "total_file_records": 18180,
+  "candidates": [
+    {
+      "category": "🌍 BELGESEL",
+      "current_label": "🌍 BELGESEL (10)",
+      "proposed_label": "🌍 BELGESEL (5)",
+      "declared": 10,
+      "file_records": 5
+    },
+    {
+      "category": "🕌 DİNİ",
+      "current_label": "🕌 DİNİ (22)",
+      "proposed_label": "🕌 DİNİ (20)",
+      "declared": 22,
+      "file_records": 20
+    },
+    {
+      "category": "⭐ FAVORİLER",
+      "current_label": "⭐ FAVORİLER (65)",
+      "proposed_label": "⭐ FAVORİLER (39)",
+      "declared": 65,
+      "file_records": 39
+    },
+    {
+      "category": "⭐ FAVORİLER 1",
+      "current_label": "⭐ FAVORİLER 1 (60)",
+      "proposed_label": "⭐ FAVORİLER 1 (38)",
+      "declared": 60,
+      "file_records": 38
+    },
+    {
+      "category": "📺 HABER",
+      "current_label": "📺 HABER (83)",
+      "proposed_label": "📺 HABER (56)",
+      "declared": 83,
+      "file_records": 56
+    },
+    {
+      "category": "🎧 MÜZİK",
+      "current_label": "🎧 MÜZİK (38)",
+      "proposed_label": "🎧 MÜZİK (34)",
+      "declared": 38,
+      "file_records": 34
+    },
+    {
+      "category": "🎬 SİNEMA",
+      "current_label": "🎬 SİNEMA (5)",
+      "proposed_label": "🎬 SİNEMA (3)",
+      "declared": 5,
+      "file_records": 3
+    },
+    {
+      "category": "⚽️ SPOR",
+      "current_label": "⚽️ SPOR (23)",
+      "proposed_label": "⚽️ SPOR (15)",
+      "declared": 23,
+      "file_records": 15
+    },
+    {
+      "category": "🇹🇷 ULUSAL-HEPSİ",
+      "current_label": "🇹🇷 ULUSAL-HEPSİ (390)",
+      "proposed_label": "🇹🇷 ULUSAL-HEPSİ (262)",
+      "declared": 390,
+      "file_records": 262
+    },
+    {
+      "category": "📍 YEREL",
+      "current_label": "📍 YEREL (72)",
+      "proposed_label": "📍 YEREL (45)",
+      "declared": 72,
+      "file_records": 45
+    },
+    {
+      "category": "🧸 ÇOCUK",
+      "current_label": "🧸 ÇOCUK (22)",
+      "proposed_label": "🧸 ÇOCUK (18)",
+      "declared": 22,
+      "file_records": 18
+    }
+  ],
+  "blocked": [],
+  "existing_format_findings": 2,
+  "playlist_modified": false,
+  "device_verified": false,
+  "publication_authorized": false,
+  "verified_parts": 22,
+  "checked_commit": "f494a7773cb8be52720108bddd82d4f03434622c"
+}
