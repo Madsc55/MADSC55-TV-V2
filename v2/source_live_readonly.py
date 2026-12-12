@@ -1,6 +1,9 @@
 """One-shot source connectivity receipts; never follow catalogue entries."""
 import json
 import os
+import socket
+import ssl
+from http.client import IncompleteRead
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.error import HTTPError
@@ -16,6 +19,7 @@ from v2.package2_connectors import registry, allowed_source
 from v2.official_youtube_links import PUBLISHERS
 from v2.source_setup_special import publisher_identity, search_request, validate_search_response
 from v2.private_source_clients import api_read
+from v2.shared_url_safe_probe import SafeFetchError
 
 ALIASES = {"github":"github-api","gist":"github-gist-api","gitlab":"gitlab-api",
 "gitlab-snippets":"gitlab-snippets-docs","codeberg":"codeberg-repository","gitea":"gitea-current-repository",
@@ -61,6 +65,8 @@ def public_diagnostic(provider, *, reader=None):
     url,kind=PUBLIC_DIAGNOSTICS[provider]
     observation={}
     mime,body=(reader or read_fixture)(url,max_bytes=2_000_000,observation=observation)
+    if not isinstance(body, bytes) or not 0 < len(body) <= 2_000_000:
+        raise ValueError("Invalid public diagnostic size")
     if kind=="html":
         if mime!="text/html" or b"<title" not in body.lower():
             raise ValueError("Expected public HTML")
@@ -79,6 +85,50 @@ def public_diagnostic(provider, *, reader=None):
     elif not isinstance(doc.get("instances"),dict) or not doc["instances"]:
         raise ValueError("Expected public instance directory")
     return "PUBLIC_INSTANCE_DIRECTORY_OBSERVED" if kind=="instance_directory" else "METADATA_IDENTITY_OK"
+
+def public_diagnostic_evidence(provider, *, reader=None, sleeper=time.sleep):
+    """Retry one transient transport loss on the same registered endpoint."""
+    for attempt_number in (1, 2):
+        try:
+            return public_diagnostic(provider, reader=reader), None
+        except Exception as error:
+            transient = (isinstance(error, (TimeoutError, IncompleteRead, ConnectionResetError))
+                         or isinstance(error, socket.gaierror) and error.errno == socket.EAI_AGAIN)
+            if transient and attempt_number == 1:
+                sleeper(1)
+                continue
+            return _diagnostic_failure(error)
+
+
+def _diagnostic_failure(error):
+    """Return only fixed codes, never raw values from an error."""
+    if isinstance(error, HTTPError):
+        code = error.code
+        error.close()
+        if type(code) is int and 100 <= code <= 599:
+            return f"HTTP_{code}", "HTTP_RESPONSE"
+        return "UNVERIFIED_HTTPError", "INVALID_HTTP_STATUS"
+    if isinstance(error, SafeFetchError):
+        code = error.args[0] if len(error.args) == 1 else None
+        if code == "DNS_UNVERIFIED":
+            return "UNVERIFIED_SafeFetchError", "DNS_UNVERIFIED"
+        denied = ("PRIVATE_HOST", "PRIVATE_IP", "UNVERIFIED_REDIRECT_ORIGIN",
+                  "UNSUPPORTED_PORT", "PROTECTED_URL")
+        if code in denied:
+            return "UNVERIFIED_SafeFetchError", "NETWORK_POLICY_BLOCKED"
+        return "UNVERIFIED_SafeFetchError", "SAFE_TRANSPORT_REJECTED"
+    for error_type, status, reason in (
+        (socket.gaierror, "UNVERIFIED_gaierror", "DNS_UNVERIFIED"),
+        (TimeoutError, "UNVERIFIED_TimeoutError", "TIMEOUT"),
+        (ssl.SSLError, "UNVERIFIED_SSLError", "TLS_FAILED"),
+        (IncompleteRead, "UNVERIFIED_IncompleteRead", "INCOMPLETE_RESPONSE"),
+        (ValueError, "UNVERIFIED_ValueError", "RESPONSE_VALIDATION_FAILED"),
+        (OSError, "UNVERIFIED_OSError", "TRANSPORT_FAILED"),
+    ):
+        if isinstance(error, error_type):
+            return status, reason
+    return "UNVERIFIED_EXCEPTION", "UNKNOWN_FAILURE"
+
 
 def setup_disposition(status, diagnostic):
     """Distinguish public connectivity from configured API access."""
@@ -147,8 +197,8 @@ def provider_check(provider):
             return check_provider(alias)["status"]
         return "APPROVED_ENDPOINT_OR_CONFIGURATION_PENDING"
     status=attempt(run)
-    diagnostic=attempt(lambda: public_diagnostic(provider)) if provider in PUBLIC_DIAGNOSTICS else None
-    return {"setup_disposition":setup_disposition(status,diagnostic),"diagnostic_status":diagnostic,"provider":provider,"item":row["item"],"status":status,"scope":scope,
+    diagnostic, blocker = public_diagnostic_evidence(provider) if provider in PUBLIC_DIAGNOSTICS else (None, None)
+    return {"setup_disposition":setup_disposition(status,diagnostic),"diagnostic_status":diagnostic,"diagnostic_failure_reason":blocker,"provider":provider,"item":row["item"],"status":status,"scope":scope,
             "credential_presence_verified":False,"distribution_rights_verified":False}
 
 # These are existing canonical counterparts, not independent replacement sources.

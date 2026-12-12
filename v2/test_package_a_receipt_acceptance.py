@@ -53,3 +53,64 @@ class SevenProviderChecksTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Unregistered fixed provider endpoint"):
                 fixed_proxy_read("https://gitea.com/api/v1/repos/gitea/other")
             opener.assert_not_called()
+
+
+class PublicDiagnosticEvidenceTests(unittest.TestCase):
+    def test_failure_reasons_do_not_leak_exception_messages(self):
+        import socket
+        import ssl
+        from http.client import IncompleteRead
+        from unittest.mock import Mock
+        from urllib.error import HTTPError
+        from v2.shared_url_safe_probe import SafeFetchError
+        from v2.source_live_readonly import public_diagnostic_evidence, setup_disposition
+
+        errors = [(socket.gaierror("secret.example"), "DNS_UNVERIFIED"),
+                  (SafeFetchError("PRIVATE_IP"), "NETWORK_POLICY_BLOCKED"),
+                  (SafeFetchError("secret.example"), "SAFE_TRANSPORT_REJECTED"),
+                  (ssl.SSLError("secret.example"), "TLS_FAILED"),
+                  (TimeoutError("secret.example"), "TIMEOUT"),
+                  (IncompleteRead(b"secret.example", 100), "INCOMPLETE_RESPONSE"),
+                  (HTTPError("https://secret.example", 403, "denied", {}, None), "HTTP_RESPONSE")]
+        for error, expected in errors:
+            with self.subTest(error=type(error).__name__):
+                reader = Mock(side_effect=error)
+                sleeper = Mock()
+                evidence = public_diagnostic_evidence("sourcehut", reader=reader, sleeper=sleeper)
+                self.assertEqual(evidence[1], expected)
+                self.assertNotIn("secret.example", str(evidence))
+                self.assertEqual(setup_disposition("READ_ERROR", evidence[0]), "EXTERNAL_ACCESS_PENDING")
+                if type(error) in (TimeoutError, IncompleteRead):
+                    self.assertEqual(reader.call_count, 2)
+                    sleeper.assert_called_once_with(1)
+                else:
+                    reader.assert_called_once()
+                    sleeper.assert_not_called()
+
+    def test_temporary_dns_retry_can_recover_without_promoting_full_access(self):
+        import socket
+        from unittest.mock import Mock
+        from v2.source_live_readonly import public_diagnostic_evidence, setup_disposition
+
+        reader = Mock(side_effect=[socket.gaierror(socket.EAI_AGAIN, "temporary"),
+                                   ("text/html", b"<title>SourceHut</title>")])
+        pause = Mock()
+        status, reason = public_diagnostic_evidence("sourcehut", reader=reader, sleeper=pause)
+        self.assertEqual((status, reason), ("PUBLIC_PAGE_OBSERVED", None))
+        self.assertEqual(reader.call_args_list[0], reader.call_args_list[1])
+        self.assertEqual(reader.call_count, 2)
+        pause.assert_called_once_with(1)
+        self.assertEqual(setup_disposition("READ_ERROR", status), "PUBLIC_DIAGNOSTIC_OBSERVED_FULL_ACCESS_PENDING")
+
+    def test_public_diagnostic_distinguishes_invalid_and_valid_metadata(self):
+        from unittest.mock import Mock
+        from v2.source_live_readonly import public_diagnostic_evidence
+
+        for payload in (b"", b"x" * 2_000_001, b"<html>not a title</html>"):
+            with self.subTest(size=len(payload)):
+                self.assertEqual(public_diagnostic_evidence("sourcehut", reader=Mock(
+                    return_value=("text/html", payload))),
+                    ("UNVERIFIED_ValueError", "RESPONSE_VALIDATION_FAILED"))
+        self.assertEqual(public_diagnostic_evidence("sourcehut", reader=Mock(
+            return_value=("text/html", b"<title>SourceHut</title>"))),
+            ("PUBLIC_PAGE_OBSERVED", None))
