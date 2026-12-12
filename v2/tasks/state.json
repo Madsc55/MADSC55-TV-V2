@@ -15638,4 +15638,33 @@
     "scheduler_enabled": false,
     "issue_905_closed": false
   }
+,
+  "owner_command_policy_20261213": {
+    "status": "policy_recorded_ci_pending",
+    "queue": "v2/owner_command_queue.json",
+    "runner": "python scripts/apply_owner_manifest.py --queue",
+    "manual_playlist_edits": false,
+    "actions": [
+      "add_channel",
+      "delete_channel",
+      "move_channel",
+      "copy_to_categories",
+      "favorite_channel",
+      "reorder_categories"
+    ],
+    "cross_category_and_favorite_memberships_are_duplicates": false,
+    "automatic_cleanup_exempt": [
+      "last_working_channel",
+      "owner_records",
+      "cross_category_and_favorite_memberships"
+    ],
+    "explicit_owner_operations_separate": true,
+    "protect_foreign_channels": true,
+    "epg_xmltv_unchanged": true,
+    "required_checks": [
+      "Offline CI",
+      "Production Security Gate"
+    ],
+    "automatic_cleanup_enforcement_verified": false
+  }
 }
