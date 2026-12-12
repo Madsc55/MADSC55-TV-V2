@@ -68,3 +68,59 @@ class SampleReviewTests(unittest.TestCase):
         result["records"][0]["program_number"] = 2
         self.assertEqual(sample_review(result["records"][0], result["attempts"]),
                          ("PROGRAM_OUT_OF_SCOPE", (), None))
+
+
+class PublisherQualityJoinTests(unittest.TestCase):
+    def setUp(self):
+        from v2.package2_two_artifact_review import join_publisher_quality
+        self.join = join_publisher_quality
+        self.digest = "a" * 64
+        self.transport = "b" * 64
+        self.record = "c" * 64
+        self.current = {
+            "playlist_sha256": self.digest,
+            "results": [{"url_sha256": self.transport, "records": [
+                {"position": 1, "record_sha256": self.record, "name": "Fixture TV"},
+                {"position": 2, "record_sha256": "e" * 64, "name": "Position alias"},
+            ]}],
+        }
+        self.retry = {
+            "playlist_sha256": self.digest, "source_run": 48957443497,
+            "scope": "SHORT_QUALITY_SAMPLES_ONLY",
+            "results": [{"url_sha256": self.transport, "positions": [1, 2],
+                         "decision": "MEASURED_CANDIDATE", "measured_score": [3, 900000, 25.0]}],
+            "decision_counts": {"MEASURED_CANDIDATE": 2},
+        }
+        self.publisher = {
+            "playlist_sha256": self.digest, "measurement_run": 48963660014,
+            "rows": [{"position": 1, "transport_url_sha256": self.transport,
+                      "record_sha256": self.record, "page_sha256": "d" * 64,
+                      "name": "Fixture TV"}],
+        }
+
+    def test_exact_record_matches_one_transport_not_two_channels(self):
+        report = self.join(self.current, self.retry, self.publisher)
+        self.assertEqual(report["publisher_matched_measured_records"], 1)
+        self.assertEqual(len(report["rows"]), 1)
+        self.assertEqual(report["rows"][0]["same_url_positions_in_retry"], [1, 2])
+        self.assertFalse(report["primary_selected"])
+        self.assertFalse(report["publication_authorized"])
+
+    def test_snapshot_and_record_changes_do_not_inherit_measurement(self):
+        for key, value in (("position", 2), ("record_sha256", "d" * 64),
+                           ("transport_url_sha256", "f" * 64)):
+            with self.subTest(key=key):
+                bad = copy.deepcopy(self.publisher)
+                bad["rows"][0][key] = value
+                with self.assertRaisesRegex(ValueError, "record mismatch"):
+                    self.join(self.current, self.retry, bad)
+        bad = dict(self.publisher, playlist_sha256="b" * 64)
+        with self.assertRaisesRegex(ValueError, "snapshot mismatch"):
+            self.join(self.current, self.retry, bad)
+
+    def test_non_measured_result_does_not_inherit_a_score(self):
+        self.retry["results"][0]["decision"] = "AV_UNCONFIRMED"
+        self.retry["decision_counts"] = {"AV_UNCONFIRMED": 2}
+        report = self.join(self.current, self.retry, self.publisher)
+        self.assertEqual(report["publisher_matched_measured_records"], 0)
+        self.assertIsNone(report["rows"][0]["measured_score"])
