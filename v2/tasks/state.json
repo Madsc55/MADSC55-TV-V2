@@ -15029,5 +15029,17 @@
     "archives_modified": false,
     "live_discovery": false,
     "owner_locks_preserved": true
+  },
+  "package5_owner_cli_check_only_20261212": {
+    "base_main": "7ff95474f4b06218c39241c528ca5ff43e6b9e8b",
+    "test": "v2.test_owner_physical_pr.OwnerCLIReadbackTests",
+    "local_related_tests_passed": 29,
+    "stale_revision_rejected_before_output": true,
+    "valid_fixture_payload_verified": true,
+    "remote_writes": 0,
+    "production_accepted": false,
+    "playlist_modified": false,
+    "archives_modified": false,
+    "reconciled_main": "023b652616e22cb8c153439ec5ed262be0231faa"
   }
 }
