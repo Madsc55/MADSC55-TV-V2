@@ -38,5 +38,335 @@
     },
     "measured_candidate_urls": 212,
     "measured_candidate_verified_identities": 0
+  },
+  "ambiguous_groups": [
+    {
+      "url_sha256": "07949946034db7332dfd636fc6809399c57b24d6dbb265c481a4de5b356f650f",
+      "record_sha256": "fbcc6a70fcdcc7192fc04833ef8aafa6a9d3aa06bc08104543c055f7a94c1570",
+      "old_positions": [
+        164,
+        165
+      ],
+      "current_positions": [
+        98
+      ]
+    },
+    {
+      "url_sha256": "08616fb707a3adc91b4e4753d0c5dbeebdf324f6ddcd410f491ddf2339f42b9f",
+      "record_sha256": "9c5ca95d32227c9676f01715a5018cfa90328aacee8a224b6d301d445adcc5d3",
+      "old_positions": [
+        478,
+        479
+      ],
+      "current_positions": [
+        313
+      ]
+    },
+    {
+      "url_sha256": "0e03626d4695cafdb9ffec16f428d310bd22f77283806ab0fe0804f926cccbeb",
+      "record_sha256": "1db14207789d0058c554955b4d1227aa2f181d3bfc07721927121b1e3da08c19",
+      "old_positions": [
+        169,
+        170
+      ],
+      "current_positions": [
+        100
+      ]
+    },
+    {
+      "url_sha256": "234309628aea0e97bd600bd278fb4f0f6a37ada9c0275bbe8ed5208ad6588a0e",
+      "record_sha256": "734044343cbf2f998092551343d89eadcafabe1f25fd45d00abf803e716fbe6e",
+      "old_positions": [
+        773,
+        788
+      ],
+      "current_positions": [
+        502
+      ]
+    },
+    {
+      "url_sha256": "267038d23510e3bdffb7f88e68b6e4ea486222dd4f018be58d3eda2bbe202a80",
+      "record_sha256": "75d0836c138f41db62493701f686bf77f8bd5a049e57a869efa08c6b8a25fd8e",
+      "old_positions": [
+        783,
+        790
+      ],
+      "current_positions": [
+        510
+      ]
+    },
+    {
+      "url_sha256": "315de52762cb8127a9e09bdc638dd60f87363dcb3db23ac70fe48909494bfa4a",
+      "record_sha256": "e2a269bd3e422cc288115bcdffad29f6b9a8af6d01ca362ba125ff8fdc565222",
+      "old_positions": [
+        661,
+        695
+      ],
+      "current_positions": [
+        425
+      ]
+    },
+    {
+      "url_sha256": "3cbb71858ece0de7bfc428bb5b8a3da20994c508cd88d4e9f6b4a1c60e8f8766",
+      "record_sha256": "33a55db15765f4103d17398ab8be634acd3a453647e1c4ea20649b03bf4a5bf2",
+      "old_positions": [
+        171,
+        172
+      ],
+      "current_positions": [
+        101,
+        102
+      ]
+    },
+    {
+      "url_sha256": "3f13036971c923c2954289bfc760327cd09692ea55b7dfbb89a4f40b622b25a5",
+      "record_sha256": "29bc9b69643e5089cdcb58cf8d6a42f414ab4c325164b0b0e3ee06f81054893b",
+      "old_positions": [
+        772,
+        787
+      ],
+      "current_positions": [
+        501
+      ]
+    },
+    {
+      "url_sha256": "4508235c0af878cbdf6d9ac9672bba3cce750219d0d4de61b4fb575a3c48bbc6",
+      "record_sha256": "8c987c642272d00013952b67e6e89c9d5e5e3b0fbe994566726664f62299d3ca",
+      "old_positions": [
+        781,
+        789
+      ],
+      "current_positions": [
+        508
+      ]
+    },
+    {
+      "url_sha256": "57e227202469f01af7b0428fd31e1dd3826f99250fbabb0d1c7ef94c501f843b",
+      "record_sha256": "1ef126a4260c5a253cd42b05daaa4f0d9ba9b8ff2c1c5fc289653f2310fa9e08",
+      "old_positions": [
+        398,
+        399
+      ],
+      "current_positions": [
+        265
+      ]
+    },
+    {
+      "url_sha256": "76a0fb7f68776dc63b1a52532e1d750cfdbb63725f2b7b77a47349a8f5cf17ba",
+      "record_sha256": "2874c995f0f360120f12a03a1f3e54c80e85865f9aec36a73fc41e0a6dffc222",
+      "old_positions": [
+        554,
+        598
+      ],
+      "current_positions": [
+        358
+      ]
+    },
+    {
+      "url_sha256": "76b663c6a225827812a66ad78808eba26c4015588574faeced73684c8fc48d53",
+      "record_sha256": "5e3cb3bb8f5b6420468a2d498e08664a7fcc7940174fcfe68e66ddb42e7e9eaf",
+      "old_positions": [
+        581,
+        604
+      ],
+      "current_positions": [
+        376
+      ]
+    },
+    {
+      "url_sha256": "7868991defda35032905be16b648a7539964d2fadf62707af46243ae3b5ace13",
+      "record_sha256": "d63f7eb914ae84f32c16a489bf1841ac0a5350bd5cede83284265514f2311031",
+      "old_positions": [
+        495
+      ],
+      "current_positions": [
+        319,
+        320
+      ]
+    },
+    {
+      "url_sha256": "793c15fb642ab9afdfafef988cce8a757248ca27b84bb89790dd37dfced16350",
+      "record_sha256": "b269f307b7b3975b8d8ff5d8c274bdcdc89588d2e72f2649907d7d71c8228c06",
+      "old_positions": [
+        784,
+        791
+      ],
+      "current_positions": [
+        511
+      ]
+    },
+    {
+      "url_sha256": "8f73ac6a0d3e18a18d917b65b7c05e553ceed9efccd4e1acecfcda132af532f8",
+      "record_sha256": "67544c46d9755feaf8f529283e26acff4bb096982b3a87f0f79f2db96fccd61e",
+      "old_positions": [
+        691,
+        697
+      ],
+      "current_positions": [
+        451
+      ]
+    },
+    {
+      "url_sha256": "8f9abf81047af59dfabb85197bc9a5eea355c0fd0ba8288f7f3c59cf808f7882",
+      "record_sha256": "4150755e7038ce7d3bfdfc81302ee7520d63f52acf5ae219049b43390396bbb8",
+      "old_positions": [
+        401,
+        402
+      ],
+      "current_positions": [
+        267
+      ]
+    },
+    {
+      "url_sha256": "90360eeb6b5d86ad6c8e487bf019484bd8a74aa30ef93b751f6362fdecf65c62",
+      "record_sha256": "3c06b01f8c8d0e6a4939e080da4f3b08760ca8ace7f1dbeda443808627f0c35e",
+      "old_positions": [
+        160,
+        161
+      ],
+      "current_positions": [
+        96,
+        97
+      ]
+    },
+    {
+      "url_sha256": "9632057e25371aade56f42f73f0497f5aa22915bfb30380620ff22521e81925f",
+      "record_sha256": "c59f8ae919189042368fb146e59681c0b2f3aaf768ec277ad6c950d8f13b5a1e",
+      "old_positions": [
+        475,
+        476
+      ],
+      "current_positions": [
+        312
+      ]
+    },
+    {
+      "url_sha256": "a293a7f676e1e28c4169243086f0bb3b83a5794e291bf73345e2956d09d1c4f1",
+      "record_sha256": "9f4a3f5e356b8d4d8d8e6ebda86fb087512f5acb9162737c8df5106962c03123",
+      "old_positions": [
+        660,
+        694
+      ],
+      "current_positions": [
+        424
+      ]
+    },
+    {
+      "url_sha256": "a7c50f1ac87dee5a676922ca9684ecd672f2b429f2900dc18d2cdcf03e9dbf64",
+      "record_sha256": "03c2ce9ef468a05bfc7f528251b75ee165f9194552609787c8286c00d00a6bd2",
+      "old_positions": [
+        180
+      ],
+      "current_positions": [
+        109,
+        110
+      ]
+    },
+    {
+      "url_sha256": "ba49089924efb9a556ce221aabc08c5740df1234776e19d9f4ae7263545cd352",
+      "record_sha256": "b86aa5d83085b2e622c6f6148cdb3c07dc66ea3a47c1de196c04de33d569ecfb",
+      "old_positions": [
+        662,
+        696
+      ],
+      "current_positions": [
+        426
+      ]
+    },
+    {
+      "url_sha256": "be56d8f76fe7220353775488a07d949d6507cb0393e7119795f1417dfe29f3cf",
+      "record_sha256": "8773b801d4e5f995bb4cb76a42e4282640496ba2c1422af2cc39a1a829a17050",
+      "old_positions": [
+        555,
+        599
+      ],
+      "current_positions": [
+        359
+      ]
+    },
+    {
+      "url_sha256": "df4a7bc54a04500c62cfb571a3b95ed70f80707026891c3a7bd0c7eec2713bf2",
+      "record_sha256": "694647dbe0e4057cfd0be85c44319d72c1b3eb98ef28753f705658079d537499",
+      "old_positions": [
+        393,
+        394
+      ],
+      "current_positions": [
+        263
+      ]
+    },
+    {
+      "url_sha256": "eac618d201a26c8437fcc766126db77d19f618d1b9b0a1f5d4ef9cc35ca613ef",
+      "record_sha256": "a14c9558553bbecb875365f58b53c66f95409e59360ec37aecb39a732a2e2de1",
+      "old_positions": [
+        553,
+        597
+      ],
+      "current_positions": [
+        357
+      ]
+    },
+    {
+      "url_sha256": "f314afbb1cbffc62ddb8c66cfcdfc9f4bf9a5e382c75c07840c46cf432791701",
+      "record_sha256": "a58d8e3091c29f994406ecf18a985629693f9a6de579abcfb3c2152c66d56fc3",
+      "old_positions": [
+        167,
+        168
+      ],
+      "current_positions": [
+        99
+      ]
+    },
+    {
+      "url_sha256": "f947fad2cd45f255ff0b09eb24b602702766b26873843d2585ca9f59d024c8e6",
+      "record_sha256": "3ea1ddaed32adcc00b852aa4a51bb0647b49a7d114f7291709ccea8b22a3718f",
+      "old_positions": [
+        651,
+        659
+      ],
+      "current_positions": [
+        418
+      ]
+    },
+    {
+      "url_sha256": "fd47978b37ad69740dbde58b2c8e53fc05e4ffc6fec651380007237a096abf40",
+      "record_sha256": "f881d54374d92c337c1091909e06805a9554b89064942961d7e3a9a2d0af19df",
+      "old_positions": [
+        580,
+        603
+      ],
+      "current_positions": [
+        375
+      ]
+    }
+  ],
+  "publisher_player_followup": {
+    "playlist_sha256": "f76355dd1845727075cec37778435f39478708ea672481d9c1668e6e50c731cf",
+    "measurement_run": 48963660014,
+    "match": "Exact HTTPS transport URL after removing only the local playlist fragment. Stored records unchanged.",
+    "rows": [
+      {
+        "position": 996,
+        "name": "ILKE TV",
+        "record_sha256": "6aaa85931f1c2f179e4f083aefd35eaa86f0c9ae5754ceffc2b6f753194287f1",
+        "publisher_page": "https://ilketv.com.tr/canli-yayin/",
+        "page_sha256": "c0f3ce34a67c7352c2db63ab1eae893a89e6936a94628032c09944b80b7d287b",
+        "player_page": "https://stream.ilketv.com.tr/frame-md.html",
+        "player_sha256": "08224ca120d5f65016afb8bcdf97decbef9e784cd34bd81373bc54622c016227",
+        "source_field": "source passed to hls.loadSource and video.src",
+        "transport_url_sha256": "7a9a514c7b93bf56a0223dfdcf289822429772e1b47eb12a06e40508a134bfa7"
+      },
+      {
+        "position": 1160,
+        "name": "LALEGUL TV",
+        "record_sha256": "731ec887442e0c0605291b73de0f34a1748d157949320f72969b3e619abb77d0",
+        "publisher_page": "https://lalegultv.com.tr/canli-tv",
+        "page_sha256": "1fb2ce98ca0f1efd3e8e893f117453f5f7a76df1bd9ed96ca905608956331344",
+        "source_field": "video/source src",
+        "transport_url_sha256": "f17b2e9ac22cf674269f662bc299f8d762bcb559e5b6e3d5001692e37ff79139"
+      }
+    ],
+    "distribution_rights_verified": false,
+    "primary_selected": false
   }
 }
