@@ -28,7 +28,8 @@ from v2.stage2_subtitle_rendition import observe_rendition
 
 TASKS = ("B01","B03","B04","B05","B06","B07","B10","B11","B19","B24",
          "B25","B26","B27","B28","B29","B30")
-PIN = "68fcad6bdcde53fffb25de32cefbecb7758986dfd3fd866b9928084012ba5d92"
+# Owner-authorized PR #852 output, recorded in #853 manifest.
+PIN = "d46e7a14d2af0c06759c6bdb95d8bb28b870f2ab08d22a05beb9b50fe8452cc7"
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
