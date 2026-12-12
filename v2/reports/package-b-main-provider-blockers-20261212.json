@@ -1,0 +1,44 @@
+{
+  "main": "a84c16bebc4a25add7acba12022735eff41ca77a",
+  "github_run": 48905178511,
+  "artifact": 16585482157,
+  "zip_sha256": "3b83ebca9f7df6ca7176a1afa3a024a1dd3abc06f3a1c760ba6cb969c98cea69",
+  "scope": "FIXED_METADATA_ONLY",
+  "providers": {
+    "gitea": [
+      "READ_ERROR",
+      "METADATA_IDENTITY_OK"
+    ],
+    "forgejo": [
+      "APPROVED_INSTANCE_PENDING",
+      "METADATA_IDENTITY_OK"
+    ],
+    "notabug": [
+      "READ_OR_DECODE_ERROR",
+      "UNVERIFIED_OSError"
+    ],
+    "sourcehut": [
+      "READ_OR_DECODE_ERROR",
+      "UNVERIFIED_OSError"
+    ],
+    "hugging-face": [
+      "READ_OR_DECODE_ERROR",
+      "UNVERIFIED_OSError"
+    ],
+    "gitlab-pages": [
+      "READ_OR_DECODE_ERROR",
+      "PUBLIC_PAGE_OBSERVED"
+    ],
+    "searxng": [
+      "APPROVED_INSTANCE_PENDING",
+      "PUBLIC_INSTANCE_DIRECTORY_OBSERVED"
+    ]
+  },
+  "provider_column_order": [
+    "configured_access_status",
+    "public_diagnostic_status"
+  ],
+  "full_api_access_accepted": false,
+  "discovery_ran": false,
+  "publication_authorized": false
+}
