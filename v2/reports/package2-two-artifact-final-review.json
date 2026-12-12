@@ -1,0 +1,42 @@
+{
+  "status": "PARTIAL_THREE_ARTIFACT_COMPARISON",
+  "artifacts": [
+    {
+      "id": 16576441502,
+      "sha256": "3f1e1820b8e8566d1c68d0685e7ca248ca8d047520e5a0f66d87cfe73f117a7b"
+    },
+    {
+      "id": 16611187128,
+      "sha256": "f015421241677d3ad498606e6596e6263bc1676f9818813e6df7c386df85ded8"
+    },
+    {
+      "id": 16614047346,
+      "sha256": "0e88dc2545278bec90f8a7e89b6cf908e13953cb8d3bae9fe80d55a48f270c47"
+    }
+  ],
+  "working_both_records": 937,
+  "working_both_urls": 470,
+  "working_both_current_full_sample_records": 0,
+  "working_both_verified_identity_records": 0,
+  "catalogue_only_logo_candidates": 52,
+  "physical_logo_updates": 0,
+  "primary_selection_verified": false,
+  "production_accepted": false,
+  "playlist_modified": false,
+  "new_scan": false,
+  "locks_preserved": true,
+  "common_record_keys": 1833,
+  "ambiguous_common_keys": 27,
+  "unambiguous_common_records": 1806,
+  "retry": {
+    "retry_records": 956,
+    "working_both_retry_decisions": {
+      "AV_UNCONFIRMED": 252,
+      "MEASURED_CANDIDATE": 454,
+      "INSUFFICIENT_QUALITY_EVIDENCE": 77,
+      "DEFECT_OBSERVED": 103
+    },
+    "measured_candidate_urls": 212,
+    "measured_candidate_verified_identities": 0
+  }
+}
