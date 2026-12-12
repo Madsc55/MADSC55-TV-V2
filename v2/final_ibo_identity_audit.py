@@ -119,3 +119,75 @@ def reconcile_scope(raw, expected_sha256):
         "device_verified": False,
         "publication_allowed": False,
     }
+
+
+def reviewed_alternative_ids(raw, expected_sha256, reviews):
+    """Plan IBO-only IDs for independently reviewed active Turkish feed groups.
+
+    No mutation, EPG mapping, or device acceptance. Same-feed copies retain a
+    common ID; any unreviewed occurrence, including foreign records, blocks
+    the group. Primary selection must come from reviewed evidence, not order.
+    """
+    import re
+    from v2.active_target_tv_audit import ACTIVE, select
+    from v2.mpts_program_evidence import record_program
+    if sha(raw) != expected_sha256:
+        raise ValueError("Current playlist SHA-256 required")
+    records = split_records(raw)[1]
+    selected, _ = select(raw, owner_category_review=True)
+    active = {r["position"]: r for r in selected if r["category"] in ACTIVE}
+    by_id = defaultdict(list)
+    for position, record in enumerate(records, 1):
+        try:
+            attrs, _, findings = record_fields(record)
+            for value in attrs.get(b"tvg-id", []):
+                by_id[value.decode("utf-8").strip().casefold()].append(position)
+        except (ValueError, UnicodeError):
+            raise ValueError("Unparseable identity inventory")
+    used = set(by_id)
+    plans = []
+    seen = set()
+    for review in reviews:
+        ident = review.get("primary_tvg_id")
+        if not isinstance(ident, str) or not re.fullmatch(r"[A-Za-z0-9._-]{1,160}", ident):
+            raise ValueError("Invalid primary ID")
+        folded = ident.casefold()
+        if folded in seen:
+            raise ValueError("Repeated identity review")
+        seen.add(folded)
+        positions = by_id.get(folded, [])
+        claims = review.get("occurrences", [])
+        if (len(positions) < 2 or not isinstance(claims, list)
+                or len(claims) != len(positions)
+                or sorted(c.get("position", -1) for c in claims) != sorted(positions)):
+            raise ValueError("Incomplete identity review")
+        feeds = defaultdict(list)
+        for claim in claims:
+            pos = claim["position"]
+            row = active.get(pos)
+            if (not row or claim.get("record_sha256") != row["record_sha256"]
+                    or claim.get("publisher_identity_verified") is not True
+                    or claim.get("target_origin_verified") is not True
+                    or claim.get("channel_identity") != review.get("channel_identity")
+                    or not isinstance(review.get("channel_identity"), str)
+                    or not review["channel_identity"]):
+                raise ValueError("Unverified or protected identity occurrence")
+            if record_program(records[pos-1]) is not None or b"#EXTVLCOPT:program" in records[pos-1]:
+                raise ValueError("Program-specific identity requires separate review")
+            feeds[sha(normalized_url(row["url"]).encode("utf-8"))].append(pos)
+        primary = review.get("primary_url_sha256")
+        if primary not in feeds or len(feeds) < 2 or review.get("primary_verified") is not True:
+            raise ValueError("Independent primary selection required")
+        alternatives = []
+        for n, digest in enumerate(sorted(set(feeds)-{primary}), 2):
+            proposed = ident + "-alt" + str(n)
+            if proposed.casefold() in used:
+                raise ValueError("Alternative ID already reserved")
+            used.add(proposed.casefold())
+            alternatives.append({"tvg_id": proposed, "positions": feeds[digest],
+                                 "normalized_url_sha256": digest})
+        plans.append({"primary_tvg_id": ident, "primary_positions": feeds[primary],
+                      "alternatives": alternatives})
+    return {"playlist_sha256": expected_sha256, "plans": plans,
+            "playlist_modified": False, "publication_allowed": False,
+            "device_verified": False, "epg_enabled": False, "xmltv_enabled": False}

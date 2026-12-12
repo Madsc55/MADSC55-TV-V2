@@ -284,3 +284,31 @@ class ProductionWiringTests(unittest.TestCase):
         self.assertIsNone(configured_subtitle_classifier({}))
         with self.assertRaises(ValueError):
             configured_subtitle_classifier({"V2_SUBTITLE_MODEL_PATH":"/fixture"})
+
+
+class WaveOneProgramPreflightTests(unittest.TestCase):
+    def test_selected_capture_binding_and_fail_closed(self):
+        from v2.mpts_program_evidence import prepare_verified_program_measurements
+        samples = [b"first fixture", b"second fixture"]
+        digests = [checksum(x) for x in samples]
+        def observe(data, number, *args, **kwargs):
+            return dict(status="PROGRAM_OBSERVED", program_number=number,
+                        sample_sha256=checksum(data), program_sample_sha256=checksum(data+b"program"),
+                        publication_authorized=False)
+        with patch("v2.mpts_program_evidence.observe_program", side_effect=observe):
+            result = prepare_verified_program_measurements(URL, samples, 101, None, None,
+                                                            expected_sample_hashes=digests)
+            self.assertEqual(result["program_key"], program_key(URL,101))
+            self.assertFalse(result["publication_authorized"])
+            with self.assertRaises(ValueError):
+                prepare_verified_program_measurements(URL, samples, 101, None, None,
+                                                       expected_sample_hashes=digests[::-1])
+
+    def test_archive_preflight_rejects_unreviewed_ciphertext_before_transaction(self):
+        from v2.mpts_program_evidence import prepare_authenticated_program_archive
+        with patch("v2.package_a_transaction.prepare_transaction") as tx:
+            with self.assertRaisesRegex(ValueError, "Archive digest mismatch"):
+                prepare_authenticated_program_archive(b"", {"action":"program_archive"}, {},
+                    {"deleted":b"fixture","dedup":b"fixture"}, SECRET,
+                    expected_archive_hashes={"deleted":"0"*64,"dedup":"0"*64}, locked_inventory=None)
+            tx.assert_not_called()
