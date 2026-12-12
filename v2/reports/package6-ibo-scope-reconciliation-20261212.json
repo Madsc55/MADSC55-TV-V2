@@ -1,0 +1,1096 @@
+{
+  "playlist_sha256": "f76355dd1845727075cec37778435f39478708ea672481d9c1668e6e50c731cf",
+  "records": 18157,
+  "full_list_any_category_groups": 75,
+  "full_list_cross_category_groups": 54,
+  "selected_groups_including_backups": 66,
+  "selected_active_only_groups": 34,
+  "shared_between_cross_category_and_selected": 48,
+  "cross_category_only_groups": 6,
+  "selected_not_cross_category_groups": 18,
+  "category_count_preview": {
+    "playlist_sha256": "f76355dd1845727075cec37778435f39478708ea672481d9c1668e6e50c731cf",
+    "total_file_records": 18157,
+    "candidates": [
+      {
+        "category": "🌍 BELGESEL",
+        "current_label": "🌍 BELGESEL (10)",
+        "proposed_label": "🌍 BELGESEL (5)",
+        "declared": 10,
+        "file_records": 5
+      },
+      {
+        "category": "🕌 DİNİ",
+        "current_label": "🕌 DİNİ (22)",
+        "proposed_label": "🕌 DİNİ (15)",
+        "declared": 22,
+        "file_records": 15
+      },
+      {
+        "category": "⭐ FAVORİLER",
+        "current_label": "⭐ FAVORİLER (65)",
+        "proposed_label": "⭐ FAVORİLER (39)",
+        "declared": 65,
+        "file_records": 39
+      },
+      {
+        "category": "⭐ FAVORİLER 1",
+        "current_label": "⭐ FAVORİLER 1 (60)",
+        "proposed_label": "⭐ FAVORİLER 1 (38)",
+        "declared": 60,
+        "file_records": 38
+      },
+      {
+        "category": "📺 HABER",
+        "current_label": "📺 HABER (83)",
+        "proposed_label": "📺 HABER (51)",
+        "declared": 83,
+        "file_records": 51
+      },
+      {
+        "category": "🎧 MÜZİK",
+        "current_label": "🎧 MÜZİK (38)",
+        "proposed_label": "🎧 MÜZİK (30)",
+        "declared": 38,
+        "file_records": 30
+      },
+      {
+        "category": "🎬 SİNEMA",
+        "current_label": "🎬 SİNEMA (5)",
+        "proposed_label": "🎬 SİNEMA (3)",
+        "declared": 5,
+        "file_records": 3
+      },
+      {
+        "category": "⚽️ SPOR",
+        "current_label": "⚽️ SPOR (23)",
+        "proposed_label": "⚽️ SPOR (15)",
+        "declared": 23,
+        "file_records": 15
+      },
+      {
+        "category": "🇹🇷 ULUSAL-HEPSİ",
+        "current_label": "🇹🇷 ULUSAL-HEPSİ (390)",
+        "proposed_label": "🇹🇷 ULUSAL-HEPSİ (254)",
+        "declared": 390,
+        "file_records": 254
+      },
+      {
+        "category": "📍 YEREL",
+        "current_label": "📍 YEREL (72)",
+        "proposed_label": "📍 YEREL (45)",
+        "declared": 72,
+        "file_records": 45
+      },
+      {
+        "category": "🧸 ÇOCUK",
+        "current_label": "🧸 ÇOCUK (22)",
+        "proposed_label": "🧸 ÇOCUK (17)",
+        "declared": 22,
+        "file_records": 17
+      }
+    ],
+    "blocked": [],
+    "existing_format_findings": 2,
+    "playlist_modified": false,
+    "device_verified": false,
+    "publication_authorized": false
+  },
+  "groups": [
+    {
+      "tvg_id_sha256": "05b1fed75bcc31a10d5e50572dcff276fe7fbffb445078c944db01d7b48ec796",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": true,
+      "active_positions": [
+        229,
+        230,
+        231,
+        432,
+        433,
+        434
+      ],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "0d610adea2815349d429761dca665f0c48c6f1372bd3600f97f03ebe16db840f",
+      "full_list_any_category": true,
+      "full_list_cross_category": false,
+      "selected_including_backups": true,
+      "selected_active_only": false,
+      "active_positions": [],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "10b111becccf9761f6c07f5441e2e1e9baeac93d5e0cb0021a8291a474609bb0",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": true,
+      "active_positions": [
+        36,
+        37,
+        113,
+        114,
+        115,
+        116,
+        117,
+        343,
+        344,
+        345,
+        346,
+        347
+      ],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "1b08eb31fc5c693753a3ecdb55c7dd8d724e7b867e5076a04e0d0e703066797d",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": true,
+      "active_positions": [
+        31,
+        32,
+        64,
+        92,
+        93,
+        94,
+        95,
+        387,
+        388,
+        389,
+        390
+      ],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "1c696011df804670be0650e5229e28434f95ec14d72d3edfb5451ed1acebc6fa",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": true,
+      "active_positions": [
+        3,
+        42,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102
+      ],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "1c6d07ce79cfb174e70fa70ecd852f50f0c3dabe2c1be2406e6358d80c567636",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": true,
+      "active_positions": [
+        22,
+        23,
+        55,
+        164,
+        165,
+        166,
+        167,
+        361,
+        362,
+        363,
+        364
+      ],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "22b582ec650469d7bdfbe1218cc56205e56913fdeb2c78ea820075c3073a1166",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": true,
+      "active_positions": [
+        25,
+        26,
+        57,
+        84,
+        85,
+        337,
+        338
+      ],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "22c0d9f5dc3f46103fb3b227c31370b50ece83071935a325e2eb8b5a61c37415",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": true,
+      "active_positions": [
+        285,
+        286,
+        399,
+        400,
+        401
+      ],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "230bd52ca3ceb94aa47af535e9b8ef4e4b32a0764f75c592a1b937caf0e41ee6",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": true,
+      "active_positions": [
+        24,
+        56,
+        279,
+        280,
+        282,
+        370,
+        371,
+        372
+      ],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "24aa847d9a7644ccb208b5d4bae60deed3c7653ac8f6509c18d79fef27fee4a7",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": true,
+      "active_positions": [
+        214,
+        215,
+        409,
+        410
+      ],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "258af9ff5c7c1aebe434a6a14adc8e248991f34a3b8615fe8dcc9072100794d8",
+      "full_list_any_category": true,
+      "full_list_cross_category": false,
+      "selected_including_backups": true,
+      "selected_active_only": false,
+      "active_positions": [],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "278f2bb82e76a456d540519c5bd0f9a185a7a425d84583be25a8a937f4192630",
+      "full_list_any_category": true,
+      "full_list_cross_category": false,
+      "selected_including_backups": true,
+      "selected_active_only": false,
+      "active_positions": [],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "38350f9e9ae177900ab900eee24705e35654ddd1b28e65ea96c937f15a5fd6a5",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": true,
+      "active_positions": [
+        5,
+        221,
+        222
+      ],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "3c43bfd5359b235783ac8762557fe437452845799d9d452b46915973e912ba0a",
+      "full_list_any_category": true,
+      "full_list_cross_category": false,
+      "selected_including_backups": true,
+      "selected_active_only": false,
+      "active_positions": [],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "3d4c7fdcbce0d62241cbb62ed9b3acc83b88f5aecfc3814fa09e4611a8c9cda8",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": true,
+      "active_positions": [
+        253,
+        254,
+        255,
+        510,
+        511,
+        512
+      ],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "3ff8f84b3ce9a755a3dedb5450902962000e52c9b6f1ef983a44e4561791d533",
+      "full_list_any_category": true,
+      "full_list_cross_category": false,
+      "selected_including_backups": false,
+      "selected_active_only": false,
+      "active_positions": [],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "43fd5d4747be04453d51a1a250f52f4e24cd01c6d3fa1aad28ec07543c881b83",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": false,
+      "selected_active_only": false,
+      "active_positions": [],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "48648c647cd0f961ce9261d598f989679f9399346bec187a9e02eecdecb39816",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": true,
+      "active_positions": [
+        244,
+        245,
+        246,
+        439,
+        440,
+        441
+      ],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "4baf3c44b7869490473a85f5504b66946a8ea0d73cd9e85c8c23a501cd06a688",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": true,
+      "active_positions": [
+        27,
+        28,
+        58,
+        80,
+        81,
+        82,
+        83
+      ],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "5401246192e0cd5803c31832a81781995b0f44a089c53489ef3c00a522a7250b",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": false,
+      "selected_active_only": false,
+      "active_positions": [],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "5826cbd72f297f6d0380ec7ab0117f3c0924b7350ba128c45142e0d738eede8d",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": true,
+      "active_positions": [
+        4,
+        43,
+        187,
+        188,
+        189,
+        190,
+        191,
+        192,
+        193,
+        194,
+        195
+      ],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "5c126249eed831a983a61573f31e562fb592d3d427f390e1ab4acaee05c7d8af",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": true,
+      "active_positions": [
+        7,
+        46,
+        318,
+        322
+      ],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "61838f1bde7df3f4cef07c5f8b3721347afd4f411232d1b351755842dd9647ae",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": false,
+      "selected_active_only": false,
+      "active_positions": [
+        269,
+        488
+      ],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "64ea77297ad03aa54cd2a5af1b66f5b6e3d69ea7a8c9da92fcb891cc5b3cb874",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": false,
+      "selected_active_only": false,
+      "active_positions": [],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "6505018e628e94fcd85877ac636382ed136d7e5eebd51a84f833d114300e14b9",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": false,
+      "active_positions": [],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "664662db823f2af5947c27f0ec02c0e84724f53b8805106ee787a5b8479f30fd",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": true,
+      "active_positions": [
+        1,
+        40,
+        78,
+        289,
+        290,
+        291,
+        293
+      ],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "66c19b0e888af45a3fd203a6dbc05cc91064e757c089375585227877c9e59523",
+      "full_list_any_category": true,
+      "full_list_cross_category": false,
+      "selected_including_backups": true,
+      "selected_active_only": false,
+      "active_positions": [],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "68d1bf5ebb2ae4c6e1a5a19520b246c4ae28ed1f79df0acc9d307989b55b36a2",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": false,
+      "active_positions": [],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "6c4c75f595038fb4af276b58e4d96db8b7575c137ce537ba3a8cc8d94608c6ae",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": true,
+      "active_positions": [
+        11,
+        12,
+        48,
+        109,
+        110,
+        111,
+        112
+      ],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "6d26fb39b97428c060ed0f00f45fdd2dc7219f521df9298c43d9b4b3b2c0fec7",
+      "full_list_any_category": true,
+      "full_list_cross_category": false,
+      "selected_including_backups": true,
+      "selected_active_only": false,
+      "active_positions": [],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "700e1e17774ea277b39176a242c21cfb549faf8be3719af1db6ba2784afa5d53",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": true,
+      "active_positions": [
+        38,
+        72,
+        275,
+        276,
+        277,
+        278
+      ],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "701ca4ed9c721ee00bfc8ca642bbc76d5cb910b6a9399da3ff4ae4eab9daf7cd",
+      "full_list_any_category": true,
+      "full_list_cross_category": false,
+      "selected_including_backups": true,
+      "selected_active_only": false,
+      "active_positions": [],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "738a1c8c31ee85799d0caec7637b244dcfd1fab6be338932c742b9f6cbc63033",
+      "full_list_any_category": true,
+      "full_list_cross_category": false,
+      "selected_including_backups": true,
+      "selected_active_only": false,
+      "active_positions": [],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "75d93dbee6612095e770f8637eb239773d8808839f30ce883315bcf7f17e9f30",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": false,
+      "active_positions": [],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "7c096050a761f8ae48a877876c73c8b70e7c573ddd8955c52cfbdca7e9ddbbfe",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": false,
+      "selected_active_only": false,
+      "active_positions": [
+        171,
+        465
+      ],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "85a526430ede10af47ad09bb7fea23933daed99c65597097358268bb79623c81",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": true,
+      "active_positions": [
+        15,
+        16,
+        52,
+        223,
+        224,
+        225,
+        367,
+        368,
+        369
+      ],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "85ef705d2a77773cdaf488f4a82659413fa3b1346580d35bfa1518f4465fe3b4",
+      "full_list_any_category": true,
+      "full_list_cross_category": false,
+      "selected_including_backups": true,
+      "selected_active_only": false,
+      "active_positions": [],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "87c89969b07ff2b16b12400e8ea3822302fb10e169392797aefc60e1ad249762",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": false,
+      "active_positions": [
+        204,
+        506
+      ],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "8a398c5a915657fb7b90403fa9b37a3106ed9a545830deb2e8cc5dbbd1eadf23",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": false,
+      "active_positions": [
+        6,
+        45,
+        174
+      ],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "8a8f020377469c7b23c77c6b86dec365aceb766a96f3f9b1a7cf4d69e2dfbe93",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": true,
+      "active_positions": [
+        132,
+        133,
+        134,
+        424,
+        425,
+        426
+      ],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "8a91b952e8928460ad9b7a3eb799ab112d00535542d1f790b3635883b67bac4d",
+      "full_list_any_category": true,
+      "full_list_cross_category": false,
+      "selected_including_backups": true,
+      "selected_active_only": false,
+      "active_positions": [],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "8eef87b00d9929a31625a3fe0f946c69ce690ff60b8b4116e37698950b5d0067",
+      "full_list_any_category": true,
+      "full_list_cross_category": false,
+      "selected_including_backups": true,
+      "selected_active_only": false,
+      "active_positions": [],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "924a3a94d8ae32004dcdbf311e4aa60b855d0f533646ff203efc15ac768894a7",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": true,
+      "active_positions": [
+        14,
+        51,
+        328,
+        329,
+        378,
+        379
+      ],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "95b43ab1b4a3f01ed29a2b97bae4d8bc8638d319410817cbdc541b603b0c4cea",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": false,
+      "active_positions": [
+        10,
+        324,
+        377
+      ],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "96e44758cc5f968ae97d48996d784e3ac858ff825b6795561e78920f1e71766f",
+      "full_list_any_category": true,
+      "full_list_cross_category": false,
+      "selected_including_backups": true,
+      "selected_active_only": false,
+      "active_positions": [],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "99913f5bce3a21e963cd05aef76f800298dc8fb7c87b70ee5315913dc4e76a54",
+      "full_list_any_category": true,
+      "full_list_cross_category": false,
+      "selected_including_backups": true,
+      "selected_active_only": false,
+      "active_positions": [],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "9bb5019675e4a891e6075a13b9912d22b232afd5ccae9ea4f08b6d4dd6318da2",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": false,
+      "selected_active_only": false,
+      "active_positions": [],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "9c77e9b370cd78276725d841fd4cd2ba6a4722eece9f6091e0cfbd6596cf063a",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": false,
+      "active_positions": [],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "a4817d41c17533318cac25aec1e9cec55df56fa51f384e40f00bfc89d4e080dc",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": false,
+      "active_positions": [
+        67,
+        146,
+        349
+      ],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "a593ef372253b32bde975def1562e030e5bb5bcaa0dd69f41f06b1f33c30f949",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": false,
+      "active_positions": [
+        79,
+        336
+      ],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "adc44ad3a4ecef3ea9759603a4f8a83bf94e3e1605764aa9719e15bb8ff39e46",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": true,
+      "active_positions": [
+        126,
+        127,
+        128,
+        500,
+        501,
+        502
+      ],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "afb030844203c9f73ef0c7b6e4a028faa940c13ee2040823bd092776354b8773",
+      "full_list_any_category": true,
+      "full_list_cross_category": false,
+      "selected_including_backups": true,
+      "selected_active_only": false,
+      "active_positions": [],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "b181ccf2176de9b6c19b3e0ecfd327b532d02d43bc21e78c594e25f8db6a6f1f",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": true,
+      "active_positions": [
+        307,
+        308,
+        309,
+        449,
+        450,
+        451
+      ],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "b4a94cb8bb20d221668eed873957db57ce6c817292daf98720b4f41554522a3c",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": true,
+      "active_positions": [
+        20,
+        21,
+        54,
+        157,
+        158,
+        159,
+        160,
+        161,
+        356,
+        357,
+        358,
+        359,
+        360,
+        383
+      ],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "b8cd0a497c5ef5b6f098ad120c9fea707778de6a186113f426d1af9118ca375a",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": true,
+      "active_positions": [
+        216,
+        217,
+        218,
+        219,
+        412,
+        413,
+        414,
+        415
+      ],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "c15466e730f2eba3b26b5a2980562395993bf448b4a9a89051a67ec88e7379af",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": false,
+      "active_positions": [
+        323,
+        491
+      ],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "c163d14539dcfb1710406240bafe54429e502d5043ab8ea6fafe273950c993bf",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": true,
+      "active_positions": [
+        8,
+        9,
+        47,
+        319,
+        320,
+        321
+      ],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "c260c3bbf884e315f715f00bc052c8f78f1e00fc5c961d039da3d0766711e596",
+      "full_list_any_category": true,
+      "full_list_cross_category": false,
+      "selected_including_backups": false,
+      "selected_active_only": false,
+      "active_positions": [],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "c6ae1bf5e0019ee26e03cb8f9adf18fb41ca1b2a46322c769ab43ec8d075ee9e",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": false,
+      "active_positions": [
+        200,
+        478
+      ],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "c87e0e88e4cb682bf776e0138d0a1301db088663581a3fdb5c031cc445283356",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": false,
+      "active_positions": [],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "cbf5d9a21029b9fb160f1d2673075dfddf55ef14958423be178a7c5d32107a6c",
+      "full_list_any_category": true,
+      "full_list_cross_category": false,
+      "selected_including_backups": true,
+      "selected_active_only": false,
+      "active_positions": [],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "cec2c326e0bf44295b639ad7809b8e7bebaea0f7c2d6cff1f5858d63f22b797e",
+      "full_list_any_category": true,
+      "full_list_cross_category": false,
+      "selected_including_backups": true,
+      "selected_active_only": false,
+      "active_positions": [],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "e26d15039edb04a78a8475003436fc03f8824cf0fb2b59a9f4a298ef7ce8ce30",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": true,
+      "active_positions": [
+        33,
+        34,
+        65,
+        168,
+        169,
+        170,
+        393,
+        394,
+        395
+      ],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "e4535590a2c8f63a3c5745f18e2ecd9c89d9b573fc844e8460a6e304b733febf",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": true,
+      "active_positions": [
+        265,
+        266,
+        267
+      ],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "e7bb7800b98e45c4a37e96effdc32c3f56c75f2437f0e942acdaccfd0226be31",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": true,
+      "active_positions": [
+        73,
+        311,
+        312,
+        313
+      ],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "ec415e9a31014cabc33427d9db8516c6c26848228735f033db095fe9fe52c56b",
+      "full_list_any_category": true,
+      "full_list_cross_category": false,
+      "selected_including_backups": true,
+      "selected_active_only": false,
+      "active_positions": [],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "ed05cc32d5b7b42ff0e010c6dab645e981e91bd8bed1cf7e8cee489c5d33b4d4",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": true,
+      "active_positions": [
+        30,
+        62,
+        153,
+        154,
+        155,
+        156,
+        352,
+        353,
+        354,
+        355
+      ],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "ee898155f23e39db471f23063de6fff73aaaf06cde561374a0b8ef7e94edfdc3",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": true,
+      "active_positions": [
+        17,
+        18,
+        19,
+        53,
+        301,
+        302,
+        303,
+        304,
+        373,
+        374,
+        375,
+        376,
+        386
+      ],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "f0eab88acf23e27842103370ed4fd13441881e47fe9e004ac4e52864978c55da",
+      "full_list_any_category": true,
+      "full_list_cross_category": false,
+      "selected_including_backups": false,
+      "selected_active_only": false,
+      "active_positions": [],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "f0f39d507a5fd7396db31dc700ddd9216078a7c8618423c758782d3708c9e1db",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": false,
+      "active_positions": [
+        121,
+        458
+      ],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "f40a457fd4fe8c34c9e7312670016de3c02bf6f44504e6231ca70d74f214d750",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": false,
+      "active_positions": [
+        35,
+        66,
+        90,
+        339
+      ],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "f74bd858387ba77b36370a879fc75f9130b7da2b412b9927d76105ad6147184e",
+      "full_list_any_category": true,
+      "full_list_cross_category": false,
+      "selected_including_backups": true,
+      "selected_active_only": false,
+      "active_positions": [],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "f841344ca56f65729f4173413f8d509447655286728c6448596081efa16892b2",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": true,
+      "active_positions": [
+        314,
+        315,
+        316
+      ],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "fbd48cea0b38cc9ed9afe3d2c75cbbf270b91fb514009134fd154a9a01a3d6fe",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": true,
+      "active_positions": [
+        2,
+        41,
+        261,
+        262,
+        263
+      ],
+      "application_allowed": false
+    },
+    {
+      "tvg_id_sha256": "ff8a0a56d72469a14bc25868f75766c7325a786e68d42432ba9e81946b4de66f",
+      "full_list_any_category": true,
+      "full_list_cross_category": true,
+      "selected_including_backups": true,
+      "selected_active_only": true,
+      "active_positions": [
+        296,
+        297,
+        298,
+        417,
+        418,
+        419
+      ],
+      "application_allowed": false
+    }
+  ],
+  "playlist_modified": false,
+  "device_verified": false,
+  "publication_allowed": false,
+  "verified_parts": 22
+}
