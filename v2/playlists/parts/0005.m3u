@@ -94,19 +94,9 @@ https://ciner.daioncdn.net/haberturktv/haberturktv.m3u8?app=c98ab0b0-50cc-495b-b
 https://ensonhaber-live.ercdn.net/haberturk/haberturk.m3u8
 #EXTINF:-1 tvg-id="gil1w2erz9l7imc" tvg-name="HABERTÜRK 2" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/haberturk-tr.png" group-title="📺 HABER (83)",HABERTÜRK 2 1080P FHD
 https://rmtftbjlne.turknet.ercdn.net/bpeytmnqyp/haberturktv/haberturktv_1080p.m3u8
-#EXTINF:-1 tvg-id="gil1w2erz9l7imc" tvg-name="HABERTÜRK 2" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/haberturk-tr.png" group-title="📺 HABER (83)",HABERTÜRK 2 1080P FHD
-https://tv.ensonhaber.com/haberturk/haberturk.m3u8
-#EXTINF:-1 tvg-id="gil1w2erz9l7imc" tvg-name="HABERTÜRK 3" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/haberturk-tr.png" group-title="📺 HABER (83)",HABERTÜRK 3 1080P FHD
-https://tv.ensonhaber.com/haberturk/haberturk_1080p.m3u8
-#EXTINF:-1 tvg-id="gil1w2erz9l7imc" tvg-name="HABERTÜRK 4" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/haberturk-tr.png" group-title="📺 HABER (83)",HABERTÜRK 4 1080P FHD
-https://rmtftbjlne.turknet.ercdn.net/bpeytmnqyp/haberturktv/haberturktv.m3u8
 #EXTINF:-1 tvg-id="TBMMTV.tr@SD" tvg-name="TBMM TV" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/TBMM_TV_logo.svg/960px-TBMM_TV_logo.svg.png" group-title="📺 HABER (83)",TBMM TV 720P HD
 https://meclistv-live.ercdn.net/meclistv/meclistv.m3u8
 #EXTINF:-1 tvg-logo="https://i.ibb.co/Bt6frts/trthaber.png" group-title="📺 HABER (83)",TRT HABER (BACKUP)
 https://tv.ensonhaber.com/trthaber/trthaber.m3u8
 #EXTINF:-1 tvg-id="in3p7jng04mr97m" tvg-name="TRT HABER 4" tvg-logo="https://i.ibb.co/Bt6frts/trthaber.png" group-title="📺 HABER (83)",TRT HABER 4 720P HD
 https://ensonhaber-live.ercdn.net/trthaber/trthaber.m3u8
-#EXTINF:-1 tvg-id="in3p7jng04mr97m" tvg-name="TRT HABER 4" tvg-logo="https://i.ibb.co/Bt6frts/trthaber.png" group-title="📺 HABER (83)",TRT HABER 4 720P HD
-https://tv-trthaber.medya.trt.com.tr/master_720.m3u8
-#EXTINF:-1 tvg-id="in3p7jng04mr97m" tvg-name="TRT HABER" tvg-logo="https://i.ibb.co/Bt6frts/trthaber.png" group-title="📺 HABER (83)",TRT HABER 1440P QHD
-https://tv-trthaber.medya.trt.com.tr/master.m3u8

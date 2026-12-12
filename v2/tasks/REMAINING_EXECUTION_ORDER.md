@@ -1523,6 +1523,11 @@ Paket A kayıt karşılaştırması (RUN 48895172838). Önceki 1.040 başarısı
 İlk iki örnekte görüntü ve ses vermeyip #1321 yedeğine alınan 257 ana kategori kaydından 4’ünde üçüncü koşunun iki örneğinde de görüntü ve ses var: TRT EBA 720P HD (458) ve TRT GENÇ 1440P QHD (459, 460, 656). Kalan 253 kayıtta üç koşuda da görüntü ve ses görülmedi; kalıcı bozukluk sonucu çıkarılmaz. Yayına dönen dört kayıt inceleme adayıdır, otomatik geri eklenmedi. BEYAZ TV 2 yedeği iki örnekte çalıştı, TV8.5 2 yedeği değişken. Bu kanıt #1321 sonrası `765261f9…` playlistin canlı kabulü değildir; Paket A açık, playlist ve arşiv bu PR’da değişmedi.
 
 
+## 12 Aralık 2026 — OWNER Paket 4 (4.1–4.6) gerçek kabul girdi denetimi
+
+MAIN `6896700526752e58906062712fe023422b4dad9b` temelinde salt okunur GitHub ve Drive envanteri incelendi. Paket F artefaktı 16539185965 süresi dolmamış; kayıtlı archive/decision durumu MISSING_OR_UNVERIFIED_INPUT. Bilinen Drive klasöründe altı dosya görüldü; hedefli ad araması DELETED_BROKEN, DEDUP veya yetkili Fernet kasasını tanımlamadı. Bu arama yokluğun kesin kanıtı değildir. 4.1–4.3 ve 4.6 gerçek girdi/bağımsız kopya/anahtar kanıtı bekliyor; 4.4–4.5 yalnız tarihsel kısmi kanıt, güncel kabul açık. Yeni restore veya çevrimdışı test yapılmadı; gerçek arşiv, playlist, yeni kanal, yabancı kanal, EPG, MPTS, madde 36 ve saatlik otomasyon değişmedi. Önceki görev durumları korunur. Kanıt: `v2/reports/owner-package4-input-audit-20261212.json`. Gerçek girdiler ve bağımsız doğrulama sağlanmadan paket kapatılmaz.
+
+
 ## 2026-12-12 — Paket 6 teknik aday
 
 Taban 6896700526752e58906062712fe023422b4dad9b. #693 belirsiz metadata yanlış kimlik çakışması kanıtı engellendi; virgüllü EXTINF ayrıştırma düzeltildi; fiziksel playlist/parts sayım doğrulaması ve üç AV-kanıt bağlı paket için bellekte hazırlama eklendi. Regresyonlar Makefile zincirinde; CI bekliyor. #1320 tekrar edilmedi. Eksik gerçek kimlik kanıtı, fiziksel metadata yazımı, gerçek AV girdileri ve OWNER cihaz testi açık. Playlist, yabancı kanallar, arşivler, MPTS, EPG, Madde 36 ve saatlik tarama kilitli; üretim kabulü yok.
