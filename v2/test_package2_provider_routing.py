@@ -413,3 +413,44 @@ class ProviderRoutingTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 reviewed_source_contract(provider,url,{},env)
 
+
+
+class HuggingFacePaginationTests(unittest.TestCase):
+    def test_scoped_link_continuation_and_terminal_page(self):
+        from v2.package2_provider_routing import paginated_metadata
+        next_url="https://huggingface.co/api/datasets?search=TR+M3U8&limit=50&cursor=fixture"
+        first=[dict(id="public/one",private=False,gated=False),
+               dict(id="private/one",private=True,gated=False)]
+        second=[dict(id="public/two",private=False,gated=False),
+                dict(id="gated/two",private=False,gated=True)]
+        read=Mock(side_effect=[(json.dumps(first).encode(),{"link":f'<{next_url}>; rel="next"'}),
+                               (json.dumps(second).encode(),{})])
+        result=paginated_metadata("hugging-face","TR M3U8",ENV,STATE,cooldowns={},read=read)
+        self.assertTrue(result["pagination_complete"])
+        self.assertEqual([row["id"] for row in result["rows"]],["public/one","public/two"])
+        read.assert_called_with(next_url,{},with_headers=True)
+        self.assertFalse(result["publication_allowed"])
+        self.assertFalse(result["channel_acceptance"])
+
+    def test_unsafe_cursor_and_page_budget_never_accept_partial(self):
+        from v2.package2_provider_routing import paginated_metadata
+        body=b'[{"id":"fixture","private":false,"gated":false}]'
+        for url in ("https://other.invalid/api/datasets?search=TR+M3U8&limit=50&cursor=x",
+                    "https://huggingface.co/api/datasets?search=other&limit=50&cursor=x",
+                    "https://huggingface.co/api/datasets?search=TR+M3U8&limit=50&cursor=x"):
+            read=Mock(return_value=(body,{"link":f'<{url}>; rel="next"'}))
+            result=paginated_metadata("hugging-face","TR M3U8",ENV,STATE,cooldowns={},
+                                      read=read,max_pages=1 if "cursor=x" in url and "search=TR" in url and "huggingface.co" in url else 3)
+            self.assertFalse(result["pagination_complete"])
+            self.assertEqual(result["rows"],[])
+            read.assert_called_once()
+
+    def test_repeated_cursor_rejected(self):
+        from v2.package2_provider_routing import paginated_metadata
+        link='<https://huggingface.co/api/datasets?search=TR+M3U8&limit=50&cursor=x>; rel="next"'
+        read=Mock(side_effect=[(b'[{"id":"a","private":false,"gated":false}]',{"link":link}),
+                               (b'[{"id":"b","private":false,"gated":false}]',{"link":link})])
+        result=paginated_metadata("hugging-face","TR M3U8",ENV,STATE,cooldowns={},read=read)
+        self.assertFalse(result["pagination_complete"])
+        self.assertEqual(result["rows"],[])
+        self.assertEqual(read.call_count,2)
