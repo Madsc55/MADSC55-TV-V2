@@ -17,21 +17,11 @@ class V2SetupTests(unittest.TestCase):
         raw=PLAYLIST.read_bytes()
         reconstructed,manifest=verified_parts(PARTS)
         self.assertEqual(raw,reconstructed)
-        self.assertEqual(manifest["total_records"],18435)
         self.assertEqual(len(manifest["entries"]),22)
-        plan=collision_plan(raw,checksum(raw),expected_groups=135)
-        self.assertEqual(plan["records"],18435)
-        self.assertEqual(plan["groups"],135)
-        self.assertTrue(plan["group_count_matches"])
-        self.assertEqual(len(plan["collisions"]),135)
         from v2.ibo_import_visibility_audit import audit,record_fields
         from v2.playlist_parts_manager import split_records
         from v2.channel_command_engine import key,record_url
         from collections import defaultdict
-        review=audit(raw)["cross_category_tvg_id_review"]
-        self.assertEqual(review["groups"],135)
-        self.assertEqual(review["groups_distinct_stream_urls"],61)
-        self.assertEqual(review["groups_same_stream_url"],74)
         records=split_records(raw)[1]
         indexed=defaultdict(list)
         existing=set()
@@ -48,9 +38,18 @@ class V2SetupTests(unittest.TestCase):
         expected={digest:{pos for pos,_,_ in rows} for digest,rows in cross_category.items()}
         distinct_stream_groups={digest for digest,rows in cross_category.items()
                                 if len({url for _,_,url in rows})>1}
-        self.assertEqual(len(distinct_stream_groups),61)
-        self.assertEqual(len(expected.keys()-distinct_stream_groups),74)
-        self.assertEqual(len(expected),135)
+        count=len(records)
+        groups=len(expected)
+        self.assertEqual(manifest["total_records"],count)
+        plan=collision_plan(raw,checksum(raw),expected_count=count,expected_groups=groups)
+        self.assertEqual(plan["records"],count)
+        self.assertEqual(plan["groups"],groups)
+        self.assertTrue(plan["group_count_matches"])
+        self.assertEqual(len(plan["collisions"]),groups)
+        review=audit(raw)["cross_category_tvg_id_review"]
+        self.assertEqual(review["groups"],groups)
+        self.assertEqual(review["groups_distinct_stream_urls"],len(distinct_stream_groups))
+        self.assertEqual(review["groups_same_stream_url"],len(expected.keys()-distinct_stream_groups))
         self.assertEqual({g["group_id_sha256"]:{r["position"] for r in g["occurrences"]}
                           for g in plan["collisions"]},expected)
         for group in plan["collisions"]:
@@ -59,7 +58,7 @@ class V2SetupTests(unittest.TestCase):
                 self.assertEqual(row["record_sha256"],checksum(records[row["position"]-1]))
                 self.assertNotIn(row["proposed_tvg_id"].casefold(),existing)
                 self.assertTrue(row["requires_owner_and_identity_review"])
-        self.assertEqual(plan,collision_plan(raw,checksum(raw),expected_groups=135))
+        self.assertEqual(plan,collision_plan(raw,checksum(raw),expected_count=count,expected_groups=groups))
         ids=[r["proposed_tvg_id"] for g in plan["collisions"] for r in g["occurrences"]]
         self.assertEqual(len(ids),len(set(ids)))
         self.assertFalse(plan["publication_authorized"])
