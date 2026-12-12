@@ -57,5 +57,71 @@ class PackageOneTests(unittest.TestCase):
             self.assertIsNone(retry_delay(exc, 1))
 
 
+
+class PackageTwoDecisionTests(unittest.TestCase):
+    def row(self, digest, **overrides):
+        row = dict(channel_id="TRT 1", observed_channel_id="TRT 1",
+                   identity_evidence_verified=True, decoded_video=True,
+                   decoded_audio=True, height=1080, width=1920,
+                   video_bitrate=4000000, fps=25, url_sha256=digest * 64,
+                   target_scope_verified=True, quality_flags=[],
+                   two_distinct_full_quality_samples_verified=True,
+                   bitrate_method="video_packet_bytes_per_observed_second",
+                   turkish_audio_verified=True, turkish_subtitle_status="ABSENT_VERIFIED",
+                   publisher_logo_match_verified=True)
+        row.update(overrides)
+        return row
+
+    def test_defects_excluded_and_resolution_bitrate_fps_ranked(self):
+        from v2.stream_quality_decision import decide_package2
+        rows = [self.row("a", fps=50), self.row("b", fps=25),
+                self.row("c", width=1280, height=720, video_bitrate=9000000),
+                self.row("d", width=720, height=576),
+                self.row("e", quality_flags=["BLACK_INTERVAL"]),
+                self.row("f", quality_flags=["FREEZE_INTERVAL"]),
+                self.row("1", quality_flags=["SILENCE_INTERVAL"]),
+                self.row("2", video_bitrate=5000000, fps=25)]
+        result = decide_package2(rows)
+        self.assertEqual([x["url_sha256"] for x in result["decisions"] if x["selected"]], ["2"*64])
+        self.assertEqual([x["status"] for x in result["decisions"][4:7]], ["DEFECT_OBSERVED"]*3)
+        self.assertFalse(result["publication_authorized"])
+        self.assertFalse(result["playlist_modified"])
+        self.assertEqual([x["url_sha256"] for x in decide_package2(rows[:2])["decisions"] if x["selected"]], ["a"*64])
+
+    def test_missing_evidence_never_selected(self):
+        from v2.stream_quality_decision import decide_package2
+        rows = [self.row("a", quality_flags=None), self.row("b", fps=0.02),
+                self.row("c", turkish_audio_verified=False),
+                self.row("d", turkish_subtitle_status="UNVERIFIED"),
+                self.row("e", publisher_logo_match_verified=False),
+                self.row("f", observed_channel_id="TRT 2"),
+                self.row("1", target_scope_verified=False),
+                self.row("2", two_distinct_full_quality_samples_verified=False)]
+        self.assertFalse(any(x["selected"] for x in decide_package2(rows)["decisions"]))
+
+
+    def test_exact_identity_not_display_name_normalization(self):
+        from v2.stream_quality_decision import decide_package2
+        rows = [self.row("a", channel_id="TRT-1", observed_channel_id="TRT 1"),
+                self.row("b", channel_id="TRT-1", observed_channel_id="TRT-1"),
+                self.row("c", channel_id="TRT 1", observed_channel_id="TRT 1")]
+        out = decide_package2(rows)["decisions"]
+        self.assertEqual(out[0]["status"], "IDENTITY_MISMATCH")
+        self.assertIsNone(out[0]["resolution_label"])
+        self.assertEqual([x["url_sha256"] for x in out if x["selected"]], ["b"*64, "c"*64])
+
+    def test_shared_url_and_program_entries_are_not_alternatives(self):
+        from v2.stream_quality_decision import decide_package2
+        rows = [self.row("a"),
+                self.row("a", channel_id="TRT 2", observed_channel_id="TRT 2"),
+                self.row("b", program_number=5),
+                self.row("c", multiprogram=True),
+                self.row("d")]
+        out = decide_package2(rows)["decisions"]
+        self.assertEqual([x["status"] for x in out[:4]],
+                         ["URL_IDENTITY_REVIEW_REQUIRED"]*2 + ["PROGRAM_OUT_OF_SCOPE"]*2)
+        self.assertEqual([x["url_sha256"] for x in out if x["selected"]], ["d"*64])
+
+
 if __name__ == "__main__":
     unittest.main()
