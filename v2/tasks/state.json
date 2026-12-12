@@ -14559,5 +14559,23 @@
     "continuous_playback_verified": false,
     "physical_revision_accepted": false,
     "publication_authorized": false
+  },
+  "package3_primary_provider_evidence_20261212": {
+    "status": "PARTIAL_OFFLINE_VERIFIED",
+    "code_commit": "4cdc4de57f7c06854771e62fd23ed15b769bda37",
+    "offline_related_tests_passed": 51,
+    "primary_failure_separate_from_public_diagnostic": true,
+    "live_provider_acceptance_verified": false,
+    "open": [
+      "gitea",
+      "gitlab-pages",
+      "notabug",
+      "sourcehut",
+      "forgejo-approved-instance",
+      "searxng-approved-instance",
+      "gitlab-snippets-authorized-api"
+    ],
+    "channel_search_ran": false,
+    "publication_authorized": false
   }
 }
