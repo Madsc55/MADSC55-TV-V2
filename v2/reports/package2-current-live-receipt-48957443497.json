@@ -1,0 +1,53 @@
+{
+  "status": "PARTIAL_CURRENT_LIVE_EVIDENCE",
+  "run_id": 48957443497,
+  "artifact_id": 16611187128,
+  "artifact_sha256": "f015421241677d3ad498606e6596e6263bc1676f9818813e6df7c386df85ded8",
+  "audit_main": "df488cefb560134aed279bf7ff65c5f96c5dc856",
+  "playlist_sha256": "f76355dd1845727075cec37778435f39478708ea672481d9c1668e6e50c731cf",
+  "records": 1837,
+  "unique_urls": 1263,
+  "active": {
+    "records": 513,
+    "working_samples": 470,
+    "intermittent": 25,
+    "not_working_in_samples": 18
+  },
+  "backups": {
+    "records": 1324,
+    "working_samples": 537,
+    "intermittent": 15,
+    "not_working_in_samples": 772
+  },
+  "coverage": {
+    "resolution": 1057,
+    "fps": 1057,
+    "packet_bitrate": 340,
+    "turkish_speech_hints": 611,
+    "independent_turkish_subtitles": 0,
+    "broadcaster_identity_verified": 0,
+    "directory_only": 282,
+    "directory_unverified": 1555,
+    "black": 3,
+    "freeze": 18,
+    "silence": 37,
+    "distinct_defect_records": 51,
+    "two_full_quality_samples": 0
+  },
+  "decision_counts": {
+    "defect_observed": 51,
+    "av_unconfirmed": 830,
+    "insufficient_quality_evidence": 956,
+    "measured_candidate": 0
+  },
+  "confirmed_alternative_selection": false,
+  "continuous_playback_verified": false,
+  "production_accepted": false,
+  "publication_authorized": false,
+  "playlist_modified": false,
+  "foreign_archive_scanned": false,
+  "archive_categories_scanned": false,
+  "discovery_enabled": false,
+  "scheduler_enabled": false,
+  "epg_enabled": false
+}
