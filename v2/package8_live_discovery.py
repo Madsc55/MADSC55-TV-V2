@@ -23,6 +23,8 @@ def require_context(env, state):
     if (env.get("GITHUB_EVENT_NAME") != "push" or env.get("GITHUB_REF") != "refs/heads/main"
         or env.get("GITHUB_REPOSITORY") != "Madsc55/MADSC55-TV-V2"
         or env.get("GITHUB_RUN_ATTEMPT") != "1"
+        or env.get("GITHUB_ACTOR") != "Madsc55"
+        or env.get("GITHUB_TRIGGERING_ACTOR") != "Madsc55"
         or plan.get("owner_authorized_package") != 8
         or plan.get("owner_section2_authorized") is not True
         or plan.get("channel_search_enabled") is not True

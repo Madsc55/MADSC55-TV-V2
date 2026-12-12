@@ -29,7 +29,7 @@ def require_owner_context(env, state):
     if (plan.get("owner_section2_authorized") is not True
             or plan.get("owner_authorized_package") != 7
             or plan.get("scheduler_enabled") is not False):
-        raise ValueError("Paket 7 authorization unavailable")
+        raise ValueError("OWNER hold: Paket 7 authorization unavailable")
 
 
 def decode_archive(value):
