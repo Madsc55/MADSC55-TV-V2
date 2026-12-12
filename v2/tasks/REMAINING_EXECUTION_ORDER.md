@@ -1523,6 +1523,11 @@ Paket A kayıt karşılaştırması (RUN 48895172838). Önceki 1.040 başarısı
 İlk iki örnekte görüntü ve ses vermeyip #1321 yedeğine alınan 257 ana kategori kaydından 4’ünde üçüncü koşunun iki örneğinde de görüntü ve ses var: TRT EBA 720P HD (458) ve TRT GENÇ 1440P QHD (459, 460, 656). Kalan 253 kayıtta üç koşuda da görüntü ve ses görülmedi; kalıcı bozukluk sonucu çıkarılmaz. Yayına dönen dört kayıt inceleme adayıdır, otomatik geri eklenmedi. BEYAZ TV 2 yedeği iki örnekte çalıştı, TV8.5 2 yedeği değişken. Bu kanıt #1321 sonrası `765261f9…` playlistin canlı kabulü değildir; Paket A açık, playlist ve arşiv bu PR’da değişmedi.
 
 
+## 12 Aralık 2026 — OWNER Paket 4 (4.1–4.6) gerçek kabul girdi denetimi
+
+MAIN `6896700526752e58906062712fe023422b4dad9b` temelinde salt okunur GitHub ve Drive envanteri incelendi. Paket F artefaktı 16539185965 süresi dolmamış; kayıtlı archive/decision durumu MISSING_OR_UNVERIFIED_INPUT. Bilinen Drive klasöründe altı dosya görüldü; hedefli ad araması DELETED_BROKEN, DEDUP veya yetkili Fernet kasasını tanımlamadı. Bu arama yokluğun kesin kanıtı değildir. 4.1–4.3 ve 4.6 gerçek girdi/bağımsız kopya/anahtar kanıtı bekliyor; 4.4–4.5 yalnız tarihsel kısmi kanıt, güncel kabul açık. Yeni restore veya çevrimdışı test yapılmadı; gerçek arşiv, playlist, yeni kanal, yabancı kanal, EPG, MPTS, madde 36 ve saatlik otomasyon değişmedi. Önceki görev durumları korunur. Kanıt: `v2/reports/owner-package4-input-audit-20261212.json`. Gerçek girdiler ve bağımsız doğrulama sağlanmadan paket kapatılmaz.
+
+
 ## 2026-12-12 — Paket 2 salt okunur karar kuralı (kısmi)
 
 Mevcut MAIN görev defterindeki RUN 48886744473 / 48895172838 karşılaştırması ve üçüncü RUN 48902170317 (#1322) kayıtları esas alındı; ZIP yeniden indirilmedi. Üçüncü koşuda 13 siyah ekran, 23 donma, 56 sessizlik gözlemi (örtüşebilir), 1057 kalite/çözünürlük/FPS ve 326 paket-bitrate ölçümü, 630 Türkçe konuşma ipucu, 314 katalog eşleşmesi ve 1801 doğrulanmamış eşleşme kayıtlı. Bağımsız Türkçe altyazı ve yayıncı/logo kabulü eksik. Yeni decide_package2 kuralı aday seviyesinde kusurları dışlar; açık kapsam, bağımsız kimlik/logo, ses/altyazı durumu, iki temiz örnek ve ölçülen çözünürlük/bitrate/FPS gerektirir. Testler eklendi, çalıştırılmadı. Gerçek kayıt bazlı sıralama ve canlı kabul açık; playlist, yabancı kanallar, EPG, MPTS, arşivler, Madde 36 ve saatlik otomasyon değişmedi.
