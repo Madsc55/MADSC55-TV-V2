@@ -23,10 +23,20 @@ from v2.yedekler_quality_review import get_quality_decoder
 PLAYLIST = "MADSC55_TV_IBO_CALISANLAR_TEST.m3u8"
 BACKUP = key("YEDEKLER")
 
+def configured_rights(env):
+    policy = json.loads((Path(__file__).resolve().parent / "config/package8_discovery_rights.json").read_text())
+    expected = {"schema": 1, "rights_registry_env": "OWNER_APPROVED_DISCOVERY_RIGHTS_JSON",
+                "require_explicit_current_publisher_grant": True,
+                "open_source_catalogue_is_distribution_grant": False,
+                "allow_unverified_distribution": False}
+    if policy != expected:
+        raise ValueError("Unsafe Package 8 distribution policy")
+    return rights_registry(env)
+
 def preflight(root, env):
     require_owner_context(env,json.loads((root/"v2/tasks/state.json").read_text()))
     a,b=archive_inputs(env)
-    return a,b,rights_registry(env)
+    return a,b,configured_rights(env)
 
 def reviewed_rows(raw, index, rights, blocked, exe, model, history, limit, *, review=review_stream):
     records=split_records(raw)[1]

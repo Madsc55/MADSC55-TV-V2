@@ -78,6 +78,13 @@ class Package81Preparation(unittest.TestCase):
                 self.assertFalse(independent_source_review(candidate, {key:grant}, {key:dict(proof, **change)}, now=100))
         self.assertFalse(independent_source_review(candidate, {key:grant}, {key:proof}, now=200))
 
+    def test_package8_config_requires_real_grants(self):
+        from v2.package8_workflow import configured_rights
+        with self.assertRaises(ValueError):
+            configured_rights({})
+        with self.assertRaises(ValueError):
+            configured_rights({"OWNER_APPROVED_DISCOVERY_RIGHTS_JSON": "[]"})
+
     def test_external_configuration_is_not_live_acceptance(self):
         plan = capability_plan()
         for provider in ("gitlab-snippets", "forgejo", "brave-search", "google-custom-search", "youtube"):

@@ -2406,3 +2406,7 @@ Mevcut MAIN salt okunur Package A/B makbuz akışına gerçek şifreli karar gir
 ## 12 Aralık 2026 — Tarihsel karar aktarımı
 
 `v2/decision_memory_migrator.py` tarihsel SHA bağlı tarama ve gözlem girdilerini kayıpsız şifreli saklar, yalnızca mevcut yetkili REJECT kararlarının normalize edilmiş eşlerini deterministik çalışma zamanı şemasına aktarır. Başarısız AV örneği kalıcı ret değildir; olumlu gözlem güncel AV veya dağıtım izni değildir. 28.844 gerçek kayıt için artifact 15228706985 ve güncel şifreli ret defteri/anahtar gereklidir; gerçek aktarım yapılmadı. İzole fixture testi eklendi. EPG/XMLTV, playlist, yabancı kanallar ve arşivler değişmedi.
+
+## 12 Aralık 2026 — Artifact 15228706985 doğrulaması
+
+GitHub ZIP fiziksel olarak indirildi (22035701 bayt); ZIP, before.enc, ibo-scan-progress.enc ve fresh-observations.zip.enc SHA-256 değerleri sabit MAIN referansıyla eşleşti. Kanıt: `v2/reports/artifact-15228706985-verification.json`. İzole çalışma ortamında anahtar bulunmadı; 28.844 satır tarihsel referanstır, gerçek aktarım yapılmadı. Paket 8 mevcut OWNER dağıtım yetkisi defterine fail-closed yapılandırma ile bağlı; açık kaynak katalog lisansı yayın dağıtım izni değildir. Gerçek yetki kayıtları doğrulanmadı, yeni yetki verilmedi. EPG/XMLTV, yabancı kanallar, arşivler, playlist ve otomasyon değişmedi; canlı keşif başlatılmadı.
