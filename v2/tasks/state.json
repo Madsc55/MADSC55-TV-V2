@@ -14689,5 +14689,32 @@
     ],
     "channel_search_ran": false,
     "publication_authorized": false
+  },
+  "package6_ibo_remaining_20261212": {
+    "status": "code_candidate_ci_pending",
+    "base_main_sha": "6896700526752e58906062712fe023422b4dad9b",
+    "regression": "v2/test_package6_ibo_remaining.py",
+    "existing_open_pr": 1320,
+    "targets": [
+      1000,
+      2000,
+      2500
+    ],
+    "playlist_modified": false,
+    "device_verified": false,
+    "production_accepted": false,
+    "real_av_packages_prepared": false,
+    "missing_identity_evidence_open": true,
+    "physical_metadata_applied": false,
+    "ci_verified": false
+  },
+  "package6_exact_main_readback_20261212": {
+    "status": "physical_readback_pass_device_pending",
+    "source_main_sha": "f7993359ca9a792cd3258c3c76572c762d5eb6fc",
+    "receipt": "v2/reports/package6-ibo-readback-20261212.json",
+    "physical_records": 18157,
+    "verified_parts": 22,
+    "device_import_verified": false,
+    "publication_authorized": false
   }
 }
