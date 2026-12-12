@@ -73,3 +73,32 @@ class FinalIdentityAuditTests(unittest.TestCase):
 
 if __name__=="__main__":
     unittest.main()
+
+
+class ReviewedAlternativeTests(unittest.TestCase):
+    def test_primary_preserved_and_reserved_suffixes(self):
+        from v2.final_ibo_identity_audit import reviewed_alternative_ids, sha
+        from v2.playlist_parts_manager import split_records
+        from v2.channel_command_engine import key
+        raw = b"#EXTM3U\n" + b"".join(
+            ('#EXTINF:-1 tvg-id="TRT1.tr" group-title="HABER (3)",TRT 1\nhttps://example.invalid/'+str(i)+'\n').encode()
+            for i in range(3))
+        records = split_records(raw)[1]
+        rows = [dict(position=i, category=key("HABER"), record_sha256=sha(record),
+                     url="https://example.invalid/"+str(i-1)) for i,record in enumerate(records,1)]
+        claims = [dict(position=r["position"],record_sha256=r["record_sha256"],
+                       publisher_identity_verified=True,target_origin_verified=True,
+                       channel_identity="TRT1") for r in rows]
+        review = dict(primary_tvg_id="TRT1.tr",primary_url_sha256=sha(rows[0]["url"].encode()),
+                      primary_verified=True,channel_identity="TRT1",occurrences=claims)
+        with patch("v2.active_target_tv_audit.select",return_value=(rows,{})):
+            result = reviewed_alternative_ids(raw,sha(raw),[review])
+            self.assertEqual(result["plans"][0]["primary_positions"],[1])
+            self.assertEqual([x["tvg_id"] for x in result["plans"][0]["alternatives"]],
+                             ["TRT1.tr-alt2","TRT1.tr-alt3"])
+            self.assertFalse(result["publication_allowed"])
+            with self.assertRaises(ValueError):
+                reviewed_alternative_ids(raw,sha(raw),[dict(review,occurrences=claims[:-1])])
+        with patch("v2.active_target_tv_audit.select",return_value=(rows[:-1],{})):
+            with self.assertRaises(ValueError):
+                reviewed_alternative_ids(raw,sha(raw),[review])

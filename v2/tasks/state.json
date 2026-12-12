@@ -15488,5 +15488,47 @@
     "prior_head": "48dd62f28d83d59e7f64d173be70dd2aa7c33bf0",
     "category_counter_result_sha256": "be21b125a93607864255ddacbb6b91bcdf74c86aa453431822f43d81c9d8272c",
     "manifest": "v2/tasks/OWNER_FULL_COMPLETION_AUTHORIZATION_20261212.json"
+  },
+  "wave1_technical_preparation_20261212": {
+    "schema": 1,
+    "scope": "technical preparation only",
+    "prior_commit": "d5ac4ef905f0127b29c0844ed42b83ae4500b617",
+    "ibo": {
+      "active_turkish_only": true,
+      "primary_identity_preserved": true,
+      "alternative_suffixes": [
+        "-alt2",
+        "-alt3"
+      ],
+      "independent_review_required": true,
+      "physical_changes": 0,
+      "device_verified": false
+    },
+    "mpts": {
+      "revision_bound_measurement_and_archive_preflight": true,
+      "production_publication_accepted": false
+    },
+    "hourly": {
+      "interval_minutes": 60,
+      "preflight_only": true,
+      "scheduler_enabled": false
+    },
+    "decision_memory": {
+      "reference": "v2/reports/decision-memory-20261127-index.json",
+      "run_id": 46060758978,
+      "artifact_id": 15228706985,
+      "artifact_zip_sha256": "ef54521aa1d55079eef9111c521a846113cf9d346ef461448b6defbdd41b8031",
+      "historical_rows": 28844,
+      "current_engine_import_verified": false
+    },
+    "missing": [
+      "authenticated production DELETED_BROKEN and DEDUP inputs",
+      "current decision ledger decryption and integration",
+      "independent identity and device evidence"
+    ],
+    "epg_enabled": false,
+    "xmltv_enabled": false,
+    "foreign_changed": false,
+    "production_accepted": false
   }
 }
