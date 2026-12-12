@@ -2369,3 +2369,7 @@ OWNER kararı: ek fiziksel silme yapılmadan Paket 1 mükerrer denetim kapsamı 
 
 
 1–10 teknik mutabakatı. Paket 2 raporu 27 belirsiz anahtarın eski 52 ve güncel 31 kayıt sırasını ayrı tutuyor. İLKE TV (996) ve LALEGÜL TV (1160) için yayıncının oynatıcısı ile mevcut kaydın HTTPS yayın adresi eşleşti. Bu iki kayıt 52 boş logo adayının dışında. Fiziksel güncelleme yok. 52 aday ve aynı kanalın alternatifleri arasında nihai seçim açık. Paket 3 kayıtlı girişlerin ortak filtre/karar/checkpoint regresyonu, Paket 4 sentetik 28.844 kayıt ve Paket 5 izole OWNER zinciri için mevcut 49 test geçti. Gerçek arşiv girdisiyle mutabakat, fiziksel OWNER işlemi ve dağıtım yetkisi ayrıca açık. Kanıt: v2/reports/package2-two-artifact-final-review.json.
+
+## 12 Aralık 2026 — OWNER Paket 7 teknik kapanış adayı
+
+Taban MAIN `3d2dd0172860f61217cbb58204e1e868bdf499cc` (Paket 1 #1339 dahil). Gerçek checkout üzerinde ana playlist, bayt düzeyinde doğrulanan 22 parçayla aynı: 18.157 kayıt, SHA-256 `f76355dd1845727075cec37778435f39478708ea672481d9c1668e6e50c731cf`. Mevcut izole kesinti/toparlanma ve güvenli sınır testleri yeniden yazılmadan güncel taban üzerinde ilgili 21 test geçti. Taban Production Security Gate 48988246050 PASS; Offline CI 48988246061 ve kaynak kontrolleri 48988246054 ayrı iş akışlarıdır. Bu dalın yeni CI sonucu ve üretim kabulü açık. Playlist, arşivler, yabancı kanallar, EPG, MPTS, Madde 36 ve saatlik otomasyon kilitleri korundu; 1. Bölüm kapanışı veya fiziksel cihaz kabulü yapılmadı.

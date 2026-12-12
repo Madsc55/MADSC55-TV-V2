@@ -14970,5 +14970,25 @@
   ],
   "production_accepted": false,
   "playlist_modified": false
-}
+},
+  "owner_package7_final_20261212": {
+    "base_main": "3d2dd0172860f61217cbb58204e1e868bdf499cc",
+    "status": "TECHNICAL_CLOSURE_CANDIDATE_CI_PENDING",
+    "security_gate_success": 48988246050,
+    "manifest_records": 18157,
+    "manifest_parts": 22,
+    "playlist_sha256": "f76355dd1845727075cec37778435f39478708ea672481d9c1668e6e50c731cf",
+    "test": "v2/test_package7_final_recovery.py",
+    "new_tests_verified": true,
+    "section1_complete": false,
+    "production_accepted": false,
+    "playlist_modified": false,
+    "archives_modified": false,
+    "scheduler_enabled": false,
+    "section2_enabled": false,
+    "base_offline_ci_run": 48988246061,
+    "base_source_receipts_run": 48988246054,
+    "local_related_tests_passed": 21,
+    "playlist_parts_byte_equal": true
+  }
 }
