@@ -2331,3 +2331,9 @@ Taban 6896700526752e58906062712fe023422b4dad9b. #693 belirsiz metadata yanlış 
 
 ### 2026-12-12 — Paket 6: güncel MAIN salt okunur İBO kanıtı
 `f7993359` için 18,157 kayıt ve 22 SHA-256 bağlı parça byte olarak eşleşti; 16 kategori, 11 sayaç etiketi farkı, 0 bozuk kayıt. 1.000, 2.000 ve 2.500 önekleri yapısal olarak doğrulandı; gerçek görüntü/ses ve cihaz içe aktarımı doğrulanmadı. Kanıt: `v2/reports/package6-ibo-readback-20261212.json`. Playlist, arşiv ve OWNER kilitleri değişmedi.
+
+## 12 Aralık 2026 — OWNER Paket 5 (5.1–5.5) izole kabul
+
+Geçici sentetik dosyada kanal ekleme/düzenleme/silme, taşıma/kopyalama, kategori oluşturma/sıralama, gizleme/kaldırma/kayıpsız geri yükleme ve sohbet komutundan SHA bağlı fiziksel öneriye zincir testleri eklendi. Mevcut Offline CI test modülüne dahil edildi. CI henüz doğrulanmadı; gerçek üretim kabulü iddia edilmez. Gerçek playlist, arşiv, yabancı kanallar, EPG, MPTS, Madde 36 ve saatlik otomasyon değişmez. Paket 5 açık; PR/merge yok.
+
+Paket 5 taşıma/kopyalama fixture düzeltmesi: 8d661e2c için GitHub 48916599541 PASS. İzin kuralları değişmedi; izole test sonucu üretim kabulü değildir.

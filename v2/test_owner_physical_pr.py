@@ -1,6 +1,7 @@
 import json
 import tempfile
 import unittest
+from v2.test_owner_package5_isolated_acceptance import Package5IsolatedAcceptance
 from pathlib import Path
 from unittest.mock import Mock, patch
 from v2.owner_physical_pr import build_proposal, verify_payloads, verify_live, git_blob, PLAYLIST, PARTS, AUTH, REPO, LEDGERS, proposed_tree, publish, preflight_proposal
