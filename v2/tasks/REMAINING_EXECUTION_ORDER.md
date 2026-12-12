@@ -1650,3 +1650,9 @@ Kalite yolu arşivlere ek olarak şifreli kalıcı kararları denetler. Dağıt�
 MAIN `7886b601`, RUN 49025223429, artifact 16638831089. İki üretim arşivi, güncel kalıcı karar defteri ve üçünün beklenen SHA-256 girdileri makbuzda eksik. Paket 8 bunları şifreli veri yayımlamadan ayrı ayrı raporlar; özeti yalnız doğrulanmış baytlardan çıkarır. Tarihsel tarama ZIP özeti güncel karar defterinin yerine geçmez.
 
 Ana playlist ve 22 parça birebir doğrulandı. 18.157 kayıt, SHA-256 `be21b125a93607864255ddacbb6b91bcdf74c86aa453431822f43d81c9d8272c`. Nihai İBO kontrolü 1.000, 2.000 ve 2.500 kayıtlık paketleri destekler. Cihazın favori kanıtı tüm playlistteki aynı kimliklerle karşılaştırılır. 60 dakikalık ön kontrol hem arşiv hem cihaz makbuzunun aynı MAIN sürümüne ait olmasını gerektirir. Zamanlama kapalıdır. Drive sürümlü kopyalama ve geri okuma arayüzü ile mevcut S3 arayüzü çevrimdışı sınandı. Fiziksel cihaz, bağımsız bulut geri yüklemesi, üretim girdileri ve #905 nihai kabulü açık.
+
+## 2026-12-13 — Kalıcı OWNER komut kuralları
+
+- OWNER kanal ekleme, silme, taşıma, kopyalama, favorilere alma veya kategori sırası değiştirme emri verdiğinde büyük playlist dosyaları elle düzenlenmez. Yalnız `v2/owner_command_queue.json` sepetine açık emir, güncel playlist SHA-256 ve OWNER onayı yazılır; `python scripts/apply_owner_manifest.py --queue` çalıştırılır. Ana playlist, 22 parça, kategori sayaçları ve yetki makbuzu birlikte doğrulanır; zorunlu CI ve güvenlik kapısı geçmeden yayınlanmaz.
+- Aynı kanalın farklı kategorilerde ve favorilerde (Ulusal-Hepsi, Haber/Spor, Favoriler 1/2 dahil) bulunması mükerrer değildir; bu üyelikler otomatik silinmez. Tek kalan çalışan kanal ve OWNER kayıtları otomatik temizlikten muaftır. Açık OWNER silme/taşıma emri ayrı kapsamdır.
+- EPG/XMLTV ve yabancı kanallar korunur. Bu kayıt politika talimatıdır; otomatik temizlik uygulamasının teknik kabulü ayrıca kanıtlanmalıdır.
