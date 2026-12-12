@@ -247,5 +247,48 @@ class CommonEngineTests(unittest.TestCase):
             self.assertNotIn("schedule",events,path.name)
 
 
+
+    def test_paginated_metadata_and_authenticated_decisions_stay_separate_from_admission(self):
+        from unittest.mock import Mock
+        from v2.package3_common_engine import reviewed_metadata
+        from v2.test_package2_provider_routing import ENV, STATE
+        env = dict(ENV, GITHUB_READ_API_TOKEN="fixture")
+        first = [dict(id=i, private=False, archived=False, disabled=False) for i in range(50)]
+        second = [dict(id=50, private=False, archived=False, disabled=False)]
+        read = Mock(side_effect=[
+            json.dumps(dict(incomplete_results=False, items=first)).encode(),
+            json.dumps(dict(incomplete_results=False, items=second)).encode(),
+        ])
+        metadata = reviewed_metadata("github", "TR M3U8", env, STATE,
+                                     cooldowns={}, read=read, complete_pages=True)
+        self.assertTrue(metadata["pagination_complete"])
+        self.assertEqual(len(metadata["rows"]), 51)
+        self.assertFalse(metadata["publication_allowed"])
+        self.assertFalse(metadata["channel_acceptance"])
+        ledger = Path(self.temp.name) / "common-decisions.enc"
+        decisions = {h: "REJECT" for h in url_hashes("https://example.invalid/rejected")}
+        ledger.write_bytes(encrypt(json.dumps(
+            dict(schema="MADSC55-COMMON-DECISIONS-1", decisions=decisions)).encode(), SECRET))
+        payload = (TEXT + TEXT.replace("/live", "/rejected")
+                   + TEXT.replace("/live", "/existing-main")
+                   + TEXT.replace("/live", "/backup")
+                   + TEXT.replace("/live", "/radio").replace("Türk Fixture", "TRT Radyo")
+                   + TEXT.replace("/live", "/drm").replace("Türk Fixture", "Şifreli TV"))
+        with patch("socket.socket.connect", side_effect=AssertionError("network forbidden")), \
+             patch("socket.getaddrinfo", side_effect=AssertionError("DNS forbidden")):
+            result = self.run_engine(dict(a=lambda _: payload, b=lambda _: payload),
+                                     decisions=load_decisions(ledger, SECRET))
+            self.assertEqual(result["status"], "METADATA_COMPLETE")
+            self.assertEqual([row["url"] for row in result["candidates"]],
+                             ["https://example.invalid/live"])
+            resumed = self.run_engine(dict(a=lambda _: self.fail("unexpected reread"),
+                                           b=lambda _: self.fail("unexpected reread")),
+                                      decisions=load_decisions(ledger, SECRET))
+            self.assertEqual(resumed["candidates"], result["candidates"])
+            self.assertFalse(resumed["publication_allowed"])
+            self.assertFalse(resumed["scheduler_enabled"])
+        self.assertEqual(load_decisions(ledger, SECRET), decisions)
+
+
 if __name__ == "__main__":
     unittest.main()
