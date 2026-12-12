@@ -56,15 +56,35 @@ class Package5IsolatedAcceptance(unittest.TestCase):
         self.assertTrue(url_hashes("https://example.invalid/new") <= exclusion_index(archive, self.secret, all_records=True))
 
     def test_52_move_copy_membership(self):
-        command = '"A" kategorisinin 1. sırasındaki kanalı "YEDEKLER" kategorisinin sonuna kopyala'
+        raw = self.path.read_bytes()
+        forbidden = '"A" kategorisinin 1. sırasındaki kanalı "YEDEKLER" kategorisinin sonuna kopyala'
+        with self.assertRaisesRegex(ValueError, "Copy requires FAVORİLER or ULUSAL-HEPSİ"):
+            proposal(raw, self.spec(forbidden))
+        self.assertEqual(self.path.read_bytes(), raw)
+
+        move = '"B" kategorisinin 1. sırasındaki kanalı "YEDEKLER" kategorisinin başına taşı'
+        with self.assertRaisesRegex(ValueError, "Empty categories are forbidden"):
+            proposal(raw, self.spec(move))
+        self.assertEqual(self.path.read_bytes(), raw)
+
+        original_b = b'#EXTINF:-1 group-title="B (1)",B\nhttps://example.invalid/b\n'
+        kept_b = b'#EXTINF:-1 group-title="B (2)",B KEEP\nhttps://example.invalid/b-keep\n'
+        self.assertIn(original_b, raw)
+        raw = raw.replace(original_b, original_b.replace(b"B (1)", b"B (2)") + kept_b)
+        self.path.write_bytes(raw + (
+            '#EXTINF:-1 group-title="FAVORİLER (1)",SEED\n'
+            'https://example.invalid/favorite\n'
+        ).encode())
+        command = '"A" kategorisinin 1. sırasındaki kanalı "FAVORİLER" kategorisinin sonuna kopyala'
         result, parts, manifest, _, _ = proposal(self.path.read_bytes(), self.spec(command))
         self.persist(result, parts, manifest)
         self.assertEqual(result.count(b"https://example.invalid/a\n"), 2)
-        command = '"B" kategorisinin 1. sırasındaki kanalı "YEDEKLER" kategorisinin başına taşı'
-        result, parts, manifest, _, _ = proposal(self.path.read_bytes(), self.spec(command))
+        self.assertIn(b'group-title="FAVOR\xc4\xb0LER (2)",A', result)
+        result, parts, manifest, _, _ = proposal(self.path.read_bytes(), self.spec(move))
         self.persist(result, parts, manifest)
         self.assertEqual(result.count(b"https://example.invalid/b\n"), 1)
-        self.assertEqual(len(split_records(result)[1]), 5)
+        self.assertIn(b'group-title="B (1)",B KEEP', result)
+        self.assertEqual(len(split_records(result)[1]), 7)
 
     def test_53_category_create_and_order(self):
         self.edit('"NEW" kanalını "https://example.invalid/new" adresiyle yeni "D" kategorisine ekle')
