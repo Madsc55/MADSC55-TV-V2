@@ -54,3 +54,25 @@ class PackageBReadOnlyAcceptanceTests(unittest.TestCase):
         result=credential_receipt("gist",{},read)
         self.assertEqual(result["status"],"UNVERIFIED_RESPONSE")
         read.assert_called_once_with("https://api.github.com/gists/public?per_page=1", {})
+
+
+    def test_isolated_runtime_readback_does_not_claim_historical_import(self):
+        import base64
+        import json
+        from hashlib import sha256
+        from v2.secure_archive import encrypt
+        from v2.package_b_readonly_acceptance import decision_runtime_roundtrip
+        secret = "local-test-passphrase"
+        data = encrypt(json.dumps({"schema":"MADSC55-COMMON-DECISIONS-1",
+                                  "decisions":{"a"*64:"REJECT"}}).encode(), secret)
+        env = dict(V2_COMMON_DECISIONS_B64=base64.b64encode(data).decode(),
+                   V2_COMMON_DECISIONS_SHA256=sha256(data).hexdigest(),
+                   V2_ARCHIVE_PASSPHRASE=secret)
+        result = decision_runtime_roundtrip(env)
+        self.assertEqual(result["status"], "ISOLATED_RUNTIME_READBACK_VERIFIED")
+        self.assertEqual(result["decision_count"], 1)
+        self.assertFalse(result["historical_28844_import_verified"])
+        self.assertFalse(result["runtime_integration_accepted"])
+        self.assertFalse(result["discovery_ran"])
+        with self.assertRaises(ValueError):
+            decision_runtime_roundtrip(dict(env,V2_COMMON_DECISIONS_SHA256="0"*64))
