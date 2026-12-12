@@ -2302,3 +2302,8 @@ Paket A kayıt karşılaştırması (RUN 48895172838). Önceki 1.040 başarısı
 ## 2026-12-12 — Paket 2 salt okunur karar kuralı (kısmi)
 
 Mevcut MAIN görev defterindeki RUN 48886744473 / 48895172838 karşılaştırması ve üçüncü RUN 48902170317 (#1322) kayıtları esas alındı; ZIP yeniden indirilmedi. Üçüncü koşuda 13 siyah ekran, 23 donma, 56 sessizlik gözlemi (örtüşebilir), 1057 kalite/çözünürlük/FPS ve 326 paket-bitrate ölçümü, 630 Türkçe konuşma ipucu, 314 katalog eşleşmesi ve 1801 doğrulanmamış eşleşme kayıtlı. Bağımsız Türkçe altyazı ve yayıncı/logo kabulü eksik. Yeni decide_package2 kuralı aday seviyesinde kusurları dışlar; açık kapsam, bağımsız kimlik/logo, ses/altyazı durumu, iki temiz örnek ve ölçülen çözünürlük/bitrate/FPS gerektirir. Testler eklendi, çalıştırılmadı. Gerçek kayıt bazlı sıralama ve canlı kabul açık; playlist, yabancı kanallar, EPG, MPTS, arşivler, Madde 36 ve saatlik otomasyon değişmedi.
+
+
+### 2026-12-12 — Paket 2: kayıtlı örneklerden kalite kararı (kısmi)
+
+48886744473, 48895172838 ve 48902170317 koşularının SHA-256 doğrulanmış ZIP'leri aynı temizlik öncesi 2.115 kayda bağlandı. Siyah ekran, donma veya sessizlik görülen 71 kayıt sıralamadan çıktı; 13/23/56 gözlemi örtüşüyor. İki tam, temiz ve farklı ölçüm örneği bulunmadığı için 965 kayıt kalite sıralamasına girmedi; 1.079 kaydın son koşu görüntü/ses kabulü yok. 630 Türkçe konuşma ipucu; bağımsız Türkçe altyazı, yayıncı kimliği ve logo eşleşmesi doğrulanmadı. Seçim ve üretim kabulü yok. Kanıt: `v2/reports/package2-sample-review-20261212.json`. Yeni tarama ve playlist değişikliği yapılmadı.

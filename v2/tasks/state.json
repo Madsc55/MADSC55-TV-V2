@@ -14581,5 +14581,18 @@
     "publication_authorized": false,
     "playlist_modified": false,
     "tests_executed": false
+  },
+  "package2_sample_review_20261212": {
+    "status": "PARTIAL_READ_ONLY",
+    "receipt": "v2/reports/package2-sample-review-20261212.json",
+    "bound_records": 2115,
+    "defect_excluded_records": 71,
+    "insufficient_quality_evidence": 965,
+    "av_unconfirmed_latest": 1079,
+    "turkish_speech_hints": 630,
+    "turkish_subtitles_independently_verified": 0,
+    "publisher_logo_matches": 0,
+    "new_scan": false,
+    "publication_authorized": false
   }
 }
