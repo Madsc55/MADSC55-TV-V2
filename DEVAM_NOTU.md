@@ -2357,3 +2357,8 @@ Taban MAIN `6e7c51db499cc72dec0d814b65aca0b1c16ff21c`. `v2/test_package8_1_prep.
 ## 12 Aralık 2026 — OWNER Paket 4 teknik kapanış adayı
 
 Taban MAIN `07d145074783c0704e44065963de350de1d188cd`. #1324 izole 4.1–4.6 teknik kapsamı korunur; önceki PR için Offline CI 48913618278 ve Production Security Gate 48913618256 SUCCESS. Yeni odak testi tarihsel makbuzdaki 28.844 satır ölçeğinde SENTETİK ret kayıtlarını şifreli uzlaştırma, güncel ortak motor, normalleştirilmiş URL engeli ve checkpoint replay üzerinden sınar; gerçek 28.844 kayıt veya olumlu kararlar doğrulanmış sayılmaz. Yeni PR zorunlu kontrolleri bekleniyor. Üretim DELETED_BROKEN, DEDUP, özel kasa, güncel karar ledger ve bağımsız S3/Drive restore anahtar/girdi kabulü açık; 49 askıda. Gerçek arşivler, playlist ve bütün OWNER kilitleri korunur.
+
+
+## 2026-12-12 — Paket 2 üç artifact karşılaştırması (KISMİ)
+
+16576441502, 16611187128 ve 16614047346 ZIP SHA-256 doğrulandı. 1.833 ortak URL/kayıt anahtarının 27'si birden çok satırla eşleşti ve değerlendirme dışı kaldı. Benzersiz eşleşmelerin 937'si (470 URL) ilk iki örneklemede çalıştı. Aynı playlist SHA-256 ve kayıt konumuyla eşleştirilen 956 kayıtlık hedefli tekrar testinde, bu 937 kaydın 454'ü (212 URL) ölçülebilir aday oldu; 103 kusur gözlemi, 252 görüntü/ses doğrulanamadı, 77 ölçüm yetersiz. Kalan 51 kayıt hedefli taramada yoktu. Ölçülebilir adayların hiçbirinde bağımsız yayıncı kimliği doğrulanmadı; birincil yayın seçilmedi. 52 katalog logo/kimlik adayı fiziksel olarak uygulanmadı. Kanıt: `v2/reports/package2-two-artifact-final-review.json`; yeniden üretim: `v2/package2_two_artifact_review.py`. Yeni tarama veya playlist/arşiv/EPG/MPTS/yabancı kanal/saatlik otomasyon değişikliği yok. Paket 2 açık.
