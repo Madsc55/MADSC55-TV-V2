@@ -3,14 +3,16 @@ import argparse
 import json
 import os
 import re
+import time
 from collections import Counter, defaultdict
 from pathlib import Path
 from v2.package7_manual_discovery import require_owner_context, archive_inputs
 from v2.package7_production_proposal import rights_registry, historical_blocks
 from v2.package_a_transaction import authenticated_blocks
+from v2.package_b_readonly_acceptance import verified_decision_blob
 from v2.package8_media_quality import review_stream, plan_quality
 from v2.playlist_parts_manager import ROOT, checksum, split_records, category
-from v2.channel_command_engine import grouped, key, record_url, record_name, parts_for, _retag_and_recount, archive_sort_key
+from v2.channel_command_engine import grouped, key, record_url, record_name, parts_for, set_label
 from v2.block2_metadata_commands import edit_record
 from v2.stage1_metadata_refresh import attr, fetch, directory_index, directory_match, active_metadata_group
 from v2.stage2_unified_runner import catalogue_identity, publisher_identity, history_urls
@@ -36,7 +38,8 @@ def configured_rights(env):
 def preflight(root, env):
     require_owner_context(env,json.loads((root/"v2/tasks/state.json").read_text()))
     a,b=archive_inputs(env)
-    return a,b,configured_rights(env)
+    _, decisions = verified_decision_blob(env)
+    return a, b, configured_rights(env), decisions
 
 def reviewed_rows(raw, index, rights, blocked, exe, model, history, limit, *, review=review_stream):
     records=split_records(raw)[1]
@@ -75,10 +78,14 @@ def reviewed_rows(raw, index, rights, blocked, exe, model, history, limit, *, re
     results=[]
     for row,cat,_ in selected:
         try:
+            if rights[row["url_sha256"]]["expires_at"] <= time.time():
+                raise ValueError("Distribution grant expired")
             if publisher_identity(dict(row,tvg_id=""),index).get("publisher_url_confirmed") is not True:
                 raise ValueError("Publisher unconfirmed")
             row["publisher_url_confirmed"]=True
             decision=review(row,cat,exe,model,history,blocked)
+            if rights[row["url_sha256"]]["expires_at"] <= time.time():
+                raise ValueError("Distribution grant expired during measurement")
             results.append({**row,**decision})
         except Exception as exc:
             results.append(dict(row,status="REVIEW_REQUIRED",error=type(exc).__name__))
@@ -87,13 +94,13 @@ def reviewed_rows(raw, index, rights, blocked, exe, model, history, limit, *, re
 def physical_proposal(raw, plan, reviewed):
     if plan["base_sha256"]!=checksum(raw):
         raise ValueError("Stale quality plan")
-    header,buckets,labels=grouped(raw)
+    header,buckets,_=grouped(raw)
     originals=split_records(raw)[1]
     by_hash=defaultdict(list)
     for group,records in buckets.items():
         for i,r in enumerate(records):
             by_hash[checksum(record_url(r).encode())].append((group,i,r))
-    touched=set()
+    replacements = {}
     used=set()
     evidence={r['url_sha256']:r for r in reviewed if r.get('status')=='STABLE_REVIEWED'}
     for item in plan["plans"]:
@@ -112,6 +119,8 @@ def physical_proposal(raw, plan, reviewed):
         if len(mains)!=1:
             raise ValueError("Main identity ambiguity")
         main=mains[0]
+        if not active_metadata_group(category(main[2])) or main[0].startswith(key("FAVORİLER")):
+            raise ValueError("Protected main category")
         if attr(main[2].splitlines()[0].decode(),"tvg-id")!=item["primary_tvg_id"]:
             raise ValueError("Favorite ID changed")
         winner=rows[0]
@@ -119,18 +128,15 @@ def physical_proposal(raw, plan, reviewed):
         def edit(record,tvg,label):
             name=re.sub(r"\s+(?:4K UHD|\d{3,4}P (?:FHD|HD|SD|UHD))$","",record_name(record),flags=re.I)
             return edit_record(record,{"tvg-id":tvg,"name":clean_new_name(name)+" "+label})
-        buckets[main[0]][main[1]]=edit(winner[2],item["primary_tvg_id"],item["quality_label"])
+        replacements[main[2]] = set_label(edit(winner[2],item["primary_tvg_id"],item["quality_label"]), category(main[2]))
         alternatives={a["url_sha256"]:a for a in item["alternatives"]}
         backup_slots=[x for x in rows if x[0]==BACKUP]
         if len(backup_slots)!=len(alternatives):
             raise ValueError("Alternative slot mismatch")
         for slot,h in zip(backup_slots,alternatives):
             alt=alternatives[h]
-            buckets[BACKUP][slot[1]]=edit(by_hash[h][0][2],alt["tvg_id"],alt["quality_label"])
-        touched.update((main[0],BACKUP))
-    if BACKUP in touched:
-        buckets[BACKUP].sort(key=archive_sort_key)
-    rebuilt,_=_retag_and_recount(buckets,labels,groups=touched)
+            replacements[slot[2]] = set_label(edit(by_hash[h][0][2],alt["tvg_id"],alt["quality_label"]), category(slot[2]))
+    rebuilt = [replacements.get(record, record) for record in originals]
     if Counter(map(record_url,originals))!=Counter(map(record_url,rebuilt)):
         raise ValueError("Lost or added URL")
     old_ids=Counter(attr(r.splitlines()[0].decode(),"tvg-id") for r in originals)
@@ -146,10 +152,10 @@ def physical_proposal(raw, plan, reviewed):
     return result,parts,manifest
 
 def run(root,env):
-    a,b,rights=preflight(root,env)
+    a, b, rights, decisions = preflight(root, env)
     temp=Path(env["RUNNER_TEMP"])
     secret=env["V2_ARCHIVE_PASSPHRASE"]
-    blocked=authenticated_blocks(a,b,secret)|historical_blocks(root,temp)
+    blocked=authenticated_blocks(a,b,secret) | historical_blocks(root,temp) | set(decisions)
     history=history_urls((temp/"package8-history.json").read_bytes())
     raw=(root/PLAYLIST).read_bytes()
     limit=int(env.get("MAX_STREAMS","6"))
@@ -167,6 +173,8 @@ def run(root,env):
     for row in rows:
         groups[row["channel_id"]].append(row)
     eligible=[r for group in groups.values() if len(group)>=2 and all(r.get("status")=="STABLE_REVIEWED" for r in group) for r in group]
+    if any(rights[r["url_sha256"]]["expires_at"] <= time.time() for r in eligible):
+        raise ValueError("Distribution grant expired before quality selection")
     plan=plan_quality(raw,eligible,deleted=a,dedup=b,secret=secret,expected_sha=checksum(raw))
     result,parts,manifest=physical_proposal(raw,plan,eligible)
     out=temp/"package8-output"

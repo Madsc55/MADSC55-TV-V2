@@ -29,7 +29,8 @@ def rights_registry(env):
     raw=env.get("OWNER_APPROVED_DISCOVERY_RIGHTS_JSON","")
     if not raw or len(raw)>48000:
         raise ValueError("Reviewed distribution authorization missing")
-    rows=json.loads(raw)
+    from v2.package3_common_engine import unique_checkpoint_keys
+    rows=json.loads(raw, object_pairs_hook=unique_checkpoint_keys)
     if not isinstance(rows,list) or not rows or len(rows)>100:
         raise ValueError("Invalid reviewed rights registry")
     result={}

@@ -99,6 +99,9 @@ class ReviewedAlternativeTests(unittest.TestCase):
             self.assertFalse(result["publication_allowed"])
             with self.assertRaises(ValueError):
                 reviewed_alternative_ids(raw,sha(raw),[dict(review,occurrences=claims[:-1])])
+        adjacent = raw.replace(b'" group-title=', b'"group-title=', 1)
+        with self.assertRaisesRegex(ValueError, "Ambiguous identity attributes"):
+            reviewed_alternative_ids(adjacent, sha(adjacent), [review])
         with patch("v2.active_target_tv_audit.select",return_value=(rows[:-1],{})):
             with self.assertRaises(ValueError):
                 reviewed_alternative_ids(raw,sha(raw),[review])

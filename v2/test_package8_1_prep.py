@@ -113,6 +113,17 @@ if __name__ == "__main__":
 
 
 class OneShotHoldIsolationTests(unittest.TestCase):
+    def test_failed_preflight_reports_only_the_input_stage(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from v2 import package8_live_discovery as discovery
+        report = {}
+        with TemporaryDirectory() as temp, patch.object(discovery, "require_context"):
+            with self.assertRaises(KeyError):
+                discovery.run(Path(__file__).resolve().parents[1], {"RUNNER_TEMP": temp}, report)
+        self.assertEqual(report, {"stage": "ARCHIVE_AUTHENTICATION"})
+
     def test_exact_one_shot_keeps_general_routes_locked(self):
         from v2.package8_live_discovery import require_context
         workflow = ".github/workflows/package8-live-discovery.yml"

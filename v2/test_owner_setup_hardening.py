@@ -19,6 +19,12 @@ class OwnerSetupHardeningTests(unittest.TestCase):
         spec=parse_command('Kategorileri "B", "A" sırasına göre düzenle',SHA)
         self.assertEqual(bind_exact_selectors(RAW,spec),spec)
 
+    def test_global_delete_cannot_claim_a_source_category(self):
+        spec = dict(parse_command('Kategorileri "B", "A" sırasına göre düzenle', SHA),
+                    action="delete", positions=[1], source="B")
+        with self.assertRaisesRegex(ValueError, "ambiguous deletion"):
+            bind_exact_selectors(RAW, spec)
+
     def test_strict_selection(self):
         buckets=grouped(RAW)[1]
         for selector in ({"position":1,"unexpected":True},{"url":None},{"url":""}):

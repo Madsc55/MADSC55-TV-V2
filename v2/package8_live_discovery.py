@@ -58,13 +58,18 @@ def run(root, env, report):
     temp = Path(env["RUNNER_TEMP"]).resolve()
     if temp == root or root in temp.parents:
         raise ValueError("Private runner required")
+    report["stage"] = "ARCHIVE_AUTHENTICATION"
     secret = env["V2_ARCHIVE_PASSPHRASE"]
     deleted, dedup = archive_inputs(env)
     archive_coverage(deleted, dedup, env)
+    report["stage"] = "DECISION_MEMORY"
     _, decisions = verified_decision_blob(env)
+    report["stage"] = "HISTORICAL_EXCLUSIONS"
     decisions.update({h:"REJECT" for h in historical_blocks(root,temp)})
     blocked = authenticated_blocks(deleted,dedup,secret) | set(decisions)
+    report["stage"] = "DISTRIBUTION_RIGHTS"
     rights = configured_rights(env)
+    report["stage"] = "INDEPENDENT_SOURCE_EVIDENCE"
     blob = decode_archive(env.get("V2_INDEPENDENT_SOURCE_EVIDENCE_B64"))
     if hashlib.sha256(blob).hexdigest() != env.get("V2_INDEPENDENT_SOURCE_EVIDENCE_SHA256"):
         raise ValueError("Independent evidence digest mismatch")
@@ -119,6 +124,8 @@ def run(root, env, report):
             row = dict(channel,url=url,url_sha256=digest,channel_id=cat[0],
                        distribution_rights_verified=True,publisher_url_confirmed=True)
             result = review_stream(row,cat,exe,model,set(),blocked)
+            if not independent_source_review(candidate, rights, evidence, now=time.time()):
+                continue
             if result.get("status") == "STABLE_REVIEWED" and result.get("observed_channel_id") == cat[0]:
                 report["scopes"][group]["verified"].append({"name":channel["name"],"url_sha256":digest,"quality":result["quality_label"]})
         except Exception:
