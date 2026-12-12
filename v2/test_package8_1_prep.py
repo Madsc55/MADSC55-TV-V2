@@ -110,3 +110,33 @@ class Package81Preparation(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OneShotHoldIsolationTests(unittest.TestCase):
+    def test_exact_one_shot_keeps_general_routes_locked(self):
+        from v2.package8_live_discovery import require_context
+        workflow = ".github/workflows/package8-live-discovery.yml"
+        env = {
+            "GITHUB_EVENT_NAME": "push", "GITHUB_REF": "refs/heads/main",
+            "GITHUB_REPOSITORY": "Madsc55/MADSC55-TV-V2", "GITHUB_RUN_ATTEMPT": "1",
+            "GITHUB_ACTOR": "Madsc55", "GITHUB_TRIGGERING_ACTOR": "Madsc55",
+            "GITHUB_WORKFLOW_REF": f"Madsc55/MADSC55-TV-V2/{workflow}@refs/heads/main",
+        }
+        plan = {"owner_authorized_package": 8, "owner_section2_authorized": True,
+                "scheduler_enabled": False, "channel_transfer_enabled": False,
+                "channel_search_enabled": False, "section2_enabled": False,
+                "epg_cancelled": True}
+        receipt = {"workflow": workflow, "authorized": True,
+                   "scheduler_enabled": False, "publication_allowed": False}
+        state = {"owner_system_first_plan_20261208": plan, "package8_one_shot_20261212": receipt}
+        require_context(env, state)
+        for flag in ("channel_search_enabled", "section2_enabled",
+                     "channel_transfer_enabled", "scheduler_enabled"):
+            with self.subTest(flag=flag), self.assertRaisesRegex(ValueError, "authorization"):
+                require_context(env, dict(state, owner_system_first_plan_20261208=dict(plan, **{flag: True})))
+        for key in ("GITHUB_WORKFLOW_REF", "GITHUB_ACTOR", "GITHUB_TRIGGERING_ACTOR",
+                    "GITHUB_EVENT_NAME", "GITHUB_RUN_ATTEMPT"):
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, "authorization"):
+                require_context(dict(env, **{key: "different fixture value"}), state)
+        with self.assertRaisesRegex(ValueError, "authorization"):
+            require_context(env, dict(state, package8_one_shot_20261212={}))

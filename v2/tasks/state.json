@@ -46,9 +46,9 @@
     "work_item_count": 89,
     "setup_count": 62,
     "locked_count": 27,
-    "channel_search_enabled": true,
+    "channel_search_enabled": false,
     "channel_transfer_enabled": false,
-    "section2_enabled": true,
+    "section2_enabled": false,
     "scheduler_enabled": false,
     "epg_cancelled": true,
     "items": [

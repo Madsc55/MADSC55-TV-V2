@@ -160,34 +160,10 @@ class FinalIndependentAcceptance(unittest.TestCase):
         state = json.loads((ROOT/"v2/tasks/state.json").read_text())
         plan = state["owner_system_first_plan_20261208"]
         self.assertEqual(sorted(r["id"] for r in plan["items"]), list(range(1,90)))
-        for flag in ("channel_transfer_enabled", "scheduler_enabled"):
+        for flag in ("channel_search_enabled", "channel_transfer_enabled",
+                     "section2_enabled", "scheduler_enabled"):
             self.assertIs(plan[flag], False)
         self.assertIs(plan["epg_cancelled"], True)
-        if plan["channel_search_enabled"] or plan["section2_enabled"]:
-            self.assertIs(plan["channel_search_enabled"], True)
-            self.assertIs(plan["section2_enabled"], True)
-            self.assertEqual(plan["owner_authorized_package"], 8)
-            self.assertIs(plan["owner_section2_authorized"], True)
-            request = state["package8_one_shot_20261212"]
-            self.assertIs(request["authorized"], True)
-            self.assertIs(request["publication_allowed"], False)
-            self.assertIs(request["scheduler_enabled"], False)
-            from v2.package7_manual_discovery import require_owner_context
-            from v2.package8_live_discovery import require_context
-            env = dict(GITHUB_REPOSITORY="Madsc55/MADSC55-TV-V2",
-                       GITHUB_REF="refs/heads/main", GITHUB_ACTOR="Madsc55",
-                       GITHUB_TRIGGERING_ACTOR="Madsc55", GITHUB_RUN_ATTEMPT="1",
-                       GITHUB_EVENT_NAME="push")
-            require_context(env, state)
-            with self.assertRaises(ValueError):
-                require_owner_context(dict(env, GITHUB_EVENT_NAME="workflow_dispatch"), state)
-            for change in (dict(GITHUB_ACTOR="other"), dict(GITHUB_RUN_ATTEMPT="2"),
-                           dict(GITHUB_EVENT_NAME="schedule"), dict(GITHUB_REF="refs/heads/dev")):
-                with self.assertRaises(ValueError):
-                    require_context(dict(env, **change), state)
-        else:
-            self.assertIs(plan["channel_search_enabled"], False)
-            self.assertIs(plan["section2_enabled"], False)
         self.assertEqual(next(r for r in plan["items"] if r["id"]==37)["status"], "cancelled")
 
 if __name__ == "__main__":

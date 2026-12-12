@@ -20,15 +20,22 @@ from v2.yedekler_quality_review import get_quality_decoder
 
 def require_context(env, state):
     plan = state["owner_system_first_plan_20261208"]
+    receipt = state.get("package8_one_shot_20261212") or {}
+    workflow = ".github/workflows/package8-live-discovery.yml"
     if (env.get("GITHUB_EVENT_NAME") != "push" or env.get("GITHUB_REF") != "refs/heads/main"
         or env.get("GITHUB_REPOSITORY") != "Madsc55/MADSC55-TV-V2"
         or env.get("GITHUB_RUN_ATTEMPT") != "1"
         or env.get("GITHUB_ACTOR") != "Madsc55"
         or env.get("GITHUB_TRIGGERING_ACTOR") != "Madsc55"
+        or env.get("GITHUB_WORKFLOW_REF") != f"Madsc55/MADSC55-TV-V2/{workflow}@refs/heads/main"
+        or receipt.get("authorized") is not True
+        or receipt.get("workflow") != workflow
+        or receipt.get("scheduler_enabled") is not False
+        or receipt.get("publication_allowed") is not False
         or plan.get("owner_authorized_package") != 8
         or plan.get("owner_section2_authorized") is not True
-        or plan.get("channel_search_enabled") is not True
-        or plan.get("section2_enabled") is not True
+        or plan.get("channel_search_enabled") is not False
+        or plan.get("section2_enabled") is not False
         or plan.get("scheduler_enabled") is not False
         or plan.get("channel_transfer_enabled") is not False
         or plan.get("epg_cancelled") is not True):

@@ -2413,4 +2413,4 @@ GitHub ZIP fiziksel olarak indirildi (22035701 bayt); ZIP, before.enc, ibo-scan-
 
 ## 12 Aralık 2026 — OWNER Paket 8 tek seferlik keşif
 
-OWNER yalnız Paket 8 için keşif ve ikinci bölüm bayraklarını açtı. MAIN push ve iş akışı dosyası değişikliği ile sınırlı, zamanlamasız, salt okunur keşif; iki arşiv, güncel kalıcı ret defteri, bağımsız kaynak kanıtı ve dağıtım yetkisi doğrulanmadan çalışmaz. Dört kapsamda en fazla ikişer aday gerçek AV/dil/kimlik incelemesine alınır. 28.844 tarihsel aktarım ayrı açık; EPG/XMLTV, MPTS, yabancı kanallar, arşivler ve playlist değişmez. Gerçek RUN ve CI henüz doğrulanmadı.
+OWNER onayı yalnız Paket 8’in tek seferlik makbuzuna bağlı; genel kanal araması ve ikinci bölüm bayrakları kapalı kalır. MAIN push ve iş akışı dosyası değişikliği ile sınırlı, zamanlamasız, salt okunur keşif; iki arşiv, güncel kalıcı ret defteri, bağımsız kaynak kanıtı ve dağıtım yetkisi doğrulanmadan çalışmaz. Dört kapsamda en fazla ikişer aday gerçek AV/dil/kimlik incelemesine alınır. 28.844 tarihsel aktarım ayrı açık; EPG/XMLTV, MPTS, yabancı kanallar, arşivler ve playlist değişmez. Gerçek RUN ve CI henüz doğrulanmadı.
