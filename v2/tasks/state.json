@@ -15199,5 +15199,294 @@
       48973566909
     ],
     "owner_locks_preserved": true
+  },
+  "owner_full_completion_authorization_20261212": {
+    "schema": 1,
+    "date": "2026-12-12",
+    "owner": "Madsc55",
+    "scope": "MADSC55-TV-V2 only",
+    "authorization": "OWNER_DIRECT_COMMAND",
+    "supersedes": "Earlier administrative holds on the enumerated tasks; historical setup snapshot retained",
+    "status": "AUTHORIZED_PENDING_EXECUTION",
+    "administrative_locked_count": 0,
+    "reauthorized_ids": [
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77,
+      78,
+      79,
+      80,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87,
+      88,
+      89
+    ],
+    "items": [
+      {
+        "id": 63,
+        "package": 7,
+        "title": "TR/KKTC tam keşif",
+        "status": "pending",
+        "previous_status": "locked",
+        "production_accepted": false
+      },
+      {
+        "id": 64,
+        "package": 7,
+        "title": "AZ/TM/KZ/UZ/KG tam keşif",
+        "status": "pending",
+        "previous_status": "locked",
+        "production_accepted": false
+      },
+      {
+        "id": 65,
+        "package": 7,
+        "title": "Avrupa Türk diasporası",
+        "status": "pending",
+        "previous_status": "locked",
+        "production_accepted": false
+      },
+      {
+        "id": 66,
+        "package": 7,
+        "title": "Dünya Türk diasporası",
+        "status": "pending",
+        "previous_status": "locked",
+        "production_accepted": false
+      },
+      {
+        "id": 67,
+        "package": 7,
+        "title": "Yabancı isimli Türkçe TV kimliği",
+        "status": "pending",
+        "previous_status": "locked",
+        "production_accepted": false
+      },
+      {
+        "id": 68,
+        "package": 7,
+        "title": "Tam yetkili kaynak kapsamı ve eksiklerin yeniden değerlendirilmesi",
+        "status": "pending",
+        "previous_status": "locked",
+        "production_accepted": false
+      },
+      {
+        "id": 69,
+        "package": 7,
+        "title": "Yeni uygun yetkili URL fiziksel kabul",
+        "status": "pending",
+        "previous_status": "locked",
+        "production_accepted": false
+      },
+      {
+        "id": 70,
+        "package": 8,
+        "title": "Bağımsız görüntü ve ses",
+        "status": "pending",
+        "previous_status": "locked",
+        "production_accepted": false
+      },
+      {
+        "id": 71,
+        "package": 8,
+        "title": "Siyah ekran/donma/kesinti/AV uyumu",
+        "status": "pending",
+        "previous_status": "locked",
+        "production_accepted": false
+      },
+      {
+        "id": 72,
+        "package": 8,
+        "title": "HLS/DASH/FFmpeg canlı kabul",
+        "status": "pending",
+        "previous_status": "locked",
+        "production_accepted": false
+      },
+      {
+        "id": 73,
+        "package": 8,
+        "title": "Üç tur gerektiğinde retry",
+        "status": "pending",
+        "previous_status": "locked",
+        "production_accepted": false
+      },
+      {
+        "id": 74,
+        "package": 8,
+        "title": "Yanlış kanal/TV dışı içerik",
+        "status": "pending",
+        "previous_status": "locked",
+        "production_accepted": false
+      },
+      {
+        "id": 75,
+        "package": 8,
+        "title": "ASR",
+        "status": "pending",
+        "previous_status": "locked",
+        "production_accepted": false
+      },
+      {
+        "id": 76,
+        "package": 8,
+        "title": "OCR",
+        "status": "pending",
+        "previous_status": "locked",
+        "production_accepted": false
+      },
+      {
+        "id": 77,
+        "package": 8,
+        "title": "WebVTT/altyazı",
+        "status": "pending",
+        "previous_status": "locked",
+        "production_accepted": false
+      },
+      {
+        "id": 78,
+        "package": 8,
+        "title": "Çözünürlük/bitrate/FPS/açılış/kalite",
+        "status": "pending",
+        "previous_status": "locked",
+        "production_accepted": false
+      },
+      {
+        "id": 79,
+        "package": 8,
+        "title": "Ölçülmüş kalite etiketi",
+        "status": "pending",
+        "previous_status": "locked",
+        "production_accepted": false
+      },
+      {
+        "id": 80,
+        "package": 8,
+        "title": "En iyi yayın seçimi ve alternatif koruma",
+        "status": "pending",
+        "previous_status": "locked",
+        "production_accepted": false
+      },
+      {
+        "id": 81,
+        "package": 8,
+        "title": "Tekil kayıt ve mükerrer ayrımı",
+        "status": "pending",
+        "previous_status": "locked",
+        "production_accepted": false
+      },
+      {
+        "id": 82,
+        "package": 8,
+        "title": "Benzersiz alternatif İBO kimliği",
+        "status": "pending",
+        "previous_status": "locked",
+        "production_accepted": false
+      },
+      {
+        "id": 83,
+        "package": 8,
+        "title": "Kesin bozukların kanıtlı arşivi",
+        "status": "pending",
+        "previous_status": "locked",
+        "production_accepted": false
+      },
+      {
+        "id": 84,
+        "package": 8,
+        "title": "Yetkili YouTube relay/yenileme",
+        "status": "pending",
+        "previous_status": "locked",
+        "production_accepted": false
+      },
+      {
+        "id": 85,
+        "package": 9,
+        "title": "Gerçek İBO AV/favori cihaz kabulü",
+        "status": "pending",
+        "previous_status": "locked",
+        "production_accepted": false
+      },
+      {
+        "id": 86,
+        "package": 9,
+        "title": "Gerçek kanıtlı paket cihaz/bütünlük kabulü",
+        "status": "pending",
+        "previous_status": "locked",
+        "production_accepted": false
+      },
+      {
+        "id": 87,
+        "package": 9,
+        "title": "Saatlik sağlık/kalite üretim kabulü",
+        "status": "pending",
+        "previous_status": "locked",
+        "production_accepted": false
+      },
+      {
+        "id": 88,
+        "package": 9,
+        "title": "Kesinti ve bağımsız restore uçtan uca",
+        "status": "pending",
+        "previous_status": "locked",
+        "production_accepted": false
+      },
+      {
+        "id": 89,
+        "package": 9,
+        "title": "Issue #905 gerçek nihai kabul",
+        "status": "pending",
+        "previous_status": "locked",
+        "production_accepted": false
+      }
+    ],
+    "additional_reauthorized": {
+      "mpts": true,
+      "archive_restore": true,
+      "external_backup_restore": true,
+      "owner_management": true,
+      "hourly_automation": true,
+      "physical_channel_addition": true,
+      "item36": true,
+      "item37": true,
+      "item49": true
+    },
+    "excluded": {
+      "epg": true,
+      "xmltv": true,
+      "epg_tvg_id": true,
+      "legacy_system": true,
+      "unauthorized_distribution": true
+    },
+    "runtime_activation": {
+      "channel_search_enabled": false,
+      "channel_transfer_enabled": false,
+      "section2_enabled": false,
+      "scheduler_enabled": false,
+      "reason": "Administrative authorization only. Existing runtime guards remain fail-closed until authenticated exclusion archives, approved source rights, program-level identity, exact revision and security checks are satisfied. Activation is a separate implementation task; no discovery, physical publication or scheduler started by this commit."
+    },
+    "preserve_existing_archive_exclusions": true,
+    "preserve_required_ci_gates": true,
+    "production_accepted": false,
+    "pr": 1346,
+    "prior_head": "48dd62f28d83d59e7f64d173be70dd2aa7c33bf0",
+    "category_counter_result_sha256": "be21b125a93607864255ddacbb6b91bcdf74c86aa453431822f43d81c9d8272c",
+    "manifest": "v2/tasks/OWNER_FULL_COMPLETION_AUTHORIZATION_20261212.json"
   }
 }
