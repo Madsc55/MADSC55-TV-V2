@@ -15548,5 +15548,29 @@
     "epg_enabled": false,
     "xmltv_enabled": false,
     "playlist_modified": false
+  },
+  "decision_memory_migrator_20261212": {
+    "schema": 1,
+    "base_sha": "fa28692d7eabf362a8a61af80c0a390889e7c2c4",
+    "implementation": "v2/decision_memory_migrator.py",
+    "test": "v2/test_package_b_readonly_acceptance.py",
+    "historical_reference": "v2/reports/decision-memory-20261127-index.json",
+    "historical_artifact_id": 15228706985,
+    "historical_rows": 28844,
+    "mode": "isolated deterministic plaintext migration; randomized authenticated encryption",
+    "preserve_original_checkpoint_and_observations": true,
+    "automatic_permanent_rejection_from_failure": false,
+    "real_import_verified": false,
+    "rights_verified": false,
+    "missing": [
+      "actual encrypted historical bundle and passphrase",
+      "authenticated current explicit rejection ledger",
+      "independent distribution rights"
+    ],
+    "production_accepted": false,
+    "discovery_ran": false,
+    "epg_enabled": false,
+    "xmltv_enabled": false,
+    "playlist_modified": false
   }
 }
