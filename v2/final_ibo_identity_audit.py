@@ -60,3 +60,62 @@ def collision_plan(raw):
     return {"playlist_sha256":sha(raw),"records":len(records),"groups":findings,
             "group_count":len(findings),"playlist_modified":False,"epg_enabled":False,
             "device_verified":False,"publication_allowed":False}
+
+
+def reconcile_scope(raw, expected_sha256):
+    """Distinguish full-list, active-category, and eligible-backup counts.
+
+    Membership in an audit scope is not publisher verification. No proposed IDs,
+    categories, or playlist bytes are changed by this read-only report.
+    """
+    from v2.active_target_tv_audit import ACTIVE, select
+    from v2.ibo_category_count_preview import preview
+    from v2.package_d_ibo_acceptance import inventory
+
+    if sha(raw) != expected_sha256:
+        raise ValueError("Current playlist SHA-256 required")
+    entire = collision_plan(raw)
+    full_inventory = inventory(raw)["item53"]
+    selected, _ = select(raw, owner_category_review=True)
+    by_id = defaultdict(list)
+    for row in selected:
+        if row["tvg_id"]:
+            by_id[sha(row["tvg_id"].encode("utf-8"))].append(row)
+
+    def ambiguous(rows):
+        return len({normalized_url(row["url"]) for row in rows}) > 1
+
+    scoped = {key for key, rows in by_id.items() if ambiguous(rows)}
+    active = {key for key, rows in by_id.items()
+              if ambiguous([r for r in rows if r["category"] in ACTIVE])}
+    full = {group["existing_id_sha256"] for group in entire["groups"]}
+    all_groups = {row["tvg_id_sha256"] for row in full_inventory["collision_review"]}
+    counts = preview(raw, expected_sha256)
+    findings = []
+    for key in sorted(all_groups | full | scoped):
+        findings.append({
+            "tvg_id_sha256": key,
+            "full_list_any_category": key in all_groups,
+            "full_list_cross_category": key in full,
+            "selected_including_backups": key in scoped,
+            "selected_active_only": key in active,
+            "active_positions": [r["position"] for r in by_id.get(key, [])
+                                 if r["category"] in ACTIVE],
+            "application_allowed": False,
+        })
+    return {
+        "playlist_sha256": expected_sha256,
+        "records": entire["records"],
+        "full_list_any_category_groups": len(all_groups),
+        "full_list_cross_category_groups": len(full),
+        "selected_groups_including_backups": len(scoped),
+        "selected_active_only_groups": len(active),
+        "shared_between_cross_category_and_selected": len(full & scoped),
+        "cross_category_only_groups": len(full - scoped),
+        "selected_not_cross_category_groups": len(scoped - full),
+        "category_count_preview": counts,
+        "groups": findings,
+        "playlist_modified": False,
+        "device_verified": False,
+        "publication_allowed": False,
+    }

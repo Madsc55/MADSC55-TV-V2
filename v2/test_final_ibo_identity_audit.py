@@ -31,6 +31,25 @@ class FinalIdentityAuditTests(unittest.TestCase):
         self.assertEqual(report,collision_plan(raw))
         print("READONLY_IBO_IDENTITY_EVIDENCE "+json.dumps(report,sort_keys=True))
 
+    def test_scope_keeps_device_acceptance_separate(self):
+        from v2.final_ibo_identity_audit import reconcile_scope
+        from v2.playlist_parts_manager import checksum
+        raw = PLAYLIST.read_bytes()
+        with self.assertRaisesRegex(ValueError, "Current playlist SHA-256"):
+            reconcile_scope(raw, "0" * 64)
+        with patch("socket.getaddrinfo", side_effect=AssertionError("network forbidden")):
+            report = reconcile_scope(raw, checksum(raw))
+        if report["playlist_sha256"] == "f76355dd1845727075cec37778435f39478708ea672481d9c1668e6e50c731cf":
+            self.assertEqual(report["full_list_any_category_groups"], 75)
+            self.assertEqual(report["full_list_cross_category_groups"], 54)
+            self.assertEqual(report["selected_groups_including_backups"], 66)
+            self.assertEqual(report["selected_active_only_groups"], 34)
+            self.assertEqual(len(report["category_count_preview"]["candidates"]), 11)
+        self.assertTrue(all(not row["application_allowed"] for row in report["groups"]))
+        self.assertFalse(report["device_verified"])
+        self.assertFalse(report["publication_allowed"])
+        self.assertEqual(raw, PLAYLIST.read_bytes())
+
     def test_callable_production_routes_hold_before_io(self):
         state=json.loads((ROOT/"v2/tasks/state.json").read_text())
         read=Mock(side_effect=AssertionError("network forbidden"))
