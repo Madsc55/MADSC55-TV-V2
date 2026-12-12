@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "rights_registry_env": "OWNER_APPROVED_DISCOVERY_RIGHTS_JSON",
+  "require_explicit_current_publisher_grant": true,
+  "open_source_catalogue_is_distribution_grant": false,
+  "allow_unverified_distribution": false
+}

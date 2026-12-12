@@ -1,0 +1,15 @@
+{
+  "artifact_id": 15228706985,
+  "zip_bytes": 22035701,
+  "zip_sha256": "ef54521aa1d55079eef9111c521a846113cf9d346ef461448b6defbdd41b8031",
+  "checkpoint_sha256": "984e01ffe5f6689f9fa81bb4e814f93d55e53defff5512e312ea1c55a1e94dde",
+  "observations_sha256": "9a96fd001327b6f21fd6db3e66647a6fe70f3348a1bc665fe0037770b152cd38",
+  "before_sha256": "7327c323864bbb991428bea609f3bf439968637a2d30a6215df50f2d242ecd32",
+  "historical_rows_reference": 28844,
+  "encrypted_bytes_verified": true,
+  "decrypted": false,
+  "real_import_verified": false,
+  "private_runtime_key_available": false,
+  "live_discovery_enabled": false,
+  "production_accepted": false
+}
