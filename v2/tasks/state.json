@@ -14990,5 +14990,44 @@
     "base_source_receipts_run": 48988246054,
     "local_related_tests_passed": 21,
     "playlist_parts_byte_equal": true
+  },
+  "items_1_10_current_evidence_20261212": {
+    "base_main": "7ff95474f4b06218c39241c528ca5ff43e6b9e8b",
+    "scope": "bounded technical evidence reconciliation; not full production closure",
+    "merged_prs": [
+      1330,
+      1336,
+      1338,
+      1341,
+      1342
+    ],
+    "pr_checks": {
+      "1341": {
+        "offline_ci": 48994354804,
+        "security_gate": 48994354782
+      },
+      "1342": {
+        "offline_ci": 48996107049,
+        "security_gate": 48996107030
+      }
+    },
+    "items": {
+      "1": "ambiguity groups reported; physical identity unresolved",
+      "2": "52 catalogue logos pending independent proof; 2 publisher transports matched",
+      "3": "2 record-bound measured candidates; final alternative selection pending",
+      "4": "registered routes offline regression; external coverage pending",
+      "5": "offline filter/archive regression; production acceptance pending",
+      "6": "offline decision and checkpoint regression; actual inputs pending",
+      "7": "synthetic 28844 integration; real historical rows pending",
+      "8": "isolated OWNER metadata acceptance",
+      "9": "isolated lossless category restore acceptance",
+      "10": "isolated SHA-bound OWNER proposal; physical production acceptance pending"
+    },
+    "report": "v2/reports/package2-publisher-quality-join-20261212.json",
+    "production_accepted": false,
+    "playlist_modified": false,
+    "archives_modified": false,
+    "live_discovery": false,
+    "owner_locks_preserved": true
   }
 }
