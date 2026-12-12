@@ -14848,4 +14848,20 @@
     "scheduler_enabled": false,
     "epg_enabled": false
   }
+,
+  "package8_1_readonly_prep_20261212": {
+    "status": "OFFLINE_PREPARATION_TESTS_ADDED_CI_PENDING",
+    "base_main": "6e7c51db499cc72dec0d814b65aca0b1c16ff21c",
+    "test": "v2/test_package8_1_prep.py",
+    "synthetic_only": true,
+    "live_discovery_enabled": false,
+    "physical_channel_addition_enabled": false,
+    "epg_enabled": false,
+    "mpts_enabled": false,
+    "foreign_channels_modified": false,
+    "archives_modified": false,
+    "scheduler_enabled": false,
+    "production_accepted": false,
+    "external_credentials": "pending separate live acceptance"
+  }
 }
