@@ -342,3 +342,63 @@ def prepare_program_admission(raw, backup_raw, rows, proofs, archives, secret, s
     parts,manifest=parts_for(result,checksum(raw))
     return dict(result=result,parts=parts,manifest=manifest,added_programs=added,
                 publication_authorized=False,playlist_modified=False)
+
+
+def prepare_verified_program_measurements(url, samples, number, exe, model, *,
+                                          expected_sample_hashes, runner=subprocess.run,
+                                          transcriber=None):
+    """Bind two independent local captures to one exact program before review.
+
+    Returns evidence only; never authorizes publication or archive mutation.
+    """
+    if not valid_program(number) or not isinstance(samples, (list, tuple)) or len(samples) != 2:
+        raise ValueError("Two selected-program captures required")
+    if any(not isinstance(data, bytes) or not 0 < len(data) <= 3_000_000 for data in samples):
+        raise ValueError("Invalid local capture")
+    hashes = [checksum(data) for data in samples]
+    if hashes != expected_sample_hashes or len(set(hashes)) != 2:
+        raise ValueError("Independent capture digest mismatch")
+    observations = []
+    for data, digest in zip(samples, hashes):
+        row = observe_program(data, number, exe, model, runner=runner, transcriber=transcriber)
+        if (row.get("status") != "PROGRAM_OBSERVED" or row.get("program_number") != number
+                or row.get("sample_sha256") != digest
+                or row.get("publication_authorized") is not False):
+            raise ValueError("Selected program measurement incomplete")
+        observations.append(row)
+    if len({r.get("program_sample_sha256") for r in observations}) != 2:
+        raise ValueError("Independent program samples required")
+    return {"program_key": program_key(url, number), "observations": observations,
+            "publication_authorized": False, "production_accepted": False}
+
+
+def prepare_authenticated_program_archive(raw, spec, identity, archives, secret, *,
+                                          expected_archive_hashes, locked_inventory):
+    """Production-input preflight for an isolated, exact program archive proposal.
+
+    Both original archive ciphertexts must match independently reviewed digests.
+    The existing transaction path protects foreign records and historical blocks.
+    No filesystem or publication permission is granted by this receipt.
+    """
+    from v2.package_a_transaction import prepare_transaction
+    if spec.get("action") != "program_archive":
+        raise ValueError("Explicit program archive action required")
+    if not isinstance(expected_archive_hashes, dict) or set(expected_archive_hashes) != {"deleted", "dedup"}:
+        raise ValueError("Both reviewed archive digests required")
+    if not isinstance(archives, dict):
+        raise ValueError("Both archives required")
+    # The legacy whole-URL verifier deliberately rejects program-scoped entries.
+    # Verify exact ciphertext digests here, then use the program-aware reader.
+    from v2.discovery_archive_readiness import MAX_ARCHIVE_BYTES
+    for kind in ("deleted", "dedup"):
+        blob, digest = archives.get(kind), expected_archive_hashes[kind]
+        if (not isinstance(blob, bytes) or not 0 < len(blob) <= MAX_ARCHIVE_BYTES
+                or not isinstance(digest, str) or not HASH.fullmatch(digest)
+                or checksum(blob) != digest):
+            raise ValueError("Archive digest mismatch")
+    archive_indexes(archives["deleted"], archives["dedup"], secret)
+    result, parts, manifest, updated = prepare_transaction(
+        raw, spec, secret, archives, [identity], locked_inventory=locked_inventory)
+    return {"result": result, "parts": parts, "manifest": manifest, "archives": updated,
+            "base_sha256": checksum(raw), "result_sha256": checksum(result),
+            "publication_authorized": False, "production_accepted": False}

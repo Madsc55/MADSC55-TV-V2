@@ -97,3 +97,27 @@ def setup_readiness(root,state,evidence,*,head,runs,expected_playlist_sha):
         raise ValueError("Setup state does not match checkout")
     closure=review_closure_evidence(state,evidence)
     return {"readback":readback,"closure":closure,"scheduler_enabled":False,"production_accepted":False}
+
+
+def hourly_activation_preflight(state, report, *, head, runs, playlist_sha256,
+                               archive_receipt, device_receipt):
+    """Revision-bound 60-minute readiness check; never creates or starts cron."""
+    if not isinstance(playlist_sha256, str) or not re.fullmatch(r"[a-f0-9]{64}", playlist_sha256):
+        raise ValueError("Exact playlist digest required")
+    auth = state.get("owner_full_completion_authorization_20261212", {})
+    exclusions = auth.get("excluded", {})
+    if not all(exclusions.get(k) is True for k in ("epg", "xmltv", "epg_tvg_id")):
+        raise ValueError("EPG/XMLTV exclusion required")
+    archive_ok = (archive_receipt.get("status") == "ARCHIVE_INPUTS_AUTHENTICATED"
+                  and archive_receipt.get("storage_provenance_verified") is True
+                  and archive_receipt.get("playlist_sha256") == playlist_sha256)
+    device_ok = (device_receipt.get("playlist_sha256") == playlist_sha256
+                 and device_receipt.get("production_accepted") is True)
+    revision_ok = report.get("playlist_sha256") == playlist_sha256 and report.get("head_sha") == head
+    receipt = common_hourly_preflight(state, report, head=head, runs=runs,
+                                       archive_verified=archive_ok, device_verified=device_ok)
+    authorized = auth.get("additional_reauthorized", {}).get("hourly_automation") is True
+    return dict(receipt, manual_preflight_ready=receipt["manual_preflight_ready"] and revision_ok and authorized,
+                playlist_sha256=playlist_sha256, owner_authorized=authorized,
+                requires_explicit_owner_release=not authorized, scheduler_enabled=False,
+                epg_enabled=False, xmltv_enabled=False, production_accepted=False)
