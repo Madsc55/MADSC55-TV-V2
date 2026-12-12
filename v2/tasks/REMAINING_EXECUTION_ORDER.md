@@ -1620,3 +1620,8 @@ OWNER 63–89 arasındaki 27 görevin idari kilidini kaldırdı; tamamı sırayl
 ## 12 Aralık 2026 — Wave 1 teknik hazırlık
 
 MPTS seçili program ölçümü ve SHA bağlı arşiv ön kontrolü ile 60 dakikalık otomasyon ön kontrolü `d5ac4ef905f0127b29c0844ed42b83ae4500b617` commitinde hazırlandı; gerçek üretim kabulü ve cron kapalı. Aktif Türk kapsamı için bağımsız kanıta bağlı ana kimlik korunarak -alt2/-alt3 alternatif öneri kontrolü eklendi; fiziksel kimlik değişikliği ve cihaz kabulü yok. Tarihsel 28.844 karar kaydı referansı: `v2/reports/decision-memory-20261127-index.json`, run 46060758978, artifact 15228706985, ZIP SHA-256 ef54521aa1d55079eef9111c521a846113cf9d346ef461448b6defbdd41b8031. Güncel gerçek motor aktarımı ve iki üretim arşiv girdisi doğrulanmadı. EPG/XMLTV kapalı; yabancı kayıtlar değişmedi. Yeni testler PR kabulü bekliyor.
+
+
+## Wave 2 — karar girdisi çalışma zamanı ön kabulü (12 Aralık 2026)
+
+Mevcut MAIN salt okunur Package A/B makbuz akışına gerçek şifreli karar girdisinin izole çalışma zamanı okuyucusu ile birebir kontrolü eklendi. Tarihsel 28.844 kayıt referansı ve artifact 15228706985 saklıdır; tarihsel formatın güncel ret defterine aktarımı kanıtlanmadı. DELETED_BROKEN / DEDUP gerçek girdileri ve bağımsız dağıtım hakları bekliyor; kaynak erişimi izin değildir. S3/Google Drive kurtarma anahtarları ayrı açık iş. Keşif, yayınlama, cron, EPG/XMLTV başlatılmadı; playlist ve yabancı arşiv değişmedi.

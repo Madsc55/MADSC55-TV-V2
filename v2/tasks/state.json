@@ -15530,5 +15530,23 @@
     "xmltv_enabled": false,
     "foreign_changed": false,
     "production_accepted": false
+  },
+  "wave2_decision_runtime_readback_20261212": {
+    "schema": 1,
+    "base_sha": "9fb345ab8e72bea7d83a63bdbb88f88be893015b",
+    "scope": "isolated runtime decision input readback",
+    "historical_reference": "v2/reports/decision-memory-20261127-index.json",
+    "historical_rows": 28844,
+    "historical_artifact_id": 15228706985,
+    "historical_import_verified": false,
+    "archive_inputs": "existing authenticated base64 or versioned S3 routes; real inputs pending",
+    "rights": "Package A access receipt is not redistribution authorization; independent rights pending",
+    "decision_input": "V2_COMMON_DECISIONS_B64 and V2_COMMON_DECISIONS_SHA256 with existing archive passphrase; isolated runtime roundtrip on MAIN receipt",
+    "external_recovery": "S3/Google Drive real restore and key pending",
+    "discovery_ran": false,
+    "production_accepted": false,
+    "epg_enabled": false,
+    "xmltv_enabled": false,
+    "playlist_modified": false
   }
 }

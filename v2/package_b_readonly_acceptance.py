@@ -29,14 +29,37 @@ def archive_coverage(deleted, dedup, env):
     return dict(report, archived_record_counts=counts, all_record_hashes_covered=True, legacy_hash_only_complete=False)
 
 def decision_coverage(env):
+    _, decisions = verified_decision_blob(env)
+    return {"status": "AUTHENTICATED_DECISION_INDEX", "decision_count": len(decisions),
+            "runtime_integration_accepted": False}
+
+def verified_decision_blob(env):
+    """Only the current authenticated runtime format may be staged."""
     blob = decode_archive(env.get("V2_COMMON_DECISIONS_B64"))
     if hashlib.sha256(blob).hexdigest() != env.get("V2_COMMON_DECISIONS_SHA256"):
         raise ValueError("Decision digest mismatch")
     decisions = decode_decisions(blob, env["V2_ARCHIVE_PASSPHRASE"])
     if not decisions:
         raise ValueError("Authenticated nonempty decision memory required")
-    return {"status": "AUTHENTICATED_DECISION_INDEX", "decision_count": len(decisions),
-            "runtime_integration_accepted": False}
+    return blob, decisions
+
+
+def decision_runtime_roundtrip(env):
+    """Test actual runtime reader in isolated temporary storage, never the live ledger."""
+    import tempfile
+    from v2.package3_common_engine import load_decisions
+    from v2.secure_archive import atomic_write
+    blob, expected = verified_decision_blob(env)
+    with tempfile.TemporaryDirectory(prefix="decision-runtime-") as directory:
+        path = Path(directory) / "common-decisions.enc"
+        atomic_write(path, blob)
+        restored = load_decisions(path, env["V2_ARCHIVE_PASSPHRASE"])
+        if restored != expected:
+            raise ValueError("Runtime decision readback mismatch")
+    return {"status": "ISOLATED_RUNTIME_READBACK_VERIFIED",
+            "decision_count": len(expected), "historical_28844_import_verified": False,
+            "runtime_integration_accepted": False, "discovery_ran": False}
+
 
 def input_readiness(env, names):
     # Presence only: no values, paths, ciphertext or key material in receipts.
@@ -55,6 +78,7 @@ def main():
         report["archives"] = dict(status="MISSING_OR_UNVERIFIED_INPUT", **input_readiness(os.environ, ("DELETED_BROKEN_ARCHIVE_B64","DEDUP_ARCHIVE_B64","DELETED_BROKEN_ARCHIVE_SHA256","DEDUP_ARCHIVE_SHA256","V2_ARCHIVE_PASSPHRASE")))
     try:
         report["decisions"] = decision_coverage(os.environ)
+        report["decision_runtime_readback"] = decision_runtime_roundtrip(os.environ)
     except Exception:
         report["decisions"] = dict(status="MISSING_OR_UNVERIFIED_INPUT", **input_readiness(os.environ, ("V2_COMMON_DECISIONS_B64","V2_COMMON_DECISIONS_SHA256","V2_ARCHIVE_PASSPHRASE")))
     (Path(os.environ["RUNNER_TEMP"])/"package-b-acceptance.json").write_text(json.dumps(report,indent=2))
