@@ -114,5 +114,147 @@ def main():
         path.write_bytes(data)
     print("Prepared local proposal: 255 restored, 2 reverted, 18412 records; required checks and publication pending.")
 
+
+def apply_queue():
+    from collections import Counter, OrderedDict
+    from urllib.parse import urlsplit
+    queue_path = ROOT / "v2/owner_command_queue.json"
+    queue = json.loads(queue_path.read_text(encoding="utf-8"))
+    require(queue.get("version") == 1, "Unsupported queue version")
+    commands = queue["commands"]
+    require(isinstance(commands, list), "Invalid commands")
+    if not commands:
+        return
+    require(queue.get("owner_override") is True, "Explicit OWNER authorization required")
+    raw = (ROOT / PLAY).read_bytes()
+    require(queue.get("base_sha256") == digest(raw), "Stale queue")
+    header, rows = split(raw)
+    manifest = json.loads((PARTS / "manifest.json").read_text())
+    entries = manifest["entries"]
+    require(len(entries) == 22 and manifest["source_sha256"] == digest(raw), "Invalid base manifest")
+    require(manifest["total_records"] == len(rows), "Invalid base count")
+    chunks = [(PARTS / e["file"]).read_bytes() for e in entries]
+    require(all(digest(c) == e["sha256"] for c,e in zip(chunks,entries)), "Part digest mismatch")
+    require(header + b"".join(chunks) == raw, "Parts differ")
+    groups = OrderedDict()
+    templates = {}
+    for r in rows:
+        k = logical(r).decode()
+        groups.setdefault(k, []).append(r)
+        templates[k] = group(r)
+    protected = {k for k in groups if "YABANCI" in k.upper()}
+    before = {k: list(groups[k]) for k in protected}
+    def target(k):
+        require(k in groups and k not in protected, "Unknown or protected category")
+        return groups[k]
+    def url(r):
+        lines = [x.strip() for x in r.splitlines()[1:] if x.strip() and not x.startswith(b"#")]
+        require(len(lines) == 1, "Ambiguous record URL")
+        return lines[0].decode()
+    def name(r):
+        return r.splitlines()[0].rsplit(b",",1)[-1].decode()
+    def select(cmd):
+        candidates = [(k,r) for k,rs in groups.items() if k not in protected
+                      for r in rs if url(r) == cmd["url"]
+                      and (not cmd.get("source") or k == cmd["source"])
+                      and (not cmd.get("name") or name(r) == cmd["name"])]
+        require(len(candidates) == 1, "Selector must match exactly one record")
+        return candidates[0]
+    def add(k,r):
+        rs = target(k)
+        require(not any(url(x) == url(r) for x in rs), "Duplicate URL in target")
+        replacement = b'group-title="' + templates[k] + b'"'
+        rs.append(re.sub(rb'group-title="[^"\r\n]+"', lambda _: replacement, r, count=1))
+    touched = set()
+    for cmd in commands:
+        action = cmd["action"]
+        if action == "add_channel":
+            k = cmd["category"]
+            r = cmd["record"].encode("utf-8")
+            require(r.startswith(b"#EXTINF:") and r.endswith(b"\n") and len(split(r)[1]) == 1, "Invalid record")
+            require(not split(r)[0] and group(r), "Invalid group")
+            u = url(r)
+            require(urlsplit(u).scheme in ("http","https") and urlsplit(u).netloc, "Invalid URL")
+            require(not any(url(x) == u for rs in groups.values() for x in rs), "Existing URL")
+            add(k,r); touched.add(name(r))
+        elif action in ("delete_channel","move_channel","copy_to_categories","favorite_channel"):
+            k,r = select(cmd)
+            touched.add(name(r))
+            if action == "delete_channel":
+                target(k).remove(r)
+            elif action == "move_channel":
+                dest = cmd["category"]
+                target(dest)
+                require(dest != k, "Same category")
+                u = url(r)
+                require(not any(url(x)==u for p in protected for x in groups[p]), "Protected duplicate")
+                for p,rs in groups.items():
+                    if p not in protected:
+                        groups[p] = [x for x in rs if url(x)!=u]
+                add(dest,r)
+            else:
+                dests = cmd["categories"] if action == "copy_to_categories" else [cmd["category"]]
+                require(isinstance(dests,list) and dests and len(set(dests))==len(dests), "Invalid destinations")
+                for dest in dests:
+                    if action == "favorite_channel":
+                        require("FAVOR" in dest.upper(), "Not a favorite category")
+                    add(dest,r)
+        elif action == "reorder_categories":
+            order = cmd["categories"]
+            require(len(order)==len(groups) and set(order)==set(groups), "Order must include every category exactly once")
+            require(all(order.index(k)==list(groups).index(k) for k in protected), "Protected category position")
+            groups = OrderedDict((k,groups[k]) for k in order)
+        else:
+            raise ValueError("Unsupported OWNER action")
+    require(all(groups[k]==before[k] for k in protected), "Protected records changed")
+    require(all(groups.values()), "Empty category would change the fixed part layout")
+    # Keep the existing per-category shard counts, even when categories are reordered.
+    by_group = OrderedDict()
+    for e,c in zip(entries,chunks):
+        _, old_rows = split(c)
+        k = logical(old_rows[0]).decode()
+        require(all(logical(x).decode()==k for x in old_rows), "Mixed category shard")
+        by_group.setdefault(k,[]).append((e,c))
+    output_rows = []
+    new_entries = []
+    pending = {}
+    for k,rs in groups.items():
+        if k not in protected:
+            rs = [recount(r,len(rs)) for r in rs]
+        output_rows.extend(rs)
+        old_parts = by_group[k]
+        offset = 0
+        for i,(e,c) in enumerate(old_parts):
+            end = len(rs) if i == len(old_parts)-1 else offset + e["records"]
+            piece = rs[offset:end]
+            require(bool(piece), "Empty shard")
+            data = b"".join(piece)
+            filename = "%04d.m3u" % len(new_entries)
+            require(k not in protected or (filename==e["file"] and data==c), "Protected shard changed")
+            new_entries.append(dict(file=filename,group=group(piece[0]).decode(),records=len(piece),sha256=digest(data)))
+            pending[PARTS/filename] = data
+            offset = end
+    require(len(new_entries)==22, "Part count changed")
+    output = header + b"".join(output_rows)
+    require(header+b"".join(pending[PARTS/e["file"]] for e in new_entries)==output, "Rebuild mismatch")
+    require(output!=raw, "No effective changes")
+    manifest.update(entries=new_entries,total_records=len(output_rows),source_sha256=digest(output))
+    receipt = dict(operation="owner_commands",owner_override=True,request="OWNER_DIRECT_COMMAND: apply explicit command queue",base_sha256=digest(raw),result_sha256=digest(output),channels=sorted(touched),command=dict(action="owner_commands",owner_override=True,commands=commands,base_count=len(rows),result_count=len(output_rows)))
+    def encoded(obj):
+        return (json.dumps(obj,ensure_ascii=False,indent=2)+"\n").encode()
+    pending[ROOT/PLAY] = output
+    pending[PARTS/"manifest.json"] = encoded(manifest)
+    pending[ROOT/"v2/ibo_authorized_change.json"] = encoded(receipt)
+    pending[queue_path] = encoded(dict(version=1,owner_override=False,base_sha256=None,commands=[]))
+    for path,data in pending.items():
+        path.write_bytes(data)
+    print("Prepared local OWNER proposal:",len(output_rows),"records; required checks pending.")
+
 if __name__=="__main__":
-    main()
+    import sys
+    if sys.argv[1:] == ["--queue"]:
+        apply_queue()
+    elif not sys.argv[1:]:
+        main()
+    else:
+        raise SystemExit("Use --queue for OWNER commands, or no arguments for legacy restore.")
