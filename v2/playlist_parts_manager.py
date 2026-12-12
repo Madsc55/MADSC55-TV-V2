@@ -135,9 +135,14 @@ def build():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=["init", "build", "auto"])
+    parser.add_argument("command", choices=["init", "build", "auto", "apply-owner"])
     args = parser.parse_args()
-    if args.command == "init" or (args.command == "auto" and not MANIFEST.exists()):
+    if args.command == "apply-owner":
+        import subprocess
+        import sys
+        subprocess.run([sys.executable, str(ROOT / "scripts/apply_owner_manifest.py")], cwd=ROOT, check=True)
+        verified_parts(PARTS)
+    elif args.command == "init" or (args.command == "auto" and not MANIFEST.exists()):
         write_parts()
     else:
         build()
