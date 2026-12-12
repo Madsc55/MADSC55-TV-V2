@@ -35,7 +35,23 @@ def decision_coverage(env):
     decisions = decode_decisions(blob, env["V2_ARCHIVE_PASSPHRASE"])
     if not decisions:
         raise ValueError("Authenticated nonempty decision memory required")
+    # Exercise the actual runtime exclusion path using synthetic URLs only.
+    # Do not expose private ledger keys, or certify live discovery from a fixture.
+    from v2.discover import candidate_pool
+    sample = '#EXTM3U\n#EXTINF:-1 tvg-country="TR",Türk Fixture\nhttps://example.invalid/package-b-decision\n'
+    baseline = sample.replace("package-b-decision", "existing")
+    fixture_hashes = url_hashes("https://example.invalid/package-b-decision")
+    fixture_decisions = dict(decisions)
+    fixture_decisions.update({key: "REJECT" for key in fixture_hashes})
+    sources = [("fixture", sample)]
+    scopes = {"fixture": "TR"}
+    before, _ = candidate_pool(sources, baseline, scopes, backup_text=baseline)
+    after, _ = candidate_pool(sources, baseline, scopes, backup_text=baseline,
+                              blocked=set(fixture_decisions))
+    if len(before) != 1 or after:
+        raise ValueError("Decision exclusion runtime regression")
     return {"status": "AUTHENTICATED_DECISION_INDEX", "decision_count": len(decisions),
+            "runtime_fixture_exclusion_verified": True,
             "runtime_integration_accepted": False}
 
 def input_readiness(env, names):

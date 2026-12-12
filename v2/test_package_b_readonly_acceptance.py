@@ -23,6 +23,7 @@ class PackageBReadOnlyAcceptanceTests(unittest.TestCase):
         }
         receipt = decision_coverage(env)
         self.assertEqual(receipt["decision_count"], 1)
+        self.assertTrue(receipt["runtime_fixture_exclusion_verified"])
         self.assertFalse(receipt["runtime_integration_accepted"])
         self.assertNotIn("a" * 64, str(receipt))
         with self.assertRaisesRegex(ValueError, "digest mismatch"):
