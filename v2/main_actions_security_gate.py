@@ -1441,7 +1441,87 @@ def audit(root=ROOT):
                         return rebuilt == b and parts_manifest["total_records"] == 18287 and len(parts_manifest["entries"]) == 22
                     except (OSError,ValueError,TypeError,KeyError,IndexError,AttributeError,subprocess.CalledProcessError):
                         return False
-                cleanup_ok = continue_playlist_audit and (confirmed_404_cleanup_ok() or exact_owner_cleanup_20261212_ok() or exact_owner_dedup_23_ok() or exact_owner_restore_130_ok())
+                def exact_owner_restore_part2_ok():
+                    """Revision-bound restore of only the remaining cleanup records."""
+                    try:
+                        spec = json.loads((root/"v2/ibo_authorized_change.json").read_text(encoding="utf-8"))
+                        request = "OWNER_DIRECT_COMMAND: restore remaining 125 removed records from cleanup PR #1321 and revert both repaired URLs only."
+                        path = "archive/snapshots/cleanup_20261212/deleted_and_replaced.m3u"
+                        if set(spec) != {"operation","request","base_sha256","result_sha256","channels","owner_override","command"}:
+                            return False
+                        if spec["operation"] != "restore" or spec["owner_override"] is not True or spec["request"] != request:
+                            return False
+                        if (spec["base_sha256"] != "a1de3317c7140fd98023bac0949916314293b0319c6890b99fa3b15deaded53e"
+                                or hashlib.sha256(base).hexdigest() != spec["base_sha256"]
+                                or hashlib.sha256(b).hexdigest() != spec["result_sha256"]
+                                or h0 != h1 or len(r0) != 18287 or len(r1) != 18412):
+                            return False
+                        blob = hashlib.sha1(b"blob " + str(len(base)).encode("ascii") + bytes([0]) + base).hexdigest()
+                        if spec["command"] != {"action":"restore","owner_override":True,"request":request,
+                            "expected_git_blob_sha":blob,"archive_path":path,"count":125,"revert_positions":[181,496]}:
+                            return False
+                        archived_bytes = subprocess.check_output(["git","show","origin/main:"+path],cwd=root)
+                        if (root/path).read_bytes() != archived_bytes:
+                            return False
+                        archived = parse(archived_bytes)[1]
+                        positions = [1,3,7,10,14,19,20,22,23,24,27,28,31,40,41,44,45,48,53,54,56,59,60,62,63,64,66,68,73,75,78,82,84,86,92,95,96,101,102,105,107,109,110,111,113,118,120,121,127,128,130,131,132,133,136,137,141,142,143,145,147,148,149,153,162,163,166,173,181,182,183,186,187,193,198,200,201,203,210,211,217,220,221,225,227,230,231,236,239,241,242,243,244,251,257,258,270,273,274,275,286,287,288,292,298,304,306,308,311,312,313,317,318,319,323,326,333,338,341,342,345,348,349,350,360,376,391,392,395,397,403,404,407,408,411,416,420,421,423,428,431,433,434,439,441,445,446,447,448,449,450,454,458,459,460,462,471,472,477,483,484,485,486,487,488,489,492,493,494,496,497,501,503,506,507,509,510,515,520,521,522,523,525,527,528,529,531,541,542,550,556,557,564,568,569,570,572,574,578,582,584,585,586,587,590,592,593,616,620,622,623,624,625,626,627,629,631,634,636,637,641,647,652,656,663,664,666,667,699,700,701,706,708,710,711,715,716,718,719,720,722,723,731,732,733,737,739,742,743,747,750,751,759,761,768,777,779]
+                        if len(archived) != len(positions) or len(positions) != 257:
+                            return False
+                        selected = [record for pos,record in zip(positions,archived) if pos not in {181,496}][130:]
+                        repairs = [record for pos,record in zip(positions,archived) if pos in {181,496}]
+                        if len(selected) != 125 or len(repairs) != 2:
+                            return False
+                        def normalized(record):
+                            head, sep, rest = record.partition(b"\n")
+                            return re.sub(rb'(group-title="[^"]*?) \([0-9]+\)"', rb'\1"', head) + sep + rest
+                        def group(record):
+                            return re.search(rb'group-title="([^"]+)"', normalized(record).splitlines()[0]).group(1)
+                        def url(record):
+                            urls = [line for line in record.splitlines(keepends=True) if line.startswith((b"http://",b"https://"))]
+                            if len(urls) != 1:
+                                raise ValueError("ambiguous URL")
+                            return urls[0]
+                        def name(record):
+                            return record.splitlines()[0].rsplit(b",",1)[1].decode("utf-8")
+                        if spec["channels"] != list(map(name,selected+repairs)):
+                            return False
+                        if any(b"YABANCI" in group(record) or b"ANA AR" in group(record) for record in selected+repairs):
+                            return False
+                        expected = list(map(normalized,r0))
+                        for original in map(normalized,repairs):
+                            original_url = url(original)
+                            identity = original.replace(original_url,b"<URL>",1)
+                            matches = [i for i,record in enumerate(expected)
+                                       if group(record) == group(original)
+                                       and record.replace(url(record),b"<URL>",1) == identity
+                                       and url(record) != original_url]
+                            if len(matches) != 1:
+                                return False
+                            expected[matches[0]] = original
+                        # Require exact preservation of all other records, in order.
+                        # Only archive-proven additions may be interleaved.
+                        pending = Counter(map(normalized,selected))
+                        index = 0
+                        for record in map(normalized,r1):
+                            if index < len(expected) and record == expected[index]:
+                                index += 1
+                            elif pending[record] > 0:
+                                pending[record] -= 1
+                            else:
+                                return False
+                        if index != len(expected) or any(pending.values()):
+                            return False
+                        # Foreign and main archive blocks must remain byte-identical.
+                        def protected(record):
+                            return b"YABANCI" in group(record) or b"ANA AR" in group(record)
+                        if list(filter(protected,r0)) != list(filter(protected,r1)):
+                            return False
+                        from playlist_parts_manager import verified_parts
+                        rebuilt, parts_manifest = verified_parts(root/"v2/playlists/parts")
+                        return rebuilt == b and parts_manifest["total_records"] == 18412 and len(parts_manifest["entries"]) == 22
+                    except (OSError,ValueError,TypeError,KeyError,IndexError,AttributeError,subprocess.CalledProcessError):
+                        return False
+                cleanup_ok = continue_playlist_audit and (confirmed_404_cleanup_ok() or exact_owner_cleanup_20261212_ok() or exact_owner_dedup_23_ok() or exact_owner_restore_130_ok() or exact_owner_restore_part2_ok())
                 batch_ok=continue_playlist_audit and batch_migration_ok()
                 if continue_playlist_audit and not reorder_ok and not batch_ok and not cleanup_ok and not move_685_ok and not counter_correction_ok and not archive_sort_ok and not parts_move_ok:
                     # An explicitly requested category operation must carry a
