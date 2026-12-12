@@ -172,9 +172,11 @@ def quality(data,fmt,exe,seconds=20):
     def span(tag):
         times=[float(m.group(1)) for line in logs.splitlines() if tag in line
                for m in [re.search(r"\bpts_time:([-+]?\d+(?:\.\d+)?)",line)] if m]
-        return round(max(times)-min(times),3) if len(times)>1 else 0.0
-    vspan=span("Parsed_showinfo")
-    aspan=span("Parsed_ashowinfo")
+        if len(times) < 2:
+            return 0.0, False
+        return round(max(times)-min(times),3), all(0 <= b-a <= 1 for a,b in zip(times,times[1:]))
+    vspan, video_contiguous = span("Parsed_showinfo")
+    aspan, audio_contiguous = span("Parsed_ashowinfo")
     v=vspan>0 or local_frame(data,fmt,"v",exe)
     a=aspan>0 or local_frame(data,fmt,"a",exe)
     full=r.returncode==0 and min(vspan,aspan)>=seconds-0.5
@@ -182,6 +184,7 @@ def quality(data,fmt,exe,seconds=20):
             (r"silence_start:","SILENCE_INTERVAL")] if re.search(pattern,logs)]
     return {"status":f"MEDIA_{seconds}S" if full else "SHORT_OR_PARTIAL_MEDIA",
             "video":v,"audio":a,"video_seconds":vspan,"audio_seconds":aspan,
+            "contiguous_timestamps":video_contiguous and audio_contiguous,
             "quality_flags":flags,"full_sample":full,"decoder_returncode":r.returncode}
 
 def inspect(url,exe,*,variant_index=0,timeout=8,seconds=20,profile=0,language_probe=None):
