@@ -1,10 +1,10 @@
-#EXTINF:-1 tvg-id="" tvg-name="ÇİFTÇİ TV 1" tvg-logo="http://epg.one/img/3832.png" group-title="🌍 BELGESEL (10)",ÇİFTÇİ TV 1 720P HD
+#EXTINF:-1 tvg-id="" tvg-name="ÇİFTÇİ TV 1" tvg-logo="http://epg.one/img/3832.png" group-title="🌍 BELGESEL (5)",ÇİFTÇİ TV 1 720P HD
 https://live.artidijitalmedya.com/artidijital_ciftcitv/ciftcitv/playlist.m3u8
-#EXTINF:-1 tvg-id="" tvg-name="ÇİFTÇİ TV" tvg-logo="http://epg.one/img/3832.png" group-title="🌍 BELGESEL (10)",ÇİFTÇİ TV 720P HD
+#EXTINF:-1 tvg-id="" tvg-name="ÇİFTÇİ TV" tvg-logo="http://epg.one/img/3832.png" group-title="🌍 BELGESEL (5)",ÇİFTÇİ TV 720P HD
 https://live.artidijitalmedya.com/artidijital_ciftcitv/ciftcitv/chunks.m3u8
-#EXTINF:-1 tvg-name="GURME TV" tvg-logo="https://raw.githubusercontent.com/Madsc55/madsc-tv/main/logos/duzeltilmis-gurme.png" group-title="🌍 BELGESEL (10)",GURME TV
+#EXTINF:-1 tvg-name="GURME TV" tvg-logo="https://raw.githubusercontent.com/Madsc55/madsc-tv/main/logos/duzeltilmis-gurme.png" group-title="🌍 BELGESEL (5)",GURME TV
 https://live.euromediacenter.com/gurmetv/index.m3u8
-#EXTINF:-1 tvg-name="LOVE NATURE HD" tvg-logo="https://tv.lovenature.com/wp-content/uploads/2024/10/LoveNature2024_Logo_full_colour-copy.png" group-title="🌍 BELGESEL (10)",LOVE NATURE HD 1080P FHD
+#EXTINF:-1 tvg-name="LOVE NATURE HD" tvg-logo="https://tv.lovenature.com/wp-content/uploads/2024/10/LoveNature2024_Logo_full_colour-copy.png" group-title="🌍 BELGESEL (5)",LOVE NATURE HD 1080P FHD
 https://mumbai-edge.smartplaytv.in/LoveNature/index.m3u8
-#EXTINF:-1 tvg-id="" tvg-name="STİNGRAY NATURESCAPE" tvg-logo="https://www.google.com/s2/favicons?domain=stingray.com&sz=256" group-title="🌍 BELGESEL (10)",STINGRAY NATURESCAPE 1080P FHD
+#EXTINF:-1 tvg-id="" tvg-name="STİNGRAY NATURESCAPE" tvg-logo="https://www.google.com/s2/favicons?domain=stingray.com&sz=256" group-title="🌍 BELGESEL (5)",STINGRAY NATURESCAPE 1080P FHD
 https://lotus.stingray.com/manifest/naturescape-a003-montreal/samsungtvplus/master.m3u8

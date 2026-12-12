@@ -1,6 +1,6 @@
-#EXTINF:-1 tvg-id="" tvg-name="CNBC-E" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/cnbc-e-tr.png" group-title="🎬 SİNEMA (5)",CNBC-E 1080P FHD
+#EXTINF:-1 tvg-id="" tvg-name="CNBC-E" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/cnbc-e-tr.png" group-title="🎬 SİNEMA (3)",CNBC-E 1080P FHD
 https://hnpsechtsc.turknet.ercdn.net/xpnvudnlsv/cnbc-e/cnbc-e.m3u8
-#EXTINF:-1 tvg-id="DenizPostasiTV.tr@SD" tvg-logo="https://raw.githubusercontent.com/Madsc55/madsc-tv/main/logos/resmi-deniz-20261012.png" group-title="🎬 SİNEMA (5)",DENİZ POSTASI TV 720P
+#EXTINF:-1 tvg-id="DenizPostasiTV.tr@SD" tvg-logo="https://raw.githubusercontent.com/Madsc55/madsc-tv/main/logos/resmi-deniz-20261012.png" group-title="🎬 SİNEMA (3)",DENİZ POSTASI TV 720P
 https://live.artidijitalmedya.com/artidijital_denizpostasi/denizpostasi/playlist.m3u8
-#EXTINF:-1 tvg-id="" tvg-name="KANAL 15 720P" tvg-logo="https://i.imgur.com/wb1Cdc9.png" group-title="🎬 SİNEMA (5)",KANAL 15 720P
+#EXTINF:-1 tvg-id="" tvg-name="KANAL 15 720P" tvg-logo="https://i.imgur.com/wb1Cdc9.png" group-title="🎬 SİNEMA (3)",KANAL 15 720P
 https://live.artidijitalmedya.com/artidijital_kanal15/kanal15/playlist.m3u8
