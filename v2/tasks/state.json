@@ -14672,6 +14672,24 @@
     "new_scan": false,
     "publication_authorized": false
   },
+  "package3_primary_provider_evidence_20261212": {
+    "status": "PARTIAL_OFFLINE_VERIFIED",
+    "code_commit": "4cdc4de57f7c06854771e62fd23ed15b769bda37",
+    "offline_related_tests_passed": 51,
+    "primary_failure_separate_from_public_diagnostic": true,
+    "live_provider_acceptance_verified": false,
+    "open": [
+      "gitea",
+      "gitlab-pages",
+      "notabug",
+      "sourcehut",
+      "forgejo-approved-instance",
+      "searxng-approved-instance",
+      "gitlab-snippets-authorized-api"
+    ],
+    "channel_search_ran": false,
+    "publication_authorized": false
+  },
   "package6_ibo_remaining_20261212": {
     "status": "code_candidate_ci_pending",
     "base_main_sha": "6896700526752e58906062712fe023422b4dad9b",
@@ -14692,7 +14710,7 @@
   },
   "package6_exact_main_readback_20261212": {
     "status": "physical_readback_pass_device_pending",
-    "source_main_sha": "2c15edbc1900b191b96b956f415bbadb99091687",
+    "source_main_sha": "f7993359ca9a792cd3258c3c76572c762d5eb6fc",
     "receipt": "v2/reports/package6-ibo-readback-20261212.json",
     "physical_records": 18157,
     "verified_parts": 22,

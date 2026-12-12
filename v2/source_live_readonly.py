@@ -145,6 +145,23 @@ def provider_check(provider):
         return {"provider":provider,"item":row["item"],"status":"RETIRED","scope":"none"}
     alias=RECHECK.get(provider,ALIASES.get(provider,provider))
     scope="public_metadata"
+    primary_failure = None
+
+    def observed_read(reader, *args, **kwargs):
+        # The fixture and identity validators intentionally group transport failures.
+        # Capture the fixed failure reason before they reduce it to a generic status.
+        nonlocal primary_failure
+        try:
+            return reader(*args, **kwargs)
+        except Exception as error:
+            primary_failure = _diagnostic_failure(error)[1]
+            raise
+
+    def metadata_read(endpoint):
+        return observed_read(read_fixture, endpoint)
+
+    def authenticated_read(endpoint, headers):
+        return observed_read(api_read, endpoint, headers)
     def run():
         nonlocal scope
         if provider in ("brave-search","google-custom-search"):
@@ -154,16 +171,16 @@ def provider_check(provider):
                 return "OPTIONAL_API_KEY_MISSING"
             req=search_request(provider,engine_id=os.environ.get("GOOGLE_CUSTOM_SEARCH_ENGINE_ID"))
             scope="authenticated_neutral_query"
-            validate_search_response(provider,json.loads(api_read(req["endpoint"],{req["credential_header"]:token})))
+            validate_search_response(provider,json.loads(authenticated_read(req["endpoint"],{req["credential_header"]:token})))
             return "ACCESS_VERIFIED"
         if provider == "gitea":
             token = os.environ.get(AUTH[provider][0])
             if token:
                 scope = "authenticated_fixed_metadata"
                 return verify(alias, read=lambda endpoint: (
-                    "application/json", api_read(endpoint, {"Authorization": "token " + token})
+                    "application/json", authenticated_read(endpoint, {"Authorization": "token " + token})
                 ))["status"]
-            return verify(alias)["status"]
+            return verify(alias, read=metadata_read)["status"]
         if provider in DIAGNOSTICS:
             return verify(DIAGNOSTICS[provider])["status"]
         if provider in CATALOGUE_REPOSITORIES:
@@ -172,14 +189,14 @@ def provider_check(provider):
             if not os.environ.get("V2_SEARXNG_ORIGIN"):
                 return "APPROVED_INSTANCE_PENDING"
             req=search_request(provider,approved_instance=approved_instance(provider,os.environ))
-            validate_search_response(provider,json.loads(api_read(req["endpoint"],{})))
+            validate_search_response(provider,json.loads(authenticated_read(req["endpoint"],{})))
             return "ACCESS_VERIFIED"
         if provider=="forgejo":
             if not os.environ.get("V2_FORGEJO_ORIGIN"):
                 return "APPROVED_INSTANCE_PENDING"
             endpoint=approved_instance(provider,os.environ)+"/api/v1/version"
             from v2.source_metadata_adapters import forge_version
-            forge_version(json.loads(api_read(endpoint,{})),"approved-instance")
+            forge_version(json.loads(authenticated_read(endpoint,{})),"approved-instance")
             return "ACCESS_VERIFIED"
         if provider=="youtube":
             return "OFFICIAL_LINK_RESULTS_SEPARATE_API_PENDING"
@@ -192,13 +209,21 @@ def provider_check(provider):
             if auth and FIXTURES[alias][1] in {"identity","version","gist-shape","archive-item"} and os.environ.get(auth[0]):
                 scope="authenticated_fixed_metadata"
                 def reader(url):
-                    return "application/json",api_read(url,{auth[1]:auth[2]+os.environ[auth[0]]})
+                    return "application/json",authenticated_read(url,{auth[1]:auth[2]+os.environ[auth[0]]})
                 return check_provider(alias,read=reader)["status"]
+            if provider in PUBLIC_DIAGNOSTICS:
+                return check_provider(alias, read=metadata_read)["status"]
             return check_provider(alias)["status"]
         return "APPROVED_ENDPOINT_OR_CONFIGURATION_PENDING"
     status=attempt(run)
+    if primary_failure is None:
+        primary_failure = {
+            "SIZE_LIMIT": "RESPONSE_SIZE_LIMIT",
+            "UNEXPECTED_RESPONSE": "RESPONSE_VALIDATION_FAILED",
+            "UNEXPECTED_METADATA": "RESPONSE_VALIDATION_FAILED",
+        }.get(status)
     diagnostic, blocker = public_diagnostic_evidence(provider) if provider in PUBLIC_DIAGNOSTICS else (None, None)
-    return {"setup_disposition":setup_disposition(status,diagnostic),"diagnostic_status":diagnostic,"diagnostic_failure_reason":blocker,"provider":provider,"item":row["item"],"status":status,"scope":scope,
+    return {"setup_disposition":setup_disposition(status,diagnostic),"primary_failure_reason":primary_failure,"diagnostic_status":diagnostic,"diagnostic_failure_reason":blocker,"provider":provider,"item":row["item"],"status":status,"scope":scope,
             "credential_presence_verified":False,"distribution_rights_verified":False}
 
 # These are existing canonical counterparts, not independent replacement sources.

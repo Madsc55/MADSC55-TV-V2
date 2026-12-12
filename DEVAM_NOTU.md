@@ -2320,9 +2320,14 @@ Mevcut MAIN görev defterindeki RUN 48886744473 / 48895172838 karşılaştırmas
 
 48886744473, 48895172838 ve 48902170317 koşularının SHA-256 doğrulanmış ZIP'leri aynı temizlik öncesi 2.115 kayda bağlandı. Siyah ekran, donma veya sessizlik görülen 71 kayıt sıralamadan çıktı; 13/23/56 gözlemi örtüşüyor. İki tam, temiz ve farklı ölçüm örneği bulunmadığı için 965 kayıt kalite sıralamasına girmedi; 1.079 kaydın son koşu görüntü/ses kabulü yok. 630 Türkçe konuşma ipucu; bağımsız Türkçe altyazı, yayıncı kimliği ve logo eşleşmesi doğrulanmadı. Seçim ve üretim kabulü yok. Kanıt: `v2/reports/package2-sample-review-20261212.json`. Yeni tarama ve playlist değişikliği yapılmadı.
 
+
+### 2026-12-12 — Paket 3: kaynak kurulum hata kanıtı (çevrimdışı, kısmi)
+
+`4cdc4de5`: Sabit kaynak kontrolündeki DNS, TLS, zaman aşımı, HTTP ve yanıt doğrulama nedenleri kamu tanısından ayrı kaydediliyor. Kamu yanıtı yetkili API erişimi veya yayın dağıtım yetkisi sayılmıyor. 51 ilgili çevrimdışı test geçti. Gitea ve GitLab Pages asıl erişimi, NotABug ve SourceHut erişimi, Forgejo ve SearXNG onaylı sunucusu ve GitLab Snippets yetkili erişimi açık. Hugging Face için önceki sabit kurulum kanıtı geçerli; tam API kabulü değil. Yeni canlı kanal taraması, playlist veya arşiv yazımı yapılmadı.
+
 ## 2026-12-12 — Paket 6 teknik aday
 
 Taban 6896700526752e58906062712fe023422b4dad9b. #693 belirsiz metadata yanlış kimlik çakışması kanıtı engellendi; virgüllü EXTINF ayrıştırma düzeltildi; fiziksel playlist/parts sayım doğrulaması ve üç AV-kanıt bağlı paket için bellekte hazırlama eklendi. Regresyonlar Makefile zincirinde; CI bekliyor. #1320 tekrar edilmedi. Eksik gerçek kimlik kanıtı, fiziksel metadata yazımı, gerçek AV girdileri ve OWNER cihaz testi açık. Playlist, yabancı kanallar, arşivler, MPTS, EPG, Madde 36 ve saatlik tarama kilitli; üretim kabulü yok.
 
 ### 2026-12-12 — Paket 6: güncel MAIN salt okunur İBO kanıtı
-`2c15edbc` için 18,157 kayıt ve 22 SHA-256 bağlı parça byte olarak eşleşti; 16 kategori, 11 sayaç etiketi farkı, 0 bozuk kayıt. 1.000, 2.000 ve 2.500 önekleri yapısal olarak doğrulandı; gerçek görüntü/ses ve cihaz içe aktarımı doğrulanmadı. Kanıt: `v2/reports/package6-ibo-readback-20261212.json`. Playlist, arşiv ve OWNER kilitleri değişmedi.
+`f7993359` için 18,157 kayıt ve 22 SHA-256 bağlı parça byte olarak eşleşti; 16 kategori, 11 sayaç etiketi farkı, 0 bozuk kayıt. 1.000, 2.000 ve 2.500 önekleri yapısal olarak doğrulandı; gerçek görüntü/ses ve cihaz içe aktarımı doğrulanmadı. Kanıt: `v2/reports/package6-ibo-readback-20261212.json`. Playlist, arşiv ve OWNER kilitleri değişmedi.
