@@ -114,3 +114,35 @@ class PublicDiagnosticEvidenceTests(unittest.TestCase):
         self.assertEqual(public_diagnostic_evidence("sourcehut", reader=Mock(
             return_value=("text/html", b"<title>SourceHut</title>"))),
             ("PUBLIC_PAGE_OBSERVED", None))
+
+
+class CombinedReceiptTests(unittest.TestCase):
+    def test_bad_digests_stop_before_receipt_io(self):
+        from v2.package_a_receipt_acceptance import reconcile_ab_receipts
+        from hashlib import sha256
+        from unittest.mock import patch
+        raw=b"#EXTM3U\n"
+        with patch("v2.package_a_receipt_comparison.load_receipt") as load:
+            with self.assertRaisesRegex(ValueError,"playlist digest"):
+                reconcile_ab_receipts(raw,"0"*64,None,"0"*64,b"{}","0"*64,{},[])
+            with self.assertRaisesRegex(ValueError,"Source receipt digest"):
+                reconcile_ab_receipts(raw,sha256(raw).hexdigest(),None,"0"*64,b"{}","0"*64,{},[])
+            load.assert_not_called()
+
+    def test_historical_receipt_not_rebound_and_public_diagnostic_not_access(self):
+        import json
+        from hashlib import sha256
+        from unittest.mock import patch
+        from v2.package_a_receipt_acceptance import reconcile_ab_receipts
+        raw=b"#EXTM3U\n"
+        receipt=json.dumps(dict(channel_discovery=False,playlist_modified=False,publication_authorized=False,
+                                providers=[dict(provider="forgejo",status="APPROVED_INSTANCE_PENDING",diagnostic_status="PUBLIC_INSTANCE_DIRECTORY_OBSERVED")])).encode()
+        with patch("v2.package_a_receipt_acceptance.registry",return_value={"forgejo":{}}), \
+             patch("v2.package_a_receipt_acceptance.evaluate",return_value={}), \
+             patch("v2.package_a_receipt_comparison.load_receipt",return_value={"playlist_sha256":"0"*64}), \
+             patch("v2.package_a_receipt_comparison.inventory",return_value={}), \
+             patch("v2.package_a_receipt_comparison.recent_coverage",return_value={}):
+            result=reconcile_ab_receipts(raw,sha256(raw).hexdigest(),None,"1"*64,receipt,sha256(receipt).hexdigest(),{},[])
+        self.assertEqual(result["audit_revision_status"],"HISTORICAL_ONLY")
+        self.assertFalse(result["provider_pending"][0]["full_api_accepted"])
+        self.assertFalse(result["production_accepted"])

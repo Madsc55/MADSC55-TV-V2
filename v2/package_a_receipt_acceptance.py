@@ -42,3 +42,50 @@ def main():
     (temp/"package-a-acceptance.json").write_text(json.dumps(result, indent=2))
 if __name__ == "__main__":
     main()
+
+
+def reconcile_ab_receipts(raw, expected_playlist_sha256, audit_zip, audit_zip_sha256,
+                          source_receipt_bytes, source_receipt_sha256, inventory, sources):
+    """Join independently pinned A and B receipts without treating setup as access.
+
+    A historical receipt is not silently rebound to the current playlist.
+    Source connectivity evidence cannot certify AV or distribution rights.
+    """
+    import hashlib
+    import re
+    from v2.package_a_receipt_comparison import load_receipt, inventory as audit_inventory, recent_coverage
+    from v2.playlist_parts_manager import split_records
+    from v2.package3_common_engine import unique_checkpoint_keys
+    from v2.source_live_readonly import setup_disposition
+    if not isinstance(raw,bytes) or hashlib.sha256(raw).hexdigest()!=expected_playlist_sha256:
+        raise ValueError("Current playlist digest mismatch")
+    if (not isinstance(source_receipt_bytes,bytes) or not 0<len(source_receipt_bytes)<=64*1024*1024
+            or hashlib.sha256(source_receipt_bytes).hexdigest()!=source_receipt_sha256):
+        raise ValueError("Source receipt digest mismatch")
+    receipt=json.loads(source_receipt_bytes,object_pairs_hook=unique_checkpoint_keys)
+    if any(receipt.get(k) is not False for k in ("channel_discovery","playlist_modified","publication_authorized")):
+        raise ValueError("Source receipt is outside read-only scope")
+    audit=load_receipt(audit_zip,audit_zip_sha256)
+    index=audit_inventory(audit)
+    current=audit.get("playlist_sha256")==expected_playlist_sha256
+    if current:
+        rows=split_records(raw)[1]
+        for position,(identity,_,_) in index.items():
+            if position>len(rows) or hashlib.sha256(rows[position-1]).hexdigest()!=identity[0]:
+                raise ValueError("Current audit record digest mismatch")
+    provider_rows=receipt.get("providers")
+    if not exact(provider_rows,"provider",registry(),lambda r:isinstance(r.get("status"),str)):
+        raise ValueError("Incomplete provider receipt")
+    pending=[]
+    for row in provider_rows:
+        if row["status"]=="RETIRED":
+            continue
+        if row["status"]!="ACCESS_VERIFIED":
+            pending.append(dict(provider=row["provider"],status=setup_disposition(row["status"],row.get("diagnostic_status")),
+                                full_api_accepted=False))
+    result=evaluate(receipt,inventory,sources)
+    return dict(playlist_sha256=expected_playlist_sha256,audit_zip_sha256=audit_zip_sha256,
+                source_receipt_sha256=source_receipt_sha256,audit_revision_status="CURRENT" if current else "HISTORICAL_ONLY",
+                audited_records=len(index),sample_coverage=recent_coverage(audit,index),
+                provider_pending=sorted(pending,key=lambda r:r["provider"]),source_setup=result,
+                production_accepted=False,publication_authorized=False,playlist_modified=False)
