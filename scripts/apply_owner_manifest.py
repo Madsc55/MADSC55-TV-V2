@@ -115,11 +115,65 @@ def main():
     print("Prepared local proposal: 255 restored, 2 reverted, 18412 records; required checks and publication pending.")
 
 
-def apply_queue():
+def quarantine_from_audit(raw, request, report):
+    """Expand only the explicitly approved, revision-bound historical report."""
+    from collections import Counter
+    from v2.channel_command_engine import key
+    from v2.active_target_tv_audit import IN_SCOPE, TURK_ARCHIVE, owner_record_sample_status
+    from v2.shared_url_identity import normalized_url
+    require(request == dict(action="quarantine_from_audit", run_id="49124334185",
+        target_group="⚠️ ÇALIŞMAYANLAR", include_yedekler=True, owner_approved=True),
+        "Unapproved audit trigger")
+    require(report.get("playlist_sha256") == digest(raw) ==
+        "9a545080cc0df3d6ad05292c741915d1ac58d7e9b742dd9d2faf61d77ae14f95",
+        "Stale audit snapshot")
+    require(report.get("selected_records") == 2538 and report.get("playlist_modified") is False,
+        "Unexpected audit inventory")
+    _, rows = split(raw)
+    commands, seen, counts = [], set(), Counter()
+    for batch in report["results"]:
+        for item in batch["records"]:
+            p = item["position"]
+            require(type(p) is int and 1 <= p <= len(rows) and p not in seen,
+                    "Invalid audit position")
+            seen.add(p)
+            r = rows[p-1]
+            require(digest(r) == item["record_sha256"], "Audit record mismatch")
+            status = item["status"]
+            if status not in {"DEAD_ENDPOINT_SAMPLE", "NOT_WORKING_IN_SAMPLES"}:
+                continue
+            require(key(group(r).decode()) in IN_SCOPE | {TURK_ARCHIVE},
+                    "Protected category")
+            require(item["original_category"] == group(r).decode(), "Original category mismatch")
+            lines = [x.strip() for x in r.splitlines()[1:] if x.strip() and not x.startswith(b"#")]
+            require(len(lines) == 1, "Ambiguous URL")
+            url = lines[0].decode()
+            require(normalized_url(url) and digest(normalized_url(url).encode()) == batch["url_sha256"],
+                    "Audit URL mismatch")
+            require(not any(a.get("multiprogram") for a in batch["attempts"])
+                    and owner_record_sample_status(batch, None) == status,
+                    "Sample status mismatch")
+            counts[status] += 1
+            commands.append(dict(action="move_channel", category=request["target_group"],
+                source=logical(r).decode(), original_category=group(r).decode(),
+                url=url, name=r.splitlines()[0].rsplit(b",",1)[-1].decode(),
+                record_sha256=digest(r), audit_position=p, audit_status=status))
+    require(len(seen)==2538 and counts == {"DEAD_ENDPOINT_SAMPLE":117,"NOT_WORKING_IN_SAMPLES":22},
+            "Unexpected candidate counts")
+    return commands
+
+
+def apply_queue(audit_path=None):
     from collections import Counter, OrderedDict
     from urllib.parse import urlsplit
     queue_path = ROOT / "v2/owner_command_queue.json"
     queue = json.loads(queue_path.read_text(encoding="utf-8"))
+    audit_mode = queue.get("action") == "quarantine_from_audit"
+    if audit_mode:
+        require(audit_path is not None, "Pinned audit report required")
+        raw = (ROOT / PLAY).read_bytes()
+        commands = quarantine_from_audit(raw, queue, json.loads(Path(audit_path).read_text()))
+        queue = dict(version=1, owner_override=True, base_sha256=digest(raw), commands=commands)
     require(queue.get("version") == 1, "Unsupported queue version")
     commands = queue["commands"]
     require(isinstance(commands, list), "Invalid commands")
@@ -157,7 +211,8 @@ def apply_queue():
         candidates = [(k,r) for k,rs in groups.items() if k not in protected
                       for r in rs if url(r) == cmd["url"]
                       and (not cmd.get("source") or k == cmd["source"])
-                      and (not cmd.get("name") or name(r) == cmd["name"])]
+                      and (not cmd.get("name") or name(r) == cmd["name"])
+                      and (not cmd.get("record_sha256") or digest(r)==cmd["record_sha256"])]
         require(len(candidates) == 1, "Selector must match exactly one record")
         return candidates[0]
     def create_category(k):
@@ -170,7 +225,7 @@ def apply_queue():
             templates[k] = (k + " (0)").encode()
     def add(k,r):
         rs = target(k)
-        require(not any(url(x) == url(r) for x in rs), "Duplicate URL in target")
+        require((audit_mode and k == "⚠️ ÇALIŞMAYANLAR") or not any(url(x) == url(r) for x in rs), "Duplicate URL in target")
         replacement = b'group-title="' + templates[k] + b'"'
         rs.append(re.sub(rb'group-title="[^"\r\n]+"', lambda _: replacement, r, count=1))
     registry_path = ROOT / "v2/owner_cleanup_protection.json"
@@ -292,7 +347,11 @@ def apply_queue():
             data = b"".join(piece)
             filename = "%04d.m3u" % len(new_entries)
             require(k not in protected or (filename==e["file"] and data==c), "Protected shard changed")
-            new_entries.append(dict(file=filename,group=group(piece[0]).decode(),records=len(piece),sha256=digest(data)))
+            entry = dict(file=filename,group=group(piece[0]).decode(),records=len(piece),sha256=digest(data))
+            labels = list(dict.fromkeys(group(r).decode() for r in piece))
+            if len(labels)>1:
+                entry["groups"] = labels
+            new_entries.append(entry)
             pending[PARTS/filename] = data
             output_rows.extend(piece)
             offset = end
@@ -301,6 +360,11 @@ def apply_queue():
     output = header + b"".join(output_rows)
     require(header+b"".join(pending[PARTS/e["file"]] for e in new_entries)==output, "Rebuild mismatch")
     require(output!=raw, "No effective changes")
+    if audit_mode:
+        require(len(output_rows)==len(rows) and sum(logical(r).decode()=="⚠️ ÇALIŞMAYANLAR" for r in output_rows)==139, "Quarantine count mismatch")
+        def without_group(r):
+            return re.sub(rb'group-title="[^"\r\n]+"', b'group-title=""', r, count=1)
+        require(Counter(map(without_group, rows))==Counter(map(without_group, output_rows)), "Non-category content changed")
     manifest.update(entries=new_entries,total_records=len(output_rows),source_sha256=digest(output))
     receipt = dict(operation="owner_commands",owner_override=True,request="OWNER_DIRECT_COMMAND: apply explicit command queue",base_sha256=digest(raw),result_sha256=digest(output),channels=sorted(touched),command=dict(action="owner_commands",owner_override=True,commands=commands,base_count=len(rows),result_count=len(output_rows)))
     def encoded(obj):
@@ -319,6 +383,8 @@ if __name__=="__main__":
     import sys
     if sys.argv[1:] == ["--queue"]:
         apply_queue()
+    elif len(sys.argv)==3 and sys.argv[1]=="--audit":
+        apply_queue(sys.argv[2])
     elif not sys.argv[1:]:
         main()
     else:
