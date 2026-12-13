@@ -1664,3 +1664,11 @@ Ana playlist ve 22 parça birebir doğrulandı. 18.157 kayıt, SHA-256 `be21b125
 ## 2026-12-13 — Kalıcı OWNER karantina kuralı
 
 Çalışmayan, açılmayan veya sorunlu tespit edilen Türk/OWNER kanalları otomatik olarak doğrudan silinmez; orijinal kategori bilgisi ve kayıt kimliği korunarak ⚠️ ÇALIŞMAYANLAR karantina kategorisine taşınır. OWNER, İBO Player üzerinden kontrol edip çalışan kayıtları özgün kategorisine geri alabilir. Yabancı kanallar, EPG/XMLTV ve mevcut güvenlik korumaları değişmez. Bu aşamada yalnız karar önerisi uygulanmıştır; fiziksel taşıma ve geri yükleme zinciri henüz doğrulanmamıştır. Önceki otomatik bozuk kayıt silme talimatlarına bu kural üstün gelir.
+
+
+## 2026-12-13 — OWNER uçtan uca uygulama: iki zorunlu AÇIK görev (birinci öncelik)
+
+1. **AÇIK — Sohbetten doğrudan OWNER komutu.** Tek mesajdaki kanal ekleme/silme/taşıma/kopyalama, favori, isim/logo/URL, kategori oluşturma ve sıralama, sıra ve aralık emirlerini güncel playlist sürümüne bağla; işlemleri verilen sırada topluca ve doğru kayıt kimlikleriyle resmi OWNER motorunda uygula. Normal işlemlerde kullanıcı tekrar emir vermemeli, GitHub Actions düğmesine basmamalı veya testleri takip etmek zorunda kalmamalı. Belirsiz veya çakışan seçimleri güvenli biçimde bildir.
+2. **AÇIK — Canlı playlisti güvenli kaydetme ve doğrulama.** Fiziksel çıktıyı mevcut Security Gate'i değiştirmeden yetkili GitHub bağlantısı ve PR zinciri ile MAIN'e kaydet. Ana playlist, 22 parça, kategori sayaçları, SHA-256 manifesti ve geri alma makbuzu uyumlu olmalı; zorunlu testler PASS ve merge sonrası gerçek dosya okuması ile sonuç kanıtlanmalı. EPG/XMLTV ve yabancı arşiv korunmalı. Açık OWNER silme emri dışında kayıt kaybı olmamalı; karantinada sıfır silme ve eski kategori bilgisi korunmalı.
+
+**Kapanış şartı:** Bu iki görev gerçek uçtan uca uygulama kanıtı olmadan kapatılamaz. Yalnız test PASS, geçici runner çıktısı, kuyruk kaydı veya indirilebilir artifact tamamlanma değildir. İlk canlı kabul: Run 49124334185 / artifact 16681418599 ile 139 adayın ⚠️ ÇALIŞMAYANLAR kategorisine taşınması, 18.412 toplam kayıt ve 22 parça korunarak MAIN'de doğrulanması. Son doğrulamada MAIN'de 0/139; açık. Sonraki kabul tek mesajdaki çoklu OWNER düzenlemelerinin fiziksel MAIN readback'idir. Yeni keşif veya gereksiz tekrar taraması yerine bu iki eksik önceliklidir; diğer güvenlik ve keşif kilitleri değişmez.
