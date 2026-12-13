@@ -2,6 +2,10 @@ Warning: truncated output (original token count: 88279)
 
 ## Güncel MAIN envanteri
 
+PR #1379 ile 139 kayıt fiziksel olarak ⚠️ ÇALIŞMAYANLAR kategorisine taşındı. MAIN `e3b04f501a771e1cc3a80a69451452ed3f49fa2e` üzerinde 18.412 kayıt, 15.872 yabancı arşiv kaydı ve 22 parça doğrulandı. Ana playlist SHA-256 `361e816c21f7c301b33671f3655296ddd01a865ad69f3441c1153fed28ad8525`, parça manifesti SHA-256 `12015535c74bf0db1ff64f33cd6cbdc16be3e1ed799823c77fe0116cc5e37ac7`. Özgün kategoriler `v2/ibo_authorized_change.json` makbuzunda kayıtlıdır. EPG/XMLTV korunmuştur.
+
+**Tarihsel envanter**
+
 `234d5250e7cc7e789cbab74dfe036c834d2276ff` sürümünde ana playlist 18.412 kayıt, 22 parça, SHA-256 `9a545080cc0df3d6ad05292c741915d1ac58d7e9b742dd9d2faf61d77ae14f95`. Önceki 18.157 kayıt tarihsel ölçümdür. İzole 10 OWNER testi kategori üyelikleri, mükerrer temizliği, kalan çalışan kayıt ve OWNER korumasını doğrular.
 
 **#880, tarihsel koruma (EPG dışı):** Özgün AV raporu arşivi #14587983768 ve ondan üretilen kilitli plan arşivi #14702596056 ayrı kaynaklardır. İkisinin GitHub SHA-256 değeri doğrulandı; yalnız plan mevcut MAIN’e karşı salt okunur karşılaştırıldı. 685 kilitli kimliğin 562’si tek, 118’i birden çok, 5’i hiçbir URL eşleşmesi vermedi. Eksikler bozuk ilan edilmedi; 118 alternatif grubu korunuyor. Yeniden deneme, yayın, playlist yazımı veya şifreli kasadan geri yükleme yapılmadı; dış kasa kabulü açık. Bu kayıt önceki anonim HTTP 401 engelini giderir. [Kanıt](v2/reports/historical-lock-readback-20261207.json).

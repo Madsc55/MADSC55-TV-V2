@@ -1,9 +1,13 @@
 {
   "current_main_playlist": {
-    "main_sha": "234d5250e7cc7e789cbab74dfe036c834d2276ff",
+    "main_sha": "e3b04f501a771e1cc3a80a69451452ed3f49fa2e",
     "records": 18412,
     "parts": 22,
-    "playlist_sha256": "9a545080cc0df3d6ad05292c741915d1ac58d7e9b742dd9d2faf61d77ae14f95"
+    "playlist_sha256": "361e816c21f7c301b33671f3655296ddd01a865ad69f3441c1153fed28ad8525",
+    "manifest_sha256": "12015535c74bf0db1ff64f33cd6cbdc16be3e1ed799823c77fe0116cc5e37ac7",
+    "foreign_archive_records": 15872,
+    "quarantine_records": 139,
+    "physical_transfer_pr": 1379
   },
   "package_f_authenticated_inputs_20261211": {
     "main_sha": "53be16477833e37e783edf83f79c9cf06d45eb9d",
@@ -15679,16 +15683,17 @@
   }
 ,
   "owner_broken_channel_quarantine_20261213": {
-    "rule": "Çalışmayan, açılmayan veya sorunlu tespit edilen Türk/OWNER kanalları otomatik olarak doğrudan silinmez; orijinal kategori bilgisi ve kayıt kimliği korunarak ⚠️ ÇALIŞMAYANLAR karantina kategorisine taşınır. OWNER, İBO Player üzerinden kontrol edip çalışan kayıtları özgün kategorisine geri alabilir. Yabancı kanallar, EPG/XMLTV ve mevcut güvenlik korumaları değişmez. Bu aşamada yalnız karar önerisi uygulanmıştır; fiziksel taşıma ve geri yükleme zinciri henüz doğrulanmamıştır. Önceki otomatik bozuk kayıt silme talimatlarına bu kural üstün gelir.",
+    "rule": "Çalışmayan, açılmayan veya sorunlu tespit edilen Türk/OWNER kanalları otomatik olarak doğrudan silinmez; orijinal kategori bilgisi ve kayıt kimliği korunarak ⚠️ ÇALIŞMAYANLAR karantina kategorisine taşınır. OWNER, İBO Player üzerinden kontrol edip çalışan kayıtları özgün kategorisine geri alabilir. Yabancı kanallar, EPG/XMLTV ve mevcut güvenlik korumaları değişmez. 139 kaydın fiziksel taşıması PR #1379 ile doğrulandı. Cihazdan geri yükleme kabulü açıktır. Önceki otomatik bozuk kayıt silme talimatlarına bu kural üstün gelir.",
     "category": "⚠️ ÇALIŞMAYANLAR",
     "automatic_deletion_allowed": false,
     "preserve_original_category": true,
     "owner_restore_allowed": true,
     "protect_foreign_channels": true,
     "epg_xmltv_unchanged": true,
-    "playlist_modified": false,
+    "playlist_modified": true,
     "decision_code_commit": "a96c1d5c66707c43c4a137145d419b5204249290",
-    "physical_transfer_verified": false
+    "physical_transfer_verified": true,
+    "physical_transfer_pr": 1379
   }
 ,
   "owner_end_to_end_open_tasks_20261213": {
