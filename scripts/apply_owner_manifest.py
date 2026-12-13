@@ -244,45 +244,59 @@ def apply_queue():
             raise ValueError("Unsupported OWNER action")
     require(all(groups[k]==before[k] for k in protected), "Protected records changed")
     require(all(groups.values()), "Empty category cannot be represented in M3U")
-    # Keep the existing per-category shard counts, even when categories are reordered.
+    # Retain physical shard ownership, including previously appended groups.
+    # A new logical category occupies the last unprotected OWNER shard,
+    # never a new file. Protected shards retain their exact bytes and names.
     by_group = OrderedDict()
     for e,c in zip(entries,chunks):
         _, old_rows = split(c)
         k = logical(old_rows[0]).decode()
-        require(all(logical(x).decode()==k for x in old_rows), "Mixed category shard")
+        members = list(dict.fromkeys(logical(x).decode() for x in old_rows))
+        require(len(members) == 1 or not any(m in protected for m in members),
+                "Protected mixed category shard")
         by_group.setdefault(k,[]).append((e,c))
-    # Reallocate a spare shard only after the last protected shard, so foreign
-    # bytes and filenames remain unchanged. Reject impossible layouts.
-    last_protected = max((i for i,(e,c) in enumerate(zip(entries,chunks))
-                          if logical(split(c)[1][0]).decode() in protected),default=-1)
-    # New categories are appended. A donor must follow protected shards.
-    for k in groups:
-        if k in by_group:
-            continue
-        donor = next((g for g,parts in reversed(list(by_group.items()))
-                      if g not in protected and len(parts)>1
-                      and entries.index(parts[0][0])>last_protected),None)
-        require(donor is not None, "No spare unprotected shard for new category in fixed layout")
-        by_group[k] = [by_group[donor].pop()]
+    hosts = {}
+    for k,parts in by_group.items():
+        for e,c in parts:
+            for row in split(c)[1]:
+                member = logical(row).decode()
+                if member != k:
+                    require(member not in by_group and hosts.get(member,k)==k,
+                            "Ambiguous mixed category layout")
+                    hosts[member] = k
+    new_groups = [k for k in groups if k not in by_group and k not in hosts]
+    if new_groups:
+        host = next((k for k in reversed(by_group)
+                     if k not in protected and "ANA ARŞİV" not in k.upper()),None)
+        require(host is not None, "No unprotected OWNER shard for new category")
+        for k in new_groups:
+            hosts[k] = host
     output_rows = []
     new_entries = []
     pending = {}
     for k,rs in groups.items():
+        if k in hosts:
+            continue
         if k not in protected:
             rs = [recount(r,len(rs)) for r in rs]
-        output_rows.extend(rs)
+        extras = [recount(r,len(groups[m])) for m in groups if hosts.get(m)==k
+                  for r in groups[m]]
         old_parts = by_group[k]
         offset = 0
         for i,(e,c) in enumerate(old_parts):
             end = len(rs) if i == len(old_parts)-1 else min(offset + e["records"], len(rs)-(len(old_parts)-i-1))
             piece = rs[offset:end]
             require(bool(piece), "Empty shard")
+            if i == len(old_parts)-1:
+                piece = piece + extras
             data = b"".join(piece)
             filename = "%04d.m3u" % len(new_entries)
             require(k not in protected or (filename==e["file"] and data==c), "Protected shard changed")
             new_entries.append(dict(file=filename,group=group(piece[0]).decode(),records=len(piece),sha256=digest(data)))
             pending[PARTS/filename] = data
+            output_rows.extend(piece)
             offset = end
+    require(len(output_rows)==sum(map(len,groups.values())), "Category membership lost")
     require(len(new_entries)==22, "Part count changed")
     output = header + b"".join(output_rows)
     require(header+b"".join(pending[PARTS/e["file"]] for e in new_entries)==output, "Rebuild mismatch")
