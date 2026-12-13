@@ -196,3 +196,69 @@ def reviewed_alternative_ids(raw, expected_sha256, reviews):
     return {"playlist_sha256": expected_sha256, "plans": plans,
             "playlist_modified": False, "publication_allowed": False,
             "device_verified": False, "epg_enabled": False, "xmltv_enabled": False}
+
+
+def ibo_membership_preferences(raw, expected_sha256):
+    """Plan independent favorite membership keys and startup order, read-only.
+
+    These keys belong to a client-side preference model, not EPG. Existing
+    tvg-id values are never overwritten here; reviewed_alternative_ids remains
+    the evidence-bound path for proposing actual replacement tvg-id values.
+    """
+    from v2.playlist_parts_manager import category
+    from v2.mpts_program_evidence import record_program
+    if sha(raw) != expected_sha256:
+        raise ValueError("Current playlist SHA-256 required")
+    _, records = split_records(raw)
+    categories = {}
+    membership = []
+    skipped = []
+    keys = set()
+    occurrences = defaultdict(int)
+    for position, row in enumerate(records, 1):
+        try:
+            label = category(row)
+            cat = key(label)
+            if not cat:
+                raise ValueError("Missing category")
+            categories.setdefault(cat, label)
+            attrs, display, findings = record_fields(row)
+            if findings or not display.strip():
+                raise ValueError("Ambiguous record")
+            url = normalized_url(record_url(row))
+            if not url:
+                raise ValueError("Invalid URL")
+            program = record_program(row)
+            # Same feed in different groups has independent membership.
+            # Distinct programs on one URL are distinct feed identities.
+            feed = sha((url + "\0" + str(program)).encode())
+            token = (cat, feed, sha(row))
+            occurrences[token] += 1
+            member = sha(("\0".join(token) + "\0" + str(occurrences[token])).encode())
+            if member in keys:
+                raise ValueError("Membership key collision")
+            keys.add(member)
+            membership.append(dict(position=position, category=cat,
+                                   feed_key=feed, favorite_membership_key=member,
+                                   record_sha256=sha(row)))
+        except (ValueError, UnicodeError, AttributeError):
+            skipped.append(position)
+    first = [k for k in (key("FAVORİLER 1"), key("FAVORİLER 2")) if k in categories]
+    order = first + [k for k in categories if k not in first]
+    return dict(playlist_sha256=expected_sha256, records=len(records),
+                memberships=membership, unresolved_positions=skipped,
+                startup_order=order, playlist_modified=False,
+                device_verified=False, publication_allowed=False,
+                epg_enabled=False, xmltv_enabled=False)
+
+
+def ibo_unique_id_proposals(raw, expected_sha256, reviews):
+    """Use existing independent publisher and primary-selection evidence.
+
+    Allocate a unique actual tvg-id per reviewed alternative feed, while
+    keeping same-feed category memberships and all foreign records intact.
+    """
+    result = reviewed_alternative_ids(raw, expected_sha256, reviews)
+    result["membership_removal_allowed"] = False
+    result["automatic_id_assignment_allowed"] = False
+    return result
