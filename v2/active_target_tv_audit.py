@@ -59,12 +59,37 @@ def select(raw, *, owner_category_review=False):
             if owner_category_review and not target_hint and (row.get("country") or row.get("language")):
                 skipped["EXPLICIT_NON_TARGET_METADATA"]+=1
                 continue
-            selected.append(dict(position=pos,category=group,name=name.decode("utf-8").strip(),
+            selected.append(dict(position=pos,category=group,original_category=category(record),name=name.decode("utf-8").strip(),
                 tvg_id=row["tvg_id"].strip().casefold(),url=url,record_sha256=sha(record),
                 target_metadata_hint=target_hint,program_number=row.get("program_number")))
         except (ValueError,UnicodeError):
             skipped["INVALID_ACTIVE_RECORD"]+=1
     return selected,dict(skipped)
+
+QUARANTINE_CATEGORY = "⚠️ ÇALIŞMAYANLAR"
+QUARANTINE_STATUSES = frozenset({"NOT_WORKING_IN_SAMPLES", "INTERMITTENT"})
+
+def quarantine_decision(record, status, *, owner_verified=False):
+    """Return a reversible per-record decision, never a deletion or playlist write."""
+    original = record.get("original_category", record.get("category"))
+    decision = dict(action="KEEP", automatic_removal_allowed=False)
+    if not isinstance(original, str) or not original:
+        return decision
+    group = key(original)
+    if group not in IN_SCOPE | {TURK_ARCHIVE}:
+        return decision
+    if not (record.get("target_metadata_hint") is True or owner_verified is True):
+        return decision
+    if status not in QUARANTINE_STATUSES:
+        return decision
+    if key(record.get("category", original)) == key(QUARANTINE_CATEGORY):
+        return decision
+    return dict(action="QUARANTINE", original_category=original,
+                destination_category=QUARANTINE_CATEGORY,
+                position=record["position"], record_sha256=record["record_sha256"],
+                reason=status, automatic_removal_allowed=False,
+                owner_restore_allowed=True)
+
 
 def scoped_probe(url,blocked,*,observe_sample=None):
     # Allow bounded public HTTPS CDN hops only in this selected audit scope.
@@ -166,6 +191,7 @@ def audit_active(raw,*,probe=scoped_probe,target_only=False,owner_category_revie
             record["program_sample_status"]=status
             record["broadcaster_identity_verified"]=False
             record["automatic_removal_allowed"]=False
+            record["quarantine_decision"]=quarantine_decision(record, status)
             status_by_position[record["position"]]=status
     scopes={"active":ACTIVE,"backups":{BACKUP}}
     scope_results={}
