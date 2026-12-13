@@ -1,0 +1,44 @@
+"""Isolated Paket B proposal acceptance."""
+import unittest
+from unittest.mock import patch
+from scripts import run_paket_b_bridge as bridge
+from scripts import apply_owner_manifest as owner
+
+
+class BridgeTests(unittest.TestCase):
+    def setUp(self):
+        self.record = b'#EXTINF:-1 group-title="HABER (1)",TEST\nhttps://example.invalid/test\n'
+        self.raw = b"#EXTM3U\n" + self.record
+        self.row = dict(position=1, record_sha256=owner.digest(self.record),
+                        category="haber", original_category="HABER",
+                        url="https://example.invalid/test", target_metadata_hint=True,
+                        program_number=None)
+        self.audit = dict(playlist_sha256=owner.digest(self.raw), results=[
+            dict(url_sha256=owner.digest(self.row["url"].encode()),
+                 records=[dict(position=1, record_sha256=self.row["record_sha256"],
+                               program_sample_status="NOT_WORKING_IN_SAMPLES")],
+                 attempts=[dict(status="DECODE_FAILED", video=False, audio=False)]*2)])
+    def prepare(self, **kw):
+        with patch.object(bridge,"select",return_value=([self.row],{})), \
+             patch.object(bridge,"reconcile_scope",return_value={"device_verified":False}), \
+             patch.object(bridge,"quarantine_decision",return_value={"action":"QUARANTINE"}):
+            return bridge.prepare(self.raw,self.audit,approved_positions={1},blocked=set(),**kw)
+    def test_quarantine_proposal(self):
+        result=self.prepare()
+        self.assertFalse(result["queue"]["owner_override"])
+        cmd=result["queue"]["commands"][0]
+        self.assertEqual(cmd["action"],"move_channel")
+        self.assertEqual(cmd["category"],"⚠️ ÇALIŞMAYANLAR")
+        self.assertEqual(cmd["original_category"],"HABER")
+        self.assertFalse(result["playlist_modified"])
+    def test_stale_snapshot(self):
+        self.audit["playlist_sha256"]="0"*64
+        with self.assertRaises(ValueError):
+            self.prepare()
+    def test_probe_error_deferred(self):
+        self.audit["results"][0]["attempts"][0]={"status":"PROBE_ERROR"}
+        self.assertFalse(self.prepare()["queue"]["commands"])
+
+
+if __name__ == "__main__":
+    unittest.main()
