@@ -196,7 +196,9 @@ def quality_identity_plan(rows):
         decision["quality_rank"]=None
         if decision["status"]=="ELIGIBLE":
             name=item["publisher_channel_name"].strip().replace("i","İ").replace("ı","I").upper()
-            decision["display_name_proposal"]=name+" "+decision["resolution_label"]
+            height = decision["height"]
+            label = "4K" if height >= 2160 else "FULL HD" if height >= 1080 else "HD" if height >= 720 else "SD"
+            decision["display_name_proposal"]=name if name.endswith(" "+label) else name+" "+label
             decision["logo_sha256_proposal"]=item["publisher_logo_sha256"]
             groups[decision["channel_id"]].append(decision)
     for group in groups.values():

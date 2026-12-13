@@ -6,6 +6,16 @@ from scripts import apply_owner_manifest as owner
 
 
 class BridgeTests(unittest.TestCase):
+    def test_owner_label_requires_distinct_decoded_samples(self):
+        from v2.active_target_tv_audit import measured_owner_label
+        def attempt(digest, height):
+            return dict(video=True, audio=True, media_observation=dict(sample=dict(
+                sample_sha256=digest * 64, measurements=dict(height=height, width=1920))))
+        first = attempt("a", 1080)
+        self.assertIsNone(measured_owner_label([first, first]))
+        self.assertEqual(measured_owner_label([first, attempt("b", 720)]), "HD")
+        self.assertIsNone(measured_owner_label([first, dict(attempt("b", 1080), video=False)]))
+
     def setUp(self):
         self.record = b'#EXTINF:-1 group-title="HABER (1)",TEST\nhttps://example.invalid/test\n'
         self.raw = b"#EXTM3U\n" + self.record

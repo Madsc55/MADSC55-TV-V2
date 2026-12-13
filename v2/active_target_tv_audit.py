@@ -191,6 +191,35 @@ def owner_record_sample_status(result, selector):
     return result["status"]
 
 
+def measure_owner_sample(data, programs, executable):
+    """Measure only the bounded local TV sample used by the decoder."""
+    from v2.stage2_unified_runner import local_measurement
+    if len(programs) != 1 or len(programs[0]["video_pids"]) != 1:
+        return {"status": "SINGLE_VIDEO_PROGRAM_REQUIRED"}
+    measurement = local_measurement(data, "mpegts")
+    return {"status": "SAMPLE_OBSERVED", "sample": {
+        "sample_sha256": sha(data), "measurements": measurement}}
+
+
+def measured_owner_label(attempt_rows):
+    samples = {}
+    for attempt in attempt_rows:
+        if not (attempt.get("video") and attempt.get("audio")) or attempt.get("multiprogram"):
+            return None
+        sample = (attempt.get("media_observation") or {}).get("sample", {})
+        dimensions = sample.get("measurements", {})
+        height, width = dimensions.get("height"), dimensions.get("width")
+        digest = sample.get("sample_sha256", "")
+        if (type(height) is not int or type(width) is not int or min(height, width) <= 0
+                or not re.fullmatch(r"[a-f0-9]{64}", digest)):
+            return None
+        samples[digest] = height
+    if len(samples) != 2:
+        return None
+    height = min(samples.values())
+    return "4K" if height >= 2160 else "FULL HD" if height >= 1080 else "HD" if height >= 720 else "SD"
+
+
 def owner_diagnostic_probe(url, blocked):
     """Only the current selected root may overlap archive exclusions.
     Redirects and media subresources still pass the original exclusion checks.
@@ -199,7 +228,7 @@ def owner_diagnostic_probe(url, blocked):
     with owner_iptv_scope(url, blocked, {url}, active_audit=True,
                           diagnostic_current_root=True):
         return decode_url(url, follow_manifest_redirect=True,
-                          fetcher=bounded_get)
+                          fetcher=bounded_get, observe_sample=measure_owner_sample)
 
 
 def owner_diagnostic_decision(row, status, archive_complete):

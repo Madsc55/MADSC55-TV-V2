@@ -140,7 +140,7 @@ class QualityIdentityPlanTests(unittest.TestCase):
         from v2.stream_quality_decision import quality_identity_plan
         result=quality_identity_plan([self.row("a",fps=50),self.row("b",fps=25,video_bitrate=9000000)])
         self.assertEqual([x["url_sha256"] for x in result["decisions"] if x["selected"]],["a"*64])
-        self.assertEqual(result["decisions"][0]["display_name_proposal"],"DİZİ TV 1080P FHD")
+        self.assertEqual(result["decisions"][0]["display_name_proposal"],"DİZİ TV FULL HD")
         self.assertEqual(result["deleted"],0)
         self.assertFalse(result["publication_authorized"])
     def test_defects_and_missing_proof(self):
