@@ -7,6 +7,18 @@ on:
     branches: [main, dev/paket-b-auto-trigger]
     paths: ['.github/workflows/paket-b-audit-bridge.yml', 'scripts/run_paket_b_bridge.py', 'tests/test_paket_b_bridge.py', 'v2/tasks/PAKET_B_AUDIT.json', 'v2/tasks/PAKET_B_AUTHORIZATION.json']
   workflow_dispatch:
+    inputs:
+      mode:
+        description: Operation
+        type: choice
+        options: [audit, apply_quarantine_139]
+        default: audit
+        required: true
+      artifact_id:
+        description: Approved audit artifact ID (fixed for this request)
+        type: string
+        default: '16681418599'
+        required: true
 permissions:
   contents: read
   actions: read
@@ -30,7 +42,7 @@ jobs:
           PYTHONPATH=v2:. python -m unittest discover -s tests -p test_paket_b_bridge.py
           git diff --exit-code
   current-turkish-audit:
-    if: github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && github.triggering_actor == 'Madsc55' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event_name == 'push')
+    if: github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && github.triggering_actor == 'Madsc55' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'audit'))
     needs: offline-bridge-tests
     runs-on: ubuntu-24.04
     timeout-minutes: 350
@@ -175,3 +187,72 @@ jobs:
           PYTHONPATH=v2:. python -c 'from v2.package6_setup_security import playlist_integrity; from pathlib import Path; print(playlist_integrity(Path.cwd()))'
           git diff --exit-code -- v2/playlists/parts/0015.m3u v2/playlists/parts/0016.m3u v2/playlists/parts/0017.m3u v2/playlists/parts/0018.m3u v2/playlists/parts/0019.m3u v2/playlists/parts/0020.m3u v2/playlists/parts/0021.m3u
           git diff --name-only
+  quarantine-export:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && github.triggering_actor == 'Madsc55' && github.ref == 'refs/heads/main' && inputs.mode == 'apply_quarantine_139'
+    needs: offline-bridge-tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Require exact OWNER-approved artifact
+        env:
+          REQUESTED_ARTIFACT: ${{ inputs.artifact_id }}
+        run: test "$REQUESTED_ARTIFACT" = '16681418599'
+      - uses: actions/download-artifact@v4
+        with:
+          name: paket-b-current-audit
+          run-id: 49124334185
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/owner-quarantine-report
+      - name: Prepare and verify 139 reversible transfers
+        run: |
+          set -euo pipefail
+          umask 077
+          python -m pip install -r v2/requirements-production-runtime.txt
+          PYTHONPATH=v2:. python scripts/apply_owner_manifest.py --audit "$RUNNER_TEMP/owner-quarantine-report/paket-b-current-audit.json"
+          PYTHONPATH=v2:. python - <<'PY'
+          import json, os, shutil
+          from pathlib import Path
+          from scripts import apply_owner_manifest as owner
+          from v2.package6_setup_security import playlist_integrity
+          root = Path.cwd()
+          result = playlist_integrity(root)
+          raw = (root / owner.PLAY).read_bytes()
+          rows = owner.split(raw)[1]
+          moved = sum(owner.logical(r).decode()=="⚠️ ÇALIŞMAYANLAR" for r in rows)
+          receipt = json.loads((root / "v2/ibo_authorized_change.json").read_text())
+          if len(rows)!=18412 or result["parts"]!=22 or moved!=139:
+              raise ValueError("Unexpected output inventory")
+          if receipt["result_sha256"]!=owner.digest(raw) or len(receipt["command"]["commands"])!=139:
+              raise ValueError("Missing or inconsistent OWNER restoration receipt")
+          out = Path(os.environ["RUNNER_TEMP"]) / "paket-b-quarantined-output"
+          out.mkdir()
+          shutil.copy2(root / owner.PLAY, out / owner.PLAY)
+          for rel in ("v2/playlists/parts",):
+              shutil.copytree(root / rel, out / rel)
+          for rel in ("v2/ibo_authorized_change.json", "v2/owner_cleanup_protection.json", "v2/owner_command_queue.json"):
+              shutil.copy2(root / rel, out / rel)
+          print("Quarantined records:", moved)
+          print(result)
+          PY
+          git diff --exit-code -- v2/playlists/parts/0015.m3u v2/playlists/parts/0016.m3u v2/playlists/parts/0017.m3u v2/playlists/parts/0018.m3u v2/playlists/parts/0019.m3u v2/playlists/parts/0020.m3u v2/playlists/parts/0021.m3u
+          python - <<'PY'
+          import subprocess
+          allowed = {"MADSC55_TV_IBO_CALISANLAR_TEST.m3u8", "v2/ibo_authorized_change.json", "v2/owner_cleanup_protection.json", "v2/owner_command_queue.json", "v2/playlists/parts/manifest.json"}
+          allowed.update("v2/playlists/parts/%04d.m3u" % n for n in range(15))
+          changed = set(subprocess.check_output(["git","diff","--name-only"],text=True).splitlines())
+          if not changed <= allowed:
+              raise ValueError("Unexpected tracked changes")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: paket-b-quarantined-output
+          path: ${{ runner.temp }}/paket-b-quarantined-output/
+          if-no-files-found: error
+          retention-days: 7
