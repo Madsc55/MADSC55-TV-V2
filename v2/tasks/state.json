@@ -15677,4 +15677,17 @@
     "superseded_record_count": 18157,
     "playlist_sha256": "9a545080cc0df3d6ad05292c741915d1ac58d7e9b742dd9d2faf61d77ae14f95"
   }
+,
+  "owner_broken_channel_quarantine_20261213": {
+    "rule": "Çalışmayan, açılmayan veya sorunlu tespit edilen Türk/OWNER kanalları otomatik olarak doğrudan silinmez; orijinal kategori bilgisi ve kayıt kimliği korunarak ⚠️ ÇALIŞMAYANLAR karantina kategorisine taşınır. OWNER, İBO Player üzerinden kontrol edip çalışan kayıtları özgün kategorisine geri alabilir. Yabancı kanallar, EPG/XMLTV ve mevcut güvenlik korumaları değişmez. Bu aşamada yalnız karar önerisi uygulanmıştır; fiziksel taşıma ve geri yükleme zinciri henüz doğrulanmamıştır. Önceki otomatik bozuk kayıt silme talimatlarına bu kural üstün gelir.",
+    "category": "⚠️ ÇALIŞMAYANLAR",
+    "automatic_deletion_allowed": false,
+    "preserve_original_category": true,
+    "owner_restore_allowed": true,
+    "protect_foreign_channels": true,
+    "epg_xmltv_unchanged": true,
+    "playlist_modified": false,
+    "decision_code_commit": "a96c1d5c66707c43c4a137145d419b5204249290",
+    "physical_transfer_verified": false
+  }
 }

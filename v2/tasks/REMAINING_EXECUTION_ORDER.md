@@ -1660,3 +1660,7 @@ Ana playlist ve 22 parça birebir doğrulandı. 18.157 kayıt, SHA-256 `be21b125
 - OWNER kanal ekleme, silme, taşıma, kopyalama, favorilere alma veya kategori sırası değiştirme emri verdiğinde büyük playlist dosyaları elle düzenlenmez. Yalnız `v2/owner_command_queue.json` sepetine açık emir, güncel playlist SHA-256 ve OWNER onayı yazılır; `python scripts/apply_owner_manifest.py --queue` çalıştırılır. Ana playlist, 22 parça, kategori sayaçları ve yetki makbuzu birlikte doğrulanır; zorunlu CI ve güvenlik kapısı geçmeden yayınlanmaz.
 - Aynı kanalın farklı kategorilerde ve favorilerde (Ulusal-Hepsi, Haber/Spor, Favoriler 1/2 dahil) bulunması mükerrer değildir; bu üyelikler otomatik silinmez. Tek kalan çalışan kanal ve OWNER kayıtları otomatik temizlikten muaftır. Açık OWNER silme/taşıma emri ayrı kapsamdır.
 - EPG/XMLTV ve yabancı kanallar korunur. Bu kayıt politika talimatıdır; otomatik temizlik uygulamasının teknik kabulü ayrıca kanıtlanmalıdır.
+
+## 2026-12-13 — Kalıcı OWNER karantina kuralı
+
+Çalışmayan, açılmayan veya sorunlu tespit edilen Türk/OWNER kanalları otomatik olarak doğrudan silinmez; orijinal kategori bilgisi ve kayıt kimliği korunarak ⚠️ ÇALIŞMAYANLAR karantina kategorisine taşınır. OWNER, İBO Player üzerinden kontrol edip çalışan kayıtları özgün kategorisine geri alabilir. Yabancı kanallar, EPG/XMLTV ve mevcut güvenlik korumaları değişmez. Bu aşamada yalnız karar önerisi uygulanmıştır; fiziksel taşıma ve geri yükleme zinciri henüz doğrulanmamıştır. Önceki otomatik bozuk kayıt silme talimatlarına bu kural üstün gelir.
