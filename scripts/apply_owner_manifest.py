@@ -208,6 +208,15 @@ def apply_queue(audit_path=None):
     def name(r):
         return r.splitlines()[0].rsplit(b",",1)[-1].decode()
     def select(cmd):
+        if audit_mode:
+            # The report selects occurrences, not unique URLs or fingerprints.
+            # Identical records may legitimately occur more than once.
+            r = rows[cmd["audit_position"]-1]
+            k = logical(r).decode()
+            require(k == cmd["source"] and digest(r)==cmd["record_sha256"]
+                    and k not in protected and r in groups[k],
+                    "Stale audit occurrence")
+            return k,r
         candidates = [(k,r) for k,rs in groups.items() if k not in protected
                       for r in rs if url(r) == cmd["url"]
                       and (not cmd.get("source") or k == cmd["source"])
