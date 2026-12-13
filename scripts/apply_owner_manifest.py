@@ -356,8 +356,10 @@ def apply_queue(audit_path=None):
             data = b"".join(piece)
             filename = "%04d.m3u" % len(new_entries)
             require(k not in protected or (filename==e["file"] and data==c), "Protected shard changed")
-            entry = dict(file=filename,group=group(piece[0]).decode(),records=len(piece),sha256=digest(data))
-            labels = list(dict.fromkeys(group(r).decode() for r in piece))
+            # Match the canonical manifest's archive-label normalization.
+            from v2.playlist_parts_manager import logical as manifest_group
+            labels = list(dict.fromkeys(manifest_group(group(r).decode()) for r in piece))
+            entry = dict(file=filename,group=labels[0],records=len(piece),sha256=digest(data))
             if len(labels)>1:
                 entry["groups"] = labels
             new_entries.append(entry)
