@@ -1,5 +1,9 @@
 # DEĞİŞTİRİLEMEZ KALICI HAFIZA ANAYASASI
 
+## Güncel MAIN envanteri
+
+`234d5250e7cc7e789cbab74dfe036c834d2276ff` sürümünde ana playlist 18.412 kayıt, 22 parça, SHA-256 `9a545080cc0df3d6ad05292c741915d1ac58d7e9b742dd9d2faf61d77ae14f95`. Önceki 18.157 kayıt tarihsel ölçümdür. İzole 10 OWNER testi kategori üyelikleri, mükerrer temizliği, kalan çalışan kayıt ve OWNER korumasını doğrular.
+
 ## 2026-12-09 — OWNER: yalnız V2 kapsamı
 
 2026-12-09 OWNER: yalnız MADSC55-TV-V2 geçerlidir. Eski Madsc TV ile karşılaştırma, kanıt mutabakatı, kurtarma ve eski sistem kabulü kapsam dışıdır. Mevcut V2 playlist ve arşivler, eski kökenli olsalar bile V2 verisidir; hiçbir kayıt veya mevcut güvenlik engeli silinmez.

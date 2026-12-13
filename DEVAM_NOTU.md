@@ -1,5 +1,9 @@
 Warning: truncated output (original token count: 88279)
 
+## Güncel MAIN envanteri
+
+`234d5250e7cc7e789cbab74dfe036c834d2276ff` sürümünde ana playlist 18.412 kayıt, 22 parça, SHA-256 `9a545080cc0df3d6ad05292c741915d1ac58d7e9b742dd9d2faf61d77ae14f95`. Önceki 18.157 kayıt tarihsel ölçümdür. İzole 10 OWNER testi kategori üyelikleri, mükerrer temizliği, kalan çalışan kayıt ve OWNER korumasını doğrular.
+
 **#880, tarihsel koruma (EPG dışı):** Özgün AV raporu arşivi #14587983768 ve ondan üretilen kilitli plan arşivi #14702596056 ayrı kaynaklardır. İkisinin GitHub SHA-256 değeri doğrulandı; yalnız plan mevcut MAIN’e karşı salt okunur karşılaştırıldı. 685 kilitli kimliğin 562’si tek, 118’i birden çok, 5’i hiçbir URL eşleşmesi vermedi. Eksikler bozuk ilan edilmedi; 118 alternatif grubu korunuyor. Yeniden deneme, yayın, playlist yazımı veya şifreli kasadan geri yükleme yapılmadı; dış kasa kabulü açık. Bu kayıt önceki anonim HTTP 401 engelini giderir. [Kanıt](v2/reports/historical-lock-readback-20261207.json).
 
 **Bölüm 1, ilk toplu kabul (#1149, MAIN #1160 sonrası):** Paket 1 (2–16) mevcut kaynak kanıtları yeniden okundu. Sabit Pastebin/Rentry/Dpaste sayfaları bir kez denendi; bu çalıştırmada üç erişim de başarısız, madde 9 açık. Paket 2 (17–23) çevrimdışı; üretime yeni kanal eklenmedi. Madde 24 manuel kapsamda, zamanlama kapalı.
