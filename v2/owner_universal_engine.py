@@ -15,6 +15,7 @@ def require(ok, message):
 
 def fold(value):
     value = unicodedata.normalize("NFKD", value.casefold().replace("ı", "i"))
+    value = "".join(ch for ch in value if not unicodedata.combining(ch))
     return " ".join(re.findall(r"[a-z0-9]+", value))
 
 def group_key(label):
