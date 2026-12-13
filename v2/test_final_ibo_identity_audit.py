@@ -105,3 +105,32 @@ class ReviewedAlternativeTests(unittest.TestCase):
         with patch("v2.active_target_tv_audit.select",return_value=(rows[:-1],{})):
             with self.assertRaises(ValueError):
                 reviewed_alternative_ids(raw,sha(raw),[review])
+
+
+class IboMembershipPreferencesTests(unittest.TestCase):
+    def test_independent_memberships_and_startup(self):
+        from v2.final_ibo_identity_audit import ibo_membership_preferences, sha
+        from v2.channel_command_engine import key
+        raw = b"#EXTM3U\n" + b"".join(
+            ('#EXTINF:-1 tvg-id="same" group-title="'+g+'",TEST\nhttps://example.invalid/'+u+'\n').encode()
+            for g,u in [("HABER","a"),("FAVORİLER 2","a"),("FAVORİLER 1","b"),("FAVORİLER 1","b"),("YABANCI ARŞİVİ","c")])
+        r = ibo_membership_preferences(raw, sha(raw))
+        rows = r["memberships"]
+        self.assertEqual(len(rows),5)
+        self.assertEqual(rows[0]["feed_key"],rows[1]["feed_key"])
+        self.assertNotEqual(rows[0]["favorite_membership_key"],rows[1]["favorite_membership_key"])
+        self.assertNotEqual(rows[0]["feed_key"],rows[2]["feed_key"])
+        self.assertEqual(len({x["favorite_membership_key"] for x in rows}),5)
+        self.assertEqual(r["startup_order"][:2],[key("FAVORİLER 1"),key("FAVORİLER 2")])
+        self.assertFalse(r["device_verified"])
+        self.assertFalse(r["playlist_modified"])
+        with self.assertRaises(ValueError):
+            ibo_membership_preferences(raw,"0"*64)
+
+    def test_real_playlist_no_write(self):
+        from v2.final_ibo_identity_audit import ibo_membership_preferences, sha
+        raw=PLAYLIST.read_bytes()
+        result=ibo_membership_preferences(raw,sha(raw))
+        self.assertEqual(result["records"],len(result["memberships"])+len(result["unresolved_positions"]))
+        self.assertEqual(raw,PLAYLIST.read_bytes())
+        self.assertFalse(result["publication_allowed"])
