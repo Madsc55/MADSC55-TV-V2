@@ -1,4 +1,10 @@
 {
+  "current_main_playlist": {
+    "main_sha": "234d5250e7cc7e789cbab74dfe036c834d2276ff",
+    "records": 18412,
+    "parts": 22,
+    "playlist_sha256": "9a545080cc0df3d6ad05292c741915d1ac58d7e9b742dd9d2faf61d77ae14f95"
+  },
   "package_f_authenticated_inputs_20261211": {
     "main_sha": "53be16477833e37e783edf83f79c9cf06d45eb9d",
     "run_id": 48815683498,
