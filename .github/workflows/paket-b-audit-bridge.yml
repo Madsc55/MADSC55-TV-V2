@@ -70,7 +70,8 @@ jobs:
           from pathlib import Path
           from v2.active_target_tv_audit import (
               require_manual, attempts, scoped_probe, get_local_ffmpeg,
-              quarantine_decision, ACTIVE, TURK_ARCHIVE, key, current_audit_exclusions
+              quarantine_decision, current_audit_exclusions,
+              full_owner_inventory, owner_record_sample_status
           )
           from v2.playlist_parts_manager import PLAYLIST, ROOT, split_records, category, checksum
           from v2.channel_command_engine import record_url
@@ -95,52 +96,20 @@ jobs:
               ROOT, env, Path(os.environ["RUNNER_TEMP"]), allow_empty_archive=True)
           if not archive_complete:
               print("Encrypted archive unavailable: diagnostic-only audit; quarantine disabled")
-          selected = defaultdict(list)
-          skipped = Counter()
-          records = split_records(raw)[1]
-          for pos, record in enumerate(records, 1):
-              label = category(record)
-              group = key(label)
-              if protected_group(label) or group not in ACTIVE | {TURK_ARCHIVE, key("YEDEKLER")}:
-                  continue
-              try:
-                  attrs, name, findings = record_fields(record)
-                  address = record_url(record)
-                  parsed = list(entries(record.decode("utf-8")))
-                  identity = normalized_url(address)
-                  if (findings or len(attrs.get(b"group-title", [])) != 1
-                      or len(parsed) != 1 or parsed[0]["url"] != address or not identity
-                      or excluded_record(record) or excluded_claim(parsed[0])
-                      or url_hashes(address) & blocked):
-                      skipped["PROTECTED_OR_INVALID"] += 1
-                      continue
-                  if not turkish_candidate(parsed[0], "candidate"):
-                      skipped["TARGET_UNVERIFIED"] += 1
-                      continue
-                  if parsed[0].get("program_number") is not None:
-                      skipped["PROGRAM_REVIEW_REQUIRED"] += 1
-                      continue
-                  selected[identity].append(dict(position=pos, category=group,
-                      original_category=label, record_sha256=checksum(record),
-                      target_metadata_hint=True, url=address, program_number=None))
-              except (ValueError, UnicodeError):
-                  skipped["INVALID"] += 1
+          selected, deferred = full_owner_inventory(raw, blocked)
+          skipped = Counter(r["status"] for r in deferred)
           def inspect(pair):
               identity, rows = pair
               result = attempts(rows[0]["url"], blocked, scoped_probe)
-              # Transport/policy errors are not evidence of a broken channel.
-              observed = {"VIDEO_AND_AUDIO_DECODED", "VIDEO_ONLY_DECODED",
-                          "AUDIO_ONLY_DECODED", "NO_DECODED_FRAME_IN_SAMPLE"}
-              trustworthy = len(result["attempts"]) == 2 and all(
-                  s["status"] in observed and not s.get("multiprogram")
-                  for s in result["attempts"])
               decisions = []
               for row in rows:
-                  decision = quarantine_decision(row, result["status"]) if trustworthy and archive_complete else {"action":"KEEP", "automatic_removal_allowed":False}
+                  status = owner_record_sample_status(result, row["program_number"])
+                  decision = quarantine_decision(row, status) if archive_complete else {"action":"KEEP", "automatic_removal_allowed":False}
                   decisions.append(dict(position=row["position"],
                       record_sha256=row["record_sha256"],
                       original_category=row["original_category"],
-                      decision=decision))
+                      target_metadata_hint=row["target_metadata_hint"],
+                      status=status, decision=decision))
               return dict(url_sha256=checksum(identity.encode()),
                           status=result["status"], records=decisions,
                           attempts=result["attempts"])
@@ -149,7 +118,9 @@ jobs:
           report = dict(playlist_sha256=base, results=results, skipped=dict(skipped),
                         archive_complete=archive_complete,
                         diagnostic_only=not archive_complete,
-                        status_counts=dict(Counter(g["status"] for g in results for _ in g["records"])),
+                        status_counts=dict(Counter(r["status"] for g in results for r in g["records"])),
+                        deferred=deferred,
+                        owner_scope_records=sum(map(len, selected.values()))+len(deferred),
                         selected_records=sum(map(len, selected.values())),
                         proposed_quarantine=sum(r["decision"]["action"]=="QUARANTINE"
                             for g in results for r in g["records"]),
@@ -159,6 +130,7 @@ jobs:
               raise ValueError("Playlist changed during audit")
           with (Path(os.environ["RUNNER_TEMP"])/"paket-b-current-audit.json").open("x", encoding="utf-8") as handle:
               json.dump(report, handle, ensure_ascii=False, indent=2)
+          print("OWNER scope records:", report["owner_scope_records"])
           print("Selected records:", report["selected_records"])
           print("Status counts:", report["status_counts"])
           print("Authenticated archive complete:", archive_complete)

@@ -123,6 +123,73 @@ def current_audit_exclusions(root, env, temp, *, allow_empty_archive=False):
     return blocked, True
 
 
+def full_owner_inventory(raw, blocked):
+    """Account for each OWNER-category record, including non-probeable records.
+
+    OWNER membership permits diagnostic sampling, not broadcaster identity proof.
+    Backups without target evidence and explicit foreign claims remain excluded.
+    """
+    from v2.package_a_transaction import protected_group
+    selected, deferred = defaultdict(list), []
+    for pos, record in enumerate(split_records(raw)[1], 1):
+        label = category(record)
+        group = key(label)
+        if protected_group(label) or group not in IN_SCOPE | {TURK_ARCHIVE}:
+            continue
+        row = dict(position=pos, category=group, original_category=label,
+                   record_sha256=sha(record))
+        def defer(reason):
+            deferred.append(dict(row, status=reason))
+        try:
+            attrs, name, findings = record_fields(record)
+            address = record_url(record)
+            parsed = list(entries(record.decode("utf-8")))
+            identity = normalized_url(address)
+            if len(attrs.get(b"group-title", [])) != 1 or len(parsed) != 1 or parsed[0]["url"] != address or not identity:
+                defer("INVALID_RECORD")
+                continue
+            if url_hashes(address) & blocked:
+                defer("ARCHIVE_EXCLUDED")
+                continue
+            if excluded_record(record) or excluded_claim(parsed[0]):
+                defer("NON_TV_OR_PROTECTED_METADATA")
+                continue
+            if findings:
+                defer("AMBIGUOUS_METADATA")
+                continue
+            hint = turkish_candidate(parsed[0], "candidate")
+            if not hint and (parsed[0].get("country") or parsed[0].get("language")):
+                defer("EXPLICIT_NON_TARGET_METADATA")
+                continue
+            if not hint and group == BACKUP:
+                defer("BACKUP_TARGET_UNVERIFIED")
+                continue
+            selected[identity].append(dict(row, target_metadata_hint=hint,
+                url=address, program_number=parsed[0].get("program_number")))
+        except (ValueError, UnicodeError):
+            defer("INVALID_RECORD")
+    return selected, deferred
+
+
+def owner_record_sample_status(result, selector):
+    """Keep transport failures and ambiguous programs distinct from AV failures."""
+    observed = {"VIDEO_AND_AUDIO_DECODED", "VIDEO_ONLY_DECODED",
+                "AUDIO_ONLY_DECODED", "NO_DECODED_FRAME_IN_SAMPLE"}
+    samples = result["attempts"]
+    if len(samples) != 2:
+        return "UNVERIFIED"
+    if selector is not None or any(s.get("multiprogram") for s in samples):
+        matches = [[p for p in s.get("programs", []) if p["program_number"] == selector]
+                   for s in samples]
+        if selector is None or any(len(m) != 1 for m in matches):
+            return "PROGRAM_UNVERIFIED"
+        good = sum(m[0]["video"] and m[0]["audio"] for m in matches)
+        return "WORKING_SAMPLE" if good == 2 else "INTERMITTENT" if good else "NOT_WORKING_IN_SAMPLES"
+    if any(s["status"] not in observed for s in samples):
+        return "TRANSPORT_OR_POLICY_UNVERIFIED"
+    return result["status"]
+
+
 def scoped_probe(url,blocked,*,observe_sample=None):
     # Allow bounded public HTTPS CDN hops only in this selected audit scope.
     with owner_iptv_scope(url,blocked,{url},active_audit=True):
