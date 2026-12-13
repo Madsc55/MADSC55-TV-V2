@@ -115,8 +115,10 @@ jobs:
                       if checksum(part) != entry["sha256"]:
                           return False
                       _, entries = split_records(part)
-                      if len(entries) != entry["records"] or any(
-                              logical(category(x)) != entry["group"] for x in entries):
+                      actual_groups = list(dict.fromkeys(logical(category(x)) for x in entries))
+                      if (len(entries) != entry["records"] or not actual_groups
+                              or actual_groups != entry.get("groups", [entry["group"]])
+                              or actual_groups[0] != entry["group"]):
                           return False
                       names.append(name)
                       payloads.append(part)

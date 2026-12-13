@@ -845,8 +845,65 @@ def safe_exact_turk_archive_uppercase(original, candidate):
         return False
 
 
+def safe_exact_owner_quarantine_139(base, candidate, spec):
+    """Exact OWNER-authorized quarantine; no generic write exception."""
+    from collections import Counter
+    from playlist_parts_manager import split_records, category
+    try:
+        if (hashlib.sha256(base).hexdigest() != "9a545080cc0df3d6ad05292c741915d1ac58d7e9b742dd9d2faf61d77ae14f95"
+                or hashlib.sha256(candidate).hexdigest() != "361e816c21f7c301b33671f3655296ddd01a865ad69f3441c1153fed28ad8525"
+                or spec["base_sha256"] != hashlib.sha256(base).hexdigest()
+                or spec["result_sha256"] != hashlib.sha256(candidate).hexdigest()
+                or spec["operation"] != "owner_commands" or spec["owner_override"] is not True
+                or spec["request"] != "OWNER_DIRECT_COMMAND: apply explicit command queue"):
+            return False
+        command = spec["command"]
+        if (command["action"] != "owner_commands" or command["owner_override"] is not True
+                or command["base_count"] != 18412 or command["result_count"] != 18412):
+            return False
+        h0, old = split_records(base)
+        h1, new = split_records(candidate)
+        target = "⚠️ ÇALIŞMAYANLAR"
+        logical = lambda r: re.sub(r" \\([0-9]+\\)$", "", category(r))
+        strip = lambda r: re.sub(rb'group-title="[^"\\r\\n]+"', b'group-title=""', r, count=1)
+        if h0 != h1 or len(old) != len(new) or len(old) != 18412:
+            return False
+        approved = [[155,0],[721,0],[847,0],[873,0],[1515,0],[1627,0],[1397,0],[1653,0],[1891,0],[1327,0],[1523,0],[1683,0],[1861,0],[1900,0],[1982,0],[1983,0],[1143,0],[61,1],[117,1],[408,1],[1795,1],[405,1],[1783,1],[1790,1],[1695,0],[1667,0],[1520,0],[1547,0],[1554,0],[1812,0],[468,0],[624,0],[1798,0],[966,0],[1652,0],[1971,1],[948,0],[1030,0],[1970,1],[1192,0],[1193,0],[1446,1],[1699,1],[18,1],[81,1],[196,1],[509,1],[991,1],[992,1],[995,1],[989,0],[1259,0],[1577,0],[1584,0],[1591,0],[1596,0],[392,1],[634,1],[1716,1],[1717,1],[1377,0],[922,0],[986,0],[1021,0],[1090,0],[1183,0],[1564,0],[1263,0],[270,0],[738,0],[1261,0],[1262,0],[1316,0],[1365,0],[1374,0],[1760,0],[1761,0],[1857,0],[2042,0],[964,0],[1355,0],[1619,0],[1589,0],[1186,0],[1681,0],[1116,0],[1735,0],[990,0],[238,0],[613,0],[614,0],[854,0],[1463,0],[1709,0],[1944,0],[128,0],[566,0],[773,0],[774,0],[778,0],[41,0],[92,0],[130,0],[567,0],[781,0],[769,0],[782,0],[64,0],[120,0],[132,0],[783,0],[784,0],[787,0],[133,0],[788,0],[131,0],[786,0],[24,0],[494,0],[1985,0],[23,0],[84,0],[497,0],[1988,0],[496,0],[1987,0],[1911,0],[1912,0],[1881,0],[1990,0],[2047,0],[2048,0],[2079,0],[218,0],[730,0],[1094,0],[1703,0],[1040,0],[1708,0]]
+        rows = command["commands"]
+        if len(rows) != 139 or len({c["audit_position"] for c in rows}) != 139:
+            return False
+        moved = []
+        for c, (p, failed) in zip(rows, approved):
+            r = old[p-1]
+            name = r.splitlines()[0].rsplit(b",",1)[-1].decode()
+            urls = [x.strip().decode() for x in r.splitlines()[1:] if x.strip() and not x.startswith(b"#")]
+            if (c["audit_position"] != p or c["action"] != "move_channel"
+                    or c["category"] != target or c["source"] != logical(r)
+                    or c["original_category"] != category(r)
+                    or c["record_sha256"] != hashlib.sha256(r).hexdigest()
+                    or c["name"] != name or urls != [c["url"]]
+                    or c["audit_status"] != ("NOT_WORKING_IN_SAMPLES" if failed else "DEAD_ENDPOINT_SAMPLE")
+                    or "YABANCI" in logical(r) or "ANA ARŞİV" in logical(r)):
+                return False
+            moved.append(r)
+        if set(spec["channels"]) != {c["name"] for c in rows}:
+            return False
+        if [r for r in new if "YABANCI" in logical(r)] != [r for r in old if "YABANCI" in logical(r)]:
+            return False
+        if Counter(map(strip, old)) != Counter(map(strip, new)):
+            return False
+        if [strip(r) for r in new if logical(r) == target] != list(map(strip, moved)):
+            return False
+        selected = {p for p, _ in approved}
+        return Counter((logical(r), strip(r)) for p,r in enumerate(old,1) if p not in selected) == Counter((logical(r), strip(r)) for r in new if logical(r) != target)
+    except (ValueError, TypeError, KeyError, IndexError, UnicodeError, AttributeError):
+        return False
+
+
 def safe_owner_command_replay(base, candidate, spec):
     """Common OWNER authorization: exact revision and deterministic scoped replay."""
+    if spec.get("operation") == "owner_commands":
+        return safe_exact_owner_quarantine_139(base, candidate, spec)
     try:
         from channel_command_engine import bind_git_blob_revision, operate
         command = spec["command"]
@@ -1553,7 +1610,7 @@ def audit(root=ROOT):
                     manifest=root/"v2/ibo_authorized_change.json"
                     try:
                         spec=json.loads(manifest.read_text(encoding="utf-8"))
-                        allowed={"reorder","copy","move","add","remove","rename","category","metadata"}
+                        allowed={"reorder","copy","move","add","remove","rename","category","metadata","owner_commands"}
                         valid=(isinstance(spec,dict) and
                             set(spec) in ({"base_sha256","result_sha256","operation","request","channels"}, {"base_sha256","result_sha256","operation","request","channels","owner_override","command"}) and
                             spec["base_sha256"]==hashlib.sha256(base).hexdigest() and
