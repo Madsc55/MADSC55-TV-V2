@@ -1,0 +1,83 @@
+name: Paket B audit bridge (OWNER proposal)
+on:
+  workflow_dispatch:
+    inputs:
+      audit_path:
+        description: Repository-relative current audit JSON path
+        required: true
+        type: string
+      authorization_path:
+        description: Repository-relative authenticated OWNER authorization JSON path
+        required: true
+        type: string
+      audit_sha256:
+        description: Exact audit JSON SHA-256
+        required: true
+        type: string
+      authorization_sha256:
+        description: Exact authorization JSON SHA-256
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: paket-b-audit-bridge
+  cancel-in-progress: false
+jobs:
+  proposal:
+    if: github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && github.triggering_actor == 'Madsc55' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate inputs and prepare isolated proposal
+        env:
+          AUDIT_PATH: ${{ inputs.audit_path }}
+          AUTH_PATH: ${{ inputs.authorization_path }}
+          AUDIT_SHA: ${{ inputs.audit_sha256 }}
+          AUTH_SHA: ${{ inputs.authorization_sha256 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          python - <<'PY'
+          import hashlib, os, re
+          from pathlib import Path
+          root = Path.cwd().resolve()
+          for path_key, hash_key, output in (
+              ("AUDIT_PATH", "AUDIT_SHA", "paket-b-audit.json"),
+              ("AUTH_PATH", "AUTH_SHA", "paket-b-auth.json"),
+          ):
+              source = (root / os.environ[path_key]).resolve()
+              expected = os.environ[hash_key]
+              if root not in source.parents or not source.is_file() or source.suffix != ".json":
+                  raise ValueError("Invalid input path")
+              if not re.fullmatch(r"[a-f0-9]{64}", expected) or source.stat().st_size > 50_000_000:
+                  raise ValueError("Invalid input digest or size")
+              data = source.read_bytes()
+              if hashlib.sha256(data).hexdigest() != expected:
+                  raise ValueError("Input digest mismatch")
+              with (Path(os.environ["RUNNER_TEMP"]) / output).open("xb") as handle:
+                  handle.write(data)
+          PY
+          python -m pip install -r v2/requirements-production-runtime.txt
+          PYTHONPATH=v2:. python -m unittest discover -s tests -p test_paket_b_bridge.py
+          PYTHONPATH=v2:. python -m scripts.run_paket_b_bridge --audit "$RUNNER_TEMP/paket-b-audit.json" --authorization "$RUNNER_TEMP/paket-b-auth.json" --output "$RUNNER_TEMP/paket-b-proposal.json"
+      - name: Verify repository unchanged
+        if: always()
+        run: git diff --exit-code && git diff --cached --exit-code && test -z "$(git status --porcelain --untracked-files=no)"
+      - name: Report proposal counts only
+        run: |
+          python - <<'PY'
+          import json, os
+          from collections import Counter
+          from pathlib import Path
+          report = json.loads((Path(os.environ["RUNNER_TEMP"]) / "paket-b-proposal.json").read_text())
+          print(dict(Counter(cmd["action"] for cmd in report["queue"]["commands"])))
+          print("Deferred:", len(report["deferred"]))
+          print("Device verified:", report["device_verified"])
+          PY
