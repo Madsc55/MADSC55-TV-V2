@@ -71,7 +71,8 @@ jobs:
           from v2.active_target_tv_audit import (
               require_manual, attempts, scoped_probe, get_local_ffmpeg,
               quarantine_decision, current_audit_exclusions,
-              full_owner_inventory, owner_record_sample_status
+              full_owner_inventory, owner_record_sample_status,
+              owner_diagnostic_probe, owner_diagnostic_decision
           )
           from v2.playlist_parts_manager import PLAYLIST, ROOT, split_records, category, checksum
           from v2.channel_command_engine import record_url
@@ -100,15 +101,16 @@ jobs:
           skipped = Counter(r["status"] for r in deferred)
           def inspect(pair):
               identity, rows = pair
-              result = attempts(rows[0]["url"], blocked, scoped_probe)
+              result = attempts(rows[0]["url"], blocked, owner_diagnostic_probe)
               decisions = []
               for row in rows:
                   status = owner_record_sample_status(result, row["program_number"])
-                  decision = quarantine_decision(row, status) if archive_complete else {"action":"KEEP", "automatic_removal_allowed":False}
+                  decision = owner_diagnostic_decision(row, status, archive_complete)
                   decisions.append(dict(position=row["position"],
                       record_sha256=row["record_sha256"],
                       original_category=row["original_category"],
                       target_metadata_hint=row["target_metadata_hint"],
+                      archive_overlap=row["archive_overlap"],
                       status=status, decision=decision))
               return dict(url_sha256=checksum(identity.encode()),
                           status=result["status"], records=decisions,

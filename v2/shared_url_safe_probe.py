@@ -21,17 +21,22 @@ MAX_SAMPLE = 3_000_000
 ALLOWED_PORTS = {80, 443, 8000, 8080, 8443}
 OWNER_IPTV_PORTS = frozenset({2082, 2086, 8880, 25461})
 _owner_scope = ContextVar("owner_iptv_scope", default=None)
+_diagnostic_current_root = ContextVar("diagnostic_current_root", default=False)
 
 @contextmanager
-def owner_iptv_scope(root, blocked, catalogue_urls, *, active_audit=False):
+def owner_iptv_scope(root, blocked, catalogue_urls, *, active_audit=False, diagnostic_current_root=False):
     """Opt-in only for an already selected target channel; never widen other scans."""
     if blocked is None:
         raise SafeFetchError("EXCLUSIONS_REQUIRED")
+    if diagnostic_current_root and not active_audit:
+        raise SafeFetchError("RETRY_SCOPE_REQUIRED")
+    diagnostic_token = _diagnostic_current_root.set(diagnostic_current_root is True)
     token = _owner_scope.set((root, frozenset(blocked), frozenset(catalogue_urls)))
     active_token = _active_audit.set(active_audit is True)
     try:
         yield
     finally:
+        _diagnostic_current_root.reset(diagnostic_token)
         _active_audit.reset(active_token)
         _owner_scope.reset(token)
 
@@ -41,7 +46,7 @@ def _check_owner_target(url, parsed):
         return
     root, blocked, catalogue_urls = scope
     from v2.shared_url_identity import url_hashes
-    if url_hashes(url) & blocked:
+    if url_hashes(url) & blocked and not (_diagnostic_current_root.get() and url == root):
         raise SafeFetchError("PROTECTED_URL")
     if parsed.hostname != urlsplit(root).hostname and url not in catalogue_urls:
         # Only the existing-channel audit may follow a public TLS CDN origin.
@@ -163,6 +168,8 @@ def bounded_get(url, limit=MAX_SAMPLE, timeout=6, *, report_http_status=False, r
             headers={"Accept-Encoding": "gzip, deflate" if _active_audit.get() else "identity",
                          "Range": f"bytes=0-{limit - 1}",
                          "User-Agent": ("Mozilla/5.0 (compatible; MADSC55-TV-V2/1.0)" if _owner_scope.get() is not None else "MADSC55-TV-V2-IdentityAudit/1.0")}
+            if _diagnostic_current_root.get():
+                headers["User-Agent"] = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
             if retry_profile:
                 headers.update({"Accept":"*/*","User-Agent":"VLC/3.0.21 LibVLC/3.0.21","Accept-Encoding":"identity"})
                 headers.pop("Range",None)
@@ -181,6 +188,8 @@ def bounded_get(url, limit=MAX_SAMPLE, timeout=6, *, report_http_status=False, r
                 current = target
                 continue
             if response.status not in (200, 206):
+                if _diagnostic_current_root.get() and response.status in (403, 404, 410, 451):
+                    raise SafeFetchError("HTTP_" + str(response.status))
                 if report_http_status and response.status in (404, 410):
                     raise SafeFetchError("HTTP_" + str(response.status))
                 if retry_profile and 400 <= response.status <= 599:
@@ -199,6 +208,8 @@ def bounded_get(url, limit=MAX_SAMPLE, timeout=6, *, report_http_status=False, r
             return (data, current) if return_final else data
         except SafeFetchError:
             raise
+        except ConnectionRefusedError:
+            raise SafeFetchError("CONNECTION_REFUSED" if _diagnostic_current_root.get() else "FETCH_FAILED") from None
         except (OSError, ValueError, TimeoutError, ssl.SSLError,
                 http.client.HTTPException):
             raise SafeFetchError("FETCH_FAILED") from None

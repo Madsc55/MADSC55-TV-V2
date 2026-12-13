@@ -127,7 +127,7 @@ def full_owner_inventory(raw, blocked):
     """Account for each OWNER-category record, including non-probeable records.
 
     OWNER membership permits diagnostic sampling, not broadcaster identity proof.
-    Backups without target evidence and explicit foreign claims remain excluded.
+    Unknown backup identities are diagnostic only; explicit foreign claims remain excluded.
     """
     from v2.package_a_transaction import protected_group
     selected, deferred = defaultdict(list), []
@@ -148,9 +148,6 @@ def full_owner_inventory(raw, blocked):
             if len(attrs.get(b"group-title", [])) != 1 or len(parsed) != 1 or parsed[0]["url"] != address or not identity:
                 defer("INVALID_RECORD")
                 continue
-            if url_hashes(address) & blocked:
-                defer("ARCHIVE_EXCLUDED")
-                continue
             if excluded_record(record) or excluded_claim(parsed[0]):
                 defer("NON_TV_OR_PROTECTED_METADATA")
                 continue
@@ -161,11 +158,9 @@ def full_owner_inventory(raw, blocked):
             if not hint and (parsed[0].get("country") or parsed[0].get("language")):
                 defer("EXPLICIT_NON_TARGET_METADATA")
                 continue
-            if not hint and group == BACKUP:
-                defer("BACKUP_TARGET_UNVERIFIED")
-                continue
             selected[identity].append(dict(row, target_metadata_hint=hint,
-                url=address, program_number=parsed[0].get("program_number")))
+                url=address, archive_overlap=bool(url_hashes(address) & blocked),
+                program_number=parsed[0].get("program_number")))
         except (ValueError, UnicodeError):
             defer("INVALID_RECORD")
     return selected, deferred
@@ -178,6 +173,12 @@ def owner_record_sample_status(result, selector):
     samples = result["attempts"]
     if len(samples) != 2:
         return "UNVERIFIED"
+    codes = {s["status"] for s in samples}
+    if codes & {"HTTP_403", "HTTP_451"}:
+        return "GEO_BLOCKED_KEEP"
+    if codes <= {"HTTP_404", "HTTP_410", "CONNECTION_REFUSED"}:
+        return "DEAD_ENDPOINT_SAMPLE"
+
     if selector is not None or any(s.get("multiprogram") for s in samples):
         matches = [[p for p in s.get("programs", []) if p["program_number"] == selector]
                    for s in samples]
@@ -188,6 +189,26 @@ def owner_record_sample_status(result, selector):
     if any(s["status"] not in observed for s in samples):
         return "TRANSPORT_OR_POLICY_UNVERIFIED"
     return result["status"]
+
+
+def owner_diagnostic_probe(url, blocked):
+    """Only the current selected root may overlap archive exclusions.
+    Redirects and media subresources still pass the original exclusion checks.
+    """
+    from shared_url_safe_probe import bounded_get
+    with owner_iptv_scope(url, blocked, {url}, active_audit=True,
+                          diagnostic_current_root=True):
+        return decode_url(url, follow_manifest_redirect=True,
+                          fetcher=bounded_get)
+
+
+def owner_diagnostic_decision(row, status, archive_complete):
+    # No transport failure proves permanent failure. Archive overlaps and
+    # unknown identities remain KEEP; any quarantine is a reversible proposal.
+    if (archive_complete and not row.get("archive_overlap") and
+            status in {"DEAD_ENDPOINT_SAMPLE", "NOT_WORKING_IN_SAMPLES"}):
+        return quarantine_decision(row, "NOT_WORKING_IN_SAMPLES")
+    return {"action": "KEEP", "automatic_removal_allowed": False}
 
 
 def scoped_probe(url,blocked,*,observe_sample=None):
