@@ -1,0 +1,56 @@
+{
+  "commands": [
+    {
+      "action": "reorder_categories",
+      "categories": [
+        "⭐ FAVORİLER",
+        "⭐ FAVORİLER 1",
+        "⭐ FAVORİLER 2",
+        "🇹🇷 ULUSAL-HEPSİ",
+        "📺 HABER",
+        "🎬 SİNEMA",
+        "⚽️ SPOR",
+        "🌍 BELGESEL",
+        "🧸 ÇOCUK",
+        "🎧 MÜZİK",
+        "📍 YEREL",
+        "🕌 DİNİ",
+        "🗂️ YEDEKLER",
+        "ANA ARŞİV",
+        "TÜRK ARŞİVİ",
+        "⚠️ ÇALIŞMAYANLAR",
+        "YABANCI ARŞİVİ"
+      ]
+    },
+    {
+      "action": "reorder_categories",
+      "categories": [
+        "⭐ FAVORİLER",
+        "⭐ FAVORİLER 1",
+        "⭐ FAVORİLER 2",
+        "🇹🇷 ULUSAL-HEPSİ",
+        "🎬 SİNEMA",
+        "📺 HABER",
+        "⚽️ SPOR",
+        "🌍 BELGESEL",
+        "🧸 ÇOCUK",
+        "🎧 MÜZİK",
+        "📍 YEREL",
+        "🕌 DİNİ",
+        "🗂️ YEDEKLER",
+        "ANA ARŞİV",
+        "TÜRK ARŞİVİ",
+        "⚠️ ÇALIŞMAYANLAR",
+        "YABANCI ARŞİVİ"
+      ]
+    }
+  ],
+  "base_sha256": "361e816c21f7c301b33671f3655296ddd01a865ad69f3441c1153fed28ad8525",
+  "ordered_sha256": [
+    "f2b4b6bbf6a40aa6d938b7b6083c35f1a22cf6d875074bf59516721522e2d84e",
+    "361e816c21f7c301b33671f3655296ddd01a865ad69f3441c1153fed28ad8525"
+  ],
+  "records": 18412,
+  "parts": 22,
+  "manifest_sha256": "12015535c74bf0db1ff64f33cd6cbdc16be3e1ed799823c77fe0116cc5e37ac7"
+}
