@@ -8,6 +8,7 @@ from v2.package7_manual_discovery import archive_inputs, decode_archive
 from v2.package_b_readonly_acceptance import verified_decision_blob, archive_coverage
 from v2.package7_production_proposal import historical_blocks
 from v2.package8_workflow import configured_rights
+from v2.package8_repository_inputs import repository_inputs
 from v2.package3_common_engine import run_catalogues, configured_adapters, independent_source_review, load_independent_source_evidence
 from v2.owner_metadata_filter import target_channel, excluded_metadata, eligible_catalogue_channel
 from v2.stage1_metadata_refresh import fetch, directory_index, directory_match
@@ -59,6 +60,7 @@ def run(root, env, report):
     if temp == root or root in temp.parents:
         raise ValueError("Private runner required")
     report["stage"] = "ARCHIVE_AUTHENTICATION"
+    env = repository_inputs(root, env)
     names = ("DELETED_BROKEN_ARCHIVE", "DEDUP_ARCHIVE", "V2_COMMON_DECISIONS")
     report["missing_inputs"] = [name + suffix for name in names for suffix in ("_B64", "_SHA256")
                                 if not env.get(name + suffix)]
