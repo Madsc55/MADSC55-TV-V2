@@ -40,5 +40,19 @@ class BridgeTests(unittest.TestCase):
         self.assertFalse(self.prepare()["queue"]["commands"])
 
 
+
+
+class OwnerDiagnosticStatusTests(unittest.TestCase):
+    def test_geo_and_dead_samples_keep_separate(self):
+        from v2.active_target_tv_audit import owner_record_sample_status, owner_diagnostic_decision
+        def result(code):
+            return {"attempts": [{"status": code}, {"status": code}]}
+        self.assertEqual(owner_record_sample_status(result("HTTP_403"), None), "GEO_BLOCKED_KEEP")
+        self.assertEqual(owner_record_sample_status(result("HTTP_404"), None), "DEAD_ENDPOINT_SAMPLE")
+        self.assertEqual(owner_record_sample_status(result("FETCH_FAILED"), None), "TRANSPORT_OR_POLICY_UNVERIFIED")
+        self.assertEqual(owner_diagnostic_decision({}, "GEO_BLOCKED_KEEP", True)["action"], "KEEP")
+        self.assertEqual(owner_diagnostic_decision({"archive_overlap": True}, "DEAD_ENDPOINT_SAMPLE", True)["action"], "KEEP")
+
+
 if __name__ == "__main__":
     unittest.main()
