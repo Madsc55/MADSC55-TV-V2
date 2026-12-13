@@ -71,3 +71,70 @@ if __name__ == "__main__":
         run(Path(__file__).resolve().parents[1], os.environ)
     except Exception:
         raise SystemExit("Package 7 stopped: OWNER, archive authentication or discovery failed") from None
+
+
+DIAGNOSTIC_SCOPES = frozenset({"TR","CY-NORTH","AZ","TM","KZ","UZ","KG",
+                              "EU-DIASPORA","WORLD-DIASPORA","YOUTUBE"})
+
+
+def diagnostic_candidate_pool(raw, backup_raw, source_snapshots, *, expected_sha256,
+                              approved_sources, known_blocked=frozenset(),
+                              archives_authenticated=False):
+    """Quarantined metadata-only pool; never an admission or publication input.
+
+    Missing exclusions are not empty authenticated archives. In this mode
+    results contain hashes and provenance only, never playable addresses.
+    Network retrieval and source authorization remain upstream responsibilities.
+    """
+    import hashlib
+    from v2.discover import candidate_pool, parse_inventory
+    from v2.owner_metadata_filter import valid_stream_url
+    from v2.shared_url_identity import normalized_url
+    from v2.package3_common_engine import digest
+    if not isinstance(raw,bytes) or digest(raw)!=expected_sha256:
+        raise ValueError("Current playlist SHA-256 required")
+    if not isinstance(backup_raw,bytes):
+        raise ValueError("Independent backup inventory required")
+    live,_ = parse_inventory(raw.decode("utf-8-sig"))
+    backup,_ = parse_inventory(backup_raw.decode("utf-8-sig"))
+    if not isinstance(approved_sources,dict) or not isinstance(source_snapshots,list):
+        raise ValueError("Reviewed source inventory required")
+    if not isinstance(known_blocked,(set,frozenset)) or any(
+            not isinstance(h,str) or len(h)!=64 or any(c not in "0123456789abcdef" for c in h)
+            for h in known_blocked):
+        raise ValueError("Invalid known exclusion hashes")
+    scopes, loaded, seen = {}, [], set()
+    for item in source_snapshots:
+        source, scope, content = item["source"],item["scope"],item["content"]
+        if (source in seen or scope not in DIAGNOSTIC_SCOPES
+                or approved_sources.get(source)!=scope):
+            raise ValueError("Unapproved or repeated source")
+        seen.add(source)
+        if scope=="YOUTUBE":
+            # Only independently authorized publisher snapshot sources, not
+            # arbitrary search hits or extraction of protected playback URLs.
+            if item.get("publisher_live_authorized") is not True:
+                raise ValueError("YouTube publisher authorization required")
+        if not isinstance(content,str) or len(content.encode())>64*1024*1024:
+            raise ValueError("Invalid source snapshot size")
+        parse_inventory(content)
+        scopes[source]=scope if scope not in {"EU-DIASPORA","WORLD-DIASPORA","YOUTUBE"} else "candidate"
+        loaded.append((source,content))
+    pool,_=candidate_pool(loaded,live,scopes,blocked=known_blocked,backup_text=backup)
+    candidates=[]
+    for row in pool:
+        url=normalized_url(row["url"])
+        if not url or not valid_stream_url(row["url"]):
+            continue
+        candidates.append(dict(url_sha256=hashlib.sha256(url.encode()).hexdigest(),
+                               source_ids=row["source_ids"],
+                               scopes=sorted({approved_sources[x] for x in row["source_ids"]}),
+                               status="EXCLUSION_REVIEW_REQUIRED" if not archives_authenticated else "METADATA_REVIEW_REQUIRED",
+                               playable_verified=False, admission_allowed=False))
+    return dict(schema="PAKET_C_DIAGNOSTIC_ONLY_V1",playlist_sha256=expected_sha256,
+                source_count=len(loaded), missing_sources=sorted(set(approved_sources)-seen),
+                candidates=sorted(candidates,key=lambda x:x["url_sha256"]),
+                archive_exclusions_verified=False,
+                archive_input_claim=archives_authenticated is True,
+                publication_allowed=False, scheduler_enabled=False,
+                playlist_modified=False, production_accepted=False)

@@ -42,3 +42,25 @@ class ManualPackageSevenTests(unittest.TestCase):
                 archive_inputs(dict(env, **{key:""}))
         with self.assertRaises(ValueError):
             archive_inputs(dict(env, DEDUP_ARCHIVE_SHA256="0"*64))
+
+
+class DiagnosticCandidatePoolTests(unittest.TestCase):
+    def test_missing_archives_is_not_admission(self):
+        from v2.package7_manual_discovery import diagnostic_candidate_pool
+        def row(name,url,attrs=""):
+            return '#EXTINF:-1 '+attrs+','+name+'\n'+url+'\n'
+        live=("#EXTM3U\n"+row("TRT 1","https://example.invalid/existing")).encode()
+        backup=("#EXTM3U\n"+row("TRT 2","https://example.invalid/backup")).encode()
+        tr="#EXTM3U\n"+row("TRT 3","https://example.invalid/new")+row("TRT 1","https://example.invalid/existing")+row("TRT 2","https://example.invalid/backup")+row("TRT Radyo","https://example.invalid/radio")
+        eu="#EXTM3U\n"+row("TRT 3","https://example.invalid/new")
+        sources=[dict(source="tr",scope="TR",content=tr),dict(source="eu",scope="EU-DIASPORA",content=eu)]
+        kwargs=dict(expected_sha256=hashlib.sha256(live).hexdigest(),approved_sources={"tr":"TR","eu":"EU-DIASPORA"})
+        r=diagnostic_candidate_pool(live,backup,sources,**kwargs)
+        self.assertEqual(len(r["candidates"]),1)
+        self.assertEqual(r["candidates"][0]["source_ids"],["tr","eu"])
+        self.assertFalse(r["publication_allowed"])
+        self.assertFalse(r["archive_exclusions_verified"])
+        self.assertNotIn("https://",json.dumps(r))
+        self.assertEqual(diagnostic_candidate_pool(live,backup,sources,known_blocked={hashlib.sha256(b"https://example.invalid/new").hexdigest()},**kwargs)["candidates"],[])
+        with self.assertRaises(ValueError):
+            diagnostic_candidate_pool(live,backup,[dict(source="yt",scope="YOUTUBE",content=eu)],expected_sha256=kwargs["expected_sha256"],approved_sources={"yt":"YOUTUBE"})
