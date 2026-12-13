@@ -63,6 +63,13 @@ class OwnerAcceptance(unittest.TestCase):
         result=self.execute(self.select("move_channel",category=self.groups[1]))
         self.assertIn(b'HABER (3)",base0',result)
         self.assertEqual(result.count(b"/base0\n"),1)
+    def test_move_preserves_other_memberships(self):
+        self.execute(self.select("copy_to_categories",categories=self.groups[3:6]))
+        result=self.execute(self.select("move_channel",category=self.groups[1]))
+        self.assertEqual(result.count(b"/base0\n"),4)
+        rows=[r for r in owner.split(result)[1] if b"/base0\n" in r]
+        self.assertEqual({owner.logical(r).decode() for r in rows},set([self.groups[1]]+self.groups[3:6]))
+
     def test_04_copy_multiple(self):
         result=self.execute(self.select("copy_to_categories",categories=self.groups[1:3]))
         self.assertEqual(result.count(b"/base0\n"),3)

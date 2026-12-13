@@ -160,6 +160,14 @@ def apply_queue():
                       and (not cmd.get("name") or name(r) == cmd["name"])]
         require(len(candidates) == 1, "Selector must match exactly one record")
         return candidates[0]
+    def create_category(k):
+        require(isinstance(k, str) and k == k.strip() and 0 < len(k) <= 120
+                and not any(ord(c) < 32 or c in '"<>' for c in k)
+                and not re.search(r" \([0-9]+\)$", k)
+                and "YABANCI" not in k.upper(), "Invalid category")
+        if k not in groups:
+            groups[k] = []
+            templates[k] = (k + " (0)").encode()
     def add(k,r):
         rs = target(k)
         require(not any(url(x) == url(r) for x in rs), "Duplicate URL in target")
@@ -172,7 +180,31 @@ def apply_queue():
     touched = set()
     for cmd in commands:
         action = cmd["action"]
-        if action == "add_channel":
+        if action == "create_category":
+            create_category(cmd["category"])
+        elif action == "update_metadata":
+            k,r = select(cmd)
+            require(cmd.get("record_sha256") == digest(r), "Stale metadata record")
+            updates = cmd["metadata"]
+            require(isinstance(updates, dict) and updates and set(updates) <= {"tvg-logo", "tvg-id"}, "Unsupported metadata")
+            head, sep, body = r.partition(b"\n")
+            for field,value in updates.items():
+                require(isinstance(value,str) and 0 < len(value) <= 2048
+                        and not any(ord(c) < 32 or c in '"<>' for c in value), "Unsafe metadata")
+                if field == "tvg-logo":
+                    parsed = urlsplit(value)
+                    require(parsed.scheme == "https" and parsed.hostname and not parsed.username
+                            and not parsed.password and not any(c.isspace() for c in value), "Invalid logo URL")
+                else:
+                    require(re.fullmatch(r"[A-Za-z0-9._-]{1,160}",value), "Invalid TVG-ID")
+                attr = field.encode()
+                pattern = rb'(?<!\S)' + attr + rb'="[^"\r\n]*"'
+                matches = list(re.finditer(pattern,head))
+                require(len(matches) == 1, "Missing or ambiguous metadata attribute")
+                head = re.sub(pattern,lambda _: attr+b'="'+value.encode()+b'"',head,count=1)
+            target(k)[target(k).index(r)] = head+sep+body
+            touched.add(name(r))
+        elif action == "add_channel":
             k = cmd["category"]
             r = cmd["record"].encode("utf-8")
             require(r.startswith(b"#EXTINF:") and r.endswith(b"\n") and len(split(r)[1]) == 1, "Invalid record")
@@ -191,14 +223,11 @@ def apply_queue():
                 target(k).remove(r)
             elif action == "move_channel":
                 dest = cmd["category"]
-                target(dest)
+                if dest not in groups:
+                    create_category(dest)
                 require(dest != k, "Same category")
-                u = url(r)
-                require(not any(url(x)==u for p in protected for x in groups[p]), "Protected duplicate")
-                for p,rs in groups.items():
-                    if p not in protected:
-                        groups[p] = [x for x in rs if url(x)!=u]
                 add(dest,r)
+                target(k).remove(r)
             else:
                 dests = cmd["categories"] if action == "copy_to_categories" else [cmd["category"]]
                 require(isinstance(dests,list) and dests and len(set(dests))==len(dests), "Invalid destinations")
@@ -214,7 +243,7 @@ def apply_queue():
         else:
             raise ValueError("Unsupported OWNER action")
     require(all(groups[k]==before[k] for k in protected), "Protected records changed")
-    require(all(groups.values()), "Empty category would change the fixed part layout")
+    require(all(groups.values()), "Empty category cannot be represented in M3U")
     # Keep the existing per-category shard counts, even when categories are reordered.
     by_group = OrderedDict()
     for e,c in zip(entries,chunks):
@@ -222,6 +251,19 @@ def apply_queue():
         k = logical(old_rows[0]).decode()
         require(all(logical(x).decode()==k for x in old_rows), "Mixed category shard")
         by_group.setdefault(k,[]).append((e,c))
+    # Reallocate a spare shard only after the last protected shard, so foreign
+    # bytes and filenames remain unchanged. Reject impossible layouts.
+    last_protected = max((i for i,(e,c) in enumerate(zip(entries,chunks))
+                          if logical(split(c)[1][0]).decode() in protected),default=-1)
+    # New categories are appended. A donor must follow protected shards.
+    for k in groups:
+        if k in by_group:
+            continue
+        donor = next((g for g,parts in reversed(list(by_group.items()))
+                      if g not in protected and len(parts)>1
+                      and entries.index(parts[0][0])>last_protected),None)
+        require(donor is not None, "No spare unprotected shard for new category in fixed layout")
+        by_group[k] = [by_group[donor].pop()]
     output_rows = []
     new_entries = []
     pending = {}
@@ -232,7 +274,7 @@ def apply_queue():
         old_parts = by_group[k]
         offset = 0
         for i,(e,c) in enumerate(old_parts):
-            end = len(rs) if i == len(old_parts)-1 else offset + e["records"]
+            end = len(rs) if i == len(old_parts)-1 else min(offset + e["records"], len(rs)-(len(old_parts)-i-1))
             piece = rs[offset:end]
             require(bool(piece), "Empty shard")
             data = b"".join(piece)
