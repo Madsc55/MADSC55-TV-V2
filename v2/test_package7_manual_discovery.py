@@ -64,3 +64,13 @@ class DiagnosticCandidatePoolTests(unittest.TestCase):
         self.assertEqual(diagnostic_candidate_pool(live,backup,sources,known_blocked={hashlib.sha256(b"https://example.invalid/new").hexdigest()},**kwargs)["candidates"],[])
         with self.assertRaises(ValueError):
             diagnostic_candidate_pool(live,backup,[dict(source="yt",scope="YOUTUBE",content=eu)],expected_sha256=kwargs["expected_sha256"],approved_sources={"yt":"YOUTUBE"})
+
+
+class GlobalDispatchTests(unittest.TestCase):
+    def test_owner_context_rejects_non_main(self):
+        from v2.paket_c_global_dispatch import require_context
+        env=dict(GITHUB_EVENT_NAME="workflow_dispatch",GITHUB_REF="refs/heads/main",
+                 GITHUB_REPOSITORY="Madsc55/MADSC55-TV-V2",GITHUB_ACTOR="Madsc55",GITHUB_TRIGGERING_ACTOR="Madsc55")
+        require_context(env)
+        with self.assertRaises(ValueError):
+            require_context(dict(env,GITHUB_REF="refs/heads/dev"))
