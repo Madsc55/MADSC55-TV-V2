@@ -9,6 +9,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: paket-b-audit-bridge
   cancel-in-progress: false
@@ -46,13 +47,19 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg
           python -m pip install -r v2/requirements-production-runtime.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: v2-497-existing-audit-preview
+          run-id: 44842556117
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/package7-locked
       - name: Audit current Turkish groups and prepare reversible quarantine proposals
         env:
           DELETED_BROKEN_ARCHIVE_B64: ${{ secrets.DELETED_BROKEN_ARCHIVE_B64 }}
           DEDUP_ARCHIVE_B64: ${{ secrets.DEDUP_ARCHIVE_B64 }}
           V2_ARCHIVE_PASSPHRASE: ${{ secrets.V2_ARCHIVE_PASSPHRASE }}
-          DELETED_BROKEN_ARCHIVE_SHA256: ${{ vars.DELETED_BROKEN_ARCHIVE_SHA256 }}
-          DEDUP_ARCHIVE_SHA256: ${{ vars.DEDUP_ARCHIVE_SHA256 }}
+          DELETED_BROKEN_ARCHIVE_SHA256: ${{ secrets.DELETED_BROKEN_ARCHIVE_SHA256 }}
+          DEDUP_ARCHIVE_SHA256: ${{ secrets.DEDUP_ARCHIVE_SHA256 }}
         run: |
           set -euo pipefail
           umask 077
@@ -74,19 +81,25 @@ jobs:
           from v2.package7_manual_discovery import archive_inputs
           from v2.package_a_transaction import authenticated_blocks, protected_group
           from v2.final_ibo_identity_audit import reconcile_scope
+          from v2.package7_production_proposal import historical_blocks
+          from v2.package6_setup_security import playlist_integrity
+          from v2.package8_repository_inputs import repository_inputs
           # The live audit is OWNER-only on MAIN, including its existing holds.
           env = dict(os.environ)
           if env["GITHUB_EVENT_NAME"] == "push":
               env["V2_PRIORITY79_MAIN"] = "1"
           require_manual(env, json.loads((ROOT/"v2/tasks/state.json").read_text()))
+          playlist_integrity(ROOT)
           raw = PLAYLIST.read_bytes()
           base = checksum(raw)
           if not get_local_ffmpeg():
               raise ValueError("FFmpeg required")
           # No historical candidate artifact is needed. Authenticated exclusion
           # ledgers remain mandatory; never replace missing ledgers by empty sets.
-          deleted, dedup = archive_inputs(os.environ)
-          blocked = authenticated_blocks(deleted, dedup, os.environ["V2_ARCHIVE_PASSPHRASE"])
+          resolved = repository_inputs(ROOT, env)
+          deleted, dedup = archive_inputs(resolved)
+          blocked = authenticated_blocks(deleted, dedup, resolved["V2_ARCHIVE_PASSPHRASE"])
+          blocked |= historical_blocks(ROOT, Path(os.environ["RUNNER_TEMP"]))
           selected = defaultdict(list)
           skipped = Counter()
           records = split_records(raw)[1]
@@ -155,3 +168,10 @@ jobs:
       - name: Verify repository unchanged
         if: always()
         run: git diff --exit-code && git diff --cached --exit-code && test -z "$(git status --porcelain --untracked-files=no)"
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: paket-b-current-audit
+          path: ${{ runner.temp }}/paket-b-current-audit.json
+          if-no-files-found: error
+          retention-days: 7
