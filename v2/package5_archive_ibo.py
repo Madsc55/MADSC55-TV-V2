@@ -275,3 +275,41 @@ def save_favorite_plan(raw,rows,expected_sha,destination,secret):
     if decrypt(_read_regular_bounded(path,MAX_BYTES),secret)!=payload:
         raise ValueError("Favorite plan readback mismatch")
     return dict(plan,playlist_sha256=expected_sha,plan_sha256=digest(encrypted))
+
+
+def reconcile_archive_memory_restore(blobs, expected, secret, *, checkpoint,
+                                     decisions, observations, historical_receipt,
+                                     decision_sha256, drive_copies, s3_copies):
+    """Authenticate current archive pair and historical migration in one preflight.
+
+    Cloud copies are independently retrieved bytes supplied by the caller.
+    Byte parity is not proof of cloud provenance; retain that distinction.
+    No publication, network access, local writes or scheduling in this function.
+    """
+    from v2.private_source_clients import KINDS
+    from v2.discovery_archive_readiness import verify_archives
+    from v2.decision_memory_migrator import migrate
+    required=set(KINDS)
+    if any(not isinstance(x,dict) or set(x)!=required
+           for x in (blobs,expected,drive_copies,s3_copies)):
+        raise ValueError("Both archive inputs and both cloud copies required")
+    archive_receipt=verify_archives(
+        blobs[KINDS[0]],blobs[KINDS[1]],
+        deleted_sha256=expected[KINDS[0]],dedup_sha256=expected[KINDS[1]],secret=secret)
+    copies={}
+    for provider,items in (("drive",drive_copies),("s3",s3_copies)):
+        for kind in KINDS:
+            if items[kind]!=blobs[kind]:
+                raise ValueError("Cloud copy byte mismatch")
+            verify_archive(kind,items[kind],expected[kind],secret)
+        copies[provider]={"byte_parity_verified":True,"storage_provenance_verified":False}
+    if historical_receipt.get("restored_rows")!=28844:
+        raise ValueError("Expected 28844 historical rows")
+    encrypted, memory=migrate(checkpoint,decisions,observations,secret,
+                              receipt=historical_receipt,decision_sha256=decision_sha256)
+    if memory["historical_rows"]!=28844:
+        raise ValueError("Historical row count mismatch")
+    return encrypted,dict(archive=archive_receipt,decision_memory=memory,cloud_copies=copies,
+                          migrated_cipher_sha256=digest(encrypted),production_accepted=False,
+                          external_restore_verified=False,playlist_modified=False,
+                          publication_authorized=False,scheduler_enabled=False)

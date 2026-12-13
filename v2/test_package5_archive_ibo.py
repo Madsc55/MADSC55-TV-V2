@@ -203,3 +203,26 @@ class PackageFiveTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ArchiveMemoryChainTests(unittest.TestCase):
+    def test_cloud_parity_before_migration(self):
+        from unittest.mock import patch
+        from v2.package5_archive_ibo import reconcile_archive_memory_restore
+        from v2.private_source_clients import KINDS
+        blobs={k:encrypt(json.dumps({"schema":schema,"entries":{}}).encode(),SECRET)
+               for k,schema in zip(KINDS,(1,SCHEMA))}
+        expected={k:digest(v) for k,v in blobs.items()}
+        kwargs=dict(checkpoint=b"fixture",decisions=b"fixture",observations=b"fixture",
+                    historical_receipt={"restored_rows":28844},decision_sha256="0"*64,
+                    drive_copies=dict(blobs),s3_copies=dict(blobs))
+        with patch("v2.decision_memory_migrator.migrate",return_value=(b"encrypted-fixture",{"historical_rows":28844})) as migration:
+            bad=dict(kwargs,s3_copies=dict(blobs,DEDUP_ARCHIVE=b"bad"))
+            with self.assertRaisesRegex(ValueError,"Cloud copy byte mismatch"):
+                reconcile_archive_memory_restore(blobs,expected,SECRET,**bad)
+            migration.assert_not_called()
+            _,report=reconcile_archive_memory_restore(blobs,expected,SECRET,**kwargs)
+            self.assertTrue(report["cloud_copies"]["drive"]["byte_parity_verified"])
+            self.assertFalse(report["external_restore_verified"])
+            self.assertFalse(report["production_accepted"])
+            migration.assert_called_once()
