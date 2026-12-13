@@ -15690,4 +15690,35 @@
     "decision_code_commit": "a96c1d5c66707c43c4a137145d419b5204249290",
     "physical_transfer_verified": false
   }
+,
+  "owner_end_to_end_open_tasks_20261213": {
+    "status": "OPEN",
+    "priority": "OWNER_FIRST",
+    "tasks": [
+      {
+        "id": "OWNER_CHAT_COMMAND_EXECUTION",
+        "status": "OPEN",
+        "description": "Sohbetten tek mesajla verilen OWNER emirlerini ek kullanıcı adımı olmadan sırayla, güncel playlist sürümüne bağlayıp doğrulayarak resmi OWNER motorunda fiziksel uygula. Ekleme, silme, taşıma, kopyalama, favori, isim/logo/URL, kategori oluşturma/sıralama ve sıra/aralık seçimi; birden fazla emri aynı işlemde tutarlı sıra çözümlemesiyle yürüt.",
+        "acceptance": "Tek sohbet mesajından gerçek çoklu OWNER işlemine kadar kanıt; manuel Actions tıklaması veya tekrar emir gerekmez."
+      },
+      {
+        "id": "OWNER_LIVE_PLAYLIST_PUBLICATION",
+        "status": "OPEN",
+        "description": "OWNER motoru çıktısını mevcut güvenlik kapısını değiştirmeden yetkili GitHub bağlantısı ve PR zinciriyle gerçek MAIN playlistine, 22 parçaya, kategori sayaçlarına, SHA-256 manifestine ve geri alma makbuzuna kaydet; zorunlu testler ve merge sonrası gerçek dosyaları yeniden oku.",
+        "acceptance": "MAIN üzerinde beklenen kayıtlar, üyelikler, sayaçlar ve SHA-256 doğrulanmadan tamamlandı denmez; yalnız test, geçici runner veya artifact başarı sayılmaz."
+      }
+    ],
+    "preserve_foreign_archive": true,
+    "epg_xmltv_unchanged": true,
+    "security_gate_unchanged": true,
+    "manual_user_actions_required_for_normal_commands": false,
+    "completion_requires_live_readback": true,
+    "physical_transfer_verified": false,
+    "quarantine_target": 139,
+    "quarantine_last_verified_main_count": 0,
+    "playlist_records": 18412,
+    "parts": 22,
+    "source_audit_run": 49124334185,
+    "source_audit_artifact": 16681418599
+  }
 }
