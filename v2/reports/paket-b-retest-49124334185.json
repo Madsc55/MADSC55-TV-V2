@@ -1,0 +1,32 @@
+{
+  "run_id": 49124334185,
+  "artifact_id": 16681418599,
+  "artifact_zip_sha256": "e53d2fa7bc9e7b0cb8eb797475ef1db6627f3b5f575b5187cdd37f39b182312e",
+  "playlist_sha256": "9a545080cc0df3d6ad05292c741915d1ac58d7e9b742dd9d2faf61d77ae14f95",
+  "records": 18412,
+  "verified_positions": 2538,
+  "selected_status_counts": {
+    "DEAD_ENDPOINT_SAMPLE": 117,
+    "TRANSPORT_OR_POLICY_UNVERIFIED": 1202,
+    "WORKING_SAMPLE": 956,
+    "GEO_BLOCKED_KEEP": 240,
+    "INTERMITTENT": 1,
+    "NOT_WORKING_IN_SAMPLES": 22
+  },
+  "retest_records": 1342,
+  "retest_distinct_urls": 933,
+  "retest_csv_sha256": "a5fdc264175a14315a4d17481b36c9ca8dbba80d5ef4365e96a4a94df56910df",
+  "deferred": {
+    "NON_TV_OR_PROTECTED_METADATA": 1
+  },
+  "proposed_quarantine": 0,
+  "archive_complete": false,
+  "priority_order": [
+    "INTERMITTENT",
+    "NOT_WORKING_IN_SAMPLES",
+    "DEAD_ENDPOINT_SAMPLE",
+    "TRANSPORT_OR_POLICY_UNVERIFIED"
+  ],
+  "device_verified": false,
+  "playlist_modified": false
+}
