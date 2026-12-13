@@ -125,3 +125,28 @@ class PackageTwoDecisionTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class QualityIdentityPlanTests(unittest.TestCase):
+    def row(self,digest,**overrides):
+        row=PackageTwoDecisionTests().row(digest)
+        row.update(quality_samples=[dict(sample_sha256=c*64,observed_seconds=10,black_seconds=0,freeze_seconds=0,silence_seconds=0) for c in ("1","2")],
+                   decoded_speech_language="tr",speech_language_evidence_verified=True,
+                   publisher_identity_verified=True,publisher_channel_name="dizi tv",
+                   publisher_logo_url="https://example.invalid/logo.png",publisher_logo_sha256="3"*64)
+        row.update(overrides)
+        return row
+    def test_quality_rank_and_metadata(self):
+        from v2.stream_quality_decision import quality_identity_plan
+        result=quality_identity_plan([self.row("a",fps=50),self.row("b",fps=25,video_bitrate=9000000)])
+        self.assertEqual([x["url_sha256"] for x in result["decisions"] if x["selected"]],["a"*64])
+        self.assertEqual(result["decisions"][0]["display_name_proposal"],"DİZİ TV 1080P FHD")
+        self.assertEqual(result["deleted"],0)
+        self.assertFalse(result["publication_authorized"])
+    def test_defects_and_missing_proof(self):
+        from v2.stream_quality_decision import quality_identity_plan
+        defect=self.row("a")
+        defect["quality_samples"][0]["black_seconds"]=3
+        result=quality_identity_plan([defect,self.row("b",decoded_speech_language="en"),self.row("c",publisher_identity_verified=False),self.row("d",quality_samples=[])])
+        self.assertFalse(any(x["selected"] for x in result["decisions"]))
+        self.assertEqual(result["decisions"][0]["status"],"DEFECT_OBSERVED")

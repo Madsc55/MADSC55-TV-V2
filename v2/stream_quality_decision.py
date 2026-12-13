@@ -134,3 +134,75 @@ def decide_package2(rows):
     return {"policy": "PACKAGE2_READ_ONLY_REVIEW", "decisions": output,
             "publication_authorized": False, "playlist_modified": False,
             "continuous_playback_verified": False}
+
+
+def quality_identity_plan(rows):
+    """Read-only quality and display metadata plan from reviewed measurements.
+
+    This consumes evidence, not raw AV; it never infers speech or defects from
+    a title, absent measurements, a catalogue logo or a playback URL.
+    """
+    from urllib.parse import urlsplit
+    prepared = []
+    for row in rows:
+        item = dict(row)
+        samples = row.get("quality_samples")
+        flags = row.get("quality_flags")
+        verified = isinstance(samples,list) and len(samples)>=2
+        derived = set()
+        seen = set()
+        if verified:
+            for sample in samples:
+                if not isinstance(sample,dict):
+                    verified=False
+                    break
+                sample_id=sample.get("sample_sha256")
+                if not isinstance(sample_id,str) or not re.fullmatch(r"[a-f0-9]{64}",sample_id) or sample_id in seen:
+                    verified=False
+                    break
+                seen.add(sample_id)
+                duration=sample.get("observed_seconds")
+                if type(duration) not in (int,float) or not math.isfinite(duration) or duration<5:
+                    verified=False
+                    break
+                for field,flag in (("black_seconds","BLACK_INTERVAL"),("freeze_seconds","FREEZE_INTERVAL"),("silence_seconds","SILENCE_INTERVAL")):
+                    value=sample.get(field)
+                    if type(value) not in (int,float) or not math.isfinite(value) or not 0<=value<=duration:
+                        verified=False
+                        break
+                    if value>=2:
+                        derived.add(flag)
+        if isinstance(flags,list):
+            derived.update(f for f in flags if isinstance(f,str))
+        item["quality_flags"]=sorted(derived) if verified or derived else None
+        item["two_distinct_full_quality_samples_verified"]=verified and row.get("two_distinct_full_quality_samples_verified") is True
+        item["turkish_audio_verified"]=row.get("turkish_audio_verified") is True and row.get("decoded_speech_language")=="tr" and row.get("speech_language_evidence_verified") is True
+        name=row.get("publisher_channel_name")
+        logo=row.get("publisher_logo_url")
+        parsed=urlsplit(logo) if isinstance(logo,str) else None
+        logo_ok=bool(parsed and parsed.scheme=="https" and parsed.hostname and not parsed.username and not parsed.password and not any(c.isspace() for c in logo))
+        name_ok=bool(isinstance(name,str) and name.strip() and not any(ord(c)<32 or c in '"<>' for c in name))
+        digest=row.get("publisher_logo_sha256")
+        item["publisher_logo_match_verified"]=bool(row.get("publisher_logo_match_verified") is True and row.get("publisher_identity_verified") is True and logo_ok and name_ok and isinstance(digest,str) and re.fullmatch(r"[a-f0-9]{64}",digest))
+        prepared.append(item)
+    result=decide_package2(prepared)
+    # Resolution first, then FPS, bitrate and startup latency. Only eligible
+    # candidates compete; preserve all other records, including alternatives.
+    groups=defaultdict(list)
+    for decision,item in zip(result["decisions"],prepared):
+        decision["selected"]=False
+        decision["display_name_proposal"]=None
+        decision["logo_sha256_proposal"]=None
+        decision["quality_rank"]=None
+        if decision["status"]=="ELIGIBLE":
+            name=item["publisher_channel_name"].strip().replace("i","İ").replace("ı","I").upper()
+            decision["display_name_proposal"]=name+" "+decision["resolution_label"]
+            decision["logo_sha256_proposal"]=item["publisher_logo_sha256"]
+            groups[decision["channel_id"]].append(decision)
+    for group in groups.values():
+        ranked=sorted(group,key=lambda r:(-r["height"],-r["width"],-r["fps"],-r["video_bitrate"],r["startup_seconds"] if r["startup_seconds"] is not None else float("inf"),r["url_sha256"]))
+        for index,row in enumerate(ranked,1):
+            row["quality_rank"]=index
+            row["selected"]=index==1
+    result.update(policy="QUALITY_IDENTITY_READ_ONLY_PLAN",deleted=0,device_verified=False)
+    return result
