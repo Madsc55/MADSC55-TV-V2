@@ -176,7 +176,7 @@ def apply_queue(audit_path=None):
         queue = dict(version=1, owner_override=True, base_sha256=digest(raw), commands=commands)
     require(queue.get("version") == 1, "Unsupported queue version")
     commands = queue["commands"]
-    require(isinstance(commands, list), "Invalid commands")
+    require(isinstance(commands, list) and len(commands) <= 2500, "Invalid commands")
     if not commands:
         return
     require(queue.get("owner_override") is True, "Explicit OWNER authorization required")
@@ -241,9 +241,79 @@ def apply_queue(audit_path=None):
     registry = json.loads(registry_path.read_text(encoding="utf-8"))
     require(registry.get("version") == 1, "Invalid OWNER protection registry")
     owner_hashes = set(registry["url_sha256"])
+    def checked_url(value, logo=False):
+        require(isinstance(value, str) and 0 < len(value) <= 8192
+                and not any(c.isspace() or ord(c) < 32 or c in '"<>' for c in value),
+                "Unsafe URL")
+        parsed = urlsplit(value)
+        require(parsed.scheme in (("https",) if logo else ("http", "https"))
+                and parsed.hostname and not parsed.username and not parsed.password,
+                "Invalid URL")
+        return value
+
     touched = set()
     for cmd in commands:
+        require(isinstance(cmd, dict), "Invalid OWNER command")
         action = cmd["action"]
+        if action == "remove_channel":
+            action = "delete_channel"
+        if action == "update_channel_meta":
+            k,r = select(cmd)
+            require(cmd.get("record_sha256") == digest(r), "Stale metadata record")
+            updates = cmd["metadata"]
+            require(isinstance(updates, dict) and updates
+                    and set(updates) <= {"name", "logo", "url"}, "Unsupported metadata")
+            head, sep, body = r.partition(b"\n")
+            old_name, old_url = name(r), url(r)
+            # Locate the EXTINF separator outside quoted attributes.
+            quoted = False
+            boundary = None
+            for i, byte in enumerate(head):
+                if byte == 34:
+                    quoted = not quoted
+                elif byte == 44 and not quoted:
+                    boundary = i
+                    break
+            require(boundary is not None, "Invalid EXTINF")
+            attrs, display = head[:boundary], head[boundary+1:]
+            def attribute(field, value):
+                nonlocal attrs
+                pattern = rb'(?<!\S)' + field + rb'="[^"\r\n]*"'
+                matches = list(re.finditer(pattern, attrs))
+                require(len(matches) <= 1, "Ambiguous metadata attribute")
+                replacement = field + b'="' + value.encode("utf-8") + b'"'
+                if matches:
+                    attrs = re.sub(pattern, lambda _: replacement, attrs, count=1)
+                else:
+                    attrs += b" " + replacement
+            if "name" in updates:
+                value = updates["name"]
+                require(isinstance(value, str) and value == value.strip()
+                        and 0 < len(value) <= 300
+                        and not any(ord(c) < 32 or c in '"<>,' for c in value), "Unsafe name")
+                display = value.encode("utf-8")
+                attribute(b"tvg-name", value)
+            if "logo" in updates:
+                attribute(b"tvg-logo", checked_url(updates["logo"], logo=True))
+            if "url" in updates:
+                value = checked_url(updates["url"])
+                require(value == old_url or not any(url(x) == value
+                        for rs in groups.values() for x in rs), "Existing URL")
+                lines = body.splitlines(keepends=True)
+                positions = [i for i,line in enumerate(lines)
+                             if line.strip() and not line.startswith(b"#")]
+                require(len(positions) == 1, "Ambiguous record URL")
+                i = positions[0]
+                ending = b"\r\n" if lines[i].endswith(b"\r\n") else b"\n" if lines[i].endswith(b"\n") else b""
+                lines[i] = value.encode("utf-8") + ending
+                body = b"".join(lines)
+                owner_hashes.add(digest(value.encode("utf-8")))
+            updated = attrs + b"," + display + sep + body
+            require(logical(updated) == logical(r), "Category changed")
+            target(k)[target(k).index(r)] = updated
+            touched.add(old_name)
+            touched.add(name(updated))
+            continue
         if action == "create_category":
             create_category(cmd["category"])
         elif action == "update_metadata":
@@ -274,7 +344,7 @@ def apply_queue(audit_path=None):
             require(r.startswith(b"#EXTINF:") and r.endswith(b"\n") and len(split(r)[1]) == 1, "Invalid record")
             require(not split(r)[0] and group(r), "Invalid group")
             u = url(r)
-            require(urlsplit(u).scheme in ("http","https") and urlsplit(u).netloc, "Invalid URL")
+            checked_url(u)
             require(not any(url(x) == u for rs in groups.values() for x in rs), "Existing URL")
             add(k,r); touched.add(name(r))
             owner_hashes.add(digest(u.encode()))
