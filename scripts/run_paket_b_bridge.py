@@ -5,7 +5,7 @@ from pathlib import Path
 from collections import Counter
 
 from scripts import apply_owner_manifest as owner
-from v2.active_target_tv_audit import select, quarantine_decision, QUARANTINE_CATEGORY
+from v2.active_target_tv_audit import select, quarantine_decision, owner_diagnostic_decision, owner_record_sample_status, QUARANTINE_CATEGORY
 from v2.shared_url_identity import normalized_url, url_hashes
 from v2.final_ibo_identity_audit import reviewed_alternative_ids, reconcile_scope
 from v2.package4_owner_metadata import require_original_logo
@@ -47,23 +47,44 @@ def prepare(raw, audit, *, approved_positions, blocked, logo_proofs=(), id_revie
             seen.add(pos)
             if pos not in approved_positions:
                 continue
+            current_format = "status" in item or "diagnostic_only" in audit or "archive_complete" in audit
+            if current_format:
+                if ("program_sample_status" in item or type(audit.get("archive_complete")) is not bool
+                        or audit.get("diagnostic_only") is not (not audit["archive_complete"])):
+                    raise ValueError("Inconsistent diagnostic receipt")
+                if audit["diagnostic_only"] or item.get("decision", {}).get("action") == "KEEP":
+                    continue
             row = exact(pos, item["record_sha256"])
             if group["url_sha256"] != owner.digest(normalized_url(row["url"]).encode()):
                 raise ValueError("Audit URL mismatch")
-            status = item["program_sample_status"]
-            decision = quarantine_decision(row, status)
-            if decision["action"] != "QUARANTINE":
-                continue
-            samples = group.get("attempts", [])
-            if (row.get("program_number") is not None or len(samples) != 2
-                    or any(s.get("multiprogram") or s.get("status") in
-                           (None, "PROBE_ERROR", "UNVERIFIED") for s in samples)):
-                deferred.append(dict(position=pos, reason="RETEST_REQUIRED"))
-                continue
-            good = sum(s.get("video") is True and s.get("audio") is True for s in samples)
-            expected = "INTERMITTENT" if good == 1 else "NOT_WORKING_IN_SAMPLES" if good == 0 else "WORKING_SAMPLE"
-            if expected != status:
-                raise ValueError("Sample verdict mismatch")
+            if current_format:
+                samples = group["attempts"]
+                if len(samples) != 2 or any(type(s.get(k)) is not bool for s in samples for k in ("video", "audio")):
+                    raise ValueError("Incomplete diagnostic samples")
+                good = sum(s["video"] and s["audio"] for s in samples)
+                aggregate = ("NOT_WORKING_IN_SAMPLES", "INTERMITTENT", "WORKING_SAMPLE")[good]
+                status = owner_record_sample_status(dict(group, status=aggregate), row.get("program_number"))
+                decision = owner_diagnostic_decision(row, status, audit["archive_complete"])
+                if (item["status"] != status or item.get("archive_overlap") is not False
+                        or item.get("decision", {}).get("action") != decision["action"]):
+                    raise ValueError("Diagnostic decision mismatch")
+                if decision["action"] != "QUARANTINE":
+                    continue
+            else:
+                status = item["program_sample_status"]
+                decision = quarantine_decision(row, status)
+                if decision["action"] != "QUARANTINE":
+                    continue
+                samples = group.get("attempts", [])
+                if (row.get("program_number") is not None or len(samples) != 2
+                        or any(s.get("multiprogram") or s.get("status") in
+                               (None, "PROBE_ERROR", "UNVERIFIED") for s in samples)):
+                    deferred.append(dict(position=pos, reason="RETEST_REQUIRED"))
+                    continue
+                good = sum(s.get("video") is True and s.get("audio") is True for s in samples)
+                expected = "INTERMITTENT" if good == 1 else "NOT_WORKING_IN_SAMPLES" if good == 0 else "WORKING_SAMPLE"
+                if expected != status:
+                    raise ValueError("Sample verdict mismatch")
             moves.append(dict(action="move_channel", category=QUARANTINE_CATEGORY,
                               original_category=selector(row)["source"], **selector(row)))
 
