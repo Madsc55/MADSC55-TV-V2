@@ -91,6 +91,38 @@ def quarantine_decision(record, status, *, owner_verified=False):
                 owner_restore_allowed=True)
 
 
+def current_audit_exclusions(root, env, temp, *, allow_empty_archive=False):
+    """Allow missing/oversized encrypted inputs only for read-only diagnostics.
+
+    Preserve pinned historical and local snapshot exclusions; an incomplete
+    encrypted inventory never authorizes quarantine, deletion or publication.
+    Invalid encoding, conflicting pins and authentication failures remain fatal.
+    """
+    from v2.package7_production_proposal import historical_blocks
+    from v2.package8_repository_inputs import repository_inputs, SNAPSHOTS
+    from v2.package7_manual_discovery import archive_inputs
+    from v2.package_a_transaction import authenticated_blocks
+    from v2.secure_archive import _read_regular_bounded
+    from v2.discovery_archive_readiness import MAX_ARCHIVE_BYTES
+    blocked = historical_blocks(root, temp)
+    resolved = repository_inputs(root, env)
+    try:
+        deleted, dedup = archive_inputs(resolved)
+    except ValueError as exc:
+        if not allow_empty_archive or str(exc) != "Missing or oversized archive input":
+            raise
+        for path, count, pin, _ in SNAPSHOTS:
+            source = _read_regular_bounded(root / path, MAX_ARCHIVE_BYTES)
+            records = split_records(source)[1]
+            if sha(source) != pin or len(records) != count:
+                raise ValueError("Pinned local exclusion snapshot mismatch")
+            for record in records:
+                blocked.update(url_hashes(record_url(record)))
+        return blocked, False
+    blocked.update(authenticated_blocks(deleted, dedup, resolved["V2_ARCHIVE_PASSPHRASE"]))
+    return blocked, True
+
+
 def scoped_probe(url,blocked,*,observe_sample=None):
     # Allow bounded public HTTPS CDN hops only in this selected audit scope.
     with owner_iptv_scope(url,blocked,{url},active_audit=True):

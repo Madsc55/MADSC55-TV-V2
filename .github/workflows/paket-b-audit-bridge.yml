@@ -70,7 +70,7 @@ jobs:
           from pathlib import Path
           from v2.active_target_tv_audit import (
               require_manual, attempts, scoped_probe, get_local_ffmpeg,
-              quarantine_decision, ACTIVE, TURK_ARCHIVE, key
+              quarantine_decision, ACTIVE, TURK_ARCHIVE, key, current_audit_exclusions
           )
           from v2.playlist_parts_manager import PLAYLIST, ROOT, split_records, category, checksum
           from v2.channel_command_engine import record_url
@@ -78,12 +78,9 @@ jobs:
           from v2.owner_metadata_filter import excluded_record
           from v2.ibo_import_visibility_audit import record_fields
           from v2.shared_url_identity import normalized_url, url_hashes
-          from v2.package7_manual_discovery import archive_inputs
-          from v2.package_a_transaction import authenticated_blocks, protected_group
+          from v2.package_a_transaction import protected_group
           from v2.final_ibo_identity_audit import reconcile_scope
-          from v2.package7_production_proposal import historical_blocks
           from v2.package6_setup_security import playlist_integrity
-          from v2.package8_repository_inputs import repository_inputs
           # The live audit is OWNER-only on MAIN, including its existing holds.
           env = dict(os.environ)
           if env["GITHUB_EVENT_NAME"] == "push":
@@ -94,12 +91,10 @@ jobs:
           base = checksum(raw)
           if not get_local_ffmpeg():
               raise ValueError("FFmpeg required")
-          # No historical candidate artifact is needed. Authenticated exclusion
-          # ledgers remain mandatory; never replace missing ledgers by empty sets.
-          resolved = repository_inputs(ROOT, env)
-          deleted, dedup = archive_inputs(resolved)
-          blocked = authenticated_blocks(deleted, dedup, resolved["V2_ARCHIVE_PASSPHRASE"])
-          blocked |= historical_blocks(ROOT, Path(os.environ["RUNNER_TEMP"]))
+          blocked, archive_complete = current_audit_exclusions(
+              ROOT, env, Path(os.environ["RUNNER_TEMP"]), allow_empty_archive=True)
+          if not archive_complete:
+              print("Encrypted archive unavailable: diagnostic-only audit; quarantine disabled")
           selected = defaultdict(list)
           skipped = Counter()
           records = split_records(raw)[1]
@@ -141,7 +136,7 @@ jobs:
                   for s in result["attempts"])
               decisions = []
               for row in rows:
-                  decision = quarantine_decision(row, result["status"]) if trustworthy else {"action":"KEEP"}
+                  decision = quarantine_decision(row, result["status"]) if trustworthy and archive_complete else {"action":"KEEP", "automatic_removal_allowed":False}
                   decisions.append(dict(position=row["position"],
                       record_sha256=row["record_sha256"],
                       original_category=row["original_category"],
@@ -152,6 +147,9 @@ jobs:
           with ThreadPoolExecutor(max_workers=4) as pool:
               results = list(pool.map(inspect, sorted(selected.items())))
           report = dict(playlist_sha256=base, results=results, skipped=dict(skipped),
+                        archive_complete=archive_complete,
+                        diagnostic_only=not archive_complete,
+                        status_counts=dict(Counter(g["status"] for g in results for _ in g["records"])),
                         selected_records=sum(map(len, selected.values())),
                         proposed_quarantine=sum(r["decision"]["action"]=="QUARANTINE"
                             for g in results for r in g["records"]),
@@ -162,6 +160,8 @@ jobs:
           with (Path(os.environ["RUNNER_TEMP"])/"paket-b-current-audit.json").open("x", encoding="utf-8") as handle:
               json.dump(report, handle, ensure_ascii=False, indent=2)
           print("Selected records:", report["selected_records"])
+          print("Status counts:", report["status_counts"])
+          print("Authenticated archive complete:", archive_complete)
           print("Quarantine proposals:", report["proposed_quarantine"])
           print("Skipped:", dict(skipped))
           PY
