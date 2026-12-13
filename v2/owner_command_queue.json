@@ -1,6 +1,1 @@
-{
-  "version": 1,
-  "owner_override": false,
-  "base_sha256": null,
-  "commands": []
-}
+{"action":"quarantine_from_audit","run_id":"49124334185","target_group":"⚠️ ÇALIŞMAYANLAR","include_yedekler":true,"owner_approved":true}
