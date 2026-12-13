@@ -85,7 +85,7 @@ jobs:
               require_manual, attempts, scoped_probe, get_local_ffmpeg,
               quarantine_decision, current_audit_exclusions,
               full_owner_inventory, owner_record_sample_status,
-              owner_diagnostic_probe, owner_diagnostic_decision, measured_owner_label
+              owner_diagnostic_probe, owner_diagnostic_decision
           )
           from v2.playlist_parts_manager import PLAYLIST, ROOT, split_records, category, checksum
           from v2.channel_command_engine import record_url
@@ -112,8 +112,6 @@ jobs:
               print("Encrypted archive unavailable: diagnostic-only audit; quarantine disabled")
           selected, deferred = full_owner_inventory(raw, blocked)
           skipped = Counter(r["status"] for r in deferred)
-          from v2.owner_name_review import turkish_upper
-          _, playlist_rows = split_records(raw)
           def inspect(pair):
               identity, rows = pair
               result = attempts(rows[0]["url"], blocked, owner_diagnostic_probe)
@@ -121,13 +119,7 @@ jobs:
               for row in rows:
                   status = owner_record_sample_status(result, row["program_number"])
                   decision = owner_diagnostic_decision(row, status, archive_complete)
-                  attrs, raw_name, findings = record_fields(playlist_rows[row["position"]-1])
-                  label = measured_owner_label(result["attempts"]) if row["program_number"] is None else None
-                  name = raw_name.decode("utf-8")
-                  decisions.append(dict(measured_quality_label=label,
-                      uppercase_review_required=name != turkish_upper(name),
-                      missing_logo=not any(value.strip() for value in attrs.get(b"tvg-logo", [])),
-                      position=row["position"],
+                  decisions.append(dict(position=row["position"],
                       record_sha256=row["record_sha256"],
                       original_category=row["original_category"],
                       target_metadata_hint=row["target_metadata_hint"],

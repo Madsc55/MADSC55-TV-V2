@@ -129,6 +129,7 @@ def full_owner_inventory(raw, blocked):
     OWNER membership permits diagnostic sampling, not broadcaster identity proof.
     Unknown backup identities are diagnostic only; explicit foreign claims remain excluded.
     """
+    from v2.owner_name_review import turkish_upper
     from v2.package_a_transaction import protected_group
     selected, deferred = defaultdict(list), []
     for pos, record in enumerate(split_records(raw)[1], 1):
@@ -159,6 +160,8 @@ def full_owner_inventory(raw, blocked):
                 defer("EXPLICIT_NON_TARGET_METADATA")
                 continue
             selected[identity].append(dict(row, target_metadata_hint=hint,
+                metadata_review=dict(missing_logo=not any(v.strip() for v in attrs.get(b"tvg-logo", [])),
+                                     uppercase_review_required=name.decode() != turkish_upper(name.decode())),
                 url=address, archive_overlap=bool(url_hashes(address) & blocked),
                 program_number=parsed[0].get("program_number")))
         except (ValueError, UnicodeError):
@@ -236,8 +239,12 @@ def owner_diagnostic_decision(row, status, archive_complete):
     # unknown identities remain KEEP; any quarantine is a reversible proposal.
     if (archive_complete and not row.get("archive_overlap") and
             status in {"DEAD_ENDPOINT_SAMPLE", "NOT_WORKING_IN_SAMPLES"}):
-        return quarantine_decision(row, "NOT_WORKING_IN_SAMPLES")
-    return {"action": "KEEP", "automatic_removal_allowed": False}
+        decision = quarantine_decision(row, "NOT_WORKING_IN_SAMPLES")
+    else:
+        decision = {"action": "KEEP", "automatic_removal_allowed": False}
+    if "metadata_review" in row:
+        decision["metadata_review"] = row["metadata_review"]
+    return decision
 
 
 def scoped_probe(url,blocked,*,observe_sample=None):
@@ -278,6 +285,8 @@ def attempts(url,blocked,probe):
                                 programs=[dict(program_number=p["program_number"],video=p.get("decoded_video") is True,audio=p.get("decoded_audio") is True) for p in row.get("program_observations",[]) if isinstance(p,dict) and type(p.get("program_number")) is int and 1<=p["program_number"]<=65535][:16]))
         except Exception:
             results.append(dict(status="PROBE_ERROR",video=False,audio=False))
+    if probe is owner_diagnostic_probe:
+        results[-1]["single_program_measured_label"] = measured_owner_label(results)
     good=sum(r["video"] and r["audio"] for r in results)
     status=("WORKING_SAMPLE" if good==2 else "INTERMITTENT" if good else
             "NOT_WORKING_IN_SAMPLES")
