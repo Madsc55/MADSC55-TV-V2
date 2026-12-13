@@ -31,6 +31,29 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(cmd["category"],"⚠️ ÇALIŞMAYANLAR")
         self.assertEqual(cmd["original_category"],"HABER")
         self.assertFalse(result["playlist_modified"])
+    def diagnostic(self, complete, code):
+        self.audit.update(archive_complete=complete, diagnostic_only=not complete)
+        group = self.audit["results"][0]
+        group["attempts"] = [dict(status=code, video=False, audio=False)]*2
+        group["status"] = "NOT_WORKING_IN_SAMPLES"
+        item = group["records"][0]
+        del item["program_sample_status"]
+        item.update(status="DEAD_ENDPOINT_SAMPLE", archive_overlap=False,
+                    decision={"action": "QUARANTINE"})
+
+    def test_current_diagnostic_only_never_moves(self):
+        self.diagnostic(False, "HTTP_404")
+        self.assertEqual(self.prepare()["queue"]["commands"], [])
+
+    def test_current_verified_endpoint_proposal(self):
+        self.diagnostic(True, "HTTP_410")
+        self.assertEqual(self.prepare()["queue"]["commands"][0]["action"], "move_channel")
+
+    def test_current_blocked_transport_cannot_be_relabelled(self):
+        self.diagnostic(True, "HTTP_403")
+        with self.assertRaisesRegex(ValueError, "decision mismatch"):
+            self.prepare()
+
     def test_stale_snapshot(self):
         self.audit["playlist_sha256"]="0"*64
         with self.assertRaises(ValueError):
