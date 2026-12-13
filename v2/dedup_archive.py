@@ -76,6 +76,8 @@ def analyze(raw, evidence=()):
     from v2.shared_url_identity import normalized_url
     multiplex={normalized_url(record_url(b)) for b in blocks if record_program(b) is not None}
     protected={i for i,b in enumerate(blocks,1) if normalized_url(record_url(b)) in multiplex}
+    from v2.owner_cleanup_guard import protected_positions
+    protected.update(protected_positions(blocks))
     groups=[]
     proposals={}
     backup_proposals={}

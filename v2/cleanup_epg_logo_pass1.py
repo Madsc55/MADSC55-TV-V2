@@ -79,9 +79,14 @@ def main():
     stats = {"original_channels": len(blocks), "duplicates_removed": 0,
              "epg_added": 0, "logos_added": 0, "metadata_conflicts": 0}
     stats["same_url_different_names"] = sum(len(names) for names in names_by_url.values() if len(names) > 1)
-    for block, url in blocks:
+    try:
+        from v2.owner_cleanup_guard import protected_positions
+    except ModuleNotFoundError:
+        from owner_cleanup_guard import protected_positions
+    protected = protected_positions(["".join(block).encode("utf-8") for block, _ in blocks])
+    for pos, (block, url) in enumerate(blocks, 1):
         key = record_key(block[0], url)
-        if key in seen:
+        if key in seen and pos not in protected:
             stats["duplicates_removed"] += 1
             removed.append("".join(block))
             continue

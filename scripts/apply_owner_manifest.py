@@ -165,6 +165,10 @@ def apply_queue():
         require(not any(url(x) == url(r) for x in rs), "Duplicate URL in target")
         replacement = b'group-title="' + templates[k] + b'"'
         rs.append(re.sub(rb'group-title="[^"\r\n]+"', lambda _: replacement, r, count=1))
+    registry_path = ROOT / "v2/owner_cleanup_protection.json"
+    registry = json.loads(registry_path.read_text(encoding="utf-8"))
+    require(registry.get("version") == 1, "Invalid OWNER protection registry")
+    owner_hashes = set(registry["url_sha256"])
     touched = set()
     for cmd in commands:
         action = cmd["action"]
@@ -177,9 +181,12 @@ def apply_queue():
             require(urlsplit(u).scheme in ("http","https") and urlsplit(u).netloc, "Invalid URL")
             require(not any(url(x) == u for rs in groups.values() for x in rs), "Existing URL")
             add(k,r); touched.add(name(r))
+            owner_hashes.add(digest(u.encode()))
         elif action in ("delete_channel","move_channel","copy_to_categories","favorite_channel"):
             k,r = select(cmd)
             touched.add(name(r))
+            if action != "delete_channel":
+                owner_hashes.add(digest(url(r).encode()))
             if action == "delete_channel":
                 target(k).remove(r)
             elif action == "move_channel":
@@ -245,6 +252,8 @@ def apply_queue():
     pending[ROOT/PLAY] = output
     pending[PARTS/"manifest.json"] = encoded(manifest)
     pending[ROOT/"v2/ibo_authorized_change.json"] = encoded(receipt)
+    registry["url_sha256"] = sorted(owner_hashes)
+    pending[registry_path] = encoded(registry)
     pending[queue_path] = encoded(dict(version=1,owner_override=False,base_sha256=None,commands=[]))
     for path,data in pending.items():
         path.write_bytes(data)

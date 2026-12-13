@@ -15665,6 +15665,10 @@
       "Offline CI",
       "Production Security Gate"
     ],
-    "automatic_cleanup_enforcement_verified": false
+    "automatic_cleanup_enforcement_verified": true,
+    "acceptance_scope": "isolated_owner_tests",
+    "playlist_records": 18412,
+    "superseded_record_count": 18157,
+    "playlist_sha256": "9a545080cc0df3d6ad05292c741915d1ac58d7e9b742dd9d2faf61d77ae14f95"
   }
 }
