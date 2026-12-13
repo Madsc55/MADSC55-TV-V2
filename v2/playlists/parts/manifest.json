@@ -1,20 +1,20 @@
 {
   "version": 1,
   "header_hex": "234558544d33550a",
-  "source_sha256": "9a545080cc0df3d6ad05292c741915d1ac58d7e9b742dd9d2faf61d77ae14f95",
+  "source_sha256": "361e816c21f7c301b33671f3655296ddd01a865ad69f3441c1153fed28ad8525",
   "total_records": 18412,
   "entries": [
     {
       "file": "0000.m3u",
-      "group": "⭐ FAVORİLER (65)",
-      "records": 65,
-      "sha256": "ad147efa3ce14f2d6f6dd6f0ce9cfe49978cf64acbb92252e2e464f33d57faf4"
+      "group": "⭐ FAVORİLER (59)",
+      "records": 59,
+      "sha256": "48479674bef30ed30dfb73028946d6576852072d289428a67464c45a42f61865"
     },
     {
       "file": "0001.m3u",
-      "group": "⭐ FAVORİLER 1 (60)",
-      "records": 60,
-      "sha256": "a9c6ad361ebb62a556f58ca2800d2a9a5a5c5292c461609d4df2954d7d47108e"
+      "group": "⭐ FAVORİLER 1 (55)",
+      "records": 55,
+      "sha256": "ec66add61c6a98412bcb291991115355c45484ad43b66b7d98f7e4bc5359ece2"
     },
     {
       "file": "0002.m3u",
@@ -24,39 +24,39 @@
     },
     {
       "file": "0003.m3u",
-      "group": "🇹🇷 ULUSAL-HEPSİ (382)",
-      "records": 382,
-      "sha256": "fde4d1c2745b162addcdd04434fd365ba4cc163ffb8035d1ff900a249b2a0340"
+      "group": "🇹🇷 ULUSAL-HEPSİ (365)",
+      "records": 365,
+      "sha256": "82d343dbb4d45082a2565fcda4298c726ea24b7ba88195e9b3a31442d403f7cc"
     },
     {
       "file": "0004.m3u",
-      "group": "🎬 SİNEMA (5)",
-      "records": 5,
-      "sha256": "2ae1ee0d3762b2b93b6c98ceb459f01a7778b53e82d4eeafa7626b4829087053"
+      "group": "🎬 SİNEMA (4)",
+      "records": 4,
+      "sha256": "081944d3069369c37b8c6a3daf5559379c217590176219e1c1466a453aa35164"
     },
     {
       "file": "0005.m3u",
-      "group": "📺 HABER (78)",
-      "records": 78,
-      "sha256": "6cce61c54a0221a725522aa3ba799ff2fe3328961771086ebbb181b9c7b527c9"
+      "group": "📺 HABER (76)",
+      "records": 76,
+      "sha256": "a562f64e7c788eff7c27487e203ed0a838f590098446ccb4f73f71b53ed2d24c"
     },
     {
       "file": "0006.m3u",
-      "group": "⚽️ SPOR (23)",
-      "records": 23,
-      "sha256": "9eac9d439f9743a0aca7db65f3464abe3778a586e55839633d93a64136825f7a"
+      "group": "⚽️ SPOR (21)",
+      "records": 21,
+      "sha256": "9ad6181762b7e2386b78593a9c3017c30fd588f686cba3968904cf3218a4fc47"
     },
     {
       "file": "0007.m3u",
-      "group": "🌍 BELGESEL (10)",
-      "records": 10,
-      "sha256": "a6a74bddc7946a06f5a5e12c251ba99e31cfba0d361b3af7347497a9bdbb7f83"
+      "group": "🌍 BELGESEL (9)",
+      "records": 9,
+      "sha256": "0c916ddc6cc000bb61b0e9bc3f2a2d424589c9fa6600bd394e70dea12d85aef7"
     },
     {
       "file": "0008.m3u",
-      "group": "🧸 ÇOCUK (21)",
-      "records": 21,
-      "sha256": "938fc385e75523b19563552eb475c72a836c2801af48d63cf9ef9584e259a526"
+      "group": "🧸 ÇOCUK (20)",
+      "records": 20,
+      "sha256": "d775d6f586851a8ce87bcf6ae43c89757fe66b4870ed931aa11cea139a84cd4a"
     },
     {
       "file": "0009.m3u",
@@ -66,9 +66,9 @@
     },
     {
       "file": "0010.m3u",
-      "group": "📍 YEREL (72)",
-      "records": 72,
-      "sha256": "6a7a247b65fdeb08f4599de89b8eb37a29823ef29880153e0232acacc8ab6503"
+      "group": "📍 YEREL (69)",
+      "records": 69,
+      "sha256": "5dbe8cdf6ddc63f0036997082b5b7e74ddce972eddb41030c48d0a772ce4dd5e"
     },
     {
       "file": "0011.m3u",
@@ -79,8 +79,8 @@
     {
       "file": "0012.m3u",
       "group": "YEDEKLER",
-      "records": 1325,
-      "sha256": "b4618e7fc23e3899d3fed04c5c31377d876a784fe12ef5b8e3ad2faac71cdfee"
+      "records": 1224,
+      "sha256": "0f71c71f9ffab240564bed861838c069457df23ac2bce05f62d9b5a9aed96ad3"
     },
     {
       "file": "0013.m3u",
@@ -91,8 +91,12 @@
     {
       "file": "0014.m3u",
       "group": "TÜRK ARŞİVİ (446)",
-      "records": 446,
-      "sha256": "fea7ce257f873833ed83c68406d2c6f876dddc1a82accc232234733fb2244785"
+      "records": 585,
+      "sha256": "b8fa12d02bf3e05043a9717c219d38cf622d9f8d709d15349e4ff56f15d447e5",
+      "groups": [
+        "TÜRK ARŞİVİ (446)",
+        "⚠️ ÇALIŞMAYANLAR (139)"
+      ]
     },
     {
       "file": "0015.m3u",

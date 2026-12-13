@@ -46,7 +46,9 @@ def main():
             payload = part_path.read_bytes()
             assert checksum(payload) == entry["sha256"]
             assert len(split_records(payload)[1]) == entry["records"]
-            assert all(logical(category(rec)) == entry["group"] for rec in split_records(payload)[1])
+            actual_groups = list(dict.fromkeys(logical(category(rec)) for rec in split_records(payload)[1]))
+            assert actual_groups == entry.get("groups", [entry["group"]])
+            assert actual_groups[0] == entry["group"]
             rebuilt.append(payload)
             filenames.append(name)
         assert len(filenames) == len(set(filenames))
