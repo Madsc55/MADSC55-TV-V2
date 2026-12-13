@@ -101,7 +101,8 @@ def verified_parts(parts_dir):
         _, records = split_records(data) if data.startswith(b"#EXTINF:") else (None, None)
         if records is None or len(records) != entry["records"]:
             raise ValueError("Part record count mismatch: " + filename)
-        if any(logical(category(r)) != entry["group"] for r in records):
+        actual_groups = list(dict.fromkeys(logical(category(r)) for r in records))
+        if actual_groups != entry.get("groups", [entry["group"]]) or actual_groups[0] != entry["group"]:
             raise ValueError("Part category mismatch: " + filename)
         parts.append(data)
     if set(p.name for p in parts_dir.glob("*.m3u")) != set(e["file"] for e in entries):

@@ -115,11 +115,65 @@ def main():
     print("Prepared local proposal: 255 restored, 2 reverted, 18412 records; required checks and publication pending.")
 
 
-def apply_queue():
+def quarantine_from_audit(raw, request, report):
+    """Expand only the explicitly approved, revision-bound historical report."""
+    from collections import Counter
+    from v2.channel_command_engine import key
+    from v2.active_target_tv_audit import IN_SCOPE, TURK_ARCHIVE, owner_record_sample_status
+    from v2.shared_url_identity import normalized_url
+    require(request == dict(action="quarantine_from_audit", run_id="49124334185",
+        target_group="⚠️ ÇALIŞMAYANLAR", include_yedekler=True, owner_approved=True),
+        "Unapproved audit trigger")
+    require(report.get("playlist_sha256") == digest(raw) ==
+        "9a545080cc0df3d6ad05292c741915d1ac58d7e9b742dd9d2faf61d77ae14f95",
+        "Stale audit snapshot")
+    require(report.get("selected_records") == 2538 and report.get("playlist_modified") is False,
+        "Unexpected audit inventory")
+    _, rows = split(raw)
+    commands, seen, counts = [], set(), Counter()
+    for batch in report["results"]:
+        for item in batch["records"]:
+            p = item["position"]
+            require(type(p) is int and 1 <= p <= len(rows) and p not in seen,
+                    "Invalid audit position")
+            seen.add(p)
+            r = rows[p-1]
+            require(digest(r) == item["record_sha256"], "Audit record mismatch")
+            status = item["status"]
+            if status not in {"DEAD_ENDPOINT_SAMPLE", "NOT_WORKING_IN_SAMPLES"}:
+                continue
+            require(key(group(r).decode()) in IN_SCOPE | {TURK_ARCHIVE},
+                    "Protected category")
+            require(item["original_category"] == group(r).decode(), "Original category mismatch")
+            lines = [x.strip() for x in r.splitlines()[1:] if x.strip() and not x.startswith(b"#")]
+            require(len(lines) == 1, "Ambiguous URL")
+            url = lines[0].decode()
+            require(normalized_url(url) and digest(normalized_url(url).encode()) == batch["url_sha256"],
+                    "Audit URL mismatch")
+            require(not any(a.get("multiprogram") for a in batch["attempts"])
+                    and owner_record_sample_status(batch, None) == status,
+                    "Sample status mismatch")
+            counts[status] += 1
+            commands.append(dict(action="move_channel", category=request["target_group"],
+                source=logical(r).decode(), original_category=group(r).decode(),
+                url=url, name=r.splitlines()[0].rsplit(b",",1)[-1].decode(),
+                record_sha256=digest(r), audit_position=p, audit_status=status))
+    require(len(seen)==2538 and counts == {"DEAD_ENDPOINT_SAMPLE":117,"NOT_WORKING_IN_SAMPLES":22},
+            "Unexpected candidate counts")
+    return commands
+
+
+def apply_queue(audit_path=None):
     from collections import Counter, OrderedDict
     from urllib.parse import urlsplit
     queue_path = ROOT / "v2/owner_command_queue.json"
     queue = json.loads(queue_path.read_text(encoding="utf-8"))
+    audit_mode = queue.get("action") == "quarantine_from_audit"
+    if audit_mode:
+        require(audit_path is not None, "Pinned audit report required")
+        raw = (ROOT / PLAY).read_bytes()
+        commands = quarantine_from_audit(raw, queue, json.loads(Path(audit_path).read_text()))
+        queue = dict(version=1, owner_override=True, base_sha256=digest(raw), commands=commands)
     require(queue.get("version") == 1, "Unsupported queue version")
     commands = queue["commands"]
     require(isinstance(commands, list), "Invalid commands")
@@ -154,10 +208,20 @@ def apply_queue():
     def name(r):
         return r.splitlines()[0].rsplit(b",",1)[-1].decode()
     def select(cmd):
+        if audit_mode:
+            # The report selects occurrences, not unique URLs or fingerprints.
+            # Identical records may legitimately occur more than once.
+            r = rows[cmd["audit_position"]-1]
+            k = logical(r).decode()
+            require(k == cmd["source"] and digest(r)==cmd["record_sha256"]
+                    and k not in protected and r in groups[k],
+                    "Stale audit occurrence")
+            return k,r
         candidates = [(k,r) for k,rs in groups.items() if k not in protected
                       for r in rs if url(r) == cmd["url"]
                       and (not cmd.get("source") or k == cmd["source"])
-                      and (not cmd.get("name") or name(r) == cmd["name"])]
+                      and (not cmd.get("name") or name(r) == cmd["name"])
+                      and (not cmd.get("record_sha256") or digest(r)==cmd["record_sha256"])]
         require(len(candidates) == 1, "Selector must match exactly one record")
         return candidates[0]
     def create_category(k):
@@ -170,7 +234,7 @@ def apply_queue():
             templates[k] = (k + " (0)").encode()
     def add(k,r):
         rs = target(k)
-        require(not any(url(x) == url(r) for x in rs), "Duplicate URL in target")
+        require((audit_mode and k == "⚠️ ÇALIŞMAYANLAR") or not any(url(x) == url(r) for x in rs), "Duplicate URL in target")
         replacement = b'group-title="' + templates[k] + b'"'
         rs.append(re.sub(rb'group-title="[^"\r\n]+"', lambda _: replacement, r, count=1))
     registry_path = ROOT / "v2/owner_cleanup_protection.json"
@@ -244,49 +308,74 @@ def apply_queue():
             raise ValueError("Unsupported OWNER action")
     require(all(groups[k]==before[k] for k in protected), "Protected records changed")
     require(all(groups.values()), "Empty category cannot be represented in M3U")
-    # Keep the existing per-category shard counts, even when categories are reordered.
+    # Retain physical shard ownership, including previously appended groups.
+    # A new logical category occupies the last unprotected OWNER shard,
+    # never a new file. Protected shards retain their exact bytes and names.
     by_group = OrderedDict()
     for e,c in zip(entries,chunks):
         _, old_rows = split(c)
         k = logical(old_rows[0]).decode()
-        require(all(logical(x).decode()==k for x in old_rows), "Mixed category shard")
+        members = list(dict.fromkeys(logical(x).decode() for x in old_rows))
+        require(len(members) == 1 or not any(m in protected for m in members),
+                "Protected mixed category shard")
         by_group.setdefault(k,[]).append((e,c))
-    # Reallocate a spare shard only after the last protected shard, so foreign
-    # bytes and filenames remain unchanged. Reject impossible layouts.
-    last_protected = max((i for i,(e,c) in enumerate(zip(entries,chunks))
-                          if logical(split(c)[1][0]).decode() in protected),default=-1)
-    # New categories are appended. A donor must follow protected shards.
-    for k in groups:
-        if k in by_group:
-            continue
-        donor = next((g for g,parts in reversed(list(by_group.items()))
-                      if g not in protected and len(parts)>1
-                      and entries.index(parts[0][0])>last_protected),None)
-        require(donor is not None, "No spare unprotected shard for new category in fixed layout")
-        by_group[k] = [by_group[donor].pop()]
+    hosts = {}
+    for k,parts in by_group.items():
+        for e,c in parts:
+            for row in split(c)[1]:
+                member = logical(row).decode()
+                if member != k:
+                    require(member not in by_group and hosts.get(member,k)==k,
+                            "Ambiguous mixed category layout")
+                    hosts[member] = k
+    new_groups = [k for k in groups if k not in by_group and k not in hosts]
+    if new_groups:
+        host = next((k for k in reversed(by_group)
+                     if k not in protected and "ANA ARŞİV" not in k.upper()),None)
+        require(host is not None, "No unprotected OWNER shard for new category")
+        for k in new_groups:
+            hosts[k] = host
     output_rows = []
     new_entries = []
     pending = {}
     for k,rs in groups.items():
+        if k in hosts:
+            continue
         if k not in protected:
             rs = [recount(r,len(rs)) for r in rs]
-        output_rows.extend(rs)
+        extras = [recount(r,len(groups[m])) for m in groups if hosts.get(m)==k
+                  for r in groups[m]]
         old_parts = by_group[k]
         offset = 0
         for i,(e,c) in enumerate(old_parts):
             end = len(rs) if i == len(old_parts)-1 else min(offset + e["records"], len(rs)-(len(old_parts)-i-1))
             piece = rs[offset:end]
             require(bool(piece), "Empty shard")
+            if i == len(old_parts)-1:
+                piece = piece + extras
             data = b"".join(piece)
             filename = "%04d.m3u" % len(new_entries)
             require(k not in protected or (filename==e["file"] and data==c), "Protected shard changed")
-            new_entries.append(dict(file=filename,group=group(piece[0]).decode(),records=len(piece),sha256=digest(data)))
+            # Match the canonical manifest's archive-label normalization.
+            from v2.playlist_parts_manager import logical as manifest_group
+            labels = list(dict.fromkeys(manifest_group(group(r).decode()) for r in piece))
+            entry = dict(file=filename,group=labels[0],records=len(piece),sha256=digest(data))
+            if len(labels)>1:
+                entry["groups"] = labels
+            new_entries.append(entry)
             pending[PARTS/filename] = data
+            output_rows.extend(piece)
             offset = end
+    require(len(output_rows)==sum(map(len,groups.values())), "Category membership lost")
     require(len(new_entries)==22, "Part count changed")
     output = header + b"".join(output_rows)
     require(header+b"".join(pending[PARTS/e["file"]] for e in new_entries)==output, "Rebuild mismatch")
     require(output!=raw, "No effective changes")
+    if audit_mode:
+        require(len(output_rows)==len(rows) and sum(logical(r).decode()=="⚠️ ÇALIŞMAYANLAR" for r in output_rows)==139, "Quarantine count mismatch")
+        def without_group(r):
+            return re.sub(rb'group-title="[^"\r\n]+"', b'group-title=""', r, count=1)
+        require(Counter(map(without_group, rows))==Counter(map(without_group, output_rows)), "Non-category content changed")
     manifest.update(entries=new_entries,total_records=len(output_rows),source_sha256=digest(output))
     receipt = dict(operation="owner_commands",owner_override=True,request="OWNER_DIRECT_COMMAND: apply explicit command queue",base_sha256=digest(raw),result_sha256=digest(output),channels=sorted(touched),command=dict(action="owner_commands",owner_override=True,commands=commands,base_count=len(rows),result_count=len(output_rows)))
     def encoded(obj):
@@ -305,6 +394,8 @@ if __name__=="__main__":
     import sys
     if sys.argv[1:] == ["--queue"]:
         apply_queue()
+    elif len(sys.argv)==3 and sys.argv[1]=="--audit":
+        apply_queue(sys.argv[2])
     elif not sys.argv[1:]:
         main()
     else:

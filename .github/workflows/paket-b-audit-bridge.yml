@@ -2,7 +2,7 @@ name: Paket B audit bridge (OWNER proposal)
 on:
   pull_request:
     branches: [main]
-    paths: ['.github/workflows/paket-b-audit-bridge.yml', 'scripts/run_paket_b_bridge.py', 'tests/test_paket_b_bridge.py', 'v2/tasks/PAKET_B_AUDIT.json', 'v2/tasks/PAKET_B_AUTHORIZATION.json']
+    paths: ['scripts/apply_owner_manifest.py', 'v2/owner_command_queue.json', '.github/workflows/paket-b-audit-bridge.yml', 'scripts/run_paket_b_bridge.py', 'tests/test_paket_b_bridge.py', 'v2/tasks/PAKET_B_AUDIT.json', 'v2/tasks/PAKET_B_AUTHORIZATION.json']
   push:
     branches: [main, dev/paket-b-auto-trigger]
     paths: ['.github/workflows/paket-b-audit-bridge.yml', 'scripts/run_paket_b_bridge.py', 'tests/test_paket_b_bridge.py', 'v2/tasks/PAKET_B_AUDIT.json', 'v2/tasks/PAKET_B_AUTHORIZATION.json']
@@ -149,3 +149,29 @@ jobs:
           path: ${{ runner.temp }}/paket-b-current-audit.json
           if-no-files-found: error
           retention-days: 7
+  quarantine-preview:
+    if: github.event_name == 'pull_request' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && github.event.pull_request.head.repo.full_name == 'Madsc55/MADSC55-TV-V2' && github.head_ref == 'dev/paket-b-quarantine-139'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: paket-b-current-audit
+          run-id: 49124334185
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/owner-quarantine-report
+      - name: Validate and prepare local OWNER quarantine preview
+        run: |
+          set -euo pipefail
+          umask 077
+          python -m pip install -r v2/requirements-production-runtime.txt
+          PYTHONPATH=v2:. python scripts/apply_owner_manifest.py --audit "$RUNNER_TEMP/owner-quarantine-report/paket-b-current-audit.json"
+          PYTHONPATH=v2:. python -c 'from v2.package6_setup_security import playlist_integrity; from pathlib import Path; print(playlist_integrity(Path.cwd()))'
+          git diff --exit-code -- v2/playlists/parts/0015.m3u v2/playlists/parts/0016.m3u v2/playlists/parts/0017.m3u v2/playlists/parts/0018.m3u v2/playlists/parts/0019.m3u v2/playlists/parts/0020.m3u v2/playlists/parts/0021.m3u
+          git diff --name-only
