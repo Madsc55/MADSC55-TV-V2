@@ -1,5 +1,11 @@
 name: Paket B audit bridge (OWNER proposal)
 on:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/paket-b-audit-bridge.yml', 'scripts/run_paket_b_bridge.py', 'tests/test_paket_b_bridge.py', 'v2/tasks/PAKET_B_AUDIT.json', 'v2/tasks/PAKET_B_AUTHORIZATION.json']
+  push:
+    branches: [main, dev/paket-b-auto-trigger]
+    paths: ['.github/workflows/paket-b-audit-bridge.yml', 'scripts/run_paket_b_bridge.py', 'tests/test_paket_b_bridge.py', 'v2/tasks/PAKET_B_AUDIT.json', 'v2/tasks/PAKET_B_AUTHORIZATION.json']
   workflow_dispatch:
     inputs:
       audit_path:
@@ -24,8 +30,24 @@ concurrency:
   group: paket-b-audit-bridge
   cancel-in-progress: false
 jobs:
+  offline-bridge-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run isolated bridge tests
+        run: |
+          python -m pip install -r v2/requirements-production-runtime.txt
+          PYTHONPATH=v2:. python -m unittest discover -s tests -p test_paket_b_bridge.py
+          git diff --exit-code
   proposal:
-    if: github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && github.triggering_actor == 'Madsc55' && github.ref == 'refs/heads/main'
+    if: github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && github.triggering_actor == 'Madsc55' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event_name == 'push')
+    needs: offline-bridge-tests
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -35,12 +57,29 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Validate inputs and prepare isolated proposal
+      - name: Check authenticated inputs availability
+        id: preflight
         env:
-          AUDIT_PATH: ${{ inputs.audit_path }}
-          AUTH_PATH: ${{ inputs.authorization_path }}
-          AUDIT_SHA: ${{ inputs.audit_sha256 }}
-          AUTH_SHA: ${{ inputs.authorization_sha256 }}
+          EVENT: ${{ github.event_name }}
+          AUTO_AUDIT_SHA: ${{ vars.PAKET_B_AUDIT_SHA256 }}
+          AUTO_AUTH_SHA: ${{ vars.PAKET_B_AUTHORIZATION_SHA256 }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = workflow_dispatch ]; then
+            echo 'ready=true' >> "$GITHUB_OUTPUT"
+          elif [ -f v2/tasks/PAKET_B_AUDIT.json ] && [ -f v2/tasks/PAKET_B_AUTHORIZATION.json ] && [[ "$AUTO_AUDIT_SHA" =~ ^[a-f0-9]{64}$ ]] && [[ "$AUTO_AUTH_SHA" =~ ^[a-f0-9]{64}$ ]]; then
+            echo 'ready=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'ready=false' >> "$GITHUB_OUTPUT"
+            echo '::notice::BLOCKED: authenticated audit/authorization inputs or independently pinned digests missing; no live proposal generated.'
+          fi
+      - name: Validate inputs and prepare isolated proposal
+        if: steps.preflight.outputs.ready == 'true'
+        env:
+          AUDIT_PATH: ${{ inputs.audit_path || 'v2/tasks/PAKET_B_AUDIT.json' }}
+          AUTH_PATH: ${{ inputs.authorization_path || 'v2/tasks/PAKET_B_AUTHORIZATION.json' }}
+          AUDIT_SHA: ${{ inputs.audit_sha256 || vars.PAKET_B_AUDIT_SHA256 }}
+          AUTH_SHA: ${{ inputs.authorization_sha256 || vars.PAKET_B_AUTHORIZATION_SHA256 }}
         run: |
           set -euo pipefail
           umask 077
@@ -71,6 +110,7 @@ jobs:
         if: always()
         run: git diff --exit-code && git diff --cached --exit-code && test -z "$(git status --porcelain --untracked-files=no)"
       - name: Report proposal counts only
+        if: steps.preflight.outputs.ready == 'true'
         run: |
           python - <<'PY'
           import json, os
