@@ -7,23 +7,6 @@ on:
     branches: [main, dev/paket-b-auto-trigger]
     paths: ['.github/workflows/paket-b-audit-bridge.yml', 'scripts/run_paket_b_bridge.py', 'tests/test_paket_b_bridge.py', 'v2/tasks/PAKET_B_AUDIT.json', 'v2/tasks/PAKET_B_AUTHORIZATION.json']
   workflow_dispatch:
-    inputs:
-      audit_path:
-        description: Repository-relative current audit JSON path
-        required: true
-        type: string
-      authorization_path:
-        description: Repository-relative authenticated OWNER authorization JSON path
-        required: true
-        type: string
-      audit_sha256:
-        description: Exact audit JSON SHA-256
-        required: true
-        type: string
-      authorization_sha256:
-        description: Exact authorization JSON SHA-256
-        required: true
-        type: string
 permissions:
   contents: read
 concurrency:
@@ -45,11 +28,11 @@ jobs:
           python -m pip install -r v2/requirements-production-runtime.txt
           PYTHONPATH=v2:. python -m unittest discover -s tests -p test_paket_b_bridge.py
           git diff --exit-code
-  proposal:
+  current-turkish-audit:
     if: github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && github.triggering_actor == 'Madsc55' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event_name == 'push')
     needs: offline-bridge-tests
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
         with:
@@ -57,67 +40,118 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Check authenticated inputs availability
-        id: preflight
-        env:
-          EVENT: ${{ github.event_name }}
-          AUTO_AUDIT_SHA: ${{ vars.PAKET_B_AUDIT_SHA256 }}
-          AUTO_AUTH_SHA: ${{ vars.PAKET_B_AUTHORIZATION_SHA256 }}
+      - name: Install existing bounded AV decoder
         run: |
           set -euo pipefail
-          if [ "$EVENT" = workflow_dispatch ]; then
-            echo 'ready=true' >> "$GITHUB_OUTPUT"
-          elif [ -f v2/tasks/PAKET_B_AUDIT.json ] && [ -f v2/tasks/PAKET_B_AUTHORIZATION.json ] && [[ "$AUTO_AUDIT_SHA" =~ ^[a-f0-9]{64}$ ]] && [[ "$AUTO_AUTH_SHA" =~ ^[a-f0-9]{64}$ ]]; then
-            echo 'ready=true' >> "$GITHUB_OUTPUT"
-          else
-            echo 'ready=false' >> "$GITHUB_OUTPUT"
-            echo '::notice::BLOCKED: authenticated audit/authorization inputs or independently pinned digests missing; no live proposal generated.'
-          fi
-      - name: Validate inputs and prepare isolated proposal
-        if: steps.preflight.outputs.ready == 'true'
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install -r v2/requirements-production-runtime.txt
+      - name: Audit current Turkish groups and prepare reversible quarantine proposals
         env:
-          AUDIT_PATH: ${{ inputs.audit_path || 'v2/tasks/PAKET_B_AUDIT.json' }}
-          AUTH_PATH: ${{ inputs.authorization_path || 'v2/tasks/PAKET_B_AUTHORIZATION.json' }}
-          AUDIT_SHA: ${{ inputs.audit_sha256 || vars.PAKET_B_AUDIT_SHA256 }}
-          AUTH_SHA: ${{ inputs.authorization_sha256 || vars.PAKET_B_AUTHORIZATION_SHA256 }}
+          DELETED_BROKEN_ARCHIVE_B64: ${{ secrets.DELETED_BROKEN_ARCHIVE_B64 }}
+          DEDUP_ARCHIVE_B64: ${{ secrets.DEDUP_ARCHIVE_B64 }}
+          V2_ARCHIVE_PASSPHRASE: ${{ secrets.V2_ARCHIVE_PASSPHRASE }}
+          DELETED_BROKEN_ARCHIVE_SHA256: ${{ vars.DELETED_BROKEN_ARCHIVE_SHA256 }}
+          DEDUP_ARCHIVE_SHA256: ${{ vars.DEDUP_ARCHIVE_SHA256 }}
         run: |
           set -euo pipefail
           umask 077
-          python - <<'PY'
-          import hashlib, os, re
+          PYTHONPATH=v2:. python - <<'PY'
+          import json, os
+          from collections import Counter, defaultdict
+          from concurrent.futures import ThreadPoolExecutor
           from pathlib import Path
-          root = Path.cwd().resolve()
-          for path_key, hash_key, output in (
-              ("AUDIT_PATH", "AUDIT_SHA", "paket-b-audit.json"),
-              ("AUTH_PATH", "AUTH_SHA", "paket-b-auth.json"),
-          ):
-              source = (root / os.environ[path_key]).resolve()
-              expected = os.environ[hash_key]
-              if root not in source.parents or not source.is_file() or source.suffix != ".json":
-                  raise ValueError("Invalid input path")
-              if not re.fullmatch(r"[a-f0-9]{64}", expected) or source.stat().st_size > 50_000_000:
-                  raise ValueError("Invalid input digest or size")
-              data = source.read_bytes()
-              if hashlib.sha256(data).hexdigest() != expected:
-                  raise ValueError("Input digest mismatch")
-              with (Path(os.environ["RUNNER_TEMP"]) / output).open("xb") as handle:
-                  handle.write(data)
+          from v2.active_target_tv_audit import (
+              require_manual, attempts, scoped_probe, get_local_ffmpeg,
+              quarantine_decision, ACTIVE, TURK_ARCHIVE, key
+          )
+          from v2.playlist_parts_manager import PLAYLIST, ROOT, split_records, category, checksum
+          from v2.channel_command_engine import record_url
+          from v2.discover import entries, excluded_claim, turkish_candidate
+          from v2.owner_metadata_filter import excluded_record
+          from v2.ibo_import_visibility_audit import record_fields
+          from v2.shared_url_identity import normalized_url, url_hashes
+          from v2.package7_manual_discovery import archive_inputs
+          from v2.package_a_transaction import authenticated_blocks, protected_group
+          from v2.final_ibo_identity_audit import reconcile_scope
+          # The live audit is OWNER-only on MAIN, including its existing holds.
+          env = dict(os.environ)
+          if env["GITHUB_EVENT_NAME"] == "push":
+              env["V2_PRIORITY79_MAIN"] = "1"
+          require_manual(env, json.loads((ROOT/"v2/tasks/state.json").read_text()))
+          raw = PLAYLIST.read_bytes()
+          base = checksum(raw)
+          if not get_local_ffmpeg():
+              raise ValueError("FFmpeg required")
+          # No historical candidate artifact is needed. Authenticated exclusion
+          # ledgers remain mandatory; never replace missing ledgers by empty sets.
+          deleted, dedup = archive_inputs(os.environ)
+          blocked = authenticated_blocks(deleted, dedup, os.environ["V2_ARCHIVE_PASSPHRASE"])
+          selected = defaultdict(list)
+          skipped = Counter()
+          records = split_records(raw)[1]
+          for pos, record in enumerate(records, 1):
+              label = category(record)
+              group = key(label)
+              if protected_group(label) or group not in ACTIVE | {TURK_ARCHIVE, key("YEDEKLER")}:
+                  continue
+              try:
+                  attrs, name, findings = record_fields(record)
+                  address = record_url(record)
+                  parsed = list(entries(record.decode("utf-8")))
+                  identity = normalized_url(address)
+                  if (findings or len(attrs.get(b"group-title", [])) != 1
+                      or len(parsed) != 1 or parsed[0]["url"] != address or not identity
+                      or excluded_record(record) or excluded_claim(parsed[0])
+                      or url_hashes(address) & blocked):
+                      skipped["PROTECTED_OR_INVALID"] += 1
+                      continue
+                  if not turkish_candidate(parsed[0], "candidate"):
+                      skipped["TARGET_UNVERIFIED"] += 1
+                      continue
+                  if parsed[0].get("program_number") is not None:
+                      skipped["PROGRAM_REVIEW_REQUIRED"] += 1
+                      continue
+                  selected[identity].append(dict(position=pos, category=group,
+                      original_category=label, record_sha256=checksum(record),
+                      target_metadata_hint=True, url=address, program_number=None))
+              except (ValueError, UnicodeError):
+                  skipped["INVALID"] += 1
+          def inspect(pair):
+              identity, rows = pair
+              result = attempts(rows[0]["url"], blocked, scoped_probe)
+              # Transport/policy errors are not evidence of a broken channel.
+              observed = {"VIDEO_AND_AUDIO_DECODED", "VIDEO_ONLY_DECODED",
+                          "AUDIO_ONLY_DECODED", "NO_DECODED_FRAME_IN_SAMPLE"}
+              trustworthy = len(result["attempts"]) == 2 and all(
+                  s["status"] in observed and not s.get("multiprogram")
+                  for s in result["attempts"])
+              decisions = []
+              for row in rows:
+                  decision = quarantine_decision(row, result["status"]) if trustworthy else {"action":"KEEP"}
+                  decisions.append(dict(position=row["position"],
+                      record_sha256=row["record_sha256"],
+                      original_category=row["original_category"],
+                      decision=decision))
+              return dict(url_sha256=checksum(identity.encode()),
+                          status=result["status"], records=decisions,
+                          attempts=result["attempts"])
+          with ThreadPoolExecutor(max_workers=4) as pool:
+              results = list(pool.map(inspect, sorted(selected.items())))
+          report = dict(playlist_sha256=base, results=results, skipped=dict(skipped),
+                        selected_records=sum(map(len, selected.values())),
+                        proposed_quarantine=sum(r["decision"]["action"]=="QUARANTINE"
+                            for g in results for r in g["records"]),
+                        ibo693=reconcile_scope(raw, base), playlist_modified=False,
+                        device_verified=False, automatic_removal_allowed=False)
+          if PLAYLIST.read_bytes() != raw:
+              raise ValueError("Playlist changed during audit")
+          with (Path(os.environ["RUNNER_TEMP"])/"paket-b-current-audit.json").open("x", encoding="utf-8") as handle:
+              json.dump(report, handle, ensure_ascii=False, indent=2)
+          print("Selected records:", report["selected_records"])
+          print("Quarantine proposals:", report["proposed_quarantine"])
+          print("Skipped:", dict(skipped))
           PY
-          python -m pip install -r v2/requirements-production-runtime.txt
-          PYTHONPATH=v2:. python -m unittest discover -s tests -p test_paket_b_bridge.py
-          PYTHONPATH=v2:. python -m scripts.run_paket_b_bridge --audit "$RUNNER_TEMP/paket-b-audit.json" --authorization "$RUNNER_TEMP/paket-b-auth.json" --output "$RUNNER_TEMP/paket-b-proposal.json"
       - name: Verify repository unchanged
         if: always()
         run: git diff --exit-code && git diff --cached --exit-code && test -z "$(git status --porcelain --untracked-files=no)"
-      - name: Report proposal counts only
-        if: steps.preflight.outputs.ready == 'true'
-        run: |
-          python - <<'PY'
-          import json, os
-          from collections import Counter
-          from pathlib import Path
-          report = json.loads((Path(os.environ["RUNNER_TEMP"]) / "paket-b-proposal.json").read_text())
-          print(dict(Counter(cmd["action"] for cmd in report["queue"]["commands"])))
-          print("Deferred:", len(report["deferred"]))
-          print("Device verified:", report["device_verified"])
-          PY
