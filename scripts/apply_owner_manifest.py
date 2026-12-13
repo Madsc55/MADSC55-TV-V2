@@ -251,6 +251,11 @@ def apply_queue(audit_path=None):
                 "Invalid URL")
         return value
 
+    roundtrip = queue.get("verify_reorder_roundtrip") is True
+    if roundtrip:
+        require(len(commands) == 2 and all(c.get("action") == "reorder_categories" for c in commands),
+                "Verification requires two category reorder commands")
+    order_trace = []
     touched = set()
     for cmd in commands:
         require(isinstance(cmd, dict), "Invalid OWNER command")
@@ -374,6 +379,9 @@ def apply_queue(audit_path=None):
             require(len(order)==len(groups) and set(order)==set(groups), "Order must include every category exactly once")
             require(all(order.index(k)==list(groups).index(k) for k in protected), "Protected category position")
             groups = OrderedDict((k,groups[k]) for k in order)
+            if roundtrip:
+                ordered_data = header + b"".join(row for members in groups.values() for row in members)
+                order_trace.append(digest(ordered_data))
         else:
             raise ValueError("Unsupported OWNER action")
     require(all(groups[k]==before[k] for k in protected), "Protected records changed")
@@ -440,6 +448,19 @@ def apply_queue(audit_path=None):
     require(len(new_entries)==22, "Part count changed")
     output = header + b"".join(output_rows)
     require(header+b"".join(pending[PARTS/e["file"]] for e in new_entries)==output, "Rebuild mismatch")
+    if roundtrip:
+        require(order_trace[0] != digest(raw) and order_trace[1] == digest(raw) and output == raw,
+                "Verification must change order and then exactly restore the playlist")
+        require(all(pending[PARTS/e["file"]] == c for e,c in zip(entries,chunks)),
+                "Verification changed a physical part")
+        evidence = dict(commands=commands, base_sha256=digest(raw), ordered_sha256=order_trace,
+                        records=len(rows), parts=len(entries),
+                        manifest_sha256=digest((PARTS/"manifest.json").read_bytes()))
+        receipt_path = ROOT / "v2/reports/owner-reorder-roundtrip.json"
+        receipt_path.write_text(json.dumps(evidence, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
+        queue_path.write_text(json.dumps(dict(version=1,owner_override=False,base_sha256=None,commands=[]),
+                                         indent=2)+"\n", encoding="utf-8")
+        return
     require(output!=raw, "No effective changes")
     if audit_mode:
         require(len(output_rows)==len(rows) and sum(logical(r).decode()=="⚠️ ÇALIŞMAYANLAR" for r in output_rows)==139, "Quarantine count mismatch")
