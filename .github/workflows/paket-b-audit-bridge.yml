@@ -11,13 +11,23 @@ on:
       mode:
         description: Operation
         type: choice
-        options: [audit, apply_quarantine_139, owner_dry_run]
+        options: [audit, apply_quarantine_139, owner_dry_run, apply_measured_metadata]
         default: audit
         required: true
       artifact_id:
         description: Approved audit artifact ID (fixed for this request)
         type: string
         default: '16681418599'
+        required: true
+      audit_run_id:
+        description: Measured metadata audit run ID
+        type: string
+        default: '49224800637'
+        required: true
+      owner_approved:
+        description: OWNER approval for measured metadata
+        type: boolean
+        default: true
         required: true
 permissions:
   contents: read
