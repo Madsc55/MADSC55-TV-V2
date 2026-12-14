@@ -257,13 +257,71 @@ def apply_queue(audit_path=None):
                 "Verification requires two category reorder commands")
     order_trace = []
     touched = set()
-    for cmd in commands:
+    # Resolve exact occurrences against the revision-bound original snapshot.
+    # Position-addressed commands are restricted to name-only batches, so
+    # bucket indices cannot shift through additions, removals or reordering.
+    position_index = {}
+    offsets = Counter()
+    for pos, original in enumerate(rows, 1):
+        category = logical(original).decode()
+        position_index[pos] = (category, offsets[category])
+        offsets[category] += 1
+    positional = any("audit_position" in cmd for cmd in commands) and not audit_mode
+    if positional:
+        require(all(cmd.get("action") == "update_channel_meta"
+                    and set(cmd.get("metadata", {})) == {"name"}
+                    and type(cmd.get("audit_position")) is int
+                    for cmd in commands), "Position selectors require a name-only batch")
+    used_positions = set()
+    # Legacy measured-name batches lack an explicit position. Bind each
+    # identical selector to the next original occurrence in playlist order.
+    # Require the entire indistinguishable cohort to be covered before edits.
+    name_only = not audit_mode and all(
+        cmd.get("action") == "update_channel_meta"
+        and set(cmd.get("metadata", {})) == {"name"}
+        and cmd.get("source") and cmd.get("name") and cmd.get("record_sha256")
+        for cmd in commands)
+    inferred_positions = {}
+    if name_only and not positional:
+        def selector_key(cmd):
+            return (cmd["source"], cmd["url"], cmd["name"], cmd["record_sha256"])
+        requested = Counter(selector_key(cmd) for cmd in commands)
+        matches = {}
+        for pos, original in enumerate(rows, 1):
+            category = logical(original).decode()
+            if category in protected:
+                continue
+            fingerprint = digest(original)
+            if not any(key[0] == category and key[3] == fingerprint for key in requested):
+                continue
+            key = (category, url(original), name(original), fingerprint)
+            if key in requested:
+                matches.setdefault(key, []).append(pos)
+        for key, count in requested.items():
+            candidates = matches.get(key, [])
+            require(len(candidates) == count, "Exact name batch must cover each selected occurrence")
+        for index, cmd in enumerate(commands):
+            inferred_positions[index] = matches[selector_key(cmd)].pop(0)
+    for command_index, cmd in enumerate(commands):
         require(isinstance(cmd, dict), "Invalid OWNER command")
         action = cmd["action"]
         if action == "remove_channel":
             action = "delete_channel"
         if action == "update_channel_meta":
-            k,r = select(cmd)
+            occurrence_index = None
+            if positional or command_index in inferred_positions:
+                pos = cmd["audit_position"] if positional else inferred_positions[command_index]
+                require(type(pos) is int and pos in position_index and pos not in used_positions,
+                        "Invalid or repeated record position")
+                k, occurrence_index = position_index[pos]
+                r = target(k)[occurrence_index]
+                require(k == cmd.get("source") and r == rows[pos-1]
+                        and digest(r) == cmd.get("record_sha256")
+                        and url(r) == cmd.get("url") and name(r) == cmd.get("name"),
+                        "Stale metadata occurrence")
+                used_positions.add(pos)
+            else:
+                k,r = select(cmd)
             require(cmd.get("record_sha256") == digest(r), "Stale metadata record")
             updates = cmd["metadata"]
             require(isinstance(updates, dict) and updates
@@ -315,7 +373,7 @@ def apply_queue(audit_path=None):
                 owner_hashes.add(digest(value.encode("utf-8")))
             updated = attrs + b"," + display + sep + body
             require(logical(updated) == logical(r), "Category changed")
-            target(k)[target(k).index(r)] = updated
+            target(k)[occurrence_index if occurrence_index is not None else target(k).index(r)] = updated
             touched.add(old_name)
             touched.add(name(updated))
             continue
