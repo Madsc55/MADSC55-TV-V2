@@ -68,6 +68,16 @@ class PackageEightTests(unittest.TestCase):
     def test_youtube_link_is_not_relay_rights(self):
         self.assertEqual(relay_readiness(dict(country="TR",publisher_link_confirmed=True,youtube_channel_page="https://www.youtube.com/@example"),now=1)["status"],"BLOCKED")
 
+    def test_relay_review_requires_current_broadcaster_grant(self):
+        grant = dict(country="TR", publisher_link_confirmed=True,
+                     youtube_channel_page="https://www.youtube.com/@example",
+                     redistribution_authorization_verified=True, authorization_expires_at=20)
+        self.assertEqual(relay_readiness(grant, now=19),
+                         {"status": "AUTHORIZED_RELAY_REVIEW_REQUIRED", "relay_started": False})
+        for row in [grant, dict(grant, authorization_expires_at=19)]:
+            self.assertEqual(relay_readiness(row, now=20)["status"], "BLOCKED")
+
+
 class WorkflowRuntimeTests(unittest.TestCase):
     def test_quality_preflight_requires_authenticated_permanent_decisions(self):
         from v2 import package8_workflow as workflow

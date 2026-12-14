@@ -16,6 +16,28 @@ class Group3Tests(unittest.TestCase):
             self.assertEqual(verify(raw,p),sha(raw))
             with self.assertRaises(ValueError): verify(raw+b'\n',p)
             self.assertEqual((p/'0000.m3u').read_bytes(),record)
+    def test_mixed_part_checkpoint_after_interrupted_write(self):
+        first = b'#EXTINF:-1 group-title="A",A\nhttps://example.invalid/a\n'
+        second = first.replace(b'"A"', b'"B"')
+        part = first + second
+        header = b"#EXTM3U\n"
+        raw = header + part
+        entry = dict(file="0000.m3u", group="A", groups=["A", "B"], records=2, sha256=sha(part))
+        manifest = dict(header_hex=header.hex(), source_sha256=sha(raw), total_records=2, entries=[entry])
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / entry["file"]
+            (root / "manifest.json").write_text(json.dumps(manifest))
+            path.write_bytes(first)
+            with self.assertRaises(ValueError):
+                verify(raw, root)
+            path.write_bytes(part)
+            self.assertEqual(verify(raw, root), sha(raw))
+            entry["groups"].reverse()
+            (root / "manifest.json").write_text(json.dumps(manifest))
+            with self.assertRaises(ValueError):
+                verify(raw, root)
+
     def test_locked_queue_conservation(self):
         rows=[{"channel_sha256":sha(str(i).encode()),"url_sha256":sha(f'https://example.org/{i}'.encode()),"live_retry_authorized":False} for i in range(685)]
         plan={"items":rows,"live_retry_authorized":False}
