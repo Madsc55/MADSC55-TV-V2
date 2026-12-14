@@ -291,3 +291,131 @@ jobs:
           path: ${{ runner.temp }}/owner-dry-run.json
           if-no-files-found: error
           retention-days: 7
+
+  measured-metadata-export:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && github.triggering_actor == 'Madsc55' && github.ref == 'refs/heads/main' && inputs.mode == 'apply_measured_metadata' && inputs.owner_approved == true
+    needs: offline-bridge-tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Require pinned OWNER audit
+        env:
+          REQUESTED_RUN: ${{ inputs.audit_run_id }}
+        run: test "$REQUESTED_RUN" = '49224800637'
+      - uses: actions/download-artifact@v4
+        with:
+          name: paket-b-current-audit
+          run-id: 49224800637
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/measured-audit
+      - name: Prepare and verify metadata-only OWNER output
+        run: |
+          set -euo pipefail
+          umask 077
+          python -m pip install -r v2/requirements-production-runtime.txt
+          PYTHONPATH=v2:. python - <<'PY'
+          import json, os, re, shutil, subprocess
+          from collections import Counter
+          from pathlib import Path
+          from scripts import apply_owner_manifest as owner
+          from v2.active_target_tv_audit import measured_owner_label, full_owner_inventory
+          from v2.owner_name_review import turkish_upper
+          from v2.ibo_import_visibility_audit import record_fields
+          from v2.package6_setup_security import playlist_integrity
+          from v2.channel_command_engine import record_url
+          from v2.shared_url_identity import normalized_url
+
+          root = Path.cwd()
+          report = json.loads((Path(os.environ["RUNNER_TEMP"])/"measured-audit/paket-b-current-audit.json").read_text())
+          raw = (root/owner.PLAY).read_bytes()
+          base = owner.digest(raw)
+          owner.require(base == report["playlist_sha256"] == "361e816c21f7c301b33671f3655296ddd01a865ad69f3441c1153fed28ad8525", "Stale audit")
+          owner.require(report["playlist_modified"] is False and report["selected_records"] == 2399 and report["proposed_quarantine"] == 0, "Unexpected audit")
+          owner.require(playlist_integrity(root)["records"] == 18412, "Invalid base inventory")
+          header, rows = owner.split(raw)
+          queue_path = root/"v2/owner_command_queue.json"
+          owner.require(json.loads(queue_path.read_text()) == dict(version=1,owner_override=False,base_sha256=None,commands=[]), "Existing OWNER queue must remain untouched")
+          inventory, _ = full_owner_inventory(raw, set())
+          eligible = {r["position"]: r for members in inventory.values() for r in members}
+          labels, commands, expected, seen = Counter(), [], {}, set()
+          casing = 0
+          for batch in report["results"]:
+              samples = batch["attempts"]
+              label = measured_owner_label(samples)
+              owner.require(label == samples[-1].get("single_program_measured_label"), "Measured label mismatch")
+              for item in batch["records"]:
+                  pos = item["position"]
+                  owner.require(type(pos) is int and 1 <= pos <= len(rows) and pos not in seen, "Invalid audit position")
+                  seen.add(pos)
+                  row = rows[pos-1]
+                  candidate = eligible.get(pos)
+                  owner.require(candidate is not None and owner.digest(row) == item["record_sha256"] and candidate["original_category"] == item["original_category"], "Audit occurrence mismatch")
+                  address = record_url(row)
+                  owner.require(owner.digest(normalized_url(address).encode()) == batch["url_sha256"], "Audit URL mismatch")
+                  attrs, raw_name, findings = record_fields(row)
+                  name = raw_name.decode()
+                  review = item["decision"]["metadata_review"]
+                  upper = turkish_upper(name)
+                  needs_upper = review["uppercase_review_required"]
+                  owner.require(type(needs_upper) is bool and needs_upper == (name != upper), "Name review mismatch")
+                  if needs_upper:
+                      casing += 1
+                  measured = label if candidate["program_number"] is None and item["status"] == "WORKING_SAMPLE" else None
+                  if measured:
+                      labels[measured] += 1
+                  if not measured and not needs_upper:
+                      continue
+                  owner.require(not findings and "YABANCI" not in owner.logical(row).decode().upper() and owner.logical(row).decode() != "⚠️ ÇALIŞMAYANLAR", "Protected or ambiguous record")
+                  new_name = upper if needs_upper else name
+                  if measured:
+                      new_name = re.sub(r"(?:\s+(?:FULL\s+HD|FHD|4K|UHD|HD|SD|[0-9]{3,4}P))+$", "", new_name, flags=re.I).rstrip() + " " + measured
+                  if new_name == name:
+                      continue
+                  owner.require(new_name == new_name.strip() and not any(c in new_name for c in ',\"<>\r\n'), "Unsafe name")
+                  commands.append(dict(action="update_channel_meta",source=owner.logical(row).decode(),url=address,name=name,record_sha256=owner.digest(row),metadata={"name":new_name}))
+                  expected[pos] = new_name
+          owner.require(len(seen) == 2399 and labels == {"FULL HD":228,"HD":168,"SD":39} and casing == 7, "Unexpected report counts")
+          owner.require(commands, "No effective name changes")
+          queue_path.write_text(json.dumps(dict(version=1,owner_override=True,base_sha256=base,commands=commands),ensure_ascii=False),encoding="utf-8")
+          subprocess.run(["python","scripts/apply_owner_manifest.py","--queue"],check=True)
+          result = (root/owner.PLAY).read_bytes()
+          after_header, after = owner.split(result)
+          owner.require(header == after_header and len(rows) == len(after) == 18412, "Record conservation failure")
+          for pos,(before, current) in enumerate(zip(rows,after),1):
+              if pos not in expected:
+                  owner.require(before == current, "Unapproved record changed")
+                  continue
+              old_attrs, _, _ = record_fields(before)
+              new_attrs, new_display, _ = record_fields(current)
+              old_attrs.pop(b"tvg-name",None)
+              new_attrs.pop(b"tvg-name",None)
+              owner.require(old_attrs == new_attrs and before.partition(b"\n")[2] == current.partition(b"\n")[2] and new_display.decode() == expected[pos], "Non-name metadata changed")
+          owner.require(sum("YABANCI" in owner.logical(r).decode().upper() for r in after)==15872 and sum(owner.logical(r).decode()=="⚠️ ÇALIŞMAYANLAR" for r in after)==139, "Protected inventory changed")
+          integrity = playlist_integrity(root)
+          owner.require(integrity["parts"] == 22 and integrity["records"] == 18412, "Part inventory changed")
+          allowed = {owner.PLAY,"v2/ibo_authorized_change.json","v2/owner_cleanup_protection.json","v2/owner_command_queue.json","v2/playlists/parts/manifest.json"}
+          allowed.update("v2/playlists/parts/%04d.m3u"%n for n in range(15))
+          changed = set(subprocess.check_output(["git","diff","--name-only"],text=True).splitlines())
+          owner.require(changed <= allowed, "Unexpected tracked changes")
+          out = Path(os.environ["RUNNER_TEMP"])/"paket-b-measured-metadata-output"
+          out.mkdir()
+          for rel in sorted(changed):
+              dest = out/rel
+              dest.parent.mkdir(parents=True,exist_ok=True)
+              shutil.copy2(root/rel,dest)
+          (out/"measured-metadata-summary.json").write_text(json.dumps(dict(run_id=49224800637,base_sha256=base,result_sha256=owner.digest(result),resolution_counts=dict(labels),uppercase_reviews=casing,changed_records=len(expected),deleted=0,records=18412,parts=22,foreign_archive=15872,quarantine=139,published=False),indent=2),encoding="utf-8")
+          print("Measured metadata output prepared; publication requires separate protected PR.")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: paket-b-measured-metadata-output
+          path: ${{ runner.temp }}/paket-b-measured-metadata-output/
+          if-no-files-found: error
+          retention-days: 7
