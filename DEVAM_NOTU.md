@@ -2440,3 +2440,30 @@ Ana playlist ve 22 parça birebir doğrulandı. 18.157 kayıt, SHA-256 `be21b125
 - OWNER kanal ekleme, silme, taşıma, kopyalama, favorilere alma veya kategori sırası değiştirme emri verdiğinde büyük playlist dosyaları elle düzenlenmez. Yalnız `v2/owner_command_queue.json` sepetine açık emir, güncel playlist SHA-256 ve OWNER onayı yazılır; `python scripts/apply_owner_manifest.py --queue` çalıştırılır. Ana playlist, 22 parça, kategori sayaçları ve yetki makbuzu birlikte doğrulanır; zorunlu CI ve güvenlik kapısı geçmeden yayınlanmaz.
 - Aynı kanalın farklı kategorilerde ve favorilerde (Ulusal-Hepsi, Haber/Spor, Favoriler 1/2 dahil) bulunması mükerrer değildir; bu üyelikler otomatik silinmez. Tek kalan çalışan kanal ve OWNER kayıtları otomatik temizlikten muaftır. Açık OWNER silme/taşıma emri ayrı kapsamdır.
 - EPG/XMLTV ve yabancı kanallar korunur. Bu kayıt politika talimatıdır; otomatik temizlik uygulamasının teknik kabulü ayrıca kanıtlanmalıdır.
+
+
+## 2026-12-14 — MAIN #1379–#1393 / Madde 1, 24 ve 26 görev defteri mutabakatı
+
+Kaynak: `v2/tasks/state.json` → `pr_1379_1392_reconciliation_20261214`, #1393 ile MAIN `0e79c01b18e713cf59df0976bd66fe84a4fc2d9e` üzerine alındı. #1393 exact-head `d7a19253276d3a260e4ef4b16465a9c5f5f4b9fb`: Offline CI 49227992061, Production Security Gate 49227992102, Package A 49227992105 PASS. Önceki MAIN `5b272fb9c8d7de8e6282b18f015082ad21fa8a27`: Offline CI 49226618927, Production Security Gate 49226618869, Package A 49226618893 PASS. Aşağıdaki 15 PR birleşmiştir; kapsamları üretim kabulüyle karıştırılmaz.
+
+- #1379 (`4b251e1e502130bc3ac2a71201f14ab5f685db60`): 139 kayıt karantinaya fiziksel taşındı; özgün kategori korundu, silme yok; #1388 readback.
+- #1380 (`6a36d3660ccb0b9af2a58def72b19c17d46a93d4`): Sürüm bağlı çoklu OWNER komut kuru çalışması; genel üretim kabulü açık.
+- #1381 (`16e55b781993f78435c5efa792732a819e6b350c`): Sıralı fiziksel kuyruk, silme ve metadata işlemleri; genel yayın kabulü açık.
+- #1382 (`31ad6a2603667b0be4ad7fe7e73865141c37c275`): İBO favori izolasyonu ve başlangıç tercihleri; cihaz kabulü açık.
+- #1383 (`b1dbaebc321e0c29791768be199e162b00b03867`): İzole metadata aday havuzu; canlı keşif veya ekleme yok.
+- #1384 (`65ff1555ec0d3b18a3c18ee79c1ab5790230f804`): İki ayrı ölçüm ve yayıncı kimliğine bağlı kalite sıralaması; fiziksel yazım yok.
+- #1385 (`f4a79ee42ccb199bbbd47b02443400c44187d019`): Birleşik makbuz ve sağlayıcı mutabakatı; harici kabul açık.
+- #1386 (`4718134b57f042b28be90f6e7973f3dc49a31cef`): Arşiv çifti, Drive/S3 eşliği ve 28.844 tarihsel kayıt aktarım ön kontrolü; gerçek restore açık.
+- #1387 (`e3b04f501a771e1cc3a80a69451452ed3f49fa2e`): Manuel salt okunur dünya keşfi ve tek kaynak modu; tam canlı kapsam açık.
+- #1388 (`a8dee74f2d129c6be608ce4e54ea305f5b5952a4`): 18.412 kayıt, 22 parça, 15.872 yabancı ve 139 karantina fiziksel readback.
+- #1389 (`3c1a233b881f2e21d27587127c7f3d6266f688de`): İki gerçek sıralı kategori komutu, kuyruk tüketimi ve özgün sıranın geri dönüşü; genel OWNER kabulü açık.
+- #1390 (`a3487d8e341bf78e1ebb365a7319cd641ab885ac`): Türkçe büyük harf ve ölçülen çözünürlük standardı; fiziksel yazım yok.
+- #1391 (`72a0457f54ee2847b25f7b034cacacfee9ebf067`): FFmpeg örneğine bağlı kalite, isim ve logo incelemesi; nihai canlı sonuç kabul edilmedi.
+- #1392 (`5b272fb9c8d7de8e6282b18f015082ad21fa8a27`): Karma kategori checkpoint, kesilmiş parçanın reddi ve özgün parçanın geri yüklenmesi, yerel iki programlı FFmpeg ve süreli relay yetki testi; canlı kabul açık.
+- #1393 (`0e79c01b18e713cf59df0976bd66fe84a4fc2d9e`): yalnız state.json kanıt mutabakatı; 14 PR ve #860 kapanışı kayıtlı.
+
+#860 sabit PIN değişikliği artık kullanılmadığından merge edilmeden kapatıldı; kapanış yorumu 7689833682. #1392 mevcut checkpoint denetimi ve kesinti regresyonu teknik PASS; gerçek Stage 1/2 canlı kabulü açık.
+
+Güncel fiziksel envanter (#1388): 18.412 kayıt, 22 parça, 15.872 yabancı arşiv, 139 ⚠️ ÇALIŞMAYANLAR. Eski 0/139 notu geçersizdir. Playlist SHA-256 `361e816c21f7c301b33671f3655296ddd01a865ad69f3441c1153fed28ad8525`, manifest SHA-256 `12015535c74bf0db1ff64f33cd6cbdc16be3e1ed799823c77fe0116cc5e37ac7`.
+
+63–89 üretim kabulü: **0/27**; genel sistem yüzdesi değildir. #49224800637 canlı kalite taramasına müdahale edilmedi; sonuçlar uygulanmadı. Playlist, yabancı arşiv, EPG/XMLTV, arşivler ve diğer görev defterleri bu commit ile değişmez. DEVAM_NOTU PR kendi CI/merge kabulü ayrıca doğrulanacaktır.
