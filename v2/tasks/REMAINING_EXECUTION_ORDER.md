@@ -1676,3 +1676,31 @@ Ana playlist ve 22 parça birebir doğrulandı. 18.157 kayıt, SHA-256 `be21b125
 2. **AÇIK — Canlı playlisti güvenli kaydetme ve doğrulama.** Fiziksel çıktıyı mevcut Security Gate'i değiştirmeden yetkili GitHub bağlantısı ve PR zinciri ile MAIN'e kaydet. Ana playlist, 22 parça, kategori sayaçları, SHA-256 manifesti ve geri alma makbuzu uyumlu olmalı; zorunlu testler PASS ve merge sonrası gerçek dosya okuması ile sonuç kanıtlanmalı. EPG/XMLTV ve yabancı arşiv korunmalı. Açık OWNER silme emri dışında kayıt kaybı olmamalı; karantinada sıfır silme ve eski kategori bilgisi korunmalı.
 
 **Kapanış şartı:** Bu iki görev gerçek uçtan uca uygulama kanıtı olmadan kapatılamaz. Yalnız test PASS, geçici runner çıktısı, kuyruk kaydı veya indirilebilir artifact tamamlanma değildir. İlk canlı kabul: Run 49124334185 / artifact 16681418599 ile 139 adayın ⚠️ ÇALIŞMAYANLAR kategorisine taşınması, 18.412 toplam kayıt ve 22 parça korunarak MAIN'de doğrulanması. Son doğrulamada MAIN'de 0/139; açık. Sonraki kabul tek mesajdaki çoklu OWNER düzenlemelerinin fiziksel MAIN readback'idir. Yeni keşif veya gereksiz tekrar taraması yerine bu iki eksik önceliklidir; diğer güvenlik ve keşif kilitleri değişmez.
+
+
+## 2026-12-14 — MAIN #1379–#1394 / görev defteri mutabakatı (Madde 1, 24, 26)
+
+Kanonik kanıt: `v2/tasks/state.json` → `pr_1379_1392_reconciliation_20261214`. #1393 MAIN `0e79c01b18e713cf59df0976bd66fe84a4fc2d9e` üzerinde state.json güncellendi; #1394 MAIN `1f5bd3fdbdb7bf28b26dda8e5c5852eeab8b82a5` üzerinde DEVAM_NOTU.md aynı kanıtlarla hizalandı. #1393 exact-head Offline CI 49227992061, Production Security Gate 49227992102, Package A 49227992105 PASS; #1394 exact-head Offline CI 49236208471, Production Security Gate 49236208453, Package A 49236208469 PASS. Önceki MAIN 5b272fb9c8d7de8e6282b18f015082ad21fa8a27 üzerindeki üç PASS: 49226618927, 49226618869, 49226618893.
+
+- #1379 (`4b251e1e502130bc3ac2a71201f14ab5f685db60`): 139 kayıt karantinaya fiziksel taşındı; özgün kategori korundu, silme yok; #1388 readback.
+- #1380 (`6a36d3660ccb0b9af2a58def72b19c17d46a93d4`): Sürüm bağlı çoklu OWNER komut kuru çalışması; genel üretim kabulü açık.
+- #1381 (`16e55b781993f78435c5efa792732a819e6b350c`): Sıralı fiziksel kuyruk, silme ve metadata işlemleri; genel yayın kabulü açık.
+- #1382 (`31ad6a2603667b0be4ad7fe7e73865141c37c275`): İBO favori izolasyonu ve başlangıç tercihleri; cihaz kabulü açık.
+- #1383 (`b1dbaebc321e0c29791768be199e162b00b03867`): İzole metadata aday havuzu; canlı keşif veya ekleme yok.
+- #1384 (`65ff1555ec0d3b18a3c18ee79c1ab5790230f804`): İki ayrı ölçüm ve yayıncı kimliğine bağlı kalite sıralaması; fiziksel yazım yok.
+- #1385 (`f4a79ee42ccb199bbbd47b02443400c44187d019`): Birleşik makbuz ve sağlayıcı mutabakatı; harici kabul açık.
+- #1386 (`4718134b57f042b28be90f6e7973f3dc49a31cef`): Arşiv çifti, Drive/S3 eşliği ve 28.844 tarihsel kayıt aktarım ön kontrolü; gerçek restore açık.
+- #1387 (`e3b04f501a771e1cc3a80a69451452ed3f49fa2e`): Manuel salt okunur dünya keşfi ve tek kaynak modu; tam canlı kapsam açık.
+- #1388 (`a8dee74f2d129c6be608ce4e54ea305f5b5952a4`): 18.412 kayıt, 22 parça, 15.872 yabancı ve 139 karantina fiziksel readback.
+- #1389 (`3c1a233b881f2e21d27587127c7f3d6266f688de`): İki gerçek sıralı kategori komutu, kuyruk tüketimi ve özgün sıranın geri dönüşü; genel OWNER kabulü açık.
+- #1390 (`a3487d8e341bf78e1ebb365a7319cd641ab885ac`): Türkçe büyük harf ve ölçülen çözünürlük standardı; fiziksel yazım yok.
+- #1391 (`72a0457f54ee2847b25f7b034cacacfee9ebf067`): FFmpeg örneğine bağlı kalite, isim ve logo incelemesi; nihai canlı sonuç kabul edilmedi.
+- #1392 (`5b272fb9c8d7de8e6282b18f015082ad21fa8a27`): Karma kategori checkpoint, kesilmiş parçanın reddi ve özgün parçanın geri yüklenmesi, yerel iki programlı FFmpeg ve süreli relay yetki testi; canlı kabul açık.
+- #1393 (`0e79c01b18e713cf59df0976bd66fe84a4fc2d9e`): state.json mutabakatı.
+- #1394 (`1f5bd3fdbdb7bf28b26dda8e5c5852eeab8b82a5`): DEVAM_NOTU.md mutabakatı.
+
+#860 sabit PIN değişikliği artık kullanılmadığından merge edilmeden kapatıldı; kapanış yorumu 7689833682. #1392 mevcut checkpoint denetimi ve kesinti regresyonu teknik PASS; gerçek Stage 1/2 canlı kabulü açık.
+
+Güncel fiziksel envanter (#1388): 18.412 kayıt, 22 parça, 15.872 yabancı arşiv, 139 ⚠️ ÇALIŞMAYANLAR. Eski 0/139 notu geçersizdir. Playlist SHA-256 `361e816c21f7c301b33671f3655296ddd01a865ad69f3441c1153fed28ad8525`, manifest SHA-256 `12015535c74bf0db1ff64f33cd6cbdc16be3e1ed799823c77fe0116cc5e37ac7`.
+
+63–89 üretim kabulü: **0/27**; genel sistem yüzdesi değildir. #49224800637 koşusu GitHub üzerinde success; artifact 16724547007, içerik ölçümleri ayrıca doğrulanmalıdır. Sonuçlar uygulanmadı. Playlist, yabancı arşiv, EPG/XMLTV, arşivler ve diğer görev defterleri bu commit ile değişmez. Bu son defter mutabakatı ancak kendi zorunlu CI/merge kabulü ile kapanır; kalan üretim görevleri açık kalır.
