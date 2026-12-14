@@ -1,5 +1,7 @@
 """Network-free regressions for program-bound MPTS proposal primitives."""
 import json
+import shutil
+import subprocess
 import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
@@ -22,6 +24,23 @@ def record(n, name):
             f'#EXTVLCOPT:program={n}\n{URL}\n').encode()
 
 class ProgramEvidenceTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "FFmpeg tools required")
+    def test_real_transport_with_two_distinct_programs(self):
+        args = ["ffmpeg", "-nostdin", "-loglevel", "error"]
+        for source in ("color=red:s=320x240:r=10", "color=blue:s=640x360:r=10"):
+            args.extend(["-f", "lavfi", "-i", source])
+        args.extend(["-map", "0:v", "-map", "1:v", "-t", "1", "-c:v", "mpeg2video",
+                     "-program", "program_num=101:st=0", "-program", "program_num=202:st=1",
+                     "-f", "mpegts", "pipe:1"])
+        transport = subprocess.check_output(args, timeout=30)
+        observations = [observe_program(transport, n, "ffmpeg", None) for n in (101, 202, 303)]
+        for observation, size in zip(observations, [(320, 240), (640, 360)]):
+            self.assertEqual(observation["status"], "PROGRAM_OBSERVED")
+            measured = observation["measurements"]
+            self.assertEqual((measured["width"], measured["height"]), size)
+        self.assertNotEqual(observations[0]["program_sample_sha256"], observations[1]["program_sample_sha256"])
+        self.assertEqual(observations[2]["status"], "PROGRAM_UNVERIFIED")
+
     def test_program_key_normalization_and_selector(self):
         self.assertEqual(program_key(URL,101),program_key("https://EXAMPLE.invalid:443/mux.ts",101))
         self.assertNotEqual(program_key(URL,101),program_key(URL,102))

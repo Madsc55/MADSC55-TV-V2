@@ -26,10 +26,15 @@ def verify(raw, parts=None):
             raise ValueError("Invalid part file")
         data=path.read_bytes()
         header,records=split_records(data)
-        if header or sha(data)!=e["sha256"] or len(records)!=e["records"] or any(logical(category(x))!=e["group"] for x in records):
+        labels = list(dict.fromkeys(logical(category(record)) for record in records))
+        if (header or sha(data) != e["sha256"] or len(records) != e["records"]
+                or labels != e.get("groups", [e["group"]]) or labels[0] != e["group"]):
             raise ValueError("Part integrity mismatch")
         chunks.append(data)
     rebuilt=bytes.fromhex(manifest["header_hex"])+b"".join(chunks)
     if rebuilt!=raw or len(split_records(raw)[1])!=manifest["total_records"]:
         raise ValueError("Canonical playlist and parts differ")
-    return sha(raw)
+    digest = sha(raw)
+    if "source_sha256" in manifest and manifest["source_sha256"] != digest:
+        raise ValueError("Manifest source digest mismatch")
+    return digest
