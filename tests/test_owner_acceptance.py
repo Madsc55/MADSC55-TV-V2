@@ -111,5 +111,36 @@ class OwnerAcceptance(unittest.TestCase):
             with self.assertRaises(ValueError): owner.apply_queue()
         self.assertEqual(before,(self.root/owner.PLAY).read_bytes())
 
+    def test_range_ordered_copy_and_move(self):
+        result = self.execute(
+            dict(action="by_range", source="ulusal", start=1, end=1,
+                 categories=["Favoriler 1", "Favoriler 2"], mode="copy"),
+            dict(action="by_range", source="ulusal", start=1, end=1,
+                 categories=["Haber"], mode="move"),
+        )
+        rows = [r for r in owner.split(result)[1] if b"/base0\n" in r]
+        self.assertEqual({owner.logical(r).decode() for r in rows},
+                         {"HABER", "FAVORİLER 1", "FAVORİLER 2"})
+        self.assertEqual(len(rows), 3)
+
+    def test_range_invalid_preserves_playlist_and_parts(self):
+        before = {p: p.read_bytes() for p in self.parts.iterdir()}
+        for command in [
+            dict(action="by_range", source="ulusal", start=0, end=1, categories=["Haber"]),
+            dict(action="by_range", source="Yabancı Arşiv", start=1, end=1, categories=["Haber"]),
+            dict(action="by_range", source="ulusal", start=1, end=2, categories=["Haber"], mode="move"),
+            dict(action="by_range", source="ulusal", start=1, end=1, categories=["Yabancı Arşiv"]),
+        ]:
+            with self.assertRaises(ValueError):
+                self.execute(command)
+            self.assertEqual((self.root / owner.PLAY).read_bytes(), self.raw)
+            self.assertEqual({p: p.read_bytes() for p in self.parts.iterdir()}, before)
+
+    def test_reorder_alias(self):
+        order = self.groups[:]
+        order[0], order[1] = "Haber", "ulusal"
+        result = self.execute(dict(action="reorder_categories", categories=order))
+        self.assertEqual(owner.logical(owner.split(result)[1][0]).decode(), "HABER")
+
 if __name__ == "__main__":
     unittest.main()
