@@ -15725,5 +15725,147 @@
     "parts": 22,
     "source_audit_run": 49124334185,
     "source_audit_artifact": 16681418599
+  },
+  "pr_1379_1392_reconciliation_20261214": {
+    "base_main": "5b272fb9c8d7de8e6282b18f015082ad21fa8a27",
+    "verified_merged_pr_count": 14,
+    "merged_prs": [
+      {
+        "pr": 1379,
+        "merge_commit": "4b251e1e502130bc3ac2a71201f14ab5f685db60",
+        "head": "e3da9b343646464a7cc6f85461b832f22a9a3091",
+        "merged": true,
+        "scope": "139 exact records physically moved to quarantine, original categories preserved; no deletion; readback #1388"
+      },
+      {
+        "pr": 1380,
+        "merge_commit": "6a36d3660ccb0b9af2a58def72b19c17d46a93d4",
+        "head": "57d8eeb8452a63567d3017595b91850269e5226e",
+        "merged": true,
+        "scope": "Revision-bound universal OWNER multi-command dry run; general production acceptance open"
+      },
+      {
+        "pr": 1381,
+        "merge_commit": "16e55b781993f78435c5efa792732a819e6b350c",
+        "head": "8c3b7b60be667cda8a70cf0145424efb88d62793",
+        "merged": true,
+        "scope": "Ordered physical queue, removal and metadata operations; general publication open"
+      },
+      {
+        "pr": 1382,
+        "merge_commit": "31ad6a2603667b0be4ad7fe7e73865141c37c275",
+        "head": "de8d3433800c6835272f059662e0695018e814db",
+        "merged": true,
+        "scope": "IBO favorite isolation and startup preferences; physical device acceptance open"
+      },
+      {
+        "pr": 1383,
+        "merge_commit": "b1dbaebc321e0c29791768be199e162b00b03867",
+        "head": "a6012e8f54c08302c0ceec80fc63594a166513bf",
+        "merged": true,
+        "scope": "Isolated metadata diagnostic pool; no live discovery or admission"
+      },
+      {
+        "pr": 1384,
+        "merge_commit": "65ff1555ec0d3b18a3c18ee79c1ab5790230f804",
+        "head": "c842143d7efe7b92eb09a4e63861207a045a9164",
+        "merged": true,
+        "scope": "Evidence-bound two-sample quality ranking and publisher identity; no physical write"
+      },
+      {
+        "pr": 1385,
+        "merge_commit": "f4a79ee42ccb199bbbd47b02443400c44187d019",
+        "head": "6d8eba225c6a35b4d332f22b3abf835ae565676d",
+        "merged": true,
+        "scope": "Unified receipt and provider reconciliation; external acceptance open"
+      },
+      {
+        "pr": 1386,
+        "merge_commit": "4718134b57f042b28be90f6e7973f3dc49a31cef",
+        "head": "1066ed16ba9e74bd45a4c9b9926d6738e8b4d41c",
+        "merged": true,
+        "scope": "Authenticated archive pair, Drive/S3 parity and 28844-row historical migration preflight; actual restore open"
+      },
+      {
+        "pr": 1387,
+        "merge_commit": "e3b04f501a771e1cc3a80a69451452ed3f49fa2e",
+        "head": "99f1f39cee50ff354a1bb365bac0be37ba0a1736",
+        "merged": true,
+        "scope": "Manual read-only full_global_discovery and single_feed modes; complete live coverage open"
+      },
+      {
+        "pr": 1388,
+        "merge_commit": "a8dee74f2d129c6be608ce4e54ea305f5b5952a4",
+        "head": "0a6cd50f08f6ba4dba273b60425d65a744a02670",
+        "merged": true,
+        "scope": "Physical inventory readback: 18412 total, 15872 foreign archive, 139 quarantine, 22 parts"
+      },
+      {
+        "pr": 1389,
+        "merge_commit": "3c1a233b881f2e21d27587127c7f3d6266f688de",
+        "head": "bdcb9ff4ac07b3025a0f5abea4699e44528f31bc",
+        "merged": true,
+        "scope": "Two actual ordered category commands, consumed queue and restored original order; broad OWNER acceptance open"
+      },
+      {
+        "pr": 1390,
+        "merge_commit": "a3487d8e341bf78e1ebb365a7319cd641ab885ac",
+        "head": "17ebb419ea0fda3fe5d28730a4527da847cb7ae1",
+        "merged": true,
+        "scope": "Turkish uppercase and measured resolution naming standard; no physical write"
+      },
+      {
+        "pr": 1391,
+        "merge_commit": "72a0457f54ee2847b25f7b034cacacfee9ebf067",
+        "head": "eb49a353673ee1e6a33b7d3397c1eaf0f1893bcd",
+        "merged": true,
+        "scope": "Measured FFmpeg samples, names and logo review; final live audit results not claimed"
+      },
+      {
+        "pr": 1392,
+        "merge_commit": "5b272fb9c8d7de8e6282b18f015082ad21fa8a27",
+        "head": "44a59e39d0c84bc23d1dce2b76a6842b950acd20",
+        "merged": true,
+        "scope": "Mixed-group checkpoint manifest validation, interrupted part rejection/restoration, real local two-program FFmpeg test and expiring relay authorization tests; live acceptance open"
+      }
+    ],
+    "main_checks": {
+      "offline_ci": 49226618927,
+      "production_security_gate": 49226618869,
+      "package_a_source_receipts": 49226618893,
+      "conclusion": "success"
+    },
+    "inventory": {
+      "records": 18412,
+      "parts": 22,
+      "foreign_archive": 15872,
+      "quarantine_category": "⚠️ ÇALIŞMAYANLAR",
+      "quarantine_records": 139,
+      "playlist_sha256": "361e816c21f7c301b33671f3655296ddd01a865ad69f3441c1153fed28ad8525",
+      "manifest_sha256": "12015535c74bf0db1ff64f33cd6cbdc16be3e1ed799823c77fe0116cc5e37ac7",
+      "readback_pr": 1388,
+      "supersedes_historical_quarantine_count": 0
+    },
+    "checkpoint": {
+      "superseded_pr": 860,
+      "closed_without_merge": true,
+      "closure_comment_id": 7689833682,
+      "implementation_pr": 1392,
+      "technical_regression": "PASS",
+      "live_stage1_2_accepted": false
+    },
+    "progress": {
+      "production_accepted": 0,
+      "total": 27,
+      "scope": "authorized IDs 63–89 only; not overall completion"
+    },
+    "audit_run": 49224800637,
+    "audit_intervention": false,
+    "playlist_modified": false,
+    "foreign_archive_modified": false,
+    "epg_xmltv_modified": false,
+    "archives_modified": false,
+    "other_ledgers_modified": false,
+    "production_accepted": false
   }
 }
