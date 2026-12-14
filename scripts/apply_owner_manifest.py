@@ -302,9 +302,47 @@ def apply_queue(audit_path=None):
             require(len(candidates) == count, "Exact name batch must cover each selected occurrence")
         for index, cmd in enumerate(commands):
             inferred_positions[index] = matches[selector_key(cmd)].pop(0)
+    # Resolve ranges against the current ordered transaction, not stale
+    # positions from before earlier commands. Never resolve protected groups.
+    from v2.owner_universal_engine import canonical_alias
+    def resolve_category(value):
+        require(isinstance(value, str) and value.strip(), "Missing category")
+        candidates = [k for k in groups if canonical_alias(k) == canonical_alias(value)]
+        require(len(candidates) == 1, "Unknown or ambiguous category")
+        return candidates[0]
+    def range_protected(k):
+        return k in protected or canonical_alias(k) == "calismayanlar"
     for command_index, cmd in enumerate(commands):
         require(isinstance(cmd, dict), "Invalid OWNER command")
         action = cmd["action"]
+        if action == "by_range":
+            require(not audit_mode and not positional, "Invalid range batch")
+            source = resolve_category(cmd["source"])
+            require(not range_protected(source), "Protected source")
+            values = cmd.get("categories")
+            require(isinstance(values, list) and values, "Missing destinations")
+            dests = [resolve_category(value) for value in values]
+            require(len(set(dests)) == len(dests) and source not in dests
+                    and not any(range_protected(k) for k in dests), "Invalid destinations")
+            start, end = cmd.get("start"), cmd.get("end")
+            available = list(target(source))
+            require(type(start) is int and type(end) is int
+                    and 1 <= start <= end <= len(available), "Invalid source range")
+            mode = cmd.get("mode", "copy")
+            require(mode in ("copy", "move"), "Invalid range mode")
+            chosen = available[start-1:end]
+            require(mode != "move" or len(chosen) < len(available), "Empty source category")
+            # Refuse ambiguous existing memberships rather than silently
+            # dropping an occurrence. Preserve all unrelated memberships.
+            for dest in dests:
+                for r in chosen:
+                    add(dest, r)
+            if mode == "move":
+                target(source)[start-1:end] = []
+            for r in chosen:
+                touched.add(name(r))
+                owner_hashes.add(digest(url(r).encode()))
+            continue
         if action == "remove_channel":
             action = "delete_channel"
         if action == "update_channel_meta":
@@ -433,7 +471,7 @@ def apply_queue(audit_path=None):
                         require("FAVOR" in dest.upper(), "Not a favorite category")
                     add(dest,r)
         elif action == "reorder_categories":
-            order = cmd["categories"]
+            order = [resolve_category(k) for k in cmd["categories"]]
             require(len(order)==len(groups) and set(order)==set(groups), "Order must include every category exactly once")
             require(all(order.index(k)==list(groups).index(k) for k in protected), "Protected category position")
             groups = OrderedDict((k,groups[k]) for k in order)
