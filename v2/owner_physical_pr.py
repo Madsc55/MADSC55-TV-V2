@@ -239,6 +239,89 @@ def complete_measured_artifact_payloads(client, paths, raw, changed_payloads, ex
     return payloads
 
 
+MEASURED_ARTIFACT_ID = 16780848193
+MEASURED_RUN_ID = 49336581187
+MEASURED_ZIP_SHA = "59c8bb771baa0f09ad60620788fceb9ba09bb624c30d6dfc51045b03259867ad"
+MEASURED_BASE_SHA = "361e816c21f7c301b33671f3655296ddd01a865ad69f3441c1153fed28ad8525"
+MEASURED_RESULT_SHA = "3f1c8c6234ecc44f7b13b306e84c12adabd9cfcad849c28b69170b1cfdfea614"
+MEASURED_COMMAND = "OWNER_PUBLISH_MEASURED_ARTIFACT:16780848193:49336581187:" + MEASURED_BASE_SHA
+
+def read_measured_artifact(client, artifact, command, expected_sha):
+    """Read the exact approved GitHub export locally; never download or extract files."""
+    import io
+    import zipfile
+    if command != MEASURED_COMMAND or expected_sha != MEASURED_BASE_SHA:
+        raise ValueError("Explicit revision-bound measured artifact OWNER command required")
+    metadata = client.repo("GET", "actions/artifacts/" + str(MEASURED_ARTIFACT_ID))
+    if (metadata.get("id") != MEASURED_ARTIFACT_ID or metadata.get("expired") is not False
+            or metadata.get("name") != "paket-b-measured-metadata-output"
+            or metadata.get("digest") != "sha256:" + MEASURED_ZIP_SHA
+            or metadata.get("workflow_run", {}).get("id") != MEASURED_RUN_ID):
+        raise ValueError("Measured artifact provenance mismatch")
+    run = client.repo("GET", "actions/runs/" + str(MEASURED_RUN_ID))
+    if run.get("id") != MEASURED_RUN_ID or run.get("conclusion") != "success":
+        raise ValueError("Measured artifact run not accepted")
+    with Path(artifact).open("rb") as stream:
+        data = stream.read(8_000_001)
+    if len(data) > 8_000_000 or checksum(data) != MEASURED_ZIP_SHA:
+        raise ValueError("Measured artifact ZIP digest mismatch")
+    required = {PLAYLIST, AUTH, PARTS + "manifest.json", "measured-metadata-summary.json"}
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        files = archive.infolist()
+        names = {item.filename for item in files}
+        if (len(files) != 17 or len(names) != len(files) or not required <= names
+                or any(name not in required and not PART.fullmatch(name) for name in names)
+                or sum(item.file_size for item in files) > 30_000_000):
+            raise ValueError("Unexpected measured artifact members")
+        payloads = {item.filename: archive.read(item) for item in files}
+    summary = json.loads(payloads.pop("measured-metadata-summary.json"))
+    expected = dict(run_id=49224800637, base_sha256=MEASURED_BASE_SHA,
+                    result_sha256=MEASURED_RESULT_SHA,
+                    resolution_counts={"FULL HD":228,"HD":168,"SD":39},
+                    uppercase_reviews=7, changed_records=441, deleted=0,
+                    records=18412, parts=22, foreign_archive=15872,
+                    quarantine=139, published=False)
+    if summary != expected or checksum(payloads[PLAYLIST]) != MEASURED_RESULT_SHA:
+        raise ValueError("Measured artifact summary mismatch")
+    return payloads
+
+def verify_measured_delta(raw, payloads):
+    from v2.ibo_import_visibility_audit import record_fields
+    from collections import Counter
+    old_header, old = split_records(raw)
+    new_header, new = split_records(payloads[PLAYLIST])
+    if old_header != new_header or len(old) != len(new) or len(old) != 18412:
+        raise ValueError("Measured record conservation failed")
+    changed = 0
+    protected = Counter()
+    for before, after in zip(old, new):
+        group = logical(category(before))
+        if "YABANCI" in group.upper():
+            protected["foreign"] += 1
+        if group == "⚠️ ÇALIŞMAYANLAR":
+            protected["quarantine"] += 1
+        if before == after:
+            continue
+        if "YABANCI" in group.upper() or group == "⚠️ ÇALIŞMAYANLAR":
+            raise ValueError("Protected measured record changed")
+        old_attrs, old_name, old_findings = record_fields(before)
+        new_attrs, new_name, new_findings = record_fields(after)
+        old_attrs.pop(b"tvg-name", None)
+        new_attrs.pop(b"tvg-name", None)
+        if (old_findings or new_findings or old_attrs != new_attrs or old_name == new_name
+                or before.partition(b"\n")[2] != after.partition(b"\n")[2]):
+            raise ValueError("Measured artifact contains non-name changes")
+        changed += 1
+    receipt = json.loads(payloads[AUTH])
+    commands = receipt.get("command", {}).get("commands", [])
+    if (changed != 441 or protected != {"foreign":15872,"quarantine":139}
+            or receipt.get("operation") != "owner_commands"
+            or receipt.get("owner_override") is not True or len(commands) != 441
+            or any(c.get("action") != "update_channel_meta" or set(c.get("metadata", {})) != {"name"}
+                   for c in commands)):
+        raise ValueError("Measured artifact OWNER scope mismatch")
+
+
 def proposed_tree(base, payloads):
     """Retain the base tree except replaced proposal files and obsolete parts."""
     expected = {path: entry for path, entry in base.items()
@@ -247,7 +330,7 @@ def proposed_tree(base, payloads):
     return expected
 
 
-def verify_live(client, number, expected_head, expected_base, expected_sha, payloads):
+def verify_live(client, number, expected_head, expected_base, expected_sha, payloads, *, measured_artifact=False):
     """Read back the exact prepared files, including archive bytes and modes."""
     pr = client.repo("GET", "pulls/" + str(number))
     if (pr["head"]["sha"] != expected_head or pr["head"]["repo"]["full_name"] != REPO
@@ -266,15 +349,15 @@ def verify_live(client, number, expected_head, expected_base, expected_sha, payl
     retrieved = {path: client.blob(current[path][0]) for path in payloads}
     if retrieved != payloads:
         raise ValueError("Live file bytes differ from prepared proposal")
-    result = verify_payloads(retrieved, expected_sha)
+    result = verify_payloads(retrieved, expected_sha, measured_artifact=measured_artifact)
     return dict(status="LIVE_PR_VERIFIED", number=number, head_sha=expected_head, result_sha256=result)
 
 
-def preflight_proposal(base, expected_sha, payloads, *, repo_root=ROOT):
+def preflight_proposal(base, expected_sha, payloads, *, repo_root=ROOT, measured_artifact=False):
     """Run the unchanged main gate on the exact proposal, away from the working tree."""
     if not SHA.fullmatch(base):
         raise ValueError("Invalid local preflight base")
-    verify_payloads(payloads, expected_sha)
+    verify_payloads(payloads, expected_sha, measured_artifact=measured_artifact)
     fixed_paths = {PLAYLIST, AUTH, PARTS + "manifest.json", *LEDGERS.values()}
     if any(path not in fixed_paths and not PART.fullmatch(path) for path in payloads):
         raise ValueError("Unexpected local preflight path")
@@ -320,13 +403,19 @@ def preflight_proposal(base, expected_sha, payloads, *, repo_root=ROOT):
         raise ValueError("Local preflight could not run; refresh the checkout of main. No PR was opened") from exc
 
 
-def publish(client,command,expected_sha,locked,observations,secret,output, *, check_only=False):
+def publish(client,command,expected_sha,locked,observations,secret,output, *, check_only=False, measured_artifact=None):
     base,tree,paths,raw=load_base(client,expected_sha)
-    archives={n:client.blob(paths[p][0]) for n,p in LEDGERS.items() if p in paths}
-    payloads=build_proposal(raw,command,expected_sha,locked,observations,archives,secret,output)
-    if payloads is None:
-        return dict(status="NO_CHANGE")
-    preflight_proposal(base, expected_sha, payloads)
+    if measured_artifact is not None:
+        changed = read_measured_artifact(client, measured_artifact, command, expected_sha)
+        payloads = complete_measured_artifact_payloads(client, paths, raw, changed, expected_sha)
+        verify_measured_delta(raw, payloads)
+        preflight_proposal(base, expected_sha, payloads, measured_artifact=True)
+    else:
+        archives={n:client.blob(paths[p][0]) for n,p in LEDGERS.items() if p in paths}
+        payloads=build_proposal(raw,command,expected_sha,locked,observations,archives,secret,output)
+        if payloads is None:
+            return dict(status="NO_CHANGE")
+        preflight_proposal(base, expected_sha, payloads)
     if check_only:
         return dict(status="LOCAL_PREFLIGHT_PASS", base_sha256=expected_sha,
                     result_sha256=checksum(payloads[PLAYLIST]), published=False)
@@ -355,7 +444,10 @@ def publish(client,command,expected_sha,locked,observations,secret,output, *, ch
         raise ValueError("Main advanced before PR creation")
     pr=client.repo("POST","pulls",dict(title="Owner verified Turkish channel command",head=branch,base="main",
         body="Explicit SHA-bound owner command. Both required CI gates must pass; no direct main write."))
-    report=verify_live(client,pr["number"],head,base,expected_sha,payloads)
+    if measured_artifact is not None:
+        report=verify_live(client,pr["number"],head,base,expected_sha,payloads,measured_artifact=True)
+    else:
+        report=verify_live(client,pr["number"],head,base,expected_sha,payloads)
     report["url"]=pr["html_url"]
     report["status"]="PR_OPEN_LIVE_VERIFIED"
     return report
@@ -364,14 +456,24 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--command-file",type=Path,required=True)
     p.add_argument("--expected-sha256",required=True)
-    p.add_argument("--locked",type=Path,required=True)
-    p.add_argument("--verified-scope",type=Path,required=True)
-    p.add_argument("--output",type=Path,required=True)
+    p.add_argument("--measured-artifact",type=Path,help="Existing local ZIP for the exact approved measured export")
+    p.add_argument("--locked",type=Path)
+    p.add_argument("--verified-scope",type=Path)
+    p.add_argument("--output",type=Path)
     p.add_argument("--check-only", action="store_true", help="Run local production preflight without opening a PR")
     a=p.parse_args()
     secret=os.environ.pop("V2_ARCHIVE_PASSPHRASE","")
-    report=publish(GitHubOwner(),a.command_file.read_text().strip(),a.expected_sha256,a.locked.read_bytes(),
-                   json.loads(a.verified_scope.read_text()),secret,a.output,check_only=a.check_only)
+    if a.measured_artifact is not None:
+        if any(v is not None for v in (a.locked, a.verified_scope, a.output)):
+            p.error("Measured artifact mode does not accept manual transaction inputs")
+        report=publish(GitHubOwner(),a.command_file.read_text().strip(),a.expected_sha256,
+                       None, None, secret, None, check_only=a.check_only,
+                       measured_artifact=a.measured_artifact)
+    else:
+        if any(v is None for v in (a.locked, a.verified_scope, a.output)):
+            p.error("Manual commands require --locked, --verified-scope and --output")
+        report=publish(GitHubOwner(),a.command_file.read_text().strip(),a.expected_sha256,a.locked.read_bytes(),
+                       json.loads(a.verified_scope.read_text()),secret,a.output,check_only=a.check_only)
     print(json.dumps(report,ensure_ascii=False))
 
 if __name__=="__main__":
