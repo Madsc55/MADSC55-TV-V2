@@ -37,5 +37,28 @@ class TestPaket3SwapPlan(unittest.TestCase):
                          {"NOW": 5, "BABYFİRST": 2})
         self.assertFalse(set(positions) & {r["position"] for g in plan["untouched"] for r in g["records"]})
 
+    def test_missing_exact_urls_locked_without_inventory_growth(self):
+        plan = json.loads(PLAN.read_text(encoding="utf-8"))
+        required = {
+            "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv.m3u8",
+            "https://rmtftbjlne.turknet.ercdn.net/bpeytmnqyp/haberturktv/haberturktv_1080p.m3u8",
+            "https://rmtftbjlne.turknet.ercdn.net/bpeytmnqyp/haberturktv/haberturktv.m3u8",
+        }
+        missing = {r["url"] for g in plan["groups"]
+                   for r in g["existing_exact_backup_positions"] if not r["positions"]}
+        self.assertEqual(len(plan["preserve_exact_urls"]), 3)
+        self.assertEqual(set(plan["preserve_exact_urls"]), required)
+        self.assertEqual(missing, required)
+        self.assertNotIn(next(u for u in required if "/atv/" in u) + "#top50",
+                         plan["preserve_exact_urls"])
+        self.assertEqual(plan["expected"]["records"], 18412)
+        self.assertEqual(plan["expected"]["deletions"], 0)
+        self.assertEqual(plan["mode"], "plan_only")
+        self.assertIn("additions zero", plan["application_guard"])
+        self.assertIn("block execution", plan["application_guard"])
+        self.assertIn("byte-for-byte YEDEKLER", plan["application_guard"])
+        self.assertIn("displaced URL remains present", plan["application_guard"])
+
+
 if __name__ == "__main__":
     unittest.main()
