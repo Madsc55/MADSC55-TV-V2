@@ -521,5 +521,10 @@
       ]
     }
   ],
-  "application_guard": "No executor or publication authorized. Exact old URLs including fragments must survive in YEDEKLER. Reconcile all 43 scoped records, keeping backup occurrences intact. Require explicit count-preserving slot assignment and verify full before/after inventory, unchanged protected records, no new duplicate URL occurrences and both gates before any future application; abort on conflict."
+  "application_guard": "No executor or publication authorized. Exact old URLs including fragments must survive in YEDEKLER. Reconcile all 43 scoped records, keeping backup occurrences intact. Require explicit count-preserving slot assignment and verify full before/after inventory, unchanged protected records, no new duplicate URL occurrences and both gates before any future application; abort on conflict. The preserve_exact_urls list is a mandatory byte-for-byte YEDEKLER postcondition, not an instruction to append records. Each missing URL must use an existing same-channel slot with proof that its displaced URL remains present; before/after record count must equal 18412, deletions and additions zero. Until all three slots and the full inventory are verified, block execution. Fragment aliases do not count as exact matches.",
+  "preserve_exact_urls": [
+    "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv.m3u8",
+    "https://rmtftbjlne.turknet.ercdn.net/bpeytmnqyp/haberturktv/haberturktv_1080p.m3u8",
+    "https://rmtftbjlne.turknet.ercdn.net/bpeytmnqyp/haberturktv/haberturktv.m3u8"
+  ]
 }
