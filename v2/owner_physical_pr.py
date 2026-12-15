@@ -158,13 +158,13 @@ def build_proposal(raw,command,expected_sha,locked,observations,archives,secret,
             raise ValueError("Physical write verification failed")
     return payloads
 
-def verify_payloads(payloads,expected_sha):
+def verify_payloads(payloads,expected_sha, *, measured_artifact=False):
     manifest=json.loads(payloads[PARTS+"manifest.json"])
     auth=json.loads(payloads[AUTH])
     result=payloads[PLAYLIST]
     entries=manifest["entries"]
     names=[PARTS+e["file"] for e in entries]
-    if (manifest["source_sha256"]!=expected_sha or auth["base_sha256"]!=expected_sha or
+    if (manifest["source_sha256"]!=(checksum(result) if measured_artifact else expected_sha) or auth["base_sha256"]!=expected_sha or
         auth["result_sha256"]!=checksum(result) or len(names)!=len(set(names)) or
         any(not PART.fullmatch(n) for n in names) or
         set(names)!={p for p in payloads if PART.fullmatch(p)}):
@@ -176,12 +176,68 @@ def verify_payloads(payloads,expected_sha):
         header, records = split_records(data)
         if header or len(records) != entry["records"]:
             raise ValueError("Physical part mismatch")
-        if any(logical(category(record)) != entry["group"] for record in records):
+        actual_groups = list(dict.fromkeys(logical(category(record)) for record in records))
+        expected_groups = entry.get("groups", [entry["group"]]) if measured_artifact else [entry["group"]]
+        if actual_groups != expected_groups:
             raise ValueError("Physical part category mismatch")
     if (bytes.fromhex(manifest["header_hex"])+b"".join(payloads[n] for n in names)!=result or
         len(split_records(result)[1])!=manifest["total_records"]):
         raise ValueError("Physical playlist reconstruction failed")
     return checksum(result)
+
+def complete_measured_artifact_payloads(client, paths, raw, changed_payloads, expected_sha):
+    """Complete an already authenticated metadata export, without writing or publishing.
+
+    The caller must independently verify artifact provenance and OWNER authorization.
+    The existing local production preflight remains mandatory before publication.
+    """
+    if checksum(raw) != expected_sha or len(split_records(raw)[1]) != 18412:
+        raise ValueError("Stale measured artifact base")
+    required = {PLAYLIST, AUTH, PARTS + "manifest.json"}
+    if not required <= set(changed_payloads) or any(
+            p not in required and not PART.fullmatch(p) for p in changed_payloads):
+        raise ValueError("Unexpected measured artifact payload paths")
+    manifest = json.loads(changed_payloads[PARTS + "manifest.json"])
+    auth = json.loads(changed_payloads[AUTH])
+    result = changed_payloads[PLAYLIST]
+    target_sha = checksum(result)
+    if (auth.get("base_sha256") != expected_sha or
+            auth.get("result_sha256") != target_sha or
+            manifest.get("source_sha256") != target_sha or target_sha == expected_sha):
+        raise ValueError("Measured artifact base or target digest mismatch")
+    old_manifest = json.loads(client.blob(paths[PARTS + "manifest.json"][0]))
+    entries = manifest["entries"]
+    old_entries = old_manifest["entries"]
+    names = [PARTS + e["file"] for e in entries]
+    if (old_manifest["source_sha256"] != expected_sha or
+            old_manifest["total_records"] != 18412 or manifest["total_records"] != 18412 or
+            len(names) != 22 or len(set(names)) != 22 or
+            names != [PARTS + e["file"] for e in old_entries] or
+            any(not PART.fullmatch(p) for p in names) or
+            manifest["header_hex"] != old_manifest["header_hex"]):
+        raise ValueError("Measured artifact inventory mismatch")
+    supplied = set(changed_payloads) - required
+    expected_changed = {p for p, old, new in zip(names, old_entries, entries)
+                        if old["sha256"] != new["sha256"]}
+    if supplied != expected_changed or len(supplied) != 13:
+        raise ValueError("Expected 13 changed and 9 unchanged parts")
+    payloads = dict(changed_payloads)
+    original_parts = []
+    for p, old, new in zip(names, old_entries, entries):
+        before = client.blob(paths[p][0])
+        if checksum(before) != old["sha256"]:
+            raise ValueError("Base part digest mismatch")
+        original_parts.append(before)
+        if {k:v for k,v in old.items() if k != "sha256"} != {
+                k:v for k,v in new.items() if k != "sha256"}:
+            raise ValueError("Measured artifact changed part inventory")
+        if p not in supplied:
+            payloads[p] = before
+    if bytes.fromhex(old_manifest["header_hex"]) + b"".join(original_parts) != raw:
+        raise ValueError("Base parts do not reconstruct playlist")
+    verify_payloads(payloads, expected_sha, measured_artifact=True)
+    return payloads
+
 
 def proposed_tree(base, payloads):
     """Retain the base tree except replaced proposal files and obsolete parts."""
