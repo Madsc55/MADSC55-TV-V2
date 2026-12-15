@@ -30,3 +30,14 @@ Bu koruma, kullanıcının **açık ve somut talimatıyla** yapılan değişikli
 Zorunlu işlem sırası: (1) kullanıcı talimatını ve kapsamını kaydet, (2) ana listenin değişiklik öncesi SHA-256 yedeğini al, (3) aynı isimli farklı akışları URL/tvg-id/logo ile ayırt et, (4) yalnız onaylanan değişikliği PR dalında yap, (5) kayıtların, diğer kategorilerin ve URL'lerin korunmasını otomatik test et, (6) GitHub koruma kontrolleri başarılı olursa PR üzerinden birleştir, (7) cihazda oynatma kabulünü ayrıca doğrula. Otomatik keşif bu yetkiyi kullanamaz.
 
 **Teknik durum:** Mevcut güvenlik kapısı yalnız YEDEKLER içi yeniden sıralamaya izin veriyor. Kullanıcı onaylı kategori/kanal düzenlemeleri için dar kapsamlı, denetlenebilir PR onay mekanizması geliştirilip test edilene kadar bu metin tek başına teknik engeli kaldırmaz.
+
+## Dar kapsamlı yayın sağlığı istisnası — 15 Aralık 2026
+
+OWNER Madsc55, yanlış alarm riskini azaltmak ve bozulan yayınları silmeden korumak için GitHub App + A modelini onayladı. Bu politika tek başına teknik yazma izni değildir. İlk aşamada yayıncı kapalıdır; workflow etkinleştirme ayrı incelenmiş PR ve en az 14 günlük dry-run sonrasında açık OWNER onayı gerektirir.
+
+- Salt okunur tarama; geçmiş yalnız doğrulanmış MAIN çalıştırmalarının artifact'larında, 90 gün. Eksik/bozuk geçmiş aday üretmez. En az üç ayrı ardışık gözlem günü aynı kesin hata; OK/UNCERTAIN sıfırlar. 401/403/429/SSL/zaman aşımı kesin hata değildir.
+- Haftada en fazla bir PR, en fazla 10 kayıt; 10 üstünde dur. Favoriler, Favoriler 1/2, yabancı arşiv ve çalışan son alternatif korunur. Geri alma yalnız rapor.
+- Yalnız `command/ibo-auto-*` dalında, mevcut komut motoru ve yetki manifesti ile ⚠️ ÇALIŞMAYANLAR hedefli taşıma önerisi. MAIN'e doğrudan yazma, otomatik merge, bypass, silme, ekleme, URL/kimlik/logo/ad değişikliği yasak. Sıra ve kategori sayaçları doğrulanır; toplam kayıt, 22 parça, EPG/XMLTV korunur.
+- App yalnız bu depoya kurulur; contents/pull requests write ve zorunlu metadata read dışında izin yok. Anahtar secret olarak tutulur; log/rapor/PR içinde bulunmaz. Raporlar host-only, kayıt hash'i, hata günü, alternatif durumu ve geri alma yolu içerir; yurt dışı IP uyarısı zorunlu.
+- MAIN koruması değişmez; App bypass alamaz. Sunucu tarafında MAIN yazma engeli doğrulanmadan yayıncı etkinleştirilemez. OWNER PR'ı inceler ve kendisi merge eder.
+- Günlük tarama önerisi ayrı workflow incelemesinde kesinleştirilir; haftalık değerlendirme cron'u `23 5 * * 1`. Dünya keşfi ve saatlik otomasyon kapalı kalır.
