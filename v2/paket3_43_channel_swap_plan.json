@@ -1,0 +1,525 @@
+{
+  "schema_version": 1,
+  "mode": "plan_only",
+  "base_commit": "dd4ce00e240f33915f2be6e5e73b4123f7334c6a",
+  "playlist_blob": "463cc7cbf284b9aef1f6b90b525343852c495bce",
+  "audit_run": 49224800637,
+  "deferred_artifact": 16780848193,
+  "expected": {
+    "records": 18412,
+    "parts": 22,
+    "foreign_archive": 15872,
+    "quarantine": 139,
+    "deletions": 0,
+    "security_gate_unchanged": true,
+    "epg_xmltv_unchanged": true,
+    "archives_unchanged": true
+  },
+  "scope_records": 43,
+  "groups": [
+    {
+      "channel": "A HABER",
+      "label": "720P HD",
+      "primary_url": "https://trkvz-live.ercdn.net/ahaberhd/ahaberhd.m3u8",
+      "primary_existing_position": 769,
+      "targets": [
+        {
+          "position": 35,
+          "name": "A HABER 1080P FHD",
+          "category": "⭐ FAVORİLER (59)",
+          "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/ahaber/ahaber.m3u8"
+        },
+        {
+          "position": 36,
+          "name": "A HABER 2 1080P FHD",
+          "category": "⭐ FAVORİLER (59)",
+          "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/ahaber/ahaber_1080p.m3u8"
+        },
+        {
+          "position": 83,
+          "name": "A HABER 1080P FHD",
+          "category": "⭐ FAVORİLER 1 (55)",
+          "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/ahaber/ahaber.m3u8"
+        },
+        {
+          "position": 124,
+          "name": "A HABER 2 1080P FHD",
+          "category": "🇹🇷 ULUSAL-HEPSİ (365)",
+          "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/ahaber/ahaber_1080p.m3u8"
+        },
+        {
+          "position": 128,
+          "name": "A HABER 1080P FHD",
+          "category": "🇹🇷 ULUSAL-HEPSİ (365)",
+          "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/ahaber/ahaber.m3u8"
+        },
+        {
+          "position": 486,
+          "name": "A HABER 1 1080P FHD",
+          "category": "📺 HABER (76)",
+          "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/ahaber/ahaber_1080p.m3u8"
+        },
+        {
+          "position": 487,
+          "name": "A HABER 1080P FHD",
+          "category": "📺 HABER (76)",
+          "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/ahaber/ahaber.m3u8"
+        },
+        {
+          "position": 763,
+          "name": "A HABER",
+          "category": "🗂️ YEDEKLER (1224)",
+          "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/ahaber/ahaber.m3u8#all"
+        },
+        {
+          "position": 764,
+          "name": "A HABER",
+          "category": "🗂️ YEDEKLER (1224)",
+          "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/ahaber/ahaber.m3u8#top50"
+        },
+        {
+          "position": 770,
+          "name": "A HABER 2 1080P FHD",
+          "category": "🗂️ YEDEKLER (1224)",
+          "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/ahaber/ahaber_1080p.m3u8"
+        },
+        {
+          "position": 774,
+          "name": "A HABER 1080P FHD",
+          "category": "🗂️ YEDEKLER (1224)",
+          "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/ahaber/ahaber.m3u8"
+        }
+      ],
+      "required_exact_backup_urls": [
+        "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/ahaber/ahaber.m3u8",
+        "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/ahaber/ahaber_1080p.m3u8",
+        "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/ahaber/ahaber.m3u8#all",
+        "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/ahaber/ahaber.m3u8#top50"
+      ],
+      "existing_exact_backup_positions": [
+        {
+          "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/ahaber/ahaber.m3u8",
+          "positions": [
+            774
+          ]
+        },
+        {
+          "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/ahaber/ahaber_1080p.m3u8",
+          "positions": [
+            770
+          ]
+        },
+        {
+          "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/ahaber/ahaber.m3u8#all",
+          "positions": [
+            763
+          ]
+        },
+        {
+          "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/ahaber/ahaber.m3u8#top50",
+          "positions": [
+            764
+          ]
+        }
+      ],
+      "strategy": "retain existing exact backup records; promote selected URL in non-backup targets only; reserve existing same-channel backup slots for missing exact old URLs only if displaced URL remains preserved and no record is deleted; otherwise block application"
+    },
+    {
+      "channel": "A SPOR",
+      "label": "1080P FHD",
+      "primary_url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor_1080p.m3u8",
+      "primary_existing_position": 805,
+      "targets": [
+        {
+          "position": 45,
+          "name": "A SPOR 1080P FHD",
+          "category": "⭐ FAVORİLER (59)",
+          "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor.m3u8"
+        },
+        {
+          "position": 94,
+          "name": "A SPOR 1080P FHD",
+          "category": "⭐ FAVORİLER 1 (55)",
+          "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor.m3u8"
+        },
+        {
+          "position": 142,
+          "name": "A SPOR 1080P FHD",
+          "category": "🇹🇷 ULUSAL-HEPSİ (365)",
+          "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor.m3u8"
+        },
+        {
+          "position": 564,
+          "name": "A SPOR 1080P FHD",
+          "category": "⚽️ SPOR (21)",
+          "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor.m3u8"
+        },
+        {
+          "position": 801,
+          "name": "A SPOR",
+          "category": "🗂️ YEDEKLER (1224)",
+          "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor.m3u8#all"
+        },
+        {
+          "position": 802,
+          "name": "A SPOR",
+          "category": "🗂️ YEDEKLER (1224)",
+          "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor.m3u8#top50"
+        },
+        {
+          "position": 807,
+          "name": "A SPOR 1080P FHD",
+          "category": "🗂️ YEDEKLER (1224)",
+          "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor.m3u8"
+        }
+      ],
+      "required_exact_backup_urls": [
+        "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor.m3u8",
+        "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor.m3u8#all",
+        "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor.m3u8#top50"
+      ],
+      "existing_exact_backup_positions": [
+        {
+          "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor.m3u8",
+          "positions": [
+            807
+          ]
+        },
+        {
+          "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor.m3u8#all",
+          "positions": [
+            801
+          ]
+        },
+        {
+          "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor.m3u8#top50",
+          "positions": [
+            802
+          ]
+        }
+      ],
+      "strategy": "retain existing exact backup records; promote selected URL in non-backup targets only; reserve existing same-channel backup slots for missing exact old URLs only if displaced URL remains preserved and no record is deleted; otherwise block application"
+    },
+    {
+      "channel": "ATV",
+      "label": "1080P FHD",
+      "primary_url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv_1080p.m3u8",
+      "primary_existing_position": 143,
+      "targets": [
+        {
+          "position": 5,
+          "name": "ATV 1080P FHD",
+          "category": "⭐ FAVORİLER (59)",
+          "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv.m3u8"
+        },
+        {
+          "position": 64,
+          "name": "ATV 1080P FHD",
+          "category": "⭐ FAVORİLER 1 (55)",
+          "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv.m3u8"
+        },
+        {
+          "position": 151,
+          "name": "ATV 1080P FHD",
+          "category": "🇹🇷 ULUSAL-HEPSİ (365)",
+          "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv.m3u8"
+        },
+        {
+          "position": 152,
+          "name": "ATV 1080P FHD",
+          "category": "🇹🇷 ULUSAL-HEPSİ (365)",
+          "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv.m3u8"
+        },
+        {
+          "position": 820,
+          "name": "ATV",
+          "category": "🗂️ YEDEKLER (1224)",
+          "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv.m3u8#top50"
+        }
+      ],
+      "required_exact_backup_urls": [
+        "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv.m3u8",
+        "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv.m3u8#top50"
+      ],
+      "existing_exact_backup_positions": [
+        {
+          "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv.m3u8",
+          "positions": []
+        },
+        {
+          "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv.m3u8#top50",
+          "positions": [
+            820
+          ]
+        }
+      ],
+      "strategy": "retain existing exact backup records; promote selected URL in non-backup targets only; reserve existing same-channel backup slots for missing exact old URLs only if displaced URL remains preserved and no record is deleted; otherwise block application"
+    },
+    {
+      "channel": "HABERTÜRK",
+      "label": "1080P FHD",
+      "primary_url": "https://ciner.daioncdn.net/haberturktv/haberturktv_1080p.m3u8?sid=8b65nnyxpdwm&app=c98ab0b0-50cc-495b-bb37-778e91f5ff5b&ce=2",
+      "primary_existing_position": 1148,
+      "targets": [
+        {
+          "position": 31,
+          "name": "HABERTÜRK 2 1080P FHD",
+          "category": "⭐ FAVORİLER (59)",
+          "url": "https://rmtftbjlne.turknet.ercdn.net/bpeytmnqyp/haberturktv/haberturktv_1080p.m3u8"
+        },
+        {
+          "position": 230,
+          "name": "HABERTÜRK 2 1080P FHD",
+          "category": "🇹🇷 ULUSAL-HEPSİ (365)",
+          "url": "https://rmtftbjlne.turknet.ercdn.net/bpeytmnqyp/haberturktv/haberturktv_1080p.m3u8"
+        },
+        {
+          "position": 233,
+          "name": "HABERTÜRK 4 1080P FHD",
+          "category": "🇹🇷 ULUSAL-HEPSİ (365)",
+          "url": "https://rmtftbjlne.turknet.ercdn.net/bpeytmnqyp/haberturktv/haberturktv.m3u8"
+        },
+        {
+          "position": 505,
+          "name": "HABERTÜRK 1 1080P FHD",
+          "category": "📺 HABER (76)",
+          "url": "https://rmtftbjlne.turknet.ercdn.net/bpeytmnqyp/haberturktv/haberturktv_1080p.m3u8"
+        },
+        {
+          "position": 508,
+          "name": "HABERTÜRK 4 1080P FHD",
+          "category": "📺 HABER (76)",
+          "url": "https://rmtftbjlne.turknet.ercdn.net/bpeytmnqyp/haberturktv/haberturktv.m3u8"
+        },
+        {
+          "position": 532,
+          "name": "HABERTÜRK 2 1080P FHD",
+          "category": "📺 HABER (76)",
+          "url": "https://rmtftbjlne.turknet.ercdn.net/bpeytmnqyp/haberturktv/haberturktv_1080p.m3u8"
+        }
+      ],
+      "required_exact_backup_urls": [
+        "https://rmtftbjlne.turknet.ercdn.net/bpeytmnqyp/haberturktv/haberturktv_1080p.m3u8",
+        "https://rmtftbjlne.turknet.ercdn.net/bpeytmnqyp/haberturktv/haberturktv.m3u8"
+      ],
+      "existing_exact_backup_positions": [
+        {
+          "url": "https://rmtftbjlne.turknet.ercdn.net/bpeytmnqyp/haberturktv/haberturktv_1080p.m3u8",
+          "positions": []
+        },
+        {
+          "url": "https://rmtftbjlne.turknet.ercdn.net/bpeytmnqyp/haberturktv/haberturktv.m3u8",
+          "positions": []
+        }
+      ],
+      "strategy": "retain existing exact backup records; promote selected URL in non-backup targets only; reserve existing same-channel backup slots for missing exact old URLs only if displaced URL remains preserved and no record is deleted; otherwise block application"
+    },
+    {
+      "channel": "TJK TV",
+      "label": "1080P FHD",
+      "primary_url": "https://tjktv.ercdn.net/tjktv.m3u8",
+      "primary_existing_position": 1716,
+      "targets": [
+        {
+          "position": 390,
+          "name": "TJK TV 2 1080P FHD",
+          "category": "🇹🇷 ULUSAL-HEPSİ (365)",
+          "url": "https://tjktv-live.tjk.org/tjktv_1080p.m3u8"
+        },
+        {
+          "position": 392,
+          "name": "TJK TV 1080P FHD",
+          "category": "🇹🇷 ULUSAL-HEPSİ (365)",
+          "url": "https://tjktv-live.tjk.org/tjktv.m3u8"
+        },
+        {
+          "position": 572,
+          "name": "TJK TV 2 1080P FHD",
+          "category": "⚽️ SPOR (21)",
+          "url": "https://tjktv-live.tjk.org/tjktv_1080p.m3u8"
+        },
+        {
+          "position": 573,
+          "name": "TJK TV 2 1080P FHD",
+          "category": "⚽️ SPOR (21)",
+          "url": "https://tjktv-live.tjk.org/tjktv_1080p.m3u8"
+        },
+        {
+          "position": 575,
+          "name": "TJK TV 1080P FHD",
+          "category": "⚽️ SPOR (21)",
+          "url": "https://tjktv-live.tjk.org/tjktv.m3u8"
+        },
+        {
+          "position": 1715,
+          "name": "TJK TV 2 1080P FHD",
+          "category": "🗂️ YEDEKLER (1224)",
+          "url": "https://tjktv-live.tjk.org/tjktv_1080p.m3u8"
+        },
+        {
+          "position": 1718,
+          "name": "TJK TV 1080P FHD",
+          "category": "🗂️ YEDEKLER (1224)",
+          "url": "https://tjktv-live.tjk.org/tjktv.m3u8"
+        },
+        {
+          "position": 1719,
+          "name": "TJK TV [GEO-BLOCKED]",
+          "category": "🗂️ YEDEKLER (1224)",
+          "url": "http://tjktv.ercdn.net/tjktv.m3u8"
+        },
+        {
+          "position": 1720,
+          "name": "TJK TV [GEO-BLOCKED]",
+          "category": "🗂️ YEDEKLER (1224)",
+          "url": "http://tjktv-live.tjk.org/tjktv.m3u8"
+        },
+        {
+          "position": 1721,
+          "name": "TJK TV [TEKNIK TEST - KANAL KIMLIGI DOGRULANMADI]",
+          "category": "🗂️ YEDEKLER (1224)",
+          "url": "https://tjktv-live.tjk.org/tjktv.m3u8#all"
+        }
+      ],
+      "required_exact_backup_urls": [
+        "https://tjktv-live.tjk.org/tjktv_1080p.m3u8",
+        "https://tjktv-live.tjk.org/tjktv.m3u8",
+        "http://tjktv.ercdn.net/tjktv.m3u8",
+        "http://tjktv-live.tjk.org/tjktv.m3u8",
+        "https://tjktv-live.tjk.org/tjktv.m3u8#all"
+      ],
+      "existing_exact_backup_positions": [
+        {
+          "url": "https://tjktv-live.tjk.org/tjktv_1080p.m3u8",
+          "positions": [
+            1715
+          ]
+        },
+        {
+          "url": "https://tjktv-live.tjk.org/tjktv.m3u8",
+          "positions": [
+            1718
+          ]
+        },
+        {
+          "url": "http://tjktv.ercdn.net/tjktv.m3u8",
+          "positions": [
+            1719
+          ]
+        },
+        {
+          "url": "http://tjktv-live.tjk.org/tjktv.m3u8",
+          "positions": [
+            1720
+          ]
+        },
+        {
+          "url": "https://tjktv-live.tjk.org/tjktv.m3u8#all",
+          "positions": [
+            1721
+          ]
+        }
+      ],
+      "strategy": "retain existing exact backup records; promote selected URL in non-backup targets only; reserve existing same-channel backup slots for missing exact old URLs only if displaced URL remains preserved and no record is deleted; otherwise block application"
+    },
+    {
+      "channel": "TV8.5",
+      "label": "1080P FHD",
+      "primary_url": "https://rkhubpaomb.turknet.ercdn.net/fwjkgpasof/tv8bucuk/tv8bucuk.m3u8",
+      "primary_existing_position": 1875,
+      "targets": [
+        {
+          "position": 13,
+          "name": "TV8.5 2 1080P FHD",
+          "category": "⭐ FAVORİLER (59)",
+          "url": "https://rkhubpaomb.turknet.ercdn.net/fwjkgpasof/tv8bucuk/tv8bucuk_1080p.m3u8"
+        },
+        {
+          "position": 425,
+          "name": "TV8.5 2 1080P FHD",
+          "category": "🇹🇷 ULUSAL-HEPSİ (365)",
+          "url": "https://rkhubpaomb.turknet.ercdn.net/fwjkgpasof/tv8bucuk/tv8bucuk_1080p.m3u8"
+        },
+        {
+          "position": 426,
+          "name": "TV8.5 2 1080P FHD",
+          "category": "🇹🇷 ULUSAL-HEPSİ (365)",
+          "url": "https://rkhubpaomb.turknet.ercdn.net/fwjkgpasof/tv8bucuk/tv8bucuk_1080p.m3u8"
+        },
+        {
+          "position": 1872,
+          "name": "TV8.5 2 1080P FHD",
+          "category": "🗂️ YEDEKLER (1224)",
+          "url": "https://rkhubpaomb.turknet.ercdn.net/fwjkgpasof/tv8bucuk/tv8bucuk_1080p.m3u8"
+        }
+      ],
+      "required_exact_backup_urls": [
+        "https://rkhubpaomb.turknet.ercdn.net/fwjkgpasof/tv8bucuk/tv8bucuk_1080p.m3u8"
+      ],
+      "existing_exact_backup_positions": [
+        {
+          "url": "https://rkhubpaomb.turknet.ercdn.net/fwjkgpasof/tv8bucuk/tv8bucuk_1080p.m3u8",
+          "positions": [
+            1872
+          ]
+        }
+      ],
+      "strategy": "retain existing exact backup records; promote selected URL in non-backup targets only; reserve existing same-channel backup slots for missing exact old URLs only if displaced URL remains preserved and no record is deleted; otherwise block application"
+    }
+  ],
+  "untouched": [
+    {
+      "channel": "NOW",
+      "records": [
+        {
+          "position": 8,
+          "name": "NOW 2 720P HD",
+          "category": "⭐ FAVORİLER (59)",
+          "url": "https://uycyyuuzyh.turknet.ercdn.net/nphindgytw/nowtv/nowtv.m3u8"
+        },
+        {
+          "position": 319,
+          "name": "NOW 2 720P HD",
+          "category": "🇹🇷 ULUSAL-HEPSİ (365)",
+          "url": "https://uycyyuuzyh.turknet.ercdn.net/nphindgytw/nowtv/nowtv.m3u8"
+        },
+        {
+          "position": 1421,
+          "name": "NOW",
+          "category": "🗂️ YEDEKLER (1224)",
+          "url": "https://uycyyuuzyh.turknet.ercdn.net/nphindgytw/nowtv/nowtv_720p.m3u8"
+        },
+        {
+          "position": 1422,
+          "name": "NOW",
+          "category": "🗂️ YEDEKLER (1224)",
+          "url": "https://uycyyuuzyh.turknet.ercdn.net/nphindgytw/nowtv/nowtv.m3u8#all"
+        },
+        {
+          "position": 1426,
+          "name": "NOW 2 720P HD",
+          "category": "🗂️ YEDEKLER (1224)",
+          "url": "https://uycyyuuzyh.turknet.ercdn.net/nphindgytw/nowtv/nowtv.m3u8"
+        }
+      ]
+    },
+    {
+      "channel": "BABYFİRST",
+      "records": [
+        {
+          "position": 155,
+          "name": "BABYFİRST 360P",
+          "category": "🇹🇷 ULUSAL-HEPSİ (365)",
+          "url": "https://cdn.fast.jwp.services/v1/channel/1_jB6940Ei_TvhvIHDL/manifest.m3u8"
+        },
+        {
+          "position": 591,
+          "name": "BABYFİRST 360P",
+          "category": "🧸 ÇOCUK (20)",
+          "url": "https://cdn.fast.jwp.services/v1/channel/1_jB6940Ei_TvhvIHDL/manifest.m3u8"
+        }
+      ]
+    }
+  ],
+  "application_guard": "No executor or publication authorized. Exact old URLs including fragments must survive in YEDEKLER. Reconcile all 43 scoped records, keeping backup occurrences intact. Require explicit count-preserving slot assignment and verify full before/after inventory, unchanged protected records, no new duplicate URL occurrences and both gates before any future application; abort on conflict."
+}
