@@ -15867,5 +15867,114 @@
     "archives_modified": false,
     "other_ledgers_modified": false,
     "production_accepted": false
+  },
+  "pr_1397_1408_reconciliation_20261215": {
+    "as_of": "2026-12-15",
+    "main_sha": "ad726b306cd883b4bfcd266b68d4805d2e593e8e",
+    "scope": "PR 1397–1408 merged; bounded offline implementation and plans, not full production acceptance",
+    "merged_prs": [
+      {
+        "pr": 1397,
+        "head": "9f201996e44cd40e820e7fda06595eb8e5ef4cbd",
+        "merge": "ffbb3b00d82371e72d30268a52bde01954c6de7d",
+        "title": "Fix exact occurrence selection in OWNER metadata batches"
+      },
+      {
+        "pr": 1398,
+        "head": "5662bda9a81f124418d23146bd050a793a27d166",
+        "merge": "3e07acb7fd4a316482a9ffcb23a969d875617ccb",
+        "title": "Connect OWNER range and category order to physical queue"
+      },
+      {
+        "pr": 1399,
+        "head": "817734db5190606cc40bbf199d4b167261eceb3e",
+        "merge": "0b181b7140e5b1db13cd44df83a351944d40d82e",
+        "title": "Complete measured metadata artifact payload validation"
+      },
+      {
+        "pr": 1400,
+        "head": "88ecbc77801306dee16b6b8d9ecdc22ea36d98c2",
+        "merge": "87c420f2e6689e0bd7c4cb8d2e58a4b0b76cd210",
+        "title": "Connect pinned measured metadata artifact to OWNER publisher"
+      },
+      {
+        "pr": 1401,
+        "head": "aa563efa28c3194a3633304847c29bc7a77cb8c4",
+        "merge": "a3402a1590749edc0d3b002c352de17edc66e6ff",
+        "title": "Add read-only identity and shared logo guard"
+      },
+      {
+        "pr": 1402,
+        "head": "04853db26273f6d8ba48346369500507f615fc80",
+        "merge": "a8fbef9e8d9d75dc055f262ae348cc8a18825a49",
+        "title": "Add Paket 3 stream triage and preserve working alternatives"
+      },
+      {
+        "pr": 1403,
+        "head": "d0ba596b6a0a88a01b68631d98d6c967537ca332",
+        "merge": "dd4ce00e240f33915f2be6e5e73b4123f7334c6a",
+        "title": "Paket 4: diagnostic provider resilience and historical dedup"
+      },
+      {
+        "pr": 1404,
+        "head": "ed65e79faa730745cefa7f39307e6a06749a504f",
+        "merge": "fdbdb071fb0d31f154b5d9303b9ca906b9b72a8d",
+        "title": "Paket 3: 43 channel lossless swap plan"
+      },
+      {
+        "pr": 1405,
+        "head": "6edf3cd293ed054a5be7a57711c3790ebeb4b97c",
+        "merge": "da786830822d617685b5fdfde0999809d48a6367",
+        "title": "Paket 3: lock three exact missing backup URLs"
+      },
+      {
+        "pr": 1406,
+        "head": "029d5e77f0664ba1569287141114f9fceeb7549d",
+        "merge": "62e299ccde2b2280e5ed39c519230269fa5964b6",
+        "title": "Paket 3: quarantine 58-record re-verification plan"
+      },
+      {
+        "pr": 1407,
+        "head": "014c3d0c80041f6b104e5a954d0a07ba9df2c8a7",
+        "merge": "6726c2cc3e22309f7e53566acac6c91907b126f8",
+        "title": "Paket 4: archive exclusion and common discovery acceptance contract"
+      },
+      {
+        "pr": 1408,
+        "head": "ef316571f3caf440ae536f74ebf175e0fcff5101",
+        "merge": "ad726b306cd883b4bfcd266b68d4805d2e593e8e",
+        "title": "Paket 4: unified offline discovery gate wiring"
+      }
+    ],
+    "pr_1408_checks": {
+      "offline_ci": 49541546028,
+      "production_security_gate": 49541546080,
+      "package_a": 49541546177,
+      "conclusion": "success"
+    },
+    "inventory": {
+      "records": 18412,
+      "parts": 22,
+      "foreign_archive": 15872,
+      "quarantine": 139,
+      "deletions": 0,
+      "additions": 0
+    },
+    "pending": {
+      "owner_local": "Artifact 16780848193: 441 metadata records, 13 changed + 9 unchanged parts; pinned local OWNER preflight and physical PR/readback pending; no application.",
+      "logo_identity": "697 missing logo occurrences; independently verify publisher/logo identity and unique IBO IDs; physical application and device readback pending.",
+      "quality": "43-record swap plan (6 channels): reserve existing slots for 3 exact missing ATV/HABERTURK URLs, preserve displaced URLs and count; 58 quarantine records (43 URLs, 29 name keys) need fresh two-sample AV and identity review; remaining 81 records need authorized source research. Name match is not live proof.",
+      "archive_keys": "Authenticated DELETED_BROKEN, DEDUP, private vault/current decision ledger and independent external restore inputs/keys pending; 28844-row historical receipt is not current runtime acceptance.",
+      "providers": "Gitea, GitLab Pages, NotABug, SourceHut, Forgejo and Searxng approved instances, GitLab Snippets authorized API; actual access and full source coverage pending.",
+      "discovery": "Unified offline gate present; production entrypoint wiring and real evidence acceptance pending. MPTS program identity/AV and authorized YouTube relay runtime/device acceptance pending. No live discovery or hourly automation without explicit authorization.",
+      "device": "IBO #693 visibility/count/cache, unique favorite identities, actual import/playback and 1000/2000/2500 packages pending."
+    },
+    "playlist_modified": false,
+    "security_gate_modified": false,
+    "archives_modified": false,
+    "epg_xmltv_modified": false,
+    "discovery_enabled": false,
+    "scheduler_enabled": false,
+    "production_accepted": false
   }
 }
