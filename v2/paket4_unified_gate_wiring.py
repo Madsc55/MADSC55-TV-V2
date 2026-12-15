@@ -1,0 +1,88 @@
+"""Offline common discovery entrance, for supplied snapshots only.
+
+No provider callback, network fetch, scheduler, file write or publication.
+Existing production entrypoints are intentionally not enabled by this module.
+"""
+from v2 import paket4_discovery_resilience as resilience
+from v2.paket4_archive_exclusion_contract import LOCKS, review_pool, exclusion_contract
+from v2.mpts_program_evidence import archive_indexes
+from v2.discover import parse_inventory
+from v2.shared_url_identity import url_hashes, normalized_url
+
+def unified_gate(sources, snapshots, provider_status, raw, backup_raw, *,
+                 deleted, dedup, secret, checkpoint, decisions, observations,
+                 receipt, decision_sha256, evidence, locks):
+    """Authenticate inputs and route local snapshots through both existing gates.
+
+    Evidence is an independently reviewed mapping keyed by (source, normalized
+    URL, program number); it is not inferred from catalogue metadata.
+    """
+    sources = resilience.validate_sources(sources)
+    ids = {s["id"] for s in sources}
+    if set(snapshots) != ids or any(v is not None and not isinstance(v, str)
+                                    for v in snapshots.values()):
+        raise ValueError("Complete offline snapshot inventory required")
+    if locks != LOCKS:
+        raise ValueError("Protected inventory mismatch")
+    if not isinstance(raw, bytes) or not isinstance(backup_raw, bytes):
+        raise ValueError("Both inventories required")
+    _, main_rows = parse_inventory(raw.decode("utf-8-sig"))
+    _, backup_rows = parse_inventory(backup_raw.decode("utf-8-sig"))
+    def hashes(rows):
+        return set().union(*(url_hashes(r["url"]) for r in rows))
+    historical, rejects, summary = resilience.historical_index(
+        checkpoint, decisions, observations, secret, receipt=receipt,
+        decision_sha256=decision_sha256)
+    if summary["historical_rows"] != resilience.HISTORICAL_ROWS:
+        raise ValueError("Incomplete authenticated history")
+    deleted_whole, deleted_programs = archive_indexes(deleted, dedup, secret)
+    # The reader returns the combined authenticated archive index. Both
+    # ledgers are mandatory; preserve legacy whole-URL blocks as well.
+    legacy = resilience.authenticated_blocks(deleted, dedup, secret)
+    indexes = dict(main=hashes(main_rows), backup=hashes(backup_rows),
+                   deleted=set(deleted_whole) | set(legacy), dedup=set(deleted_whole),
+                   rejected=set(rejects), historical=set(historical))
+    proof = dict(receipt, authenticated=True)
+    exclusion_contract(indexes, deleted_programs, proof, locks)
+    def adapter(sid):
+        def read(_):
+            value = snapshots[sid]
+            if value is None:
+                raise OSError("Offline snapshot unavailable")
+            return value
+        return read
+    result = resilience.diagnostic_pool(
+        sources, {sid: adapter(sid) for sid in ids}, provider_status,
+        raw, backup_raw, deleted=deleted, dedup=dedup, secret=secret,
+        checkpoint=checkpoint, decisions=decisions, observations=observations,
+        receipt=receipt, decision_sha256=decision_sha256)
+    if result["historical_rows"] != resilience.HISTORICAL_ROWS:
+        raise ValueError("Diagnostic history mismatch")
+    eligible = {r["source"] for r in result["source_audit"]
+                if r["status"] == "PARSED_NOT_PLAYBACK_VERIFIED"}
+    candidates = []
+    # Ordinary candidates must survive the existing common pool first.
+    for row in result["candidates"]:
+        key = (row["source"], normalized_url(row["url"]), None)
+        extra = evidence.get(key, {})
+        if extra.get("kind", "direct") == "direct":
+            candidates.append(dict(extra, kind="direct", url=row["url"]))
+    # The legacy pool intentionally drops MPTS claims. Recover only explicit
+    # program selectors from successfully parsed local catalogues, and bind
+    # evidence to that exact source and program. Relay evidence is likewise
+    # bound to an observed publisher page, not an arbitrary supplied URL.
+    for sid in sorted(eligible):
+        _, rows = parse_inventory(snapshots[sid])
+        for row in rows:
+            identity = normalized_url(row["url"])
+            number = row.get("program_number")
+            extra = evidence.get((sid, identity, number), {})
+            if number is not None and extra.get("kind") == "mpts":
+                candidates.append(dict(extra, kind="mpts", url=row["url"], program_number=number))
+            elif number is None and extra.get("kind") == "youtube_relay":
+                candidates.append(dict(extra, kind="youtube_relay", publisher_page=row["url"]))
+    verdict = review_pool(candidates, indexes, deleted_programs, proof, locks)
+    return dict(verdict, source_audit=result["source_audit"],
+                provider_audit=result["provider_audit"],
+                previously_seen_url_sha256=result["previously_seen_url_sha256"],
+                status="DIAGNOSTIC_ONLY")
