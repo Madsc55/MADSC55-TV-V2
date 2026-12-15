@@ -2467,3 +2467,23 @@ Kaynak: `v2/tasks/state.json` → `pr_1379_1392_reconciliation_20261214`, #1393 
 Güncel fiziksel envanter (#1388): 18.412 kayıt, 22 parça, 15.872 yabancı arşiv, 139 ⚠️ ÇALIŞMAYANLAR. Eski 0/139 notu geçersizdir. Playlist SHA-256 `361e816c21f7c301b33671f3655296ddd01a865ad69f3441c1153fed28ad8525`, manifest SHA-256 `12015535c74bf0db1ff64f33cd6cbdc16be3e1ed799823c77fe0116cc5e37ac7`.
 
 63–89 üretim kabulü: **0/27**; genel sistem yüzdesi değildir. #49224800637 canlı kalite taramasına müdahale edilmedi; sonuçlar uygulanmadı. Playlist, yabancı arşiv, EPG/XMLTV, arşivler ve diğer görev defterleri bu commit ile değişmez. DEVAM_NOTU PR kendi CI/merge kabulü ayrıca doğrulanacaktır.
+
+## 2026-12-15 — PR #1397–#1408 MAIN mutabakatı
+
+MAIN `ad726b306cd883b4bfcd266b68d4805d2e593e8e`; #1408 Offline CI `49541546028`, Production Security Gate `49541546080`, Package A `49541546177`: PASS. Önceki görev kayıtları ve numaraları korunur; bu blok üretim kabulü değildir.
+
+- #1397–#1400: OWNER kesin kayıt seçimi, sıra/kategori ve 441 metadata artifact doğrulama/yayın altyapısı; gerçek yerel uygulama bekler.
+- #1401: salt okunur logo/kimlik ve benzersiz İBO kimliği önerileri; fiziksel kabul yok.
+- #1402, #1404–#1406: yayın triyajı, 43 kayıt/6 kanal değişim planı, üç birebir eksik URL kilidi, 58 karantina kaydı/43 URL/29 kanal adı önceliği; 81 kayıt ayrı bekler.
+- #1403, #1407–#1408: sağlayıcı hata toleransı, 28.844 tarihsel kayıt, arşiv dışlama, MPTS ve yetkili YouTube ortak çevrimdışı doğrulama kapısı; üretim girişinin etkin entegrasyonu ve gerçek kabul açık.
+
+**Bekleyenler:**
+- Artifact 16780848193: 441 metadata records, 13 changed + 9 unchanged parts; pinned local OWNER preflight and physical PR/readback pending; no application.
+- 697 missing logo occurrences; independently verify publisher/logo identity and unique IBO IDs; physical application and device readback pending.
+- 43-record swap plan (6 channels): reserve existing slots for 3 exact missing ATV/HABERTURK URLs, preserve displaced URLs and count; 58 quarantine records (43 URLs, 29 name keys) need fresh two-sample AV and identity review; remaining 81 records need authorized source research. Name match is not live proof.
+- Authenticated DELETED_BROKEN, DEDUP, private vault/current decision ledger and independent external restore inputs/keys pending; 28844-row historical receipt is not current runtime acceptance.
+- Gitea, GitLab Pages, NotABug, SourceHut, Forgejo and Searxng approved instances, GitLab Snippets authorized API; actual access and full source coverage pending.
+- Unified offline gate present; production entrypoint wiring and real evidence acceptance pending. MPTS program identity/AV and authorized YouTube relay runtime/device acceptance pending. No live discovery or hourly automation without explicit authorization.
+- IBO #693 visibility/count/cache, unique favorite identities, actual import/playback and 1000/2000/2500 packages pending.
+
+18.412 kayıt, 22 parça, 15.872 yabancı arşiv, 139 ⚠️ ÇALIŞMAYANLAR; Security Gate ve EPG/XMLTV korunur. Sıfır silme/ekleme. Keşif ve saatlik otomasyon kapalı. Bu defter güncellemesi fiziksel işlem yetkisi vermez.
