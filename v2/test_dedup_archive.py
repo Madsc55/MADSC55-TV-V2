@@ -46,6 +46,43 @@ class DedupTests(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 prepare_archive(raw,ev,path,secret)
 
+    def test_single_category_favorites_and_archives_are_never_auto_proposed(self):
+        for group in ("⭐ FAVORİLER (2)", "FAVORİLER 1 (2)", "FAVORİLER 2 (2)",
+                      "⚠️ ÇALIŞMAYANLAR (2)", "ANA ARŞİV (2)", "TÜRK ARŞİVİ (2)"):
+            with self.subTest(group=group):
+                url="https://example.invalid/safe"
+                row=('#EXTINF:-1 group-title="'+group+'",Fixture TV\n'+url+'\n').encode()
+                raw=b"#EXTM3U\n"+row+row
+                report=analyze(raw,[proof(raw,url)])
+                self.assertEqual(report["archive_proposals"],[])
+                self.assertEqual(report["yedekler_proposals"],[])
+                unique=b"#EXTM3U\n"+row
+                dead=dict(playlist_sha256=sha(unique),url_sha256=sha(url.encode()),
+                    classification="CONFIRMED_UNAVAILABLE",red_eligible=True,historical_playable=False,
+                    rounds=[{"started":i*180,"finished":i*180+60,
+                             "evidence":[{"status":"ORIGINAL_HTTP_410","video":False,"audio":False}]} for i in range(3)])
+                self.assertEqual(analyze(unique,[dead])["archive_proposals"],[])
+
+    def test_same_url_different_metadata_requires_manual_review(self):
+        raw=fixture()
+        first,second,third=raw.split(b"#EXTINF:")[1:]
+        second=second.replace(b"TRT.tr",b"regional").replace(b",TRT",b",Other")
+        raw=b"#EXTM3U\n"+b"".join(b"#EXTINF:"+r for r in (first,second,third))
+        report=analyze(raw,[proof(raw,"https://example.com/a"),proof(raw,"https://example.com/b")])
+        self.assertEqual(report["archive_proposals"],[])
+        self.assertEqual(report["yedekler_proposals"],[])
+
+    def test_owner_registry_normalized_url_and_comma_title(self):
+        from v2.owner_cleanup_guard import protected_positions
+        canonical="https://example.invalid/channel"
+        one=b'#EXTINF:-1 group-title="Test",Name, Extra\nhttps://EXAMPLE.invalid:443/channel#hint\n'
+        two=b'#EXTINF:-1 group-title="Test",Name, Extra\nhttps://example.invalid/channel\n'
+        self.assertEqual(protected_positions([one,one],dict(version=1,names=[],
+            url_sha256=[sha(canonical.encode())])),{1,2})
+        self.assertEqual(protected_positions([two,two],dict(version=1,names=["Name, Extra"],
+            url_sha256=[])),{1,2})
+        self.assertEqual(protected_positions([one,two],dict(version=1,names=[],url_sha256=[])),{1,2})
+
     def test_stale_evidence_rejected(self):
         with self.assertRaises(ValueError):
             analyze(fixture(),[proof(b"other","https://example.com/a")])

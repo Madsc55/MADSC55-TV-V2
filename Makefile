@@ -27,6 +27,7 @@ test:
 	PYTHONPATH=v2:. $(PYTHON) -m unittest -v v2.test_stream_health_phase_one v2.test_stream_health_monitor v2.test_stream_health_runner v2.test_stream_health_history_store v2.test_stream_health_job
 	PYTHONPATH=v2:. $(PYTHON) -m unittest -v v2.test_paket4_discovery_resilience
 	PYTHONPATH=v2:. $(PYTHON) -m unittest discover -s tests -p 'test_paket4_*.py' -v
+	PYTHONPATH=v2:. $(PYTHON) -m unittest discover -s tests -p test_owner_acceptance.py -v
 	PYTHONPATH=v2:. $(PYTHON) -m unittest discover -s tests -p test_approved_logo_matcher.py -v
 	$(PYTHON) v2/test_playlist_invariants.py
 	$(PYTHON) -m py_compile v2/discovery_34_live_contract.py v2/federated_m3u_source_discovery.py v2/discovery_provider_requests.py
