@@ -24,7 +24,7 @@ test:
 	PYTHONPATH=v2:. $(PYTHON) -m unittest -v v2.test_full_playlist_url_audit
 	PYTHONPATH=v2:. $(PYTHON) -m unittest -v v2.test_full_playlist_av_decode
 	PYTHONPATH=v2:. $(PYTHON) -m unittest -v v2.test_stream_quality_decision v2.test_package2_evidence v2.test_import_fresh_decisions v2.test_stage1_metadata_refresh v2.test_stage2_unified_runner
-	PYTHONPATH=v2:. $(PYTHON) -m unittest -v v2.test_stream_health_phase_one
+	PYTHONPATH=v2:. $(PYTHON) -m unittest -v v2.test_stream_health_phase_one v2.test_stream_health_monitor v2.test_stream_health_runner v2.test_stream_health_history_store v2.test_stream_health_job
 	PYTHONPATH=v2:. $(PYTHON) -m unittest discover -s tests -p test_approved_logo_matcher.py -v
 	$(PYTHON) v2/test_playlist_invariants.py
 	$(PYTHON) -m py_compile v2/discovery_34_live_contract.py v2/federated_m3u_source_discovery.py v2/discovery_provider_requests.py
