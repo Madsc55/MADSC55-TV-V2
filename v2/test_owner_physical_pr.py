@@ -516,3 +516,62 @@ class OwnerCLIReadbackTests(unittest.TestCase):
             })
             client.repo.assert_not_called()
             client.put_blob.assert_not_called()
+
+
+class MeasuredQuarantineProtectionTests(unittest.TestCase):
+    """Regression: the pinned production inventory uses a count-suffixed title."""
+
+    def proposal(self, label="⚠️ ÇALIŞMAYANLAR (139)", quarantine_count=139, changed_group=None):
+        def row(group, name="Original"):
+            return (f'#EXTINF:-1 group-title="{group}",{name}\n'
+                    'https://example.invalid/stream\n').encode()
+
+        active = [row("HABER (2401)")] * (18412 - 15872 - quarantine_count)
+        foreign = [row("YABANCI ARŞİV (15872)")] * 15872
+        quarantine = [row(label)] * quarantine_count
+        records = active + quarantine + foreign
+        edited = list(records)
+        for i in range(441):
+            edited[i] = records[i].replace(b",Original\n", b",Updated\n")
+        if changed_group:
+            # Keep the delta count exactly 441 so rejection must be due to
+            # protected-record mutation, not a changed-record total mismatch.
+            edited[440] = records[440]
+            index = len(active) if changed_group == "quarantine" else len(active) + len(quarantine)
+            edited[index] = records[index].replace(b",Original\n", b",Updated\n")
+        receipt = {"operation": "owner_commands", "owner_override": True,
+                   "command": {"commands": [{"action": "update_channel_meta",
+                                             "metadata": {"name": "Updated"}}] * 441}}
+        return (b"#EXTM3U\n" + b"".join(records),
+                {PLAYLIST: b"#EXTM3U\n" + b"".join(edited),
+                 AUTH: json.dumps(receipt).encode()})
+
+    def test_count_suffixed_quarantine_accepts_unchanged_records(self):
+        from v2.owner_physical_pr import verify_measured_delta
+        verify_measured_delta(*self.proposal())
+
+    def test_bare_quarantine_label_remains_protected(self):
+        from v2.owner_physical_pr import verify_measured_delta
+        verify_measured_delta(*self.proposal(label="⚠️ ÇALIŞMAYANLAR"))
+        with self.assertRaisesRegex(ValueError, "Protected measured record changed"):
+            verify_measured_delta(*self.proposal(label="⚠️ ÇALIŞMAYANLAR", changed_group="quarantine"))
+
+    def test_count_suffixed_quarantine_mutation_is_rejected(self):
+        from v2.owner_physical_pr import verify_measured_delta
+        with self.assertRaisesRegex(ValueError, "Protected measured record changed"):
+            verify_measured_delta(*self.proposal(changed_group="quarantine"))
+
+    def test_foreign_mutation_still_rejected(self):
+        from v2.owner_physical_pr import verify_measured_delta
+        with self.assertRaisesRegex(ValueError, "Protected measured record changed"):
+            verify_measured_delta(*self.proposal(changed_group="foreign"))
+
+    def test_actual_count_not_label_controls_inventory(self):
+        from v2.owner_physical_pr import verify_measured_delta
+        with self.assertRaisesRegex(ValueError, "Measured artifact OWNER scope mismatch"):
+            verify_measured_delta(*self.proposal(quarantine_count=138))
+
+    def test_similar_category_cannot_satisfy_quarantine_inventory(self):
+        from v2.owner_physical_pr import verify_measured_delta
+        with self.assertRaisesRegex(ValueError, "Measured artifact OWNER scope mismatch"):
+            verify_measured_delta(*self.proposal(label="⚠️ ÇALIŞMAYANLAR YEDEK (139)"))
