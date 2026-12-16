@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import unicodedata
 from urllib.parse import urlsplit
 
 from v2.channel_command_engine import key, record_url
@@ -41,7 +42,46 @@ def approved_entries(data):
     return doc["records"]
 
 
-def blank_logo_record(record, entry):
+# Strip only explicit trailing quality/backup labels. Channel numbers,
+# Turkish diacritics, punctuation and broadcast/status qualifiers stay intact.
+SUFFIX = re.compile(
+    r"\s+(?:\((?:FULL\s+HD|FHD|QHD|UHD|4K|HD|SD|[0-9]{3,4}P)\)"
+    r"|FULL\s+HD|FHD|QHD|UHD|4K|HD|SD|[0-9]{3,4}P"
+    r"|YEDEK|YENİ|YENI|ADAY|BACKUP|\(BACKUP\))$", re.IGNORECASE)
+
+
+def logo_name(name):
+    value = unicodedata.normalize("NFC", name)
+    value = " ".join(value.translate(str.maketrans({"i": "İ", "ı": "I"})).upper().split())
+    while True:
+        trimmed = SUFFIX.sub("", value).strip()
+        if trimmed == value:
+            return value
+        value = trimmed
+
+
+def match_approved_logo(record, entries):
+    """Exact record first; fallback never extends approval to another URL."""
+    exact = entries.get(checksum(record))
+    if exact is not None:
+        return exact
+    head = record.split(b"\n", 1)[0].rstrip(b"\r")
+    fields = EXTINF.fullmatch(head)
+    if not fields or not HEADER.fullmatch(b"#EXTINF:" + fields[1]):
+        return None
+    name = logo_name(fields[2].decode("utf-8").strip())
+    url = record_url(record)
+    if not name or not valid_stream_url(url):
+        return None
+    matches = [e for e in entries.values() if logo_name(e["name"]) == name]
+    # Conflicting approved logos or publishers never become a name-based choice.
+    if len({(e["logo_url"], e["logo_sha256"], e["publisher_page"]) for e in matches}) != 1:
+        return None
+    same_url = [e for e in matches if checksum(url.encode()) == e["url_sha256"]]
+    return same_url[0] if same_url else None
+
+
+def blank_logo_record(record, entry, *, fallback=False):
     group = category(record)
     if not (active_metadata_group(group) or key(group) == key("YEDEKLER")) or excluded_record(record):
         raise ValueError("Channel outside logo scope")
@@ -56,7 +96,8 @@ def blank_logo_record(record, entry):
     if not fields or not HEADER.fullmatch(b"#EXTINF:" + fields[1]):
         raise ValueError("Malformed logo record")
     meta, name = fields.groups()
-    if name.decode("utf-8").strip() != entry["name"]:
+    display = name.decode("utf-8").strip()
+    if (logo_name(display) != logo_name(entry["name"]) if fallback else display != entry["name"]):
         raise ValueError("Display name mismatch")
     attrs = list(ATTRIBUTE.finditer(meta))
     names = [m[1].lower() for m in attrs]
@@ -84,10 +125,10 @@ def validate_logo_fill(original, candidate, spec, entries):
         if before == after:
             continue
         digest = checksum(before)
-        entry = entries.get(digest)
+        entry = match_approved_logo(before, entries)
         if len(selected) == LIMIT or not entry or multiplicity[digest] != 1:
             return False
-        if after != blank_logo_record(before, entry):
+        if after != blank_logo_record(before, entry, fallback=digest not in entries):
             return False
         selected.append(entry["name"])
     return bool(selected) and spec.get("channels") == selected
