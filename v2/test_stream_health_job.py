@@ -21,6 +21,26 @@ class JobTests(unittest.TestCase):
             j.source_from_env(ENV,Path("."),command=lambda args,**kw:SHA if args[1]=="rev-parse" else " M file")
     def test_missing_storage_never_configuration_default(self):
         self.assertIsNone(j.configured_store({}))
+    def test_local_storage_preflight_read_only_and_held(self):
+        from unittest.mock import Mock
+        store=Mock()
+        with patch.object(j,"configured_store",return_value=store) as configure:
+            j.storage_preflight({})
+            configure.assert_called_once_with({})
+            store.read.assert_called_once()
+            store.append.assert_not_called()
+        for env in ({"GITHUB_ACTIONS":"true"},{"STREAM_HEALTH_DRY_RUN_ENABLED":"true"}):
+            with patch.object(j,"configured_store") as configure:
+                with self.assertRaises(ValueError):
+                    j.storage_preflight(env)
+                configure.assert_not_called()
+        with patch.object(j,"configured_store",return_value=None):
+            with self.assertRaises(ValueError):
+                j.storage_preflight({})
+        with patch.object(j,"configured_store",return_value=store):
+            store.read.side_effect=ValueError("Not authorized")
+            with self.assertRaises(ValueError):
+                j.storage_preflight({})
     def test_output_exclusive_outside_checkout(self):
         with tempfile.TemporaryDirectory() as dir:
             base=Path(dir); root=base/"repo"; root.mkdir()

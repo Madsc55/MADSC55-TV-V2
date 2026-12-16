@@ -56,6 +56,43 @@ class DurableHistoryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"create rejected"):
             store.append(daily(),SOURCE)
         self.assertEqual(len(client.items),1)
+    def test_scoped_missing_key_with_403(self):
+        class RestrictedS3(FakeS3):
+            def get_object(self, **kw):
+                if kw["Key"] not in self.items:
+                    raise S3Error("AccessDenied")
+                return super().get_object(**kw)
+            def list_objects_v2(self, **kw):
+                self.list_request = kw
+                return {"IsTruncated":False,"KeyCount":0}
+        client=RestrictedS3()
+        store=self.store(client)
+        self.assertIsNone(store.read(MONDAY))
+        self.assertEqual(client.list_request, {"Bucket":"health-bucket",
+                         "Prefix":h.PREFIX+"/"+MONDAY+".json","MaxKeys":1})
+        store.append(daily(), SOURCE)
+        self.assertEqual(h.durable_progress(store,MONDAY)["consecutive_complete_durable_days"],1)
+        self.assertFalse(h.weekly_review(store,MONDAY)["trusted_history"])
+    def test_403_is_never_assumed_missing(self):
+        class RestrictedS3(FakeS3):
+            def get_object(self, **kw):
+                raise S3Error("403")
+            def list_objects_v2(self, **kw):
+                if isinstance(self.result, Exception):
+                    raise self.result
+                return self.result
+        client=RestrictedS3()
+        store=self.store(client)
+        for result in (S3Error("AccessDenied"), {}, {"IsTruncated":True,"KeyCount":0},
+                       {"IsTruncated":False,"KeyCount":1,"Contents":[{"Key":h.PREFIX+"/"+MONDAY+".json"}]},
+                       {"IsTruncated":False,"KeyCount":0,"Contents":[{"Key":"unexpected"}]},
+                       {"IsTruncated":False,"KeyCount":0,"Contents":None}):
+            client.result=result
+            with self.assertRaisesRegex(ValueError,"read failed"):
+                store.read(MONDAY)
+        client.result={"IsTruncated":False,"KeyCount":0}
+        with self.assertRaisesRegex(ValueError,"read failed"):
+            store.read(MONDAY,version="v1")
     def test_not_main_and_wrong_key_rejected(self):
         with self.assertRaises(ValueError):
             h.seal(daily(),dict(SOURCE,ref="refs/heads/dev"),KEY)

@@ -1,6 +1,6 @@
 """Immutable daily diagnostic receipts on a dedicated, versioned S3 bucket.
 
-No delete/overwrite/list operation. Each day is a separate signed object; no
+No delete/overwrite or general listing operation. Each day is a separate signed object; no
 expiry or pruning in this module. The 14-day evaluation window is not a storage
 retention policy. The S3 credentials and HMAC key belong only to the archival
 job, never to the network probe job. No candidate publication implemented.
@@ -172,6 +172,23 @@ class DailyStore:
         policy.day(date)
         return PREFIX+"/"+date+".json"
 
+    def _confirmed_absent(self, date):
+        """A missing key can return 403 without unrestricted ListBucket.
+        Only an exact daily-key prefix query with a one-result bound may
+        prove absence. An existing key, partial result or any error blocks.
+        """
+        try:
+            result = self.client.list_objects_v2(
+                Bucket=self.bucket, Prefix=self.object_key(date), MaxKeys=1)
+        except Exception:
+            return False
+        return (isinstance(result, dict)
+                and result.get("IsTruncated") is False
+                and type(result.get("KeyCount")) is int
+                and result["KeyCount"] == 0
+                and result.get("Contents", []) == []
+                and result.get("CommonPrefixes", []) == [])
+
     def read(self,date,*,version=None):
         kwargs={"Bucket":self.bucket,"Key":self.object_key(date)}
         if version is not None:
@@ -179,8 +196,11 @@ class DailyStore:
         try:
             response=self.client.get_object(**kwargs)
         except Exception as exc:
-            if version is None and error_code(exc) in {"NoSuchKey","404"}:
-                return None
+            if version is None:
+                if error_code(exc) in {"NoSuchKey","404"}:
+                    return None
+                if error_code(exc) in {"AccessDenied","403"} and self._confirmed_absent(date):
+                    return None
             raise ValueError("Durable history read failed") from None
         body=response["Body"]
         try:
