@@ -1,0 +1,95 @@
+name: Stream health diagnostic (read-only dry-run)
+on:
+  schedule:
+    - cron: '23 5 * * *'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: stream-health-dry-run-main
+  cancel-in-progress: false
+jobs:
+  observe:
+    if: github.repository == 'Madsc55/MADSC55-TV-V2' && github.ref == 'refs/heads/main' && github.event_name == 'schedule' && github.run_attempt == 1 && vars.STREAM_HEALTH_DRY_RUN_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install existing bounded decoder
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install -r v2/requirements-production-runtime.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: v2-497-existing-audit-preview
+          run-id: 44842556117
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/package7-locked
+      - name: Collect diagnostic stream observations without mutation
+        env:
+          STREAM_HEALTH_DRY_RUN_ENABLED: ${{ vars.STREAM_HEALTH_DRY_RUN_ENABLED }}
+          DELETED_BROKEN_ARCHIVE_B64: ${{ secrets.DELETED_BROKEN_ARCHIVE_B64 }}
+          DEDUP_ARCHIVE_B64: ${{ secrets.DEDUP_ARCHIVE_B64 }}
+          V2_ARCHIVE_PASSPHRASE: ${{ secrets.V2_ARCHIVE_PASSPHRASE }}
+          DELETED_BROKEN_ARCHIVE_SHA256: ${{ secrets.DELETED_BROKEN_ARCHIVE_SHA256 }}
+          DEDUP_ARCHIVE_SHA256: ${{ secrets.DEDUP_ARCHIVE_SHA256 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          PYTHONPATH=v2:. python -m v2.stream_health_job probe
+      - name: Verify repository unchanged
+        if: always()
+        run: git diff --exit-code && git diff --cached --exit-code && test -z "$(git status --porcelain --untracked-files=no)"
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: stream-health-daily
+          path: ${{ runner.temp }}/stream-health-daily/daily.json
+          retention-days: 90
+          if-no-files-found: error
+  archive-diagnostic:
+    if: github.repository == 'Madsc55/MADSC55-TV-V2' && github.ref == 'refs/heads/main' && github.event_name == 'schedule' && github.run_attempt == 1 && vars.STREAM_HEALTH_DRY_RUN_ENABLED == 'true'
+    needs: observe
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r v2/requirements-production-runtime.txt 'boto3>=1.36,<2'
+      - uses: actions/download-artifact@v4
+        with:
+          name: stream-health-daily
+          path: ${{ runner.temp }}/stream-health-daily
+      - name: Verify durable storage and evaluate Monday report only
+        env:
+          STREAM_HEALTH_DRY_RUN_ENABLED: ${{ vars.STREAM_HEALTH_DRY_RUN_ENABLED }}
+          STREAM_HEALTH_S3_BUCKET: ${{ vars.STREAM_HEALTH_S3_BUCKET }}
+          STREAM_HEALTH_S3_REGION: ${{ vars.STREAM_HEALTH_S3_REGION }}
+          STREAM_HEALTH_S3_ACCESS_KEY: ${{ secrets.STREAM_HEALTH_S3_ACCESS_KEY }}
+          STREAM_HEALTH_S3_SECRET_KEY: ${{ secrets.STREAM_HEALTH_S3_SECRET_KEY }}
+          STREAM_HEALTH_HISTORY_KEY: ${{ secrets.STREAM_HEALTH_HISTORY_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          PYTHONPATH=v2:. python -m v2.stream_health_job archive
+      - name: Verify repository unchanged
+        if: always()
+        run: git diff --exit-code && git diff --cached --exit-code && test -z "$(git status --porcelain --untracked-files=no)"
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: stream-health-storage-and-review
+          path: ${{ runner.temp }}/stream-health-result/storage-and-review.json
+          retention-days: 90
+          if-no-files-found: error

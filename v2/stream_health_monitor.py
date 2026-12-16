@@ -73,6 +73,9 @@ def classify_manifest(body, *, manifest_expected, complete):
     # A header or valid manifest alone is never evidence of decoded A/V.
     lines = stripped.splitlines()
     if not any(line.strip() and not line.lstrip().startswith(b"#") for line in lines[1:]):
+        # LL-HLS and alternative playlists may carry media URIs in tags.
+        if any(b"URI=" in line.upper() for line in lines[1:]):
+            return outcome(UNCERTAIN, "unsupported")
         return outcome(DEAD, "empty_manifest")
     return outcome(UNCERTAIN, "incomplete_sample")
 
@@ -85,7 +88,7 @@ def aggregate(observations):
     items = [validate_observation(item) for item in observations]
     if not items:
         return outcome(UNCERTAIN, "incomplete_sample")
-    if any(item["status"] == OK for item in items):
+    if all(item["status"] == OK for item in items):
         return outcome(OK, "decoded_av")
     if all(item == items[0] and item["status"] == DEAD for item in items):
         return items[0]
@@ -148,7 +151,7 @@ def category_key(value):
     return re.sub(r"\s*\([0-9]+\)\s*$", "", re.sub(r"^[^A-Z0-9]+", "", fold)).strip()
 
 def safe_label(value):
-    if not isinstance(value, str) or not value.strip() or len(value) > 160 or any(ord(c) < 32 for c in value) or re.search(r"://|www\.|[\w.-]+/[^\s]", value, re.I):
+    if not isinstance(value, str) or not value.strip() or len(value) > 160 or any(ord(c) < 32 for c in value) or re.search(r"://|www\.|[\w.-]+/[^\s]", re.sub(r"\b(?:24/7|7/24)\b", "", value), re.I):
         raise ValueError("Unsafe report label")
     return value
 

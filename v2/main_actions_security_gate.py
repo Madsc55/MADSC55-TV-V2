@@ -58,8 +58,11 @@ def mapping(v):
     return v if isinstance(v,dict) else {}
 
 def audit_one(filename,source):
-    # Phase 1: reserved health workflows remain denied until separately reviewed.
-    if filename in {"stream-health-monitor.yml", "stream-health-move-pr.yml"}:
+    # Only the exact held, read-only daily observation and Monday report workflow
+    # is admitted. No general cron exception and no move/publisher workflow.
+    if filename == "stream-health-monitor.yml":
+        return [] if hashlib.sha256(source.encode("utf-8")).hexdigest() == "3760829fb5b75516ebf5632403c4665fa39197a16555fec7d7624319b911f3c0" else ["STREAM_HEALTH_WORKFLOW_NOT_ACTIVATED"]
+    if filename in {"stream-health-move-pr.yml", "stream-health-move.yml"}:
         return ["STREAM_HEALTH_WORKFLOW_NOT_ACTIVATED"]
     if filename == "paket-b-audit-bridge.yml":
         # Exact reviewed OWNER-only dispatch metadata export; no repository publication.
@@ -1148,7 +1151,7 @@ def audit(root=ROOT):
     root=Path(root)
     folder=root/".github/workflows"
     found={p.name for p in folder.iterdir() if p.is_file() and p.suffix in (".yml",".yaml")}
-    expected=ORIGINAL_FILES|{PASS1,GATE,OFFLINE,HISTORICAL_AUDIT,HEALTH_REPORT,OFFLINE_CI,PARTS_BUILD,"full_autonomous_pipeline.yml","autonomous_discovery_readonly.yml","v2-stage6-grouped-acceptance.yml","ibo-authorized-500.yml","v2-offline-import-15.yml","run_move_685.yml","owner-turkic-prefix-live.yml","sort-turkic-top.yml","gitlab-manual-source-acceptance.yml","v2-setup-22-live-acceptance.yml","v2-active-target-tv-audit.yml","v2-existing-turkish-repair-plan.yml","v2-controlled-turkish-repair.yml","package-a-source-receipts.yml","v2-priority79-main-audit.yml","package8-live-discovery.yml","paket-b-audit-bridge.yml"}
+    expected=ORIGINAL_FILES|{PASS1,GATE,OFFLINE,HISTORICAL_AUDIT,HEALTH_REPORT,OFFLINE_CI,PARTS_BUILD,"full_autonomous_pipeline.yml","autonomous_discovery_readonly.yml","v2-stage6-grouped-acceptance.yml","ibo-authorized-500.yml","v2-offline-import-15.yml","run_move_685.yml","owner-turkic-prefix-live.yml","sort-turkic-top.yml","gitlab-manual-source-acceptance.yml","v2-setup-22-live-acceptance.yml","v2-active-target-tv-audit.yml","v2-existing-turkish-repair-plan.yml","v2-controlled-turkish-repair.yml","package-a-source-receipts.yml","v2-priority79-main-audit.yml","package8-live-discovery.yml","paket-b-audit-bridge.yml","stream-health-monitor.yml"}
     errors={}
     if found!=expected:
         errors["WORKFLOW_INVENTORY"]={"missing":sorted(expected-found),
@@ -1717,7 +1720,7 @@ def audit(root=ROOT):
              else "MAIN_WORKFLOW_FILE_LOCK_FAIL",
             "checked_workflows":len(found),
             "suspended_writers":len(WRITER_SUSPENDED),
-            "scheduled_triggers":0 if not errors else None,
+            "scheduled_triggers":1 if not errors else None,
             "unexpected_writes":0 if not errors else None,
             "server_side_branch_protection_verified":False,
             "main_playlist_modified":False,

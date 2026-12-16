@@ -26,6 +26,19 @@ def report(rows, doc=None, trusted=True):
                             expected_history_sha256=m.digest(raw), trusted_history=trusted)
 
 class HealthPolicyTests(unittest.TestCase):
+    def test_mixed_ok_and_dead_is_not_restore_evidence(self):
+        samples = [m.outcome(m.OK,"decoded_av"),m.outcome(m.DEAD,"http_404")]
+        self.assertEqual(m.aggregate(samples)["status"],m.UNCERTAIN)
+
+    def test_uri_tag_manifest_is_not_empty(self):
+        body=b'#EXTM3U\n#EXT-X-PART:DURATION=0.3,URI="part.ts"\n'
+        self.assertEqual(m.classify_manifest(body,manifest_expected=True,complete=True)["status"],m.UNCERTAIN)
+
+    def test_channel_24_7_label_is_not_url_path(self):
+        self.assertEqual(m.safe_label("TV [NOT 24/7]"),"TV [NOT 24/7]")
+        with self.assertRaises(ValueError):
+            m.safe_label("TV https://example.com/24/7")
+
     def test_only_exact_http_errors(self):
         for status in (404, 410):
             self.assertEqual(m.classify_http(status)["status"], m.DEAD)
