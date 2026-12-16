@@ -236,16 +236,34 @@ class CommonEngineTests(unittest.TestCase):
 
 
 
-    def test_no_scheduled_github_workflow(self):
+    def test_no_unapproved_scheduled_github_workflow(self):
         import yaml
+        from v2.main_actions_security_gate import audit_one
         workflows=Path(__file__).resolve().parents[1]/".github/workflows"
+        scheduled=[]
         for path in sorted(workflows.iterdir()):
             if path.suffix not in {".yml",".yaml"}:
                 continue
-            doc=yaml.safe_load(path.read_text())
+            text=path.read_text(encoding="utf-8")
+            doc=yaml.safe_load(text)
             triggers=doc.get("on",doc.get(True,{}))
             events=triggers if isinstance(triggers,(dict,list)) else [triggers]
-            self.assertNotIn("schedule",events,path.name)
+            if path.name!="stream-health-monitor.yml":
+                self.assertNotIn("schedule",events,path.name)
+                continue
+            # The OWNER-approved exception is exact and held. No general
+            # discovery/publishing schedule, no push/PR/dispatch trigger.
+            scheduled.append(path.name)
+            self.assertEqual(audit_one(path.name,text),[])
+            self.assertEqual(triggers,{"schedule":[{"cron":"23 5 * * *"}]})
+            self.assertEqual(doc["permissions"],{"contents":"read","actions":"read"})
+            self.assertEqual(set(doc["jobs"]),{"observe","archive-diagnostic"})
+            for job in doc["jobs"].values():
+                self.assertIn("vars.STREAM_HEALTH_DRY_RUN_ENABLED == 'true'",job["if"])
+                self.assertIn("github.event_name == 'schedule'",job["if"])
+                self.assertIn("github.ref == 'refs/heads/main'",job["if"])
+            self.assertNotIn("pull_request_target",text)
+        self.assertEqual(scheduled,["stream-health-monitor.yml"])
 
 
 
