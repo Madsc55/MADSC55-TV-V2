@@ -1,3 +1,6 @@
+import base64
+import hashlib
+import json
 import unittest
 from unittest.mock import patch
 from v2.paket4_unified_gate_wiring import unified_gate
@@ -5,6 +8,8 @@ from v2.paket4_archive_exclusion_contract import LOCKS
 from v2.paket4_discovery_resilience import OPTIONAL
 from v2.shared_url_identity import url_hashes
 from v2.mpts_program_evidence import program_key
+from v2.secure_archive import encrypt
+from v2.dedup_archive import SCHEMA
 
 def inventory(*rows):
     return "#EXTM3U\n" + "".join(
@@ -25,12 +30,14 @@ class TestUnifiedGate(unittest.TestCase):
         sources = [dict(id="good", scope="TR"), dict(id="failed", scope="TR")]
         sources += [dict(id=p, connector=p, scope="TR") for p in sorted(OPTIONAL)]
         snapshots = dict.fromkeys(OPTIONAL)
-        snapshots.update(good=inventory((fresh,None),(old,None),(mux,1),(page,None)),
+        snapshots.update(good=inventory((fresh,None),(old,None),(mux,1),(mux,2),(page,None)),
                          failed=None)
         evidence = {
             ("good",fresh,None): common,
             ("good",mux,1): dict(common, kind="mpts", program_identity_verified=True,
                 isolated_program_av_verified=True, program_evidence_key=program_key(mux,1)),
+            ("good",mux,2): dict(common, kind="mpts", program_identity_verified=True,
+                isolated_program_av_verified=True, program_evidence_key=program_key(mux,2)),
             ("good",page,None): dict(common, kind="youtube_relay", url=relay,
                 official_publisher_verified=True, relay_authorized=True,
                 platform_terms_compliant=True, live_metadata_verified=True,
@@ -39,21 +46,28 @@ class TestUnifiedGate(unittest.TestCase):
         raw = inventory(("https://example.invalid/main",None)).encode()
         backup = inventory(("https://example.invalid/backup",None)).encode()
         receipt = dict(restored_rows=28844, checkpoint_rows=28844)
-        kwargs = dict(deleted=b"d", dedup=b"u", secret="fixture",
+        # Exercise both real authenticated archive readers with a scoped
+        # program record; only historical restoration remains a fixture.
+        secret = "local-regression-fixture-only"
+        record = inventory((mux,1)).encode().split(b"\n",1)[1]
+        entry = dict(record_b64=base64.b64encode(record).decode(),
+            record_sha256=hashlib.sha256(record).hexdigest(),
+            url_sha256=hashlib.sha256(mux.encode()).hexdigest(),
+            program_key=program_key(mux,1),scope="PROGRAM",reason="OWNER_DELETED")
+        deleted = encrypt(json.dumps(dict(schema=1,entries={"one":entry})).encode(),secret)
+        dedup = encrypt(json.dumps(dict(schema=SCHEMA,entries={})).encode(),secret)
+        kwargs = dict(deleted=deleted, dedup=dedup, secret=secret,
             checkpoint=b"c", decisions=b"r", observations=b"o", receipt=receipt,
             decision_sha256="fixture", evidence=evidence, locks=LOCKS.copy())
         with patch("v2.paket4_discovery_resilience.validate_sources", return_value=sources), \
              patch("v2.paket4_discovery_resilience.historical_index",
                    return_value=(set(url_hashes(old)),set(),{"historical_rows":28844})), \
-             patch("v2.paket4_discovery_resilience.authenticated_blocks", return_value=set()), \
-             patch("v2.paket4_unified_gate_wiring.archive_indexes",
-                   return_value=(set(),{program_key(mux,1)})), \
              patch("v2.paket4_discovery_resilience.candidate_pool",
                    return_value=([dict(source="good",url=fresh),
                                   dict(source="good",url=old)],[])):
             result = unified_gate(sources,snapshots,dict.fromkeys(OPTIONAL,"BLOCKED"),
                                   raw,backup,**kwargs)
-            self.assertEqual(result["outcomes"].count("DIAGNOSTIC_REVIEW_ONLY"),2)
+            self.assertEqual(result["outcomes"].count("DIAGNOSTIC_REVIEW_ONLY"),3)
             self.assertIn("EXCLUDED_PROGRAM",result["outcomes"])
             self.assertEqual(len(result["previously_seen_url_sha256"]),1)
             self.assertEqual(sum(r["status"]=="FETCH_FAILED" for r in result["source_audit"]),1)

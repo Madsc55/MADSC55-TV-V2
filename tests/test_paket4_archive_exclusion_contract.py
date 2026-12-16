@@ -58,6 +58,23 @@ class TestArchiveExclusionContract(unittest.TestCase):
         self.indexes["deleted"].update(url_hashes(url))
         self.assertEqual(self.review([row(1), row(2)]), ["EXCLUDED", "EXCLUDED"])
 
+    def test_program_specific_legacy_block_never_escapes_into_sibling(self):
+        url = "https://example.com/mux"
+        def program(n):
+            return dict(self.common, kind="mpts", url=url, program_number=n,
+                program_identity_verified=True, isolated_program_av_verified=True,
+                program_evidence_key=program_key(url,n))
+        candidates = [program(1), program(2), dict(self.common,kind="direct",url=url)]
+        result = review_pool(candidates,self.indexes,{program_key(url,1)},
+            self.receipt,LOCKS,unscoped_archive_blocks=set(url_hashes(url)))
+        self.assertEqual(result["outcomes"],
+            ["EXCLUDED_PROGRAM","DIAGNOSTIC_REVIEW_ONLY","EXCLUDED"])
+        self.assertFalse(result["publication_allowed"])
+        self.indexes["dedup"].update(url_hashes(url))
+        self.assertEqual(review_pool(candidates,self.indexes,{program_key(url,1)},
+            self.receipt,LOCKS,unscoped_archive_blocks=set(url_hashes(url)))["outcomes"],
+            ["EXCLUDED","EXCLUDED","EXCLUDED"])
+
     def test_youtube_relay_requires_authorization_and_excludes_both_urls(self):
         row = dict(self.common, kind="youtube_relay", url="https://example.com/relay",
             publisher_page="https://www.youtube.com/watch?v=abcdefghijk",
@@ -66,6 +83,13 @@ class TestArchiveExclusionContract(unittest.TestCase):
             relay_av_verified=True, stable_relay_endpoint_verified=True,
             access_controls_respected=True)
         self.assertEqual(self.review([row]), ["DIAGNOSTIC_REVIEW_ONLY"])
+        second = dict(row,publisher_page="https://www.youtube.com/watch?v=zyxwvutsrqp",
+                      url=row["url"]+"#different")
+        direct = dict(self.common,kind="direct",url=row["url"])
+        self.assertEqual(self.review([row,second,direct]),
+            ["DIAGNOSTIC_REVIEW_ONLY","DUPLICATE_CANDIDATE","DUPLICATE_CANDIDATE"])
+        self.assertEqual(self.review([direct,row]),
+            ["DIAGNOSTIC_REVIEW_ONLY","DUPLICATE_CANDIDATE"])
         for flag in ("official_publisher_verified", "relay_authorized",
                      "platform_terms_compliant", "live_metadata_verified",
                      "relay_av_verified", "stable_relay_endpoint_verified",
