@@ -298,11 +298,14 @@ def verify_measured_delta(raw, payloads):
         group = logical(category(before))
         if "YABANCI" in group.upper():
             protected["foreign"] += 1
-        if group == "⚠️ ÇALIŞMAYANLAR":
+        # The canonical playlist stores the display count in group-title.
+        # Keep the exact quarantine label protected, with or without that suffix.
+        is_quarantine = re.fullmatch(r"⚠️ ÇALIŞMAYANLAR(?: \([0-9]+\))?", group) is not None
+        if is_quarantine:
             protected["quarantine"] += 1
         if before == after:
             continue
-        if "YABANCI" in group.upper() or group == "⚠️ ÇALIŞMAYANLAR":
+        if "YABANCI" in group.upper() or is_quarantine:
             raise ValueError("Protected measured record changed")
         old_attrs, old_name, old_findings = record_fields(before)
         new_attrs, new_name, new_findings = record_fields(after)
