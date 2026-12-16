@@ -25,7 +25,7 @@ test:
 	PYTHONPATH=v2:. $(PYTHON) -m unittest -v v2.test_full_playlist_av_decode
 	PYTHONPATH=v2:. $(PYTHON) -m unittest -v v2.test_stream_quality_decision v2.test_package2_evidence v2.test_import_fresh_decisions v2.test_stage1_metadata_refresh v2.test_stage2_unified_runner
 	PYTHONPATH=v2:. $(PYTHON) -m unittest -v v2.test_stream_health_phase_one v2.test_stream_health_monitor v2.test_stream_health_runner v2.test_stream_health_history_store v2.test_stream_health_job
-	PYTHONPATH=v2:. $(PYTHON) -m unittest -v v2.test_paket4_discovery_resilience
+	PYTHONPATH=v2:. $(PYTHON) -m unittest -v v2.test_paket4_discovery_resilience v2.test_decision_memory_migrator
 	PYTHONPATH=v2:. $(PYTHON) -m unittest discover -s tests -p 'test_paket4_*.py' -v
 	PYTHONPATH=v2:. $(PYTHON) -m unittest discover -s tests -p test_owner_acceptance.py -v
 	PYTHONPATH=v2:. $(PYTHON) -m unittest discover -s tests -p test_approved_logo_matcher.py -v

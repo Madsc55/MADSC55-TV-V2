@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 from v2.secure_archive import decrypt, encrypt, atomic_write, _read_regular_bounded, MAX_INPUT
 from v2.package3_common_engine import decode_decisions, unique_checkpoint_keys
-from v2.shared_url_identity import url_hashes
+from v2.shared_url_identity import normalized_url, url_hashes
 from v2.scan_checkpoint import SCHEMA, MAX_ROWS, _valid_result
 from v2.stage3_identity_recovery import url_sha256
 import math
@@ -46,10 +46,13 @@ def migrate(checkpoint, decisions, observations, secret, *, receipt, decision_sh
         raise ValueError("Existing explicit decision ledger required")
     updated = dict(existing)
     seen = set()
+    alias_groups = {}
     positive = 0
     for row in doc["rows"]:
+        if not isinstance(row, dict) or not isinstance(row.get("url"), str):
+            raise ValueError("Invalid historical row")
         url = row["url"]
-        if (url in seen or url_sha256(url) != row["url_sha256"]
+        if (url in seen or url_sha256(url) != row.get("url_sha256")
                 or not _valid_result(row.get("result")) or "result" not in row
                 or not isinstance(row.get("diagnostics"), dict)
                 or type(row.get("checked_at")) not in (int,float)
@@ -59,15 +62,23 @@ def migrate(checkpoint, decisions, observations, secret, *, receipt, decision_sh
             raise ValueError("Invalid historical row")
         seen.add(url)
         positive += row["result"] is not None
-        aliases = url_hashes(url)
-        if not aliases:
+        identity = normalized_url(url)
+        if identity is None:
             # Preserve the original observation; don't fabricate normalized identity.
             continue
-        if row["url_sha256"] in existing or aliases.intersection(existing):
-            updated.update({h:"REJECT" for h in aliases})
-            updated[row["url_sha256"]] = "REJECT"
+        aliases = alias_groups.setdefault(identity, set())
+        aliases.update(url_hashes(url))
+        aliases.add(row["url_sha256"])
     if positive != receipt["prior_positive_rows_preserved"]:
         raise ValueError("Historical positive row count mismatch")
+    # Resolve each exact normalized identity as one group, independent of
+    # row order. An explicit rejection of ANY observed spelling covers the
+    # normalized key and every observed spelling of that same URL. Path and
+    # query variants remain independent; failure/positive observations alone
+    # never seed a rejection.
+    for aliases in alias_groups.values():
+        if aliases.intersection(existing):
+            updated.update({h:"REJECT" for h in aliases})
     payload = canonical({"schema":"MADSC55-COMMON-DECISIONS-1","decisions":updated})
     # Deterministic plaintext; encryption deliberately uses random nonce and salt.
     encrypted = encrypt(payload, secret)
