@@ -9,6 +9,8 @@ KEY=b"x"*32
 SOURCE=dict(repository=h.REPO,ref="refs/heads/main",event="schedule",
             head_sha="a"*40,run_id=123,run_attempt=1)
 MONDAY="2026-12-21"
+def source(date):
+    return dict(SOURCE,run_id=datetime.date.fromisoformat(date).toordinal())
 def daily(date=MONDAY,group="⚠️ ÇALIŞMAYANLAR (139)",status=p.OK,complete=True):
     raw=('#EXTM3U\n#EXTINF:-1 group-title="'+group+'",TV HD\nhttps://example.com/hidden/token\n').encode()
     reason="decoded_av" if status==p.OK else "http_404"
@@ -74,14 +76,14 @@ class DurableHistoryTests(unittest.TestCase):
     def test_missing_day_and_incomplete_archive_block(self):
         store=self.store()
         for date in ("2026-12-19",MONDAY):
-            store.append(daily(date),SOURCE)
+            store.append(daily(date),source(date))
         self.assertFalse(h.weekly_review(store,MONDAY)["trusted_history"])
-        store.append(daily("2026-12-20",complete=False),SOURCE)
+        store.append(daily("2026-12-20",complete=False),source("2026-12-20"))
         self.assertFalse(h.weekly_review(store,MONDAY)["trusted_history"])
     def test_three_distinct_days_only_restore_report(self):
         store=self.store()
         for date in ("2026-12-19","2026-12-20",MONDAY):
-            store.append(daily(date),SOURCE)
+            store.append(daily(date),source(date))
         result=h.weekly_review(store,MONDAY)
         self.assertTrue(result["trusted_history"])
         self.assertEqual(len(result["restore_report"]),1)
@@ -92,14 +94,34 @@ class DurableHistoryTests(unittest.TestCase):
         store=self.store()
         for date in ("2026-12-19","2026-12-20",MONDAY):
             group="HABER (1)" if date!="2026-12-19" else "HABER (2)"
-            store.append(daily(date,group,p.DEAD),SOURCE)
+            store.append(daily(date,group,p.DEAD),source(date))
         self.assertEqual(h.weekly_review(store,MONDAY)["manual_decisions"],[])
         store=self.store()
         for date in ("2026-12-19","2026-12-20",MONDAY):
-            store.append(daily(date,"HABER (1)",p.DEAD),SOURCE)
+            store.append(daily(date,"HABER (1)",p.DEAD),source(date))
         result=h.weekly_review(store,MONDAY)
         self.assertEqual(len(result["manual_decisions"]),1)
         self.assertEqual(result["candidate_count"],0)
+    def test_fourteen_days_only_complete_distinct_runs(self):
+        store=self.store()
+        now=datetime.date.fromisoformat(MONDAY)
+        for i in range(14):
+            date=(now-datetime.timedelta(days=i)).isoformat()
+            store.append(daily(date),source(date))
+        progress=h.durable_progress(store,MONDAY)
+        self.assertEqual(progress["consecutive_complete_durable_days"],14)
+        self.assertTrue(progress["fourteen_days_verified"])
+        self.assertFalse(progress["automatic_move_allowed"])
+        store=self.store()
+        for date in ("2026-12-19","2026-12-20",MONDAY):
+            store.append(daily(date),SOURCE) # same run cannot establish three days
+        self.assertEqual(h.durable_progress(store,MONDAY)["consecutive_complete_durable_days"],1)
+        with self.assertRaisesRegex(ValueError,"Replayed"):
+            h.weekly_review(store,MONDAY)
+        store=self.store()
+        store.append(daily(MONDAY,complete=False),source(MONDAY))
+        self.assertEqual(h.durable_progress(store,MONDAY)["consecutive_complete_durable_days"],0)
+
     def test_malformed_observation_and_extra_fields_rejected(self):
         doc=daily(); doc["urls"]=["https://example.com/secret"]
         with self.assertRaises(ValueError):

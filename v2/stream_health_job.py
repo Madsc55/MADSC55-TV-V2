@@ -16,7 +16,7 @@ import sys
 from v2 import stream_health_monitor as policy
 from v2.stream_health_runner import run_day, encode_report
 from v2.stream_health_history_store import (DailyStore, REPO, validate_report,
-                                                  validate_source, weekly_review, strict_json)
+                                                  validate_source, weekly_review, durable_progress, strict_json)
 
 def source_from_env(env,root,*,command=subprocess.check_output):
     if (env.get("GITHUB_REPOSITORY")!=REPO or env.get("GITHUB_REF")!="refs/heads/main"
@@ -103,12 +103,13 @@ def archive_job(root,temp,env):
     store=configured_store(env)
     if store is None:
         result={"durable_readback_verified":False,"candidate_count":0,"automatic_move_allowed":False,
-                "completed_durable_dry_run_day":False,"reason":"DEDICATED_HISTORY_STORAGE_NOT_CONFIGURED"}
+                "completed_durable_dry_run_day":False,"dry_run_progress":{"consecutive_complete_durable_days":0,"fourteen_days_verified":False},"reason":"DEDICATED_HISTORY_STORAGE_NOT_CONFIGURED"}
     else:
         receipt=store.append(report,source)
         weekly=weekly_review(store,report["date"])
-        result=dict(receipt,completed_durable_dry_run_day=True,
-                    evaluation=weekly,automatic_move_allowed=False)
+        progress=durable_progress(store,report["date"])
+        result=dict(receipt,completed_durable_dry_run_day=report["archive_complete"] is True,
+                    dry_run_progress=progress,evaluation=weekly,automatic_move_allowed=False)
     if source_from_env(env,root)!=source:
         raise ValueError("Tracked repository files changed")
     write_output(temp/"stream-health-result"/"storage-and-review.json",result,root,temp)

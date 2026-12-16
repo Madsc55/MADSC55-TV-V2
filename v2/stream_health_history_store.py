@@ -229,6 +229,25 @@ class DailyStore:
         return {"date":date,"receipt_sha256":read[1],"version_id":version,
                 "durable_readback_verified":True}
 
+def durable_progress(store,today):
+    """Count only distinct, archive-complete, consecutive authenticated days."""
+    now=policy.day(today)
+    seen=set()
+    count=0
+    for i in range(14):
+        date=(now-dt.timedelta(days=i)).isoformat()
+        value=store.read(date)
+        if value is None:
+            break
+        receipt=value[0]
+        run_id=receipt["source"]["run_id"]
+        if not receipt["report"]["archive_complete"] or run_id in seen:
+            break
+        seen.add(run_id)
+        count+=1
+    return {"consecutive_complete_durable_days":count,
+            "fourteen_days_verified":count==14,"automatic_move_allowed":False}
+
 def weekly_review(store,today):
     """Report only after three independently authenticated consecutive days.
     All daily receipts remain in S3; only the last 14 days are loaded here.
@@ -238,9 +257,14 @@ def weekly_review(store,today):
         return {"weekly_evaluation":False,"candidate_count":0,"automatic_move_allowed":False}
     days=[(now-dt.timedelta(days=i)).isoformat() for i in range(13,-1,-1)]
     reports={}
+    source_runs=set()
     for date in days:
         value=store.read(date)
         if value is not None:
+            run_id=value[0]["source"]["run_id"]
+            if run_id in source_runs:
+                raise ValueError("Replayed MAIN run across dates")
+            source_runs.add(run_id)
             reports[date]=value[0]["report"]
     recent=days[-3:]
     if not all(d in reports and reports[d]["archive_complete"] for d in recent):
