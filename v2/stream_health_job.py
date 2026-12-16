@@ -115,12 +115,29 @@ def archive_job(root,temp,env):
     write_output(temp/"stream-health-result"/"storage-and-review.json",result,root,temp)
     print("Durable history readback verified:",result["durable_readback_verified"])
 
+def storage_preflight(env):
+    """Owner-local read-only check, while the scheduled dry-run remains held.
+
+    It verifies bucket configuration and date-key read/absence only. It never
+    writes objects, scans streams, generates a receipt or counts a dry-run day.
+    """
+    if env.get("GITHUB_ACTIONS","").lower()=="true" or env.get("STREAM_HEALTH_DRY_RUN_ENABLED")=="true":
+        raise ValueError("Local storage preflight requires the dry-run held")
+    store=configured_store(env)
+    if store is None:
+        raise ValueError("Dedicated history storage not configured")
+    store.read(dt.datetime.now(dt.timezone.utc).date().isoformat())
+    print("Storage configuration and current date read verified; write/readback and archive acceptance pending")
+
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument("mode",choices=("probe","archive"))
+    parser.add_argument("mode",choices=("probe","archive","storage-preflight"))
     args=parser.parse_args()
     root=Path(__file__).resolve().parents[1]
     try:
+        if args.mode=="storage-preflight":
+            storage_preflight(os.environ)
+            return 0
         temp=Path(os.environ["RUNNER_TEMP"]).resolve()
         (probe_job if args.mode=="probe" else archive_job)(root,temp,os.environ)
         return 0
