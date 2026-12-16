@@ -36,11 +36,13 @@ def unified_gate(sources, snapshots, provider_status, raw, backup_raw, *,
     if summary["historical_rows"] != resilience.HISTORICAL_ROWS:
         raise ValueError("Incomplete authenticated history")
     deleted_whole, deleted_programs = archive_indexes(deleted, dedup, secret)
-    # The reader returns the combined authenticated archive index. Both
-    # ledgers are mandatory; preserve legacy whole-URL blocks as well.
+    # The program-aware reader already authenticates both ledgers and
+    # retains every genuine whole-URL exclusion. The legacy reader treats
+    # *all* archived occurrences as whole URLs, including scoped programs:
+    # keep that stricter rule for direct/relay claims, not verified siblings.
     legacy = resilience.authenticated_blocks(deleted, dedup, secret)
     indexes = dict(main=hashes(main_rows), backup=hashes(backup_rows),
-                   deleted=set(deleted_whole) | set(legacy), dedup=set(deleted_whole),
+                   deleted=set(deleted_whole), dedup=set(deleted_whole),
                    rejected=set(rejects), historical=set(historical))
     proof = dict(receipt, authenticated=True)
     exclusion_contract(indexes, deleted_programs, proof, locks)
@@ -81,7 +83,8 @@ def unified_gate(sources, snapshots, provider_status, raw, backup_raw, *,
                 candidates.append(dict(extra, kind="mpts", url=row["url"], program_number=number))
             elif number is None and extra.get("kind") == "youtube_relay":
                 candidates.append(dict(extra, kind="youtube_relay", publisher_page=row["url"]))
-    verdict = review_pool(candidates, indexes, deleted_programs, proof, locks)
+    verdict = review_pool(candidates, indexes, deleted_programs, proof, locks,
+                          unscoped_archive_blocks=legacy)
     return dict(verdict, source_audit=result["source_audit"],
                 provider_audit=result["provider_audit"],
                 previously_seen_url_sha256=result["previously_seen_url_sha256"],

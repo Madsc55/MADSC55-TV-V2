@@ -38,16 +38,20 @@ def exclusion_contract(indexes, program_blocks, receipt, locks):
         raise ValueError("Missing historical index")
     return checked, digest_set(program_blocks)
 
-def review_pool(candidates, indexes, program_blocks, receipt, locks):
+def review_pool(candidates, indexes, program_blocks, receipt, locks, *,
+                unscoped_archive_blocks=frozenset()):
     """Classify supplied candidates without calling providers or mutating inputs.
 
     Historical observations route to re-verification, not a dead verdict.
     Whole-URL archive blocks dominate program evidence. YouTube page identity
-    and relay endpoint are both subject to exclusion checks.
+    and relay endpoint are both subject to exclusion checks. Extra conservative
+    legacy URL blocks apply only to claims without a verified program scope.
     """
     indexes, program_blocks = exclusion_contract(indexes, program_blocks, receipt, locks)
     blocked = set().union(*(indexes[k] for k in REQUIRED_INDEXES - {"historical"}))
+    unscoped_archive_blocks = digest_set(unscoped_archive_blocks)
     seen = set()
+    seen_endpoints = set()
     outcomes = []
     for row in candidates:
         url = row.get("url")
@@ -66,7 +70,7 @@ def review_pool(candidates, indexes, program_blocks, receipt, locks):
                 continue
             hashes.update(url_hashes(page))
             key = page_identity
-        if hashes & blocked:
+        if hashes & blocked or (kind != "mpts" and hashes & unscoped_archive_blocks):
             outcomes.append("EXCLUDED")
             continue
         if kind == "mpts":
@@ -104,10 +108,17 @@ def review_pool(candidates, indexes, program_blocks, receipt, locks):
                 or row.get("tv_clear_stream_verified") is not True):
             outcomes.append("COMMON_EVIDENCE_REQUIRED")
             continue
-        if key in seen:
+        # A relay has two identities: its publisher page and its actual
+        # endpoint. Distinct pages cannot admit the same ordinary endpoint.
+        # Separately verified MPTS program keys remain independent.
+        if key in seen or (kind != "mpts" and identity in seen_endpoints):
             outcomes.append("DUPLICATE_CANDIDATE")
             continue
         seen.add(key)
+        if kind != "mpts":
+            seen_endpoints.add(identity)
+            if kind == "youtube_relay":
+                seen_endpoints.add(page_identity)
         outcomes.append("DIAGNOSTIC_REVIEW_ONLY")
     return dict(outcomes=outcomes, historical_rows=HISTORICAL_ROWS,
                 discovery_started=False, publication_allowed=False,
