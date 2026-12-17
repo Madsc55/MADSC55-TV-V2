@@ -147,3 +147,19 @@ def trusted_logo_fill(root, original, candidate, spec):
         return validate_logo_fill(original, candidate, spec, approved_entries(frozen))
     except (OSError, ValueError, UnicodeError, TypeError, KeyError, subprocess.SubprocessError):
         return False
+
+ 
+def approved_logo_line_patches(original, candidate, spec, entries):
+    """Return header-only byte replacements for an already validated proposal."""
+    if not validate_logo_fill(original, candidate, spec, entries):
+        raise ValueError("Unapproved logo proposal")
+    patches = []
+    for before, after in zip(original, candidate):
+        if before == after:
+            continue
+        old_line, old_sep, old_body = before.partition(b"\n")
+        new_line, new_sep, new_body = after.partition(b"\n")
+        if not old_sep or old_sep != new_sep or old_body != new_body:
+            raise ValueError("Non-header change")
+        patches.append((old_line + old_sep, new_line + new_sep))
+    return patches
