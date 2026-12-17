@@ -163,3 +163,23 @@ def approved_logo_line_patches(original, candidate, spec, entries):
             raise ValueError("Non-header change")
         patches.append((old_line + old_sep, new_line + new_sep))
     return patches
+
+
+def apply_logo_line_patches(text, patches):
+    """Apply unique exact header byte replacements without changing line order."""
+    if not isinstance(text, bytes):
+        raise TypeError("Playlist must be bytes")
+    lines = text.splitlines(keepends=True)
+    counts = Counter(lines)
+    replacements = {}
+    for old, new in patches:
+        if (not isinstance(old, bytes) or not isinstance(new, bytes)
+                or not old.startswith(b"#EXTINF:") or not new.startswith(b"#EXTINF:")
+                or not old.endswith(b"\n") or not new.endswith(b"\n")
+                or old.count(b"\n") != 1 or new.count(b"\n") != 1
+                or b"\r" in old[:-2] or b"\r" in new[:-2]
+                or old.endswith(b"\r\n") != new.endswith(b"\r\n")
+                or old == new or old in replacements or counts[old] != 1):
+            raise ValueError("Invalid or ambiguous logo line patch")
+        replacements[old] = new
+    return b"".join(replacements.get(line, line) for line in lines)
