@@ -50,5 +50,23 @@ class ArchiveGateTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "not found"):
                 check(env)
 
+    def test_duplicate_evidence_key_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            env = self.evidence(directory)
+            path = Path(env["V2_ARCHIVE_RESTORE_EVIDENCE"])
+            path.write_text(path.read_text().replace("{", '{"encrypted": false,', 1))
+            with self.assertRaisesRegex(RuntimeError, "Invalid independent archive restore evidence"):
+                check(env)
+
+    def test_symlink_restore_is_rejected_even_with_matching_digest(self):
+        with tempfile.TemporaryDirectory() as directory:
+            env = self.evidence(directory)
+            restored = Path(directory) / "restored.bin"
+            original = restored.with_name("original.bin")
+            restored.rename(original)
+            restored.symlink_to(original)
+            with self.assertRaisesRegex(RuntimeError, "Invalid restored archive file"):
+                check(env)
+
 if __name__ == "__main__":
     unittest.main()
