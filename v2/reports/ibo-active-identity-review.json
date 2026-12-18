@@ -943,5 +943,19 @@
   "records": 18412,
   "parts": 22,
   "device_verified": false,
-  "published": false
+  "published": false,
+  "pending_publisher_evidence_crosscheck": {
+    "match_method": "Exact existing active stream URL SHA-256",
+    "groups_checked": 37,
+    "sources": [
+      {
+        "path": "v2/approved_logo_sources.json",
+        "matched_active_occurrences": 0
+      },
+      {
+        "path": "v2/reports/package2-publisher-quality-join-20261212.json",
+        "matched_active_occurrences": 0
+      }
+    ]
+  }
 }
