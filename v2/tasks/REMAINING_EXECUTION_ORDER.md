@@ -1724,3 +1724,11 @@ MAIN `ad726b306cd883b4bfcd266b68d4805d2e593e8e`; #1408 Offline CI `49541546028`,
 - IBO #693 visibility/count/cache, unique favorite identities, actual import/playback and 1000/2000/2500 packages pending.
 
 18.412 kayıt, 22 parça, 15.872 yabancı arşiv, 139 ⚠️ ÇALIŞMAYANLAR; Security Gate ve EPG/XMLTV korunur. Sıfır silme/ekleme. Keşif ve saatlik otomasyon kapalı. Bu defter güncellemesi fiziksel işlem yetkisi vermez.
+
+## 2026-12-18 — İBO #1424 ve Drive kabulü
+
+PR #1424 dalında 43 aktif kimlik grubunun yedisi tamamen ayrıldı. HT SPOR için yayıncının oynatıcısında birebir doğrulanan ana yayın kimliği korundu ve doğrulanmış Ciner alternatifinin dört kaydı ayrıldı. İki TurkNet kaydı doğrulama bekliyor. Toplam 35 kimlik değişikliği, 18.412 kayıt ve 22 parça. Açık 36 grup HT SPOR’u da içeriyor. MAIN olarak doğrulanan taban 53f222d0c63d7736e68a838ed9e7b55ddc916980. Cihaz kabulü ve üretim yayını açık.
+
+Tarihsel Drive görevi #13 için bağımsız restore işi başarılı. Yeni Türk/yetkili Fernet kasasının gerçek geri yüklemesi açık. Ayrı 1000/2000 dışa aktarma PR’ı #13, başarısız kontrolle ve birleştirilmeden kapatıldı. [Drive görevi #13](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/43117212383/job/130915187450) · [Dışa aktarma PR’ı #13 kontrolü](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/43312162866/job/131510734338)
+
+[İBO inceleme makbuzu](../reports/ibo-active-identity-review.json).

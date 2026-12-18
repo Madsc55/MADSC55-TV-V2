@@ -907,18 +907,18 @@ def safe_exact_owner_quarantine_139(base, candidate, spec):
 
 
 def safe_exact_active_ibo_ids(root, candidate, spec):
-    """Bind the reviewed 31-record identity correction and its 22 parts."""
+    """Bind the reviewed 35-record identity correction and its 22 parts."""
     if spec != {
         "operation": "metadata",
         "base_sha256": "361e816c21f7c301b33671f3655296ddd01a865ad69f3441c1153fed28ad8525",
-        "result_sha256": "643e49c375fa46a2d863f7905fa704a2c8f300e8b7e68338f876863d0ded4554",
+        "result_sha256": "bb6f09eb68ecf6886e0a20e17e2ba5d2eda41fa03d4f78bdca6b97d02fb8d3b0",
         "request": (
             "OWNER: Aktif İBO kapsamındaki kimlik çakışmalarında doğrulanmış ana adresi koru, "
             "güvenli alternatifleri ayır ve riskli grupları atla."
         ),
         "channels": [
             "NUMBER1 TV", "A SPOR", "SEMERKAND TV", "POWER TÜRK TV",
-            "DREAM TÜRK", "DİYANET TV", "TRT MÜZİK",
+            "DREAM TÜRK", "DİYANET TV", "TRT MÜZİK", "HT SPOR",
         ],
     }:
         return False

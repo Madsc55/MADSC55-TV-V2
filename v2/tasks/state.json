@@ -15976,5 +15976,22 @@
     "discovery_enabled": false,
     "scheduler_enabled": false,
     "production_accepted": false
+  },
+  "ibo_identity_pr1424_readback_20261218": {
+    "proposal_pr": 1424,
+    "base_main_commit": "53f222d0c63d7736e68a838ed9e7b55ddc916980",
+    "test_playlist_sha256": "bb6f09eb68ecf6886e0a20e17e2ba5d2eda41fa03d4f78bdca6b97d02fb8d3b0",
+    "records": 18412,
+    "parts": 22,
+    "changed_identity_records": 35,
+    "fully_resolved_active_groups": 7,
+    "partially_resolved_active_groups": 1,
+    "remaining_active_groups": 36,
+    "device_verified": false,
+    "production_accepted": false,
+    "historical_drive_task_13_actions_success": "https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/43117212383/job/130915187450",
+    "new_turkish_fernet_drive_restore_verified": false,
+    "export_pr_13_merged": false,
+    "export_pr_13_failed_check": "https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/43312162866/job/131510734338"
   }
 }

@@ -44,7 +44,7 @@ class ActiveIdentityReceiptTests(unittest.TestCase):
         active_positions = {row["position"] for row in rows if row["category"] in ACTIVE}
         expected = list(original)
         changed = set()
-        for group in receipt["accepted"]:
+        for group in (*receipt["accepted"], *receipt["partial"]):
             urls_by_id = {}
             ids_by_url = {}
             for claim in group["occurrences"]:
@@ -68,6 +68,10 @@ class ActiveIdentityReceiptTests(unittest.TestCase):
                     self.assertNotIn(pos, changed)
                     changed.add(pos)
                     expected[pos - 1] = edit_record(record, {"tvg-id": new_id})
+            for pos in group.get("unverified_positions", []):
+                self.assertIn(pos, active_positions)
+                self.assertNotIn(pos, changed)
+                self.assertEqual(candidate[pos - 1], original[pos - 1])
         self.assertEqual(sorted(changed), receipt["changed_positions"])
         self.assertEqual(expected, candidate)
         remaining = reconcile_scope(after, sha(after))["selected_active_only_groups"]
