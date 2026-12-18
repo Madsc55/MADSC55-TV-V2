@@ -387,6 +387,49 @@ def move_backup_archive_batch(data, command, statuses):
     }
 
 
+def replay_measured_names(data, command, statuses):
+    from v2.owner_physical_pr import MEASURED_COMMAND, MEASURED_BASE_SHA, MEASURED_RESULT_SHA
+
+    changes = command["measured_names"]
+    if (set(command) != {"action", "request", "owner_override", "expected_sha256",
+                         "expected_git_blob_sha", "measured_names"}
+            or command["request"] != "OWNER_DIRECT_COMMAND:" + MEASURED_COMMAND
+            or command["action"] != "metadata" or command["owner_override"] is not True
+            or command["expected_sha256"] != MEASURED_BASE_SHA
+            or not isinstance(changes, list) or len(changes) != 441):
+        raise ValueError("Invalid measured metadata authorization")
+    bind_git_blob_revision(data, command)
+    header, records = split_records(data)
+    selected = []
+    previous = 0
+    for change in changes:
+        if not isinstance(change, dict) or set(change) != {"position", "name"}:
+            raise ValueError("Invalid measured name entry")
+        pos, name = change["position"], change["name"]
+        if (type(pos) is not int or not previous < pos <= len(records)
+                or not isinstance(name, str) or not 0 < len(name) <= 300
+                or any(ord(c) < 32 or c in '<>,"' for c in name)):
+            raise ValueError("Invalid measured name or position")
+        previous = pos
+        head, sep, body = records[pos - 1].partition(b"\n")
+        display = _ARCHIVE_DISPLAY.fullmatch(head)
+        if not display:
+            raise ValueError("Invalid measured EXTINF")
+        attrs = head[:display.start(1) - 1]
+        value = name.encode("utf-8")
+        field = b'tvg-name="' + value + b'"'
+        attrs, count = re.subn(rb'(?<!\S)tvg-name="[^"\r\n]*"', lambda _: field, attrs)
+        if not count:
+            attrs += b" " + field
+        records[pos - 1] = attrs + b"," + value + sep + body
+        selected.append(name)
+    result = header + b"".join(records)
+    if checksum(result) != MEASURED_RESULT_SHA:
+        raise ValueError("Measured metadata replay differs from approved export")
+    return result, dict(statuses or {}), dict(action="metadata", selected=selected,
+        before_total=len(records), after_total=len(records), deleted=0)
+
+
 def operate(data, command, statuses=None):
     """Return (new_playlist_bytes, new_statuses, report). No I/O or writes."""
     if not isinstance(command, dict):
@@ -394,6 +437,8 @@ def operate(data, command, statuses=None):
     if command.get("expected_sha256") != checksum(data):
         raise ValueError("Playlist SHA changed; refuse stale operation")
     action = command.get("action")
+    if "measured_names" in command:
+        return replay_measured_names(data, command, statuses)
     if "archive_moves" in command:
         return move_backup_archive_batch(data, command, statuses)
     if "repair_exact_backup_display_metadata" in command:

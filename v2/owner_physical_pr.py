@@ -325,6 +325,27 @@ def verify_measured_delta(raw, payloads):
         raise ValueError("Measured artifact OWNER scope mismatch")
 
 
+def measured_replay_receipt(raw, payloads):
+    from v2.channel_command_engine import operate
+
+    verify_measured_delta(raw, payloads)
+    original = split_records(raw)[1]
+    updated = split_records(payloads[PLAYLIST])[1]
+    changes = [dict(position=pos, name=record_name(after))
+               for pos, (before, after) in enumerate(zip(original, updated), 1)
+               if before != after]
+    request = "OWNER_DIRECT_COMMAND:" + MEASURED_COMMAND
+    command = dict(action="metadata", request=request, owner_override=True,
+                   expected_git_blob_sha=git_blob(raw), expected_sha256=MEASURED_BASE_SHA,
+                   measured_names=changes)
+    result, _, report = operate(raw, command)
+    if result != payloads[PLAYLIST]:
+        raise ValueError("Measured replay must reproduce the authenticated artifact")
+    return encode(dict(operation="metadata", request=request, owner_override=True,
+                       base_sha256=MEASURED_BASE_SHA, result_sha256=MEASURED_RESULT_SHA,
+                       channels=report["selected"], command=command))
+
+
 def proposed_tree(base, payloads):
     """Retain the base tree except replaced proposal files and obsolete parts."""
     expected = {path: entry for path, entry in base.items()
@@ -411,7 +432,7 @@ def publish(client,command,expected_sha,locked,observations,secret,output, *, ch
     if measured_artifact is not None:
         changed = read_measured_artifact(client, measured_artifact, command, expected_sha)
         payloads = complete_measured_artifact_payloads(client, paths, raw, changed, expected_sha)
-        verify_measured_delta(raw, payloads)
+        payloads[AUTH] = measured_replay_receipt(raw, payloads)
         preflight_proposal(base, expected_sha, payloads, measured_artifact=True)
     else:
         archives={n:client.blob(paths[p][0]) for n,p in LEDGERS.items() if p in paths}
