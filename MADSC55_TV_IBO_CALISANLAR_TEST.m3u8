@@ -2025,7 +2025,7 @@ http://vhxyrsly.rocketcdn.com/meltemtv/chunklist.m3u8
 https://vhxyrsly.rocketcdn.com/meltemtv/playlist.m3u8
 #EXTINF:-1 tvg-logo="http://epg.one/img/3851.png" group-title="🗂️ YEDEKLER (1224)",MELTEM TV TR
 http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/6792/index.m3u8
-#EXTINF:-1 group-title="🗂️ YEDEKLER (1224)",MERCAN TV
+#EXTINF:-1 group-title="🗂️ YEDEKLER (1224)" tvg-logo="https://www.mercantv.com.tr/images/logo.png",MERCAN TV
 https://live.artidijitalmedya.com/artidijital_mercantv/mercantv/chunks.m3u8
 #EXTINF:-1 tvg-id="MercanTV.tr@SD" tvg-name="MERCAN TV 576P" tvg-logo="https://i.imgur.com/3CWV8bS.png" group-title="🗂️ YEDEKLER (1224)",MERCAN TV 576P SD
 https://live.artidijitalmedya.com/artidijital_mercantv/mercantv/playlist.m3u8

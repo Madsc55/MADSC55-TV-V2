@@ -72,6 +72,18 @@ class LogoAuditTests(unittest.TestCase):
         self.assertEqual(result["candidate_count"], 0)
         self.assertEqual(result["ambiguous_records_skipped"], 1)
 
+    def test_comma_does_not_hide_changed_channel_name(self):
+        url = "https://example.org/live.m3u8"
+        old = playlist(("a", "https://example.org/a.png", "Old, TV", url))
+        current = playlist(("a", "", "Different, TV", url))
+        self.assertEqual(audit(current, old)["candidate_count"], 0)
+
+    def test_repeated_identity_attribute_is_ambiguous(self):
+        url = "https://example.org/live.m3u8"
+        old = playlist(("a", "https://example.org/a.png", "A", url))
+        current = playlist(("a", "", "A", url)).replace('tvg-id="a"', 'tvg-id="a" tvg-id="b"')
+        self.assertEqual(audit(current, old)["candidate_count"], 0)
+
     def test_non_https_historical_logo_is_rejected(self):
         url = "https://example.org/live.m3u8"
         old = playlist(("a", "http://example.org/a.png", "A", url))
