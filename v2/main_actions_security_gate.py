@@ -59,7 +59,7 @@ def mapping(v):
 
 def audit_one(filename,source):
     if filename == "owner-chat-preview.yml":
-        return [] if hashlib.sha256(source.encode("utf-8")).hexdigest() == "215cbe256b181db6007975da0cd9deb20644a6e3866c14471e25dd917818aff3" else ["OWNER_CHAT_PREVIEW_SCOPE_CHANGED"]
+        return [] if hashlib.sha256(source.encode("utf-8")).hexdigest() == "8c54e9e2a55aa862112a45b94a03bb1b2c2e2e1e2ad00c2b02c75cfc804bc343" else ["OWNER_CHAT_PREVIEW_SCOPE_CHANGED"]
     # Only the exact held, read-only daily observation and Monday report workflow
     # is admitted. No general cron exception and no move/publisher workflow.
     if filename == "stream-health-monitor.yml":

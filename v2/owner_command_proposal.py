@@ -75,17 +75,19 @@ def main_sha(root):
     return sha
 
 
-def make_proposal(root, request, *, submit=False):
+def make_proposal(root, request, *, submit=False, proposal_branch=None):
     if run(["git", "remote", "get-url", "origin"], root) not in REMOTE_URLS:
         raise ValueError("Unexpected origin repository")
-    if submit and run(["git", "remote", "get-url", "--push", "origin"], root) not in REMOTE_URLS:
+    if proposal_branch is not None and (submit or not re.fullmatch(r"owner/ibo-chat-[1-9][0-9]*", proposal_branch)):
+        raise ValueError("Invalid chat proposal branch")
+    if (submit or proposal_branch) and run(["git", "remote", "get-url", "--push", "origin"], root) not in REMOTE_URLS:
         raise ValueError("Unexpected push repository")
     run(["git", "fetch", "--no-tags", "origin", "refs/heads/main"], root)
     base = run(["git", "rev-parse", "FETCH_HEAD"], root)
     if base != main_sha(root):
         raise ValueError("Main changed while fetching; refuse stale request")
     # Random branch identity prevents collisions without overwriting existing refs.
-    branch = "owner/ibo-" + uuid.uuid4().hex
+    branch = proposal_branch or "owner/ibo-" + uuid.uuid4().hex
     with tempfile.TemporaryDirectory(prefix="owner-ibo-") as tmp:
         work = Path(tmp) / "checkout"
         run(["git", "worktree", "add", "--detach", str(work), base], root)
@@ -117,13 +119,16 @@ def make_proposal(root, request, *, submit=False):
                 raise ValueError("Unexpected untracked files")
             result = {"status": "PREVIEW", "base": base, "preview": report,
                       "result_sha256": result_sha, "changed_paths": changed}
-            if not submit:
+            if not (submit or proposal_branch):
                 return result
             if main_sha(root) != base:
                 raise ValueError("Main changed before proposal; revalidate selection")
             run(["git", "commit", "-m", "OWNER: reviewed canonical channel command"], work)
             head = run(["git", "rev-parse", "HEAD"], work)
             run(["git", "push", "origin", "HEAD:refs/heads/" + branch], work)
+            if proposal_branch:
+                return {"status": "BRANCH_PUSHED", "base": base, "head": head,
+                        "branch": branch, "result_sha256": result_sha}
             url = run(["gh", "pr", "create", "--repo", REPO, "--base", "main",
                        "--head", branch, "--title", "OWNER: canonical channel command",
                        "--body", "Exact owner command; canonical bytes and parts validated. "

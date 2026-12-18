@@ -23,3 +23,31 @@ jobs:
           ref: ${{ github.sha }}
           persist-credentials: false
       - run: PYTHONPATH=v2:. python3 -B v2/owner_chat_preview.py
+
+  proposal:
+    if: >-
+      github.repository == 'Madsc55/MADSC55-TV-V2' &&
+      github.event.issue.number == 1428 &&
+      !github.event.issue.pull_request &&
+      github.actor == 'Madsc55' &&
+      github.triggering_actor == 'Madsc55' &&
+      github.event.comment.author_association == 'OWNER' &&
+      startsWith(github.event.comment.body, '/owner-propose ')
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Generate and push the isolated proposal
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWNER_CHAT_PROPOSE: '1'
+        run: |
+          gh auth setup-git --hostname github.com
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          PYTHONPATH=v2:. python3 -B v2/owner_chat_preview.py
