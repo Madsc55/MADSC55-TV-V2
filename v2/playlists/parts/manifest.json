@@ -1,14 +1,14 @@
 {
   "version": 1,
   "header_hex": "234558544d33550a",
-  "source_sha256": "9a8db8549bece132647e82996e5a4496a4d82cd33c3fdd7006b92e86de27a5fb",
-  "total_records": 18058,
+  "source_sha256": "552d8e53c0b521696d12c1cda2a86781602a0427ff5e820c0904f927f96ff439",
+  "total_records": 18059,
   "entries": [
     {
       "file": "0000.m3u",
-      "group": "⭐ FAVORİLER (1)",
-      "records": 1,
-      "sha256": "a8779e19bac4e660a113d18ca8a3f9560b26b8ecc6666aa5ebda03d5023df7a4"
+      "group": "⭐ FAVORİLER (2)",
+      "records": 2,
+      "sha256": "7e4ec530e3498a12011cae9f10238367e3bcf36f5e98c7ee3fa8ab32ec01e89e"
     },
     {
       "file": "0001.m3u",
