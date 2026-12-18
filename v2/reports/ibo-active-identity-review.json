@@ -1,0 +1,947 @@
+{
+  "base_commit": "53f222d0c63d7736e68a838ed9e7b55ddc916980",
+  "base_sha256": "361e816c21f7c301b33671f3655296ddd01a865ad69f3441c1153fed28ad8525",
+  "result_sha256": "86ff4f7db90aecf827f77933d9f019893e6f29f38ba361bfb7c900b4a2b04603",
+  "active_groups_before": 43,
+  "active_groups_after": 37,
+  "changed_positions": [
+    46,
+    139,
+    140,
+    141,
+    186,
+    187,
+    194,
+    195,
+    332,
+    333,
+    358,
+    359,
+    413,
+    414,
+    561,
+    562,
+    563,
+    612,
+    613,
+    620,
+    621,
+    636,
+    637,
+    716,
+    717,
+    726,
+    727
+  ],
+  "accepted": [
+    {
+      "channel": "NUMBER1 TV",
+      "original_id": "number1tv.tr@sd",
+      "canonical_position": 331,
+      "canonical_host": "b01c02nl.mediatriple.net",
+      "outside_active_positions": [
+        1460,
+        1461,
+        1462,
+        1463
+      ],
+      "occurrences": [
+        {
+          "position": 331,
+          "record_sha256": "20bcbb7466c5c73a30aee571f7d5b8dbfcb133abfafb47be2104f3f8da152481",
+          "url_sha256": "7b49dda6b64c13c7228985550496270fc370558840adcd7ccf39bb70770ca034",
+          "http_head": 200,
+          "tvg_id": "number1tv.tr@sd"
+        },
+        {
+          "position": 332,
+          "record_sha256": "cff271592f77fb8f18055769714eed49aa87d1908b75f7f14f8d58ed28ffae15",
+          "url_sha256": "cc12d7e1f7f15ab34ae6cf28d7d5295765616cfe5ded96756a6902763df25df9",
+          "http_head": 200,
+          "tvg_id": "number1tv.tr-sd-ibo-alt3"
+        },
+        {
+          "position": 333,
+          "record_sha256": "ab702b1701c63e9221d0efed967683c7d6c4f3b58225b1bdeb79b94143f1be34",
+          "url_sha256": "e73944f92bbb30d8a1dbbdf969078c1e1cbcbf5ce6d67809fd5c00a309a9ee7e",
+          "http_head": 200,
+          "tvg_id": "number1tv.tr-sd-ibo-alt1"
+        },
+        {
+          "position": 619,
+          "record_sha256": "a9223edcfecae829de8e67cbd450ef3cc24d5201befc9f1153435a737f81b6f4",
+          "url_sha256": "7b49dda6b64c13c7228985550496270fc370558840adcd7ccf39bb70770ca034",
+          "http_head": 200,
+          "tvg_id": "number1tv.tr@sd"
+        },
+        {
+          "position": 620,
+          "record_sha256": "a3fbd716d4a4edc8ba5cc65c823d1a729f397dcab1d63865415e74fb75e3f378",
+          "url_sha256": "cc12d7e1f7f15ab34ae6cf28d7d5295765616cfe5ded96756a6902763df25df9",
+          "http_head": 200,
+          "tvg_id": "number1tv.tr-sd-ibo-alt3"
+        },
+        {
+          "position": 621,
+          "record_sha256": "fbb4ead69f15e2bc6ca8af5c5478e2ef62de5721d433892046365bc6a14df5ad",
+          "url_sha256": "e73944f92bbb30d8a1dbbdf969078c1e1cbcbf5ce6d67809fd5c00a309a9ee7e",
+          "http_head": 200,
+          "tvg_id": "number1tv.tr-sd-ibo-alt1"
+        }
+      ]
+    },
+    {
+      "channel": "A SPOR",
+      "original_id": "v25znppc6itjprw",
+      "canonical_position": 45,
+      "canonical_host": "rnttwmjcin.turknet.ercdn.net",
+      "outside_active_positions": [
+        804,
+        805,
+        806,
+        807
+      ],
+      "occurrences": [
+        {
+          "position": 45,
+          "record_sha256": "a103e3c897f4cb8dc7f3bc30406009e7907f7ca9f53b5493b3a8f524e70ca47f",
+          "url_sha256": "60fd4b33c4aab41abe1230dae327b5ba79640ddae524c5eee87cb34dc4837767",
+          "http_head": 200,
+          "tvg_id": "v25znppc6itjprw"
+        },
+        {
+          "position": 46,
+          "record_sha256": "5b3776469e22ad936b76e4b08ad5e1ec236b61b253540c9c21bbc44f85f5f2b1",
+          "url_sha256": "71e3556efc2aa6716ef0da27f282add39c9a1099555c6b0220278f48ddb64cee",
+          "http_head": 200,
+          "tvg_id": "v25znppc6itjprw-ibo-alt2"
+        },
+        {
+          "position": 94,
+          "record_sha256": "13043aa27450f35480f59f4cb3e1cddf431d2b9cdcac78dcf6c7125135634630",
+          "url_sha256": "60fd4b33c4aab41abe1230dae327b5ba79640ddae524c5eee87cb34dc4837767",
+          "http_head": 200,
+          "tvg_id": "v25znppc6itjprw"
+        },
+        {
+          "position": 139,
+          "record_sha256": "baca9b1b3392191ee97d419116e30bfd7bbb4b5114f24617bb1f0a7cb46ffee4",
+          "url_sha256": "46f772c77f8a9eeabb21f56cb6edced07eeae8667c78fad43265c8b3cfb6d9bf",
+          "http_head": 200,
+          "tvg_id": "v25znppc6itjprw-ibo-alt4"
+        },
+        {
+          "position": 140,
+          "record_sha256": "f92dba479df27e2cd023ad4bf0e4d35c1cc97028031134aeeaa8422f52258fac",
+          "url_sha256": "71e3556efc2aa6716ef0da27f282add39c9a1099555c6b0220278f48ddb64cee",
+          "http_head": 200,
+          "tvg_id": "v25znppc6itjprw-ibo-alt2"
+        },
+        {
+          "position": 141,
+          "record_sha256": "539e6b180ade462bc40b437afe03734db208ab2c495d020e836839f61c990ee1",
+          "url_sha256": "0f241c61c1f146a997780235ae7b72bf9b66b0d5f6f68249a8e225b522341f3f",
+          "http_head": 200,
+          "tvg_id": "v25znppc6itjprw-ibo-alt3"
+        },
+        {
+          "position": 142,
+          "record_sha256": "44993c860191b349058c92683dbac6c34c0abb3fe78f7fd4de078ba090182520",
+          "url_sha256": "60fd4b33c4aab41abe1230dae327b5ba79640ddae524c5eee87cb34dc4837767",
+          "http_head": 200,
+          "tvg_id": "v25znppc6itjprw"
+        },
+        {
+          "position": 561,
+          "record_sha256": "a5ccd38ba1c0f927c0927d8b80ff79da3af85c16d3d845ebf77f6fafa293f20d",
+          "url_sha256": "71e3556efc2aa6716ef0da27f282add39c9a1099555c6b0220278f48ddb64cee",
+          "http_head": 200,
+          "tvg_id": "v25znppc6itjprw-ibo-alt2"
+        },
+        {
+          "position": 562,
+          "record_sha256": "6beb52eb93d75bab40f3cb793b37cc6dcedd4905e567e80dbf62ddf29b1351c8",
+          "url_sha256": "46f772c77f8a9eeabb21f56cb6edced07eeae8667c78fad43265c8b3cfb6d9bf",
+          "http_head": 200,
+          "tvg_id": "v25znppc6itjprw-ibo-alt4"
+        },
+        {
+          "position": 563,
+          "record_sha256": "fb1ce415893d99bae853a7434a294695e27f83ef4733bdf3b314d34c641f876d",
+          "url_sha256": "0f241c61c1f146a997780235ae7b72bf9b66b0d5f6f68249a8e225b522341f3f",
+          "http_head": 200,
+          "tvg_id": "v25znppc6itjprw-ibo-alt3"
+        },
+        {
+          "position": 564,
+          "record_sha256": "fbcfd56590f4627f9f7c37278ce6208a688737843db624898bcf42abadf5600b",
+          "url_sha256": "60fd4b33c4aab41abe1230dae327b5ba79640ddae524c5eee87cb34dc4837767",
+          "http_head": 200,
+          "tvg_id": "v25znppc6itjprw"
+        }
+      ]
+    },
+    {
+      "channel": "SEMERKAND TV",
+      "original_id": "semerkandtv.tr",
+      "canonical_position": 357,
+      "canonical_host": "b01c02nl.mediatriple.net",
+      "outside_active_positions": [
+        1565
+      ],
+      "occurrences": [
+        {
+          "position": 357,
+          "record_sha256": "7efa20b0bcc3d987e704af1373fd0bf4c6165faf0e51ae40d45934ad641c6ab2",
+          "url_sha256": "267038d23510e3bdffb7f88e68b6e4ea486222dd4f018be58d3eda2bbe202a80",
+          "http_head": 200,
+          "tvg_id": "semerkandtv.tr"
+        },
+        {
+          "position": 358,
+          "record_sha256": "5aa8e32b84e58c48b0696c1579cf200abe234ba59ab6271b79863a446742481b",
+          "url_sha256": "793c15fb642ab9afdfafef988cce8a757248ca27b84bb89790dd37dfced16350",
+          "http_head": 200,
+          "tvg_id": "semerkandtv.tr-ibo-alt1"
+        },
+        {
+          "position": 359,
+          "record_sha256": "406b54de25fef3d4a608c9bd74b86f521a1fd6f8f0852b09ade492a018a0956f",
+          "url_sha256": "f054de429d72f6b4e5724b00a9eabeae166eccab04ab321f51f0e91ae0110db0",
+          "http_head": 200,
+          "tvg_id": "semerkandtv.tr-ibo-alt2"
+        },
+        {
+          "position": 725,
+          "record_sha256": "e20a452123dc9416430b6e8a924b5528e9f7c7b178eecfa29665c6a5286a131e",
+          "url_sha256": "267038d23510e3bdffb7f88e68b6e4ea486222dd4f018be58d3eda2bbe202a80",
+          "http_head": 200,
+          "tvg_id": "semerkandtv.tr"
+        },
+        {
+          "position": 726,
+          "record_sha256": "533e3427994e388eeeff1438faa703aa46d262cb11f17a11b5f756a87229bf1a",
+          "url_sha256": "793c15fb642ab9afdfafef988cce8a757248ca27b84bb89790dd37dfced16350",
+          "http_head": 200,
+          "tvg_id": "semerkandtv.tr-ibo-alt1"
+        },
+        {
+          "position": 727,
+          "record_sha256": "645f4667d17c9f0a83feab8e466342fe073706d1ccb25c54c6c8d86037f620fa",
+          "url_sha256": "f054de429d72f6b4e5724b00a9eabeae166eccab04ab321f51f0e91ae0110db0",
+          "http_head": 200,
+          "tvg_id": "semerkandtv.tr-ibo-alt2"
+        }
+      ]
+    },
+    {
+      "channel": "DREAM TÜRK",
+      "original_id": "ttlji9eholru11x",
+      "canonical_position": 193,
+      "canonical_host": "live.duhnet.tv",
+      "outside_active_positions": [],
+      "occurrences": [
+        {
+          "position": 193,
+          "record_sha256": "b98636450e65634859826f2e9bd693ec937b93658a7a4f5dfb78c85345929fbd",
+          "url_sha256": "a293a7f676e1e28c4169243086f0bb3b83a5794e291bf73345e2956d09d1c4f1",
+          "http_head": 200,
+          "tvg_id": "ttlji9eholru11x"
+        },
+        {
+          "position": 194,
+          "record_sha256": "189f86156b113de30d9979b8f2ecb5ba5c47511a6c2715e97872993a5ef0cfe1",
+          "url_sha256": "315de52762cb8127a9e09bdc638dd60f87363dcb3db23ac70fe48909494bfa4a",
+          "http_head": 200,
+          "tvg_id": "ttlji9eholru11x-ibo-alt3"
+        },
+        {
+          "position": 195,
+          "record_sha256": "34e52766e5e23e05f73a78ead8812fc1dc9a97ed9bc406f484119237c0519028",
+          "url_sha256": "ba49089924efb9a556ce221aabc08c5740df1234776e19d9f4ae7263545cd352",
+          "http_head": 200,
+          "tvg_id": "ttlji9eholru11x-ibo-alt1"
+        },
+        {
+          "position": 611,
+          "record_sha256": "eed14ed7154113505198a7529c7784a3512067a16a070797f577a333663087a9",
+          "url_sha256": "a293a7f676e1e28c4169243086f0bb3b83a5794e291bf73345e2956d09d1c4f1",
+          "http_head": 200,
+          "tvg_id": "ttlji9eholru11x"
+        },
+        {
+          "position": 612,
+          "record_sha256": "6dd0af06dbc4472dd01754fd62b1bee60eeaeae684c20b79d925d171ce41a35c",
+          "url_sha256": "315de52762cb8127a9e09bdc638dd60f87363dcb3db23ac70fe48909494bfa4a",
+          "http_head": 200,
+          "tvg_id": "ttlji9eholru11x-ibo-alt3"
+        },
+        {
+          "position": 613,
+          "record_sha256": "2cc3fe80667fff6e3da431f3d5db55f15d2b08b1e8422544541fe722bf6b2645",
+          "url_sha256": "ba49089924efb9a556ce221aabc08c5740df1234776e19d9f4ae7263545cd352",
+          "http_head": 200,
+          "tvg_id": "ttlji9eholru11x-ibo-alt1"
+        }
+      ]
+    },
+    {
+      "channel": "DİYANET TV",
+      "original_id": "diyanettv.tr@sd",
+      "canonical_position": 185,
+      "canonical_host": "eustr73.mediatriple.net",
+      "outside_active_positions": [
+        975
+      ],
+      "occurrences": [
+        {
+          "position": 185,
+          "record_sha256": "092e1c7ab4ddea004240e5b6021148d5e18971cb244ac0ad3e205ecef3b13ba3",
+          "url_sha256": "725e6880edf0ef66b6a4abf4402a125583e5bb1952a39744f12ad128ebea704f",
+          "http_head": 200,
+          "tvg_id": "diyanettv.tr@sd"
+        },
+        {
+          "position": 186,
+          "record_sha256": "ef56d6950b8781868dc748f9708d7336aaab373f59d487ed4420188cceccb1aa",
+          "url_sha256": "3f13036971c923c2954289bfc760327cd09692ea55b7dfbb89a4f40b622b25a5",
+          "http_head": 200,
+          "tvg_id": "diyanettv.tr-sd-ibo-alt1"
+        },
+        {
+          "position": 187,
+          "record_sha256": "ce2c792e6ab8a0eaee94f50ccdd117720aeaaf8998df892d85547db9b40cd952",
+          "url_sha256": "234309628aea0e97bd600bd278fb4f0f6a37ada9c0275bbe8ed5208ad6588a0e",
+          "http_head": 200,
+          "tvg_id": "diyanettv.tr-sd-ibo-alt2"
+        },
+        {
+          "position": 715,
+          "record_sha256": "301b4b18712b76c50716006ae865bdb25ca1d4b0fd028bbaf7657a9cc8df118c",
+          "url_sha256": "725e6880edf0ef66b6a4abf4402a125583e5bb1952a39744f12ad128ebea704f",
+          "http_head": 200,
+          "tvg_id": "diyanettv.tr@sd"
+        },
+        {
+          "position": 716,
+          "record_sha256": "6ca393073d83027afebe99da6ee4b6fea772b7d77fa4797261535b9d16b49c90",
+          "url_sha256": "3f13036971c923c2954289bfc760327cd09692ea55b7dfbb89a4f40b622b25a5",
+          "http_head": 200,
+          "tvg_id": "diyanettv.tr-sd-ibo-alt1"
+        },
+        {
+          "position": 717,
+          "record_sha256": "dda556d93d3d611172d0cc9fd778424be3d3059f9c2090a16e7ff3fd3541ea23",
+          "url_sha256": "234309628aea0e97bd600bd278fb4f0f6a37ada9c0275bbe8ed5208ad6588a0e",
+          "http_head": 200,
+          "tvg_id": "diyanettv.tr-sd-ibo-alt2"
+        }
+      ]
+    },
+    {
+      "channel": "TRT MÜZİK",
+      "original_id": "18ws4yk42js588h",
+      "canonical_position": 415,
+      "canonical_host": "tv-trtmuzik.medya.trt.com.tr",
+      "outside_active_positions": [
+        1816,
+        1817
+      ],
+      "occurrences": [
+        {
+          "position": 413,
+          "record_sha256": "bc71456311a0bff28edf00c0a1c00ad1336f4296c8161f0da426639293d2c6e8",
+          "url_sha256": "0a3de7934a8f157b919ce846b3e0043f552604150b0cb86b89ba5fb329c71e95",
+          "http_head": 200,
+          "tvg_id": "18ws4yk42js588h-ibo-alt2"
+        },
+        {
+          "position": 414,
+          "record_sha256": "889bb6caf1e8c4a1ad290e25633ad89ae489925cffc56791cda5bda6762ee10b",
+          "url_sha256": "03168c58e580bf7c4ed6446c1a4926ea55cf3cd3df831490a505e12d4251dcc1",
+          "http_head": 200,
+          "tvg_id": "18ws4yk42js588h-ibo-alt3"
+        },
+        {
+          "position": 415,
+          "record_sha256": "6533ec037223244b71b0f855949202b16fb04bc16ece8477cd95d93e5d683c02",
+          "url_sha256": "8f73ac6a0d3e18a18d917b65b7c05e553ceed9efccd4e1acecfcda132af532f8",
+          "http_head": 200,
+          "tvg_id": "18ws4yk42js588h"
+        },
+        {
+          "position": 636,
+          "record_sha256": "57c5292cad1fbfea895f20e47d46e1619ef9520e86aa9dc6f21570efa66a15bd",
+          "url_sha256": "0a3de7934a8f157b919ce846b3e0043f552604150b0cb86b89ba5fb329c71e95",
+          "http_head": 200,
+          "tvg_id": "18ws4yk42js588h-ibo-alt2"
+        },
+        {
+          "position": 637,
+          "record_sha256": "618c4ec57b4aa8ef2a282fef6aa75895648a7ddef862bac4392bfb0cd3ed0222",
+          "url_sha256": "03168c58e580bf7c4ed6446c1a4926ea55cf3cd3df831490a505e12d4251dcc1",
+          "http_head": 200,
+          "tvg_id": "18ws4yk42js588h-ibo-alt3"
+        },
+        {
+          "position": 638,
+          "record_sha256": "81aaaa9f932d642463322352d085730ec335cef2ae112a13d522eeeb2094ef96",
+          "url_sha256": "8f73ac6a0d3e18a18d917b65b7c05e553ceed9efccd4e1acecfcda132af532f8",
+          "http_head": 200,
+          "tvg_id": "18ws4yk42js588h"
+        }
+      ]
+    }
+  ],
+  "pending": [
+    {
+      "tvg_id": "4nu4fjjhm0y6wqm",
+      "active_names": [
+        "BLOOMBERG HT 1 1080P FHD",
+        "BLOOMBERG HT 1080P FHD",
+        "BLOOMBERG HT 2 1080P FHD",
+        "BLOOMBERG HT 3 1080P FHD",
+        "BLOOMBERG HT 4 720P HD"
+      ],
+      "reason": "unverified_alternative_publisher_or_canonical_tie",
+      "statuses": [
+        "200",
+        "unverified-provider"
+      ]
+    },
+    {
+      "tvg_id": "2zkzbuscxwyjc4k",
+      "active_names": [
+        "ATV 1 1080P FHD",
+        "ATV 1080P FHD",
+        "ATV 2 1080P FHD",
+        "ATV 3 576P SD",
+        "ATV 4 480P SD",
+        "ATV 5 360P SD",
+        "ATV 6 360P SD",
+        "ATV 7 360P SD"
+      ],
+      "reason": "unverified_alternative_publisher_or_canonical_tie",
+      "statuses": [
+        "200",
+        "curl-28",
+        "unverified-provider"
+      ]
+    },
+    {
+      "tvg_id": "d1exl1gxity48nl",
+      "active_names": [
+        "HALK TV 1 1080P FHD",
+        "HALK TV 1080P FHD",
+        "HALK TV 2 1080P FHD",
+        "HALK TV 3 720P HD"
+      ],
+      "reason": "unverified_alternative_publisher_or_canonical_tie",
+      "statuses": [
+        "200",
+        "503"
+      ]
+    },
+    {
+      "tvg_id": "ql8qf4vb46o1h7t",
+      "active_names": [
+        "A HABER 1 1080P FHD",
+        "A HABER 1080P FHD",
+        "A HABER 2 1080P FHD",
+        "A HABER 3 1080P FHD",
+        "A HABER 3 720P HD",
+        "A HABER 4 576P SD"
+      ],
+      "reason": "unverified_alternative_publisher_or_canonical_tie",
+      "statuses": [
+        "200",
+        "unverified-provider"
+      ]
+    },
+    {
+      "tvg_id": "jgxiih7f6yhagpj",
+      "active_names": [
+        "TJK TV 1 1080P FHD",
+        "TJK TV 1080P FHD",
+        "TJK TV 2 1080P FHD",
+        "TJK TV 3 1080P FHD",
+        "TJK TV 4 1080P FHD"
+      ],
+      "reason": "unverified_alternative_publisher_or_canonical_tie",
+      "statuses": [
+        "200",
+        "curl-28",
+        "unverified-provider"
+      ]
+    },
+    {
+      "tvg_id": "qz2fp61itc8xm4g",
+      "active_names": [
+        "TGRT HABER 1 1080P FHD",
+        "TGRT HABER 1080P FHD",
+        "TGRT HABER 2 1080P FHD",
+        "TGRT HABER 3 720P HD"
+      ],
+      "reason": "unverified_alternative_publisher_or_canonical_tie",
+      "statuses": [
+        "200",
+        "503",
+        "unverified-provider"
+      ]
+    },
+    {
+      "tvg_id": "52hjq0o16nwpdnq",
+      "active_names": [
+        "MİNİKA ÇOCUK 1 720P HD",
+        "MİNİKA ÇOCUK 2 576P SD",
+        "MİNİKA ÇOCUK 3 480P SD"
+      ],
+      "reason": "unverified_alternative_publisher_or_canonical_tie",
+      "statuses": [
+        "200",
+        "unverified-provider"
+      ]
+    },
+    {
+      "tvg_id": "ah7mr9ol040kp3b",
+      "active_names": [
+        "CNN TÜRK 1 1080P FHD",
+        "CNN TÜRK 1080P FHD",
+        "CNN TÜRK 2 1080P FHD"
+      ],
+      "reason": "no_verified_http_200",
+      "statuses": [
+        "unverified-provider"
+      ]
+    },
+    {
+      "tvg_id": "m0abaihy7vla6ma",
+      "active_names": [
+        "NOW 1 1080P FHD",
+        "NOW 1080P FHD",
+        "NOW 2 720P HD",
+        "NOW 3 480P SD"
+      ],
+      "reason": "unverified_alternative_publisher_or_canonical_tie",
+      "statuses": [
+        "200",
+        "unverified-provider"
+      ]
+    },
+    {
+      "tvg_id": "82e4q3ribmz2mt1",
+      "active_names": [
+        "POWER TÜRK TV 1 1080P FHD",
+        "POWER TÜRK TV 1080P FHD",
+        "POWER TÜRK TV 2 1080P FHD"
+      ],
+      "reason": "unverified_alternative_publisher_or_canonical_tie",
+      "statuses": [
+        "200"
+      ]
+    },
+    {
+      "tvg_id": "fc29p3wbp8wkgo4",
+      "active_names": [
+        "A2 1080P FHD",
+        "A2 2 1080P FHD",
+        "A2 3 1080P FHD",
+        "A2 4 1080P FHD",
+        "A2 5 720P HD"
+      ],
+      "reason": "unverified_alternative_publisher_or_canonical_tie",
+      "statuses": [
+        "200",
+        "unverified-provider"
+      ]
+    },
+    {
+      "tvg_id": "bbwgmhsmhhoatzg",
+      "active_names": [
+        "KANAL D 1 1080P FHD",
+        "KANAL D 1080P FHD",
+        "KANAL D 2 1080P FHD",
+        "KANAL D 3 1080P FHD",
+        "KANAL D 4 1080P FHD",
+        "KANAL D 5 1080P FHD",
+        "KANAL D 6 1080P FHD",
+        "KANAL D 7 720P HD",
+        "KANAL D 8 720P HD",
+        "KANAL D 9 720P HD"
+      ],
+      "reason": "unverified_alternative_publisher_or_canonical_tie",
+      "statuses": [
+        "200",
+        "unverified-provider"
+      ]
+    },
+    {
+      "tvg_id": "w7x32brlcz26ibb",
+      "active_names": [
+        "TV8 1 1080P FHD",
+        "TV8 1080P FHD",
+        "TV8 2 1080P FHD",
+        "TV8 3 1080P FHD",
+        "TV8 4 1080P FHD"
+      ],
+      "reason": "unverified_alternative_publisher_or_canonical_tie",
+      "statuses": [
+        "200",
+        "unverified-provider"
+      ]
+    },
+    {
+      "tvg_id": "af0zo9et4xguwsk",
+      "active_names": [
+        "TRT 1 1 1440P QHD",
+        "TRT 1 1440P QHD",
+        "TRT 1 2 1080P FHD",
+        "TRT 1 3 1080P FHD",
+        "TRT 1 4 720P HD",
+        "TRT 1 5 720P HD"
+      ],
+      "reason": "unverified_alternative_publisher_or_canonical_tie",
+      "statuses": [
+        "200",
+        "unverified-provider"
+      ]
+    },
+    {
+      "tvg_id": "edf3lp61qexxxhl",
+      "active_names": [
+        "BEYAZ TV 1080P FHD",
+        "BEYAZ TV 2 1080P FHD",
+        "BEYAZ TV 3 1080P FHD",
+        "BEYAZ TV 4 1080P FHD",
+        "BEYAZ TV 5 720P HD"
+      ],
+      "reason": "unverified_alternative_publisher_or_canonical_tie",
+      "statuses": [
+        "200",
+        "unverified-provider"
+      ]
+    },
+    {
+      "tvg_id": "6vs4sg9183gdxth",
+      "active_names": [
+        "TEVE2 2 1080P FHD",
+        "TEVE2 3 720P HD",
+        "TEVE2 4 720P HD"
+      ],
+      "reason": "unverified_alternative_publisher_or_canonical_tie",
+      "statuses": [
+        "200",
+        "unverified-provider"
+      ]
+    },
+    {
+      "tvg_id": "p6sz5lndgfas2r9",
+      "active_names": [
+        "TRT AVAZ 1 1440P QHD",
+        "TRT AVAZ 1440P QHD",
+        "TRT AVAZ 2 720P HD",
+        "TRT AVAZ 3 720P HD"
+      ],
+      "reason": "unverified_alternative_publisher_or_canonical_tie",
+      "statuses": [
+        "200",
+        "unverified-provider"
+      ]
+    },
+    {
+      "tvg_id": "nyz5s8p798n9cqg",
+      "active_names": [
+        "NTV 1 1080P FHD",
+        "NTV 1080P FHD",
+        "NTV 2 1080P FHD",
+        "NTV 2 720P HD",
+        "NTV 4 720P HD",
+        "NTV 5 720P HD",
+        "NTV 6 576P SD"
+      ],
+      "reason": "unverified_alternative_publisher_or_canonical_tie",
+      "statuses": [
+        "200",
+        "unverified-provider"
+      ]
+    },
+    {
+      "tvg_id": "6sokobdd9dwe0gl",
+      "active_names": [
+        "DMAX 1080P FHD",
+        "DMAX 2 1080P FHD"
+      ],
+      "reason": "no_verified_http_200",
+      "statuses": [
+        "unverified-provider"
+      ]
+    },
+    {
+      "tvg_id": "a8t877hb0oandbv",
+      "active_names": [
+        "KANAL 7 1 1080P FHD",
+        "KANAL 7 1080P FHD",
+        "KANAL 7 2 1080P FHD"
+      ],
+      "reason": "unverified_alternative_publisher_or_canonical_tie",
+      "statuses": [
+        "200",
+        "unverified-provider"
+      ]
+    },
+    {
+      "tvg_id": "9z32hgan37zhgr6",
+      "active_names": [
+        "TLC 2 1080P FHD",
+        "TLC 720P HD"
+      ],
+      "reason": "no_verified_http_200",
+      "statuses": [
+        "unverified-provider"
+      ]
+    },
+    {
+      "tvg_id": "1yyvuttcurbkcnr",
+      "active_names": [
+        "TRT SPOR YILDIZ 1 1080P FHD",
+        "TRT SPOR YILDIZ 1080P FHD",
+        "TRT SPOR YILDIZ 2 1080P FHD"
+      ],
+      "reason": "no_verified_http_200",
+      "statuses": [
+        "unverified-provider"
+      ]
+    },
+    {
+      "tvg_id": "kanaalkyymvqcjf",
+      "active_names": [
+        "ÜLKE TV 1 1080P FHD",
+        "ÜLKE TV 1080P FHD",
+        "ÜLKE TV 2 1080P FHD",
+        "ÜLKE TV 2 720P HD",
+        "ÜLKE TV 3 720P HD",
+        "ÜLKE TV 720P HD"
+      ],
+      "reason": "unverified_alternative_publisher_or_canonical_tie",
+      "statuses": [
+        "200",
+        "unverified-provider"
+      ]
+    },
+    {
+      "tvg_id": "5i5mds6ap6h7m7w",
+      "active_names": [
+        "TV100 1 720P HD",
+        "TV100 1080P FHD",
+        "TV100 2 720P HD"
+      ],
+      "reason": "no_verified_http_200",
+      "statuses": [
+        "503",
+        "unverified-provider"
+      ]
+    },
+    {
+      "tvg_id": "9b7ltozvb9c333g",
+      "active_names": [
+        "24 TV 1 1080P FHD",
+        "24 TV 3 720P HD"
+      ],
+      "reason": "unverified_alternative_publisher_or_canonical_tie",
+      "statuses": [
+        "200",
+        "unverified-provider"
+      ]
+    },
+    {
+      "tvg_id": "gil1w2erz9l7imc",
+      "active_names": [
+        "HABERTÜRK 1 1080P FHD",
+        "HABERTÜRK 1080P FHD",
+        "HABERTÜRK 2 1080P FHD",
+        "HABERTÜRK 3 1080P FHD",
+        "HABERTÜRK 4 1080P FHD",
+        "HABERTÜRK 5 1080P FHD",
+        "HABERTÜRK 6 1080P FHD"
+      ],
+      "reason": "unverified_alternative_publisher_or_canonical_tie",
+      "statuses": [
+        "200",
+        "unverified-provider"
+      ]
+    },
+    {
+      "tvg_id": "phekqx3pyw2wiiq",
+      "active_names": [
+        "MİNİKA GO 1 720P HD",
+        "MİNİKA GO 2 720P HD",
+        "MİNİKA GO 3 720P HD",
+        "MİNİKA GO 4 576P SD",
+        "MİNİKA GO 5 480P SD"
+      ],
+      "reason": "unverified_alternative_publisher_or_canonical_tie",
+      "statuses": [
+        "200",
+        "unverified-provider"
+      ]
+    },
+    {
+      "tvg_id": "pd29xh24glvq4qz",
+      "active_names": [
+        "TV8.5 1080P FHD",
+        "TV8.5 2 1080P FHD",
+        "TV8.5 3 720P HD"
+      ],
+      "reason": "unverified_alternative_publisher_or_canonical_tie",
+      "statuses": [
+        "200",
+        "unverified-provider"
+      ]
+    },
+    {
+      "tvg_id": "spgsorunhgejuu2",
+      "active_names": [
+        "HT SPOR 1 1080P FHD",
+        "HT SPOR 1080P FHD",
+        "HT SPOR 2 1080P FHD"
+      ],
+      "reason": "unverified_alternative_publisher_or_canonical_tie",
+      "statuses": [
+        "200"
+      ]
+    },
+    {
+      "tvg_id": "75tz02ooforewap",
+      "active_names": [
+        "STAR TV 1 1080P FHD",
+        "STAR TV 1080P FHD",
+        "STAR TV 2 720P HD",
+        "STAR TV 3 720P HD",
+        "STAR TV 4 720P HD"
+      ],
+      "reason": "unverified_alternative_publisher_or_canonical_tie",
+      "statuses": [
+        "200",
+        "unverified-provider"
+      ]
+    },
+    {
+      "tvg_id": "xe24vekaidpsql3",
+      "active_names": [
+        "TRT TÜRK 1 1440P QHD",
+        "TRT TÜRK 1440P QHD",
+        "TRT TÜRK 2 720P HD",
+        "TRT TÜRK 3 720P HD"
+      ],
+      "reason": "unverified_alternative_publisher_or_canonical_tie",
+      "statuses": [
+        "200",
+        "unverified-provider"
+      ]
+    },
+    {
+      "tvg_id": "bwmpobxuqn2pz87",
+      "active_names": [
+        "HABER GLOBAL 1 720P HD",
+        "HABER GLOBAL 2 720P HD",
+        "HABER GLOBAL 3 720P HD",
+        "HABER GLOBAL 4 720P HD",
+        "HABER GLOBAL 720P HD"
+      ],
+      "reason": "unverified_alternative_publisher_or_canonical_tie",
+      "statuses": [
+        "200",
+        "503",
+        "unverified-provider"
+      ]
+    },
+    {
+      "tvg_id": "in3p7jng04mr97m",
+      "active_names": [
+        "TRT HABER 1 1440P QHD",
+        "TRT HABER 1440P QHD",
+        "TRT HABER 2 1080P FHD",
+        "TRT HABER 2 1440P QHD",
+        "TRT HABER 3 1080P FHD",
+        "TRT HABER 3 720P HD",
+        "TRT HABER 4 720P HD"
+      ],
+      "reason": "unverified_alternative_publisher_or_canonical_tie",
+      "statuses": [
+        "200",
+        "503",
+        "unverified-provider"
+      ]
+    },
+    {
+      "tvg_id": "8yfvm8ak2t1qoe6",
+      "active_names": [
+        "A PARA 1 1080P FHD",
+        "A PARA 1080P FHD",
+        "A PARA 2 1080P FHD"
+      ],
+      "reason": "unverified_alternative_publisher_or_canonical_tie",
+      "statuses": [
+        "200",
+        "unverified-provider"
+      ]
+    },
+    {
+      "tvg_id": "j1x67766q1lr7r6",
+      "active_names": [
+        "TRT WORLD 1 1440P QHD",
+        "TRT WORLD 1440P QHD",
+        "TRT WORLD 2 720P HD"
+      ],
+      "reason": "unverified_alternative_publisher_or_canonical_tie",
+      "statuses": [
+        "200",
+        "unverified-provider"
+      ]
+    },
+    {
+      "tvg_id": "pvr08e5grfsebfw",
+      "active_names": [
+        "SHOW TV 1 1080P FHD",
+        "SHOW TV 1080P FHD",
+        "SHOW TV 2 1080P FHD",
+        "SHOW TV 3 1080P FHD",
+        "SHOW TV 4 720P HD"
+      ],
+      "reason": "unverified_alternative_publisher_or_canonical_tie",
+      "statuses": [
+        "200",
+        "unverified-provider"
+      ]
+    },
+    {
+      "tvg_id": "ybv52n8pldp0lfq",
+      "active_names": [
+        "TRT ÇOCUK 1 1440P QHD",
+        "TRT ÇOCUK 2 1080P FHD",
+        "TRT ÇOCUK 3 1080P FHD",
+        "TRT ÇOCUK 4 720P HD"
+      ],
+      "reason": "no_verified_http_200",
+      "statuses": [
+        "403",
+        "unverified-provider"
+      ]
+    }
+  ],
+  "checks": {
+    "request": "HEAD without redirect following",
+    "distinct_urls": 175,
+    "outcomes": {
+      "200": 109,
+      "curl-28": 4,
+      "unverified-provider": 53,
+      "503": 6,
+      "403": 3
+    }
+  },
+  "records": 18412,
+  "parts": 22,
+  "device_verified": false,
+  "published": false
+}

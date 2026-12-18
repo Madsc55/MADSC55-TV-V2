@@ -1,8 +1,8 @@
 #EXTINF:-1 tvg-id="ttlji9eholru11x" tvg-name="DREAM TÜRK 1" tvg-logo="https://www.lyngsat.com/logo/tv/dd/dream_tv_tr_turk.png" group-title="🎧 MÜZİK (34)",DREAM TÜRK 1 720P HD
 https://live.duhnet.tv/S2/HLS_LIVE/dreamturknp/playlist.m3u8
-#EXTINF:-1 tvg-id="ttlji9eholru11x" tvg-name="DREAM TÜRK 2" tvg-logo="https://www.lyngsat.com/logo/tv/dd/dream_tv_tr_turk.png" group-title="🎧 MÜZİK (34)",DREAM TÜRK 2 720P HD
+#EXTINF:-1 tvg-id="ttlji9eholru11x-ibo-alt3" tvg-name="DREAM TÜRK 2" tvg-logo="https://www.lyngsat.com/logo/tv/dd/dream_tv_tr_turk.png" group-title="🎧 MÜZİK (34)",DREAM TÜRK 2 720P HD
 https://live.duhnet.tv/S2/HLS_LIVE/dreamturknp/track_4_1250/playlist.m3u8
-#EXTINF:-1 tvg-id="ttlji9eholru11x" tvg-name="DREAM TÜRK" tvg-logo="https://www.lyngsat.com/logo/tv/dd/dream_tv_tr_turk.png" group-title="🎧 MÜZİK (34)",DREAM TÜRK 720P HD
+#EXTINF:-1 tvg-id="ttlji9eholru11x-ibo-alt1" tvg-name="DREAM TÜRK" tvg-logo="https://www.lyngsat.com/logo/tv/dd/dream_tv_tr_turk.png" group-title="🎧 MÜZİK (34)",DREAM TÜRK 720P HD
 https://live.duhnet.tv//S2/HLS_LIVE/dreamturknp/playlist.m3u8
 #EXTINF:-1 tvg-id="KralPopTV.tr@SD" tvg-name="KRAL POP TV" tvg-logo="https://i.ibb.co/4ntLXmKw/N5-EVE5b0-SFu6-Uwcg-AJVxxw.webp" group-title="🎧 MÜZİK (34)",KRAL POP TV 720P HD
 https://dogus.daioncdn.net/kralpoptv/kralpoptv.m3u8?app=kralpoptv_web
@@ -16,9 +16,9 @@ https://b01c02nl.mediatriple.net/videoonlylive/mtkgeuihrlfwlive/u_stream_5c9e198
 https://b01c02nl.mediatriple.net/videoonlylive/mtkgeuihrlfwlive/u_stream_5c9e2aa8acf44_1/playlist.m3u8
 #EXTINF:-1 tvg-id="Number1TV.tr@SD" tvg-name="NUMBER1 TV 1" tvg-logo="https://i.imgur.com/02cDIBi.png" group-title="🎧 MÜZİK (34)",NUMBER1 TV 1 720P HD
 https://b01c02nl.mediatriple.net/videoonlylive/mtkgeuihrlfwlive/broadcast_5c9e17cd59e8b.smil/playlist.m3u8
-#EXTINF:-1 tvg-id="Number1TV.tr@SD" tvg-name="NUMBER1 TV 2" tvg-logo="https://i.imgur.com/02cDIBi.png" group-title="🎧 MÜZİK (34)",NUMBER1 TV 2 720P HD
+#EXTINF:-1 tvg-id="number1tv.tr-sd-ibo-alt3" tvg-name="NUMBER1 TV 2" tvg-logo="https://i.imgur.com/02cDIBi.png" group-title="🎧 MÜZİK (34)",NUMBER1 TV 2 720P HD
 https://b01c02nl.mediatriple.net/videoonlylive/mtkgeuihrlfwlive/u_stream_5c9e17cd6360b_1/playlist.m3u8
-#EXTINF:-1 tvg-id="Number1TV.tr@SD" tvg-name="NUMBER1 TV" tvg-logo="https://i.imgur.com/02cDIBi.png" group-title="🎧 MÜZİK (34)",NUMBER1 TV 720P HD
+#EXTINF:-1 tvg-id="number1tv.tr-sd-ibo-alt1" tvg-name="NUMBER1 TV" tvg-logo="https://i.imgur.com/02cDIBi.png" group-title="🎧 MÜZİK (34)",NUMBER1 TV 720P HD
 https://b01c02nl.mediatriple.net/videoonlylive/mtkgeuihrlfwlive/broadcast_5c9e17cd59e8b.smil/chunklist_b400000.m3u8
 #EXTINF:-1 tvg-id="" tvg-name="POWER DANCE 1" tvg-logo="https://i.ibb.co/5hwZ7xw/power-dance.png" group-title="🎧 MÜZİK (34)",POWER DANCE 1 1080P FHD
 https://listen.powerapp.com.tr/dance/dance.smil/playlist.m3u8
@@ -48,9 +48,9 @@ https://livetv.powerapp.com.tr/pturkslow/slow.smil/playlist.m3u8
 https://listen.powerapp.com.tr/pturktaptaze/taptaze.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="" tvg-name="POWERTURK TAPTAZE" tvg-logo="https://www.lyngsat.com/logo/tv/pp/power-tv-in.png" group-title="🎧 MÜZİK (34)",POWERTÜRK TAPTAZE 1080P FHD
 https://livetv.powerapp.com.tr/pturktaptaze/taptaze.smil/playlist.m3u8
-#EXTINF:-1 tvg-id="18ws4yk42js588h" tvg-name="TRT MÜZİK 1" tvg-logo="https://i.ibb.co/d6Zfm2P/trtmuzik21c.png" group-title="🎧 MÜZİK (34)",TRT MÜZİK 1 1440P QHD
+#EXTINF:-1 tvg-id="18ws4yk42js588h-ibo-alt2" tvg-name="TRT MÜZİK 1" tvg-logo="https://i.ibb.co/d6Zfm2P/trtmuzik21c.png" group-title="🎧 MÜZİK (34)",TRT MÜZİK 1 1440P QHD
 https://tv-trtmuzik.medya.trt.com.tr/master_1440.m3u8
-#EXTINF:-1 tvg-id="18ws4yk42js588h" tvg-name="TRT MÜZİK 3" tvg-logo="https://i.ibb.co/d6Zfm2P/trtmuzik21c.png" group-title="🎧 MÜZİK (34)",TRT MÜZİK 3 720P HD
+#EXTINF:-1 tvg-id="18ws4yk42js588h-ibo-alt3" tvg-name="TRT MÜZİK 3" tvg-logo="https://i.ibb.co/d6Zfm2P/trtmuzik21c.png" group-title="🎧 MÜZİK (34)",TRT MÜZİK 3 720P HD
 https://tv-trtmuzik.medya.trt.com.tr/master_720.m3u8
 #EXTINF:-1 tvg-id="18ws4yk42js588h" tvg-name="TRT MÜZİK" tvg-logo="https://i.ibb.co/d6Zfm2P/trtmuzik21c.png" group-title="🎧 MÜZİK (34)",TRT MÜZİK 1440P QHD
 https://tv-trtmuzik.medya.trt.com.tr/master.m3u8
