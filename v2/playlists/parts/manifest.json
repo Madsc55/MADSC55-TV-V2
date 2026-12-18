@@ -1,7 +1,7 @@
 {
   "version": 1,
   "header_hex": "234558544d33550a",
-  "source_sha256": "552d8e53c0b521696d12c1cda2a86781602a0427ff5e820c0904f927f96ff439",
+  "source_sha256": "37edb81b9804dec0fa7db975a11d6c6d46ebf6c50616b82ab282fbecddc40a7a",
   "total_records": 18058,
   "entries": [
     {
@@ -26,7 +26,7 @@
       "file": "0003.m3u",
       "group": "🇹🇷 ULUSAL-HEPSİ (365)",
       "records": 365,
-      "sha256": "44212127d0bdaea5f873881dbbc1b79761b40f57df80631d027252f349292d14"
+      "sha256": "a9c795a860c9ea6bd16f38af503e27a42cd939f1adbe1536b9cbe5a3198aa2c8"
     },
     {
       "file": "0004.m3u",

@@ -909,6 +909,37 @@ def safe_exact_owner_quarantine_139(base, candidate, spec):
         return False
 
 
+def safe_exact_active_ibo_ids(root, candidate, spec):
+    """Bind the reviewed 16-record identity correction and its 22 parts."""
+    if spec != {
+        "operation": "metadata",
+        "base_sha256": "37edb81b9804dec0fa7db975a11d6c6d46ebf6c50616b82ab282fbecddc40a7a",
+        "result_sha256": "54e8f02063df7e057087cedffc68faf38b339b637b4b1ee89d95d4fe1c3b036a",
+        "request": (
+            "OWNER: Aktif İBO kapsamındaki kimlik çakışmalarında doğrulanmış ana adresi koru, "
+            "güvenli alternatifleri ayır ve riskli grupları atla."
+        ),
+        "channels": [
+            "NUMBER1 TV", "A SPOR", "SEMERKAND TV", "POWER TÜRK TV",
+            "DREAM TÜRK", "DİYANET TV", "TRT MÜZİK", "HT SPOR",
+        ],
+    }:
+        return False
+    try:
+        from playlist_parts_manager import verified_parts
+
+        rebuilt, manifest = verified_parts(root / "v2/playlists/parts")
+        return (
+            rebuilt == candidate
+            and hashlib.sha256(candidate).hexdigest() == spec["result_sha256"]
+            and manifest["source_sha256"] == spec["base_sha256"]
+            and manifest["total_records"] == 18058
+            and len(manifest["entries"]) == 22
+        )
+    except (OSError, ValueError, TypeError, KeyError):
+        return False
+
+
 def safe_owner_command_replay(base, candidate, spec):
     """Common OWNER authorization: exact revision and deterministic scoped replay."""
     if spec.get("operation") == "owner_commands":
@@ -1633,6 +1664,7 @@ def audit(root=ROOT):
                                 any(line.startswith((b"http://",b"https://")) for line in x.splitlines()[1:])
                                 for x in r1) and
                             ((spec.get("owner_override") is True and safe_owner_command_replay(base,b,spec)) or
+                             safe_exact_active_ibo_ids(root,b,spec) or
                              (spec["operation"]=="remove" and __import__("v2.active_category_consolidation",fromlist=["verify_proposal"]).verify_proposal(root,base,b,r0,r1,spec)) or
                              (spec.get("owner_override") is not True and spec["operation"]=="remove" and spec["channels"]==["itasli.github.io/TURKTV"] and
                               spec["request"]=="OWNER: YEDEKLER 520 itasli.github.io/TURKTV kaydını arşive taşımadan kalıcı sil." and
