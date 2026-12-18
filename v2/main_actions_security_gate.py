@@ -4,7 +4,6 @@ from pathlib import Path
 import hashlib
 import json
 import re
-import yaml
 
 ROOT=Path(__file__).resolve().parents[1]
 # Direct script invocation must resolve the repository package as well.
@@ -138,6 +137,8 @@ def audit_one(filename,source):
     problems=[]
     if not isinstance(source,str) or len(source)>200000:
         return ["NON_TEXT_OR_OVERSIZED"]
+    import yaml
+
     try:
         doc=yaml.load(source,Loader=yaml.BaseLoader)
     except yaml.YAMLError:

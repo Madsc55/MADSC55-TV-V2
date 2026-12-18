@@ -14,7 +14,7 @@ import sys
 import unicodedata
 
 from playlist_parts_manager import (
-    ROOT, PLAYLIST, PARTS, MANIFEST, MAX_BYTES, split_records, category, checksum, logical,
+    ROOT, PLAYLIST, PARTS, MANIFEST, MAX_BYTES, split_records, category, checksum, logical, verified_parts,
 )
 
 GROUP = re.compile(rb'(group-title\s*=\s*")([^"]*)(")', re.I)
@@ -743,6 +743,28 @@ def parts_for(data, old_sha):
     return payloads, manifest
 
 
+def parts_for_current_layout(old, updated, parts_dir):
+    """Keep any unchanged mixed-category suffix in its existing shards."""
+    rebuilt, previous = verified_parts(parts_dir)
+    if rebuilt != old:
+        raise ValueError("Existing parts do not match the command baseline")
+    entries = previous["entries"]
+    split = next((i for i, entry in enumerate(entries) if len(entry.get("groups", [])) > 1), None)
+    old_sha = checksum(old)
+    if split is not None:
+        suffix = {entry["file"]: (parts_dir / entry["file"]).read_bytes()
+                  for entry in entries[split:]}
+        tail = b"".join(suffix.values())
+        if updated.endswith(tail):
+            prefix, manifest = parts_for(updated[:-len(tail)], old_sha)
+            if len(prefix) != split:
+                raise ValueError("Command would shift preserved playlist parts")
+            manifest["entries"].extend(entries[split:])
+            manifest["total_records"] += sum(entry["records"] for entry in entries[split:])
+            return {**prefix, **suffix}, manifest
+    return parts_for(updated, old_sha)
+
+
 def prepare_owner_command(data, command):
     """Validate an owner command against current bytes before staging a branch.
 
@@ -815,7 +837,7 @@ def run_cli():
     if not isinstance(request_text, str) or len(request_text.strip()) < 12:
         raise ValueError("Original user authorization must be recorded (12+ chars)")
     if updated != old:
-        payloads, manifest = parts_for(updated, checksum(old))
+        payloads, manifest = parts_for_current_layout(old, updated, PARTS)
         if sum(e["records"] for e in manifest["entries"]) != len(split_records(updated)[1]):
             raise ValueError("Parts count mismatch")
         PARTS.mkdir(parents=True, exist_ok=True)
