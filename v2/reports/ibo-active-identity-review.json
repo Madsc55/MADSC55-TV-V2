@@ -1,9 +1,9 @@
 {
   "base_commit": "53f222d0c63d7736e68a838ed9e7b55ddc916980",
   "base_sha256": "361e816c21f7c301b33671f3655296ddd01a865ad69f3441c1153fed28ad8525",
-  "result_sha256": "86ff4f7db90aecf827f77933d9f019893e6f29f38ba361bfb7c900b4a2b04603",
+  "result_sha256": "643e49c375fa46a2d863f7905fa704a2c8f300e8b7e68338f876863d0ded4554",
   "active_groups_before": 43,
-  "active_groups_after": 37,
+  "active_groups_after": 36,
   "changed_positions": [
     46,
     139,
@@ -15,6 +15,8 @@
     195,
     332,
     333,
+    347,
+    349,
     358,
     359,
     413,
@@ -26,6 +28,8 @@
     613,
     620,
     621,
+    626,
+    628,
     636,
     637,
     716,
@@ -233,6 +237,63 @@
           "tvg_id": "semerkandtv.tr-ibo-alt2"
         }
       ]
+    },
+    {
+      "channel": "POWER TÜRK TV",
+      "original_id": "82e4q3ribmz2mt1",
+      "canonical_position": 348,
+      "canonical_host": "livetv.powerapp.com.tr",
+      "outside_active_positions": [
+        1519,
+        1520,
+        1521
+      ],
+      "occurrences": [
+        {
+          "position": 347,
+          "record_sha256": "d400c37331b0b7dfb4c732aaa5badff763f8cc5035ec4162296c4263717f5297",
+          "url_sha256": "e4fc76ebd2a9dc073ef5ba0f549a2dbe6e3ed7099048c3978b640d1d30f8aaf7",
+          "http_head": 200,
+          "tvg_id": "82e4q3ribmz2mt1-ibo-alt3"
+        },
+        {
+          "position": 348,
+          "record_sha256": "253c6c5b1c691f6767b317e64daa90e6adff846d92f8695aa51cbf4965cf5e4c",
+          "url_sha256": "8b1fda135d6d300c82de6685e1a297d6953aba0b387997400f82b80b3be6eac4",
+          "http_head": 200,
+          "tvg_id": "82e4q3ribmz2mt1"
+        },
+        {
+          "position": 349,
+          "record_sha256": "e41f166282c531a47814a6ea4c077cbd5e597e6ef5f18821c41f28b41f7f35c9",
+          "url_sha256": "44d08b640bb6d00cceec8503162e1e63fb7483dc16a7d8a22e1ab825ea902906",
+          "http_head": 200,
+          "tvg_id": "82e4q3ribmz2mt1-ibo-alt1"
+        },
+        {
+          "position": 626,
+          "record_sha256": "9988305b4298df8815556ab8a295facc1e8f667adc29bd7a517159e5da02495b",
+          "url_sha256": "e4fc76ebd2a9dc073ef5ba0f549a2dbe6e3ed7099048c3978b640d1d30f8aaf7",
+          "http_head": 200,
+          "tvg_id": "82e4q3ribmz2mt1-ibo-alt3"
+        },
+        {
+          "position": 627,
+          "record_sha256": "e7cd8012660b24b0836064149f436be54e1e46601f629bca6c57ce1fca29684c",
+          "url_sha256": "8b1fda135d6d300c82de6685e1a297d6953aba0b387997400f82b80b3be6eac4",
+          "http_head": 200,
+          "tvg_id": "82e4q3ribmz2mt1"
+        },
+        {
+          "position": 628,
+          "record_sha256": "57dd04eea3fe2ea4d290bfc15f4892358f935cd14760b324f761a4b217bcbb8f",
+          "url_sha256": "44d08b640bb6d00cceec8503162e1e63fb7483dc16a7d8a22e1ab825ea902906",
+          "http_head": 200,
+          "tvg_id": "82e4q3ribmz2mt1-ibo-alt1"
+        }
+      ],
+      "canonical_selection": "HTTP 200 and HTTPS on all known active addresses. Prefer the Power publisher domain. Its two paths have the same last catalogue revision; use the standard singular HLS path as the deterministic tie-break.",
+      "publisher_page_evidence": "v2/reports/historical-publisher-page-connection-recheck-20261207.json"
     },
     {
       "channel": "DREAM TÜRK",
@@ -526,18 +587,6 @@
       "statuses": [
         "200",
         "unverified-provider"
-      ]
-    },
-    {
-      "tvg_id": "82e4q3ribmz2mt1",
-      "active_names": [
-        "POWER TÜRK TV 1 1080P FHD",
-        "POWER TÜRK TV 1080P FHD",
-        "POWER TÜRK TV 2 1080P FHD"
-      ],
-      "reason": "unverified_alternative_publisher_or_canonical_tie",
-      "statuses": [
-        "200"
       ]
     },
     {
@@ -946,7 +995,7 @@
   "published": false,
   "pending_publisher_evidence_crosscheck": {
     "match_method": "Exact existing active stream URL SHA-256",
-    "groups_checked": 37,
+    "groups_checked": 36,
     "sources": [
       {
         "path": "v2/approved_logo_sources.json",
