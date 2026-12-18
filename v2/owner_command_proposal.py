@@ -95,11 +95,11 @@ def make_proposal(root, request, *, submit=False):
             request_path = Path(tmp) / "request.json"
             request_path.write_text(json.dumps(bound, ensure_ascii=False), encoding="utf-8")
             # Trusted reviewed main code, no shell expansion of request fields.
-            run([sys.executable, "v2/channel_command_engine.py", "--request",
+            run([sys.executable, "-B", "v2/channel_command_engine.py", "--request",
                  str(request_path), "--apply"], work)
             if checksum((work / PLAYLIST_PATH).read_bytes()) != result_sha:
                 raise ValueError("Prepared and applied playlist disagree")
-            run([sys.executable, "-c",
+            run([sys.executable, "-B", "-c",
                  "import sys; sys.path.insert(0,'v2'); from playlist_parts_manager import "
                  "verified_parts,PARTS,PLAYLIST; assert verified_parts(PARTS)[0]==PLAYLIST.read_bytes()"], work)
             run(["git", "add", "--", PLAYLIST_PATH, PARTS_PATH,
@@ -167,15 +167,18 @@ def finish_proposal(root, pr, head, base):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--request", type=Path, required=True)
+    parser.add_argument("--request", required=True, help="JSON command file or - to read one command from stdin")
     parser.add_argument("--submit", action="store_true", help="push one isolated proposal and open one PR")
     parser.add_argument("--publish", action="store_true",
                         help="also wait for PR checks in this foreground process and merge if safe")
     args = parser.parse_args()
     if args.publish and not args.submit:
         parser.error("--publish requires --submit")
-    result = make_proposal(ROOT, json.loads(args.request.read_text(encoding="utf-8")),
-                           submit=args.submit)
+    if args.request == "-":
+        request = json.load(sys.stdin)
+    else:
+        request = json.loads(Path(args.request).read_text(encoding="utf-8"))
+    result = make_proposal(ROOT, request, submit=args.submit)
     print(json.dumps(result, ensure_ascii=False, indent=2), flush=True)
     if args.publish and result["status"] == "PR_OPEN":
         run(["gh", "pr", "checks", result["pr"], "--repo", REPO, "--watch", "--fail-fast"],
