@@ -2,19 +2,19 @@
   "version": 1,
   "header_hex": "234558544d33550a",
   "source_sha256": "361e816c21f7c301b33671f3655296ddd01a865ad69f3441c1153fed28ad8525",
-  "total_records": 18412,
+  "total_records": 18058,
   "entries": [
     {
       "file": "0000.m3u",
-      "group": "⭐ FAVORİLER (59)",
-      "records": 59,
-      "sha256": "48479674bef30ed30dfb73028946d6576852072d289428a67464c45a42f61865"
+      "group": "⭐ FAVORİLER (1)",
+      "records": 1,
+      "sha256": "a8779e19bac4e660a113d18ca8a3f9560b26b8ecc6666aa5ebda03d5023df7a4"
     },
     {
       "file": "0001.m3u",
-      "group": "⭐ FAVORİLER 1 (55)",
-      "records": 55,
-      "sha256": "ec66add61c6a98412bcb291991115355c45484ad43b66b7d98f7e4bc5359ece2"
+      "group": "⭐ FAVORİLER 1 (1)",
+      "records": 1,
+      "sha256": "d1c9043bba910def702602204cafad3b1abcc1ab430bcdb0b982886830afd3bd"
     },
     {
       "file": "0002.m3u",
@@ -30,51 +30,51 @@
     },
     {
       "file": "0004.m3u",
-      "group": "🎬 SİNEMA (4)",
-      "records": 4,
-      "sha256": "081944d3069369c37b8c6a3daf5559379c217590176219e1c1466a453aa35164"
+      "group": "🎬 SİNEMA (1)",
+      "records": 1,
+      "sha256": "4549d7392f53847d7aeda846f6f01f1e70bdec46a313049134ff29b5420e83b7"
     },
     {
       "file": "0005.m3u",
-      "group": "📺 HABER (76)",
-      "records": 76,
-      "sha256": "a562f64e7c788eff7c27487e203ed0a838f590098446ccb4f73f71b53ed2d24c"
+      "group": "📺 HABER (1)",
+      "records": 1,
+      "sha256": "b42c620eb1e537ba9f5522debb47176da05b81f559b43d0ac966aa942704d4f4"
     },
     {
       "file": "0006.m3u",
-      "group": "⚽️ SPOR (21)",
-      "records": 21,
-      "sha256": "9ad6181762b7e2386b78593a9c3017c30fd588f686cba3968904cf3218a4fc47"
+      "group": "⚽️ SPOR (1)",
+      "records": 1,
+      "sha256": "21c36641c99f310b8532413e8fdcebafc8bdec031b799ec6515b545020560594"
     },
     {
       "file": "0007.m3u",
-      "group": "🌍 BELGESEL (9)",
-      "records": 9,
-      "sha256": "0c916ddc6cc000bb61b0e9bc3f2a2d424589c9fa6600bd394e70dea12d85aef7"
+      "group": "🌍 BELGESEL (1)",
+      "records": 1,
+      "sha256": "53f89d6940707c2ca23769f8bd5bf6a96cd70867939c9403247f883d1a919768"
     },
     {
       "file": "0008.m3u",
-      "group": "🧸 ÇOCUK (20)",
-      "records": 20,
-      "sha256": "d775d6f586851a8ce87bcf6ae43c89757fe66b4870ed931aa11cea139a84cd4a"
+      "group": "🧸 ÇOCUK (1)",
+      "records": 1,
+      "sha256": "be869acb5b11b51b98b683018cdd2d14eefc3629f061ed0cf4b55db4858e89d3"
     },
     {
       "file": "0009.m3u",
-      "group": "🎧 MÜZİK (34)",
-      "records": 34,
-      "sha256": "21fe9d3749da17dd4f6e8f08baee91bc6da3c12da501f26999117f31bbf6dab0"
+      "group": "🎧 MÜZİK (1)",
+      "records": 1,
+      "sha256": "395ec4e6628f79eafcae3e9afc8fb9b6515d0a093d6df38eb7d6454a8d02e5dd"
     },
     {
       "file": "0010.m3u",
-      "group": "📍 YEREL (69)",
-      "records": 69,
-      "sha256": "5dbe8cdf6ddc63f0036997082b5b7e74ddce972eddb41030c48d0a772ce4dd5e"
+      "group": "📍 YEREL (1)",
+      "records": 1,
+      "sha256": "7bfbfa159f44942fdc772f721b4aef1daff1b3b9e01e98d994491e57f131b6b7"
     },
     {
       "file": "0011.m3u",
-      "group": "🕌 DİNİ (17)",
-      "records": 17,
-      "sha256": "ff67e9dcef42b468553fc060910b83df3f663f3617d86e8e4a0604cdede40b57"
+      "group": "🕌 DİNİ (1)",
+      "records": 1,
+      "sha256": "21265515ba5a1e7aafdaae32dd3442a426c2ed22d4a9218bb8cc05a8a2d4c099"
     },
     {
       "file": "0012.m3u",
