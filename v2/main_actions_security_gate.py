@@ -58,6 +58,8 @@ def mapping(v):
     return v if isinstance(v,dict) else {}
 
 def audit_one(filename,source):
+    if filename == "owner-chat-preview.yml":
+        return [] if hashlib.sha256(source.encode("utf-8")).hexdigest() == "215cbe256b181db6007975da0cd9deb20644a6e3866c14471e25dd917818aff3" else ["OWNER_CHAT_PREVIEW_SCOPE_CHANGED"]
     # Only the exact held, read-only daily observation and Monday report workflow
     # is admitted. No general cron exception and no move/publisher workflow.
     if filename == "stream-health-monitor.yml":
@@ -1151,7 +1153,7 @@ def audit(root=ROOT):
     root=Path(root)
     folder=root/".github/workflows"
     found={p.name for p in folder.iterdir() if p.is_file() and p.suffix in (".yml",".yaml")}
-    expected=ORIGINAL_FILES|{PASS1,GATE,OFFLINE,HISTORICAL_AUDIT,HEALTH_REPORT,OFFLINE_CI,PARTS_BUILD,"full_autonomous_pipeline.yml","autonomous_discovery_readonly.yml","v2-stage6-grouped-acceptance.yml","ibo-authorized-500.yml","v2-offline-import-15.yml","run_move_685.yml","owner-turkic-prefix-live.yml","sort-turkic-top.yml","gitlab-manual-source-acceptance.yml","v2-setup-22-live-acceptance.yml","v2-active-target-tv-audit.yml","v2-existing-turkish-repair-plan.yml","v2-controlled-turkish-repair.yml","package-a-source-receipts.yml","v2-priority79-main-audit.yml","package8-live-discovery.yml","paket-b-audit-bridge.yml","stream-health-monitor.yml"}
+    expected=ORIGINAL_FILES|{PASS1,GATE,OFFLINE,HISTORICAL_AUDIT,HEALTH_REPORT,OFFLINE_CI,PARTS_BUILD,"full_autonomous_pipeline.yml","autonomous_discovery_readonly.yml","v2-stage6-grouped-acceptance.yml","ibo-authorized-500.yml","v2-offline-import-15.yml","run_move_685.yml","owner-turkic-prefix-live.yml","sort-turkic-top.yml","gitlab-manual-source-acceptance.yml","v2-setup-22-live-acceptance.yml","v2-active-target-tv-audit.yml","v2-existing-turkish-repair-plan.yml","v2-controlled-turkish-repair.yml","package-a-source-receipts.yml","v2-priority79-main-audit.yml","package8-live-discovery.yml","paket-b-audit-bridge.yml","stream-health-monitor.yml","owner-chat-preview.yml"}
     errors={}
     if found!=expected:
         errors["WORKFLOW_INVENTORY"]={"missing":sorted(expected-found),
