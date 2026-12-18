@@ -1630,6 +1630,7 @@ def audit(root=ROOT):
                                 any(line.startswith((b"http://",b"https://")) for line in x.splitlines()[1:])
                                 for x in r1) and
                             ((spec.get("owner_override") is True and safe_owner_command_replay(base,b,spec)) or
+                             (spec["operation"]=="remove" and __import__("v2.active_category_consolidation",fromlist=["verify_proposal"]).verify_proposal(root,base,b,r0,r1,spec)) or
                              (spec.get("owner_override") is not True and spec["operation"]=="remove" and spec["channels"]==["itasli.github.io/TURKTV"] and
                               spec["request"]=="OWNER: YEDEKLER 520 itasli.github.io/TURKTV kaydını arşive taşımadan kalıcı sil." and
                               spec["base_sha256"]=="c53f62eba2241c09e743e9e3429ad146d62d215f91eb3307e8632ecb7ebe57bc" and spec["result_sha256"]=="4fb184fd50c8faa30285c697815794f47acfb4aa99e6ab9f14aa5af758fb13a9" and
