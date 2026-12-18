@@ -4,13 +4,13 @@ import os
 from collections import Counter
 from pathlib import Path
 
-from owner_command_proposal import REPO, ROOT, PLAYLIST, preflight
+from owner_command_proposal import REPO, ROOT, PLAYLIST, make_proposal, preflight
 
 ISSUE = 1428
 PREFIX = "/owner-preview "
 
 
-def handle(event):
+def handle(event, *, propose=False):
     issue, comment = event["issue"], event["comment"]
     if (event.get("action") != "created" or event["repository"]["full_name"] != REPO
             or issue["number"] != ISSUE or "pull_request" in issue
@@ -20,6 +20,20 @@ def handle(event):
         raise ValueError("Unexpected OWNER inbox event")
 
     body = comment["body"]
+    if propose:
+        prefix = "/owner-propose "
+        if len(body) > 8192 or not body.startswith(prefix):
+            raise ValueError("Expected a bounded OWNER proposal")
+        request = json.loads(body[len(prefix):])
+        if not isinstance(request, dict) or not set(request) <= {
+            "action", "source", "target", "channels", "range", "position",
+            "expected_git_blob_sha", "expected_sha256", "request",
+        } or request.get("action") not in {"copy", "move", "reorder"}:
+            raise ValueError("Unsupported chat proposal command")
+        comment_id = comment["id"]
+        if type(comment_id) is not int or comment_id < 1:
+            raise ValueError("Invalid GitHub comment ID")
+        return make_proposal(ROOT, request, proposal_branch=f"owner/ibo-chat-{comment_id}")
     if body.strip() == "/owner-status":
         state = json.loads((ROOT / "v2/tasks/state.json").read_text(encoding="utf-8"))
         counts = Counter(row["status"] for row in state["owner_plan_20261205"]["tasks"])
@@ -33,4 +47,4 @@ def handle(event):
 
 if __name__ == "__main__":
     event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
-    print(json.dumps(handle(event), indent=2))
+    print(json.dumps(handle(event, propose=os.environ.get("OWNER_CHAT_PROPOSE") == "1"), indent=2))
