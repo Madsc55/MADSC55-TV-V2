@@ -14,6 +14,16 @@ from v2.shared_url_identity import normalized_url
 
 
 class ActiveIdentityReceiptTests(unittest.TestCase):
+    def test_production_gate_rejects_altered_candidate_or_scope(self):
+        from v2.main_actions_security_gate import safe_exact_active_ibo_ids
+
+        manifest = json.loads((ROOT / "v2/ibo_authorized_change.json").read_text())
+        raw = PLAYLIST.read_bytes()
+        self.assertTrue(safe_exact_active_ibo_ids(ROOT, raw, manifest))
+        self.assertFalse(safe_exact_active_ibo_ids(ROOT, raw + b"\n", manifest))
+        self.assertFalse(safe_exact_active_ibo_ids(ROOT, raw, {**manifest, "owner_override": True}))
+        self.assertFalse(safe_exact_active_ibo_ids(ROOT, raw, {**manifest, "channels": ["OTHER"]}))
+
     def test_exact_proposal(self):
         receipt = json.loads((ROOT / "v2/reports/ibo-active-identity-review.json").read_text())
         before = subprocess.check_output(
