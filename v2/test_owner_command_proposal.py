@@ -1,8 +1,9 @@
 """Offline regression for the single-PR OWNER path; no network or publication."""
 import hashlib
 import unittest
+from unittest.mock import patch
 
-from owner_command_proposal import allowed_paths, preflight, required_checks_pass, REQUIRED
+from owner_command_proposal import allowed_paths, preflight, required_checks_pass, reuse_chat_proposal, REQUIRED
 from test_channel_command_engine import SAMPLE
 from playlist_parts_manager import checksum
 
@@ -36,6 +37,21 @@ class OwnerCommandProposalTests(unittest.TestCase):
                      "v2/playlists/parts/../other", "madsc-epg.xml"):
             self.assertFalse(allowed_paths([path]))
         self.assertFalse(allowed_paths([]))
+
+    def test_retry_reuses_only_exact_parent_and_tree(self):
+        for parent, tree, approved in (("base", "tree", True),
+                                       ("other", "tree", False),
+                                       ("base", "other", False)):
+            with self.subTest(parent=parent, tree=tree), patch(
+                "owner_command_proposal.run",
+                side_effect=["advertised", "", "head", parent, "tree"]
+                + ([tree] if parent == "base" else []),
+            ):
+                if approved:
+                    self.assertEqual(reuse_chat_proposal(".", "owner/ibo-chat-1", "base"), "head")
+                else:
+                    with self.assertRaises(ValueError):
+                        reuse_chat_proposal(".", "owner/ibo-chat-1", "base")
 
     def test_both_latest_exact_head_checks_required(self):
         head = "a"*40
