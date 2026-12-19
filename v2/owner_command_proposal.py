@@ -75,6 +75,21 @@ def main_sha(root):
     return sha
 
 
+def reuse_chat_proposal(work, branch, base):
+    """Reuse a published proposal only if its parent and exact tree match."""
+    ref = "refs/heads/" + branch
+    advertised = run(["git", "ls-remote", "origin", ref], work)
+    if not advertised:
+        return None
+    run(["git", "fetch", "--no-tags", "origin", ref], work)
+    head = run(["git", "rev-parse", "FETCH_HEAD"], work)
+    parents = run(["git", "show", "-s", "--format=%P", head], work)
+    expected_tree = run(["git", "write-tree"], work)
+    if parents != base or run(["git", "rev-parse", head + "^{tree}"], work) != expected_tree:
+        raise ValueError("Existing chat proposal disagrees with the verified command")
+    return head
+
+
 def make_proposal(root, request, *, submit=False, proposal_branch=None):
     if run(["git", "remote", "get-url", "origin"], root) not in REMOTE_URLS:
         raise ValueError("Unexpected origin repository")
@@ -123,6 +138,11 @@ def make_proposal(root, request, *, submit=False, proposal_branch=None):
                 return result
             if main_sha(root) != base:
                 raise ValueError("Main changed before proposal; revalidate selection")
+            if proposal_branch:
+                existing = reuse_chat_proposal(work, branch, base)
+                if existing:
+                    return {"status": "BRANCH_PUSHED", "base": base, "head": existing,
+                            "branch": branch, "result_sha256": result_sha, "reused": True}
             run(["git", "commit", "-m", "OWNER: reviewed canonical channel command"], work)
             head = run(["git", "rev-parse", "HEAD"], work)
             run(["git", "push", "origin", "HEAD:refs/heads/" + branch], work)
