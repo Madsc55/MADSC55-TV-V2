@@ -1,5 +1,21 @@
 {
   "current_main_playlist": {
+    "main_sha": "b6388128575c4f7545857d6fa5f51e29bbfa1c14",
+    "records": 18058,
+    "parts": 22,
+    "playlist_sha256": "30c948154f9ca10da5bd1d58385a604cd2a69c5097d45a5474b72e5bd9540b92",
+    "manifest_sha256": "5aad70b83f33594016453fb0d32d6eeb246d433320dc5a4c8536790957f474c2",
+    "foreign_archive_records": 15872,
+    "quarantine_records": 139,
+    "physical_transfer_pr": 1379,
+    "active_records": 376,
+    "ulusal_hepsi": 365,
+    "backup_records": 1224,
+    "turk_archive_records": 446,
+    "main_archive_records": 1,
+    "manifest_git_blob": "8f5f04f1e2c52a33d09e3eebbaeea9701e9062be"
+  },
+  "historical_main_playlist_20261214": {
     "main_sha": "e3b04f501a771e1cc3a80a69451452ed3f49fa2e",
     "records": 18412,
     "parts": 22,
@@ -16012,5 +16028,88 @@
     ],
     "label_published": "BRÜKSEL TÜRK 720P HD",
     "device_acceptance": "OWNER_PENDING"
+  },
+  "ledger_reconciliation_20261220": {
+    "date": "2026-12-20",
+    "scope": "three-ledger current MAIN evidence reconciliation only",
+    "main_sha": "b6388128575c4f7545857d6fa5f51e29bbfa1c14",
+    "merged_prs": [
+      1426,
+      1429,
+      1434,
+      1439,
+      1440,
+      1441,
+      1442,
+      1443,
+      1444,
+      1445,
+      1446,
+      1447
+    ],
+    "main_checks": {
+      "offline_ci": 50524111641,
+      "production_security_gate": 50524111605,
+      "package_a": 50524111693,
+      "conclusion": "success"
+    },
+    "inventory": {
+      "main_sha": "b6388128575c4f7545857d6fa5f51e29bbfa1c14",
+      "records": 18058,
+      "parts": 22,
+      "playlist_sha256": "30c948154f9ca10da5bd1d58385a604cd2a69c5097d45a5474b72e5bd9540b92",
+      "manifest_sha256": "5aad70b83f33594016453fb0d32d6eeb246d433320dc5a4c8536790957f474c2",
+      "foreign_archive_records": 15872,
+      "quarantine_records": 139,
+      "physical_transfer_pr": 1379,
+      "active_records": 376,
+      "ulusal_hepsi": 365,
+      "backup_records": 1224,
+      "turk_archive_records": 446,
+      "main_archive_records": 1,
+      "manifest_git_blob": "8f5f04f1e2c52a33d09e3eebbaeea9701e9062be"
+    },
+    "metadata_readback": {
+      "active_blank_logo": 0,
+      "backup_blank_logo": 334,
+      "active_blank_tvg_id": 125,
+      "backup_blank_tvg_id": 910,
+      "active_identity_groups_remaining": 36,
+      "empty_id_is_not_necessarily_an_error": true
+    },
+    "av": {
+      "runs": [
+        50387012951,
+        50395662483
+      ],
+      "tested_active_records": 376,
+      "backup_records_tested": 1223,
+      "working": 245,
+      "intermittent": 7,
+      "not_working_in_samples": 124,
+      "permanent_failure_verified": false
+    },
+    "completed_scoped_evidence": [
+      "#1440 display-name formatting",
+      "#1441 verified inventory status",
+      "#1443 TV8.5 backup logo",
+      "#1445 Kanal B backup logo",
+      "#1446 safe proposal resume",
+      "#1447 merge tree readback validation"
+    ],
+    "pending": [
+      "real OWNER chat publication across command types",
+      "remaining eligible original logos and verified IBO identities",
+      "AV/language/quality acceptance",
+      "provider rights and production discovery",
+      "authenticated archive and current decision memory restore",
+      "independent external backup restore",
+      "real IBO device/package acceptance",
+      "14-day dry-run and final acceptance"
+    ],
+    "issue_905": "OPEN",
+    "issue_1428": "OPEN",
+    "playlist_modified": false,
+    "production_accepted": false
   }
 }

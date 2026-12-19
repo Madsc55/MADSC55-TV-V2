@@ -1,6 +1,17 @@
 # DEĞİŞTİRİLEMEZ KALICI HAFIZA ANAYASASI
 
-## Güncel MAIN envanteri
+## Güncel MAIN envanteri ve üç defter mutabakatı — 20 Aralık 2026
+
+Denetlenen MAIN: `b6388128575c4f7545857d6fa5f51e29bbfa1c14` (#1447). Offline CI [50524111641](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50524111641), Production Security Gate [50524111605](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50524111605), Package A [50524111693](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50524111693): SUCCESS.
+
+- Güncel manifest: **18.058 kayıt, 22 parça**; ULUSAL-HEPSİ 365, diğer 11 aktif kategori 11 (376 aktif toplam), YEDEKLER 1.224, TÜRK ARŞİVİ 446, YABANCI ARŞİVİ 15.872, ÇALIŞMAYANLAR 139, ANA ARŞİV 1. Playlist SHA-256 `30c948154f9ca10da5bd1d58385a604cd2a69c5097d45a5474b72e5bd9540b92`; manifest SHA-256 `5aad70b83f33594016453fb0d32d6eeb246d433320dc5a4c8536790957f474c2`. Önceki 18.412 sayımı tarihsel kanıttır.
+- #1426 aktif düzenleme, #1429 alfabetik sıra, #1434 yedi İBO kimlik grubunun fiziksel çözümü; 36 grup kalan. #1439 AV kanıt mutabakatı; #1440 görünen ad biçimi kabulü; #1441 durum envanteri. #1443/#1445 TV8.5 ve Kanal B orijinal logo uygulaması; #1446 güvenli teklif devamı ve #1447 merge sonrası teklif ağacının doğrulanması altyapısı MAIN'de. #1442/#1444 kaynak onaylarıdır; cihaz kabulü değildir.
+- Güncel 13 aktif/YEDEKLER parçasındaki EXTINF başlıkları: aktif 0, YEDEKLER 334 boş logo; aktif 125, YEDEKLER 910 boş TVG-ID. Boş ID tek başına hata değildir; yalnız yetkili Türk yayınları ve bağımsız kimlik kanıtı değerlendirilir. Yabancı logo ve EPG işleri kapsam dışı.
+- 19 Aralık AV raporları 50387012951 / 50395662483: 376 aktif kaydın son örneğinde 245 çalışan, 7 kesintili, 124 örneklerde açılmayan; 1.223 YEDEKLER kaydı test edildi. Kalıcı arıza kanıtı veya cihaz kabulü yok. #1411 merge edilmedi.
+- Açık: gerçek OWNER sohbet yayın kabulü, uygun eksik logolar/kimlikler, yayın kalite ve dil kabulü, kaynak erişim/yayın hakları ve üretim keşfi, arşiv/karar hafızası ve bağımsız harici restore, gerçek İBO cihaz/paket kabulü, sağlık otomasyonu ve 14 günlük dry-run, #905/#1428 kapanışı. CI başarısı bu işleri kapatmaz.
+- Bu mutabakat yalnız üç görev defterini günceller. Playlist, arşivler, EPG/XMLTV, güvenlik kapısı ve otomasyon değişmez. Eski kanıtlar tarihsel olarak korunur; genel üretim kabulü açık.
+
+## Tarihsel MAIN envanteri — 14 Aralık 2026
 
 PR #1379 ile 139 kayıt fiziksel olarak ⚠️ ÇALIŞMAYANLAR kategorisine taşındı. MAIN `e3b04f501a771e1cc3a80a69451452ed3f49fa2e` üzerinde 18.412 kayıt, 15.872 yabancı arşiv kaydı ve 22 parça doğrulandı. Ana playlist SHA-256 `361e816c21f7c301b33671f3655296ddd01a865ad69f3441c1153fed28ad8525`, parça manifesti SHA-256 `12015535c74bf0db1ff64f33cd6cbdc16be3e1ed799823c77fe0116cc5e37ac7`. Özgün kategoriler `v2/ibo_authorized_change.json` makbuzunda kayıtlıdır. EPG/XMLTV korunmuştur.
 
