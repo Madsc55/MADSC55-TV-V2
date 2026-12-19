@@ -1,11 +1,23 @@
 import unittest
 from unittest.mock import Mock
-from v2.active_target_tv_audit import audit_active,require_manual,request_sha
+from v2.active_target_tv_audit import audit_active,measured_owner_label,require_manual,request_sha
 
 def record(group,url,ident="fixture.tr",country="TR"):
     return ('#EXTINF:-1 group-title="'+group+'" tvg-id="'+ident+'" tvg-country="'+country+'",Fixture\n'+url+'\n').encode()
 
 class ActiveTargetAuditTests(unittest.TestCase):
+    def test_adaptive_hls_sample_cannot_certify_resolution_label(self):
+        attempts = [
+            {"video": True, "audio": True, "media_observation": {"sample": {
+                "sample_sha256": digit * 64,
+                "measurements": {"width": 640, "height": 360},
+            }}}
+            for digit in ("a", "b")
+        ]
+        self.assertEqual(measured_owner_label(attempts), "SD")
+        attempts[0]["hls_master_sampled"] = True
+        self.assertIsNone(measured_owner_label(attempts))
+
     def test_scope_and_two_attempts(self):
         raw=b"#EXTM3U\n"+b"".join([
             record("HABER (2)","https://example.invalid/a"),
