@@ -1724,3 +1724,11 @@ MAIN `ad726b306cd883b4bfcd266b68d4805d2e593e8e`; #1408 Offline CI `49541546028`,
 - IBO #693 visibility/count/cache, unique favorite identities, actual import/playback and 1000/2000/2500 packages pending.
 
 18.412 kayıt, 22 parça, 15.872 yabancı arşiv, 139 ⚠️ ÇALIŞMAYANLAR; Security Gate ve EPG/XMLTV korunur. Sıfır silme/ekleme. Keşif ve saatlik otomasyon kapalı. Bu defter güncellemesi fiziksel işlem yetkisi vermez.
+
+## 2026-12-19 — Yayın denetimi kanıt mutabakatı
+
+İki başarılı denetim aynı kaynak dilimini kapsadı. 1.174 yayın grubunda 376 aktif ve 1.223 YEDEKLER kaydı okundu. İkinci aktif ölçümde 245 kayıt çalıştı, 7 kayıt kesintiliydi, 124 kayıt örneklerde çalışmadı. 131 aktif kayıt yeniden doğrulama bekliyor. Kalıcı yayın kaybı ve cihaz kabulü açık. [İlk Actions](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50387012951) · [İkinci Actions](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50395662483)
+
+#1411’deki beş yayın adresi güncel denetimlerle birebir eşleşti. GUNAZ TV iki ölçümde de görüntü ve ses verdi. Üç adres DNS, bir adres desteklenmeyen DASH biçimi nedeniyle doğrulanamadı. Eski toplu taşıma önerisinin güncel kabul koşulları karşılanmadı. [PR #1411](https://github.com/Madsc55/MADSC55-TV-V2/pull/1411)
+
+#1435 karantina kanıtı kuralı, #1436 ölçüm karşılaştırması ve #1437 uyarlanabilir HLS etiketi ayrımı MAIN’de. #1438 ile yalnız BRÜKSEL TÜRK 720P HD etiketi yayımlandı. İlgili üst görevlerin üretim kabulü ayrıca açık. [PR #1438](https://github.com/Madsc55/MADSC55-TV-V2/pull/1438)

@@ -15976,5 +15976,39 @@
     "discovery_enabled": false,
     "scheduler_enabled": false,
     "production_accepted": false
+  },
+  "av_resample_acceptance_20261219": {
+    "main_verified": "344896f263328f06e2e5da8f13acf8eb6d0cf94",
+    "audited_playlist_commit": "97ce0032e5dd9243d19c8abfc2eb0def5a87c751",
+    "audit_runs": [
+      50387012951,
+      50395662483
+    ],
+    "active_records": 376,
+    "backup_records_tested": 1223,
+    "url_groups": 1174,
+    "second_active_sample": {
+      "working": 245,
+      "intermittent": 7,
+      "not_working_in_samples": 124
+    },
+    "permanent_failure_verified": false,
+    "pr_1411_current_evidence": {
+      "urls_rechecked": 5,
+      "working_in_both_runs": [
+        "GUNAZ TV 1080P FHD"
+      ],
+      "dns_unverified": 3,
+      "dash_unverified": 1,
+      "batch_eligible": false
+    },
+    "merged_prs": [
+      1435,
+      1436,
+      1437,
+      1438
+    ],
+    "label_published": "BRÜKSEL TÜRK 720P HD",
+    "device_acceptance": "OWNER_PENDING"
   }
 }
