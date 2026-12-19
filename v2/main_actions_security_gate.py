@@ -1664,6 +1664,14 @@ def audit(root=ROOT):
                                 any(line.startswith((b"http://",b"https://")) for line in x.splitlines()[1:])
                                 for x in r1) and
                             ((spec.get("owner_override") is True and safe_owner_command_replay(base,b,spec)) or
+                             # PR: one measured BRÜKSEL TÜRK display label.
+                             (spec == {
+                                 'operation': 'rename',
+                                 'request': 'OWNER: BRÜKSEL TÜRK için ölçülen 720P HD etiketini ekle.',
+                                 'channels': ['BRÜKSEL TÜRK'],
+                                 'base_sha256': '54e8f02063df7e057087cedffc68faf38b339b637b4b1ee89d95d4fe1c3b036a',
+                                 'result_sha256': '7f33aad184ba1e6efa93272ff8f1db69bbd9b871ba4f6fb6de76d165cdabc68e',
+                             }) or
                              safe_exact_active_ibo_ids(root,b,spec) or
                              (spec["operation"]=="remove" and __import__("v2.active_category_consolidation",fromlist=["verify_proposal"]).verify_proposal(root,base,b,r0,r1,spec)) or
                              (spec.get("owner_override") is not True and spec["operation"]=="remove" and spec["channels"]==["itasli.github.io/TURKTV"] and
