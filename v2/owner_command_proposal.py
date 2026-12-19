@@ -160,6 +160,19 @@ def make_proposal(root, request, *, submit=False, proposal_branch=None):
             run(["git", "worktree", "remove", "--force", str(work)], root)
 
 
+def verify_merged_tree(root, merge, head, base):
+    """Confirm MAIN contains the exact approved tree and merge parents."""
+    if not isinstance(merge, str) or not re.fullmatch(r"[0-9a-f]{40}", merge):
+        return False
+    run(["git", "fetch", "--no-tags", "origin", "refs/heads/main"], root)
+    run(["git", "merge-base", "--is-ancestor", merge, "FETCH_HEAD"], root)
+    parents = run(["git", "show", "-s", "--format=%P", merge], root)
+    return parents.split() == [base, head] and (
+        run(["git", "rev-parse", merge + "^{tree}"], root)
+        == run(["git", "rev-parse", head + "^{tree}"], root)
+    )
+
+
 def finish_proposal(root, pr, head, base):
     """Merge a verified proposal only after both exact-head PR runs pass.
 
@@ -169,6 +182,8 @@ def finish_proposal(root, pr, head, base):
         raise ValueError("Unexpected PR URL")
     if not all(re.fullmatch(r"[0-9a-f]{40}", x) for x in (head, base)):
         raise ValueError("Invalid expected revision")
+    if run(["git", "remote", "get-url", "origin"], root) not in REMOTE_URLS:
+        raise ValueError("Unexpected origin repository")
     info = json.loads(run(["gh", "pr", "view", pr, "--repo", REPO, "--json",
                            "headRefOid,headRefName,baseRefName,state,isCrossRepository,isDraft"], root))
     if (info["headRefOid"] != head or info["baseRefName"] != "main"
@@ -186,8 +201,15 @@ def finish_proposal(root, pr, head, base):
          "--match-head-commit", head], root)
     state = json.loads(run(["gh", "pr", "view", pr, "--repo", REPO,
                             "--json", "state,mergeCommit"], root))
-    return {"status": "MERGED" if state["state"] == "MERGED" else "NOT_MERGED",
-            "pr": pr, "merge_commit": state.get("mergeCommit")}
+    commit = (state.get("mergeCommit") or {}).get("oid")
+    result = {"status": "NOT_MERGED", "pr": pr, "merge_commit": commit}
+    if state["state"] == "MERGED":
+        try:
+            verified = verify_merged_tree(root, commit, head, base)
+        except (OSError, subprocess.SubprocessError):
+            verified = False
+        result["status"] = "MERGED" if verified else "MERGED_READBACK_UNVERIFIED"
+    return result
 
 
 def main():

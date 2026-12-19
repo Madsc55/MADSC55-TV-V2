@@ -3,7 +3,7 @@ import hashlib
 import unittest
 from unittest.mock import patch
 
-from owner_command_proposal import allowed_paths, preflight, required_checks_pass, reuse_chat_proposal, REQUIRED
+from owner_command_proposal import allowed_paths, preflight, required_checks_pass, reuse_chat_proposal, verify_merged_tree, REQUIRED
 from test_channel_command_engine import SAMPLE
 from playlist_parts_manager import checksum
 
@@ -52,6 +52,16 @@ class OwnerCommandProposalTests(unittest.TestCase):
                 else:
                     with self.assertRaises(ValueError):
                         reuse_chat_proposal(".", "owner/ibo-chat-1", "base")
+
+    def test_merge_readback_requires_exact_tree_and_parents(self):
+        for parents, actual, expected in (("base head", "same", True),
+                                           ("base head", "other", False),
+                                           ("wrong head", "same", False)):
+            with self.subTest(parents=parents, actual=actual), patch(
+                "owner_command_proposal.run",
+                side_effect=["", "", parents, actual, "same"],
+            ):
+                self.assertEqual(verify_merged_tree(".", "a" * 40, "head", "base"), expected)
 
     def test_both_latest_exact_head_checks_required(self):
         head = "a"*40
