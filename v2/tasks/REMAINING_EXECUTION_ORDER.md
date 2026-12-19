@@ -1732,3 +1732,7 @@ MAIN `ad726b306cd883b4bfcd266b68d4805d2e593e8e`; #1408 Offline CI `49541546028`,
 #1411’deki beş yayın adresi güncel denetimlerle birebir eşleşti. GUNAZ TV iki ölçümde de görüntü ve ses verdi. Üç adres DNS, bir adres desteklenmeyen DASH biçimi nedeniyle doğrulanamadı. Eski toplu taşıma önerisinin güncel kabul koşulları karşılanmadı. [PR #1411](https://github.com/Madsc55/MADSC55-TV-V2/pull/1411)
 
 #1435 karantina kanıtı kuralı, #1436 ölçüm karşılaştırması ve #1437 uyarlanabilir HLS etiketi ayrımı MAIN’de. #1438 ile yalnız BRÜKSEL TÜRK 720P HD etiketi yayımlandı. İlgili üst görevlerin üretim kabulü ayrıca açık. [PR #1438](https://github.com/Madsc55/MADSC55-TV-V2/pull/1438)
+
+## 2026-12-19 — Madde 29 görünen ad biçimi kabulü
+
+2026-12-19 — 376 aktif ve 1.224 YEDEKLER kaydının Türkçe büyük harf, NFC ve boşluk biçimini MAIN dosyasında doğruladık. Görünen adlarda biçim hatası bulunmadı. Playlist SHA-256: 7f33aad184ba1e6efa93272ff8f1db69bbd9b871ba4f6fb6de76d165cdabc68e.
