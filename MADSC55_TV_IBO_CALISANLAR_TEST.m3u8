@@ -1781,7 +1781,7 @@ http://51.15.2.151/hls/kanalavrupa.m3u8
 http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/6766/index.m3u8
 #EXTINF:-1 group-title="🗂️ YEDEKLER (1224)" tvg-logo="https://www.kanalb.com.tr/assets/images/logo/1683624355Kanal_B_logosu.png",KANAL B
 https://tv.kanalb.tr/hls/kanalb/index.m3u8#all
-#EXTINF:-1 tvg-name="Kanal B" group-title="🗂️ YEDEKLER (1224)",KANAL B
+#EXTINF:-1 tvg-name="Kanal B" group-title="🗂️ YEDEKLER (1224)" tvg-logo="https://www.kanalb.com.tr/assets/images/programlar/kanalb_logo64.png",KANAL B
 https://baskentaudiovideo.xyz/LiveApp/streams/mUE22idl26lA1683879097431.m3u8
 #EXTINF:-1 tvg-id="KanalB.tr@SD" tvg-logo="https://i.imgur.com/bUsbxTQ.png" group-title="🗂️ YEDEKLER (1224)",KANAL B (480P) [NOT 24/7]
 http://212.174.58.161/hls-live/livepkgr/_definst_/liveevent/kanalb.m3u8

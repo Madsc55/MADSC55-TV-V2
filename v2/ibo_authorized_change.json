@@ -1,9 +1,9 @@
 {
-  "base_sha256": "7f33aad184ba1e6efa93272ff8f1db69bbd9b871ba4f6fb6de76d165cdabc68e",
-  "result_sha256": "30c948154f9ca10da5bd1d58385a604cd2a69c5097d45a5474b72e5bd9540b92",
+  "base_sha256": "30c948154f9ca10da5bd1d58385a604cd2a69c5097d45a5474b72e5bd9540b92",
+  "result_sha256": "758733712fc376c5eb324700b477637c880ff6d12c3aa0671e0c7e93a38156f4",
   "operation": "metadata",
-  "request": "OWNER_LOGO_FILL: TV8.5 için doğrulanmış orijinal yayıncı logosu.",
+  "request": "OWNER_LOGO_FILL: KANAL B için doğrulanmış orijinal yayıncı logosu.",
   "channels": [
-    "TV8.5"
+    "KANAL B"
   ]
 }
