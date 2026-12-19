@@ -1,16 +1,9 @@
 {
-  "base_sha256": "37edb81b9804dec0fa7db975a11d6c6d46ebf6c50616b82ab282fbecddc40a7a",
-  "result_sha256": "54e8f02063df7e057087cedffc68faf38b339b637b4b1ee89d95d4fe1c3b036a",
-  "operation": "metadata",
-  "request": "OWNER: Aktif İBO kapsamındaki kimlik çakışmalarında doğrulanmış ana adresi koru, güvenli alternatifleri ayır ve riskli grupları atla.",
+  "operation": "rename",
+  "request": "OWNER: BRÜKSEL TÜRK için ölçülen 720P HD etiketini ekle.",
   "channels": [
-    "NUMBER1 TV",
-    "A SPOR",
-    "SEMERKAND TV",
-    "POWER TÜRK TV",
-    "DREAM TÜRK",
-    "DİYANET TV",
-    "TRT MÜZİK",
-    "HT SPOR"
-  ]
+    "BRÜKSEL TÜRK"
+  ],
+  "base_sha256": "54e8f02063df7e057087cedffc68faf38b339b637b4b1ee89d95d4fe1c3b036a",
+  "result_sha256": "7f33aad184ba1e6efa93272ff8f1db69bbd9b871ba4f6fb6de76d165cdabc68e"
 }

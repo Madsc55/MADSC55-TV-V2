@@ -125,7 +125,7 @@ http://193.123.61.120:3000/kanal/bloomberght
 https://edge.kuzeykibrissmart.tv/brt1hd/bant1/playlist.m3u8
 #EXTINF:-1 tvg-id="BRTV.tr@SD" tvg-logo="https://www.tvlogo.org/turkey/brtv-tr.png" group-title="🇹🇷 ULUSAL-HEPSİ (365)",BRTV 720P
 https://live.artidijitalmedya.com/artidijital_brtv/brtv/playlist.m3u8
-#EXTINF:-1 tvg-id="" tvg-logo="https://raw.githubusercontent.com/Madsc55/MADSC55-TV-V2/main/assets/logos/bruksel-turk-tv.png" group-title="🇹🇷 ULUSAL-HEPSİ (365)",BRÜKSEL TÜRK
+#EXTINF:-1 tvg-id="" tvg-logo="https://raw.githubusercontent.com/Madsc55/MADSC55-TV-V2/main/assets/logos/bruksel-turk-tv.png" group-title="🇹🇷 ULUSAL-HEPSİ (365)",BRÜKSEL TÜRK 720P HD
 https://live.euromediacenter.com/brukselturk/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="ASTV.tr@SD" tvg-name="BURSA AS TV 900P" tvg-logo="https://i.imgur.com/MCUjck8.png" group-title="🇹🇷 ULUSAL-HEPSİ (365)",BURSA AS TV 900P
 https://live.artidijitalmedya.com/artidijital_astv/astv/playlist.m3u8
