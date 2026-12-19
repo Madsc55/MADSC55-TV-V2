@@ -4,10 +4,38 @@ import os
 from collections import Counter
 from pathlib import Path
 
-from owner_command_proposal import REPO, ROOT, PLAYLIST, make_proposal, preflight
+from owner_command_proposal import PARTS_PATH, REPO, ROOT, PLAYLIST, make_proposal, preflight
+from playlist_parts_manager import checksum, inventory, split_records, verified_parts
 
 ISSUE = 1428
 PREFIX = "/owner-preview "
+
+
+
+STATUS_LEDGER = "owner_plan_20261205"
+
+
+def owner_status(root):
+    """Keep historical task counts separate from verified current file inventory."""
+    current = (root / PLAYLIST.name).read_bytes()
+    rebuilt, manifest = verified_parts(root / PARTS_PATH)
+    if current != rebuilt:
+        raise ValueError("Canonical playlist does not match the verified parts")
+    _, records = split_records(current)
+    state = json.loads((root / "v2/tasks/state.json").read_text(encoding="utf-8"))
+    counts = Counter(row["status"] for row in state[STATUS_LEDGER]["tasks"])
+    return {
+        "status": "LEDGER_COUNTS",
+        "task_ledger": STATUS_LEDGER,
+        "tasks_by_status": dict(counts),
+        "playlist": {
+            "sha256": checksum(current),
+            "records": len(records),
+            "parts": len(manifest["entries"]),
+            "category_records": dict(inventory(records)),
+            "device_verified": False,
+        },
+    }
 
 
 def handle(event, *, propose=False):
@@ -35,9 +63,7 @@ def handle(event, *, propose=False):
             raise ValueError("Invalid GitHub comment ID")
         return make_proposal(ROOT, request, proposal_branch=f"owner/ibo-chat-{comment_id}")
     if body.strip() == "/owner-status":
-        state = json.loads((ROOT / "v2/tasks/state.json").read_text(encoding="utf-8"))
-        counts = Counter(row["status"] for row in state["owner_plan_20261205"]["tasks"])
-        return {"status": "LEDGER_COUNTS", "tasks_by_status": dict(counts)}
+        return owner_status(ROOT)
     if len(body) > 8192 or not body.startswith(PREFIX):
         raise ValueError("Expected one bounded OWNER preview command")
     _, report, result_sha = preflight(PLAYLIST.read_bytes(), json.loads(body[len(PREFIX):]))
