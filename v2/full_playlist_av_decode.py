@@ -80,9 +80,10 @@ def get_local_ffmpeg():
 
 
 def decode_url(url, *, follow_manifest_redirect=False, observe_sample=None, fetch_timeout=6, process_timeout=PROCESS_TIMEOUT, fetcher=bounded_get):
+    sampling_metadata = {"hls_master_sampled": False}
     try:
         data = sample_transport_stream(
-            url, fetch=lambda target, size: fetcher(
+            url, sampling_metadata=sampling_metadata, fetch=lambda target, size: fetcher(
                 target, min(size, MAX_SAMPLE), timeout=fetch_timeout, return_final=True
                 ) if follow_manifest_redirect else fetcher(
                 target, min(size, MAX_SAMPLE), timeout=fetch_timeout
@@ -126,7 +127,7 @@ def decode_url(url, *, follow_manifest_redirect=False, observe_sample=None, fetc
         except Exception:
             media = {"status": "MEDIA_OBSERVATION_FAILED"}
     if len(programs)>1:
-        return dict(media_observation=media,status="MULTIPROGRAM_REQUIRES_SELECTION",sample_bytes=len(data),
+        return dict(**sampling_metadata,media_observation=media,status="MULTIPROGRAM_REQUIRES_SELECTION",sample_bytes=len(data),
                     decoded_video=False,decoded_audio=False,mpegts_program_count=len(programs),
                     program_observations=observations,program_coverage_complete=len(programs)<=16,
                     broadcaster_identity_verified=False)
@@ -140,6 +141,7 @@ def decode_url(url, *, follow_manifest_redirect=False, observe_sample=None, fetc
     )
     return {
         "status": status,
+        **sampling_metadata,
         "media_observation": media,
         "sample_bytes": len(data),
         "decoded_video": video,

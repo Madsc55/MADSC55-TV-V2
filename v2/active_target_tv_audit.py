@@ -207,7 +207,7 @@ def measure_owner_sample(data, programs, executable):
 def measured_owner_label(attempt_rows):
     samples = {}
     for attempt in attempt_rows:
-        if not (attempt.get("video") and attempt.get("audio")) or attempt.get("multiprogram"):
+        if not (attempt.get("video") and attempt.get("audio")) or attempt.get("multiprogram") or attempt.get("hls_master_sampled"):
             return None
         sample = (attempt.get("media_observation") or {}).get("sample", {})
         dimensions = sample.get("measurements", {})
@@ -281,6 +281,7 @@ def attempts(url,blocked,probe):
             results.append(dict(status=status,video=row.get("decoded_video") is True,
                                 audio=row.get("decoded_audio") is True,
                                 media_observation=row.get("media_observation",{}),
+                                hls_master_sampled=row.get("hls_master_sampled") is True,
                                 multiprogram=(row.get("status")=="MULTIPROGRAM_REQUIRES_SELECTION" or (type(row.get("mpegts_program_count")) is int and row["mpegts_program_count"]>1)),
                                 programs=[dict(program_number=p["program_number"],video=p.get("decoded_video") is True,audio=p.get("decoded_audio") is True) for p in row.get("program_observations",[]) if isinstance(p,dict) and type(p.get("program_number")) is int and 1<=p["program_number"]<=65535][:16]))
         except Exception:

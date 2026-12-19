@@ -219,7 +219,7 @@ def bounded_get(url, limit=MAX_SAMPLE, timeout=6, *, report_http_status=False, r
 
     raise SafeFetchError("REDIRECT_LIMIT")
 
-def sample_transport_stream(url, fetch=bounded_get):
+def sample_transport_stream(url, fetch=bounded_get, *, sampling_metadata=None):
     """Resolve at most two HLS manifests; no keys, redirects, or nested schemes."""
     current = url
     for _ in range(3):
@@ -251,6 +251,8 @@ def sample_transport_stream(url, fetch=bounded_get):
         if not urls:
             raise SafeFetchError("HLS_WITHOUT_SEGMENTS")
         if any(line.startswith("#EXT-X-STREAM-INF:") for line in lines):
+            if sampling_metadata is not None:
+                sampling_metadata["hls_master_sampled"] = True
             current = urls[0]
             continue
         if not any(line.startswith("#EXTINF:") for line in lines):
