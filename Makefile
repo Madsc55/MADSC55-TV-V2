@@ -8,7 +8,7 @@ test:
 	PYTHONPATH=v2:. $(PYTHON) -m unittest -v v2.test_package4_final_decision_integration
 	PYTHONPATH=v2:. $(PYTHON) -m unittest -v v2.test_package8_1_prep
 	PYTHONPATH=v2:. $(PYTHON) -m unittest -v v2.test_source_live_recheck
-	PYTHONPATH=v2:. $(PYTHON) -m unittest -v v2.test_ibo_category_count_preview v2.test_package6_ibo_remaining
+	PYTHONPATH=v2:. $(PYTHON) -m unittest -v v2.test_ibo_category_count_preview v2.test_package6_ibo_remaining v2.test_owner_chat_status
 	PYTHONPATH=v2:. $(PYTHON) -m unittest -v v2.test_package_a_receipt_comparison v2.test_package2_sample_review
 	PYTHONPATH=v2:. $(PYTHON) -m unittest -v v2.test_active_target_tv_audit v2.test_active_audit_identity v2.test_mpts_program_evidence v2.test_v2_setup_reconciliation
 	PYTHONPATH=v2:. $(PYTHON) -m unittest -v v2.test_final_ibo_identity_audit
