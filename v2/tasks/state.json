@@ -9603,7 +9603,9 @@
       {
         "id": 29,
         "text": "Yetkili kapsamdaki kanal isimlerini BÜYÜK HARF yap, gereksiz karakterleri ve biçim hatalarını düzelt.",
-        "status": "pending"
+        "status": "completed",
+        "acceptance": "current_playlist_display_format_verified",
+        "evidence": "2026-12-19 — 376 aktif ve 1.224 YEDEKLER kaydının Türkçe büyük harf, NFC ve boşluk biçimini MAIN dosyasında doğruladık. Görünen adlarda biçim hatası bulunmadı. Playlist SHA-256: 7f33aad184ba1e6efa93272ff8f1db69bbd9b871ba4f6fb6de76d165cdabc68e"
       },
       {
         "id": 30,
