@@ -295,6 +295,18 @@ def attempts(url,blocked,probe):
     return dict(status=status,attempts=results,permanently_broken_verified=False,
                 verified_turkish_subtitle_tracks=verified_subtitle_tracks(results))
 
+def sampled_quarantine_decision(record, status, observations):
+    # A failed decode, blocked request or unsupported container does not
+    # establish that the stream is gone. The report is advisory even on 404/410.
+    statuses = [observation["status"] for observation in observations]
+    if (len(statuses) == 2 and statuses[0] == statuses[1]
+            and statuses[0] in {"HTTP_404", "HTTP_410"}
+            and not any(row.get("video") or row.get("audio") or row.get("multiprogram")
+                        for row in observations)):
+        return quarantine_decision(record, status)
+    return {"action": "KEEP", "automatic_removal_allowed": False}
+
+
 def audit_active(raw,*,probe=scoped_probe,target_only=False,owner_category_review=False):
     selected,skipped=select(raw,owner_category_review=owner_category_review)
     if target_only:
@@ -349,7 +361,7 @@ def audit_active(raw,*,probe=scoped_probe,target_only=False,owner_category_revie
             record["program_sample_status"]=status
             record["broadcaster_identity_verified"]=False
             record["automatic_removal_allowed"]=False
-            record["quarantine_decision"]=quarantine_decision(record, status)
+            record["quarantine_decision"] = sampled_quarantine_decision(record, status, result["attempts"])
             status_by_position[record["position"]]=status
     scopes={"active":ACTIVE,"backups":{BACKUP}}
     scope_results={}
