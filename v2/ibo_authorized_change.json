@@ -1,9 +1,9 @@
 {
-  "operation": "rename",
-  "request": "OWNER: BRÜKSEL TÜRK için ölçülen 720P HD etiketini ekle.",
+  "base_sha256": "7f33aad184ba1e6efa93272ff8f1db69bbd9b871ba4f6fb6de76d165cdabc68e",
+  "result_sha256": "30c948154f9ca10da5bd1d58385a604cd2a69c5097d45a5474b72e5bd9540b92",
+  "operation": "metadata",
+  "request": "OWNER_LOGO_FILL: TV8.5 için doğrulanmış orijinal yayıncı logosu.",
   "channels": [
-    "BRÜKSEL TÜRK"
-  ],
-  "base_sha256": "54e8f02063df7e057087cedffc68faf38b339b637b4b1ee89d95d4fe1c3b036a",
-  "result_sha256": "7f33aad184ba1e6efa93272ff8f1db69bbd9b871ba4f6fb6de76d165cdabc68e"
+    "TV8.5"
+  ]
 }
