@@ -28,6 +28,21 @@ class ActiveTargetAuditTests(unittest.TestCase):
                          {"https://example.invalid/a","https://example.invalid/b","https://example.invalid/us","https://example.invalid/missing",
                           "https://example.invalid/backup"})
 
+    def test_quarantine_advice_requires_consistent_missing_endpoint(self):
+        raw = b"#EXTM3U\n" + record("HABER (1)", "https://example.invalid/a")
+        for attempts, expected in (
+            (("FMP4_UNSUPPORTED", "FMP4_UNSUPPORTED"), "KEEP"),
+            (("HTTP_403", "HTTP_403"), "KEEP"),
+            (("HTTP_404", "FETCH_FAILED"), "KEEP"),
+            (("HTTP_404", "HTTP_404"), "QUARANTINE"),
+        ):
+            with self.subTest(attempts=attempts):
+                probe = Mock(side_effect=[{"status": status} for status in attempts])
+                result = audit_active(raw, probe=probe)
+                decision = result["results"][0]["records"][0]["quarantine_decision"]
+                self.assertEqual(decision["action"], expected)
+                self.assertFalse(decision["automatic_removal_allowed"])
+
     def test_duplicate_membership_separate(self):
         raw=b"#EXTM3U\n"+b"".join([
             record("HABER (2)","https://example.invalid/a"),
