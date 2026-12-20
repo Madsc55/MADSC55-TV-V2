@@ -43,6 +43,37 @@ class Package81Preparation(unittest.TestCase):
         text += row("Greek TV", "https://example.invalid/south", "CY", "ell")
         self.assertEqual([r["name"] for r in pool(text, source="iptv-org-cy-turkish-filtered")], ["BRTK"])
 
+    def test_turkish_regional_language_tags(self):
+        text = row("Turkey", "https://example.invalid/tr", "TR", "tr-TR")
+        text += row("Cyprus", "https://example.invalid/cy", "CY", "tr-CY")
+        text += row("Foreign", "https://example.invalid/en", "TR", "en-TR")
+        text += row("Mixed", "https://example.invalid/mixed", "CY", "tr-CY,ell")
+        self.assertEqual({r["url"] for r in pool(text)},
+                         {"https://example.invalid/tr", "https://example.invalid/cy"})
+
+    def test_cyprus_explicit_identity_without_language_remains_review_only(self):
+        text = row("BRTK", "https://example.invalid/north", "CY", "")
+        text += row("Unknown TV", "https://example.invalid/unknown", "CY", "")
+        text += row("BRTK", "https://example.invalid/foreign", "CY", "ell")
+        text += row("BRTK", "https://example.invalid/mixed", "CY", "tur,ell")
+        self.assertEqual([r["url"] for r in pool(text, source="iptv-org-cy-turkish-filtered")],
+                         ["https://example.invalid/north"])
+        from v2.discover import discover
+        report = discover([("iptv-org-cy-turkish-filtered", HEADER + text)], HEADER,
+                          {"iptv-org-cy-turkish-filtered": "candidate"})
+        self.assertEqual(len(report), 1)
+        self.assertFalse(report[0]["language_verified"])
+
+    def test_cyprus_claim_cannot_borrow_other_catalogue_scope(self):
+        url = "https://example.invalid/claim"
+        turkish = HEADER + row("Fixture TV", url, "TR", "tur")
+        insufficient = HEADER + row("Fixture TV", url, "TR", "")
+        scopes = {"fixture": "TR", "iptv-org-cy-turkish-filtered": "world"}
+        sources = [("fixture", turkish), ("iptv-org-cy-turkish-filtered", insufficient)]
+        for claims in (sources, list(reversed(sources))):
+            candidates, _ = candidate_pool(claims, HEADER, scopes, backup_text=HEADER)
+            self.assertEqual(candidates, [])
+
     def test_four_inventory_exclusions_and_single_candidate(self):
         main = HEADER + row("Main", "https://example.invalid/main")
         backup = HEADER + row("Backup", "https://example.invalid/backup")

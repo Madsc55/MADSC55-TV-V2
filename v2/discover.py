@@ -173,6 +173,11 @@ def turkish_candidate(entry, scope):
     """Conservative Turkish candidate gate; not spoken-language proof."""
     origin = (entry.get("country") or "").upper()
     language = entry.get("language")
+    if origin == "CY" and not language:
+        # A Cyprus catalogue can explicitly identify a Turkish-Cypriot
+        # broadcaster even without a spoken-language metadata field.
+        # Keep it only as a candidate; an explicit non-Turkish language wins.
+        return cy_turkish_metadata(entry)
     if origin or language:
         # Explicit row claims override a source's broad geographical label.
         country = origin or (scope if scope in TARGET else None)
@@ -248,7 +253,9 @@ def candidate_pool(source_texts, live_text, scopes, *, blocked=frozenset(), back
             continue
         identities = {(label(entry["name"]), label(entry["tvg_id"]), entry.get("program_number"))
                       for source, entry in claims}
-        if len(identities) != 1 or any(excluded_claim(entry) or not turkish_candidate(entry, scopes.get(source, "candidate")) for source, entry in claims):
+        # Every claim must pass the same source-specific gate, including
+        # the stricter Turkish-Cypriot filter; no cross-source borrowing.
+        if len(identities) != 1 or len(target) != len(claims):
             continue
         source, entry = target[0]
         if entry.get("program_number") is not None:
