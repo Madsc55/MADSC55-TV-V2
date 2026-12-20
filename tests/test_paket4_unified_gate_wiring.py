@@ -75,6 +75,26 @@ class TestUnifiedGate(unittest.TestCase):
             for flag in ("discovery_started","publication_allowed","scheduler_enabled",
                          "playlist_modified","production_accepted"):
                 self.assertIs(result[flag],False)
+            # The program proof is bound to the URL+selector, but must not
+            # override contradictory identity or explicit policy metadata.
+            for conflict in (
+                inventory((mux,2)).replace("TR TV", "Different TV"),
+                inventory((mux,2)).replace('group-title="TR"', 'group-title="TR" drm="true"'),
+                inventory((mux,2)).replace('group-title="TR"', 'group-title="TR" tvg-country="US"'),
+            ):
+                extra_snapshot = snapshots["good"] + conflict.split("\n",1)[1]
+                # Check both claim orders; the unrelated program still receives
+                # its archive decision, and ordinary candidates keep working.
+                for mixed in (extra_snapshot, conflict + snapshots["good"].split("\n",1)[1]):
+                    result = unified_gate(sources,dict(snapshots,good=mixed),
+                                          dict.fromkeys(OPTIONAL,"BLOCKED"),raw,backup,**kwargs)
+                    self.assertEqual(result["outcomes"].count("DIAGNOSTIC_REVIEW_ONLY"),2)
+                    self.assertIn("EXCLUDED_PROGRAM",result["outcomes"])
+            ambiguous = snapshots["good"] + inventory((mux,None)).split("\n",1)[1]
+            result = unified_gate(sources,dict(snapshots,good=ambiguous),
+                                  dict.fromkeys(OPTIONAL,"BLOCKED"),raw,backup,**kwargs)
+            self.assertEqual(result["outcomes"].count("DIAGNOSTIC_REVIEW_ONLY"),2)
+            self.assertFalse(result["publication_allowed"])
             with self.assertRaises(ValueError):
                 unified_gate(sources,snapshots,dict.fromkeys(OPTIONAL,"BLOCKED"),
                              raw,backup,**dict(kwargs,locks=dict(LOCKS,records=18413)))

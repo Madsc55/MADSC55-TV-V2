@@ -6,8 +6,9 @@ Existing production entrypoints are intentionally not enabled by this module.
 from v2 import paket4_discovery_resilience as resilience
 from v2.paket4_archive_exclusion_contract import LOCKS, review_pool, exclusion_contract
 from v2.mpts_program_evidence import archive_indexes
-from v2.discover import parse_inventory
-from v2.shared_url_identity import url_hashes, normalized_url
+from v2.discover import (parse_inventory, excluded_claim, turkish_candidate,
+                         cy_turkish_metadata)
+from v2.shared_url_identity import url_hashes, normalized_url, label
 
 def unified_gate(sources, snapshots, provider_status, raw, backup_raw, *,
                  deleted, dedup, secret, checkpoint, decisions, observations,
@@ -73,13 +74,38 @@ def unified_gate(sources, snapshots, provider_status, raw, backup_raw, *,
     # program selectors from successfully parsed local catalogues, and bind
     # evidence to that exact source and program. Relay evidence is likewise
     # bound to an observed publisher page, not an arbitrary supplied URL.
-    for sid in sorted(eligible):
-        _, rows = parse_inventory(snapshots[sid])
+    # Recover program claims only after checking every parsed catalogue's
+    # metadata for that exact program. One valid proof must not override a
+    # conflicting identity, a policy exclusion, or an ambiguous URL-only claim.
+    parsed = {sid: parse_inventory(snapshots[sid])[1] for sid in sorted(eligible)}
+    scopes = {s["id"]: s.get("scope", "candidate") for s in sources}
+    program_claims = {}
+    ambiguous_urls = set()
+    for sid, rows in parsed.items():
+        for row in rows:
+            identity = normalized_url(row["url"])
+            number = row.get("program_number")
+            if number is None:
+                ambiguous_urls.add(identity)
+                continue
+            entry = (sid, row)
+            program_claims.setdefault((identity, number), []).append(entry)
+    unsafe_programs = set()
+    for program, claims in program_claims.items():
+        signatures = {(label(row["name"]), label(row["tvg_id"])) for _, row in claims}
+        if (program[0] in ambiguous_urls or len(signatures) != 1
+                or any(excluded_claim(row)
+                       or not turkish_candidate(row, scopes[sid])
+                       or (sid == "iptv-org-cy-turkish-filtered" and not cy_turkish_metadata(row))
+                       for sid, row in claims)):
+            unsafe_programs.add(program)
+    for sid, rows in parsed.items():
         for row in rows:
             identity = normalized_url(row["url"])
             number = row.get("program_number")
             extra = evidence.get((sid, identity, number), {})
-            if number is not None and extra.get("kind") == "mpts":
+            if (number is not None and (identity, number) not in unsafe_programs
+                    and extra.get("kind") == "mpts"):
                 candidates.append(dict(extra, kind="mpts", url=row["url"], program_number=number))
             elif number is None and extra.get("kind") == "youtube_relay":
                 candidates.append(dict(extra, kind="youtube_relay", publisher_page=row["url"]))
