@@ -1,4 +1,106 @@
 {
+  "ledger_reconciliation_late_20261220": {
+    "date": "2026-12-20",
+    "scope": "Three-ledger evidence refresh; older snapshots retained and not used as current metadata",
+    "observed_main_sha": "3c0d48ba72a36fca94b29c38c66974298b31983d",
+    "latest_evidence_pr": 1479,
+    "main_checks": {
+      "offline_ci": 50675486513,
+      "production_security_gate": 50675486567,
+      "package_a": 50675486611,
+      "conclusion": "success"
+    },
+    "inventory": {
+      "records": 18058,
+      "parts": 22,
+      "active_records": 376,
+      "ulusal_hepsi": 365,
+      "backup_records": 1224,
+      "turk_archive_records": 446,
+      "foreign_archive_records": 15872,
+      "quarantine_records": 139,
+      "main_archive_records": 1,
+      "canonical_git_blob": "88b5ac9944be5c13dd42af4a8e50b0a011fdbeda",
+      "manifest_git_blob": "c8897df17d5cc7a6b5da10fcde79c606322a56d4",
+      "playlist_sha256": "d94e791e24e7a75c7b7b0e35fe1f3b7f9ee81cf2783bb0062bf2c4765e73a66e"
+    },
+    "metadata": {
+      "physical_pr": 1477,
+      "active_distinct_stream_collision_groups_before": 36,
+      "active_distinct_stream_collision_groups_after": 0,
+      "backup_logos_added": 153,
+      "backup_blank_logo_fields": 181,
+      "active_blank_logo_fields": 0,
+      "active_blank_tvg_id_fields": 125,
+      "backup_blank_tvg_id_fields": 910,
+      "blank_id_not_necessarily_a_defect": true,
+      "device_verified": false
+    },
+    "source_receipts": {
+      "provider_prep_prs": [
+        1453,
+        1454,
+        1455,
+        1456,
+        1457,
+        1458,
+        1459,
+        1460,
+        1461,
+        1462,
+        1463,
+        1465,
+        1466,
+        1467,
+        1468,
+        1469,
+        1470,
+        1471,
+        1472,
+        1473,
+        1474,
+        1475,
+        1476
+      ],
+      "publisher_pages_checked": 193,
+      "publisher_pages_reachable": 162,
+      "publisher_pages_pending": 31,
+      "real_discovery_accepted": false,
+      "distribution_rights_accepted": false
+    },
+    "drive": {
+      "manual_integration_pr": 1478,
+      "docs_pr": 1479,
+      "s3_required_for_manual_archive_path": false,
+      "current_archive_live_restore": "DEFERRED_BY_OWNER",
+      "historical_restore_evidence_retained": true,
+      "new_backup_uploaded": false
+    },
+    "owner_chat_existing_live_evidence": {
+      "issue": 1428,
+      "preview_run": 50337263294,
+      "status_run": 50517285315,
+      "proposal_runs": [50340687236, 50342110380],
+      "isolated_proposal_branches_verified": true,
+      "general_current_main_publication_verified": false
+    },
+    "pending": [
+      "Real authorized chat OWNER workflow across command types (#1428)",
+      "Live archive inputs and authenticated 28844-row decision-memory convergence",
+      "Eligible original logos and AV, language, quality scope acceptance",
+      "Whole authorized source and discovery path acceptance",
+      "Current IBO device and package checks",
+      "Final #905 evidence reconciliation"
+    ],
+    "hourly_scan_cancelled": true,
+    "health_14_day_dry_run_verified": false,
+    "automatic_move_enabled": false,
+    "automatic_merge_enabled": false,
+    "playlist_modified_by_this_reconciliation": false,
+    "production_accepted": false,
+    "issue_905": "OPEN",
+    "issue_1428": "OPEN"
+  },
   "current_main_playlist": {
     "main_sha": "b6388128575c4f7545857d6fa5f51e29bbfa1c14",
     "records": 18058,
