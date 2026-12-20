@@ -430,6 +430,102 @@ def replay_measured_names(data, command, statuses):
         before_total=len(records), after_total=len(records), deleted=0)
 
 
+BATCH_OPERATIONS = frozenset({"copy", "move", "reorder"})
+BATCH_FIELDS = {"action", "source", "target", "channels", "range", "position"}
+BATCH_ENVELOPE = {"action", "commands", "expected_git_blob_sha", "expected_sha256",
+                  "request", "owner_override"}
+
+
+class BatchCommandError(ValueError):
+    """Safe diagnostic: never contains a selector, channel URL or input value."""
+
+
+def protected_batch_category(label):
+    from v2.owner_universal_engine import canonical_alias, group_key
+    return isinstance(label, str) and canonical_alias(group_key(label)) in {
+        "yabanci arsivi", "calismayanlar"}
+
+
+def allowed_batch_command(command):
+    if (not isinstance(command, dict) or not set(command) <= BATCH_FIELDS
+            or not isinstance(command.get("action"), str)
+            or command["action"] not in BATCH_OPERATIONS
+            or not isinstance(command.get("source"), str) or not command["source"].strip()
+            or protected_batch_category(command["source"])
+            or protected_batch_category(command.get("target"))):
+        return False
+    if command["action"] != "reorder" and not isinstance(command.get("target"), str):
+        return False
+    if "channels" in command:
+        choices = command["channels"]
+        if (not isinstance(choices, list)
+                or not all(isinstance(choice, str) or
+                           (isinstance(choice, dict) and set(choice) in ({"name"}, {"position"}))
+                           for choice in choices)):
+            return False
+    return True
+
+
+def validate_batch_commands(commands):
+    if not isinstance(commands, list) or not 2 <= len(commands) <= 10:
+        raise BatchCommandError("Ordered OWNER batch requires 2 to 10 commands")
+    for index, command in enumerate(commands, 1):
+        if not allowed_batch_command(command):
+            raise BatchCommandError(f"Unsupported ordered OWNER preview command at step {index}; "
+                                    "only move, copy and reorder are supported")
+
+
+def operate_batch(data, command, statuses=None):
+    """Replay all steps in memory; publish only the exact final validated result."""
+    if (set(command) - BATCH_ENVELOPE or command.get("owner_override") is not True
+            or not isinstance(command.get("expected_git_blob_sha"), str)
+            or not re.fullmatch(r"[0-9a-f]{40}", command["expected_git_blob_sha"])
+            or not isinstance(command.get("request"), str)
+            or not command["request"].startswith("OWNER_DIRECT_COMMAND:")
+            or not command["request"].removeprefix("OWNER_DIRECT_COMMAND:").strip()):
+        raise BatchCommandError("Exact revision and explicit OWNER batch authorization required")
+    try:
+        bound = bind_git_blob_revision(data, command)
+    except ValueError:
+        raise BatchCommandError("Stale or invalid playlist revision") from None
+    if bound.get("expected_sha256") != checksum(data):
+        raise BatchCommandError("Stale playlist revision")
+    validate_batch_commands(command.get("commands"))
+    before_header, before_rows = split_records(data)
+    def protected_rows(raw):
+        return [record for record in split_records(raw)[1]
+                if protected_batch_category(category(record))]
+    protected = protected_rows(data)
+    working, current_status = data, dict(statuses or {})
+    selected, steps = [], []
+    for index, step in enumerate(command["commands"], 1):
+        try:
+            updated, next_status, report = operate(working, {
+                **step, "request": command["request"],
+                "expected_sha256": checksum(working),
+            }, current_status)
+        except (ValueError, TypeError, KeyError, IndexError, UnicodeError):
+            raise BatchCommandError(f"OWNER batch step {index} rejected by existing command validation") from None
+        if protected_rows(updated) != protected or next_status != current_status:
+            raise BatchCommandError(f"OWNER batch step {index} would change protected records or status")
+        selected.extend(report["selected"])
+        if len(selected) > 2000:
+            raise BatchCommandError("OWNER batch exceeds authorization receipt limit")
+        steps.append({"step": index, "action": step["action"],
+                      "before_total": report["before_total"], "after_total": report["after_total"]})
+        working, current_status = updated, next_status
+    after_header, after_rows = split_records(working)
+    originals = Counter(set_label(record, "") for record in before_rows)
+    final = Counter(set_label(record, "") for record in after_rows)
+    if (before_header != after_header or (b"\r" in working and b"\r" not in data)
+            or any(final[record] < n for record, n in originals.items())):
+        raise BatchCommandError("OWNER batch would lose original records or change the header")
+    return working, current_status, {
+        "action": "batch", "selected": selected, "steps": steps,
+        "before_total": len(before_rows), "after_total": len(after_rows), "deleted": 0,
+    }
+
+
 def operate(data, command, statuses=None):
     """Return (new_playlist_bytes, new_statuses, report). No I/O or writes."""
     if not isinstance(command, dict):
@@ -437,6 +533,8 @@ def operate(data, command, statuses=None):
     if command.get("expected_sha256") != checksum(data):
         raise ValueError("Playlist SHA changed; refuse stale operation")
     action = command.get("action")
+    if action == "batch":
+        return operate_batch(data, command, statuses)
     if "measured_names" in command:
         return replay_measured_names(data, command, statuses)
     if "archive_moves" in command:
@@ -765,6 +863,20 @@ def parts_for_current_layout(old, updated, parts_dir):
     return parts_for(updated, old_sha)
 
 
+def validate_batch_layout(old, updated, payloads, manifest):
+    """Validate all bytes before the isolated worktree is touched."""
+    entries = manifest["entries"]
+    names = [entry["file"] for entry in entries]
+    if (len(entries) != 22 or len(set(names)) != 22 or set(names) != set(payloads)
+            or manifest["source_sha256"] != checksum(old)
+            or manifest["total_records"] != len(split_records(updated)[1])
+            or bytes.fromhex(manifest["header_hex"]) + b"".join(payloads[name] for name in names) != updated
+            or any(entry["sha256"] != checksum(payloads[entry["file"]])
+                   or entry["records"] != len(split_records(payloads[entry["file"]])[1])
+                   for entry in entries)):
+        raise BatchCommandError("OWNER batch playlist, 22 parts or manifest mismatch")
+
+
 def prepare_owner_command(data, command):
     """Validate an owner command against current bytes before staging a branch.
 
@@ -838,6 +950,8 @@ def run_cli():
         raise ValueError("Original user authorization must be recorded (12+ chars)")
     if updated != old:
         payloads, manifest = parts_for_current_layout(old, updated, PARTS)
+        if request["action"] == "batch":
+            validate_batch_layout(old, updated, payloads, manifest)
         if sum(e["records"] for e in manifest["entries"]) != len(split_records(updated)[1]):
             raise ValueError("Parts count mismatch")
         PARTS.mkdir(parents=True, exist_ok=True)
@@ -852,7 +966,7 @@ def run_cli():
         authorized = {
             "base_sha256": checksum(old), "result_sha256": checksum(updated),
             "operation": ("remove" if request.get("remove_four_exact_backup_duplicates") is True else "rename" if request.get("clean_archive_status_prefixes") is True or (request["action"] == "recount" and request.get("format_backup_names") is True)
-                          else {"recount": "category", "archive": "move", "remove": "move", "add": "move", "restore": "move", "reorder": "reorder"}.get(
+                          else {"batch": "category", "recount": "category", "archive": "move", "remove": "move", "add": "move", "restore": "move", "reorder": "reorder"}.get(
                               request["action"], request["action"])),
             "request": request_text,
             "channels": report["selected"][:2000] or ["All category count labels"],

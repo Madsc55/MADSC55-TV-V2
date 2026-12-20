@@ -5,10 +5,10 @@ import re
 from collections import Counter
 from pathlib import Path
 
-from channel_command_engine import bind_git_blob_revision, operate
+from channel_command_engine import (bind_git_blob_revision, operate, validate_batch_commands,
+                                    allowed_batch_command, protected_batch_category, BatchCommandError)
 from owner_command_proposal import PARTS_PATH, REPO, ROOT, PLAYLIST, make_proposal, preflight
-from v2.owner_universal_engine import canonical_alias, group_key
-from playlist_parts_manager import category, checksum, inventory, split_records, verified_parts
+from playlist_parts_manager import checksum, inventory, split_records, verified_parts
 
 ISSUE = 1428
 PREFIX = "/owner-preview "
@@ -19,7 +19,6 @@ STATUS_LEDGER = "owner_plan_20261205"  # Retained for existing status consumers.
 CURRENT_STATUS_LEDGER = "owner_system_first_plan_20261208"
 
 
-ORDERED_FIELDS = {"action", "source", "target", "channels", "range", "position"}
 ORDERED_OPERATIONS = {"copy", "move", "reorder"}
 
 
@@ -32,64 +31,43 @@ def reject_duplicate_fields(fields):
     return result
 
 
-def protected_category(value):
-    return isinstance(value, str) and canonical_alias(group_key(value)) in {"yabanci arsivi", "calismayanlar"}
+# Keep existing preview helpers as aliases; the core engine is authoritative.
+protected_category = protected_batch_category
+allowed_ordered_command = allowed_batch_command
 
 
-def allowed_ordered_command(cmd):
-    if (not isinstance(cmd, dict) or not set(cmd) <= ORDERED_FIELDS
-            or not isinstance(cmd.get("action"), str) or cmd["action"] not in ORDERED_OPERATIONS
-            or not isinstance(cmd.get("source"), str) or not cmd["source"].strip()
-            or protected_category(cmd["source"]) or protected_category(cmd.get("target"))):
-        return False
-    if cmd["action"] != "reorder" and not isinstance(cmd.get("target"), str):
-        return False
-    if "channels" in cmd:
-        choices = cmd["channels"]
-        if (not isinstance(choices, list)
-                or not all(isinstance(choice, str) or
-                           (isinstance(choice, dict) and set(choice) in ({"name"}, {"position"}))
-                           for choice in choices)):
-            return False
-    return True
-
-
-def preview_ordered(raw, request):
-    """Apply verified single-command rules in memory, without staging or writing."""
+def ordered_request(request):
+    """Canonical batch envelope; caller must already have passed OWNER inbox authorization."""
     if not isinstance(request, dict) or set(request) - {
         "commands", "expected_git_blob_sha", "expected_sha256", "request",
     }:
-        raise ValueError("Invalid ordered OWNER preview")
+        raise BatchCommandError("Invalid ordered OWNER command")
     blob = request.get("expected_git_blob_sha")
     reason = request.get("request")
-    commands = request.get("commands")
     if not isinstance(blob, str) or not re.fullmatch(r"[0-9a-f]{40}", blob):
-        raise ValueError("Ordered preview requires the exact playlist blob")
+        raise BatchCommandError("Ordered command requires the exact playlist blob")
     if not isinstance(reason, str) or not reason.startswith("OWNER_DIRECT_COMMAND:") or not reason.removeprefix("OWNER_DIRECT_COMMAND:").strip():
-        raise ValueError("Explicit OWNER authorization required")
-    if not isinstance(commands, list) or not 2 <= len(commands) <= 10:
-        raise ValueError("Ordered preview requires 2 to 10 commands")
-    if not all(allowed_ordered_command(cmd) for cmd in commands):
-        raise ValueError("Unsupported ordered OWNER preview command")
+        raise BatchCommandError("Explicit OWNER authorization required")
+    validate_batch_commands(request.get("commands"))
+    return {**request, "action": "batch", "owner_override": True}
 
-    bound = bind_git_blob_revision(raw, request)
-    working = raw
-    steps = []
-    def protected_records(data):
-        return [record for record in split_records(data)[1] if protected_category(category(record))]
 
-    original_protected = protected_records(raw)
-    for index, command in enumerate(commands, 1):
-        expected = bound["expected_sha256"] if index == 1 else checksum(working)
-        working, _, report = operate(working, {**command, "request": reason,
-                                               "expected_sha256": expected})
-        if protected_records(working) != original_protected:
-            raise ValueError("Ordered preview would modify protected records")
-        steps.append({"step": index, "action": command["action"],
-                      "before_total": report["before_total"], "after_total": report["after_total"]})
+def preview_ordered(raw, request):
+    """Use the exact production replay engine, with no staging or writing."""
+    bound = bind_git_blob_revision(raw, ordered_request(request))
+    result, _, report = operate(raw, bound)
     return {"status": "ORDERED_PREVIEW", "base_sha256": bound["expected_sha256"],
-            "result_sha256": checksum(working), "steps": steps,
+            "result_sha256": checksum(result), "steps": report["steps"],
             "playlist_written": False, "proposal_pushed": False}
+
+
+def single_request(request):
+    if not isinstance(request, dict) or not set(request) <= {
+        "action", "source", "target", "channels", "range", "position",
+        "expected_git_blob_sha", "expected_sha256", "request",
+    } or request.get("action") not in ORDERED_OPERATIONS:
+        raise BatchCommandError("Unsupported OWNER command; only move, copy and reorder are supported")
+    return request
 
 
 def owner_status(root):
@@ -145,13 +123,12 @@ def handle(event, *, propose=False):
         prefix = "/owner-propose "
         if len(body) > 8192 or not body.startswith(prefix):
             raise ValueError("Expected a bounded OWNER proposal")
-        request = json.loads(body[len(prefix):])
-        if not isinstance(request, dict) or not set(request) <= {
-            "action", "source", "target", "channels", "range", "position",
-            "expected_git_blob_sha", "expected_sha256", "request",
-        } or request.get("action") not in {"copy", "move", "reorder"}:
-            raise ValueError("Unsupported chat proposal command")
-        comment_id = comment["id"]
+        request = json.loads(body[len(prefix):], object_pairs_hook=reject_duplicate_fields)
+        if isinstance(request, dict) and "commands" in request:
+            request = ordered_request(request)
+        else:
+            request = single_request(request)
+        comment_id = comment.get("id")
         if type(comment_id) is not int or comment_id < 1:
             raise ValueError("Invalid GitHub comment ID")
         return make_proposal(ROOT, request, proposal_branch=f"owner/ibo-chat-{comment_id}")
@@ -163,11 +140,20 @@ def handle(event, *, propose=False):
     raw = PLAYLIST.read_bytes()
     if isinstance(request, dict) and "commands" in request:
         return preview_ordered(raw, request)
-    _, report, result_sha = preflight(raw, request)
+    _, report, result_sha = preflight(raw, single_request(request))
     return {"status": "PREVIEW", "before_total": report["before_total"],
             "after_total": report["after_total"], "result_sha256": result_sha}
 
 
 if __name__ == "__main__":
     event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
-    print(json.dumps(handle(event, propose=os.environ.get("OWNER_CHAT_PROPOSE") == "1"), indent=2))
+    try:
+        result = handle(event, propose=os.environ.get("OWNER_CHAT_PROPOSE") == "1")
+    except BatchCommandError as exc:
+        print(json.dumps({"status": "REJECTED", "reason": str(exc)}))
+        raise SystemExit(1) from None
+    except Exception:
+        # Do not disclose command text, selectors, raw URLs or subprocess output.
+        print(json.dumps({"status": "REJECTED", "reason": "OWNER input or revision validation failed"}))
+        raise SystemExit(1) from None
+    print(json.dumps(result, indent=2))
