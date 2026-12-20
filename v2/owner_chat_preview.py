@@ -5,8 +5,9 @@ import re
 from collections import Counter
 from pathlib import Path
 
-from channel_command_engine import bind_git_blob_revision, key, operate
+from channel_command_engine import bind_git_blob_revision, operate
 from owner_command_proposal import PARTS_PATH, REPO, ROOT, PLAYLIST, make_proposal, preflight
+from v2.owner_universal_engine import canonical_alias
 from playlist_parts_manager import category, checksum, inventory, split_records, verified_parts
 
 ISSUE = 1428
@@ -31,7 +32,7 @@ def reject_duplicate_fields(fields):
 
 
 def protected_category(value):
-    return isinstance(value, str) and key(value) in {"yabancı arşivi", "çalışmayanlar"}
+    return isinstance(value, str) and canonical_alias(value) in {"yabanci arsivi", "calismayanlar"}
 
 
 def allowed_ordered_command(cmd):

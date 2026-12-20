@@ -126,6 +126,14 @@ class OwnerChatOrderedPreviewTests(unittest.TestCase):
                 chat.handle(self.event("/owner-propose " + json.dumps(self.request)), propose=True)
             propose.assert_not_called()
 
+    def test_protected_category_spellings_never_reach_any_step(self):
+        for name in ("YABANCI ARŞİVİ (15872)", "⚠️ ÇALIŞMAYANLAR (139)", "Yabancı Arşiv"):
+            cmd = {**self.second, "source": name}
+            with patch.object(chat, "operate") as operate:
+                with self.assertRaisesRegex(ValueError, "Unsupported ordered OWNER preview command"):
+                    chat.preview_ordered(SAMPLE, {**self.request, "commands": [self.first, cmd]})
+                operate.assert_not_called()
+
     def test_duplicate_json_and_untrusted_event_do_not_reach_preview(self):
         event = self.event(chat.PREFIX + '{"commands":[],"commands":[]}')
         with self.assertRaisesRegex(ValueError, "Duplicate field"):
