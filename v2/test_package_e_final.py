@@ -72,6 +72,31 @@ class PackageEFinalTests(unittest.TestCase):
         sleep.assert_called_once_with(3)
         self.assertTrue(result["full_coverage_verified"])
 
+    def test_codeberg_respects_quota_reset_beyond_budget(self):
+        from urllib.error import HTTPError
+        read=Mock(side_effect=HTTPError("https://codeberg.org",429,"limited",
+             {"Retry-After":"3","X-RateLimit-Remaining":"0","X-RateLimit-Reset":"1600"},None))
+        sleep=Mock()
+        with self.assertRaises(HTTPError):
+            bounded_read("codeberg",read,"https://codeberg.org",{},lambda: 10,100,sleep,wall_clock=lambda:1000)
+        read.assert_called_once()
+        sleep.assert_not_called()
+
+    def test_codeberg_quota_reset_within_budget_and_403_stop(self):
+        from urllib.error import HTTPError
+        sleep=Mock()
+        read=Mock(side_effect=[HTTPError("https://codeberg.org",429,"limited",
+                    {"X-RateLimit-Reset":"1030"},None),(b"fixture",{})])
+        self.assertEqual(bounded_read("codeberg",read,"https://codeberg.org",{},lambda: 10,100,sleep,wall_clock=lambda:1000),
+                         (b"fixture",{}))
+        sleep.assert_called_once_with(30)
+        denied=Mock(side_effect=HTTPError("https://codeberg.org",403,"forbidden",{"Retry-After":"3"},None))
+        sleep.reset_mock()
+        with self.assertRaises(HTTPError):
+            bounded_read("codeberg",denied,"https://codeberg.org",{},lambda:10,100,sleep,wall_clock=lambda:1000)
+        denied.assert_called_once()
+        sleep.assert_not_called()
+
     def test_github_single_slice_terminal(self):
         read = Mock(return_value=self.page(1,3,3,{}))
         result = github_exhaustive_receipt({"GITHUB_READ_API_TOKEN":"fixture"},read)

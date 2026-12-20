@@ -330,6 +330,11 @@ def run(root, env):
                 results["gitea-version-diagnostic"]="READ_FAILED"
         rows[item]={"status":"PARTIAL" if any(v=="METADATA_IDENTITY_OK" for v in results.values()) else "BLOCKED",
                     "fixed_identity_checks":results,"provider_diagnostics":diagnostics,"full_api_acceptance":False}
+    from v2.source_setup_contracts import setup_item
+    item17 = setup_item(17)
+    rows[17]["fixed_setup_checks"] = item17["results"]
+    if any(r["status"] in {"FIXED_PROJECT_IDENTITY_OK","GIT_HEAD_ADVERTISED"} for r in item17["results"]):
+        rows[17]["status"] = "PARTIAL"
     rows.update(additional_source_evidence())
     raw=(root/"MADSC55_TV_IBO_CALISANLAR_TEST.m3u8").read_bytes()
     try:

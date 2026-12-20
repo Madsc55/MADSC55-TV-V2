@@ -64,7 +64,10 @@ def setup_item(item,*,reader=read_fixture,cooldowns=None,clock=None):
         if deadline>clock():
             results.append(dict(provider=name,status="COOLDOWN_ACTIVE",retry_not_before=deadline))
             continue
-        if item == 20 and name in PAGES:
+        if item == 17 and name == "sourcehut-scdoc":
+            from v2.sourcehut_head_setup import check_sourcehut_head
+            results.append(check_sourcehut_head(reader))
+        elif item == 20 and name in PAGES:
             results.append(check_pages(name, lambda url: reader(url, max_bytes=MAX_PAGE_BYTES)))
         elif item == 22 and name in PINNED_ENDPOINTS:
             results.append(check_pinned(name, reader))

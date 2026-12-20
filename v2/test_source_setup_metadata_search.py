@@ -99,6 +99,12 @@ class SetupMetadataTests(unittest.TestCase):
         self.assertEqual([x["status"] for x in report["results"]], ["HTTP_BLOCKED", "HTTP_BLOCKED"])
         self.assertEqual(calls, [m.FIXTURES[p][1] for p in ("codeberg", "gitee")])
 
+    def test_fixed_project_rejects_ambiguous_identity_and_error_envelope(self):
+        for body in (b'{"shortname":"wrong","shortname":"sevenzip","name":"7-Zip"}',
+                     b'{"shortname":"sevenzip","name":"7-Zip","error":"access denied"}'):
+            row=m.observe(("sourceforge",),reader=lambda *a,**k: ("application/json",body))["results"][0]
+            self.assertEqual(row["status"],"RESPONSE_NOT_VERIFIED")
+
     def test_project_identity_is_not_mislabeled_as_search_acceptance(self):
         row = m.observe(("sourceforge",), reader=lambda *_a, **_kw: (
             "application/json", b'{"shortname":"sevenzip","name":"7-Zip"}'))["results"][0]
