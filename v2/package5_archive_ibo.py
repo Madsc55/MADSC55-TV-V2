@@ -279,7 +279,7 @@ def save_favorite_plan(raw,rows,expected_sha,destination,secret):
 
 def reconcile_archive_memory_restore(blobs, expected, secret, *, checkpoint,
                                      decisions, observations, historical_receipt,
-                                     decision_sha256, drive_copies, s3_copies):
+                                     decision_sha256, drive_copies, s3_copies=None):
     """Authenticate current archive pair and historical migration in one preflight.
 
     Cloud copies are independently retrieved bytes supplied by the caller.
@@ -290,14 +290,17 @@ def reconcile_archive_memory_restore(blobs, expected, secret, *, checkpoint,
     from v2.discovery_archive_readiness import verify_archives
     from v2.decision_memory_migrator import migrate
     required=set(KINDS)
+    providers = {"drive": drive_copies}
+    if s3_copies is not None:  # Historical dual-provider evidence, not a runtime prerequisite.
+        providers["s3"] = s3_copies
     if any(not isinstance(x,dict) or set(x)!=required
-           for x in (blobs,expected,drive_copies,s3_copies)):
-        raise ValueError("Both archive inputs and both cloud copies required")
+           for x in (blobs,expected,*providers.values())):
+        raise ValueError("Both archive inputs and both copies per configured provider required")
     archive_receipt=verify_archives(
         blobs[KINDS[0]],blobs[KINDS[1]],
         deleted_sha256=expected[KINDS[0]],dedup_sha256=expected[KINDS[1]],secret=secret)
     copies={}
-    for provider,items in (("drive",drive_copies),("s3",s3_copies)):
+    for provider,items in providers.items():
         for kind in KINDS:
             if items[kind]!=blobs[kind]:
                 raise ValueError("Cloud copy byte mismatch")

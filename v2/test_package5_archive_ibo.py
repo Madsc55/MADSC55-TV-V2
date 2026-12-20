@@ -201,10 +201,6 @@ class PackageFiveTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             reconcile_decisions([],[],encrypt(raw,SECRET),SECRET)
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class ArchiveMemoryChainTests(unittest.TestCase):
     def test_cloud_parity_before_migration(self):
         from unittest.mock import patch
@@ -221,8 +217,80 @@ class ArchiveMemoryChainTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"Cloud copy byte mismatch"):
                 reconcile_archive_memory_restore(blobs,expected,SECRET,**bad)
             migration.assert_not_called()
+            drive_only = {k: v for k, v in kwargs.items() if k != "s3_copies"}
+            _, drive_report = reconcile_archive_memory_restore(blobs, expected, SECRET, **drive_only)
+            self.assertEqual(set(drive_report["cloud_copies"]), {"drive"})
+            self.assertFalse(drive_report["external_restore_verified"])
+            migration.reset_mock()
             _,report=reconcile_archive_memory_restore(blobs,expected,SECRET,**kwargs)
             self.assertTrue(report["cloud_copies"]["drive"]["byte_parity_verified"])
             self.assertFalse(report["external_restore_verified"])
             self.assertFalse(report["production_accepted"])
             migration.assert_called_once()
+
+
+class OwnerDriveArchiveTests(unittest.TestCase):
+    def setup_folder(self, service):
+        service.files().get().execute.return_value = dict(
+            id="folder", mimeType="application/vnd.google-apps.folder",
+            trashed=False, capabilities={"canAddChildren": True})
+        service.permissions().list().execute.return_value = {
+            "permissions": [{"type": "user", "role": "owner"}]}
+
+    def test_manual_backup_and_new_local_restore(self):
+        from v2.owner_drive_archive import backup, restore
+        from v2.private_source_clients import KINDS
+        for kind, schema in zip(KINDS, (1, SCHEMA)):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                source = root / "source.enc"
+                blob = encrypt(json.dumps({"schema": schema, "entries": {}}).encode(), SECRET)
+                source.write_bytes(blob)
+                h = digest(blob)
+                upload, independent_reader = Mock(), Mock()
+                self.setup_folder(upload)
+                upload.files().create().execute.return_value = {
+                    "id": "file", "headRevisionId": "revision", "parents": ["folder"],
+                    "size": str(len(blob)), "sha256Checksum": h}
+                receipt = backup(upload, "folder", kind, source, h, SECRET, media_upload=Mock())
+                upload.files().create().execute.assert_called_once()
+                independent_reader.revisions().get().execute.return_value = {
+                    "id": "revision", "keepForever": True, "size": str(len(blob))}
+                independent_reader.revisions().get_media.return_value.execute.return_value = blob
+                target = root / (kind + ".enc")
+                self.assertTrue(restore(independent_reader, receipt, target, h, SECRET)["isolated_restore_verified"])
+                self.assertEqual(target.read_bytes(), blob)
+                independent_reader.revisions().get_media.assert_called_once_with(fileId="file", revisionId="revision")
+                with self.assertRaises(FileExistsError):
+                    restore(independent_reader, receipt, target, h, SECRET)
+                with self.assertRaises(ValueError):
+                    restore(independent_reader, receipt, target, "0" * 64, SECRET)
+
+    def test_rejects_shared_link_and_unreviewed_users_before_upload(self):
+        from v2.owner_drive_archive import backup
+        blob = encrypt(b'{"schema":1,"entries":{}}', SECRET)
+        service = Mock()
+        self.setup_folder(service)
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "source.enc"
+            source.write_bytes(blob)
+            for extra in ({"type": "anyone", "role": "reader"},
+                          {"type": "user", "role": "reader", "emailAddress": "unknown@example.invalid"}):
+                service.permissions().list().execute.return_value = {
+                    "permissions": [{"type": "user", "role": "owner"}, extra]}
+                with self.assertRaisesRegex(ValueError, "audience"):
+                    backup(service, "folder", "DELETED_BROKEN_ARCHIVE", source,
+                           digest(blob), SECRET, media_upload=Mock())
+            service.files().create.assert_not_called()
+
+    def test_cli_cannot_read_credential_or_call_service_in_actions(self):
+        from v2.owner_drive_archive import main
+        factory = Mock()
+        result = main(["backup", "--archive", "DEDUP_ARCHIVE", "--file", "src", "--receipt", "receipt"],
+                      env={"GITHUB_ACTIONS": "true"}, service_factory=factory)
+        self.assertEqual(result, 1)
+        factory.assert_not_called()
+
+
+if __name__ == "__main__":
+    unittest.main()

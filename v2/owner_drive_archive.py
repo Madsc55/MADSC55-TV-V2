@@ -1,0 +1,142 @@
+"""Manual OWNER backup/restore for existing encrypted V2 archives. No AWS dependency."""
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+
+from v2.package5_archive_ibo import MAX_BYTES, drive_backup, drive_restore, verify_archive
+from v2.private_source_clients import KINDS
+from v2.secure_archive import _read_regular_bounded
+
+ID = re.compile(r"[A-Za-z0-9_-]{1,256}")
+SHA256 = re.compile(r"[0-9a-f]{64}")
+RECEIPT_FIELDS = {"kind", "file_id", "revision_id", "cipher_sha256", "plain_sha256"}
+
+
+def identifier(value):
+    if not isinstance(value, str) or not ID.fullmatch(value):
+        raise ValueError("Invalid Drive identifier")
+    return value
+
+
+def verify_destination(service, folder, approved_users):
+    """Do not send ciphertext into an unreviewed, public, or organization-wide folder."""
+    identifier(folder)
+    metadata = service.files().get(
+        fileId=folder, fields="id,mimeType,trashed,driveId,capabilities(canAddChildren)"
+    ).execute()
+    if (metadata.get("id") != folder or metadata.get("trashed") is not False
+            or metadata.get("mimeType") != "application/vnd.google-apps.folder"
+            or "driveId" in metadata
+            or metadata.get("capabilities", {}).get("canAddChildren") is not True):
+        raise ValueError("Invalid Drive backup folder")
+    token = None
+    owners = 0
+    for _ in range(10):
+        params = {"fileId": folder, "pageSize": 100,
+                  "fields": "nextPageToken,permissions(type,role,emailAddress,deleted)"}
+        if token:
+            params["pageToken"] = token
+        page = service.permissions().list(**params).execute()
+        if not isinstance(page.get("permissions"), list):
+            raise ValueError("Drive audience could not be verified")
+        for row in page["permissions"]:
+            if row.get("type") != "user" or row.get("deleted") is True:
+                raise ValueError("Unapproved Drive folder audience")
+            if row.get("role") == "owner":
+                owners += 1
+            elif (row.get("role") not in {"reader", "commenter", "writer"}
+                  or row.get("emailAddress", "").casefold() not in approved_users):
+                raise ValueError("Unapproved Drive folder audience")
+        token = page.get("nextPageToken")
+        if not token:
+            if owners != 1:
+                raise ValueError("Drive folder ownership could not be verified")
+            return
+    raise ValueError("Drive audience could not be verified")
+
+
+def backup(service, folder, kind, source, expected, secret, *, approved_users=(), media_upload=None):
+    """Validate the independently pinned original before performing any write."""
+    blob = _read_regular_bounded(Path(source), MAX_BYTES)
+    verify_archive(kind, blob, expected, secret)
+    verify_destination(service, folder, {u.casefold() for u in approved_users})
+    report = drive_backup(service, folder, kind, blob, secret, media_upload=media_upload)
+    receipt = {k: report[k] for k in RECEIPT_FIELDS}
+    identifier(receipt["file_id"])
+    identifier(receipt["revision_id"])
+    return receipt
+
+
+def restore(service, receipt, destination, expected, secret):
+    """Restore the exact retained revision to a new local file; never activate it."""
+    if (not isinstance(receipt, dict) or set(receipt) != RECEIPT_FIELDS
+            or receipt["kind"] not in KINDS
+            or not isinstance(expected, str) or not SHA256.fullmatch(expected)
+            or receipt["cipher_sha256"] != expected
+            or not isinstance(receipt["plain_sha256"], str)
+            or not SHA256.fullmatch(receipt["plain_sha256"])):
+        raise ValueError("Invalid or unpinned Drive backup receipt")
+    identifier(receipt["file_id"])
+    identifier(receipt["revision_id"])
+    path = Path(destination)
+    if path.exists() or any(p.is_symlink() for p in (path, *path.parents)):
+        raise FileExistsError("Restore destination must be new")
+    return drive_restore(service, receipt, path, secret)
+
+
+def drive_service(token):
+    # No ambient credential lookup and no secrets in command-line arguments.
+    import httplib2
+    from google.oauth2.credentials import Credentials
+    from google_auth_httplib2 import AuthorizedHttp
+    from googleapiclient.discovery import build
+    return build("drive", "v3", cache_discovery=False,
+                 http=AuthorizedHttp(Credentials(token=token), http=httplib2.Http(timeout=30)))
+
+
+def main(argv=None, *, env=None, service_factory=drive_service):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("operation", choices=("backup", "restore"))
+    parser.add_argument("--archive", choices=KINDS, required=True)
+    parser.add_argument("--file", type=Path, required=True,
+                        help="Existing encrypted source, or a new isolated restore path")
+    parser.add_argument("--receipt", type=Path, required=True,
+                        help="New receipt on backup; independently retained receipt on restore")
+    args = parser.parse_args(argv)
+    env = os.environ if env is None else env
+    try:
+        if env.get("GITHUB_ACTIONS", "").lower() == "true":
+            raise ValueError("OWNER local execution only")
+        expected = env[args.archive + "_SHA256"]
+        secret = env["V2_ARCHIVE_PASSPHRASE"]
+        if not SHA256.fullmatch(expected) or not secret or not env.get("V2_ARCHIVE_DRIVE_ACCESS_TOKEN"):
+            raise ValueError("Pinned archive digest and passphrase required")
+        service = service_factory(env["V2_ARCHIVE_DRIVE_ACCESS_TOKEN"])
+        if args.operation == "backup":
+            if any(p.is_symlink() for p in (args.receipt, *args.receipt.parents)):
+                raise ValueError("Unsafe receipt destination")
+            approved = [u.strip() for u in env.get("V2_ARCHIVE_DRIVE_APPROVED_USERS", "").split(",") if u.strip()]
+            fd = os.open(args.receipt, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(fd, "w") as handle:
+                result = backup(service, env["V2_ARCHIVE_DRIVE_FOLDER_ID"], args.archive,
+                                args.file, expected, secret, approved_users=approved)
+                json.dump(result, handle, sort_keys=True)
+                handle.write("\n")
+            print("Google Drive backup written; independent restore not yet verified")
+        else:
+            receipt = json.loads(_read_regular_bounded(args.receipt, 8192))
+            if not isinstance(receipt, dict) or receipt.get("kind") != args.archive:
+                raise ValueError("Receipt archive does not match selected archive")
+            restore(service, receipt, args.file, expected, secret)
+            print("Google Drive pinned revision restored to an isolated file")
+        return 0
+    except Exception as error:
+        # Transport exceptions can contain request paths or credentials.
+        print(f"Manual Drive operation failed: {type(error).__name__}")
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
