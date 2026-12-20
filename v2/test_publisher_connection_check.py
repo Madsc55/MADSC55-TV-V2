@@ -29,6 +29,22 @@ class PublisherConnectionCheckTests(unittest.TestCase):
                 headers.assert_called_once_with("https://example.org/start")
                 self.assertEqual(result["results"][0]["status"], status)
 
+    def test_error_types_are_preserved_and_do_not_abort_other_pages(self):
+        import socket
+        import http.client
+        from urllib.error import HTTPError, URLError
+        from v2.shared_url_safe_probe import SafeFetchError
+        for error,status in ((SafeFetchError("DNS_UNVERIFIED"),"DNS_UNVERIFIED"),
+                             (URLError(socket.gaierror()),"DNS_UNVERIFIED"),
+                             (URLError(TimeoutError()),"PUBLISHER_TIMEOUT"),
+                             (HTTPError("https://example.org/",403,"denied",{},None),"HTTP_403"),
+                             (http.client.IncompleteRead(b"partial"),"PUBLISHER_TRANSPORT_FAILED")):
+            headers=Mock(side_effect=error)
+            report=observe(["https://example.org/","https://other.example/"],headers)
+            self.assertEqual([r["status"] for r in report["results"]],[status,status])
+            self.assertEqual(headers.call_count,2)
+            self.assertFalse(report["stream_requested"])
+
     def test_invalid_roster_never_runs_any_request(self):
         headers = Mock()
         with self.assertRaisesRegex(ValueError, "UNSAFE_PUBLISHER_PAGE"):

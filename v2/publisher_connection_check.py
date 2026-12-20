@@ -4,9 +4,11 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 import json
+import socket
+import http.client
 from pathlib import Path
 import re
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from urllib.parse import unquote, urljoin, urlsplit
 from urllib.request import ProxyHandler, Request, build_opener, getproxies
 
@@ -77,12 +79,31 @@ def check(page, headers=page_headers):
     for hop in range(4):
         try:
             status, kind, location = headers(current)
+        except HTTPError as error:
+            code=error.code
+            error.close()
+            return dict(result,status=f"HTTP_{code}" if type(code) is int and 100<=code<=599 else "PUBLISHER_TRANSPORT_FAILED")
+        except socket.gaierror:
+            return dict(result,status="DNS_UNVERIFIED")
+        except SafeFetchError as error:
+            return dict(result,status="DNS_UNVERIFIED" if error.args==("DNS_UNVERIFIED",) else "PUBLISHER_TRANSPORT_FAILED")
+        except URLError as error:
+            cause=error.reason
+            if isinstance(cause,socket.gaierror):
+                return dict(result,status="DNS_UNVERIFIED")
+            if isinstance(cause,TimeoutError):
+                return dict(result,status="PUBLISHER_TIMEOUT")
+            if isinstance(cause,ConnectionRefusedError):
+                return dict(result,status="PUBLISHER_CONNECTION_REFUSED")
+            return dict(result,status="PUBLISHER_TRANSPORT_FAILED")
         except ConnectionRefusedError:
             return dict(result, status="PUBLISHER_CONNECTION_REFUSED")
         except TimeoutError:
             return dict(result, status="PUBLISHER_TIMEOUT")
-        except (OSError, ValueError, SafeFetchError):
+        except (OSError, ValueError, http.client.HTTPException):
             return dict(result, status="PUBLISHER_TRANSPORT_FAILED")
+        if type(status) is not int or not 100<=status<=599:
+            return dict(result,status="PUBLISHER_TRANSPORT_FAILED")
         if status not in REDIRECTS:
             if status != 200:
                 return dict(result, status=f"HTTP_{status}")
