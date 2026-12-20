@@ -73,7 +73,7 @@ def public_diagnostic(provider, *, reader=None):
         return "PUBLIC_PAGE_OBSERVED"
     if mime!="application/json" and not mime.endswith("+json"):
         raise ValueError("Expected JSON metadata")
-    doc=json.loads(body)
+    doc=decode_metadata_json(body)
     if not isinstance(doc, dict):
         raise ValueError("Expected public metadata object")
     if kind=="forge_version":
@@ -132,6 +132,8 @@ def _diagnostic_failure(error):
 
 def setup_disposition(status, diagnostic):
     """Distinguish public connectivity from configured API access."""
+    if status == "APPROVED_INSTANCE_METADATA_ONLY":
+        return "PUBLIC_DIAGNOSTIC_OBSERVED_FULL_ACCESS_PENDING"
     if status in {"SETUP_FIXTURE_OK","METADATA_IDENTITY_OK","ACCESS_VERIFIED"}:
         return "READONLY_SETUP_OBSERVED"
     if diagnostic in {"METADATA_IDENTITY_OK","PUBLIC_PAGE_OBSERVED","PUBLIC_INSTANCE_DIRECTORY_OBSERVED"}:
@@ -196,8 +198,9 @@ def provider_check(provider):
                 return "APPROVED_INSTANCE_PENDING"
             endpoint=approved_instance(provider,os.environ)+"/api/v1/version"
             from v2.source_metadata_adapters import forge_version
-            forge_version(json.loads(authenticated_read(endpoint,{})),"approved-instance")
-            return "ACCESS_VERIFIED"
+            scope="approved_instance_version_only"
+            forge_version(decode_metadata_json(authenticated_read(endpoint,{})),"approved-instance")
+            return "APPROVED_INSTANCE_METADATA_ONLY"
         if provider=="youtube":
             return "OFFICIAL_LINK_RESULTS_SEPARATE_API_PENDING"
         if provider=="official-broadcasters":
@@ -323,7 +326,7 @@ def main():
                 item30_status="PUBLISHER_LINK_IDENTITY_ONLY")
     report["acceptance_summary"]=acceptance_summary(providers,catalogues,publishers)
     report["package_e_catalogue_closure"] = closure_catalogue_summary(inventory, catalogues)
-    report["external_optional_pending"] = ["independent-cy-north"] + [r["provider"] for r in providers if r["status"] in {"OPTIONAL_API_KEY_MISSING","OFFICIAL_LINK_RESULTS_SEPARATE_API_PENDING","APPROVED_INSTANCE_PENDING"}]
+    report["external_optional_pending"] = ["independent-cy-north"] + [r["provider"] for r in providers if r["status"] in {"OPTIONAL_API_KEY_MISSING","OFFICIAL_LINK_RESULTS_SEPARATE_API_PENDING","APPROVED_INSTANCE_PENDING","APPROVED_INSTANCE_METADATA_ONLY"}]
     report["readonly_setup_only"] = True
     print(json.dumps(report,ensure_ascii=False,indent=2))
     Path(os.environ["RUNNER_TEMP"],"source-live-receipt.json").write_text(json.dumps(report,ensure_ascii=False))

@@ -21,6 +21,16 @@ class SourceLiveRecheckTests(unittest.TestCase):
             self.assertEqual(provider_check("forgejo")["status"],"APPROVED_INSTANCE_PENDING")
         read.assert_not_called()
 
+    def test_forgejo_version_does_not_certify_search_access(self):
+        with patch.dict("os.environ", {"V2_FORGEJO_ORIGIN": "https://forge.example.invalid"}, clear=True), \
+             patch("v2.source_live_readonly.api_read", return_value=b'{"version":"9.0.1"}') as read, \
+             patch("v2.source_live_readonly.public_diagnostic", return_value="METADATA_IDENTITY_OK"):
+            result = provider_check("forgejo")
+        self.assertEqual(result["status"], "APPROVED_INSTANCE_METADATA_ONLY")
+        self.assertEqual(result["scope"], "approved_instance_version_only")
+        self.assertEqual(result["setup_disposition"], "PUBLIC_DIAGNOSTIC_OBSERVED_FULL_ACCESS_PENDING")
+        read.assert_called_once_with("https://forge.example.invalid/api/v1/version", {})
+
     def test_catalogue_http_success_is_not_rights_or_freshness(self):
         row={"id":"example","connector":"github-raw","url":"https://raw.githubusercontent.com/example/example/main/list.m3u"}
         with patch("v2.source_live_readonly.read_fixture",return_value=("text/plain",b'#EXTM3U\n#EXTINF:-1,Fixture\nhttps://fixture.invalid/live.m3u8\n')):
