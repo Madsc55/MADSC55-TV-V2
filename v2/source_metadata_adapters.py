@@ -85,9 +85,9 @@ def gitlab_runner_public(doc, identity):
 
 
 def forge_version(doc, identity):
-    import re
+    from v2.source_provider_setup import valid_forge_version
     value=doc.get("version")
-    if not isinstance(value,str) or not re.fullmatch(r"[vV]?\d+\.\d+[^\s]*",value):
+    if not valid_forge_version(value):
         raise ValueError("Invalid forge API version")
     return {"kind":"forge_api_version","identifier":identity}
 
