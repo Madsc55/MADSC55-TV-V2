@@ -8,7 +8,7 @@ from v2.source_provider_setup import read_fixture, FIXTURES, response_matches
 from v2.source_metadata_adapters import ADAPTERS, CATALOGUE_REPOSITORIES, verify
 from v2.source_setup_metadata_search import observe as observe_metadata
 from v2.source_setup_pinned_file import ENDPOINTS as PINNED_ENDPOINTS, check_pinned
-from v2.source_pages_setup import FIXTURES as PAGES
+from v2.source_pages_setup import FIXTURES as PAGES, MAX_PAGE_BYTES, check as check_pages
 from v2.discovery_provider_requests import http_error_details,provider_rate_limited,retry_not_before
 
 # Map each setup requirement to its already reviewed, bounded neutral routes.
@@ -64,7 +64,9 @@ def setup_item(item,*,reader=read_fixture,cooldowns=None,clock=None):
         if deadline>clock():
             results.append(dict(provider=name,status="COOLDOWN_ACTIVE",retry_not_before=deadline))
             continue
-        if item == 22 and name in PINNED_ENDPOINTS:
+        if item == 20 and name in PAGES:
+            results.append(check_pages(name, lambda url: reader(url, max_bytes=MAX_PAGE_BYTES)))
+        elif item == 22 and name in PINNED_ENDPOINTS:
             results.append(check_pinned(name, reader))
         elif name in SEARCH_FIXTURES:
             results.extend(observe_metadata([name],cooldowns=cooldowns,reader=reader,clock=clock)["results"])

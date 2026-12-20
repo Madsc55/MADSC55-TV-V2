@@ -35,6 +35,22 @@ class SourceSetupContractsTests(unittest.TestCase):
             raise SafeFetchError("DNS_UNVERIFIED")
         self.assertEqual(check_fixed("notabug-connection", reader)["status"], "READ_ERROR")
 
+    def test_item20_checks_deployments_not_service_brand_or_root(self):
+        from v2.source_pages_setup import FIXTURES as PAGES
+        from v2.shared_url_safe_probe import SafeFetchError
+        calls=[]
+        def reader(url, **kwargs):
+            calls.append(url)
+            provider=next(n for n, row in PAGES.items() if row[1]==url)
+            if provider=="gitlab-pages":
+                raise SafeFetchError("DNS_UNVERIFIED")
+            return "text/html", ("<head><title>"+PAGES[provider][2]+"</title></head>").encode()
+        result=setup_item(20,reader=reader)
+        self.assertEqual(calls,[row[1] for row in PAGES.values()])
+        self.assertEqual([x["status"] for x in result["results"]],
+                         ["PAGES_DEPLOYMENT_OK","READ_OR_DECODE_ERROR","PAGES_DEPLOYMENT_OK","PAGES_DEPLOYMENT_OK"])
+        self.assertFalse(result["full_provider_acceptance"])
+
     def test_item22_requires_pinned_file_bytes_and_isolates_failed_mirrors(self):
         import hashlib
         from unittest.mock import patch

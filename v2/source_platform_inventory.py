@@ -46,13 +46,24 @@ def verified_pages(receipt):
             or receipt.get("stream_requested") is not False
             or receipt.get("search_adapter_acceptance_complete") is not False):
         raise ValueError("Receipt is not a Pages setup check")
+    import re
+    rows = receipt.get("results")
+    if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
+        raise ValueError("Pages receipt does not match fixed deployment")
     results = {}
-    for row in receipt["results"]:
-        provider = row["provider"]
+    for row in rows:
+        provider = row.get("provider")
+        status = row.get("status")
+        if not isinstance(provider, str) or not isinstance(status, str):
+            raise ValueError("Pages receipt does not match fixed deployment")
         fixture = PAGES_FIXTURES.get(provider)
-        if (provider in results or fixture is None or row["endpoint"] != fixture[1]
-                or row["host"] != urlsplit(fixture[1]).hostname
-                or (row["status"] == "PAGES_DEPLOYMENT_OK" and row.get("title") != fixture[2])):
+        if (provider in results or fixture is None or row.get("endpoint") != fixture[1]
+                or row.get("host") != urlsplit(fixture[1]).hostname
+                or (status not in {"PAGES_DEPLOYMENT_OK", "SIZE_LIMIT", "UNEXPECTED_TYPE", "UNEXPECTED_PAGE", "READ_OR_DECODE_ERROR"}
+                    and not re.fullmatch(r"HTTP_[1-5][0-9]{2}", status))
+                or (status == "PAGES_DEPLOYMENT_OK" and row.get("title") != fixture[2])
+                or ("body_sha256" in row and (not isinstance(row["body_sha256"], str)
+                     or not re.fullmatch(r"[a-f0-9]{64}", row["body_sha256"])))):
             raise ValueError("Pages receipt does not match fixed deployment")
         results[provider] = row["status"]
     return results
