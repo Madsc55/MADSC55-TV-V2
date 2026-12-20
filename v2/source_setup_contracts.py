@@ -55,7 +55,14 @@ def setup_item(item,*,reader=read_fixture,cooldowns=None,clock=None):
         return dict(item=item,results=[setup_special(item)],setup_only=True,full_provider_acceptance=False,channel_search_ran=False,stream_requested=False,playlist_modified=False,archives_modified=False,scheduler_enabled=False,pending_external_configuration=True)
     import time
     clock=clock or time.time
-    cooldowns=cooldowns or {}
+    cooldowns=dict(cooldowns or {})
+    # These are two fixed metadata routes on the same Codeberg API origin.
+    codeberg_routes = ("codeberg-repository", "codeberg")
+    if item == 15:
+        deadlines = [cooldowns.get(route, 0) for route in codeberg_routes]
+        if any(type(value) is not int or value < 0 for value in deadlines):
+            raise ValueError("Invalid Codeberg cooldown")
+        cooldowns.update(dict.fromkeys(codeberg_routes, max(deadlines)))
     results=[]
     for name in ITEMS[item]:
         deadline=cooldowns.get(name,0)
@@ -74,7 +81,12 @@ def setup_item(item,*,reader=read_fixture,cooldowns=None,clock=None):
         elif name in SEARCH_FIXTURES:
             results.extend(observe_metadata([name],cooldowns=cooldowns,reader=reader,clock=clock)["results"])
         elif name in ADAPTERS:
-            results.append(verify(name,read=lambda endpoint:reader(endpoint,max_bytes=192000)))
+            row = verify(name, read=lambda endpoint: reader(endpoint, max_bytes=192000), clock=clock)
+            results.append(row)
+            if item == 15 and name == "codeberg-repository" and row["status"] in {
+                "RATE_LIMITED", "SERVICE_COOLDOWN",
+            }:
+                cooldowns.update(dict.fromkeys(codeberg_routes, row["retry_not_before"]))
         elif name in FIXTURES:
             results.append(check_fixed(name,reader))
         else:

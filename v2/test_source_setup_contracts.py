@@ -14,6 +14,44 @@ class SourceSetupContractsTests(unittest.TestCase):
         self.assertTrue(all(x["status"]=="COOLDOWN_ACTIVE" for x in result["results"]))
         self.assertFalse(result["channel_search_ran"])
 
+    def test_codeberg_retry_after_stops_second_request_on_same_server(self):
+        from urllib.error import HTTPError
+        calls = []
+        for status, expected in ((429, "RATE_LIMITED"), (503, "SERVICE_COOLDOWN")):
+            with self.subTest(status=status):
+                calls.clear()
+                def reader(url, **kwargs):
+                    calls.append(url)
+                    raise HTTPError(url, status, "Try again later", {"Retry-After": "120"}, None)
+
+                result = setup_item(15, reader=reader, clock=lambda: 100)
+                self.assertEqual(calls, [FIXTURES["codeberg-repository"][0]])
+                self.assertEqual([row["status"] for row in result["results"]],
+                                 [expected, "COOLDOWN_ACTIVE"])
+                self.assertEqual([row["retry_not_before"] for row in result["results"]], [220, 220])
+
+    def test_saved_codeberg_cooldown_covers_both_routes_without_mutation(self):
+        for route in ITEMS[15]:
+            with self.subTest(route=route):
+                cooldowns = {route: 200}
+                def blocked(*args, **kwargs):
+                    self.fail("Codeberg requested during saved cooldown")
+                result = setup_item(15, reader=blocked, cooldowns=cooldowns, clock=lambda: 100)
+                self.assertEqual([row["status"] for row in result["results"]],
+                                 ["COOLDOWN_ACTIVE", "COOLDOWN_ACTIVE"])
+                self.assertEqual(cooldowns, {route: 200})
+
+    def test_codeberg_ordinary_access_error_does_not_invent_a_cooldown(self):
+        from urllib.error import HTTPError
+        calls = []
+        def reader(url, **kwargs):
+            calls.append(url)
+            raise HTTPError(url, 403, "Forbidden", {}, None)
+        result = setup_item(15, reader=reader, clock=lambda: 100)
+        self.assertEqual(len(calls), 2)
+        self.assertEqual([row["status"] for row in result["results"]],
+                         ["HTTP_403", "HTTP_BLOCKED"])
+
     def test_fixed_github_gist(self):
         allowed={FIXTURES[p][0] for p in ITEMS[13]}
         def reader(url,**kwargs):
