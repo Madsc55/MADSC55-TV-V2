@@ -48,5 +48,20 @@ class TurkicAdmissionTests(unittest.TestCase):
         self.assertTrue(allowed(dict(candidate(), origin="DE", language="tr",
                                      speech_review_verified=True), set()))
 
+    def test_conflicting_url_claims_cannot_borrow_verified_evidence(self):
+        row = candidate()
+        alias = candidate("https://EXAMPLE.invalid:443/new")
+        other = candidate("https://example.invalid/independent")
+        for conflict in (dict(alias, name="Different TV"), dict(alias, drm=True),
+                         dict(alias, origin="US"), dict(alias, program_number=7),
+                         dict(alias, tvg_id="other")):
+            original = dict(row, tvg_id="primary")
+            for claims in ([original, conflict, other], [conflict, original, other]):
+                result, _, _, report = admit(self.raw, claims, set(), checksum(self.raw))
+                self.assertEqual(report["added"], 1)
+                self.assertNotIn(b"/new", result)
+                self.assertIn(b"/independent", result)
+        self.assertEqual(admit(self.raw,[row,alias],set(),checksum(self.raw))[3]["added"],1)
+
     def test_quality_mixed_rejected(self):
         with self.assertRaises(ValueError): quality_order([candidate()],set())
