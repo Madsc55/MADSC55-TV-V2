@@ -47,6 +47,45 @@ class SourceLiveRecheckTests(unittest.TestCase):
         self.assertFalse(result["paste_setup"]["api_access_verified"])
         self.assertEqual(result["setup_disposition"],"PUBLIC_DIAGNOSTIC_OBSERVED_FULL_ACCESS_PENDING")
 
+    def test_item18_huggingface_and_launchpad_require_exact_metadata(self):
+        import json
+        cases=(("hugging-face",{"id":"openai-community/gpt2","private":True,"gated":False},
+                {"id":"openai-community/gpt2","private":False,"gated":False}),
+               ("launchpad",{"self_link":"https://api.launchpad.net/1.0/ubuntu"},
+                {"self_link":"https://api.launchpad.net/1.0/ubuntu","name":"ubuntu",
+                 "resource_type_link":"https://api.launchpad.net/1.0/#distribution"}))
+        for provider,bad,good in cases:
+            with patch("v2.source_live_readonly.public_diagnostic_evidence",return_value=("METADATA_IDENTITY_OK",None)), \
+                 patch("v2.source_live_readonly.read_fixture",return_value=("application/json",json.dumps(bad).encode())):
+                result=provider_check(provider)
+                self.assertEqual(result["status"],"UNEXPECTED_METADATA")
+                self.assertFalse(result["configured_api_access_verified"])
+            with patch("v2.source_live_readonly.public_diagnostic_evidence",return_value=("METADATA_IDENTITY_OK",None)), \
+                 patch("v2.source_live_readonly.read_fixture",return_value=("application/json",json.dumps(good).encode())):
+                result=provider_check(provider)
+                self.assertEqual(result["status"],"METADATA_IDENTITY_OK")
+                self.assertFalse(result["configured_api_access_verified"])
+
+    def test_framagit_preserves_separate_project_and_homepage_evidence(self):
+        import json
+        from v2.source_setup_metadata_search import FIXTURES
+        body={"id":74147,"path_with_namespace":"framasoft/framaforms","visibility":"public"}
+        with patch("v2.source_live_readonly.read_fixture",return_value=("application/json",json.dumps(body).encode())) as read, \
+             patch("v2.source_live_readonly.check_provider",return_value={"status":"HTTP_403"}):
+            result=provider_check("framagit")
+            self.assertEqual(result["status"],"METADATA_IDENTITY_OK")
+            self.assertEqual(result["item18_evidence"]["public_page_status"],"HTTP_403")
+            self.assertEqual(read.call_args.args[0],FIXTURES["framagit-project"][1])
+            self.assertFalse(result["configured_api_access_verified"])
+
+    def test_pagure_remains_retired_without_io(self):
+        with patch("v2.source_live_readonly.read_fixture") as read,patch("v2.source_live_readonly.check_provider") as check:
+            result=provider_check("pagure")
+        read.assert_not_called()
+        check.assert_not_called()
+        self.assertEqual(result["status"],"RETIRED")
+        self.assertFalse(result["channel_search_verified"])
+
     def test_bitbucket_uses_reviewed_identity(self):
         with patch("v2.source_live_readonly.verify",return_value={"status":"METADATA_IDENTITY_OK"}) as verify:
             result=provider_check("bitbucket")
