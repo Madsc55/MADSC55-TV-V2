@@ -9,7 +9,7 @@ import time
 from urllib.parse import urlsplit, urlencode, quote, parse_qsl
 from urllib.error import HTTPError
 from v2.package2_connectors import registry, allowed_source, read_catalogue, approved_catalogue_hints
-from v2.private_source_clients import provider_search, api_read, required, QUERIES
+from v2.private_source_clients import provider_search, api_read, required, QUERIES, decode_metadata_json
 from v2.discover import parse_inventory
 from v2.discovery_provider_requests import http_error_details, provider_rate_limited, retry_not_before
 
@@ -91,7 +91,7 @@ def _json_read(endpoint, params, headers, read):
     raw=read(endpoint+"?"+urlencode(params),headers)
     if not isinstance(raw,bytes) or not 0<len(raw)<=2_000_000:
         raise ValueError("Invalid API response bytes")
-    return json.loads(raw)
+    return decode_metadata_json(raw)
 
 def _token(env,key):
     token=required(env,key)
@@ -325,7 +325,7 @@ def paginated_metadata(provider,query,env,state,*,cooldowns,max_pages=MAX_PAGES,
                         or not isinstance(response[1],dict)):
                     return {"status":"METADATA_PAGES_PARTIAL","rows":[],"pages":pages,
                             "pagination_complete":False,"publication_allowed":False,"channel_acceptance":False}
-                doc=json.loads(response[0])
+                doc=decode_metadata_json(response[0])
                 link=response[1].get("link")
             else:
                 doc=_json_read(endpoint,p,headers,read)

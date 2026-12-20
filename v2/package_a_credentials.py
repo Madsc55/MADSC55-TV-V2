@@ -3,14 +3,14 @@ import json
 import os
 from pathlib import Path
 from urllib.error import HTTPError
-from v2.private_source_clients import api_read, required
+from v2.private_source_clients import api_read, required, decode_metadata_json
 from v2.source_setup_special import search_request, validate_search_response
 
 def credential_receipt(provider, env, read=api_read):
     if provider == "codeberg" and not env.get("CODEBERG_READ_API_TOKEN"):
         result = {"provider": provider, "presence": {"CODEBERG_READ_API_TOKEN": False}, "status": "UNVERIFIED_RESPONSE"}
         try:
-            doc = json.loads(read("https://codeberg.org/api/v1/version", {}))
+            doc = decode_metadata_json(read("https://codeberg.org/api/v1/version", {}))
             import re
             if isinstance(doc, dict) and isinstance(doc.get("version"), str) and re.fullmatch(r"[vV]?\d+\.\d+[^\s]*", doc["version"]):
                 result["status"] = "PUBLIC_ENDPOINT_VERIFIED"
@@ -24,7 +24,7 @@ def credential_receipt(provider, env, read=api_read):
         headers = {"Authorization": "Bearer " + token} if token and not token.startswith("ghs_") else {}
         result = {"provider": provider, "presence": {"GIST_READ_API_TOKEN": bool(token)}, "status": "UNVERIFIED_RESPONSE"}
         try:
-            doc = json.loads(read("https://api.github.com/gists/public?per_page=1", headers))
+            doc = decode_metadata_json(read("https://api.github.com/gists/public?per_page=1", headers))
             if isinstance(doc, list) and doc and all(isinstance(r, dict) and r.get("public") is True and isinstance(r.get("id"), str) for r in doc):
                 result["status"] = "ACCESS_VERIFIED" if headers else "PUBLIC_ENDPOINT_VERIFIED"
         except HTTPError as exc:
@@ -60,11 +60,11 @@ def credential_receipt(provider, env, read=api_read):
             # Installation tokens cannot use user/Gist identity APIs.
             if provider == "gist":
                 return dict(result, status="INSTALLATION_TOKEN_GIST_UNSUPPORTED")
-            doc = json.loads(read("https://api.github.com/repos/Madsc55/MADSC55-TV-V2", {header: prefix + token}))
+            doc = decode_metadata_json(read("https://api.github.com/repos/Madsc55/MADSC55-TV-V2", {header: prefix + token}))
             if doc.get("full_name") != "Madsc55/MADSC55-TV-V2":
                 raise ValueError("Invalid repository identity")
             return dict(result, status="REPOSITORY_METADATA_ACCESS_VERIFIED")
-        doc = json.loads(read(url, {header: prefix + token}))
+        doc = decode_metadata_json(read(url, {header: prefix + token}))
         if provider in ("brave-search", "google-custom-search"):
             validate_search_response(provider, doc)
         elif provider == "gist":
