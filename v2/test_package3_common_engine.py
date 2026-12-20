@@ -216,6 +216,28 @@ class CommonEngineTests(unittest.TestCase):
         self.assertFalse(independent_source_review(candidate,{key:grant},{},now=100))
         self.assertFalse(independent_source_review(candidate,{key:grant},{key:proof},now=201))
 
+    def test_snapshot_rechecks_pinned_independent_evidence_before_proposal(self):
+        from v2.package3_common_engine import review_snapshot_candidates, digest
+        row = {"url":"https://stream.example.com/live.m3u8"}
+        key = digest(row["url"].encode())
+        rights = {key:dict(url_sha256=key,publisher_page="https://publisher.example.com/tv",
+                           authorization_reference="fixture",expires_at=4000,distribution_rights_verified=True)}
+        proof = dict(url_sha256=key,source_page="https://catalogue.example.org/list",
+                     publisher_page=rights[key]["publisher_page"],authorization_reference="fixture",
+                     checked_at=90,publisher_identity_verified=True,source_origin_verified=True,
+                     distribution_rights_verified=True)
+        evidence = {key:proof}
+        snapshot = dict(candidates=[row], evidence_sha256=digest(json.dumps(evidence,sort_keys=True).encode()))
+        self.assertEqual(review_snapshot_candidates(snapshot,rights,evidence,now=100),[row])
+        self.assertEqual(review_snapshot_candidates(snapshot,rights,evidence,now=1900),[])
+        self.assertEqual(review_snapshot_candidates(snapshot,rights,evidence,now=4000),[])
+        modified = {key:dict(proof,checked_at=91)}
+        for supplied in ({},modified):
+            with self.assertRaisesRegex(ValueError,"Stale independent source evidence"):
+                review_snapshot_candidates(snapshot,rights,supplied,now=100)
+        with self.assertRaisesRegex(ValueError,"Stale independent source evidence"):
+            review_snapshot_candidates({"candidates":[row]},rights,evidence,now=100)
+
     def test_independent_evidence_authenticated(self):
         from v2.package3_common_engine import load_independent_source_evidence
         path=Path(self.temp.name)/"common-independent-evidence.enc"
