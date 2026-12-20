@@ -393,6 +393,7 @@ def production_snapshot(root, env, *, deleted, dedup, reader=None):
                           checkpoint=temp/"common-discovery.enc",decisions=decisions,baseline=baseline,backup_raw=backup)
     if report["status"]!="METADATA_COMPLETE":
         raise ValueError("Incomplete common source snapshot")
+    inventory = reconcile_provider_coverage(inventory, report["source_audit"], {})
     candidates=[r for r in report["candidates"] if independent_source_review(r, rights, evidence, now=time.time(), source_audit=report["source_audit"])]
     snapshot={"schema":2,"base_sha256":digest(raw),"backup_sha256":digest(backup),
               "deleted_sha256":digest(deleted),"dedup_sha256":digest(dedup),
@@ -452,3 +453,90 @@ def reviewed_metadata(provider, query_or_identifier, env, state, *, cooldowns, r
         return {"status":mode,"rows":[],"publication_allowed":False,"channel_acceptance":False}
     return dict(report,publication_allowed=False,channel_acceptance=False,
                 source_access=plan["access"],required_configuration=plan["required_keys"])
+
+
+def prepare_metadata_batch(requests):
+    """Validate the entire explicit request plan before any provider I/O."""
+    import re
+    from v2.package2_provider_routing import capability_plan, PAGINATED_PROVIDERS
+    from v2.private_source_clients import QUERIES
+    plan=capability_plan()
+    if not isinstance(requests,dict) or not set(requests)<=set(plan):
+        raise ValueError("Unknown provider in metadata batch")
+    for provider,spec in requests.items():
+        if (not isinstance(spec,dict) or set(spec)!={"target","complete_pages"}
+                or type(spec["complete_pages"]) is not bool or not isinstance(spec["target"],str)):
+            raise ValueError("Invalid metadata batch request")
+        mode=plan[provider]["mode"]
+        target=spec["target"]
+        if mode=="REVIEWED_SNIPPET":
+            pattern=r"[0-9a-fA-F]{1,64}" if provider=="gist" else r"[1-9][0-9]{0,18}"
+            if not re.fullmatch(pattern,target) or spec["complete_pages"]:
+                raise ValueError("Invalid reviewed snippet request")
+        elif mode in {"SCOPED_API","PAGINATED_METADATA"}:
+            if target not in QUERIES or (spec["complete_pages"] and provider not in PAGINATED_PROVIDERS):
+                raise ValueError("Invalid scoped search request")
+        else:
+            raise ValueError("Provider requires a reviewed catalogue, not metadata search")
+    return plan
+
+
+def reviewed_metadata_batch(requests, env, state, *, cooldowns, read, clock=time.time):
+    """One owner-gated metadata plan; never treat metadata rows as playable channels."""
+    from v2.package7_manual_discovery import require_owner_context
+    require_owner_context(env,state)
+    prepare_metadata_batch(requests)
+    if not isinstance(cooldowns,dict) or any(type(v) is not int or v<0 for v in cooldowns.values()):
+        raise ValueError("Invalid provider cooldowns")
+    result={}
+    for provider,spec in requests.items():
+        if cooldowns.get(provider,0)>clock():
+            result[provider]={"status":"COOLDOWN_ACTIVE","row_count":0,"pagination_complete":False}
+            continue
+        try:
+            report=reviewed_metadata(provider,spec["target"],env,state,cooldowns=cooldowns,
+                                     read=read,clock=clock,complete_pages=spec["complete_pages"])
+            result[provider]={"status":report["status"],"row_count":len(report.get("rows",[])),
+                              "pagination_complete":report.get("pagination_complete") is True}
+        except HTTPError as exc:
+            reason,until,_=failure(exc,clock())
+            if until:
+                cooldowns[provider]=until
+            result[provider]={"status":reason,"row_count":0,"pagination_complete":False}
+        except (OSError, http.client.HTTPException, SafeFetchError, ValueError, KeyError, TypeError, AttributeError):
+            result[provider]={"status":"METADATA_UNVERIFIED","row_count":0,"pagination_complete":False}
+    return result
+
+
+def reconcile_provider_coverage(inventory, source_audit, metadata_audit):
+    """Join all configured providers, including unrequested, failed and retired ones."""
+    from v2.source_loss_audit import index
+    observed=index({"source_audit":source_audit})
+    expected=[sid for row in inventory.values() for sid in row["catalogues"]]
+    if len(expected)!=len(set(expected)) or set(expected)!=set(observed) or not set(metadata_audit)<=set(inventory):
+        raise ValueError("Provider coverage inventory mismatch")
+    result={}
+    for provider,row in inventory.items():
+        statuses={sid:observed[sid]["status"] for sid in row["catalogues"]}
+        meta=metadata_audit.get(provider,{"status":"NOT_REQUESTED","row_count":0,"pagination_complete":False})
+        result[provider]=dict(row,catalogue_statuses=statuses,metadata_observation=meta,
+                              configured_catalogues_observed=bool(statuses) and
+                                  all(v=="PARSED_NOT_PLAYBACK_VERIFIED" for v in statuses.values()),
+                              full_provider_acceptance=False,coverage_verified=False,publication_allowed=False)
+    return result
+
+
+def review_all_sources(sources, raw, env, state, *, metadata_requests, metadata_reader, cooldowns,
+                       catalogue_reader=None, clock=time.time, **kwargs):
+    """Explicit, held-by-default common review; catalogues and search evidence stay separate."""
+    from v2.package7_manual_discovery import require_owner_context
+    require_owner_context(env,state)
+    prepare_metadata_batch(metadata_requests)
+    if not isinstance(cooldowns,dict) or any(type(v) is not int or v<0 for v in cooldowns.values()):
+        raise ValueError("Invalid provider cooldowns")
+    inventory=reviewed_provider_inventory(sources,env,state)
+    report=run_configured(sources,raw,reader=catalogue_reader,clock=clock,**kwargs)
+    metadata=reviewed_metadata_batch(metadata_requests,env,state,cooldowns=cooldowns,
+                                     read=metadata_reader,clock=clock)
+    return dict(report,provider_inventory=reconcile_provider_coverage(inventory,report["source_audit"],metadata),
+                metadata_and_catalogue_acceptance=False,publication_allowed=False,scheduler_enabled=False)
