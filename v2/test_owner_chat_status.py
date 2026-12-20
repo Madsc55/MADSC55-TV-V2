@@ -168,4 +168,6 @@ def load_tests(loader, tests, pattern):
     tests.addTests(loader.loadTestsFromModule(test_owner_batch_commands))
     from v2 import test_owner_rename_command
     tests.addTests(loader.loadTestsFromModule(test_owner_rename_command))
+    from v2 import test_owner_logo_command
+    tests.addTests(loader.loadTestsFromModule(test_owner_logo_command))
     return tests
