@@ -2,7 +2,9 @@
 import datetime as dt
 import hashlib
 import json
+from http.client import HTTPException
 from urllib.error import HTTPError
+from v2.shared_url_safe_probe import SafeFetchError
 
 from v2.source_provider_setup import read_fixture
 
@@ -19,23 +21,29 @@ ENDPOINTS = {
 FLAGS = ("channel_search_ran", "stream_requested", "playlist_modified", "full_provider_coverage_verified")
 
 
+def check_pinned(provider, reader=read_fixture):
+    if provider not in ENDPOINTS:
+        raise ValueError("Unregistered pinned file mirror")
+    endpoint = ENDPOINTS[provider]
+    row = dict(provider=provider, endpoint=endpoint)
+    try:
+        kind, body = reader(endpoint, max_bytes=MAX_BYTES)
+        if (kind not in {"text/plain", "application/octet-stream"} or not isinstance(body, bytes)
+                or not 0 < len(body) <= MAX_BYTES):
+            row["status"] = "UNEXPECTED_RESPONSE"
+        else:
+            digest = hashlib.sha256(body).hexdigest()
+            row.update(sha256=digest, status="PINNED_BYTES_OK" if digest == SHA256 else "CONTENT_MISMATCH")
+    except HTTPError as exc:
+        exc.close()
+        row.update(status="HTTP_BLOCKED", http_status=exc.code)
+    except (OSError, ValueError, TypeError, HTTPException, SafeFetchError):
+        row["status"] = "READ_ERROR"
+    return row
+
+
 def observe(reader=read_fixture):
-    results = []
-    for provider, endpoint in ENDPOINTS.items():
-        row = dict(provider=provider, endpoint=endpoint)
-        try:
-            kind, body = reader(endpoint, max_bytes=MAX_BYTES)
-            if kind not in {"text/plain", "application/octet-stream"} or not 0 < len(body) <= MAX_BYTES:
-                row["status"] = "UNEXPECTED_RESPONSE"
-            else:
-                digest = hashlib.sha256(body).hexdigest()
-                row.update(sha256=digest, status="PINNED_BYTES_OK" if digest == SHA256 else "CONTENT_MISMATCH")
-        except HTTPError as exc:
-            with exc:
-                row.update(status="HTTP_BLOCKED", http_status=exc.code)
-        except (OSError, ValueError):
-            row["status"] = "READ_ERROR"
-        results.append(row)
+    results = [check_pinned(provider, reader) for provider in ENDPOINTS]
     return dict(schema=1, scope=SCOPE, checked_at=dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
                 revision=REVISION, file=FILE, expected_sha256=SHA256, results=results,
                 **dict.fromkeys(FLAGS, False))
@@ -46,13 +54,23 @@ def validated_statuses(report):
             or report.get("revision") != REVISION or report.get("file") != FILE
             or report.get("expected_sha256") != SHA256 or any(report.get(flag) is not False for flag in FLAGS)):
         raise ValueError("Invalid pinned file receipt")
+    import re
+    rows = report.get("results")
+    if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
+        raise ValueError("Invalid pinned file results")
     out = {}
-    for row in report["results"]:
-        provider, status = row["provider"], row["status"]
-        if (provider in out or provider not in ENDPOINTS or row["endpoint"] != ENDPOINTS[provider]
+    for row in rows:
+        provider, status = row.get("provider"), row.get("status")
+        if not isinstance(provider, str) or not isinstance(status, str):
+            raise ValueError("Invalid pinned file result identity")
+        if (provider in out or provider not in ENDPOINTS or row.get("endpoint") != ENDPOINTS[provider]
                 or status not in {"PINNED_BYTES_OK", "CONTENT_MISMATCH", "UNEXPECTED_RESPONSE",
                                   "HTTP_BLOCKED", "READ_ERROR"}
-                or (status == "PINNED_BYTES_OK" and row.get("sha256") != SHA256)):
+                or (status == "PINNED_BYTES_OK" and row.get("sha256") != SHA256)
+                or (status == "CONTENT_MISMATCH" and (not isinstance(row.get("sha256"), str)
+                    or not re.fullmatch(r"[a-f0-9]{64}", row["sha256"]) or row["sha256"] == SHA256))
+                or (status == "HTTP_BLOCKED" and (type(row.get("http_status")) is not int
+                    or not 100 <= row["http_status"] <= 599 or row["http_status"] == 200))):
             raise ValueError("Invalid pinned file result")
         out[provider] = status
     if out.keys() != ENDPOINTS.keys():
