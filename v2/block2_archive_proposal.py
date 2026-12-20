@@ -21,7 +21,8 @@ def archive_selection(raw, spec, secret, previous=None):
         raise ValueError("Automatic dead verdict requires independent acceptance")
     if not secret:
         raise ValueError("Archive secret required")
-    ledger = json.loads(decrypt(previous,secret)) if previous else {"schema":1,"entries":{}}
+    from v2.package3_common_engine import unique_checkpoint_keys
+    ledger = json.loads(decrypt(previous,secret), object_pairs_hook=unique_checkpoint_keys) if previous else {"schema":1,"entries":{}}
     if ledger.get("schema")!=1 or not isinstance(ledger.get("entries"),dict):
         raise ValueError("Invalid ledger")
     from v2.mpts_program_evidence import record_program
@@ -62,7 +63,8 @@ def archive_selection(raw, spec, secret, previous=None):
 def exclusion_index(encrypted, secret, *, all_records=False):
     if not encrypted or not secret:
         raise ValueError("Missing authenticated archive")
-    doc=json.loads(decrypt(encrypted,secret))
+    from v2.package3_common_engine import unique_checkpoint_keys
+    doc=json.loads(decrypt(encrypted,secret), object_pairs_hook=unique_checkpoint_keys)
     if doc.get("schema")!=1 or not isinstance(doc.get("entries"),dict):
         raise ValueError("Invalid ledger")
     blocked=set()
