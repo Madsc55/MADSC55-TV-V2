@@ -1673,6 +1673,14 @@ def audit(root=ROOT):
                                  'result_sha256': '7f33aad184ba1e6efa93272ff8f1db69bbd9b871ba4f6fb6de76d165cdabc68e',
                              }) or
                              safe_exact_active_ibo_ids(root,b,spec) or
+                             # One-time OWNER Package 4 metadata approval, pinned to the reviewed playlist, parts and receipt.
+                             (spec["operation"]=="metadata" and
+                              spec["base_sha256"]=="758733712fc376c5eb324700b477637c880ff6d12c3aa0671e0c7e93a38156f4" and
+                              spec["result_sha256"]=="d94e791e24e7a75c7b7b0e35fe1f3b7f9ee81cf2783bb0062bf2c4765e73a66e" and
+                              hashlib.sha256(manifest.read_bytes()).hexdigest()=="90fb4ff59e5413bdbad6fa43b39923301b6f904776a9450863b5aaa86eb5a330" and
+                              hashlib.sha256((root/"v2/playlists/parts/manifest.json").read_bytes()).hexdigest()=="1e1546f32dbcf250b2c38403fea0bc37e5437f83c0243f80fa26f2a5135a3cfb" and
+                              hashlib.sha256((root/"v2/reports/paket4-ibo-logo-20261220.json").read_bytes()).hexdigest()=="8dd15e204678c8ad8dbea650807930d30bb3587cd4e825d5d6a659180541ac40" and
+                              __import__("v2.playlist_parts_manager",fromlist=["verified_parts"]).verified_parts(root/"v2/playlists/parts")[0]==b) or
                              (spec["operation"]=="remove" and __import__("v2.active_category_consolidation",fromlist=["verify_proposal"]).verify_proposal(root,base,b,r0,r1,spec)) or
                              (spec.get("owner_override") is not True and spec["operation"]=="remove" and spec["channels"]==["itasli.github.io/TURKTV"] and
                               spec["request"]=="OWNER: YEDEKLER 520 itasli.github.io/TURKTV kaydını arşive taşımadan kalıcı sil." and
