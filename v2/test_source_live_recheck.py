@@ -3,6 +3,36 @@ from unittest.mock import patch
 from v2.source_live_readonly import provider_check, catalogue_check
 
 class SourceLiveRecheckTests(unittest.TestCase):
+    def test_revision_bound_search_receipt_reused_without_network(self):
+        import json
+        from v2.source_live_readonly import search_credential_statuses
+        head="a"*40
+        doc=dict(head=head, channel_discovery=False, playlist_modified=False, publication_authorized=False,
+                 credentials=[
+                     dict(provider="brave-search", presence={"BRAVE_SEARCH_API_KEY": True}, status="ACCESS_VERIFIED"),
+                     dict(provider="google-custom-search", presence={"GOOGLE_CUSTOM_SEARCH_API_KEY": True, "GOOGLE_CUSTOM_SEARCH_ENGINE_ID": False}, status="OPTIONAL_KEY_NOT_CONFIGURED"),
+                 ])
+        statuses=search_credential_statuses(json.dumps(doc).encode(),head)
+        with patch("v2.source_live_readonly.api_read") as read:
+            brave=provider_check("brave-search",credential_statuses=statuses)
+            google=provider_check("google-custom-search",credential_statuses=statuses)
+        read.assert_not_called()
+        self.assertEqual(brave["status"],"ACCESS_VERIFIED")
+        self.assertEqual(brave["scope"],"revision_bound_neutral_credential_receipt")
+        self.assertFalse(brave["distribution_rights_verified"])
+        self.assertEqual(google["status"],"APPROVED_ENGINE_ID_PENDING")
+        with self.assertRaises(ValueError):
+            search_credential_statuses(json.dumps(doc).encode(),"b"*40)
+        doc["credentials"].append(doc["credentials"][0])
+        with self.assertRaises(ValueError):
+            search_credential_statuses(json.dumps(doc).encode(),head)
+
+    def test_google_missing_engine_is_not_network_failure(self):
+        with patch.dict("os.environ",{"GOOGLE_CUSTOM_SEARCH_API_KEY":"fixture"},clear=True), \
+             patch("v2.source_live_readonly.api_read") as read:
+            self.assertEqual(provider_check("google-custom-search")["status"],"APPROVED_ENGINE_ID_PENDING")
+        read.assert_not_called()
+
     def test_dpaste_uses_readable_public_page(self):
         with patch("v2.source_live_readonly.check_provider",return_value={"status":"SETUP_FIXTURE_OK"}) as check:
             result=provider_check("dpaste")
