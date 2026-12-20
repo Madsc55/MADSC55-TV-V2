@@ -310,6 +310,8 @@ def paginated_metadata(provider,query,env,state,*,cooldowns,max_pages=MAX_PAGES,
     complete=False
     pages=0
     advertised_total=None
+    provider_identities=set()
+    provider_names=set()
     for page in range(1,max_pages+1):
         p=dict(params)
         if provider=="youtube":
@@ -373,15 +375,42 @@ def paginated_metadata(provider,query,env,state,*,cooldowns,max_pages=MAX_PAGES,
             batch=doc["web"]["results"]
             valid=lambda r:isinstance(r.get("url"),str) and urlsplit(r["url"]).scheme=="https"
         elif provider=="internet-archive":
-            batch=doc["response"]["docs"]
-            valid=lambda r:r.get("mediatype")=="collection" and isinstance(r.get("identifier"),str) and not r.get("access-restricted-item") and not r.get("is_dark")
+            response=doc.get("response") if isinstance(doc,dict) else None
+            if not isinstance(response,dict) or "error" in response:
+                raise ValueError("Invalid archive search envelope")
+            batch=response.get("docs")
+            valid=lambda r:r.get("mediatype")=="collection" and "access-restricted-item" not in r and "is_dark" not in r
         elif provider=="gitee":
             batch=doc
-            valid=lambda r:r.get("private") is False and r.get("public") is True
+            valid=lambda r:r.get("private") is False and r.get("public") is True and r.get("archived") is not True
         else:
             batch=doc
             valid=lambda r:r.get("private") is False and r.get("gated") is False
         selected=_rows(batch,valid)
+        if provider in {"gitee","internet-archive"}:
+            if len(batch)>PAGE_SIZE:
+                break
+            ids=[]
+            names=[]
+            for row in batch:
+                if provider=="gitee":
+                    key=row.get("id")
+                    name=row.get("full_name")
+                    if (type(key) is not int or key<=0 or not isinstance(name,str)
+                            or not re.fullmatch(r"[A-Za-z0-9_-]+/[A-Za-z0-9_.-]+",name)
+                            or name.split("/")[-1] in (".","..")):
+                        raise ValueError("Invalid Gitee result identity")
+                    names.append(name.casefold())
+                else:
+                    key=row.get("identifier")
+                    if not isinstance(key,str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}",key):
+                        raise ValueError("Invalid archive result identity")
+                ids.append(key)
+            if (len(set(ids))!=len(ids) or provider_identities.intersection(ids)
+                    or len(set(names))!=len(names) or provider_names.intersection(names)):
+                break
+            provider_identities.update(ids)
+            provider_names.update(names)
         signature=json.dumps(batch,sort_keys=True)
         if batch and signature in cursors:
             break
@@ -452,7 +481,7 @@ def paginated_metadata(provider,query,env,state,*,cooldowns,max_pages=MAX_PAGES,
                     break
                 if len(batch)<PAGE_SIZE:
                     break
-            elif advertised_total is not None:
+            elif advertised_total is not None or provider=="internet-archive":
                 break
             elif len(batch)<PAGE_SIZE:
                 # Legacy fixtures without totals remain bounded metadata only.

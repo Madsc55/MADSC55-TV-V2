@@ -242,6 +242,26 @@ class ProviderRoutingTests(unittest.TestCase):
         self.assertEqual(result["source_access"],"PRIVATE_CONFIGURATION_REQUIRED")
         read.assert_called_once()
 
+    def test_archive_missing_total_or_repeated_identity_is_partial(self):
+        from v2.package2_provider_routing import paginated_metadata
+        from unittest.mock import Mock
+        for doc in ({"response":{"docs":[{"identifier":"fixture","mediatype":"collection"}]}},
+                    {"response":{"numFound":2,"docs":[{"identifier":"fixture","mediatype":"collection"},
+                                                      {"identifier":"fixture","mediatype":"collection","title":"changed"}]}}):
+            read=Mock(return_value=json.dumps(doc).encode())
+            result=paginated_metadata("internet-archive","TR M3U8",ENV,STATE,cooldowns={},read=read)
+            self.assertFalse(result["pagination_complete"])
+            self.assertEqual(result["rows"],[])
+
+    def test_gitee_repeat_id_with_changed_fields_is_partial(self):
+        from v2.package2_provider_routing import paginated_metadata
+        rows=[dict(id=i,full_name="fixture/repo"+str(i),private=False,public=True) for i in range(1,51)]
+        second=[dict(rows[0],description="changed")]
+        read=Mock(side_effect=[json.dumps(rows).encode(),json.dumps(second).encode()])
+        result=paginated_metadata("gitee","TR M3U8",dict(ENV,GITEE_READ_API_TOKEN="fixture"),STATE,cooldowns={},read=read)
+        self.assertFalse(result["pagination_complete"])
+        self.assertEqual(result["rows"],[])
+
     def test_public_archive_metadata_common_route(self):
         from v2.package3_common_engine import reviewed_metadata
         read=Mock(return_value=b'{"response":{"numFound":1,"docs":[{"identifier":"fixture","mediatype":"collection"}]}}')
