@@ -526,6 +526,81 @@ def operate_batch(data, command, statuses=None):
     }
 
 
+RENAME_FIELDS = {"action", "source", "position", "expected_name", "new_name",
+                 "expected_record_sha256", "expected_git_blob_sha", "expected_sha256",
+                 "request", "owner_override"}
+RENAME_ACTIVE_GROUPS = frozenset(key(n) for n in (
+    "FAVORİLER", "FAVORİLER 1", "FAVORİLER 2", "ULUSAL-HEPSİ",
+    "SİNEMA", "HABER", "SPOR", "BELGESEL", "ÇOCUK", "MÜZİK", "YEREL", "DİNİ",
+))
+
+
+def operate_display_rename(data, command, statuses=None):
+    """Explicit, single-occurrence display label edit; never change stream identity."""
+    from v2.block2_metadata_commands import edit_record
+    from v2.owner_metadata_filter import excluded_record
+    from v2.package4_owner_metadata import clean_new_name
+    if (set(command) != RENAME_FIELDS or command.get("owner_override") is not True
+            or not isinstance(command.get("request"), str)
+            or not command["request"].startswith("OWNER_DIRECT_COMMAND:")
+            or not command["request"].removeprefix("OWNER_DIRECT_COMMAND:").strip()
+            or not isinstance(command.get("expected_git_blob_sha"), str)
+            or not re.fullmatch(r"[a-f0-9]{40}", command["expected_git_blob_sha"])
+            or not isinstance(command.get("expected_record_sha256"), str)
+            or not re.fullmatch(r"[a-f0-9]{64}", command["expected_record_sha256"])):
+        raise BatchCommandError("Rename requires exact OWNER, playlist and record evidence")
+    try:
+        bind_git_blob_revision(data, command)
+    except ValueError:
+        raise BatchCommandError("Rename playlist revision mismatch") from None
+    source = command.get("source")
+    position = command.get("position")
+    # Only current active categories. Backups and archives need independently
+    # established target scope; this label-only command does not classify them.
+    if (not isinstance(source, str) or key(source) not in RENAME_ACTIVE_GROUPS
+            or type(position) is not int or position < 1):
+        raise BatchCommandError("Rename requires an exact active category occurrence")
+    header, rows = split_records(data)
+    indices = [i for i, record in enumerate(rows) if key(category(record)) == key(source)]
+    if position > len(indices):
+        raise BatchCommandError("Rename occurrence not found")
+    index = indices[position - 1]
+    old = rows[index]
+    evidence = command["expected_record_sha256"]
+    if checksum(old) != evidence or sum(checksum(record) == evidence for record in rows) != 1:
+        raise BatchCommandError("Rename record evidence changed or is ambiguous")
+    if excluded_record(old):
+        raise BatchCommandError("Rename record is excluded from manual target scope")
+    head = old.partition(b"\n")[0].rstrip(b"\r")
+    match = _ARCHIVE_DISPLAY.fullmatch(head)
+    if not match:
+        raise BatchCommandError("Rename record has an invalid display title")
+    old_name = match[1].decode("utf-8")
+    if not old_name.strip() or "://" in old_name or command["expected_name"] != old_name:
+        raise BatchCommandError("Rename existing display name does not match")
+    try:
+        new_name = clean_new_name(command["new_name"])
+    except (ValueError, TypeError):
+        raise BatchCommandError("Rename new display name is invalid") from None
+    if "://" in new_name or excluded_record(edit_record(old, {"name": new_name})):
+        raise BatchCommandError("Rename new display name is outside target scope")
+    changed = edit_record(old, {"name": new_name})
+    if (record_url(changed) != record_url(old)
+            or category(changed) != category(old)
+            or changed.partition(b"\n")[2] != old.partition(b"\n")[2]):
+        raise BatchCommandError("Rename would change stream or non-title bytes")
+    report = {"action": "rename", "selected": [old_name], "before_total": len(rows),
+              "after_total": len(rows), "deleted": 0}
+    if changed == old:
+        return data, dict(statuses or {}), report
+    updated = list(rows)
+    updated[index] = changed
+    result = header + b"".join(updated)
+    if split_records(result) != (header, updated) or (b"\r" in result and b"\r" not in data):
+        raise BatchCommandError("Rename record reconstruction failed")
+    return result, dict(statuses or {}), report
+
+
 def operate(data, command, statuses=None):
     """Return (new_playlist_bytes, new_statuses, report). No I/O or writes."""
     if not isinstance(command, dict):
@@ -535,6 +610,8 @@ def operate(data, command, statuses=None):
     action = command.get("action")
     if action == "batch":
         return operate_batch(data, command, statuses)
+    if action == "rename":
+        return operate_display_rename(data, command, statuses)
     if "measured_names" in command:
         return replay_measured_names(data, command, statuses)
     if "archive_moves" in command:
@@ -950,7 +1027,7 @@ def run_cli():
         raise ValueError("Original user authorization must be recorded (12+ chars)")
     if updated != old:
         payloads, manifest = parts_for_current_layout(old, updated, PARTS)
-        if request["action"] == "batch":
+        if request["action"] in {"batch", "rename"}:
             validate_batch_layout(old, updated, payloads, manifest)
         if sum(e["records"] for e in manifest["entries"]) != len(split_records(updated)[1]):
             raise ValueError("Parts count mismatch")
