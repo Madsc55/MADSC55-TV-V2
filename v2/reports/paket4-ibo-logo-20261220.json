@@ -1,0 +1,1818 @@
+{
+  "base_sha256": "758733712fc376c5eb324700b477637c880ff6d12c3aa0671e0c7e93a38156f4",
+  "result_sha256": "d94e791e24e7a75c7b7b0e35fe1f3b7f9ee81cf2783bb0062bf2c4765e73a66e",
+  "active_groups_before": 36,
+  "active_groups_after": 0,
+  "scope": "Active feed IDs only. Identical feed copies share a TVG ID and retain separate favorite memberships. No EPG, publisher or device acceptance.",
+  "prior_review": "1424 / 1434",
+  "prior_favorites_commit": "53f222d0c63d7736e68a838ed9e7b55ddc916980",
+  "active_ids": [
+    {
+      "primary": 300,
+      "preserved": [
+        1,
+        2,
+        3,
+        300,
+        369,
+        370,
+        371,
+        372,
+        373,
+        374,
+        375,
+        376
+      ],
+      "channel": "TRT 1",
+      "primary_rule": "current_favorites",
+      "alternatives": [
+        {
+          "positions": [
+            298
+          ],
+          "tvg_id": "af0zo9et4xguwsk-ibo-alt1"
+        },
+        {
+          "positions": [
+            295
+          ],
+          "tvg_id": "af0zo9et4xguwsk-ibo-alt2"
+        },
+        {
+          "positions": [
+            296
+          ],
+          "tvg_id": "af0zo9et4xguwsk-ibo-alt3"
+        },
+        {
+          "positions": [
+            294
+          ],
+          "tvg_id": "af0zo9et4xguwsk-ibo-alt4"
+        },
+        {
+          "positions": [
+            297
+          ],
+          "tvg_id": "af0zo9et4xguwsk-ibo-alt5"
+        }
+      ]
+    },
+    {
+      "primary": 4,
+      "preserved": [
+        4
+      ],
+      "channel": "24 TV 1",
+      "primary_rule": "highest_existing_resolution",
+      "alternatives": [
+        {
+          "positions": [
+            5
+          ],
+          "tvg_id": "9b7ltozvb9c333g-ibo-alt1"
+        }
+      ]
+    },
+    {
+      "primary": 11,
+      "preserved": [
+        11
+      ],
+      "channel": "A2",
+      "primary_rule": "previous_favorite_and_unnumbered_feed",
+      "alternatives": [
+        {
+          "positions": [
+            8
+          ],
+          "tvg_id": "fc29p3wbp8wkgo4-ibo-alt1"
+        },
+        {
+          "positions": [
+            9
+          ],
+          "tvg_id": "fc29p3wbp8wkgo4-ibo-alt2"
+        },
+        {
+          "positions": [
+            7
+          ],
+          "tvg_id": "fc29p3wbp8wkgo4-ibo-alt3"
+        },
+        {
+          "positions": [
+            6
+          ],
+          "tvg_id": "fc29p3wbp8wkgo4-ibo-alt4"
+        },
+        {
+          "positions": [
+            10
+          ],
+          "tvg_id": "fc29p3wbp8wkgo4-ibo-alt5"
+        }
+      ]
+    },
+    {
+      "primary": 16,
+      "preserved": [
+        16
+      ],
+      "channel": "A HABER",
+      "primary_rule": "previous_favorite_and_unnumbered_feed",
+      "alternatives": [
+        {
+          "positions": [
+            15
+          ],
+          "tvg_id": "ql8qf4vb46o1h7t-ibo-alt1"
+        },
+        {
+          "positions": [
+            12
+          ],
+          "tvg_id": "ql8qf4vb46o1h7t-ibo-alt2"
+        },
+        {
+          "positions": [
+            14
+          ],
+          "tvg_id": "ql8qf4vb46o1h7t-ibo-alt3"
+        },
+        {
+          "positions": [
+            13
+          ],
+          "tvg_id": "ql8qf4vb46o1h7t-ibo-alt4"
+        }
+      ]
+    },
+    {
+      "primary": 26,
+      "preserved": [
+        26
+      ],
+      "channel": "A PARA",
+      "primary_rule": "previous_favorite_and_unnumbered_feed",
+      "alternatives": [
+        {
+          "positions": [
+            25
+          ],
+          "tvg_id": "8yfvm8ak2t1qoe6-ibo-alt1"
+        }
+      ]
+    },
+    {
+      "primary": 39,
+      "preserved": [
+        39,
+        40
+      ],
+      "channel": "ATV",
+      "primary_rule": "previous_favorite_and_unnumbered_feed",
+      "alternatives": [
+        {
+          "positions": [
+            35
+          ],
+          "tvg_id": "2zkzbuscxwyjc4k-ibo-alt1"
+        },
+        {
+          "positions": [
+            38
+          ],
+          "tvg_id": "2zkzbuscxwyjc4k-ibo-alt2"
+        },
+        {
+          "positions": [
+            36
+          ],
+          "tvg_id": "2zkzbuscxwyjc4k-ibo-alt3"
+        },
+        {
+          "positions": [
+            31,
+            32
+          ],
+          "tvg_id": "2zkzbuscxwyjc4k-ibo-alt4"
+        },
+        {
+          "positions": [
+            34
+          ],
+          "tvg_id": "2zkzbuscxwyjc4k-ibo-alt5"
+        },
+        {
+          "positions": [
+            33
+          ],
+          "tvg_id": "2zkzbuscxwyjc4k-ibo-alt6"
+        },
+        {
+          "positions": [
+            37
+          ],
+          "tvg_id": "2zkzbuscxwyjc4k-ibo-alt7"
+        }
+      ]
+    },
+    {
+      "primary": 53,
+      "preserved": [
+        53
+      ],
+      "channel": "BEYAZ TV",
+      "primary_rule": "previous_favorite_and_unnumbered_feed",
+      "alternatives": [
+        {
+          "positions": [
+            50
+          ],
+          "tvg_id": "edf3lp61qexxxhl-ibo-alt1"
+        },
+        {
+          "positions": [
+            52
+          ],
+          "tvg_id": "edf3lp61qexxxhl-ibo-alt2"
+        },
+        {
+          "positions": [
+            48,
+            49
+          ],
+          "tvg_id": "edf3lp61qexxxhl-ibo-alt3"
+        },
+        {
+          "positions": [
+            51
+          ],
+          "tvg_id": "edf3lp61qexxxhl-ibo-alt4"
+        }
+      ]
+    },
+    {
+      "primary": 60,
+      "preserved": [
+        60
+      ],
+      "channel": "BLOOMBERG HT",
+      "primary_rule": "previous_favorite_and_unnumbered_feed",
+      "alternatives": [
+        {
+          "positions": [
+            56
+          ],
+          "tvg_id": "4nu4fjjhm0y6wqm-ibo-alt1"
+        },
+        {
+          "positions": [
+            59
+          ],
+          "tvg_id": "4nu4fjjhm0y6wqm-ibo-alt2"
+        },
+        {
+          "positions": [
+            57
+          ],
+          "tvg_id": "4nu4fjjhm0y6wqm-ibo-alt3"
+        },
+        {
+          "positions": [
+            58
+          ],
+          "tvg_id": "4nu4fjjhm0y6wqm-ibo-alt4"
+        }
+      ]
+    },
+    {
+      "primary": 68,
+      "preserved": [
+        68
+      ],
+      "channel": "CNN TÜRK",
+      "primary_rule": "previous_favorite_and_unnumbered_feed",
+      "alternatives": [
+        {
+          "positions": [
+            67
+          ],
+          "tvg_id": "ah7mr9ol040kp3b-ibo-alt1"
+        }
+      ]
+    },
+    {
+      "primary": 78,
+      "preserved": [
+        78
+      ],
+      "channel": "DMAX",
+      "primary_rule": "previous_favorite_and_unnumbered_feed",
+      "alternatives": [
+        {
+          "positions": [
+            77
+          ],
+          "tvg_id": "6sokobdd9dwe0gl-ibo-alt1"
+        }
+      ]
+    },
+    {
+      "primary": 117,
+      "preserved": [
+        117
+      ],
+      "channel": "HABER GLOBAL",
+      "primary_rule": "previous_favorite_and_unnumbered_feed",
+      "alternatives": [
+        {
+          "positions": [
+            114
+          ],
+          "tvg_id": "bwmpobxuqn2pz87-ibo-alt1"
+        },
+        {
+          "positions": [
+            113
+          ],
+          "tvg_id": "bwmpobxuqn2pz87-ibo-alt2"
+        },
+        {
+          "positions": [
+            116
+          ],
+          "tvg_id": "bwmpobxuqn2pz87-ibo-alt3"
+        },
+        {
+          "positions": [
+            115
+          ],
+          "tvg_id": "bwmpobxuqn2pz87-ibo-alt4"
+        }
+      ]
+    },
+    {
+      "primary": 124,
+      "preserved": [
+        124
+      ],
+      "channel": "HABERTÜRK",
+      "primary_rule": "previous_favorite_and_unnumbered_feed",
+      "alternatives": [
+        {
+          "positions": [
+            118
+          ],
+          "tvg_id": "gil1w2erz9l7imc-ibo-alt1"
+        },
+        {
+          "positions": [
+            122
+          ],
+          "tvg_id": "gil1w2erz9l7imc-ibo-alt2"
+        },
+        {
+          "positions": [
+            120
+          ],
+          "tvg_id": "gil1w2erz9l7imc-ibo-alt3"
+        },
+        {
+          "positions": [
+            121
+          ],
+          "tvg_id": "gil1w2erz9l7imc-ibo-alt4"
+        },
+        {
+          "positions": [
+            123
+          ],
+          "tvg_id": "gil1w2erz9l7imc-ibo-alt5"
+        },
+        {
+          "positions": [
+            119
+          ],
+          "tvg_id": "gil1w2erz9l7imc-ibo-alt6"
+        }
+      ]
+    },
+    {
+      "primary": 130,
+      "preserved": [
+        130
+      ],
+      "channel": "HALK TV",
+      "primary_rule": "previous_favorite_and_unnumbered_feed",
+      "alternatives": [
+        {
+          "positions": [
+            129
+          ],
+          "tvg_id": "d1exl1gxity48nl-ibo-alt1"
+        },
+        {
+          "positions": [
+            128
+          ],
+          "tvg_id": "d1exl1gxity48nl-ibo-alt2"
+        },
+        {
+          "positions": [
+            127
+          ],
+          "tvg_id": "d1exl1gxity48nl-ibo-alt3"
+        }
+      ]
+    },
+    {
+      "primary": 131,
+      "preserved": [
+        131
+      ],
+      "channel": "HT SPOR 2",
+      "primary_rule": "PR1424_publisher",
+      "alternatives": [
+        {
+          "positions": [
+            132
+          ],
+          "tvg_id": "spgsorunhgejuu2-ibo-alt1"
+        }
+      ]
+    },
+    {
+      "primary": 140,
+      "preserved": [
+        140
+      ],
+      "channel": "KANAL 7",
+      "primary_rule": "previous_favorite_and_unnumbered_feed",
+      "alternatives": [
+        {
+          "positions": [
+            139
+          ],
+          "tvg_id": "a8t877hb0oandbv-ibo-alt1"
+        },
+        {
+          "positions": [
+            138
+          ],
+          "tvg_id": "a8t877hb0oandbv-ibo-alt2"
+        }
+      ]
+    },
+    {
+      "primary": 166,
+      "preserved": [
+        166
+      ],
+      "channel": "KANAL D",
+      "primary_rule": "previous_favorite_and_unnumbered_feed",
+      "alternatives": [
+        {
+          "positions": [
+            160
+          ],
+          "tvg_id": "bbwgmhsmhhoatzg-ibo-alt1"
+        },
+        {
+          "positions": [
+            161
+          ],
+          "tvg_id": "bbwgmhsmhhoatzg-ibo-alt2"
+        },
+        {
+          "positions": [
+            165
+          ],
+          "tvg_id": "bbwgmhsmhhoatzg-ibo-alt3"
+        },
+        {
+          "positions": [
+            162
+          ],
+          "tvg_id": "bbwgmhsmhhoatzg-ibo-alt4"
+        },
+        {
+          "positions": [
+            164
+          ],
+          "tvg_id": "bbwgmhsmhhoatzg-ibo-alt5"
+        },
+        {
+          "positions": [
+            158
+          ],
+          "tvg_id": "bbwgmhsmhhoatzg-ibo-alt6"
+        },
+        {
+          "positions": [
+            159
+          ],
+          "tvg_id": "bbwgmhsmhhoatzg-ibo-alt7"
+        },
+        {
+          "positions": [
+            157
+          ],
+          "tvg_id": "bbwgmhsmhhoatzg-ibo-alt8"
+        },
+        {
+          "positions": [
+            163
+          ],
+          "tvg_id": "bbwgmhsmhhoatzg-ibo-alt9"
+        }
+      ]
+    },
+    {
+      "primary": 196,
+      "preserved": [
+        196
+      ],
+      "channel": "MİNİKA ÇOCUK 1",
+      "primary_rule": "highest_existing_resolution",
+      "alternatives": [
+        {
+          "positions": [
+            198
+          ],
+          "tvg_id": "52hjq0o16nwpdnq-ibo-alt1"
+        },
+        {
+          "positions": [
+            197
+          ],
+          "tvg_id": "52hjq0o16nwpdnq-ibo-alt2"
+        }
+      ]
+    },
+    {
+      "primary": 199,
+      "preserved": [
+        199
+      ],
+      "channel": "MİNİKA GO 1",
+      "primary_rule": "turknet_master_manifest",
+      "alternatives": [
+        {
+          "positions": [
+            201
+          ],
+          "tvg_id": "phekqx3pyw2wiiq-ibo-alt1"
+        },
+        {
+          "positions": [
+            203
+          ],
+          "tvg_id": "phekqx3pyw2wiiq-ibo-alt2"
+        },
+        {
+          "positions": [
+            202
+          ],
+          "tvg_id": "phekqx3pyw2wiiq-ibo-alt3"
+        },
+        {
+          "positions": [
+            200
+          ],
+          "tvg_id": "phekqx3pyw2wiiq-ibo-alt4"
+        }
+      ]
+    },
+    {
+      "primary": 209,
+      "preserved": [
+        209
+      ],
+      "channel": "NOW",
+      "primary_rule": "previous_favorite_and_unnumbered_feed",
+      "alternatives": [
+        {
+          "positions": [
+            208
+          ],
+          "tvg_id": "m0abaihy7vla6ma-ibo-alt1"
+        },
+        {
+          "positions": [
+            207
+          ],
+          "tvg_id": "m0abaihy7vla6ma-ibo-alt2"
+        },
+        {
+          "positions": [
+            206
+          ],
+          "tvg_id": "m0abaihy7vla6ma-ibo-alt3"
+        }
+      ]
+    },
+    {
+      "primary": 215,
+      "preserved": [
+        215
+      ],
+      "channel": "NTV",
+      "primary_rule": "previous_favorite_and_unnumbered_feed",
+      "alternatives": [
+        {
+          "positions": [
+            211
+          ],
+          "tvg_id": "nyz5s8p798n9cqg-ibo-alt1"
+        },
+        {
+          "positions": [
+            212
+          ],
+          "tvg_id": "nyz5s8p798n9cqg-ibo-alt2"
+        },
+        {
+          "positions": [
+            210
+          ],
+          "tvg_id": "nyz5s8p798n9cqg-ibo-alt3"
+        },
+        {
+          "positions": [
+            213
+          ],
+          "tvg_id": "nyz5s8p798n9cqg-ibo-alt4"
+        },
+        {
+          "positions": [
+            214
+          ],
+          "tvg_id": "nyz5s8p798n9cqg-ibo-alt5"
+        }
+      ]
+    },
+    {
+      "primary": 257,
+      "preserved": [
+        257
+      ],
+      "channel": "SHOW TV",
+      "primary_rule": "previous_favorite_and_unnumbered_feed",
+      "alternatives": [
+        {
+          "positions": [
+            254
+          ],
+          "tvg_id": "pvr08e5grfsebfw-ibo-alt1"
+        },
+        {
+          "positions": [
+            256
+          ],
+          "tvg_id": "pvr08e5grfsebfw-ibo-alt2"
+        },
+        {
+          "positions": [
+            255
+          ],
+          "tvg_id": "pvr08e5grfsebfw-ibo-alt3"
+        },
+        {
+          "positions": [
+            253
+          ],
+          "tvg_id": "pvr08e5grfsebfw-ibo-alt4"
+        }
+      ]
+    },
+    {
+      "primary": 263,
+      "preserved": [
+        263
+      ],
+      "channel": "STAR TV",
+      "primary_rule": "previous_favorite_and_unnumbered_feed",
+      "alternatives": [
+        {
+          "positions": [
+            261
+          ],
+          "tvg_id": "75tz02ooforewap-ibo-alt1"
+        },
+        {
+          "positions": [
+            260
+          ],
+          "tvg_id": "75tz02ooforewap-ibo-alt2"
+        },
+        {
+          "positions": [
+            259
+          ],
+          "tvg_id": "75tz02ooforewap-ibo-alt3"
+        },
+        {
+          "positions": [
+            262
+          ],
+          "tvg_id": "75tz02ooforewap-ibo-alt4"
+        }
+      ]
+    },
+    {
+      "primary": 275,
+      "preserved": [
+        275
+      ],
+      "channel": "TEVE2 2",
+      "primary_rule": "highest_existing_resolution",
+      "alternatives": [
+        {
+          "positions": [
+            276
+          ],
+          "tvg_id": "6vs4sg9183gdxth-ibo-alt1"
+        },
+        {
+          "positions": [
+            277
+          ],
+          "tvg_id": "6vs4sg9183gdxth-ibo-alt2"
+        }
+      ]
+    },
+    {
+      "primary": 283,
+      "preserved": [
+        283
+      ],
+      "channel": "TGRT HABER",
+      "primary_rule": "previous_favorite_and_unnumbered_feed",
+      "alternatives": [
+        {
+          "positions": [
+            281
+          ],
+          "tvg_id": "qz2fp61itc8xm4g-ibo-alt1"
+        },
+        {
+          "positions": [
+            280
+          ],
+          "tvg_id": "qz2fp61itc8xm4g-ibo-alt2"
+        },
+        {
+          "positions": [
+            279
+          ],
+          "tvg_id": "qz2fp61itc8xm4g-ibo-alt3"
+        }
+      ]
+    },
+    {
+      "primary": 289,
+      "preserved": [
+        289
+      ],
+      "channel": "TJK TV",
+      "primary_rule": "existing_unnumbered_feed",
+      "alternatives": [
+        {
+          "positions": [
+            288
+          ],
+          "tvg_id": "jgxiih7f6yhagpj-ibo-alt1"
+        },
+        {
+          "positions": [
+            285
+          ],
+          "tvg_id": "jgxiih7f6yhagpj-ibo-alt2"
+        },
+        {
+          "positions": [
+            287
+          ],
+          "tvg_id": "jgxiih7f6yhagpj-ibo-alt3"
+        }
+      ]
+    },
+    {
+      "primary": 291,
+      "preserved": [
+        291
+      ],
+      "channel": "TLC",
+      "primary_rule": "previous_favorite_and_unnumbered_feed",
+      "alternatives": [
+        {
+          "positions": [
+            290
+          ],
+          "tvg_id": "9z32hgan37zhgr6-ibo-alt1"
+        }
+      ]
+    },
+    {
+      "primary": 306,
+      "preserved": [
+        306
+      ],
+      "channel": "TRT AVAZ",
+      "primary_rule": "existing_unnumbered_feed",
+      "alternatives": [
+        {
+          "positions": [
+            304
+          ],
+          "tvg_id": "p6sz5lndgfas2r9-ibo-alt1"
+        },
+        {
+          "positions": [
+            303
+          ],
+          "tvg_id": "p6sz5lndgfas2r9-ibo-alt2"
+        },
+        {
+          "positions": [
+            305
+          ],
+          "tvg_id": "p6sz5lndgfas2r9-ibo-alt3"
+        }
+      ]
+    },
+    {
+      "primary": 309,
+      "preserved": [
+        309
+      ],
+      "channel": "TRT ÇOCUK 1",
+      "primary_rule": "highest_existing_resolution",
+      "alternatives": [
+        {
+          "positions": [
+            311
+          ],
+          "tvg_id": "ybv52n8pldp0lfq-ibo-alt1"
+        },
+        {
+          "positions": [
+            312
+          ],
+          "tvg_id": "ybv52n8pldp0lfq-ibo-alt2"
+        },
+        {
+          "positions": [
+            310
+          ],
+          "tvg_id": "ybv52n8pldp0lfq-ibo-alt3"
+        }
+      ]
+    },
+    {
+      "primary": 322,
+      "preserved": [
+        322
+      ],
+      "channel": "TRT HABER",
+      "primary_rule": "previous_favorite_and_unnumbered_feed",
+      "alternatives": [
+        {
+          "positions": [
+            318
+          ],
+          "tvg_id": "in3p7jng04mr97m-ibo-alt1"
+        },
+        {
+          "positions": [
+            320
+          ],
+          "tvg_id": "in3p7jng04mr97m-ibo-alt2"
+        },
+        {
+          "positions": [
+            319
+          ],
+          "tvg_id": "in3p7jng04mr97m-ibo-alt3"
+        },
+        {
+          "positions": [
+            321
+          ],
+          "tvg_id": "in3p7jng04mr97m-ibo-alt4"
+        }
+      ]
+    },
+    {
+      "primary": 329,
+      "preserved": [
+        329
+      ],
+      "channel": "TRT SPOR YILDIZ",
+      "primary_rule": "previous_favorite_and_unnumbered_feed",
+      "alternatives": [
+        {
+          "positions": [
+            328
+          ],
+          "tvg_id": "1yyvuttcurbkcnr-ibo-alt1"
+        }
+      ]
+    },
+    {
+      "primary": 334,
+      "preserved": [
+        334
+      ],
+      "channel": "TRT TÜRK",
+      "primary_rule": "previous_favorite_and_unnumbered_feed",
+      "alternatives": [
+        {
+          "positions": [
+            331
+          ],
+          "tvg_id": "xe24vekaidpsql3-ibo-alt1"
+        },
+        {
+          "positions": [
+            332
+          ],
+          "tvg_id": "xe24vekaidpsql3-ibo-alt2"
+        },
+        {
+          "positions": [
+            333
+          ],
+          "tvg_id": "xe24vekaidpsql3-ibo-alt3"
+        }
+      ]
+    },
+    {
+      "primary": 337,
+      "preserved": [
+        337
+      ],
+      "channel": "TRT WORLD",
+      "primary_rule": "existing_unnumbered_feed",
+      "alternatives": [
+        {
+          "positions": [
+            335
+          ],
+          "tvg_id": "j1x67766q1lr7r6-ibo-alt1"
+        },
+        {
+          "positions": [
+            336
+          ],
+          "tvg_id": "j1x67766q1lr7r6-ibo-alt2"
+        }
+      ]
+    },
+    {
+      "primary": 351,
+      "preserved": [
+        351
+      ],
+      "channel": "TV8",
+      "primary_rule": "previous_favorite_and_unnumbered_feed",
+      "alternatives": [
+        {
+          "positions": [
+            343
+          ],
+          "tvg_id": "w7x32brlcz26ibb-ibo-alt1"
+        },
+        {
+          "positions": [
+            344
+          ],
+          "tvg_id": "w7x32brlcz26ibb-ibo-alt2"
+        },
+        {
+          "positions": [
+            345
+          ],
+          "tvg_id": "w7x32brlcz26ibb-ibo-alt3"
+        },
+        {
+          "positions": [
+            346
+          ],
+          "tvg_id": "w7x32brlcz26ibb-ibo-alt4"
+        }
+      ]
+    },
+    {
+      "primary": 350,
+      "preserved": [
+        350
+      ],
+      "channel": "TV8.5",
+      "primary_rule": "previous_favorite_and_unnumbered_feed",
+      "alternatives": [
+        {
+          "positions": [
+            347,
+            348
+          ],
+          "tvg_id": "pd29xh24glvq4qz-ibo-alt1"
+        },
+        {
+          "positions": [
+            349
+          ],
+          "tvg_id": "pd29xh24glvq4qz-ibo-alt2"
+        }
+      ]
+    },
+    {
+      "primary": 355,
+      "preserved": [
+        355
+      ],
+      "channel": "TV100",
+      "primary_rule": "previous_favorite_and_unnumbered_feed",
+      "alternatives": [
+        {
+          "positions": [
+            354
+          ],
+          "tvg_id": "5i5mds6ap6h7m7w-ibo-alt1"
+        }
+      ]
+    },
+    {
+      "primary": 364,
+      "preserved": [
+        364
+      ],
+      "channel": "ÜLKE TV",
+      "primary_rule": "previous_favorite_and_unnumbered_feed",
+      "alternatives": [
+        {
+          "positions": [
+            363
+          ],
+          "tvg_id": "kanaalkyymvqcjf-ibo-alt1"
+        },
+        {
+          "positions": [
+            361
+          ],
+          "tvg_id": "kanaalkyymvqcjf-ibo-alt2"
+        },
+        {
+          "positions": [
+            362
+          ],
+          "tvg_id": "kanaalkyymvqcjf-ibo-alt3"
+        }
+      ]
+    }
+  ],
+  "backup_logos": [
+    {
+      "position": 387,
+      "source": 11,
+      "asset": "v2/logos/1b46c5e944a8a7ffa3a7.png"
+    },
+    {
+      "position": 388,
+      "source": 11,
+      "asset": "v2/logos/1b46c5e944a8a7ffa3a7.png"
+    },
+    {
+      "position": 401,
+      "source": 11,
+      "asset": "v2/logos/1b46c5e944a8a7ffa3a7.png"
+    },
+    {
+      "position": 405,
+      "source": "AfroturkTV.tr@SD"
+    },
+    {
+      "position": 407,
+      "source": 16,
+      "asset": "v2/logos/afc99b5484c52fe32536.png"
+    },
+    {
+      "position": 408,
+      "source": 16,
+      "asset": "v2/logos/afc99b5484c52fe32536.png"
+    },
+    {
+      "position": 421,
+      "source": 16,
+      "asset": "v2/logos/afc99b5484c52fe32536.png"
+    },
+    {
+      "position": 423,
+      "source": 422
+    },
+    {
+      "position": 442,
+      "source": 26,
+      "asset": "v2/logos/6b540a940ed140fd8968.png"
+    },
+    {
+      "position": 445,
+      "source": 30,
+      "asset": "v2/logos/a909d55490abf1bd447c.png"
+    },
+    {
+      "position": 446,
+      "source": 30,
+      "asset": "v2/logos/a909d55490abf1bd447c.png"
+    },
+    {
+      "position": 454,
+      "source": 30,
+      "asset": "v2/logos/a909d55490abf1bd447c.png"
+    },
+    {
+      "position": 463,
+      "source": 39,
+      "asset": "v2/logos/a1625f3e74fb65187b13.webp"
+    },
+    {
+      "position": 465,
+      "source": 39,
+      "asset": "v2/logos/a1625f3e74fb65187b13.webp"
+    },
+    {
+      "position": 475,
+      "source": 476,
+      "asset": "v2/logos/ef0c701c54b3c0177776.png"
+    },
+    {
+      "position": 477,
+      "source": 41,
+      "asset": "v2/logos/fe887910172ee9bed106.png"
+    },
+    {
+      "position": 484,
+      "source": 39,
+      "asset": "v2/logos/a1625f3e74fb65187b13.webp"
+    },
+    {
+      "position": 493,
+      "source": 47,
+      "asset": "v2/logos/df2875998937f5208e2b.png"
+    },
+    {
+      "position": 499,
+      "source": 47,
+      "asset": "v2/logos/df2875998937f5208e2b.png"
+    },
+    {
+      "position": 509,
+      "source": 53,
+      "asset": "v2/logos/6ee3fc281640174b9c67.png"
+    },
+    {
+      "position": 514,
+      "source": 54,
+      "asset": "v2/logos/b8c08b12fe60cfda22cb.png"
+    },
+    {
+      "position": 515,
+      "source": 54,
+      "asset": "v2/logos/b8c08b12fe60cfda22cb.png"
+    },
+    {
+      "position": 527,
+      "source": 54,
+      "asset": "v2/logos/b8c08b12fe60cfda22cb.png"
+    },
+    {
+      "position": 539,
+      "source": 60,
+      "asset": "v2/logos/5043c40214e01e557295.png"
+    },
+    {
+      "position": 550,
+      "source": 64,
+      "asset": "v2/logos/7d47af32bd940b079b5f.png"
+    },
+    {
+      "position": 555,
+      "source": 187,
+      "asset": "v2/logos/c1baac1b492ae2642bb9.png"
+    },
+    {
+      "position": 556,
+      "source": "BursaTV.tr@SD"
+    },
+    {
+      "position": 558,
+      "source": 559
+    },
+    {
+      "position": 563,
+      "source": 66,
+      "asset": "v2/logos/672fffa5c51a9972cdaf.png"
+    },
+    {
+      "position": 566,
+      "source": "CekmekoyTV.tr@SD"
+    },
+    {
+      "position": 580,
+      "source": "v2/logos/07bac24fc254562a93bb.png",
+      "asset": "v2/logos/07bac24fc254562a93bb.png"
+    },
+    {
+      "position": 583,
+      "source": 68,
+      "asset": "v2/logos/4b24f7fc7199a203b89f.png"
+    },
+    {
+      "position": 584,
+      "source": 68,
+      "asset": "v2/logos/4b24f7fc7199a203b89f.png"
+    },
+    {
+      "position": 591,
+      "source": 68,
+      "asset": "v2/logos/4b24f7fc7199a203b89f.png"
+    },
+    {
+      "position": 592,
+      "source": 68,
+      "asset": "v2/logos/4b24f7fc7199a203b89f.png"
+    },
+    {
+      "position": 593,
+      "source": 68,
+      "asset": "v2/logos/4b24f7fc7199a203b89f.png"
+    },
+    {
+      "position": 596,
+      "source": 71,
+      "asset": "v2/logos/dc1102a772a935e9534c.png"
+    },
+    {
+      "position": 610,
+      "source": 609,
+      "asset": "v2/logos/7be2eea456dcb36c847d.png"
+    },
+    {
+      "position": 618,
+      "source": 75,
+      "asset": "v2/logos/43308bcdbf27d99d4f50.png"
+    },
+    {
+      "position": 626,
+      "source": 630
+    },
+    {
+      "position": 637,
+      "source": 79,
+      "asset": "v2/logos/1cbb067fbc7404d3cfe6.png"
+    },
+    {
+      "position": 643,
+      "source": 646
+    },
+    {
+      "position": 645,
+      "source": 646
+    },
+    {
+      "position": 652,
+      "source": 654
+    },
+    {
+      "position": 653,
+      "source": 654
+    },
+    {
+      "position": 656,
+      "source": 655,
+      "asset": "v2/logos/0a8825cff850a13dca49.png"
+    },
+    {
+      "position": 703,
+      "source": 98,
+      "asset": "v2/logos/b0fc7269e8c30e669ab4.png"
+    },
+    {
+      "position": 712,
+      "source": 101,
+      "asset": "v2/logos/3c515c1f1030dfff1cf5.png"
+    },
+    {
+      "position": 719,
+      "source": 715,
+      "asset": "v2/logos/1509cd14d99134fd1821.png"
+    },
+    {
+      "position": 722,
+      "source": 105,
+      "asset": "v2/logos/fc5cd473673556dc00ab.png"
+    },
+    {
+      "position": 767,
+      "source": 2088
+    },
+    {
+      "position": 768,
+      "source": 111,
+      "asset": "v2/logos/e0285be9449c2c6b08ea.png"
+    },
+    {
+      "position": 769,
+      "source": 111,
+      "asset": "v2/logos/e0285be9449c2c6b08ea.png"
+    },
+    {
+      "position": 771,
+      "source": 111,
+      "asset": "v2/logos/e0285be9449c2c6b08ea.png"
+    },
+    {
+      "position": 776,
+      "source": 117,
+      "asset": "v2/logos/84b75316016e1d6a8bf9.png"
+    },
+    {
+      "position": 779,
+      "source": 117,
+      "asset": "v2/logos/84b75316016e1d6a8bf9.png"
+    },
+    {
+      "position": 785,
+      "source": 117,
+      "asset": "v2/logos/84b75316016e1d6a8bf9.png"
+    },
+    {
+      "position": 786,
+      "source": 124,
+      "asset": "v2/logos/216bd975f1882c256a26.png"
+    },
+    {
+      "position": 787,
+      "source": 124,
+      "asset": "v2/logos/216bd975f1882c256a26.png"
+    },
+    {
+      "position": 788,
+      "source": 124,
+      "asset": "v2/logos/216bd975f1882c256a26.png"
+    },
+    {
+      "position": 797,
+      "source": 124,
+      "asset": "v2/logos/216bd975f1882c256a26.png"
+    },
+    {
+      "position": 798,
+      "source": 130,
+      "asset": "v2/logos/b2a7f498ddc325af5b7e.png"
+    },
+    {
+      "position": 806,
+      "source": 130,
+      "asset": "v2/logos/b2a7f498ddc325af5b7e.png"
+    },
+    {
+      "position": 820,
+      "source": 135,
+      "asset": "v2/logos/46f6c0e5488008f52b8e.png"
+    },
+    {
+      "position": 835,
+      "source": 140,
+      "asset": "v2/logos/e8e0d6fa5fdfc5a348b4.png"
+    },
+    {
+      "position": 844,
+      "source": 140,
+      "asset": "v2/logos/e8e0d6fa5fdfc5a348b4.png"
+    },
+    {
+      "position": 850,
+      "source": 847
+    },
+    {
+      "position": 855,
+      "source": 144,
+      "asset": "v2/logos/04c11c238e849ee95df9.png"
+    },
+    {
+      "position": 856,
+      "source": 144,
+      "asset": "v2/logos/04c11c238e849ee95df9.png"
+    },
+    {
+      "position": 871,
+      "source": 152,
+      "asset": "v2/logos/28f4d4adfb400ceb68cf.png"
+    },
+    {
+      "position": 873,
+      "source": 875
+    },
+    {
+      "position": 874,
+      "source": 875
+    },
+    {
+      "position": 887,
+      "source": 889,
+      "asset": "v2/logos/5634576ab6c757b4fc6f.png"
+    },
+    {
+      "position": 925,
+      "source": 169,
+      "asset": "v2/logos/42c7269165dc756f3a50.png"
+    },
+    {
+      "position": 928,
+      "source": 170,
+      "asset": "v2/logos/9edbcbe3f68a63c3c648.png"
+    },
+    {
+      "position": 950,
+      "source": 176,
+      "asset": "v2/logos/38ae073d5158f5fc9f13.png"
+    },
+    {
+      "position": 967,
+      "source": 181,
+      "asset": "v2/logos/1a122d9f8e2c816d4f4f.png"
+    },
+    {
+      "position": 970,
+      "source": 183,
+      "asset": "v2/logos/726a306bf3b3481af71d.png"
+    },
+    {
+      "position": 987,
+      "source": 187,
+      "asset": "v2/logos/c1baac1b492ae2642bb9.png"
+    },
+    {
+      "position": 989,
+      "source": 186,
+      "asset": "v2/logos/1d4f1cc9bf45630659ac.png"
+    },
+    {
+      "position": 1001,
+      "source": 191,
+      "asset": "v2/logos/d7789244d96643f237d1.png"
+    },
+    {
+      "position": 1020,
+      "source": 195,
+      "asset": "v2/logos/2ffb40f6177503b1ee9f.png"
+    },
+    {
+      "position": 1021,
+      "source": 195,
+      "asset": "v2/logos/2ffb40f6177503b1ee9f.png"
+    },
+    {
+      "position": 1027,
+      "source": 199,
+      "asset": "v2/logos/f1ffe0aa8e3e2a3791ad.png"
+    },
+    {
+      "position": 1043,
+      "source": "MovieSmartTurk.tr@SD"
+    },
+    {
+      "position": 1044,
+      "source": "MovieSmartTurk.tr@SD"
+    },
+    {
+      "position": 1067,
+      "source": 209,
+      "asset": "v2/logos/c1ea46eafb5a04a86747.png"
+    },
+    {
+      "position": 1075,
+      "source": 209,
+      "asset": "v2/logos/c1ea46eafb5a04a86747.png"
+    },
+    {
+      "position": 1077,
+      "source": 217,
+      "asset": "v2/logos/27aed0a270c53e391818.png"
+    },
+    {
+      "position": 1080,
+      "source": 1079,
+      "asset": "v2/logos/084cb7416a4802658ddb.png"
+    },
+    {
+      "position": 1081,
+      "source": 215,
+      "asset": "v2/logos/db227ac5f30100acd366.png"
+    },
+    {
+      "position": 1082,
+      "source": 215,
+      "asset": "v2/logos/db227ac5f30100acd366.png"
+    },
+    {
+      "position": 1098,
+      "source": 215,
+      "asset": "v2/logos/db227ac5f30100acd366.png"
+    },
+    {
+      "position": 1131,
+      "source": 227,
+      "asset": "v2/logos/a374a68d54065c13ac38.png"
+    },
+    {
+      "position": 1137,
+      "source": 229,
+      "asset": "v2/logos/edcbf9ac421f85946e6a.png"
+    },
+    {
+      "position": 1141,
+      "source": 237,
+      "asset": "v2/logos/f573237323a3762977f7.png"
+    },
+    {
+      "position": 1142,
+      "source": 1158
+    },
+    {
+      "position": 1146,
+      "source": 1147
+    },
+    {
+      "position": 1149,
+      "source": 1148
+    },
+    {
+      "position": 1151,
+      "source": 237,
+      "asset": "v2/logos/f573237323a3762977f7.png"
+    },
+    {
+      "position": 1152,
+      "source": 237,
+      "asset": "v2/logos/f573237323a3762977f7.png"
+    },
+    {
+      "position": 1155,
+      "source": 237,
+      "asset": "v2/logos/f573237323a3762977f7.png"
+    },
+    {
+      "position": 1212,
+      "source": 248,
+      "asset": "v2/logos/67865e55f1b350d0319b.png"
+    },
+    {
+      "position": 1217,
+      "source": 249,
+      "asset": "v2/logos/2297940b258242e4f9b7.png"
+    },
+    {
+      "position": 1225,
+      "source": 1224
+    },
+    {
+      "position": 1247,
+      "source": 1252
+    },
+    {
+      "position": 1251,
+      "source": 1252
+    },
+    {
+      "position": 1258,
+      "source": 1257
+    },
+    {
+      "position": 1263,
+      "source": 1264
+    },
+    {
+      "position": 1268,
+      "source": 1264
+    },
+    {
+      "position": 1270,
+      "source": 263,
+      "asset": "v2/logos/8c39b00aae6ada63879c.png"
+    },
+    {
+      "position": 1276,
+      "source": 263,
+      "asset": "v2/logos/8c39b00aae6ada63879c.png"
+    },
+    {
+      "position": 1282,
+      "source": 266,
+      "asset": "v2/logos/ddff3a08c7a5852fadaf.png"
+    },
+    {
+      "position": 1297,
+      "source": "v2/logos/904987dd1eb34e641c4b.png",
+      "asset": "v2/logos/904987dd1eb34e641c4b.png"
+    },
+    {
+      "position": 1298,
+      "source": "v2/logos/904987dd1eb34e641c4b.png",
+      "asset": "v2/logos/904987dd1eb34e641c4b.png"
+    },
+    {
+      "position": 1301,
+      "source": 271,
+      "asset": "v2/logos/23e3dde442eb5096c2f9.png"
+    },
+    {
+      "position": 1302,
+      "source": 271,
+      "asset": "v2/logos/23e3dde442eb5096c2f9.png"
+    },
+    {
+      "position": 1303,
+      "source": 271,
+      "asset": "v2/logos/23e3dde442eb5096c2f9.png"
+    },
+    {
+      "position": 1308,
+      "source": 271,
+      "asset": "v2/logos/23e3dde442eb5096c2f9.png"
+    },
+    {
+      "position": 1309,
+      "source": 274,
+      "asset": "v2/logos/240b1f96751eba6e5583.png"
+    },
+    {
+      "position": 1314,
+      "source": 1315,
+      "asset": "v2/logos/98a78b689fde3492fa16.png"
+    },
+    {
+      "position": 1330,
+      "source": 1331
+    },
+    {
+      "position": 1333,
+      "source": 282,
+      "asset": "v2/logos/91f654e647811e0dc68d.png"
+    },
+    {
+      "position": 1342,
+      "source": 282,
+      "asset": "v2/logos/91f654e647811e0dc68d.png"
+    },
+    {
+      "position": 1344,
+      "source": 338,
+      "asset": "v2/logos/c0f1f42b113680e624d3.png"
+    },
+    {
+      "position": 1345,
+      "source": 284,
+      "asset": "v2/logos/54df4ae8d5de187a468a.png"
+    },
+    {
+      "position": 1353,
+      "source": 1686,
+      "asset": "v2/logos/02cb1c9ca82f8bf03165.png"
+    },
+    {
+      "position": 1359,
+      "source": 286,
+      "asset": "v2/logos/a31ec4548a7ce3e1f3b0.png"
+    },
+    {
+      "position": 1370,
+      "source": 1369
+    },
+    {
+      "position": 1378,
+      "source": 292,
+      "asset": "v2/logos/b782297fa4ee7da2cd8c.png"
+    },
+    {
+      "position": 1415,
+      "source": 307,
+      "asset": "v2/logos/4995b8f751dd7743d480.png"
+    },
+    {
+      "position": 1421,
+      "source": 307,
+      "asset": "v2/logos/4995b8f751dd7743d480.png"
+    },
+    {
+      "position": 1428,
+      "source": 314,
+      "asset": "v2/logos/3bb905bcd7a7678651c6.png"
+    },
+    {
+      "position": 1448,
+      "source": 322,
+      "asset": "v2/logos/6c9f0f2c23b9269b549c.png"
+    },
+    {
+      "position": 1450,
+      "source": 324,
+      "asset": "v2/logos/bff6c94dc21226bc2387.webp"
+    },
+    {
+      "position": 1491,
+      "source": 367,
+      "asset": "v2/logos/bfcf3fe21f9aca783028.png"
+    },
+    {
+      "position": 1493,
+      "source": 338,
+      "asset": "v2/logos/c0f1f42b113680e624d3.png"
+    },
+    {
+      "position": 1494,
+      "source": 338,
+      "asset": "v2/logos/c0f1f42b113680e624d3.png"
+    },
+    {
+      "position": 1502,
+      "source": 351,
+      "asset": "v2/logos/2699eb55342699ac8f2a.png"
+    },
+    {
+      "position": 1513,
+      "source": 350,
+      "asset": "v2/logos/168fabea7650f5bbba24.png"
+    },
+    {
+      "position": 1516,
+      "source": 350,
+      "asset": "v2/logos/168fabea7650f5bbba24.png"
+    },
+    {
+      "position": 1538,
+      "source": 355,
+      "asset": "v2/logos/b3ec39ef453d984c6a71.png"
+    },
+    {
+      "position": 1539,
+      "source": 355,
+      "asset": "v2/logos/b3ec39ef453d984c6a71.png"
+    },
+    {
+      "position": 1548,
+      "source": 356,
+      "asset": "v2/logos/86df5df108ee6f59870a.png"
+    },
+    {
+      "position": 1549,
+      "source": 356,
+      "asset": "v2/logos/86df5df108ee6f59870a.png"
+    },
+    {
+      "position": 1557,
+      "source": 358,
+      "asset": "v2/logos/99d04a3cbae4324b9f59.png"
+    },
+    {
+      "position": 1564,
+      "source": 358,
+      "asset": "v2/logos/99d04a3cbae4324b9f59.png"
+    },
+    {
+      "position": 1565,
+      "source": 358,
+      "asset": "v2/logos/99d04a3cbae4324b9f59.png"
+    },
+    {
+      "position": 1567,
+      "source": 364,
+      "asset": "v2/logos/85b432a94c73bb502e2f.png"
+    },
+    {
+      "position": 1573,
+      "source": 360,
+      "asset": "v2/logos/ba821e1606abb505d5a1.png"
+    },
+    {
+      "position": 1585,
+      "source": 364,
+      "asset": "v2/logos/85b432a94c73bb502e2f.png"
+    },
+    {
+      "position": 1587,
+      "source": 365,
+      "asset": "v2/logos/cebbd74ba71d1295edbb.png"
+    },
+    {
+      "position": 1590,
+      "source": 366,
+      "asset": "v2/logos/5ef460077f1afcba9243.png"
+    }
+  ],
+  "blank_logos_before": 334,
+  "blank_logos_after": 181
+}
