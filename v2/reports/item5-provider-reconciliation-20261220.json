@@ -1,0 +1,29 @@
+{
+  "scope": "HISTORICAL_ITEM5_PROVIDER_RECONCILIATION_ONLY",
+  "references": [
+    "v2/reports/non-tv-source-access-recheck-20261207.json",
+    "v2/reports/non-tv-package1-metadata-20261207.json",
+    "v2/reports/non-tv-sourcehut-git-head-20261207.json"
+  ],
+  "providers": [
+    {
+      "provider": "bitbucket",
+      "status": "FIXED_PROJECT_IDENTITY_OK",
+      "identity": "atlassianlabs/atlassian-connect-play-scala"
+    },
+    {
+      "provider": "sourceforge",
+      "status": "FIXED_PROJECT_IDENTITY_OK",
+      "identity": "sevenzip"
+    },
+    {
+      "provider": "sourcehut",
+      "status": "GIT_HEAD_ADVERTISED",
+      "revision": "24be30ef17d5ca0162f11b35258c8fa2413d556a"
+    }
+  ],
+  "fresh_checks_performed": false,
+  "full_provider_acceptance": false,
+  "channel_search_ran": false,
+  "publication_authorized": false
+}
