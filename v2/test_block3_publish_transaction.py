@@ -63,7 +63,11 @@ class PublicationTransactionTests(unittest.TestCase):
               dict(candidate("https://example.invalid/radio"),name="TRT Radyo"),
               dict(candidate("https://example.invalid/foreign"),origin="US"),
               dict(candidate("https://example.invalid/drm"),drm=True),
-              dict(candidate("https://example.invalid/unknown"),encryption_evidence_verified=False)]
+              dict(candidate("https://example.invalid/unknown"),encryption_evidence_verified=False),
+              candidate("https://example.invalid/conflict"),
+              dict(candidate("https://EXAMPLE.invalid:443/conflict"),name="Other TV"),
+              candidate("https://example.invalid/conflict-drm"),
+              dict(candidate("https://EXAMPLE.invalid:443/conflict-drm"),drm=True)]
         c=Mock()
         head="a"*40
         c.open_proposal.return_value=dict(base="main",head_sha=head,number=1)
@@ -73,7 +77,7 @@ class PublicationTransactionTests(unittest.TestCase):
             self.assertEqual(result["added"],1)
             proposed=(out/"MADSC55_TV_IBO_CALISANLAR_TEST.m3u8").read_bytes()
             self.assertIn(b"https://example.invalid/new",proposed)
-            for url in (b"/radio",b"/foreign",b"/drm",b"/unknown",b"/backup"):
+            for url in (b"/radio",b"/foreign",b"/drm",b"/unknown",b"/backup",b"/conflict"):
                 self.assertNotIn(url,proposed)
             c.get_pr.return_value=dict(number=1,base="main",head_sha=head,state="open",draft=False,mergeable=True)
             c.get_runs.return_value=[dict(name=n,head_sha=head,status="completed",conclusion="success") for n in ("Offline CI","V2 Main Production Security Gate")]

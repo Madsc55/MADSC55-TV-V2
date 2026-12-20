@@ -3,7 +3,7 @@ from collections import Counter
 from v2.clear_stream_policy import encrypted, clear_verified
 from v2.owner_metadata_filter import excluded_metadata, valid_stream_url
 from v2.owner_metadata_filter import TURKISH_LANGUAGES
-from v2.shared_url_identity import normalized_url, url_hashes
+from v2.shared_url_identity import normalized_url, url_hashes, label
 from v2.discovery_metadata_queue import positive_av
 from v2.dedup_archive import quality
 from v2.stage1_metadata_refresh import public_asset
@@ -44,6 +44,28 @@ def allowed(row,blocked, *, allow_diaspora_metadata=False):
             and row.get("identity_evidence_verified") is True)
 
 
+def consistent_claims(rows, blocked):
+    """Quarantine conflicting URL claims as a batch, without persisting a rejection."""
+    if blocked is None:
+        raise ValueError("Authenticated exclusion index required")
+    by_url = {}
+    for row in rows:
+        identity = normalized_url(row.get("url"))
+        if identity is not None:
+            by_url.setdefault(identity, []).append(row)
+    result = []
+    for claims in by_url.values():
+        names = {label(row.get("name")) for row in claims}
+        ids = {label(row.get("tvg_id")) for row in claims if label(row.get("tvg_id"))}
+        # Separate MPTS admission has its own independent program proof.
+        if (len(names) != 1 or not next(iter(names)) or len(ids) > 1
+                or any(row.get("program_number") is not None or not allowed(row, blocked)
+                       for row in claims)):
+            continue
+        result.extend(claims)
+    return result
+
+
 def verified(row,blocked):
     return clear_verified(row) and allowed(row,blocked) and row.get("url_sha256")==checksum(row["url"].encode()) and row["url_sha256"] in positive_av([row])
 
@@ -61,7 +83,7 @@ def admit(raw,candidates,blocked,expected_sha256, *, backup_raw=None):
         _, backup_rows = parse_inventory(backup_raw.decode("utf-8-sig"))
         known.update(normalized_url(r["url"]) for r in backup_rows)
     added=[]
-    for row in candidates:
+    for row in consistent_claims(candidates, blocked):
         identity = normalized_url(row.get("url"))
         if identity is None or identity in known or not verified(row,blocked):
             continue

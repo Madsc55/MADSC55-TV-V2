@@ -16,6 +16,15 @@ class PublicationTests(unittest.TestCase):
         self.assertEqual(calls,[QUERIES]*6)
         self.assertEqual(len(rows),1)
         self.assertEqual(set(status),PROVIDERS)
+    def test_provider_conflicting_metadata_not_first_source_wins(self):
+        rows = {p: (lambda q: [candidate()]) for p in PROVIDERS}
+        rows["official_tv"] = lambda q: [dict(candidate(), name="Different TV")]
+        result, _ = discover(rows, set())
+        self.assertEqual(result, [])
+        rows["official_tv"] = lambda q: [dict(candidate(), drm=True)]
+        result, _ = discover(rows, set())
+        self.assertEqual(result, [])
+
     def test_physical_isolated_output(self):
         raw=b'#EXTM3U\n#EXTINF:-1 group-title="A (1)",One\nhttps://example.invalid/a\n#EXTINF:-1 group-title="YEDEKLER (1)",Two\nhttps://example.invalid/b\n'
         with tempfile.TemporaryDirectory() as tmp:

@@ -91,11 +91,11 @@ def playlist_integrity(root, *, expected_parts=22):
 
 def guarded_candidates(rows, existing_urls, *, deleted, dedup, secret):
     """Common last-mile exclusion; no row can grant itself publication authority."""
-    from v2.block3_turkic_admission import verified
+    from v2.block3_turkic_admission import verified, consistent_claims
     blocked = authenticated_blocks(deleted, dedup, secret)
     known = {normalized_url(url) for url in existing_urls}
     accepted = []
-    for row in rows:
+    for row in consistent_claims(rows, blocked):
         identity = normalized_url(row.get("url"))
         if identity is None or identity in known or url_hashes(row["url"]) & blocked:
             continue
