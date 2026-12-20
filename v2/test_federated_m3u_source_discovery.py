@@ -29,6 +29,13 @@ class FederatedM3UDiscoveryTests(unittest.TestCase):
             self.assertNotIn("iptv", {q.strip().casefold() for q in queries})
             self.assertEqual(len(queries), len({q.casefold() for q in queries}))
 
+    def test_unapproved_query_rejected_before_any_provider_request(self):
+        for terms in (("IPTV",),("TR IPTV","m3u8"),("site:unreviewed.invalid TR IPTV",)):
+            with self.assertRaises(ValueError):
+                discover_provider("gitlab", queries=terms,
+                    fetch_json_fn=lambda *_:self.fail("Unapproved plan must not send requests"),
+                    fetch_text_fn=lambda *_:self.fail("Unapproved plan must not read files"))
+
     def test_http_200_provider_error_objects_fail_closed(self):
         cases = (("gitlab", {"message": "rate limit exceeded"}),
                  ("gitlab", None),
@@ -43,7 +50,7 @@ class FederatedM3UDiscoveryTests(unittest.TestCase):
                     fetch_json_fn=lambda _url, p=payload: p,
                     fetch_text_fn=lambda *_: self.fail("invalid search must not fetch files"),
                     sleep_fn=lambda _: self.fail("invalid response must not retry"),
-                    queries=("iptv",))
+                    queries=("TR IPTV",))
                 self.assertEqual(result["status"], "error")
                 self.assertEqual(result["queries_checked"], 1)
                 self.assertEqual(result["queries_failed"], 1)
@@ -59,7 +66,7 @@ class FederatedM3UDiscoveryTests(unittest.TestCase):
             with self.subTest(provider=provider):
                 result = discover_provider(provider, fetch_json_fn=lambda _: payload,
                                            fetch_text_fn=lambda *_: self.fail("must not fetch"),
-                                           queries=("iptv",))
+                                           queries=("TR IPTV",))
                 self.assertEqual(result["projects_discovered"], 0)
                 self.assertEqual(result["sources_found"], 0)
 
@@ -87,7 +94,7 @@ class FederatedM3UDiscoveryTests(unittest.TestCase):
             return [{"id": 123, "path_with_namespace": "team/tv", "default_branch": "main"}]
         result = discover_provider("gitlab", fetch_json_fn=api,
                                    fetch_text_fn=lambda *_: (_ for _ in ()).throw(ValueError("bad encoding")),
-                                   queries=("iptv",))
+                                   queries=("TR IPTV",))
         self.assertEqual(result["status"], "error")
         self.assertEqual(result["sources_found"], 0)
         self.assertEqual(result["errors"][0]["error"], "ValueError")
@@ -132,7 +139,7 @@ class FederatedM3UDiscoveryTests(unittest.TestCase):
                     provider, fetch_json_fn=api,
                     fetch_text_fn=lambda *_: self.fail("invalid tree must not read raw files"),
                     sleep_fn=lambda _: self.fail("invalid 200 must not retry"),
-                    queries=("iptv",))
+                    queries=("TR IPTV",))
                 self.assertEqual(result["status"], "error")
                 self.assertEqual(result["sources_found"], 0)
                 self.assertEqual(result["errors"][0]["error"], "InvalidTreeResponse")
@@ -205,7 +212,7 @@ class FederatedM3UDiscoveryTests(unittest.TestCase):
         result = discover_provider("codeberg", fetch_json_fn=api,
                                    fetch_text_fn=lambda *_: self.fail("must not read raw files"),
                                    sleep_fn=lambda _: self.fail("must not retry before Retry-After"),
-                                   queries=("first", "second", "third"))
+                                   queries=("turkiye.m3u", "tr.m3u8", "turkish-iptv"))
         self.assertEqual(result["projects_discovered"], 1)
         self.assertEqual(result["queries_skipped"], 1)
         self.assertEqual(result["status"], "error")
@@ -226,7 +233,7 @@ class FederatedM3UDiscoveryTests(unittest.TestCase):
                 raise urllib.error.HTTPError(url, 503, "Unavailable", {}, None)
             return PLAYLIST
         result = discover_provider("codeberg", fetch_json_fn=api, fetch_text_fn=raw,
-                                   sleep_fn=sleeps.append, queries=("first",))
+                                   sleep_fn=sleeps.append, queries=("TR IPTV",))
         self.assertEqual(result["status"], "ok")
         self.assertEqual(result["sources_found"], 1)
         self.assertEqual(len(tree_calls), 2)

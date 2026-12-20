@@ -16,6 +16,8 @@ from discovery_provider_requests import (
     retry_delay, retry_not_before, _indicates_throttling,
 )
 
+from v2.targeted_discovery_queries import require_target_query, require_target_plan
+
 TARGET_IPTV_QUERIES = ("Türk IPTV", "Turk IPTV", "IPTV Türk", "TR IPTV", "IPTV TR", "IPTV Türkiye")
 QUERIES = ("turkiye.m3u", "tr.m3u8", "turkish-iptv", "canli-tv", "yerel-tv", "iptv-turkiye") + TARGET_IPTV_QUERIES
 SOURCES = ("github", "gitlab", "codeberg", "official", "youtube", "m3u")
@@ -62,7 +64,7 @@ def identity(source, url):
     return {"source": source, "source_id": source_id, "url": url, "verified_av": False}
 
 def search_url(source, query):
-    q = urllib.parse.quote(query, safe="")
+    q = urllib.parse.quote(require_target_query(query), safe="")
     if source == "github":
         return "https://api.github.com/search/repositories?q=" + q + "&per_page=20"
     if source == "gitlab":
@@ -241,7 +243,7 @@ def main():
         # Fail closed before the first network request; offline mode stays available.
         from prescan_readiness_gate import require_readiness
         require_readiness()
-        plan = {source: list(QUERIES) for source in REPOSITORY_SOURCES}
+        plan = {source: list(require_target_plan(QUERIES)) for source in REPOSITORY_SOURCES}
         completed, cooldowns = set(), {}
         if args.resume:
             try:

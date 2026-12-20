@@ -16,6 +16,8 @@ from v2.discover import ROOT, entries
 from v2.discovery_34 import QUERIES, fetch_json, fetch_with_retry, repository_items, search_url, _NoRedirect
 from v2.discovery_provider_requests import REQUEST_ERRORS, http_error_details, provider_rate_limited
 
+from v2.targeted_discovery_queries import require_target_plan
+
 MAX_PROJECTS = 60
 MAX_FILES = 160
 MAX_FILE_BYTES = 2_000_000
@@ -118,6 +120,7 @@ def discover_provider(provider, fetch_json_fn=fetch_json, fetch_text_fn=_raw_fet
                       sleep_fn=None, queries=FEDERATED_QUERIES, configured_urls=None):
     if provider not in ("gitlab", "codeberg"):
         raise ValueError("provider must be gitlab or codeberg")
+    queries = require_target_plan(queries)
     configured = set(configured_urls or ())
     projects, sources, errors, query_results = {}, [], [], []
     rate_limited = False

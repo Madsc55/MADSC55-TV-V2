@@ -1,0 +1,128 @@
+"""Shared exact-target query policy. No generic IPTV/M3U or arbitrary query operators."""
+APPROVED_TARGET_QUERIES = frozenset([
+    "Türk IPTV",
+    "Turk IPTV",
+    "IPTV Türk",
+    "TR IPTV",
+    "IPTV TR",
+    "IPTV Türkiye",
+    "turkiye.m3u",
+    "tr.m3u8",
+    "turkish-iptv",
+    "canli-tv",
+    "yerel-tv",
+    "iptv-turkiye",
+    "turkish iptv m3u",
+    "turkiye m3u",
+    "tr iptv playlist",
+    "turkish tv playlist",
+    "türkçe canlı tv m3u",
+    "turk kanallari m3u",
+    "turkish channels iptv",
+    "iptv tr m3u8",
+    "türk televizyon m3u",
+    "turkish live tv playlist",
+    "azerbaijan iptv m3u",
+    "azerbaycan tv m3u",
+    "azeri iptv playlist",
+    "turk azeri iptv",
+    "free turkish tv m3u",
+    "turkish live channels m3u8",
+    "türk iptv ücretsiz",
+    "canlı tv izle m3u",
+    "turkish diaspora iptv",
+    "tr az channels playlist",
+    "güneş tv canlı yayın m3u",
+    "rec tv canlı yayın m3u",
+    "gopik tv canlı yayın m3u",
+    "azerbaycan türkçe canlı tv m3u",
+    "turkish television germany m3u",
+    "turkish tv netherlands m3u",
+    "turkish tv m3u",
+    "Türkiye TV m3u",
+    "TRT canlı yayın m3u",
+    "Türkiye IPTV M3U8",
+    "Türkiye TR IPTV playlist",
+    "turkish live TV m3u8",
+    "KKTC TV m3u",
+    "Azərbaycan TV m3u",
+    "Türkmenistan TV m3u",
+    "Қазақстан TV m3u",
+    "O‘zbekiston TV m3u",
+    "Кыргызстан TV m3u",
+    "Turkish diaspora TV M3U",
+    "Türkçe Avrupa TV IPTV",
+    "EURO D EURO STAR SHOW TÜRK ATV AVRUPA TV",
+    "turkish iptv",
+    "Türkçe m3u",
+    "Türkiye m3u8",
+    "KKTC canlı TV",
+    "Azərbaycan TV",
+    "Türkmenistan TV",
+    "Қазақстан TV",
+    "O‘zbekiston TV",
+    "Кыргызстан TV",
+    "Turkish diaspora TV",
+    "Türkiye IPTV",
+    "TR M3U8",
+    "TR m3u listesi",
+    "Türkiye M3U",
+    "Türkçe M3U8",
+    "Türkçe canlı TV",
+    "Azerbaycan TV",
+    "KKTC TV",
+    "Türkmen TV",
+    "Kazak TV",
+    "Özbek TV",
+    "Kırgız TV",
+    "Türk diaspora TV",
+    "TR M3U",
+    "Türkiye M3U8",
+    "Türkçe M3U",
+    "Türk IPTV M3U",
+    "Türk IPTV M3U8",
+    "turkish tv"
+])
+
+SCOPED_API_QUERIES = tuple([
+    "Türk IPTV",
+    "TR IPTV",
+    "IPTV TR",
+    "Türkiye IPTV",
+    "TR M3U8",
+    "TR m3u listesi",
+    "Türkiye M3U",
+    "Türkçe M3U8",
+    "Türkçe canlı TV",
+    "Azerbaycan TV",
+    "KKTC TV",
+    "Türkmen TV",
+    "Kazak TV",
+    "Özbek TV",
+    "Kırgız TV",
+    "Türk diaspora TV",
+    "Turk IPTV",
+    "IPTV Türk",
+    "IPTV Türkiye",
+    "TR M3U",
+    "Türkiye M3U8",
+    "Türkçe M3U",
+    "Türk IPTV M3U",
+    "Türk IPTV M3U8"
+])
+
+
+def require_target_query(query):
+    if not isinstance(query,str) or query not in APPROVED_TARGET_QUERIES:
+        raise ValueError("Unapproved target query")
+    return query
+
+
+def require_target_plan(queries):
+    """Check all requests before starting any network work; preserve order."""
+    if not isinstance(queries,(tuple,list)) or len(queries)>100:
+        raise ValueError("Invalid target query plan")
+    result=tuple(require_target_query(query) for query in queries)
+    if len(set(result))!=len(result):
+        raise ValueError("Duplicate target query")
+    return result

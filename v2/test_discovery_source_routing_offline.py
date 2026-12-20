@@ -37,3 +37,24 @@ class DiscoverySourceRoutingOfflineTests(unittest.TestCase):
         for query in ("Türk IPTV","TR IPTV","IPTV TR","Türkiye IPTV","TR M3U8","TR m3u listesi"):
             self.assertIn(query,QUERIES)
         self.assertNotIn("IPTV",QUERIES)
+
+
+    def test_all_legacy_and_scoped_plans_use_same_allowlist(self):
+        from v2.targeted_discovery_queries import require_target_plan, require_target_query
+        from v2.discovery_34 import QUERIES as legacy, search_url
+        from v2.github_source_discovery import QUERIES as github
+        from v2.federated_m3u_source_discovery import FEDERATED_QUERIES
+        from v2.paket4_sources import QUERIES as package
+        for plan in (legacy,github,FEDERATED_QUERIES,package,QUERIES):
+            self.assertEqual(require_target_plan(plan),tuple(plan))
+        for target in ("Türk IPTV M3U","Türk IPTV M3U8","TR M3U","Türkiye M3U8","IPTV Türkiye"):
+            self.assertIn(target,QUERIES)
+            self.assertEqual(require_target_query(target),target)
+        for target in ("IPTV","m3u","m3u8","live tv","TR IPTV OR IPTV","TR IPTV\\n","site:other.invalid TR IPTV"):
+            with self.assertRaises(ValueError):
+                require_target_query(target)
+            for provider in ("github","gitlab","codeberg"):
+                with self.assertRaises(ValueError):
+                    search_url(provider,target)
+        with self.assertRaises(ValueError):
+            require_target_plan(["TR IPTV","TR IPTV"])
