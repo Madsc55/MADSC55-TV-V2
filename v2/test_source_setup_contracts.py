@@ -35,6 +35,30 @@ class SourceSetupContractsTests(unittest.TestCase):
             raise SafeFetchError("DNS_UNVERIFIED")
         self.assertEqual(check_fixed("notabug-connection", reader)["status"], "READ_ERROR")
 
+    def test_item22_requires_pinned_file_bytes_and_isolates_failed_mirrors(self):
+        import hashlib
+        from unittest.mock import patch
+        from v2.source_setup_pinned_file import ENDPOINTS
+        from v2.shared_url_safe_probe import SafeFetchError
+        data=b".DS_Store\n"
+        calls=[]
+        def reader(url,**kwargs):
+            calls.append(url)
+            if url == ENDPOINTS["github-raw"]:
+                raise SafeFetchError("DNS_UNVERIFIED")
+            if url == ENDPOINTS["jsdelivr"]:
+                return "text/plain", data
+            if url == ENDPOINTS["statically"]:
+                return "text/plain", b".DS_Store\nwrong"
+            return "image/png", b"\x89PNG\r\n\x1a\n"
+        with patch("v2.source_setup_pinned_file.SHA256",hashlib.sha256(data).hexdigest()):
+            result=setup_item(22,reader=reader)
+        self.assertEqual([x["status"] for x in result["results"]],
+                         ["READ_ERROR","NEUTRAL_FIXTURE_OK","PINNED_BYTES_OK","CONTENT_MISMATCH"])
+        self.assertEqual(calls,[ENDPOINTS["github-raw"],FIXTURES["githubusercontent-connection"][0],
+                                ENDPOINTS["jsdelivr"],ENDPOINTS["statically"]])
+        self.assertFalse(result["full_provider_acceptance"])
+
     def test_unconfigured_never_guesses(self):
         out=setup_item(23,reader=lambda *a,**k:self.fail("Unexpected request"))
         self.assertTrue(out["pending_external_configuration"])
