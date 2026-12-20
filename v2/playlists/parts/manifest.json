@@ -1,14 +1,14 @@
 {
   "version": 1,
   "header_hex": "234558544d33550a",
-  "source_sha256": "9919ba7cdb9db55ed1dc0b667cb86f991e45942cf401a98201fa1c1781f856a8",
+  "source_sha256": "a745d56893ed1df59f8ecebb869d0270641ad7d49fd80427785fbefbc1ceed79",
   "total_records": 18058,
   "entries": [
     {
       "file": "0000.m3u",
-      "group": "⭐ FAVORİLER (1)",
-      "records": 1,
-      "sha256": "a8779e19bac4e660a113d18ca8a3f9560b26b8ecc6666aa5ebda03d5023df7a4"
+      "group": "⭐ FAVORİLER (128)",
+      "records": 128,
+      "sha256": "a967727db6ad70b80711d0ce7b57633378f590982141a0b5dee0ca7aa5887c5f"
     },
     {
       "file": "0001.m3u",
@@ -24,9 +24,9 @@
     },
     {
       "file": "0003.m3u",
-      "group": "🇹🇷 ULUSAL-HEPSİ (365)",
-      "records": 365,
-      "sha256": "f26bb84e3a1351c47c25ed22ecff357f2991f30e686df1735473d7ff95ba3298"
+      "group": "🇹🇷 ULUSAL-HEPSİ (238)",
+      "records": 238,
+      "sha256": "a7243235a4a89e8a650f9533d13900d483cf1b73852eab7868634dfdecb17c58"
     },
     {
       "file": "0004.m3u",
