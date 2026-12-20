@@ -100,7 +100,7 @@ def collect(root,env,blocked,rights, *, deleted, dedup):
     decisions=load_decisions(temp/"common-decisions.enc",secret)
     decisions.update({h:"REJECT" for h in historical_blocks(root,temp)})
     blocked=blocked|set(decisions)
-    bindings={"schema":2,"base_sha256":checksum((root/PLAYLIST).read_bytes()),"backup_sha256":checksum((root/"YEDEKLER_PLAYLISTESI.m3u8").read_bytes()),"deleted_sha256":checksum(deleted),"dedup_sha256":checksum(dedup),"rights_sha256":checksum(json.dumps(rights,sort_keys=True).encode()),"decision_sha256":checksum(json.dumps(decisions,sort_keys=True).encode())}
+    bindings={"schema":2,"base_sha256":checksum((root/PLAYLIST).read_bytes()),"backup_sha256":checksum((root/"YEDEKLER_PLAYLISTESI.m3u8").read_bytes()),"deleted_sha256":checksum(deleted),"dedup_sha256":checksum(dedup),"rights_sha256":checksum(json.dumps(rights,sort_keys=True).encode()),"source_config_sha256":checksum((root/"v2/config/sources.json").read_bytes()),"decision_sha256":checksum(json.dumps(decisions,sort_keys=True).encode())}
     if any(snapshot.get(k)!=v for k,v in bindings.items()):
         raise ValueError("Stale common snapshot")
     if not snapshot.get("sources") or any(r["status"]!="PARSED_NOT_PLAYBACK_VERIFIED" for r in snapshot["sources"]):
@@ -118,7 +118,7 @@ def collect(root,env,blocked,rights, *, deleted, dedup):
         raise ValueError("Real decoder unavailable")
     rows=[]
     for candidate in reviewed:
-        if not independent_source_review(candidate,rights,evidence,now=time.time()):
+        if not independent_source_review(candidate,rights,evidence,now=time.time(),source_audit=snapshot["sources"]):
             continue
         url=candidate["url"]
         digest=checksum(url.encode())
@@ -153,7 +153,7 @@ def collect(root,env,blocked,rights, *, deleted, dedup):
                 # Independent track decode is not synchronized AV acceptance.
                 continue
             measured.update(row,encryption_status="CLEAR",encryption_evidence_verified=True,encryption_url_sha256=digest)
-            if verified(measured,blocked) and independent_source_review(candidate,rights,evidence,now=time.time()):
+            if verified(measured,blocked) and independent_source_review(candidate,rights,evidence,now=time.time(),source_audit=snapshot["sources"]):
                 rows.append(measured)
                 known.add(normalized_url(url))
             if len(rows)>=3:
@@ -202,7 +202,7 @@ def publish(root,env):
     rights=rights_registry(env)
     decisions=load_decisions(temp/"common-decisions.enc",env["V2_ARCHIVE_PASSPHRASE"])
     decisions.update({h:"REJECT" for h in historical_blocks(root,temp)})
-    bindings={"schema":2,"base_sha256":expected,"backup_sha256":checksum((root/"YEDEKLER_PLAYLISTESI.m3u8").read_bytes()),"deleted_sha256":checksum(a),"dedup_sha256":checksum(b),"rights_sha256":checksum(json.dumps(rights,sort_keys=True).encode()),"decision_sha256":checksum(json.dumps(decisions,sort_keys=True).encode())}
+    bindings={"schema":2,"base_sha256":expected,"backup_sha256":checksum((root/"YEDEKLER_PLAYLISTESI.m3u8").read_bytes()),"deleted_sha256":checksum(a),"dedup_sha256":checksum(b),"rights_sha256":checksum(json.dumps(rights,sort_keys=True).encode()),"source_config_sha256":checksum((root/"v2/config/sources.json").read_bytes()),"decision_sha256":checksum(json.dumps(decisions,sort_keys=True).encode())}
     if any(snapshot.get(k)!=v for k,v in bindings.items()):
         raise ValueError("Stale publication snapshot")
     old=Counter(normalized_url(record_url(r)) for r in split_records((root/PLAYLIST).read_bytes())[1])

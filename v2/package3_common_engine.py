@@ -173,6 +173,9 @@ def run_catalogues(sources, adapters, raw, *, deleted, dedup, secret, checkpoint
         _, parsed = parse_inventory(text)
         loaded.append((name, text))
         audit.append({"source": name, "status": "PARSED_NOT_PLAYBACK_VERIFIED",
+                      "source_url_sha256": digest(source["url"].encode()),
+                      "catalogue_sha256": digest(text.encode("utf-8")),
+                      "checked_at": rows[name]["checked_at"],
                       "entries": len(parsed), "distinct_stream_urls": len({normalized_url(r["url"]) for r in parsed})})
     report = {"source_audit": audit}
     comparison = compare(baseline, report) if baseline is not None else None
@@ -262,7 +265,7 @@ def prepare_owner_publication(raw, candidates, expected_sha, output, connector, 
 
 
 
-def independent_source_review(candidate, rights, evidence, *, now):
+def independent_source_review(candidate, rights, evidence, *, now, source_audit):
     """Match independently authenticated evidence, never candidate-supplied flags.
 
     The caller must authenticate the evidence document before invoking this
@@ -274,6 +277,12 @@ def independent_source_review(candidate, rights, evidence, *, now):
         return False
     url = candidate.get("url")
     if not isinstance(url, str) or not url:
+        return False
+    name = candidate.get("name")
+    source_ids = candidate.get("source_ids")
+    if (not isinstance(name, str) or not name.strip() or not isinstance(source_ids, list)
+            or not source_ids or any(not isinstance(i,str) or not i for i in source_ids)
+            or not isinstance(source_audit,list)):
         return False
     key = digest(url.encode())
     grant = rights.get(key)
@@ -287,13 +296,31 @@ def independent_source_review(candidate, rights, evidence, *, now):
     if not public_asset(source) or not public_asset(publisher):
         return False
     from urllib.parse import urlsplit
-    if urlsplit(source).hostname.rstrip(".") == urlsplit(publisher).hostname.rstrip("."):
+    source_host = urlsplit(source).hostname.rstrip(".")
+    publisher_host = urlsplit(publisher).hostname.rstrip(".")
+    if (source_host == publisher_host or source_host.endswith("." + publisher_host)
+            or publisher_host.endswith("." + source_host)):
         return False
+    source_id = proof.get("source_id")
+    if source_id not in source_ids or proof.get("observed_channel_name") != name:
+        return False
+    matches = [row for row in source_audit if isinstance(row,dict) and row.get("source")==source_id]
+    if len(matches)!=1:
+        return False
+    observation=matches[0]
+    import re
+    content_digest=observation.get("catalogue_sha256")
+    if (observation.get("status")!="PARSED_NOT_PLAYBACK_VERIFIED"
+            or observation.get("source_url_sha256")!=digest(source.encode())
+            or not isinstance(content_digest,str) or not re.fullmatch(r"[a-f0-9]{64}",content_digest)
+            or proof.get("catalogue_sha256")!=content_digest):
+        return False
+    observed_at=observation.get("checked_at")
     checked = proof.get("checked_at")
     expiry = grant.get("expires_at")
-    if any(type(x) not in (int, float) or not math.isfinite(x) for x in (now, checked, expiry)):
+    if any(type(x) not in (int, float) or not math.isfinite(x) for x in (now, checked, expiry, observed_at)):
         return False
-    return (0 <= now - checked <= FRESH_SECONDS and now < expiry
+    return (0 <= now - checked <= FRESH_SECONDS and 0 <= now - observed_at < FRESH_SECONDS and now < expiry
             and publisher == grant.get("publisher_page")
             and isinstance(grant.get("authorization_reference"), str)
             and bool(grant["authorization_reference"].strip())
@@ -308,10 +335,11 @@ def review_snapshot_candidates(snapshot, rights, evidence, *, now):
     """Require the original authenticated evidence map and fresh candidate proof."""
     if (not isinstance(snapshot, dict) or not isinstance(evidence, dict)
             or snapshot.get("evidence_sha256") != digest(json.dumps(evidence, sort_keys=True).encode())
-            or not isinstance(snapshot.get("candidates"), list)):
+            or not isinstance(snapshot.get("candidates"), list)
+            or not isinstance(snapshot.get("sources"), list)):
         raise ValueError("Stale independent source evidence")
     return [row for row in snapshot["candidates"]
-            if independent_source_review(row, rights, evidence, now=now)]
+            if independent_source_review(row, rights, evidence, now=now, source_audit=snapshot["sources"])]
 
 
 def load_independent_source_evidence(path, secret):
@@ -348,7 +376,8 @@ def production_snapshot(root, env, *, deleted, dedup, reader=None):
     raw=_read_regular_bounded(root/LIVE.name,MAX_BYTES)
     backup=_read_regular_bounded(root/BACKUPS.name,MAX_BYTES)
     parse_inventory(raw.decode("utf-8-sig"))
-    sources=json.loads((root/"v2/config/sources.json").read_text())["sources"]
+    sources_raw=(root/"v2/config/sources.json").read_bytes()
+    sources=json.loads(sources_raw)["sources"]
     inventory=reviewed_provider_inventory(sources,env,{})
     baseline_path=temp/"common-source-baseline.enc"
     baseline=json.loads(decrypt(_read_regular_bounded(baseline_path,MAX_CHECKPOINT_BYTES),secret),
@@ -364,10 +393,11 @@ def production_snapshot(root, env, *, deleted, dedup, reader=None):
                           checkpoint=temp/"common-discovery.enc",decisions=decisions,baseline=baseline,backup_raw=backup)
     if report["status"]!="METADATA_COMPLETE":
         raise ValueError("Incomplete common source snapshot")
-    candidates=[r for r in report["candidates"] if independent_source_review(r, rights, evidence, now=time.time())]
+    candidates=[r for r in report["candidates"] if independent_source_review(r, rights, evidence, now=time.time(), source_audit=report["source_audit"])]
     snapshot={"schema":2,"base_sha256":digest(raw),"backup_sha256":digest(backup),
               "deleted_sha256":digest(deleted),"dedup_sha256":digest(dedup),
               "sources":report["source_audit"],"provider_inventory":inventory,"candidates":candidates,
+              "source_config_sha256":digest(sources_raw),
               "rights_sha256":digest(json.dumps(rights,sort_keys=True).encode()),
               "evidence_sha256":digest(json.dumps(evidence,sort_keys=True).encode()),
               "decision_sha256":digest(json.dumps(decisions,sort_keys=True).encode())}

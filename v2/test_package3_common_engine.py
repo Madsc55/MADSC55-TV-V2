@@ -227,44 +227,72 @@ class CommonEngineTests(unittest.TestCase):
 
     def test_independent_source_review(self):
         from v2.package3_common_engine import independent_source_review, digest
-        candidate={"url":"https://stream.example.com/live.m3u8"}
+        candidate={"url":"https://stream.example.com/live.m3u8","name":"TRT Fixture","source_ids":["a"]}
         key=digest(candidate["url"].encode())
         grant={"url_sha256":key,"publisher_page":"https://publisher.example.com/tv",
                "authorization_reference":"fixture-grant","expires_at":200,
                "distribution_rights_verified":True}
-        proof={"url_sha256":key,"source_page":"https://catalogue.example.org/list",
+        source="https://catalogue.example.org/list"
+        proof={"url_sha256":key,"source_page":source,
                "publisher_page":grant["publisher_page"],"authorization_reference":"fixture-grant",
                "checked_at":90,"publisher_identity_verified":True,"source_origin_verified":True,
-               "distribution_rights_verified":True}
-        self.assertTrue(independent_source_review(candidate,{key:grant},{key:proof},now=100))
+               "distribution_rights_verified":True,"source_id":"a",
+               "catalogue_sha256":"a"*64,"observed_channel_name":"TRT Fixture"}
+        record=dict(source="a",status="PARSED_NOT_PLAYBACK_VERIFIED",
+                    source_url_sha256=digest(source.encode()),catalogue_sha256="a"*64,checked_at=80)
+        def review(row=candidate, evidence=proof, audit=None, now=100):
+            return independent_source_review(row,{key:grant},{key:evidence},now=now,
+                                             source_audit=[record] if audit is None else audit)
+        self.assertTrue(review())
         for change in ({"publisher_identity_verified":False},{"checked_at":101},
                        {"source_page":grant["publisher_page"]},{"source_page":"https://publisher.example.com./index"},
-                       {"authorization_reference":"other"}):
-            self.assertFalse(independent_source_review(candidate,{key:grant},{key:dict(proof,**change)},now=100))
-        self.assertFalse(independent_source_review(candidate,{key:grant},{},now=100))
-        self.assertFalse(independent_source_review(candidate,{key:grant},{key:proof},now=201))
+                       {"source_page":"https://mirror.publisher.example.com/index"},
+                       {"authorization_reference":"other"},{"source_id":"b"},
+                       {"source_page":"https://unrelated.example.org/list"},
+                       {"catalogue_sha256":"b"*64},{"observed_channel_name":"Other TV"}):
+            self.assertFalse(review(evidence=dict(proof,**change)))
+        for broken in ([],[record,record],[dict(record,checked_at=-1800)],
+                       [dict(record,checked_at=101)],[dict(record,catalogue_sha256="b"*64)]):
+            self.assertFalse(review(audit=broken))
+        self.assertFalse(review(row=dict(candidate,source_ids=["other"])))
+        self.assertFalse(review(now=201))
+        self.assertFalse(independent_source_review(candidate,{key:grant},{},now=100,source_audit=[record]))
 
     def test_snapshot_rechecks_pinned_independent_evidence_before_proposal(self):
         from v2.package3_common_engine import review_snapshot_candidates, digest
-        row = {"url":"https://stream.example.com/live.m3u8"}
+        row = {"url":"https://stream.example.com/live.m3u8","name":"TRT Fixture","source_ids":["a"]}
         key = digest(row["url"].encode())
         rights = {key:dict(url_sha256=key,publisher_page="https://publisher.example.com/tv",
                            authorization_reference="fixture",expires_at=4000,distribution_rights_verified=True)}
-        proof = dict(url_sha256=key,source_page="https://catalogue.example.org/list",
+        source="https://catalogue.example.org/list"
+        proof = dict(url_sha256=key,source_page=source,
                      publisher_page=rights[key]["publisher_page"],authorization_reference="fixture",
                      checked_at=90,publisher_identity_verified=True,source_origin_verified=True,
-                     distribution_rights_verified=True)
+                     distribution_rights_verified=True,source_id="a",catalogue_sha256="a"*64,
+                     observed_channel_name="TRT Fixture")
+        record=dict(source="a",status="PARSED_NOT_PLAYBACK_VERIFIED",
+                    source_url_sha256=digest(source.encode()),catalogue_sha256="a"*64,checked_at=80)
         evidence = {key:proof}
-        snapshot = dict(candidates=[row], evidence_sha256=digest(json.dumps(evidence,sort_keys=True).encode()))
+        snapshot = dict(candidates=[row], sources=[record], evidence_sha256=digest(json.dumps(evidence,sort_keys=True).encode()))
         self.assertEqual(review_snapshot_candidates(snapshot,rights,evidence,now=100),[row])
         self.assertEqual(review_snapshot_candidates(snapshot,rights,evidence,now=1900),[])
         self.assertEqual(review_snapshot_candidates(snapshot,rights,evidence,now=4000),[])
+        changed=dict(snapshot,sources=[dict(record,catalogue_sha256="b"*64)])
+        self.assertEqual(review_snapshot_candidates(changed,rights,evidence,now=100),[])
         modified = {key:dict(proof,checked_at=91)}
         for supplied in ({},modified):
             with self.assertRaisesRegex(ValueError,"Stale independent source evidence"):
                 review_snapshot_candidates(snapshot,rights,supplied,now=100)
         with self.assertRaisesRegex(ValueError,"Stale independent source evidence"):
             review_snapshot_candidates({"candidates":[row]},rights,evidence,now=100)
+
+    def test_source_observation_includes_exact_content_and_fetch_time(self):
+        from v2.package3_common_engine import digest
+        report=self.run_engine(dict(a=lambda _:TEXT,b=lambda _:TEXT))
+        for row,source in zip(report["source_audit"],SOURCES):
+            self.assertEqual(row["source_url_sha256"],digest(source["url"].encode()))
+            self.assertEqual(row["catalogue_sha256"],digest(TEXT.encode()))
+            self.assertEqual(row["checked_at"],100)
 
     def test_independent_evidence_authenticated(self):
         from v2.package3_common_engine import load_independent_source_evidence
