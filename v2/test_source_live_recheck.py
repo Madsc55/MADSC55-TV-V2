@@ -34,10 +34,18 @@ class SourceLiveRecheckTests(unittest.TestCase):
         read.assert_not_called()
 
     def test_dpaste_uses_readable_public_page(self):
-        with patch("v2.source_live_readonly.check_provider",return_value={"status":"SETUP_FIXTURE_OK"}) as check:
+        from v2.source_provider_setup import FIXTURES
+        def receipt(name):
+            return {"provider":name,"endpoint":FIXTURES[name][0],
+                    "status":"SETUP_FIXTURE_OK" if name=="dpaste-connection" else "HTTP_403"}
+        with patch("v2.source_live_readonly.check_provider",side_effect=receipt) as check:
             result=provider_check("dpaste")
-        check.assert_called_once_with("dpaste-connection")
+        self.assertEqual([call.args[0] for call in check.call_args_list],["dpaste-connection","dpaste"])
         self.assertFalse(result["distribution_rights_verified"])
+        self.assertTrue(result["paste_setup"]["public_document_observed"])
+        self.assertFalse(result["paste_setup"]["api_documentation_observed"])
+        self.assertFalse(result["paste_setup"]["api_access_verified"])
+        self.assertEqual(result["setup_disposition"],"PUBLIC_DIAGNOSTIC_OBSERVED_FULL_ACCESS_PENDING")
 
     def test_bitbucket_uses_reviewed_identity(self):
         with patch("v2.source_live_readonly.verify",return_value={"status":"METADATA_IDENTITY_OK"}) as verify:
