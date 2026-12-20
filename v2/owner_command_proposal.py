@@ -13,7 +13,7 @@ import tempfile
 import uuid
 from pathlib import Path
 
-from channel_command_engine import bind_git_blob_revision, prepare_owner_command
+from channel_command_engine import bind_git_blob_revision, prepare_owner_command, BatchCommandError
 from playlist_parts_manager import PLAYLIST, ROOT, checksum
 
 REPO = "Madsc55/MADSC55-TV-V2"
@@ -30,7 +30,7 @@ SAFE_PATH = re.compile(r"v2/playlists/parts/(?:[0-9]{4}\.m3u|manifest\.json)\Z")
 def run(argv, cwd, *, capture=True):
     result = subprocess.run(argv, cwd=cwd, check=True, text=True,
                             stdout=subprocess.PIPE if capture else None,
-                            timeout=600)
+                            stderr=subprocess.PIPE if capture else None, timeout=600)
     return result.stdout.strip() if capture else ""
 
 
@@ -91,6 +91,8 @@ def reuse_chat_proposal(work, branch, base):
 
 
 def make_proposal(root, request, *, submit=False, proposal_branch=None):
+    if isinstance(request, dict) and request.get("action") == "batch" and submit:
+        raise BatchCommandError("OWNER batch requires the isolated chat proposal path")
     if run(["git", "remote", "get-url", "origin"], root) not in REMOTE_URLS:
         raise ValueError("Unexpected origin repository")
     if proposal_branch is not None and (submit or not re.fullmatch(r"owner/ibo-chat-[1-9][0-9]*", proposal_branch)):
@@ -116,15 +118,23 @@ def make_proposal(root, request, *, submit=False, proposal_branch=None):
                  str(request_path), "--apply"], work)
             if checksum((work / PLAYLIST_PATH).read_bytes()) != result_sha:
                 raise ValueError("Prepared and applied playlist disagree")
-            run([sys.executable, "-B", "-c",
-                 "import sys; sys.path.insert(0,'v2'); from playlist_parts_manager import "
-                 "verified_parts,PARTS,PLAYLIST; assert verified_parts(PARTS)[0]==PLAYLIST.read_bytes()"], work)
+            # Re-read the exact written files before any push. Batch proposals also
+            # require the production layout to remain exactly 22 verified parts.
+            verifier = ("import sys; sys.path.insert(0,'v2'); from playlist_parts_manager import "
+                        "verified_parts,PARTS,PLAYLIST; rebuilt,manifest=verified_parts(PARTS); "
+                        "assert rebuilt==PLAYLIST.read_bytes()")
+            if bound["action"] == "batch":
+                verifier += "; assert len(manifest['entries'])==22"
+            run([sys.executable, "-B", "-c", verifier], work)
             run(["git", "add", "--", PLAYLIST_PATH, PARTS_PATH,
                  "v2/ibo_authorized_change.json"], work)
             if (work / "v2/playlists/channel_status.json").exists():
                 run(["git", "add", "--", "v2/playlists/channel_status.json"], work)
             changed = run(["git", "diff", "--cached", "--name-only"], work).splitlines()
             if not changed:
+                if bound["action"] == "batch":
+                    return {"status": "NO_CHANGE", "steps": report["steps"],
+                            "result_sha256": result_sha}
                 return {"status": "NO_CHANGE", "preview": report}
             if not allowed_paths(changed):
                 raise ValueError("Unexpected proposal paths")
