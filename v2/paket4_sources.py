@@ -378,9 +378,9 @@ def official_tv(index):
                     if (urlsplit(next_url).hostname or "").removeprefix("www.") != (urlsplit(site).hostname or "").removeprefix("www."):
                         raise ValueError("PUBLISHER_CROSS_HOST_REDIRECT")
                     current = next_url
-                if res.status in (429, 503):
+                if res.status in (403, 429, 503):
                     delay = _retry_after_seconds(res.getheader("Retry-After"))
-                    if res.status == 429 or delay:
+                    if res.status in (403, 429) or delay is not None:
                         # Keep this publisher idle and continue with other hosts.
                         # Very long waits need only last until the end of this run.
                         wait = max(1, delay if delay is not None else 60)
@@ -394,9 +394,14 @@ def official_tv(index):
                 kind = res.getheader("Content-Type","").split(";",1)[0].strip().lower()
                 if res.status != 200 or kind not in ("text/html","application/xhtml+xml") or res.getheader("Content-Encoding","identity").lower() != "identity":
                     raise ValueError("API_HTTP_" + str(res.status) if res.status != 200 else "PUBLISHER_HTML_UNAVAILABLE")
+                length = res.getheader("Content-Length")
+                if length is not None and (not length.isdecimal() or len(length) > 10 or int(length) > 2_000_000):
+                    raise ValueError("PUBLISHER_LENGTH_INVALID")
                 data = res.read(2_000_001)
                 if not data or len(data) > 2_000_000:
-                    raise ValueError("Publisher HTML size")
+                    raise ValueError("PUBLISHER_BODY_LIMIT")
+                if length is not None and len(data) != int(length):
+                    raise ValueError("PUBLISHER_BODY_INCOMPLETE")
                 page = PublisherPage(current)
                 # Honor an explicitly declared, bounded HTML charset; do not
                 # guess encodings or replace invalid bytes in identity evidence.
@@ -428,7 +433,7 @@ def official_tv(index):
                 # Never retry forbidden hosts, TLS verification, 403 or rate limits.
                 if attempt == 0 and reason in {"TimeoutError", "ConnectionResetError",
                                               "API_HTTP_502", "API_HTTP_503", "API_HTTP_504",
-                                              "API_HTTP_521"}:
+                                              "API_HTTP_521", "DNS_UNVERIFIED", "PUBLISHER_BODY_INCOMPLETE", "IncompleteRead"}:
                     retries += 1
                     continue
                 failed += 1
