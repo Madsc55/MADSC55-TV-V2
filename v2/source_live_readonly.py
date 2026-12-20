@@ -18,7 +18,7 @@ import time
 from v2.package2_connectors import registry, allowed_source
 from v2.official_youtube_links import PUBLISHERS
 from v2.source_setup_special import publisher_identity, search_request, validate_search_response
-from v2.private_source_clients import api_read, decode_metadata_json
+from v2.private_source_clients import api_read, decode_metadata_json, required
 from v2.shared_url_safe_probe import SafeFetchError
 
 ALIASES = {"github":"github-api","gist":"github-gist-api","gitlab":"gitlab-api",
@@ -141,7 +141,54 @@ def setup_disposition(status, diagnostic):
     return "EXTERNAL_ACCESS_PENDING"
 
 
-def provider_check(provider):
+SEARCH_CREDENTIAL_KEYS = {
+    "brave-search": {"BRAVE_SEARCH_API_KEY"},
+    "google-custom-search": {"GOOGLE_CUSTOM_SEARCH_API_KEY", "GOOGLE_CUSTOM_SEARCH_ENGINE_ID"},
+}
+
+
+def search_credential_statuses(raw, expected_head):
+    """Reuse the existing neutral credential receipt, never issue a second paid query."""
+    import re
+    if not isinstance(expected_head, str) or not re.fullmatch(r"[a-f0-9]{40}", expected_head):
+        raise ValueError("Trusted receipt revision required")
+    doc = decode_metadata_json(raw)
+    if (not isinstance(doc, dict) or doc.get("head") != expected_head
+            or any(doc.get(k) is not False for k in ("channel_discovery", "playlist_modified", "publication_authorized"))):
+        raise ValueError("Credential receipt revision or scope mismatch")
+    rows = doc.get("credentials")
+    if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
+        raise ValueError("Invalid credential receipt")
+    out = {}
+    seen = set()
+    for row in rows:
+        provider = row.get("provider")
+        if not isinstance(provider, str) or provider in seen:
+            raise ValueError("Duplicate or invalid provider")
+        seen.add(provider)
+        if provider not in SEARCH_CREDENTIAL_KEYS:
+            continue
+        presence = row.get("presence")
+        status = row.get("status")
+        if (not isinstance(presence, dict) or set(presence) != SEARCH_CREDENTIAL_KEYS[provider]
+                or any(type(v) is not bool for v in presence.values()) or not isinstance(status, str)):
+            raise ValueError("Invalid credential presence")
+        if status == "OPTIONAL_KEY_NOT_CONFIGURED":
+            if all(presence.values()):
+                raise ValueError("Inconsistent missing credential")
+            status = "OPTIONAL_API_KEY_MISSING" if not presence.get(
+                "BRAVE_SEARCH_API_KEY" if provider == "brave-search" else "GOOGLE_CUSTOM_SEARCH_API_KEY"
+            ) else "APPROVED_ENGINE_ID_PENDING"
+        elif not all(presence.values()) or (status not in {"ACCESS_VERIFIED", "UNVERIFIED_RESPONSE"}
+                and not re.fullmatch(r"HTTP_[1-5][0-9]{2}", status)):
+            raise ValueError("Invalid credential status")
+        out[provider] = status
+    if set(out) != set(SEARCH_CREDENTIAL_KEYS):
+        raise ValueError("Incomplete search credential receipt")
+    return out
+
+
+def provider_check(provider, *, credential_statuses=None):
     row=registry()[provider]
     if row["mode"]=="retired":
         return {"provider":provider,"item":row["item"],"status":"RETIRED","scope":"none"}
@@ -168,9 +215,16 @@ def provider_check(provider):
         nonlocal scope
         if provider in ("brave-search","google-custom-search"):
             key="BRAVE_SEARCH_API_KEY" if provider=="brave-search" else "GOOGLE_CUSTOM_SEARCH_API_KEY"
-            token=os.environ.get(key)
-            if not token:
+            if credential_statuses is not None:
+                scope="revision_bound_neutral_credential_receipt"
+                return credential_statuses[provider]
+            if not os.environ.get(key, "").strip():
                 return "OPTIONAL_API_KEY_MISSING"
+            if provider=="google-custom-search" and not os.environ.get("GOOGLE_CUSTOM_SEARCH_ENGINE_ID", "").strip():
+                return "APPROVED_ENGINE_ID_PENDING"
+            token=required(os.environ,key)
+            if len(token)>4096:
+                raise ValueError("Invalid credential")
             req=search_request(provider,engine_id=os.environ.get("GOOGLE_CUSTOM_SEARCH_ENGINE_ID"))
             scope="authenticated_neutral_query"
             validate_search_response(provider,decode_metadata_json(authenticated_read(req["endpoint"],{req["credential_header"]:token})))
@@ -191,6 +245,7 @@ def provider_check(provider):
             if not os.environ.get("V2_SEARXNG_ORIGIN"):
                 return "APPROVED_INSTANCE_PENDING"
             req=search_request(provider,approved_instance=approved_instance(provider,os.environ))
+            scope="approved_instance_neutral_query"
             validate_search_response(provider,decode_metadata_json(authenticated_read(req["endpoint"],{})))
             return "ACCESS_VERIFIED"
         if provider=="forgejo":
@@ -312,8 +367,14 @@ def acceptance_summary(providers,catalogues,publishers):
 
 def main():
     inventory=json.loads((Path(__file__).parent/"config/catalogue_access_inventory.json").read_text())
+    credential_statuses = None
+    if os.environ.get("GITHUB_EVENT_NAME") == "push" and os.environ.get("GITHUB_REF") == "refs/heads/main":
+        receipt_path = Path(os.environ["RUNNER_TEMP"], "package-a-credentials.json")
+        if receipt_path.is_file():
+            with receipt_path.open("rb") as receipt:
+                credential_statuses = search_credential_statuses(receipt.read(2_000_001), os.environ.get("GITHUB_SHA"))
     with ThreadPoolExecutor(max_workers=4) as pool:
-        providers=list(pool.map(provider_check,registry()))
+        providers=list(pool.map(lambda p: provider_check(p, credential_statuses=credential_statuses),registry()))
         dispositions=inventory.get("readonly_catalogue_dispositions",{})
         catalogues=list(pool.map(lambda r: catalogue_check(r,dispositions=dispositions),
                                  [r for r in inventory["catalogues"] if r["connector"]!="onureroz-catalogue"]))
@@ -329,7 +390,7 @@ def main():
     from v2.catalogue_repository_coverage import named_catalogue_coverage
     report["named_catalogue_coverage"] = named_catalogue_coverage(inventory["catalogues"],
         {r["id"]:r["status"] for r in catalogues},{r["provider"]:r["status"] for r in providers})
-    report["external_optional_pending"] = ["independent-cy-north"] + [r["provider"] for r in providers if r["status"] in {"OPTIONAL_API_KEY_MISSING","OFFICIAL_LINK_RESULTS_SEPARATE_API_PENDING","APPROVED_INSTANCE_PENDING","APPROVED_INSTANCE_METADATA_ONLY"}]
+    report["external_optional_pending"] = ["independent-cy-north"] + [r["provider"] for r in providers if r["status"] in {"OPTIONAL_API_KEY_MISSING","APPROVED_ENGINE_ID_PENDING","OFFICIAL_LINK_RESULTS_SEPARATE_API_PENDING","APPROVED_INSTANCE_PENDING","APPROVED_INSTANCE_METADATA_ONLY"}]
     report["readonly_setup_only"] = True
     print(json.dumps(report,ensure_ascii=False,indent=2))
     Path(os.environ["RUNNER_TEMP"],"source-live-receipt.json").write_text(json.dumps(report,ensure_ascii=False))

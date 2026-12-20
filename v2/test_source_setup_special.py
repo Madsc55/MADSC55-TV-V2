@@ -15,6 +15,13 @@ class SpecialSetupTests(unittest.TestCase):
             search_request("google-custom-search")
         self.assertEqual(validate_search_response("brave-search",{"web":{"results":[{"url":"https://docs.python.org/"}]}})["result_count"],1)
 
+    def test_neutral_query_rejects_duplicate_and_invalid_identities(self):
+        for links in (["https://docs.python.org/", "https://DOCS.python.org/#anchor"],
+                      ["https://docs.python.org:8443/"],
+                      ["https://docs.python.org/\\u0000"]):
+            with self.assertRaises(ValueError):
+                validate_search_response("brave-search",{"web":{"results":[{"url":url} for url in links]}})
+
     def test_publisher_and_directory(self):
         proof=publisher_identity("TRT Haber",b'<a href="https://www.youtube.com/@trthaber">Official</a>')
         self.assertTrue(proof["link_verified"])

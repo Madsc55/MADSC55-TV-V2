@@ -36,13 +36,18 @@ def validate_search_response(provider,doc):
         raise ValueError("Invalid neutral search response")
     # Only metadata shape; never follow returned links.
     field="link" if provider=="google-custom-search" else "url"
+    seen=set()
     for row in rows:
         value=row.get(field)
-        if not isinstance(value,str) or any(c.isspace() or c=="\\" for c in value):
+        if not isinstance(value,str) or not 0<len(value)<=8192 or any(c.isspace() or ord(c)<32 or ord(c)==127 or c=="\\" for c in value):
             raise ValueError("Invalid result identity")
         p=urlsplit(value)
-        if p.scheme!="https" or not p.hostname or p.username is not None or p.password is not None:
+        if p.scheme!="https" or not p.hostname or p.username is not None or p.password is not None or p.port not in (443,None):
             raise ValueError("Invalid result identity")
+        identity=(p.hostname.lower(),p.path or "/",p.query)
+        if identity in seen:
+            raise ValueError("Duplicate result identity")
+        seen.add(identity)
     return {"status":"FIXTURE_SHAPE_OK","result_count":len(rows),"live_acceptance":False}
 
 def publisher_identity(label,body):
