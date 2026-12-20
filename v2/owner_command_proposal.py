@@ -91,8 +91,8 @@ def reuse_chat_proposal(work, branch, base):
 
 
 def make_proposal(root, request, *, submit=False, proposal_branch=None):
-    if isinstance(request, dict) and request.get("action") == "batch" and submit:
-        raise BatchCommandError("OWNER batch requires the isolated chat proposal path")
+    if isinstance(request, dict) and request.get("action") in {"batch", "rename"} and submit:
+        raise BatchCommandError("OWNER batch or rename requires the isolated chat proposal path")
     if run(["git", "remote", "get-url", "origin"], root) not in REMOTE_URLS:
         raise ValueError("Unexpected origin repository")
     if proposal_branch is not None and (submit or not re.fullmatch(r"owner/ibo-chat-[1-9][0-9]*", proposal_branch)):
@@ -123,7 +123,7 @@ def make_proposal(root, request, *, submit=False, proposal_branch=None):
             verifier = ("import sys; sys.path.insert(0,'v2'); from playlist_parts_manager import "
                         "verified_parts,PARTS,PLAYLIST; rebuilt,manifest=verified_parts(PARTS); "
                         "assert rebuilt==PLAYLIST.read_bytes()")
-            if bound["action"] == "batch":
+            if bound["action"] in {"batch", "rename"}:
                 verifier += "; assert len(manifest['entries'])==22"
             run([sys.executable, "-B", "-c", verifier], work)
             run(["git", "add", "--", PLAYLIST_PATH, PARTS_PATH,
@@ -135,6 +135,8 @@ def make_proposal(root, request, *, submit=False, proposal_branch=None):
                 if bound["action"] == "batch":
                     return {"status": "NO_CHANGE", "steps": report["steps"],
                             "result_sha256": result_sha}
+                if bound["action"] == "rename":
+                    return {"status": "NO_CHANGE", "result_sha256": result_sha}
                 return {"status": "NO_CHANGE", "preview": report}
             if not allowed_paths(changed):
                 raise ValueError("Unexpected proposal paths")
