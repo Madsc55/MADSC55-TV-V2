@@ -1,0 +1,28 @@
+{
+  "scope": "HISTORICAL_GITEE_ARCHIVE_SETUP_RECONCILIATION",
+  "references": [
+    "v2/reports/non-tv-source-metadata-identity-20261206.json",
+    "v2/reports/non-tv-package1-metadata-20261207.json"
+  ],
+  "providers": [
+    {
+      "provider": "gitee",
+      "fixed_identity": "openharmony/docs",
+      "repository_id": 10919030,
+      "identity_status_20261206": "METADATA_IDENTITY_OK",
+      "search_status_20261207": "RESPONSE_NOT_VERIFIED",
+      "configured_api_credential_acceptance": false
+    },
+    {
+      "provider": "internet-archive",
+      "fixed_identity": "opensource",
+      "identity_status_20261206": "METADATA_IDENTITY_OK",
+      "search_status_20261207": "FIXED_SEARCH_OK",
+      "full_pagination_acceptance": false
+    }
+  ],
+  "fresh_checks_performed": false,
+  "channel_search_ran": false,
+  "publication_authorized": false,
+  "full_provider_acceptance": false
+}

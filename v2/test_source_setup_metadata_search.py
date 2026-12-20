@@ -75,6 +75,14 @@ class SetupMetadataTests(unittest.TestCase):
         self.assertEqual(report["results"][0]["retry_not_before"], 1060)
         self.assertNotIn("Too many requests", json.dumps(report))
 
+    def test_gitee_search_requires_pinned_public_repository_identity(self):
+        row={"full_name":"openharmony/docs","private":False,"public":True,"id":10919030}
+        self.assertTrue(m.exact_metadata("gitee",[row],"openharmony/docs"))
+        self.assertFalse(m.exact_metadata("gitee",[dict(row,id=1)],"openharmony/docs"))
+        self.assertFalse(m.exact_metadata("gitee",[row,row],"openharmony/docs"))
+        with self.assertRaises(ValueError):
+            m.exact_metadata("gitee",[dict(row,public=False)],"openharmony/docs")
+
     def test_archive_fixture_requires_expected_collection(self):
         self.assertTrue(m.exact_metadata("internet-archive",
                                          {"response": {"docs": [{"identifier": "opensource"}]}}, "opensource"))
