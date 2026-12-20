@@ -91,6 +91,30 @@ class ProviderRoutingTests(unittest.TestCase):
         self.assertEqual(search_metadata("codeberg","TR M3U8",env,STATE,cooldowns=cooldown,clock=lambda:10001,read=read)["status"],"TRANSPORT_INCOMPLETE")
         self.assertEqual(read.call_count,3)
 
+    def test_search_error_or_duplicate_envelope_never_certifies_access(self):
+        from v2.package_a_credentials import credential_receipt
+        from v2.package2_provider_routing import paginated_metadata
+        env = dict(ENV, BRAVE_SEARCH_API_KEY="fixture", YOUTUBE_DATA_API_KEY="fixture",
+                   GOOGLE_CUSTOM_SEARCH_API_KEY="fixture", GOOGLE_CUSTOM_SEARCH_ENGINE_ID="fixture",
+                   V2_SEARXNG_ORIGIN="https://search.example.invalid")
+        fixtures = {
+            "brave-search": b'{"web":{"results":[]},"error":{}}',
+            "youtube": b'{"items":[],"items":[]}',
+            "google-custom-search": b'{"items":[],"queries":{},"errors":[]}',
+            "searxng": b'{"results":[],"error":{}}',
+        }
+        for provider, body in fixtures.items():
+            with self.subTest(provider=provider):
+                read = Mock(return_value=body)
+                with self.assertRaisesRegex(ValueError, "API"):
+                    search_metadata(provider,"TR M3U8",env,STATE,cooldowns={},read=read)
+                if provider != "searxng":
+                    with self.assertRaisesRegex(ValueError, "API"):
+                        paginated_metadata(provider,"TR M3U8",env,STATE,cooldowns={},read=read)
+        ambiguous = b'{"web":{"results":[{"url":"https://docs.example.invalid"}]},"web":{"results":[{"url":"https://docs.example.invalid"}]}}'
+        self.assertEqual(credential_receipt("brave-search",env,Mock(return_value=ambiguous))["status"],
+                         "UNVERIFIED_RESPONSE")
+
     def test_youtube_key_not_in_url(self):
         read=Mock(return_value=b'{"items":[]}')
         search_metadata("youtube","TR M3U8",dict(ENV,YOUTUBE_DATA_API_KEY="fixture-secret"),STATE,cooldowns={},read=read)

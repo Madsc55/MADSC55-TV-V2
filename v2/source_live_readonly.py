@@ -18,7 +18,7 @@ import time
 from v2.package2_connectors import registry, allowed_source
 from v2.official_youtube_links import PUBLISHERS
 from v2.source_setup_special import publisher_identity, search_request, validate_search_response
-from v2.private_source_clients import api_read
+from v2.private_source_clients import api_read, decode_metadata_json
 from v2.shared_url_safe_probe import SafeFetchError
 
 ALIASES = {"github":"github-api","gist":"github-gist-api","gitlab":"gitlab-api",
@@ -171,7 +171,7 @@ def provider_check(provider):
                 return "OPTIONAL_API_KEY_MISSING"
             req=search_request(provider,engine_id=os.environ.get("GOOGLE_CUSTOM_SEARCH_ENGINE_ID"))
             scope="authenticated_neutral_query"
-            validate_search_response(provider,json.loads(authenticated_read(req["endpoint"],{req["credential_header"]:token})))
+            validate_search_response(provider,decode_metadata_json(authenticated_read(req["endpoint"],{req["credential_header"]:token})))
             return "ACCESS_VERIFIED"
         if provider == "gitea":
             token = os.environ.get(AUTH[provider][0])
@@ -189,7 +189,7 @@ def provider_check(provider):
             if not os.environ.get("V2_SEARXNG_ORIGIN"):
                 return "APPROVED_INSTANCE_PENDING"
             req=search_request(provider,approved_instance=approved_instance(provider,os.environ))
-            validate_search_response(provider,json.loads(authenticated_read(req["endpoint"],{})))
+            validate_search_response(provider,decode_metadata_json(authenticated_read(req["endpoint"],{})))
             return "ACCESS_VERIFIED"
         if provider=="forgejo":
             if not os.environ.get("V2_FORGEJO_ORIGIN"):

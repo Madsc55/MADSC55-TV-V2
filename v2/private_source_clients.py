@@ -111,6 +111,24 @@ def api_read(url,headers,limit=2_000_000, *, with_headers=False):
     finally:
         conn.close()
 
+def decode_metadata_json(raw):
+    """Bounded API metadata decoder; ambiguous or error envelopes cannot pass."""
+    if not isinstance(raw, bytes) or not 0 < len(raw) <= 2_000_000:
+        raise ValueError("Invalid API response bytes")
+    def unique_pairs(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("Duplicate API metadata key")
+            result[key] = value
+        return result
+    doc = json.loads(raw, object_pairs_hook=unique_pairs)
+    if not isinstance(doc, (dict, list)) or (isinstance(doc, dict) and
+            any(key in doc for key in ("error", "errors"))):
+        raise ValueError("Invalid API response envelope")
+    return doc
+
+
 def provider_search(provider,query,env,*,read=api_read):
     """One bounded page of metadata; results never establish stream rights."""
     if provider not in PROVIDERS or query not in QUERIES:
@@ -122,7 +140,7 @@ def provider_search(provider,query,env,*,read=api_read):
     raw=read(endpoint+"?"+urlencode({param:query}),{header:prefix+token})
     if not isinstance(raw,bytes) or not 0<len(raw)<=2_000_000:
         raise ValueError("Invalid API response")
-    doc=json.loads(raw)
+    doc=decode_metadata_json(raw)
     if provider=="github":
         if doc.get("incomplete_results") is not False:
             raise ValueError("Incomplete GitHub results")
