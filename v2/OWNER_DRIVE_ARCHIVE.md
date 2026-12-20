@@ -19,9 +19,9 @@ or `DEDUP_ARCHIVE_SHA256` as appropriate. Do not derive a recovery digest from
 an untrusted copy. For each archive:
 
 ```sh
-python -m v2.owner_drive_archive backup --archive DELETED_BROKEN_ARCHIVE \
+PYTHONPATH=v2:. python -m v2.owner_drive_archive backup --archive DELETED_BROKEN_ARCHIVE \
   --file /private/source/DELETED_BROKEN_ARCHIVE.enc --receipt /private/receipts/broken.json
-python -m v2.owner_drive_archive restore --archive DELETED_BROKEN_ARCHIVE \
+PYTHONPATH=v2:. python -m v2.owner_drive_archive restore --archive DELETED_BROKEN_ARCHIVE \
   --file /private/isolated/DELETED_BROKEN_ARCHIVE.enc --receipt /private/receipts/broken.json
 ```
 
