@@ -25,7 +25,8 @@ def prepare(raw, spec, evidence, secret, previous=None):
         raise ValueError("Unverified selection")
     if any(candidates[p]["keep_position"] in approved for p in approved) or any(alternatives[p]["keep_position"] in approved for p in backups):
         raise ValueError("Survivor selected for archive")
-    doc=json.loads(decrypt(previous,secret)) if previous else {"schema":SCHEMA,"entries":{}}
+    from v2.package3_common_engine import unique_checkpoint_keys
+    doc=json.loads(decrypt(previous,secret), object_pairs_hook=unique_checkpoint_keys) if previous else {"schema":SCHEMA,"entries":{}}
     if doc.get("schema")!=SCHEMA or not isinstance(doc.get("entries"),dict):
         raise ValueError("Invalid archive")
     for e in doc["entries"].values():
@@ -77,7 +78,8 @@ def prepare(raw, spec, evidence, secret, previous=None):
     return result,parts,manifest,encrypted
 
 def dead_exclusions(encrypted, secret, *, all_records=False):
-    doc=json.loads(decrypt(encrypted,secret))
+    from v2.package3_common_engine import unique_checkpoint_keys
+    doc=json.loads(decrypt(encrypted,secret), object_pairs_hook=unique_checkpoint_keys)
     if doc.get("schema")!=SCHEMA:
         raise ValueError("Invalid archive")
     blocked=set()

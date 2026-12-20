@@ -21,6 +21,48 @@ class PackageATransactionTests(unittest.TestCase):
             return prepare_transaction(raw,spec,self.secret,archives,[candidate(u) for u in urls])
     def spec(self,raw,action,**kw):
         return dict(authority="OWNER_DIRECT_COMMAND",request="explicit fixture operation",expected_sha256=checksum(raw),action=action,**kw)
+    def test_authenticated_exclusion_rejects_ambiguous_json_entries(self):
+        from v2.clear_stream_policy import reject_encrypted_candidates
+        from v2.block2_archive_proposal import exclusion_index
+        from v2.block2_dedup_transaction import dead_exclusions
+        # Authenticated encryption does not make duplicate JSON members
+        # unambiguous. The last occurrence must not erase an exclusion.
+        for name, schema, reader in (("deleted", 1, exclusion_index),
+                                     ("dedup", SCHEMA, dead_exclusions)):
+            protected = json.dumps(schema)
+            for payload in (
+                '{"schema":'+protected+',"entries":{"old":{}},"entries":{}}',
+                '{"schema":'+protected+',"entries":{"old":{"url_sha256":"a","url_sha256":"b"}}}',
+            ):
+                with self.subTest(name=name, payload=payload):
+                    blob = encrypt(payload.encode(), self.secret)
+                    for all_records in (False, True):
+                        with self.assertRaisesRegex(ValueError, "Duplicate"):
+                            reader(blob, self.secret, all_records=all_records)
+                    archives = dict(self.archives)
+                    archives[name] = blob
+                    with self.assertRaisesRegex(ValueError, "Duplicate"):
+                        authenticated_blocks(archives["deleted"], archives["dedup"], self.secret)
+                    if name == "deleted":
+                        with self.assertRaisesRegex(ValueError, "Duplicate"):
+                            reject_encrypted_candidates([], blob, self.secret)
+
+    def test_locked_quarantine_aliases_preserve_all_original_hashes(self):
+        from package_a_transaction import mandatory_category_blocks
+        from v2.shared_url_identity import url_hashes
+        hashes = [f"{i:064x}" for i in range(685)]
+        raw = json.dumps({"retry_queue":[{"url_sha256":h} for h in hashes]}).encode()
+        url = "https://EXAMPLE.invalid:443/locked?part=1#legacy"
+        urls = [url] + [f"https://example.invalid/hold/{i}" for i in range(47)]
+        quarantine = json.dumps({"entries":[{"url":u} for u in urls]})
+        with patch("v2.full_autonomous_pipeline.HISTORICAL_MANIFEST_SHA256", checksum(raw)), \
+             patch.object(Path, "read_text", return_value=quarantine):
+            blocked = mandatory_category_blocks(raw)
+        self.assertTrue(set(hashes) <= blocked)
+        self.assertTrue({checksum(u.encode()) for u in urls} <= blocked)
+        self.assertTrue(url_hashes("https://example.invalid/locked?part=1") <= blocked)
+        self.assertFalse(url_hashes("https://example.invalid/locked?part=2") & blocked)
+
     def test_physical_admission_and_archive_exclusion(self):
         raw,_,_,archives=self.owner(self.raw,self.spec(self.raw,"delete",positions=[1],reason="OWNER_DELETED"),self.archives)
         blocked=candidate("https://example.invalid/1")

@@ -31,7 +31,13 @@ def mandatory_category_blocks(locked_inventory):
     quarantine = json.loads((Path(__file__).resolve().parent / "archives/test001_quarantined_48.json").read_text())["entries"]
     if len(quarantine) != 48 or any(not isinstance(row.get("url"), str) or not row["url"] for row in quarantine):
         raise ValueError("Incomplete quarantine")
-    return set(hashes) | {checksum(row["url"].encode()) for row in quarantine}
+    # Keep the exact legacy hashes and add normalized aliases wherever the
+    # archived URL itself is available. The 685 hash-only records stay intact.
+    from v2.shared_url_identity import url_hashes
+    blocked = set(hashes) | {checksum(row["url"].encode()) for row in quarantine}
+    for row in quarantine:
+        blocked.update(url_hashes(row["url"]))
+    return blocked
 
 
 MANUAL_ACTIONS = frozenset(("move","copy","reorder","recount","archive","add","edit",

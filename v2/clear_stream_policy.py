@@ -55,7 +55,8 @@ def reject_encrypted_candidates(rows, ledger, secret):
     from v2.secure_archive import encrypt,decrypt
     if not ledger or not secret:
         raise ValueError("Authenticated DELETED_BROKEN_ARCHIVE required")
-    doc=json.loads(decrypt(ledger,secret))
+    from v2.package3_common_engine import unique_checkpoint_keys
+    doc=json.loads(decrypt(ledger,secret), object_pairs_hook=unique_checkpoint_keys)
     if doc.get("schema")!=1 or not isinstance(doc.get("entries"),dict):
         raise ValueError("Invalid archive")
     blocked=doc.setdefault("stream_policy_blocks",{})
