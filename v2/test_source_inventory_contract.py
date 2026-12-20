@@ -171,6 +171,18 @@ class PagesSetupContract(unittest.TestCase):
             self.assertEqual(self.pages.check("cloudflare-pages", lambda _: ("text/html", body))["status"], "UNEXPECTED_PAGE")
         self.assertEqual(self.pages.check("cloudflare-pages", lambda _: ("text/html", b"x" * (self.pages.MAX_PAGE_BYTES + 1)))["status"], "SIZE_LIMIT")
 
+    def test_malformed_or_template_head_cannot_confirm_deployment(self):
+        title=b"<title>Cloudflare Pages | Form Demo</title>"
+        for body in (b"<head>"+title, b"<head><template>"+title+b"</template></head>",
+                     b"<head>"+title+b"</head><head></head>",
+                     b"<body><head>"+title+b"</head></body>"):
+            self.assertEqual(self.pages.check("cloudflare-pages",lambda _: ("text/html",body))["status"],
+                             "UNEXPECTED_PAGE")
+        from v2.shared_url_safe_probe import SafeFetchError
+        def fail(_):
+            raise SafeFetchError("DNS_UNVERIFIED")
+        self.assertEqual(self.pages.check("cloudflare-pages",fail)["status"],"READ_OR_DECODE_ERROR")
+
     def test_rejects_receipt_bound_to_other_deployment(self):
         from v2.source_platform_inventory import verified_pages, read, PAGES_RECEIPT
         receipt = read(PAGES_RECEIPT)

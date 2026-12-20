@@ -3,6 +3,9 @@ import argparse
 import concurrent.futures
 import datetime as dt
 import json
+import hashlib
+from http.client import HTTPException
+from v2.shared_url_safe_probe import SafeFetchError
 import urllib.error
 from html.parser import HTMLParser
 from urllib.parse import urlsplit
@@ -25,20 +28,46 @@ class HeadTitle(HTMLParser):
         self.in_head = False
         self.title_parts = None
         self.titles = []
+        self.head_count = 0
+        self.invalid = False
+        self.closed_head = False
+        self.in_body = False
+        self.template_depth = 0
 
     def handle_starttag(self, tag, attrs):
+        if tag == "template":
+            self.template_depth += 1
+        if self.template_depth:
+            return
+        if tag == "body":
+            self.in_body = True
         if tag == "head":
+            self.head_count += 1
+            if self.in_body or self.in_head or self.closed_head:
+                self.invalid = True
             self.in_head = True
         elif tag == "title" and self.in_head:
+            if self.title_parts is not None:
+                self.invalid = True
             self.title_parts = []
+        elif self.title_parts is not None:
+            self.invalid = True
 
     def handle_data(self, data):
-        if self.title_parts is not None:
+        if self.title_parts is not None and not self.template_depth:
             self.title_parts.append(data)
 
     def handle_endtag(self, tag):
+        if tag == "template" and self.template_depth:
+            self.template_depth -= 1
+            return
+        if self.template_depth:
+            return
         if tag == "head":
+            if not self.in_head or self.title_parts is not None:
+                self.invalid = True
             self.in_head = False
+            self.closed_head = True
             self.title_parts = None
         elif tag == "title" and self.title_parts is not None:
             self.titles.append(" ".join("".join(self.title_parts).split()))
@@ -58,6 +87,8 @@ def check(provider, read=read_page):
     row = {"provider": provider, "host": parts.hostname, "endpoint": endpoint}
     try:
         kind, body = read(endpoint)
+        if not isinstance(body, bytes) or not body:
+            return dict(row, status="UNEXPECTED_PAGE")
         if len(body) > MAX_PAGE_BYTES:
             return dict(row, status="SIZE_LIMIT")
         if kind != "text/html":
@@ -65,19 +96,24 @@ def check(provider, read=read_page):
         parser = HeadTitle()
         parser.feed(body.decode("utf-8-sig"))
         parser.close()
-        if parser.titles != [expected]:
+        if (parser.invalid or parser.head_count != 1 or not parser.closed_head
+                or parser.template_depth or parser.titles != [expected]):
             return dict(row, status="UNEXPECTED_PAGE")
-        return dict(row, status="PAGES_DEPLOYMENT_OK", title=expected)
+        return dict(row, status="PAGES_DEPLOYMENT_OK", title=expected,
+                    body_sha256=hashlib.sha256(body).hexdigest())
     except urllib.error.HTTPError as error:
         error.close()
         return dict(row, status=f"HTTP_{error.code}")
-    except (OSError, ValueError):
+    except (OSError, ValueError, TypeError, HTTPException, SafeFetchError):
         return dict(row, status="READ_OR_DECODE_ERROR")
 
 
-def observe(providers):
+def observe(providers, *, read=read_page):
+    selected = tuple(providers)
+    if not selected or len(set(selected)) != len(selected) or any(provider not in FIXTURES for provider in selected):
+        raise ValueError("Invalid Pages deployment selection")
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
-        results = list(pool.map(check, providers))
+        results = list(pool.map(lambda provider: check(provider, read), selected))
     return {"schema": 1, "checked_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
             "scope": "NON_TV_PAGES_DEPLOYMENT_ONLY", "results": results, "channel_search_ran": False,
             "stream_requested": False, "search_adapter_acceptance_complete": False}
