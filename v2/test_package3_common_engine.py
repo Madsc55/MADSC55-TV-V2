@@ -204,6 +204,54 @@ class CommonEngineTests(unittest.TestCase):
         self.assertFalse(result["publication_allowed"])
         self.assertFalse(result["scheduler_enabled"])
 
+    def test_mixed_provider_review_reports_every_registry_route_without_using_metadata_as_channels(self):
+        from v2.package3_common_engine import review_all_sources
+        from v2.package2_connectors import registry
+        from v2.test_package2_provider_routing import ENV, STATE
+        from urllib.parse import urlsplit
+        from unittest.mock import Mock
+        sources=[dict(id="a",connector="github-pages",scope="TR",url="https://fixture.github.io/a.m3u"),
+                 dict(id="b",connector="github-raw",scope="TR",url="https://raw.githubusercontent.com/example/b/main/list.m3u")]
+        requests={p:dict(target="TR M3U8",complete_pages=False) for p in ("github","codeberg","searxng","youtube")}
+        requests["gist"]=dict(target="abc",complete_pages=False)
+        env=dict(ENV,GITHUB_READ_API_TOKEN="fixture",CODEBERG_READ_API_TOKEN="fixture",YOUTUBE_DATA_API_KEY="fixture")
+        def metadata(url,headers):
+            host=urlsplit(url).hostname
+            if host=="codeberg.org":
+                raise HTTPError(url,429,"limited",{"Retry-After":"60"},None)
+            if "/gists/" in url:
+                return b'{"id":"abc","public":true,"files":{"a":{}}}'
+            if host=="api.github.com":
+                return b'{"incomplete_results":false,"items":[{"private":false,"archived":false,"disabled":false,"url":"https://not-a-catalogue.invalid/live.m3u8"}]}'
+            if host=="www.googleapis.com":
+                return b'{"items":[]}'
+            self.fail("Unexpected provider request")
+        cooldowns={}
+        result=review_all_sources(sources,RAW,env,STATE,metadata_requests=requests,metadata_reader=metadata,
+            cooldowns=cooldowns,catalogue_reader=lambda *a:TEXT.encode(),clock=lambda:100,
+            deleted=self.deleted,dedup=self.dedup,secret=SECRET,checkpoint=self.path,
+            decisions={},backup_raw=TEXT.replace("/live","/backup").encode(),sleep=lambda _:None)
+        inventory=result["provider_inventory"]
+        self.assertEqual(set(inventory),set(registry()))
+        self.assertEqual(inventory["github"]["metadata_observation"]["row_count"],1)
+        self.assertEqual(inventory["codeberg"]["metadata_observation"]["status"],"RATE_LIMITED")
+        self.assertEqual(cooldowns["codeberg"],160)
+        self.assertEqual(inventory["searxng"]["metadata_observation"]["status"],"METADATA_UNVERIFIED")
+        self.assertEqual(inventory["gist"]["metadata_observation"]["status"],"PUBLIC_IDENTITY_ONLY")
+        self.assertEqual(inventory["youtube"]["metadata_observation"]["status"],"METADATA_PAGE_ONLY")
+        self.assertEqual(inventory["pagure"]["mode"],"RETIRED")
+        self.assertTrue(inventory["github-pages"]["configured_catalogues_observed"])
+        self.assertEqual([r["url"] for r in result["candidates"]],["https://example.invalid/live"])
+        self.assertTrue(all(not r["full_provider_acceptance"] for r in inventory.values()))
+        self.assertFalse(result["publication_allowed"])
+        self.assertFalse(result["scheduler_enabled"])
+        forbidden=Mock()
+        requests["github"]["target"]="IPTV"
+        with self.assertRaises(ValueError):
+            review_all_sources(sources,RAW,env,STATE,metadata_requests=requests,metadata_reader=forbidden,
+                               catalogue_reader=forbidden,cooldowns={},clock=lambda:100)
+        forbidden.assert_not_called()
+
     def test_common_metadata_routes_all_held_before_io(self):
         from v2.package3_common_engine import reviewed_metadata
         from v2.package2_connectors import registry
