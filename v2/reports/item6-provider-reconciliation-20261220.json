@@ -1,0 +1,54 @@
+{
+  "scope": "HISTORICAL_ITEM6_PROVIDER_RECONCILIATION",
+  "references": [
+    "v2/reports/seven-provider-fixed-endpoints-20261211.json",
+    "v2/reports/non-tv-provider-public-pages-20261207.json",
+    "v2/reports/non-tv-provider-connection-evidence-20261207.json",
+    "v2/reports/non-tv-repository-source-checks-20261207.json",
+    "v2/reports/non-tv-launchpad-identity-20261207.json",
+    "v2/reports/non-tv-package1-metadata-20261207.json"
+  ],
+  "providers": [
+    {
+      "provider": "hugging-face",
+      "historical_status": "METADATA_IDENTITY_OK",
+      "scope": "fixed public model only"
+    },
+    {
+      "provider": "gitflic",
+      "historical_status": "SETUP_FIXTURE_OK",
+      "scope": "public homepage only"
+    },
+    {
+      "provider": "gitverse",
+      "historical_status": "SETUP_FIXTURE_OK",
+      "scope": "public documentation only"
+    },
+    {
+      "provider": "framagit",
+      "historical_status": "FIXED_PROJECT_IDENTITY_OK",
+      "scope": "fixed public project only"
+    },
+    {
+      "provider": "gitgud",
+      "historical_status": "SETUP_FIXTURE_OK",
+      "scope": "public product page only"
+    },
+    {
+      "provider": "launchpad",
+      "historical_status": "METADATA_IDENTITY_OK",
+      "scope": "fixed public distribution only"
+    },
+    {
+      "provider": "pagure",
+      "historical_status": "HTTP_BLOCKED",
+      "http_status": 404,
+      "current_registry_mode": "retired",
+      "archive_reference": "https://docs.pagure.org/"
+    }
+  ],
+  "fresh_checks_performed": false,
+  "configured_api_access_verified": false,
+  "channel_search_ran": false,
+  "full_provider_acceptance": false
+}

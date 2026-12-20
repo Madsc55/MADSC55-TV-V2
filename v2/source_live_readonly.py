@@ -188,10 +188,24 @@ def search_credential_statuses(raw, expected_head):
     return out
 
 
+ITEM18_SCOPES = {
+    "hugging-face": "fixed_public_model_identity",
+    "gitflic": "fixed_public_homepage_only",
+    "gitverse": "fixed_public_documentation_only",
+    "framagit": "fixed_public_project_identity",
+    "gitgud": "fixed_public_product_page_only",
+    "launchpad": "fixed_public_distribution_identity",
+}
+
+
 def provider_check(provider, *, credential_statuses=None):
     row=registry()[provider]
     if row["mode"]=="retired":
-        return {"provider":provider,"item":row["item"],"status":"RETIRED","scope":"none"}
+        result={"provider":provider,"item":row["item"],"status":"RETIRED","scope":"none"}
+        if provider=="pagure":
+            result.update(retired_reference="https://docs.pagure.org/",
+                          configured_api_access_verified=False, channel_search_verified=False)
+        return result
     from v2.source_paste_setup import ROUTES as PASTE_ROUTES, public_paste_setup
     if provider in PASTE_ROUTES:
         evidence=public_paste_setup(provider, checker=check_provider)
@@ -211,6 +225,7 @@ def provider_check(provider, *, credential_statuses=None):
     alias=RECHECK.get(provider,ALIASES.get(provider,provider))
     scope="public_metadata"
     primary_failure = None
+    item18_evidence = {}
 
     def observed_read(reader, *args, **kwargs):
         # The fixture and identity validators intentionally group transport failures.
@@ -245,6 +260,36 @@ def provider_check(provider, *, credential_statuses=None):
             scope="authenticated_neutral_query"
             validate_search_response(provider,decode_metadata_json(authenticated_read(req["endpoint"],{req["credential_header"]:token})))
             return "ACCESS_VERIFIED"
+        if provider in ITEM18_SCOPES:
+            scope=ITEM18_SCOPES[provider]
+            if provider in {"hugging-face","launchpad"}:
+                # A name in a JSON body is not sufficient: use the existing
+                # exact public model/distribution validators.
+                reader=metadata_read
+                if provider=="hugging-face" and os.environ.get("HUGGING_FACE_READ_API_TOKEN"):
+                    token=required(os.environ,"HUGGING_FACE_READ_API_TOKEN")
+                    if len(token)>4096:
+                        raise ValueError("Invalid credential")
+                    scope="authenticated_fixed_model_identity"
+                    reader=lambda endpoint: ("application/json",authenticated_read(endpoint,{"Authorization":"Bearer "+token}))
+                proof=verify(alias,read=reader)
+                if proof.get("status")=="METADATA_IDENTITY_OK":
+                    item18_evidence["identity"]=proof["metadata"]
+                return proof["status"]
+            if provider=="framagit":
+                from v2.source_setup_metadata_search import observe as observe_fixed_project
+                # Public fixed project only, not a search or authenticated API acceptance.
+                project=observe_fixed_project(("framagit-project",),reader=read_fixture)["results"][0]
+                item18_evidence["project_status"]=project["status"]
+                if project.get("sha256"):
+                    item18_evidence["project_sha256"]=project["sha256"]
+                item18_evidence["public_page_status"]=check_provider("framagit-connection")["status"]
+                if project["status"]=="FIXED_PROJECT_IDENTITY_OK":
+                    return "METADATA_IDENTITY_OK"
+                if project.get("http_status"):
+                    return "HTTP_"+str(project["http_status"])
+                return project["status"]
+            return check_provider(alias,read=metadata_read)["status"]
         if provider == "gitea":
             token = os.environ.get(AUTH[provider][0])
             if token:
@@ -297,8 +342,14 @@ def provider_check(provider, *, credential_statuses=None):
             "UNEXPECTED_METADATA": "RESPONSE_VALIDATION_FAILED",
         }.get(status)
     diagnostic, blocker = public_diagnostic_evidence(provider) if provider in PUBLIC_DIAGNOSTICS else (None, None)
-    return {"setup_disposition":setup_disposition(status,diagnostic),"primary_failure_reason":primary_failure,"diagnostic_status":diagnostic,"diagnostic_failure_reason":blocker,"provider":provider,"item":row["item"],"status":status,"scope":scope,
+    result={"setup_disposition":setup_disposition(status,diagnostic),"primary_failure_reason":primary_failure,"diagnostic_status":diagnostic,"diagnostic_failure_reason":blocker,"provider":provider,"item":row["item"],"status":status,"scope":scope,
             "credential_presence_verified":False,"distribution_rights_verified":False}
+    if provider in ITEM18_SCOPES:
+        result.update(configured_api_access_verified=False,channel_search_verified=False,
+                      item18_evidence=item18_evidence)
+        if status in {"SETUP_FIXTURE_OK","METADATA_IDENTITY_OK"} or item18_evidence.get("public_page_status")=="SETUP_FIXTURE_OK":
+            result["setup_disposition"]="PUBLIC_DIAGNOSTIC_OBSERVED_FULL_ACCESS_PENDING"
+    return result
 
 # These are existing canonical counterparts, not independent replacement sources.
 GITLAB_COUNTERPARTS = {
