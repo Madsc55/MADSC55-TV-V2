@@ -76,6 +76,14 @@
       "historical_restore_evidence_retained": true,
       "new_backup_uploaded": false
     },
+    "owner_chat_existing_live_evidence": {
+      "issue": 1428,
+      "preview_run": 50337263294,
+      "status_run": 50517285315,
+      "proposal_runs": [50340687236, 50342110380],
+      "isolated_proposal_branches_verified": true,
+      "general_current_main_publication_verified": false
+    },
     "pending": [
       "Real authorized chat OWNER workflow across command types (#1428)",
       "Live archive inputs and authenticated 28844-row decision-memory convergence",
