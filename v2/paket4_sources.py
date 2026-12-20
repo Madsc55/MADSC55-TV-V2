@@ -393,9 +393,14 @@ def official_tv(index):
                 kind = res.getheader("Content-Type","").split(";",1)[0].strip().lower()
                 if res.status != 200 or kind not in ("text/html","application/xhtml+xml") or res.getheader("Content-Encoding","identity").lower() != "identity":
                     raise ValueError("API_HTTP_" + str(res.status) if res.status != 200 else "PUBLISHER_HTML_UNAVAILABLE")
+                length = res.getheader("Content-Length")
+                if length is not None and (not length.isdecimal() or len(length) > 10 or int(length) > 2_000_000):
+                    raise ValueError("PUBLISHER_LENGTH_INVALID")
                 data = res.read(2_000_001)
                 if not data or len(data) > 2_000_000:
-                    raise ValueError("Publisher HTML size")
+                    raise ValueError("PUBLISHER_BODY_LIMIT")
+                if length is not None and len(data) != int(length):
+                    raise ValueError("PUBLISHER_BODY_INCOMPLETE")
                 page = PublisherPage(current)
                 # Honor an explicitly declared, bounded HTML charset; do not
                 # guess encodings or replace invalid bytes in identity evidence.
