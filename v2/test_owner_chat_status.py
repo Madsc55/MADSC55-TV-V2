@@ -33,11 +33,15 @@ class OwnerChatStatusTests(unittest.TestCase):
         (self.parts / "manifest.json").write_text(json.dumps({
             "header_hex": self.header.hex(), "total_records": 2, "entries": entries
         }), encoding="utf-8")
-        ledger = self.root / "v2/tasks/state.json"
-        ledger.parent.mkdir(parents=True)
-        ledger.write_text(json.dumps({
+        self.ledger = self.root / "v2/tasks/state.json"
+        self.ledger.parent.mkdir(parents=True)
+        self.ledger.write_text(json.dumps({
             "current_main_playlist": {"records": 999, "parts": 99},
             chat.STATUS_LEDGER: {"tasks": [{"status": "pending"}]},
+            chat.CURRENT_STATUS_LEDGER: {"work_item_count": 3, "items": [
+                {"id": 1, "status": "pending"}, {"id": 2, "status": "locked"},
+                {"id": 3, "status": "cancelled"},
+            ]},
         }), encoding="utf-8")
         self.event = {
             "action": "created", "repository": {"full_name": chat.REPO},
@@ -51,11 +55,23 @@ class OwnerChatStatusTests(unittest.TestCase):
             result = chat.handle(self.event)
         self.assertEqual(result["tasks_by_status"], {"pending": 1})
         self.assertEqual(result["task_ledger"], chat.STATUS_LEDGER)
+        self.assertEqual(result["current_plan"], {
+            "task_ledger": chat.CURRENT_STATUS_LEDGER, "recorded_items": 3,
+            "recorded_status_counts": {"pending": 1, "locked": 1, "cancelled": 1},
+            "production_acceptance_inferred": False,
+        })
         self.assertEqual(result["playlist"], {
             "sha256": checksum(self.playlist), "records": 2, "parts": 2,
             "category_records": {"YEDEKLER": 1, "ANA ARŞİV": 1}, "device_verified": False,
         })
         self.assertEqual(self.playlist_path.read_bytes(), self.playlist)
+
+    def test_duplicate_current_task_id_rejected(self):
+        state = json.loads(self.ledger.read_text(encoding="utf-8"))
+        state[chat.CURRENT_STATUS_LEDGER]["items"][2]["id"] = 2
+        self.ledger.write_text(json.dumps(state), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Invalid current OWNER task ledger"):
+            chat.owner_status(self.root)
 
     def test_mismatching_canonical_playlist_rejected(self):
         self.playlist_path.write_bytes(self.playlist.replace(b"SAMPLE", b"ALTERED"))
