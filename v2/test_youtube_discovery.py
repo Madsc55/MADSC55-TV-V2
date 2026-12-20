@@ -58,6 +58,24 @@ class WorldwideYouTubeDiscoveryTests(unittest.TestCase):
                          SimpleNamespace(returncode=0, stdout="[]", stderr="")),
                          ("UNVERIFIED", "INVALID_METADATA"))
 
+    def test_invalid_or_mismatched_video_identity_fails_closed(self):
+        def never_run(*args, **kwargs):
+            self.fail("Invalid identity must not reach network runner")
+        for item in ({"url": "https://evil.example/watch?v=abcdefghijk"},
+                     {"url": "https://www.youtube.com/watch?v=abcdefghijk&other=1"},
+                     {"url": "https://www.youtube.com/watch?v=abcdefghijk", "video_id": "ABCDEFGHIJK"}):
+            self.assertEqual(verify_detailed(item, runner=never_run),
+                             ("UNVERIFIED", "INVALID_VIDEO_IDENTITY"))
+        item = {"url": "https://www.youtube.com/watch?v=abcdefghijk"}
+        for meta, reason in (
+            ({"id": "ABCDEFGHIJK", "is_live": True}, "VIDEO_IDENTITY_MISMATCH"),
+            ({"is_live": True, "live_status": "was_live"}, "CONFLICTING_LIVE_METADATA"),
+            ({"is_live": False, "live_status": "is_live"}, "CONFLICTING_LIVE_METADATA"),
+        ):
+            self.assertEqual(verify_detailed(item, runner=lambda *a, **kw:
+                             SimpleNamespace(returncode=0, stdout=json.dumps(meta), stderr="")),
+                             ("UNVERIFIED", reason))
+
     def test_search_results_carry_region_tag(self):
         payload = {"entries": [{"id": "abcdefghijk", "title": "Live News",
                                 "channel": "World News"}]}

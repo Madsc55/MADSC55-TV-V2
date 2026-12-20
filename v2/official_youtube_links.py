@@ -7,6 +7,8 @@ import concurrent.futures
 import datetime as dt
 from html.parser import HTMLParser
 import json
+import hashlib
+import http.client
 import re
 import urllib.error
 import urllib.request
@@ -72,8 +74,20 @@ def read_page(page):
         "User-Agent": "MADSC55-TV-V2 metadata source audit", "Accept": "text/html, application/xhtml+xml",
     })
     with urllib.request.build_opener(NoRedirect()).open(request, timeout=12) as response:
-        return (response.headers.get_content_type(), response.headers.get_content_charset() or "utf-8",
-                response.read(MAX_BYTES + 1))
+        if response.status != 200:
+            raise ValueError("UNEXPECTED_HTTP_STATUS")
+        if response.headers.get("Content-Encoding", "identity").lower() != "identity":
+            raise ValueError("UNSUPPORTED_CONTENT_ENCODING")
+        length = response.headers.get("Content-Length")
+        if length is not None and (not length.isascii() or not length.isdecimal()
+                                   or len(length) > 10 or int(length) > MAX_BYTES):
+            raise ValueError("INVALID_CONTENT_LENGTH")
+        body = response.read(MAX_BYTES + 1)
+        if not body or len(body) > MAX_BYTES:
+            raise ValueError("EMPTY_OR_OVERSIZED_BODY")
+        if length is not None and len(body) != int(length):
+            raise ValueError("INCOMPLETE_BODY")
+        return (response.headers.get_content_type(), response.headers.get_content_charset() or "utf-8", body)
 
 
 def inspect(row, read=read_page):
@@ -87,14 +101,17 @@ def inspect(row, read=read_page):
             return dict(result, status="NOT_HTML")
         if len(body) > MAX_BYTES:
             return dict(result, status="SIZE_LIMIT")
+        if not body:
+            return dict(result, status="EMPTY_BODY")
         parser = ChannelLinks()
         parser.feed(body.decode(charset))
-        return dict(result, status=("PUBLISHER_LINK_CONFIRMED" if channel_url(expected) in parser.links
+        parser.close()
+        return dict(result, body_sha256=hashlib.sha256(body).hexdigest(), status=("PUBLISHER_LINK_CONFIRMED" if channel_url(expected) in parser.links
                                     else "EXPECTED_LINK_NOT_FOUND"))
     except urllib.error.HTTPError as error:
         error.close()
         return dict(result, status=f"HTTP_{error.code}")
-    except (OSError, UnicodeError, LookupError):
+    except (OSError, UnicodeError, LookupError, http.client.HTTPException, ValueError):
         return dict(result, status="READ_ERROR")
 
 

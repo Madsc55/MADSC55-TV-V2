@@ -7,6 +7,7 @@ import concurrent.futures
 import datetime
 import json
 import pathlib
+import re
 import shutil
 import subprocess
 
@@ -99,6 +100,10 @@ def verify_detailed(item, runner=None):
     A search result title saying "LIVE" is not proof of a live broadcast.
     """
     runner = subprocess.run if runner is None else runner
+    url = item.get("url") if isinstance(item, dict) else None
+    match = re.fullmatch(r"https://www\.youtube\.com/watch\?v=([A-Za-z0-9_-]{11})", url or "") if isinstance(url, str) else None
+    if not match or ("video_id" in item and item["video_id"] != match[1]):
+        return "UNVERIFIED", "INVALID_VIDEO_IDENTITY"
     try:
         p = runner(["yt-dlp", "--skip-download", "--dump-single-json", "--no-warnings",
                     "--socket-timeout", "8", item["url"]],
@@ -118,10 +123,16 @@ def verify_detailed(item, runner=None):
         meta = json.loads(p.stdout)
         if not isinstance(meta, dict):
             return "UNVERIFIED", "INVALID_METADATA"
-        if meta.get("is_live") is True or meta.get("live_status") == "is_live":
+        if meta.get("id") is not None and meta["id"] != match[1]:
+            return "UNVERIFIED", "VIDEO_IDENTITY_MISMATCH"
+        live_status = meta.get("live_status")
+        boolean_live = meta.get("is_live")
+        known_not_live = live_status in ("not_live", "was_live", "post_live", "upcoming")
+        if (boolean_live is True and known_not_live) or (boolean_live is False and live_status == "is_live"):
+            return "UNVERIFIED", "CONFLICTING_LIVE_METADATA"
+        if boolean_live is True or live_status == "is_live":
             return "LIVE_METADATA_VERIFIED", None
-        if (meta.get("is_live") is False
-                or meta.get("live_status") in ("not_live", "was_live", "post_live", "upcoming")):
+        if boolean_live is False or known_not_live:
             return "NOT_CURRENTLY_LIVE", None
         return "UNVERIFIED", "LIVE_STATUS_MISSING"
     except subprocess.TimeoutExpired:
@@ -169,7 +180,9 @@ def main():
               "videos_checked": len(results),
               "verification_counts": verification_counts,
               "verification_failure_categories": failure_categories,
-              "metadata_verification_complete": verification_counts.get("UNVERIFIED", 0) == 0,
+              "metadata_verification_complete": bool(results) and not errors and verification_counts.get("UNVERIFIED", 0) == 0,
+              "publisher_identity_verified": False, "redistribution_authorization_verified": False,
+              "device_playback_tested": False,
               "verified_live_pages": [x for x in results if x["status"] == "LIVE_METADATA_VERIFIED"]}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
