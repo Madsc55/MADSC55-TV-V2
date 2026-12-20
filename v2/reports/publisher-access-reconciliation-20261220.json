@@ -1,0 +1,246 @@
+{
+  "schema": 1,
+  "scope": "HISTORICAL_PUBLISHER_ACCESS_RECONCILIATION_ONLY",
+  "reconciled_on": "2026-12-20",
+  "prior_report_sha256": "4c1654b0cd87beee232aacea1061227dc17e9db05b031d5b14f71540895e3844",
+  "followup_report_sha256": "a8efaf99b8c151e1d1ec23e9763641551c00b766ea242d69d070c575230db17a",
+  "historical_snapshot_exact_match": false,
+  "checked_page_records": 193,
+  "reachable_page_records": 162,
+  "unresolved_page_records": 31,
+  "unresolved_hosts": 30,
+  "counts": {
+    "PUBLISHER_HTML_REACHABLE": 162,
+    "PUBLISHER_CROSS_HOST_REDIRECT": 6,
+    "HTTP_521": 1,
+    "HTTP_503": 7,
+    "DNS_UNVERIFIED": 6,
+    "HTTP_403": 5,
+    "UNSAFE_PUBLISHER_REDIRECT": 2,
+    "HTTP_404": 3,
+    "PUBLISHER_TRANSPORT_FAILED": 1
+  },
+  "pending": [
+    {
+      "host": "alzahra.tv",
+      "page_sha256": "1710d86bb4cbd18b0a22ea0cbab225de54d1b7e1f850e09157f1e88b9d152f62",
+      "initial_status": "HTTP_301",
+      "latest_status": "PUBLISHER_CROSS_HOST_REDIRECT",
+      "receipt": "followup"
+    },
+    {
+      "host": "flashhabertv.com",
+      "page_sha256": "53e869a9291cf38d3be3a9d76188de71e783d7037cd29c2724b4a5fe6bfe93bd",
+      "initial_status": "HTTP_521",
+      "latest_status": "HTTP_521",
+      "receipt": "followup"
+    },
+    {
+      "host": "kanal34.tv",
+      "page_sha256": "869c4036ad26d9a8e75c311a9b6dfcc55f51167bc77e211d9cb811c833ee3a95",
+      "initial_status": "HTTP_503",
+      "latest_status": "HTTP_503",
+      "receipt": "followup"
+    },
+    {
+      "host": "makon.tv",
+      "page_sha256": "9766ae12b0877c057e5e039353f8ad6c3684bf82255fe14893c4b9fa4f733b41",
+      "initial_status": "HTTP_302",
+      "latest_status": "DNS_UNVERIFIED",
+      "receipt": "followup"
+    },
+    {
+      "host": "oshpirim.kg",
+      "page_sha256": "e8b07bdb906e5e2940f314c64cb0bdd9ae75b0ea2e6136e294cb6d9b8e9e1374",
+      "initial_status": "HTTP_403",
+      "latest_status": "HTTP_403",
+      "receipt": "historical_recheck"
+    },
+    {
+      "host": "pyramida.kg",
+      "page_sha256": "2f245e8ab069da16153c90f4206e59cfced583dc3df26682318a72edbbe7f5d5",
+      "initial_status": "TARGET_REJECTED",
+      "latest_status": "DNS_UNVERIFIED",
+      "receipt": "followup"
+    },
+    {
+      "host": "showplus.az",
+      "page_sha256": "ddd00a469b286657086dd88f3e383a4b07e46acc7716d6e4b0f36919adce7cf5",
+      "initial_status": "TARGET_REJECTED",
+      "latest_status": "DNS_UNVERIFIED",
+      "receipt": "followup"
+    },
+    {
+      "host": "spacetv.az",
+      "page_sha256": "04968cd9242eff84cfe23422877728843d902a4d8ef6f35a73b469bb0e7efeea",
+      "initial_status": "TARGET_REJECTED",
+      "latest_status": "DNS_UNVERIFIED",
+      "receipt": "followup"
+    },
+    {
+      "host": "taraqqiyot.tv",
+      "page_sha256": "3a7ff16e63f2f0a3c8f0421f71fce31336185cb3da232a04f515325d34db2387",
+      "initial_status": "TARGET_REJECTED",
+      "latest_status": "DNS_UNVERIFIED",
+      "receipt": "followup"
+    },
+    {
+      "host": "tivi6.com.tr",
+      "page_sha256": "9094e7299cffec24c42055592a62b6db28f6da8c4df7c8fa26eaf6023fd10939",
+      "initial_status": "HTTP_503",
+      "latest_status": "HTTP_503",
+      "receipt": "followup"
+    },
+    {
+      "host": "tv.sia.az",
+      "page_sha256": "ffe2c124f0ee8a34d968f32e8e7ab74a2222e6b39f657dce87fb45961c2eb58e",
+      "initial_status": "HTTP_301",
+      "latest_status": "PUBLISHER_CROSS_HOST_REDIRECT",
+      "receipt": "followup"
+    },
+    {
+      "host": "viasathd.com.tr",
+      "page_sha256": "36b72f760ce0131e670c4aeca24920884567ec00d86e97e3006fb921742ab79f",
+      "initial_status": "HTTP_503",
+      "latest_status": "HTTP_503",
+      "receipt": "followup"
+    },
+    {
+      "host": "denizpostasi.com",
+      "page_sha256": "e0d9749df1cf8ce417a6ad14b6524b194065d1db49a4cd01b25bcf0c8c2f0df3",
+      "initial_status": "HTTP_301",
+      "latest_status": "PUBLISHER_CROSS_HOST_REDIRECT",
+      "receipt": "followup"
+    },
+    {
+      "host": "dsmart.com.tr",
+      "page_sha256": "b2eb6b872875a4a98602e08e4c4d050c392f294c953fa7a21ac9184c5dfee007",
+      "initial_status": "HTTP_403",
+      "latest_status": "HTTP_403",
+      "receipt": "historical_recheck"
+    },
+    {
+      "host": "fxturkiye.com.tr",
+      "page_sha256": "6ccb976e39e2cd23b0ce8925dbe1eefb9e4c138192f0e7cb15fd1b69dbd87420",
+      "initial_status": "HTTP_503",
+      "latest_status": "HTTP_503",
+      "receipt": "followup"
+    },
+    {
+      "host": "haberglobal.com.tr",
+      "page_sha256": "54310672641d713724c78708f0e772b2700d73309a7967af764221598a88dbd9",
+      "initial_status": "HTTP_301",
+      "latest_status": "PUBLISHER_CROSS_HOST_REDIRECT",
+      "receipt": "followup"
+    },
+    {
+      "host": "kentturktv.com",
+      "page_sha256": "1396b4a545b05e6acf811ef838688f8980866fff619eecb7fcff2353c53d28a5",
+      "initial_status": "HTTP_302",
+      "latest_status": "UNSAFE_PUBLISHER_REDIRECT",
+      "receipt": "followup"
+    },
+    {
+      "host": "konyaolaytv.com",
+      "page_sha256": "dc2fc5144a36b9bbe20bad4dce14bbe87d9b904a51e12043e3c65dcc1ab2dd38",
+      "initial_status": "HTTP_302",
+      "latest_status": "UNSAFE_PUBLISHER_REDIRECT",
+      "receipt": "followup"
+    },
+    {
+      "host": "ktk.kz",
+      "page_sha256": "afd88788e054e3e1731de6a397cc254304eda3fb778dff29e5d545f02b44913a",
+      "initial_status": "HTTP_503",
+      "latest_status": "HTTP_503",
+      "receipt": "followup"
+    },
+    {
+      "host": "mekameleen.tv",
+      "page_sha256": "9d210c3b0830ed84bd32a5356b77fe15aa16e7c3c9a087429218a85e04df819a",
+      "initial_status": "TARGET_REJECTED",
+      "latest_status": "DNS_UNVERIFIED",
+      "receipt": "followup"
+    },
+    {
+      "host": "powerapp.com.tr",
+      "page_sha256": "fe735a47d63dc9fcfd94cd113310696510bdfd8d9d2aa97b1f0e21315c93cdb2",
+      "initial_status": "HTTP_302",
+      "latest_status": "HTTP_404",
+      "receipt": "historical_recheck"
+    },
+    {
+      "host": "qaf.tv",
+      "page_sha256": "2b198b20c7d797f94d910978b538e68fbde8ccf3a6cafec77ae9fe095a7d1c98",
+      "initial_status": "PUBLISHER_TRANSPORT_FAILED",
+      "latest_status": "PUBLISHER_TRANSPORT_FAILED",
+      "receipt": "followup"
+    },
+    {
+      "host": "realtv.az",
+      "page_sha256": "728f95eb7cc656282de688798afc8e220aafa4ba1208e2d9c6eba4e801ea1c50",
+      "initial_status": "HTTP_403",
+      "latest_status": "HTTP_403",
+      "receipt": "historical_recheck"
+    },
+    {
+      "host": "sevimlitv.uz",
+      "page_sha256": "fbe2155d1b113a19ba1e65104ce8eabab8fecc866dddec4a447e4a533015db46",
+      "initial_status": "HTTP_503",
+      "latest_status": "HTTP_503",
+      "receipt": "followup"
+    },
+    {
+      "host": "ssport.tv",
+      "page_sha256": "13857fdc230e4a5b3103a8e4f9a70d986b8c266744b0e30386692e0ac4f6b2fd",
+      "initial_status": "HTTP_503",
+      "latest_status": "HTTP_503",
+      "receipt": "followup"
+    },
+    {
+      "host": "tgrthaber.com.tr",
+      "page_sha256": "685794800691c3271c1d948fae6153e9a5f9456397988fcd1d733b0267b791ec",
+      "initial_status": "HTTP_301",
+      "latest_status": "PUBLISHER_CROSS_HOST_REDIRECT",
+      "receipt": "followup"
+    },
+    {
+      "host": "tontv.com.tr",
+      "page_sha256": "2e001db5e9cc15cae22900332591d4a850aa6407e6ee60b425570c1ddb7887c1",
+      "initial_status": "HTTP_403",
+      "latest_status": "HTTP_403",
+      "receipt": "historical_recheck"
+    },
+    {
+      "host": "trtspor.com.tr",
+      "page_sha256": "72acc9263ddc7077b21db25964a841fd7efaec9aa2c61d738a0a53240827dce1",
+      "initial_status": "HTTP_403",
+      "latest_status": "HTTP_403",
+      "receipt": "historical_recheck"
+    },
+    {
+      "host": "ulketv.com.tr",
+      "page_sha256": "adaabca9a2a74f5f79a80b2c6c31cbf5e949a6ca8ba88ea960508e64c547ab29",
+      "initial_status": "HTTP_301",
+      "latest_status": "PUBLISHER_CROSS_HOST_REDIRECT",
+      "receipt": "followup"
+    },
+    {
+      "host": "uztv.tv",
+      "page_sha256": "a0453347b84ddc1a804b6b74882f578716955a95251d297abea5cbc45c6a3e9f",
+      "initial_status": "HTTP_404",
+      "latest_status": "HTTP_404",
+      "receipt": "historical_recheck"
+    },
+    {
+      "host": "uztv.tv",
+      "page_sha256": "15a4eed8b82d0dd23864aa248841e5ace548dfd4a876bf181a1bb2eba822a9c2",
+      "initial_status": "HTTP_404",
+      "latest_status": "HTTP_404",
+      "receipt": "historical_recheck"
+    }
+  ],
+  "channel_search_ran": false,
+  "stream_requested": false,
+  "new_network_checks": false,
+  "production_acceptance": false
+}

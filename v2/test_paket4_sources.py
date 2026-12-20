@@ -310,6 +310,22 @@ class SixSourceTests(unittest.TestCase):
                 self.assertEqual(urls, {stream} if not expected_failed else set())
 
 
+    def test_partial_publisher_body_cannot_confirm_stream(self):
+        from unittest.mock import Mock, patch
+        from v2.paket4_sources import official_tv
+        stream="https://streams.example/A.m3u8"
+        index=directory_index([{"id":"A.tr","country":"TR","name":"A","website":"https://a.example/"}],
+                              [{"channel":"A.tr","url":stream}],[])
+        res=Mock(status=200)
+        res.getheader.side_effect=lambda name,default=None: {"Content-Type":"text/html","Content-Length":"999"}.get(name,default)
+        res.read.return_value=b'<title>A</title><video src="https://streams.example/A.m3u8">'
+        with patch("v2.paket4_sources.vetted_target",return_value=("https","a.example",443,"8.8.8.8","/")), patch("v2.paket4_sources.PinnedHTTPS") as https:
+            https.return_value.getresponse.return_value=res
+            urls,receipt=official_tv(index)
+        self.assertEqual(urls,set())
+        self.assertEqual(receipt["errors"],{"PUBLISHER_BODY_INCOMPLETE":1})
+        self.assertEqual(receipt["transient_retries"],1)
+
     def test_publisher_retry_after_stops_same_host_without_blocking_others(self):
         from unittest.mock import Mock, patch
         from urllib.parse import urlsplit
@@ -326,7 +342,7 @@ class SixSourceTests(unittest.TestCase):
             parts = urlsplit(url)
             return "https", parts.hostname, 443, "8.8.8.8", parts.path
 
-        for status in (429, 503):
+        for status in (403, 429, 503):
             first = Mock(status=status)
             first.getheader.side_effect = lambda name, default=None: "300" if name == "Retry-After" else default
             other = Mock(status=200)
