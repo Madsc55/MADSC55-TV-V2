@@ -377,9 +377,9 @@ def official_tv(index):
                     if (urlsplit(next_url).hostname or "").removeprefix("www.") != (urlsplit(site).hostname or "").removeprefix("www."):
                         raise ValueError("PUBLISHER_CROSS_HOST_REDIRECT")
                     current = next_url
-                if res.status in (429, 503):
+                if res.status in (403, 429, 503):
                     delay = _retry_after_seconds(res.getheader("Retry-After"))
-                    if res.status == 429 or delay:
+                    if res.status in (403, 429) or delay is not None:
                         # Keep this publisher idle and continue with other hosts.
                         # Very long waits need only last until the end of this run.
                         wait = max(1, delay if delay is not None else 60)
@@ -432,7 +432,8 @@ def official_tv(index):
                 # Never retry forbidden hosts, TLS verification, 403 or rate limits.
                 if attempt == 0 and reason in {"TimeoutError", "ConnectionResetError",
                                               "API_HTTP_502", "API_HTTP_503", "API_HTTP_504",
-                                              "API_HTTP_521"}:
+                                              "API_HTTP_521", "DNS_UNVERIFIED",
+                                              "PUBLISHER_BODY_INCOMPLETE", "IncompleteRead"}:
                     retries += 1
                     continue
                 failed += 1
