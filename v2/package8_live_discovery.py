@@ -97,7 +97,8 @@ def run(root, env, report):
     report["source_status"] = result["status"]
     if result["status"] != "METADATA_COMPLETE":
         raise ValueError("Incomplete catalogue snapshot")
-    eligible = [r for r in result["candidates"] if independent_source_review(r,rights,evidence,now=time.time())]
+    source_audit = result["source_audit"]
+    eligible = [r for r in result["candidates"] if independent_source_review(r,rights,evidence,now=time.time(),source_audit=source_audit)]
     report["authorized_candidates"] = len(eligible)
     if not eligible:
         report["stage"] = "NO_AUTHORIZED_CANDIDATES"
@@ -129,14 +130,14 @@ def run(root, env, report):
         seen.add(identity)
         report["scopes"][group]["attempted"] += 1
         try:
-            if not independent_source_review(candidate,rights,evidence,now=time.time()):
+            if not independent_source_review(candidate,rights,evidence,now=time.time(),source_audit=source_audit):
                 continue
             if publisher_identity(dict(url=url,tvg_id=""),index).get("publisher_url_confirmed") is not True:
                 continue
             row = dict(channel,url=url,url_sha256=digest,channel_id=cat[0],
                        distribution_rights_verified=True,publisher_url_confirmed=True)
             result = review_stream(row,cat,exe,model,set(),blocked)
-            if not independent_source_review(candidate, rights, evidence, now=time.time()):
+            if not independent_source_review(candidate, rights, evidence, now=time.time(),source_audit=source_audit):
                 continue
             if result.get("status") == "STABLE_REVIEWED" and result.get("observed_channel_id") == cat[0]:
                 report["scopes"][group]["verified"].append({"name":channel["name"],"url_sha256":digest,"quality":result["quality_label"]})

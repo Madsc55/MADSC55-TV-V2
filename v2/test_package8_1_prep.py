@@ -92,22 +92,26 @@ class Package81Preparation(unittest.TestCase):
             pool(text, main, backup, None)
 
     def test_publisher_rights_are_independent_and_current(self):
-        candidate = {"url":"https://stream.example.com/live", "distribution_rights_verified":True}
+        candidate = {"url":"https://stream.example.com/live", "distribution_rights_verified":True,"name":"Fixture TV","source_ids":["fixture"]}
         key = hashlib.sha256(candidate["url"].encode()).hexdigest()
         grant = dict(url_sha256=key, publisher_page="https://publisher.example.com/tv",
                      authorization_reference="synthetic", expires_at=200, distribution_rights_verified=True)
         proof = dict(url_sha256=key, source_page="https://catalogue.example.org/list",
                      publisher_page=grant["publisher_page"], authorization_reference="synthetic",
                      checked_at=90, publisher_identity_verified=True, source_origin_verified=True,
-                     distribution_rights_verified=True)
-        self.assertTrue(independent_source_review(candidate, {key:grant}, {key:proof}, now=100))
-        self.assertFalse(independent_source_review(candidate, {}, {}, now=100))
+                     distribution_rights_verified=True,source_id="fixture",catalogue_sha256="a"*64,
+                     observed_channel_name="Fixture TV")
+        audit=[dict(source="fixture",status="PARSED_NOT_PLAYBACK_VERIFIED",
+                    source_url_sha256=hashlib.sha256(proof["source_page"].encode()).hexdigest(),
+                    catalogue_sha256="a"*64,checked_at=80)]
+        self.assertTrue(independent_source_review(candidate, {key:grant}, {key:proof}, now=100, source_audit=audit))
+        self.assertFalse(independent_source_review(candidate, {}, {}, now=100, source_audit=audit))
         for change in ({"publisher_identity_verified":False}, {"source_origin_verified":False},
                        {"distribution_rights_verified":False}, {"authorization_reference":"wrong"},
                        {"url_sha256":"0"*64}, {"checked_at":101}):
             with self.subTest(change=change):
-                self.assertFalse(independent_source_review(candidate, {key:grant}, {key:dict(proof, **change)}, now=100))
-        self.assertFalse(independent_source_review(candidate, {key:grant}, {key:proof}, now=200))
+                self.assertFalse(independent_source_review(candidate, {key:grant}, {key:dict(proof, **change)}, now=100, source_audit=audit))
+        self.assertFalse(independent_source_review(candidate, {key:grant}, {key:proof}, now=200, source_audit=audit))
 
     def test_package8_config_requires_real_grants(self):
         from v2.package8_workflow import configured_rights
