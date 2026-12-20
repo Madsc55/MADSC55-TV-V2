@@ -187,7 +187,7 @@ def local_vault_evidence(root,tmp,env):
 FIXED_SETUP_FIXTURES={
     20:("github-pages","codeberg-pages","cloudflare-pages"),
     21:("pastebin","rentry"),
-    22:("github-raw","githubusercontent-connection","jsdelivr"),
+    22:("githubusercontent-connection",),
 }
 # HEAD requests to fixed public service roots only; no response body or search.
 FIXED_SERVICE_ROOTS={
@@ -243,13 +243,21 @@ def additional_source_evidence():
                 rows[name]=check_provider(name)["status"]
             except Exception as error:
                 rows[name]=diagnostic(error)
+        if item == 22:
+            from v2.source_setup_pinned_file import observe as pinned_observe
+            receipt = pinned_observe()
+            for row in receipt["results"]:
+                rows[row["provider"]] = row
         for name,url in FIXED_SERVICE_ROOTS.get(item,{}).items():
+            if item == 22:
+                # The exact pinned file check supersedes the HEAD-only diagnostic.
+                continue
             try:
                 rows[name]=service_head(url)
             except Exception as error:
                 rows[name]={"status":"READ_ERROR","diagnostic":diagnostic(error)}
         pending=[name for name,row in registry().items() if row["item"]==item and row["mode"] in ("approved_instance_required","legacy_credentials_required")]
-        ok=any(v=="SETUP_FIXTURE_OK" or isinstance(v,dict) and v.get("status")=="HTTPS_RESPONSE" for v in rows.values())
+        ok=any(v=="SETUP_FIXTURE_OK" or isinstance(v,dict) and v.get("status") in {"HTTPS_RESPONSE","PINNED_BYTES_OK"} for v in rows.values())
         result[item]={"status":"PARTIAL" if ok else "BLOCKED","fixed_access_checks":rows,
                       "configuration_required":pending,"full_api_acceptance":False}
     return result

@@ -7,7 +7,7 @@ from urllib.error import HTTPError
 from v2.source_provider_setup import read_fixture, FIXTURES, response_matches
 from v2.source_metadata_adapters import ADAPTERS, CATALOGUE_REPOSITORIES, verify
 from v2.source_setup_metadata_search import observe as observe_metadata
-from v2.source_setup_pinned_file import observe as observe_pinned
+from v2.source_setup_pinned_file import ENDPOINTS as PINNED_ENDPOINTS, check_pinned
 from v2.source_pages_setup import FIXTURES as PAGES
 from v2.discovery_provider_requests import http_error_details,provider_rate_limited,retry_not_before
 
@@ -64,7 +64,9 @@ def setup_item(item,*,reader=read_fixture,cooldowns=None,clock=None):
         if deadline>clock():
             results.append(dict(provider=name,status="COOLDOWN_ACTIVE",retry_not_before=deadline))
             continue
-        if name in SEARCH_FIXTURES:
+        if item == 22 and name in PINNED_ENDPOINTS:
+            results.append(check_pinned(name, reader))
+        elif name in SEARCH_FIXTURES:
             results.extend(observe_metadata([name],cooldowns=cooldowns,reader=reader,clock=clock)["results"])
         elif name in ADAPTERS:
             results.append(verify(name,read=lambda endpoint:reader(endpoint,max_bytes=192000)))
