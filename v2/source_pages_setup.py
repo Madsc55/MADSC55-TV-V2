@@ -11,6 +11,7 @@ from html.parser import HTMLParser
 from urllib.parse import urlsplit
 
 from .source_provider_setup import read_fixture
+from .source_setup_failure import setup_failure_reason
 
 MAX_PAGE_BYTES = 1_000_000
 FIXTURES = {
@@ -104,8 +105,8 @@ def check(provider, read=read_page):
     except urllib.error.HTTPError as error:
         error.close()
         return dict(row, status=f"HTTP_{error.code}")
-    except (OSError, ValueError, TypeError, HTTPException, SafeFetchError):
-        return dict(row, status="READ_OR_DECODE_ERROR")
+    except (OSError, ValueError, TypeError, HTTPException, SafeFetchError) as error:
+        return dict(row, status="READ_OR_DECODE_ERROR", reason=setup_failure_reason(error))
 
 
 def observe(providers, *, read=read_page):

@@ -5,6 +5,7 @@ from http.client import HTTPException
 from urllib.error import HTTPError
 from v2.shared_url_safe_probe import SafeFetchError
 from v2.source_provider_setup import read_fixture
+from v2.source_setup_failure import setup_failure_reason
 
 ENDPOINT="https://git.sr.ht/~sircmpwn/scdoc/info/refs?service=git-upload-pack"
 LIMIT=192_000
@@ -60,5 +61,5 @@ def check_sourcehut_head(reader=read_fixture):
     except HTTPError as error:
         error.close()
         return dict(row,status="HTTP_BLOCKED",http_status=error.code)
-    except (OSError,ValueError,TypeError,HTTPException,SafeFetchError):
-        return dict(row,status="READ_OR_DECODE_ERROR")
+    except (OSError,ValueError,TypeError,HTTPException,SafeFetchError) as error:
+        return dict(row,status="READ_OR_DECODE_ERROR",reason=setup_failure_reason(error))
