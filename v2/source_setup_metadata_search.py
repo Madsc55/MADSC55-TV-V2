@@ -148,12 +148,21 @@ def observe(providers=None, *, cooldowns=None, reader=read_fixture, clock=None):
             kind, body = reader(url, max_bytes=LIMIT)
             if not body or len(body) > LIMIT or (kind != "application/json" and not kind.endswith("+json")):
                 raise ValueError("Expected bounded JSON")
-            doc = json.loads(body)
+            def unique_keys(pairs):
+                out={}
+                for key,value in pairs:
+                    if key in out:
+                        raise ValueError("Ambiguous metadata key")
+                    out[key]=value
+                return out
+            doc = json.loads(body, object_pairs_hook=unique_keys)
             throttled_payload = isinstance(doc, dict) and any(
                 _indicates_throttling(doc.get(key, "")) for key in ("error", "message")
             )
             if throttled_payload:
                 row.update(status="RATE_LIMITED", retry_not_before=retry_not_before({},now=clock()))
+            elif isinstance(doc,dict) and ("error" in doc or "errors" in doc):
+                row.update(status="RESPONSE_NOT_VERIFIED")
             elif exact_metadata(provider, doc, expected):
                 row.update(status=outcome_for(provider), sha256=hashlib.sha256(body).hexdigest())
             else:
