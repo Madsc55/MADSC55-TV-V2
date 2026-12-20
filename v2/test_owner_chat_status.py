@@ -166,4 +166,6 @@ def load_tests(loader, tests, pattern):
     """Include batch regressions in the existing explicit Offline CI test target."""
     from v2 import test_owner_batch_commands
     tests.addTests(loader.loadTestsFromModule(test_owner_batch_commands))
+    from v2 import test_owner_rename_command
+    tests.addTests(loader.loadTestsFromModule(test_owner_rename_command))
     return tests
