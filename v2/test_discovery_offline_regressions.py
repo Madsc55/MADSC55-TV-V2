@@ -28,6 +28,24 @@ def playlist(*items):
     )
 
 class DiscoveryOfflineRegression(unittest.TestCase):
+    def test_turkic_language_labels_in_known_country_only(self):
+        from v2.owner_metadata_filter import target_channel
+        for country, labels in (
+            ("AZ", ("Azerbaijani", "AZ-AZ", "azərbaycanca")),
+            ("TM", ("Turkmen", "TK-TM", "Türkmençe")),
+            ("KZ", ("Kazakh", "KK-KZ", "қазақша")),
+            ("UZ", ("Uzbek", "UZ-UZ", "o‘zbekcha")),
+            ("KG", ("Kyrgyz", "KY-KG", "кыргызча")),
+        ):
+            for language in labels:
+                with self.subTest(country=country, language=language):
+                    row = dict(name="Fixture TV", group="", tvg_id="", country=country, language=language)
+                    self.assertTrue(target_channel(row))
+                    self.assertTrue(turkish_candidate(row, "world"))
+                    self.assertFalse(turkish_candidate(dict(row, country="DE"), "world"))
+                    self.assertFalse(turkish_candidate(dict(row, country=""), "world"))
+                    self.assertFalse(turkish_candidate(dict(row, language=language+",eng"), "world"))
+
     def test_offline_snapshot_and_comparison_fail_closed(self):
         import sys
         from unittest.mock import patch
