@@ -92,13 +92,25 @@ def exact_metadata(provider, doc, expected):
         rows = forge_rows(doc)
         field = "full_name"
     elif provider == "gitee":
-        rows, field = doc, "full_name"
+        from v2.source_metadata_adapters import gitee_repository
+        if not isinstance(doc, list) or len(doc)>5 or any(not isinstance(row,dict) for row in doc):
+            raise ValueError("Invalid Gitee search response")
+        matches=[row for row in doc if row.get("full_name")==expected]
+        if len(matches)!=1:
+            return False
+        proof=gitee_repository(matches[0],expected)
+        return expected!="openharmony/docs" or proof["repository_id"]==10919030
     else:
         response = doc.get("response") if isinstance(doc, dict) else None
-        rows = response.get("docs") if isinstance(response, dict) else None
+        if not isinstance(response,dict) or "error" in response or "errors" in response:
+            raise ValueError("Invalid archive search response")
+        rows = response.get("docs")
         field = "identifier"
     if not isinstance(rows, list) or len(rows) > 20:
         raise ValueError("Unexpected search metadata envelope")
+    if provider=="internet-archive" and (len(rows)>1 or any(not isinstance(row,dict) for row in rows)
+            or ("numFound" in response and (type(response["numFound"]) is not int or response["numFound"]!=len(rows)))):
+        return False
     matches = [
         row for row in rows
         if isinstance(row, dict) and row.get(field) == expected
