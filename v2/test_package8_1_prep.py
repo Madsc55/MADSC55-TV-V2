@@ -91,6 +91,15 @@ class Package81Preparation(unittest.TestCase):
         self.assertEqual(scope(dict(country="AZ", languages=["aze"])), "8.2")
         self.assertEqual(scope(dict(country="KZ", languages=["kaz"])), "8.3")
         self.assertEqual(scope(dict(country="DE", languages=["tur"])), "8.4")
+        # A foreign-named channel may have no country metadata. Only explicit
+        # Turkish language permits worldwide review; not playback or rights.
+        self.assertEqual(scope(dict(name="World News", languages=["tur"])), "8.4")
+        self.assertEqual(scope(dict(country="", language="tr")), "8.4")
+        self.assertIsNone(scope(dict(name="World News")))
+        self.assertIsNone(scope(dict(name="World News", languages=["aze"])))
+        self.assertIsNone(scope(dict(name="World News", languages=["tur", "eng"])))
+        self.assertIsNone(scope(dict(name="World News", languages=["tur"], drm=True)))
+        self.assertIsNone(scope(dict(name="Radio", languages=["tur"])))
         self.assertIsNone(scope(dict(country="DE", languages=["deu"])))
         self.assertIsNone(scope(dict(country="TR", name="Radio")))
         self.assertIsNone(scope(dict(country="TR", drm=True)))

@@ -52,7 +52,10 @@ def scope(row):
         return "8.2"
     if country in ("KZ", "UZ", "KG"):
         return "8.3"
-    return "8.4" if country else None
+    # A country-less catalogue with explicit Turkish language is a global
+    # review candidate, not verified diaspora origin. target_channel above
+    # already rejects missing, mixed or non-Turkish language in this case.
+    return "8.4"
 
 def run(root, env, report):
     require_context(env, json.loads((root/"v2/tasks/state.json").read_text()))
