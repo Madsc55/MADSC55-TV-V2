@@ -3,12 +3,14 @@ import argparse
 import datetime as dt
 import hashlib
 import json
+import http.client
+from v2.shared_url_safe_probe import SafeFetchError
 import time
 from pathlib import Path
 from urllib.error import HTTPError
 
 from v2.discovery_provider_requests import (
-    _indicates_throttling, http_error_details, provider_rate_limited, retry_not_before,
+    _indicates_throttling, http_error_details, provider_rate_limited, retry_not_before, service_retry_not_before,
 )
 from v2.source_provider_setup import read_fixture
 
@@ -105,7 +107,8 @@ def exact_metadata(provider, doc, expected):
     return len(matches) == 1
 
 
-def observe(providers=None, *, cooldowns=None, reader=read_fixture, clock=time.time):
+def observe(providers=None, *, cooldowns=None, reader=read_fixture, clock=None):
+    clock = clock or time.time
     selected = tuple(dict.fromkeys(DEFAULT_PROVIDERS if providers is None else providers))
     if not selected or any(p not in FIXTURES for p in selected):
         raise ValueError("Unknown metadata search fixture")
@@ -138,7 +141,7 @@ def observe(providers=None, *, cooldowns=None, reader=read_fixture, clock=time.t
                 _indicates_throttling(doc.get(key, "")) for key in ("error", "message")
             )
             if throttled_payload:
-                row.update(status="RATE_LIMITED", retry_not_before=retry_not_before({}))
+                row.update(status="RATE_LIMITED", retry_not_before=retry_not_before({},now=clock()))
             elif exact_metadata(provider, doc, expected):
                 row.update(status=outcome_for(provider), sha256=hashlib.sha256(body).hexdigest())
             else:
@@ -147,10 +150,14 @@ def observe(providers=None, *, cooldowns=None, reader=read_fixture, clock=time.t
             details = http_error_details(exc)
             row["http_status"] = exc.code
             if provider_rate_limited(details):
-                row.update(status="RATE_LIMITED", retry_not_before=retry_not_before(details))
+                row.update(status="RATE_LIMITED", retry_not_before=retry_not_before(details,now=clock()))
             else:
-                row.update(status="HTTP_BLOCKED")
-        except (ValueError, OSError, TypeError):
+                deadline=service_retry_not_before(details,now=clock())
+                if deadline:
+                    row.update(status="SERVICE_COOLDOWN", retry_not_before=deadline)
+                else:
+                    row.update(status="HTTP_BLOCKED")
+        except (ValueError, OSError, TypeError, http.client.HTTPException, SafeFetchError):
             row.update(status="RESPONSE_NOT_VERIFIED")
         results.append(row)
     return dict(schema=1, scope=SCOPE, checked_at=dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
@@ -169,7 +176,7 @@ def read_cooldowns(path):
         if provider not in FIXTURES or provider in seen or row.get("endpoint") != FIXTURES[provider][1]:
             raise ValueError("Invalid cooldown receipt identity")
         seen.add(provider)
-        if row.get("status") in {"RATE_LIMITED", "COOLDOWN_ACTIVE"}:
+        if row.get("status") in {"RATE_LIMITED", "COOLDOWN_ACTIVE", "SERVICE_COOLDOWN"}:
             deadline = row.get("retry_not_before")
             if type(deadline) is not int or deadline <= 0:
                 raise ValueError("Invalid cooldown receipt deadline")

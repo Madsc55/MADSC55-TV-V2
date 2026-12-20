@@ -119,7 +119,7 @@ def verified_metadata_operations(receipt):
                 and (row["status"] != outcome_for(provider)
                      or not re.fullmatch(r"[a-f0-9]{64}", str(row.get("sha256"))))):
             raise ValueError("Successful source receipt must match its operation and digest")
-        if row["status"] in {"RATE_LIMITED", "COOLDOWN_ACTIVE"}:
+        if row["status"] in {"RATE_LIMITED", "COOLDOWN_ACTIVE", "SERVICE_COOLDOWN"}:
             deadline = row.get("retry_not_before")
             if type(deadline) is not int or deadline <= 0:
                 raise ValueError("Invalid source cooldown receipt")

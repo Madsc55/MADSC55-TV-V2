@@ -4,6 +4,8 @@ No automatic provider search, media request, playlist write or scheduler.
 Unknown provider APIs are not guessed; reviewed direct catalogue paths remain usable.
 """
 import json
+import http.client
+from v2.shared_url_safe_probe import SafeFetchError
 import re
 import time
 from urllib.parse import urlsplit, urlencode, quote, parse_qsl
@@ -11,7 +13,7 @@ from urllib.error import HTTPError
 from v2.package2_connectors import registry, allowed_source, read_catalogue, approved_catalogue_hints
 from v2.private_source_clients import provider_search, api_read, required, QUERIES, decode_metadata_json
 from v2.discover import parse_inventory
-from v2.discovery_provider_requests import http_error_details, provider_rate_limited, retry_not_before
+from v2.discovery_provider_requests import http_error_details, provider_rate_limited, retry_not_before, service_retry_not_before
 
 SEARCH = {
     "github":"github", "gitlab":"gitlab", "codeberg":"codeberg", "brave-search":"brave",
@@ -157,8 +159,11 @@ def search_metadata(provider,query,env,state,*,cooldowns,clock=time.time,read=ap
         if provider_rate_limited(details):
             cooldowns[provider]=retry_not_before(details,now=int(clock()))
             return {"status":"RATE_LIMITED","rows":[]}
+        until=service_retry_not_before(details,now=clock())
+        if until:
+            cooldowns[provider]=until
         return {"status":"HTTP_"+str(exc.code),"rows":[]}
-    except (OSError, TimeoutError):
+    except (OSError, http.client.HTTPException, SafeFetchError):
         return {"status":"TRANSPORT_INCOMPLETE","rows":[],"publication_allowed":False,"pagination_complete":False}
     # Metadata from any API is not a trusted catalogue or stream.
     return {"status":"METADATA_PAGE_ONLY","rows":rows,"channel_acceptance":False,
@@ -335,9 +340,12 @@ def paginated_metadata(provider,query,env,state,*,cooldowns,max_pages=MAX_PAGES,
                 cooldowns[provider]=retry_not_before(details,now=int(clock()))
                 status="RATE_LIMITED"
             else:
+                until=service_retry_not_before(details,now=clock())
+                if until:
+                    cooldowns[provider]=until
                 status="HTTP_"+str(exc.code)
             return {"status":status,"rows":[],"pages":pages,"pagination_complete":False}
-        except (OSError, TimeoutError):
+        except (OSError, http.client.HTTPException, SafeFetchError):
             return {"status":"TRANSPORT_INCOMPLETE","rows":[],"pages":pages,"pagination_complete":False,"publication_allowed":False}
         pages+=1
         if kind=="github":

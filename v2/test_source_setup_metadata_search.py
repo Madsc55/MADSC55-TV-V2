@@ -42,6 +42,18 @@ class SetupMetadataTests(unittest.TestCase):
             self.assertEqual(row["status"], "COOLDOWN_ACTIVE")
             self.assertEqual(calls, [])
 
+    def test_503_receipt_persists_without_blocking_next_provider(self):
+        def read(url, **kwargs):
+            if "codeberg.org" in url:
+                raise HTTPError(url,503,"maintenance",{"Retry-After":"180"},None)
+            return "application/json", b'{"ok":true,"data":[{"full_name":"gitea/helm-chart","private":false}]}'
+        report=m.observe(("codeberg","gitea"),reader=read,clock=lambda:100)
+        self.assertEqual([r["status"] for r in report["results"]],["SERVICE_COOLDOWN","FIXED_SEARCH_OK"])
+        with TemporaryDirectory() as d:
+            receipt=Path(d)/"prior.json"
+            receipt.write_text(json.dumps(report))
+            self.assertEqual(m.read_cooldowns(receipt),{"codeberg":280})
+
     def test_html_or_malformed_envelopes_do_not_count(self):
         for kind, body in (("text/html", b"<title>Log In</title>"),
                            ("application/json", b'{"ok":true,"data":null}')):

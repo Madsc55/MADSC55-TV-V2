@@ -96,6 +96,15 @@ def retry_not_before(details, *, now=None):
     return math.ceil(now) + max(30, wait if wait is not None else 60)
 
 
+def service_retry_not_before(details, *, now=None):
+    """Honor an explicit server maintenance window without treating 503 as a quota."""
+    if details.get("http_status") != 503:
+        return 0
+    now = time.time() if now is None else now
+    wait = _retry_after_seconds(details.get("retry_after"), now=now)
+    return math.ceil(now) + max(1, wait) if wait is not None else 0
+
+
 def retry_delay(exc, attempt):
     """Return a delay within the request budget, or None to end this request."""
     if not isinstance(exc, urllib.error.HTTPError):

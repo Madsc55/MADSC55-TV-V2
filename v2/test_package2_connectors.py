@@ -34,6 +34,20 @@ class PackageTwoConnectors(unittest.TestCase):
         result = inspect_configured("codeberg", "https://codeberg.org/", reader=lambda *a: self.fail("network"), cooldowns=cooldowns, clock=lambda: 101)
         self.assertEqual(result["status"], "COOLDOWN_ACTIVE")
 
+    def test_maintenance_and_safe_transport_are_provider_local(self):
+        from v2.shared_url_safe_probe import SafeFetchError
+        cooldowns={}
+        def unavailable(*args):
+            raise HTTPError("https://codeberg.org/",503,"maintenance",{"Retry-After":"180"},None)
+        report=inspect_configured("codeberg","https://codeberg.org/",reader=unavailable,cooldowns=cooldowns,clock=lambda:100)
+        self.assertEqual(report["status"],"HTTP_503")
+        self.assertEqual(cooldowns,{"codeberg":280})
+        def blocked(*args):
+            raise SafeFetchError("DNS_UNVERIFIED")
+        report=inspect_configured("github","https://github.com/",reader=blocked,cooldowns=cooldowns,clock=lambda:101)
+        self.assertEqual(report["status"],"INCOMPLETE")
+        self.assertEqual(cooldowns,{"codeberg":280})
+
     def test_pinned_catalogue_contract_and_common_config(self):
         from v2.package2_connectors import read_catalogue
         from v2.discover import validate_sources

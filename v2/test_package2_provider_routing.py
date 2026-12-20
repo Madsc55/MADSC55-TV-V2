@@ -13,6 +13,26 @@ def playlist(url):
     return ('#EXTM3U\n#EXTINF:-1 tvg-country="TR",Türk Fixture\n'+url+'\n').encode()
 
 class ProviderRoutingTests(unittest.TestCase):
+    def test_safe_transport_rejections_and_maintenance_cooldown(self):
+        from v2.package2_provider_routing import paginated_metadata
+        from v2.shared_url_safe_probe import SafeFetchError
+        from urllib.error import HTTPError
+        env=dict(ENV,GITHUB_READ_API_TOKEN="fixture")
+        for route in (search_metadata,paginated_metadata):
+            with self.subTest(route=route.__name__):
+                read=Mock(side_effect=SafeFetchError("DNS_UNVERIFIED"))
+                report=route("github","TR M3U8",env,STATE,cooldowns={},read=read)
+                self.assertEqual(report["status"],"TRANSPORT_INCOMPLETE")
+                self.assertEqual(report["rows"],[])
+                cooldown={}
+                read=Mock(side_effect=HTTPError("https://api.github.com/",503,"service",{"Retry-After":"180"},None))
+                report=route("github","TR M3U8",env,STATE,cooldowns=cooldown,clock=lambda:100,read=read)
+                self.assertEqual(report["status"],"HTTP_503")
+                self.assertEqual(cooldown["github"],280)
+                held=route("github","TR M3U8",env,STATE,cooldowns=cooldown,clock=lambda:101,read=read)
+                self.assertEqual(held["status"],"COOLDOWN_ACTIVE")
+                read.assert_called_once()
+
     def test_inventory(self):
         plan=capability_plan()
         self.assertEqual(set(plan),set(registry()))
