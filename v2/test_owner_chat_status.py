@@ -1,4 +1,5 @@
 """Exercise the read-only OWNER status entry point on an isolated checkout."""
+import hashlib
 import json
 from pathlib import Path
 import tempfile
@@ -7,6 +8,7 @@ from unittest.mock import patch
 
 import owner_chat_preview as chat
 from playlist_parts_manager import checksum
+from test_channel_command_engine import SAMPLE
 
 
 class OwnerChatStatusTests(unittest.TestCase):
@@ -72,3 +74,73 @@ class OwnerChatStatusTests(unittest.TestCase):
                 chat.handle(self.event)
         status.assert_not_called()
 
+
+
+class OwnerChatOrderedPreviewTests(unittest.TestCase):
+    def setUp(self):
+        self.blob = hashlib.sha1(b"blob " + str(len(SAMPLE)).encode() + b"\0" + SAMPLE).hexdigest()
+        self.first = {"action": "move", "source": "HABER", "target": "TÜRK ARŞİVİ",
+                      "range": {"start": 2, "end": 2}}
+        self.second = {"action": "move", "source": "TÜRK ARŞİVİ", "target": "HABER",
+                       "channels": ["News B"]}
+        self.request = {"expected_git_blob_sha": self.blob, "expected_sha256": checksum(SAMPLE),
+                        "request": "OWNER_DIRECT_COMMAND: ordered preview fixture",
+                        "commands": [self.first, self.second]}
+
+    def event(self, body):
+        return {"action": "created", "repository": {"full_name": chat.REPO},
+                "issue": {"number": chat.ISSUE}, "sender": {"login": "Madsc55"},
+                "comment": {"user": {"login": "Madsc55"}, "author_association": "OWNER",
+                            "body": body}}
+
+    def test_authenticated_preview_uses_intermediate_occurrence_and_never_stages(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "playlist.m3u"
+            path.write_bytes(SAMPLE)
+            with patch.object(chat, "PLAYLIST", path), patch.object(chat, "make_proposal") as propose:
+                result = chat.handle(self.event(chat.PREFIX + json.dumps(self.request)))
+                propose.assert_not_called()
+            self.assertEqual(path.read_bytes(), SAMPLE)
+        self.assertEqual(result["status"], "ORDERED_PREVIEW")
+        self.assertEqual([x["step"] for x in result["steps"]], [1, 2])
+        self.assertFalse(result["playlist_written"])
+        self.assertFalse(result["proposal_pushed"])
+        with self.assertRaises(ValueError):
+            chat.preview_ordered(SAMPLE, {**self.request, "commands": [self.second, self.first]})
+
+    def test_rejects_stale_invalid_or_mutating_form(self):
+        for invalid in (
+            {**self.request, "expected_git_blob_sha": "0" * 40},
+            {**self.request, "expected_sha256": "0" * 64},
+            {**self.request, "commands": [self.first]},
+            {**self.request, "commands": [self.first] * 11},
+            {**self.request, "commands": [self.first, {**self.second, "owner_override": True}]},
+            {**self.request, "commands": [self.first, {**self.second, "action": "remove"}]},
+            {**self.request, "commands": [self.first, {**self.second, "source": "YABANCI ARŞİVİ"}]},
+            {**self.request, "commands": [self.first, {**self.second, "channels": [{"url": "https://example.invalid"}]}]},
+        ):
+            with self.subTest(request=invalid), self.assertRaises(ValueError):
+                chat.preview_ordered(SAMPLE, invalid)
+        with patch.object(chat, "make_proposal") as propose:
+            with self.assertRaises(ValueError):
+                chat.handle(self.event("/owner-propose " + json.dumps(self.request)), propose=True)
+            propose.assert_not_called()
+
+    def test_protected_category_spellings_never_reach_any_step(self):
+        for name in ("YABANCI ARŞİVİ (15872)", "⚠️ ÇALIŞMAYANLAR (139)", "Yabancı Arşiv"):
+            cmd = {**self.second, "source": name}
+            with patch.object(chat, "operate") as operate:
+                with self.assertRaisesRegex(ValueError, "Unsupported ordered OWNER preview command"):
+                    chat.preview_ordered(SAMPLE, {**self.request, "commands": [self.first, cmd]})
+                operate.assert_not_called()
+
+    def test_duplicate_json_and_untrusted_event_do_not_reach_preview(self):
+        event = self.event(chat.PREFIX + '{"commands":[],"commands":[]}')
+        with self.assertRaisesRegex(ValueError, "Duplicate field"):
+            chat.handle(event)
+        event = self.event(chat.PREFIX + json.dumps(self.request))
+        event["sender"]["login"] = "someone-else"
+        with patch.object(chat, "preview_ordered") as preview:
+            with self.assertRaisesRegex(ValueError, "Unexpected OWNER"):
+                chat.handle(event)
+            preview.assert_not_called()
