@@ -1,5 +1,7 @@
 """Source setup only: fixed metadata contracts, no discovery or playlist writes."""
 import hashlib
+from http.client import HTTPException
+from v2.shared_url_safe_probe import SafeFetchError
 import json
 from urllib.error import HTTPError
 from v2.source_provider_setup import read_fixture, FIXTURES, response_matches
@@ -42,7 +44,7 @@ def check_fixed(name,reader):
         if provider_rate_limited(details):
             return dict(provider=name,status="RATE_LIMITED",retry_not_before=retry_not_before(details))
         return dict(provider=name,status="HTTP_BLOCKED",http_status=exc.code)
-    except (ValueError,OSError,TypeError):
+    except (ValueError,OSError,TypeError,HTTPException,SafeFetchError):
         return dict(provider=name,status="READ_ERROR")
 
 def setup_item(item,*,reader=read_fixture,cooldowns=None,clock=None):

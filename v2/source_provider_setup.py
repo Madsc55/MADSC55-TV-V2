@@ -9,6 +9,8 @@ import urllib.request
 import http.client
 import os
 from urllib.parse import urlsplit, urljoin
+from v2.shared_url_safe_probe import SafeFetchError
+from v2.private_source_clients import decode_metadata_json
 
 if __package__:
     from .configured_source_access import NoRedirect
@@ -74,7 +76,7 @@ def approved_redirect(original, location):
             or old.username or old.password or new.username or new.password
             or new.fragment or new.query or old.query
             or old.path != new.path
-            or old.path not in ("/api/v1/repos/gitea/helm-chart","/api/v1/version")):
+            or old.path not in ("/api/v1/repos/gitea/helm-chart","/api/v1/repos/gitea/helm-gitea","/api/v1/version")):
         raise ValueError("Unapproved setup redirect")
     return target
 
@@ -118,6 +120,8 @@ def read_fixture(url, *, max_bytes=MAX_BYTES, observation=None):
                 observation.update(http_status=response.status, host=host, date=response.getheader("Date"), last_modified=response.getheader("Last-Modified"), etag=response.getheader("ETag"))
             if response.status != 200:
                 raise urllib.error.HTTPError(url,response.status,"Metadata request failed",response.headers,None)
+            if response.getheader("Content-Range") is not None:
+                raise ValueError("Partial setup response")
             if response.getheader("Content-Encoding","identity").lower()!="identity":
                 raise ValueError("Unsupported encoding")
             length=response.getheader("Content-Length")
@@ -138,7 +142,7 @@ def response_matches(mode, key, expected, kind, body):
     if mode in {"identity", "version", "gist-shape", "archive-item"}:
         if kind != "application/json" and not kind.endswith("+json"):
             return False
-        doc = json.loads(body)
+        doc = decode_metadata_json(body)
         if mode == "gist-shape":
             return (isinstance(doc, list) and 0 < len(doc) <= 1
                     and all(isinstance(row, dict) and isinstance(row.get("files"), dict)
@@ -173,6 +177,8 @@ def check_provider(name, read=read_fixture):
     result = {"provider": name, "endpoint": endpoint, "check": mode}
     try:
         kind, body = read(endpoint)
+        if not isinstance(body, bytes) or not body:
+            return dict(result, status="UNEXPECTED_RESPONSE")
         if len(body) > MAX_BYTES:
             return dict(result, status="SIZE_LIMIT")
         if not response_matches(mode, key, expected, kind, body):
@@ -181,7 +187,7 @@ def check_provider(name, read=read_fixture):
     except urllib.error.HTTPError as error:
         error.close()
         return dict(result, status=f"HTTP_{error.code}")
-    except (OSError, UnicodeError, ValueError, http.client.HTTPException):
+    except (OSError, UnicodeError, ValueError, http.client.HTTPException, SafeFetchError):
         return dict(result, status="READ_OR_DECODE_ERROR")
 
 

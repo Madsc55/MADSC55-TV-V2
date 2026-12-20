@@ -2,11 +2,12 @@
 
 import argparse
 import json
+from http.client import HTTPException
 from urllib.error import HTTPError
 from urllib.request import ProxyHandler, Request, build_opener, getproxies
 
 from v2.configured_source_access import NoRedirect
-from v2.shared_url_safe_probe import vetted_target
+from v2.shared_url_safe_probe import vetted_target, SafeFetchError
 from v2.source_live_readonly import PUBLIC_DIAGNOSTICS, public_diagnostic
 from v2.source_metadata_adapters import verify
 from v2.source_provider_setup import FIXTURES, check_provider, read_fixture
@@ -39,12 +40,20 @@ def fixed_proxy_read(url, *, max_bytes=192_000, observation=None):
     opener = build_opener(ProxyHandler({"https": proxy}), NoRedirect())
     request = Request(url, headers={
         "Accept": "application/json, text/plain, text/html",
+        "Accept-Encoding": "identity",
         "User-Agent": "MADSC55-TV-V2 fixed provider setup check",
     })
     with opener.open(request, timeout=10) as response:
+        if response.status != 200 or response.headers.get("Content-Range") is not None:
+            raise ValueError("Incomplete fixed provider response")
+        if response.headers.get("Content-Encoding", "identity").lower() != "identity":
+            raise ValueError("Unsupported fixed provider encoding")
+        length = response.headers.get("Content-Length")
+        if length is not None and (not length.isdecimal() or not 0 < int(length) <= max_bytes):
+            raise ValueError("Invalid fixed provider response length")
         body = response.read(max_bytes + 1)
-        if len(body) > max_bytes:
-            raise ValueError("Fixed response exceeds size limit")
+        if not 0 < len(body) <= max_bytes or (length is not None and len(body) != int(length)):
+            raise ValueError("Incomplete fixed provider response")
         if observation is not None:
             observation.update(host=host, http_status=response.status)
         return response.headers.get_content_type(), body
@@ -64,7 +73,7 @@ def observe(reader=read_fixture):
             except HTTPError as error:
                 error.close()
                 status = f"HTTP_{error.code}"
-            except (OSError, ValueError):
+            except (OSError, ValueError, HTTPException, SafeFetchError):
                 status = "READ_OR_DECODE_ERROR"
         results.append({
             "provider": provider,

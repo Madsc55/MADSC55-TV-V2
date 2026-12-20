@@ -9,6 +9,7 @@ import json
 import urllib.error
 import http.client
 from v2.shared_url_safe_probe import SafeFetchError
+from v2.private_source_clients import decode_metadata_json
 
 from .source_provider_setup import FIXTURES, MAX_BYTES, read_fixture
 
@@ -158,11 +159,13 @@ def verify(provider, read=read_fixture):
         endpoint, _, _, identity = FIXTURES[provider]
     try:
         kind, body = read(endpoint)
+        if not isinstance(body, bytes) or not body:
+            raise ValueError("Missing metadata bytes")
         if len(body) > MAX_BYTES:
             return {"provider": provider, "status": "SIZE_LIMIT"}
         if kind != "application/json" and not kind.endswith("+json"):
             raise ValueError("Expected JSON")
-        doc = json.loads(body)
+        doc = decode_metadata_json(body)
         if not isinstance(doc, dict):
             raise ValueError("Expected metadata object")
         metadata = ADAPTERS[provider](doc, identity)

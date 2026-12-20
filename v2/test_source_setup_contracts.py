@@ -28,6 +28,13 @@ class SourceSetupContractsTests(unittest.TestCase):
         for flag in ("full_provider_acceptance","channel_search_ran","stream_requested","playlist_modified","archives_modified","scheduler_enabled"):
             self.assertIs(out[flag],False)
 
+    def test_fixed_provider_policy_failure_reports_without_aborting(self):
+        from v2.shared_url_safe_probe import SafeFetchError
+        from v2.source_setup_contracts import check_fixed
+        def reader(*args, **kwargs):
+            raise SafeFetchError("DNS_UNVERIFIED")
+        self.assertEqual(check_fixed("notabug-connection", reader)["status"], "READ_ERROR")
+
     def test_unconfigured_never_guesses(self):
         out=setup_item(23,reader=lambda *a,**k:self.fail("Unexpected request"))
         self.assertTrue(out["pending_external_configuration"])
