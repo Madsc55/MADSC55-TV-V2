@@ -192,6 +192,22 @@ def provider_check(provider, *, credential_statuses=None):
     row=registry()[provider]
     if row["mode"]=="retired":
         return {"provider":provider,"item":row["item"],"status":"RETIRED","scope":"none"}
+    from v2.source_paste_setup import ROUTES as PASTE_ROUTES, public_paste_setup
+    if provider in PASTE_ROUTES:
+        evidence=public_paste_setup(provider, checker=check_provider)
+        status=evidence["observations"][0]["status"]
+        return {"provider":provider,"item":row["item"],"status":status,
+                "scope":"fixed_public_paste_document_only",
+                "setup_disposition":("PUBLIC_DIAGNOSTIC_OBSERVED_FULL_ACCESS_PENDING"
+                    if evidence["public_document_observed"] else "EXTERNAL_ACCESS_PENDING"),
+                "primary_failure_reason":("HTTP_RESPONSE" if status.startswith("HTTP_") else {
+                    "UNEXPECTED_RESPONSE":"RESPONSE_VALIDATION_FAILED",
+                    "SIZE_LIMIT":"RESPONSE_SIZE_LIMIT",
+                    "READ_OR_DECODE_ERROR":"READ_OR_DECODE_UNVERIFIED",
+                    "UNVERIFIED_RECEIPT":"RESPONSE_VALIDATION_FAILED",
+                }.get(status)), "diagnostic_status":None,"diagnostic_failure_reason":None,
+                "credential_presence_verified":False,"distribution_rights_verified":False,
+                "paste_setup":evidence}
     alias=RECHECK.get(provider,ALIASES.get(provider,provider))
     scope="public_metadata"
     primary_failure = None

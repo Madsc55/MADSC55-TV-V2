@@ -1,0 +1,45 @@
+{
+  "scope": "HISTORICAL_PASTE_SETUP_RECONCILIATION_ONLY",
+  "sources": [
+    {
+      "file": "v2/reports/non-tv-provider-setup-expansion-20261206.json",
+      "checked_at": "2026-12-06T21:35:00+00:00"
+    },
+    {
+      "file": "v2/reports/non-tv-provider-connection-evidence-20261207.json",
+      "checked_at": "2026-12-07T02:15:17+00:00"
+    },
+    {
+      "file": "v2/reports/non-tv-paste-provider-access-20261207.json",
+      "checked_at": "2026-12-07T23:39:53+00:00"
+    }
+  ],
+  "providers": [
+    {
+      "provider": "pastebin",
+      "approved_endpoint": "https://pastebin.com/doc_api",
+      "prior_status": "SETUP_FIXTURE_OK",
+      "later_status": "HISTORICAL_CONNECTION_UNVERIFIED"
+    },
+    {
+      "provider": "rentry",
+      "approved_endpoint": "https://rentry.co/",
+      "prior_status": "SETUP_FIXTURE_OK",
+      "later_status": "HISTORICAL_CONNECTION_UNVERIFIED"
+    },
+    {
+      "provider": "dpaste",
+      "approved_endpoint": "https://dpaste.org/api/",
+      "prior_status": "HTTP_403",
+      "approved_home_status": "SETUP_FIXTURE_OK",
+      "later_status": "UNAPPROVED_HISTORICAL_ENDPOINT",
+      "later_endpoint": "https://dpaste.com/api/"
+    }
+  ],
+  "fresh_checks_performed": false,
+  "api_access_verified": false,
+  "approved_catalogue_read_verified": false,
+  "paste_read_or_created": false,
+  "channel_search_ran": false,
+  "full_provider_acceptance": false
+}
