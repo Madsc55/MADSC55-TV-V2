@@ -293,7 +293,7 @@ def pagination_receipt(provider, env, read=read_page, *, clock=time.monotonic, b
     return out
 
 
-def bounded_read(provider, read, url, headers, clock, deadline, sleep):
+def bounded_read(provider, read, url, headers, clock, deadline, sleep, *, wall_clock=time.time):
     """Retry Codeberg throttling only; respect server delay and shared budget."""
     for attempt in range(5):
         try:
@@ -301,17 +301,22 @@ def bounded_read(provider, read, url, headers, clock, deadline, sleep):
         except HTTPError as exc:
             if provider != "codeberg" or exc.code != 429 or attempt == 4:
                 raise
-            raw = next((str(v).strip() for k,v in (exc.headers or {}).items()
-                        if k.lower() == "retry-after"), "")
-            delay = max(3, 2 ** (attempt + 1))
-            if raw.isdecimal():
-                delay = max(delay, int(raw))
-            elif raw:
-                try:
-                    delay = max(delay, (parsedate_to_datetime(raw) -
-                               datetime.now(timezone.utc)).total_seconds())
-                except (ValueError, TypeError, OverflowError):
-                    raise exc
+            from v2.discovery_provider_requests import _retry_after_seconds
+            values={k.lower():str(v).strip() for k,v in (exc.headers or {}).items()}
+            raw=values.get("retry-after")
+            delay=max(3, 2 ** (attempt + 1))
+            now=wall_clock()
+            if raw:
+                wait=_retry_after_seconds(raw,now=now)
+                if wait is None:
+                    raise
+                delay=max(delay,wait)
+            reset=values.get("x-ratelimit-reset")
+            if reset and (not raw or values.get("x-ratelimit-remaining")=="0"):
+                if not reset.isascii() or not reset.isdecimal() or len(reset)>12:
+                    raise
+                # Reset is a wall-clock epoch; budget is monotonic.
+                delay=max(delay,max(0,int(reset)-int(now)))
             if clock() + delay >= deadline:
                 raise
             sleep(delay)
