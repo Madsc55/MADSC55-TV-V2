@@ -160,3 +160,10 @@ class OwnerChatOrderedPreviewTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Unexpected OWNER"):
                 chat.handle(event)
             preview.assert_not_called()
+
+
+def load_tests(loader, tests, pattern):
+    """Include batch regressions in the existing explicit Offline CI test target."""
+    from v2 import test_owner_batch_commands
+    tests.addTests(loader.loadTestsFromModule(test_owner_batch_commands))
+    return tests
