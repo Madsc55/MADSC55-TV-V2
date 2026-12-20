@@ -4,7 +4,7 @@ import unicodedata
 from urllib.parse import urlsplit
 
 TARGET={"TR","CY-NORTH","AZ","TM","KZ","UZ","KG"}
-TURKISH_LANGUAGES = {"tr", "tur", "turkish", "türkçe"}
+TURKISH_LANGUAGES = {"tr", "tur", "turkish", "türkçe", "tr-tr", "tr-cy"}
 # Catalogue metadata may use ISO codes, regional tags or explicit language
 # names. These aliases apply only inside a known target country; foreign
 # diaspora still requires Turkish metadata under TURKISH_LANGUAGES.
