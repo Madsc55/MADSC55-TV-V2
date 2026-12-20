@@ -8,6 +8,8 @@ import datetime as dt
 import json
 import urllib.error
 import http.client
+from v2.discovery_provider_requests import (http_error_details, provider_rate_limited,
+                                            retry_not_before, service_retry_not_before)
 from v2.shared_url_safe_probe import SafeFetchError
 from v2.private_source_clients import decode_metadata_json
 
@@ -156,7 +158,7 @@ ADAPTERS = {"launchpad-ubuntu-identity": launchpad_distribution, "github-api": g
             **{name: fixture[2] for name, fixture in SETUP_DIAGNOSTIC_REPOSITORIES.items()}}
 
 
-def verify(provider, read=read_fixture):
+def verify(provider, read=read_fixture, *, clock=None):
     if provider not in ADAPTERS:
         raise ValueError("Unregistered metadata adapter")
     if provider in CATALOGUE_REPOSITORIES:
@@ -185,6 +187,17 @@ def verify(provider, read=read_fixture):
             if metadata.get("repository_id") != pinned:
                 raise ValueError("Catalogue repository ID changed")
     except urllib.error.HTTPError as error:
+        if provider == "codeberg-repository":
+            details = http_error_details(error)
+            now = clock() if clock is not None else None
+            if provider_rate_limited(details):
+                return {"provider": provider, "status": "RATE_LIMITED", "http_status": error.code,
+                        "retry_not_before": retry_not_before(details, now=now)}
+            deadline = service_retry_not_before(details, now=now)
+            if deadline:
+                return {"provider": provider, "status": "SERVICE_COOLDOWN", "http_status": error.code,
+                        "retry_not_before": deadline}
+            return {"provider": provider, "status": f"HTTP_{error.code}"}
         headers = error.headers or {}
         remaining = headers.get("X-RateLimit-Remaining", headers.get("x-ratelimit-remaining"))
         retry_after = headers.get("Retry-After", headers.get("retry-after"))
