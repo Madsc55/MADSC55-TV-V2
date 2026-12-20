@@ -326,6 +326,9 @@ def main():
                 item30_status="PUBLISHER_LINK_IDENTITY_ONLY")
     report["acceptance_summary"]=acceptance_summary(providers,catalogues,publishers)
     report["package_e_catalogue_closure"] = closure_catalogue_summary(inventory, catalogues)
+    from v2.catalogue_repository_coverage import named_catalogue_coverage
+    report["named_catalogue_coverage"] = named_catalogue_coverage(inventory["catalogues"],
+        {r["id"]:r["status"] for r in catalogues},{r["provider"]:r["status"] for r in providers})
     report["external_optional_pending"] = ["independent-cy-north"] + [r["provider"] for r in providers if r["status"] in {"OPTIONAL_API_KEY_MISSING","OFFICIAL_LINK_RESULTS_SEPARATE_API_PENDING","APPROVED_INSTANCE_PENDING","APPROVED_INSTANCE_METADATA_ONLY"}]
     report["readonly_setup_only"] = True
     print(json.dumps(report,ensure_ascii=False,indent=2))

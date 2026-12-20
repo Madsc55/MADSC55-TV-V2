@@ -41,6 +41,15 @@ CATALOGUE_REPOSITORIES = {
 }
 
 
+# Immutable repository IDs observed through neutral GitHub metadata.
+# SphinxRoot is deliberately unpinned while its repository is blocked.
+CATALOGUE_REPOSITORY_IDS = {
+    "iptv-org": 157616880,
+    "free-tv": 357492304,
+    "legal-iptv": 750553387,
+}
+
+
 def github_catalogue_repository(doc, identity):
     if (doc.get("full_name") != identity or doc.get("private") is not False
             or doc.get("visibility") != "public" or doc.get("archived") is not False
@@ -169,6 +178,12 @@ def verify(provider, read=read_fixture):
         if not isinstance(doc, dict):
             raise ValueError("Expected metadata object")
         metadata = ADAPTERS[provider](doc, identity)
+        if provider in CATALOGUE_REPOSITORIES:
+            pinned = CATALOGUE_REPOSITORY_IDS.get(provider)
+            if pinned is None:
+                return {"provider":provider,"status":"METADATA_IDENTITY_UNPINNED"}
+            if metadata.get("repository_id") != pinned:
+                raise ValueError("Catalogue repository ID changed")
     except urllib.error.HTTPError as error:
         headers = error.headers or {}
         remaining = headers.get("X-RateLimit-Remaining", headers.get("x-ratelimit-remaining"))

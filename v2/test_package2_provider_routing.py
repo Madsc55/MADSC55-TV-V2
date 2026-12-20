@@ -357,13 +357,17 @@ class ProviderRoutingTests(unittest.TestCase):
 
     def test_fixed_catalogue_and_forge_identity_adapters(self):
         from v2.package2_provider_routing import reviewed_repository_identity
-        from v2.source_metadata_adapters import CATALOGUE_REPOSITORIES
+        from v2.source_metadata_adapters import CATALOGUE_REPOSITORIES, CATALOGUE_REPOSITORY_IDS
         for provider, identifier in CATALOGUE_REPOSITORIES.items():
-            doc=dict(full_name=identifier,private=False,visibility="public",archived=False,disabled=False,id=1)
+            doc=dict(full_name=identifier,private=False,visibility="public",archived=False,disabled=False,id=CATALOGUE_REPOSITORY_IDS.get(provider,1))
             read=Mock(return_value=json.dumps(doc).encode())
             result=reviewed_repository_identity(provider,identifier,ENV,STATE,read=read)
             self.assertFalse(result["publication_allowed"])
             self.assertEqual(result["identifier"],identifier)
+            self.assertEqual(result["status"],"PUBLIC_IDENTITY_ONLY" if provider in CATALOGUE_REPOSITORY_IDS else "METADATA_IDENTITY_UNPINNED")
+            if provider in CATALOGUE_REPOSITORY_IDS:
+                with self.assertRaises(ValueError):
+                    reviewed_repository_identity(provider,identifier,ENV,STATE,read=Mock(return_value=json.dumps(dict(doc,id=1)).encode()))
             read.reset_mock()
             with self.assertRaises(ValueError):
                 reviewed_repository_identity(provider,"other/repo",ENV,STATE,read=read)

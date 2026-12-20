@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "checked_on": "2026-12-20",
+  "scope": "GITHUB_REPOSITORY_METADATA_ONLY",
+  "results": [
+    {
+      "provider": "iptv-org",
+      "repository": "iptv-org/iptv",
+      "status": "METADATA_IDENTITY_OK",
+      "repository_id": 157616880,
+      "default_branch": "master"
+    },
+    {
+      "provider": "free-tv",
+      "repository": "Free-TV/IPTV",
+      "status": "METADATA_IDENTITY_OK",
+      "repository_id": 357492304,
+      "default_branch": "master"
+    },
+    {
+      "provider": "legal-iptv",
+      "repository": "UzunMuhalefet/Legal-IPTV",
+      "status": "METADATA_IDENTITY_OK",
+      "repository_id": 750553387,
+      "default_branch": "main",
+      "approved_channel_catalogue": false,
+      "layout_observed": "lists/cameras and lists/video/sources directories; no approved channel catalogue selected"
+    },
+    {
+      "provider": "sphinxroot-iptv",
+      "repository": "SphinxRoot/IPTV",
+      "status": "HTTP_403",
+      "access_blocked": true
+    }
+  ],
+  "channel_search_ran": false,
+  "stream_requested": false,
+  "distribution_rights_verified": false,
+  "full_integration_accepted": false
+}

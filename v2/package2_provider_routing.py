@@ -497,7 +497,7 @@ def reviewed_repository_identity(provider, identifier, env, state, *, read=api_r
     from v2.package7_manual_discovery import require_owner_context
     require_owner_context(env,state)
     from v2.source_metadata_adapters import bitbucket_repository, github_catalogue_repository
-    from v2.source_metadata_adapters import forge_repository, CATALOGUE_REPOSITORIES, gitlab_repository, gitee_repository, huggingface_model
+    from v2.source_metadata_adapters import forge_repository, CATALOGUE_REPOSITORIES, CATALOGUE_REPOSITORY_IDS, gitlab_repository, gitee_repository, huggingface_model
     if not isinstance(identifier,str) or not re.fullmatch(r"[A-Za-z0-9_-]+/[A-Za-z0-9_.-]+",identifier):
         raise ValueError("Invalid repository identity")
     if identifier.split("/")[-1] in (".",".."):
@@ -535,7 +535,14 @@ def reviewed_repository_identity(provider, identifier, env, state, *, read=api_r
     if not isinstance(doc,dict):
         raise ValueError("Invalid repository response")
     identity=validate(doc,identifier)
-    return dict(identity,status="PUBLIC_IDENTITY_ONLY",channel_acceptance=False,
+    status="PUBLIC_IDENTITY_ONLY"
+    if provider in CATALOGUE_REPOSITORIES:
+        pinned=CATALOGUE_REPOSITORY_IDS.get(provider)
+        if pinned is None:
+            status="METADATA_IDENTITY_UNPINNED"
+        elif identity.get("repository_id")!=pinned:
+            raise ValueError("Catalogue repository ID changed")
+    return dict(identity,status=status,channel_acceptance=False,
                 publication_allowed=False)
 
 
