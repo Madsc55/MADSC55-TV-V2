@@ -67,8 +67,36 @@ class CommonEngineTests(unittest.TestCase):
         self.assertEqual(result["candidates"], [])
         self.assertEqual(result["source_audit"][1]["status"], "COOLDOWN_PENDING")
 
+    def test_dns_policy_failure_does_not_stop_unrelated_source(self):
+        from v2.shared_url_safe_probe import SafeFetchError
+        calls=[]
+        def blocked(source):
+            calls.append(source["id"])
+            raise SafeFetchError("DNS_UNVERIFIED")
+        def good(source):
+            calls.append(source["id"])
+            return TEXT
+        sources=[SOURCES[0],dict(SOURCES[1],url="https://other.invalid/b.m3u")]
+        result=run_catalogues(sources,dict(a=blocked,b=good),RAW,deleted=self.deleted,dedup=self.dedup,
+            secret=SECRET,checkpoint=self.path,decisions={},backup_raw=TEXT.replace("/live","/backup").encode(),
+            clock=lambda:100,sleep=lambda _:self.fail("DNS policy must not retry"))
+        self.assertEqual(calls,["a","b"])
+        self.assertEqual(result["source_audit"][0]["reason"],"DNS")
+        self.assertEqual(result["source_audit"][1]["status"],"PARSED_NOT_PLAYBACK_VERIFIED")
+        self.assertEqual(result["candidates"],[])
+        self.assertFalse(result["publication_allowed"])
+
+    def test_service_retry_after_defers_same_host_without_sleep(self):
+        def unavailable(_):
+            raise HTTPError("https://example.invalid/a",503,"maintenance",{"Retry-After":"180"},None)
+        result=self.run_engine(dict(a=unavailable,b=lambda _:self.fail("host cooldown")),
+                               sleep=lambda _:self.fail("must not sleep through server cooldown"))
+        self.assertEqual(result["source_audit"][0]["reason"],"HTTP_503")
+        self.assertEqual(result["source_audit"][1]["status"],"COOLDOWN_PENDING")
+        self.assertEqual(result["candidates"],[])
+
     def test_failure_classes(self):
-        for status in (403, 404, 503):
+        for status in (401, 403, 404, 503):
             reason, _, retry = failure(HTTPError("https://example.invalid", status, "", {}, None), 100)
             self.assertEqual(reason, "HTTP_" + str(status))
             self.assertEqual(retry, status == 503)

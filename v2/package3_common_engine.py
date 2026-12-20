@@ -7,10 +7,11 @@ import time
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from v2.discover import candidate_pool, parse_inventory, validate_sources
-from v2.discovery_provider_requests import http_error_details, provider_rate_limited, retry_not_before
+from v2.discovery_provider_requests import http_error_details, provider_rate_limited, retry_not_before, service_retry_not_before
 import os
 import tempfile
 from v2.shared_url_identity import normalized_url, url_hashes
+from v2.shared_url_safe_probe import SafeFetchError
 from v2.source_loss_audit import compare
 
 SCHEMA = "MADSC55-COMMON-DISCOVERY-1"
@@ -28,8 +29,14 @@ def failure(exc, now):
         details = http_error_details(exc)
         if provider_rate_limited(details):
             return "RATE_LIMITED", retry_not_before(details, now=now), False
-        return "HTTP_" + str(exc.code), 0, exc.code in {408, 425, 500, 502, 503, 504}
+        until = service_retry_not_before(details, now=now)
+        return "HTTP_" + str(exc.code), until, not until and exc.code in {408, 425, 500, 502, 503, 504}
     cause = exc.reason if isinstance(exc, URLError) else exc
+    if isinstance(cause, SafeFetchError):
+        code = cause.args[0] if len(cause.args) == 1 else None
+        if code == "DNS_UNVERIFIED":
+            return "DNS", 0, False
+        return "SAFE_TRANSPORT_REJECTED", 0, False
     if isinstance(cause, socket.gaierror):
         return "DNS", 0, cause.errno == socket.EAI_AGAIN
     if isinstance(cause, http.client.IncompleteRead):
@@ -145,7 +152,7 @@ def run_catalogues(sources, adapters, raw, *, deleted, dedup, secret, checkpoint
                     text, _ = parse_inventory(adapters[name](source))
                     rows[name] = {"status": "OK", "checked_at": int(clock()), "text": text}
                     break
-                except (OSError, ValueError, TypeError, http.client.HTTPException) as exc:
+                except (OSError, ValueError, TypeError, http.client.HTTPException, SafeFetchError) as exc:
                     text = None
                     reason, until, retry = failure(exc, int(clock()))
                     rows[name] = {"status": "FAILED", "checked_at": int(clock()), "reason": reason}

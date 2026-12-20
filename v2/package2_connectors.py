@@ -1,11 +1,13 @@
 """Source setup connector registry. No channel search at import or CLI execution."""
 import json
+import http.client
+from v2.shared_url_safe_probe import SafeFetchError
 import re
 import time
 from pathlib import Path
 from urllib.parse import urlsplit
 from urllib.error import HTTPError
-from v2.discovery_provider_requests import http_error_details, provider_rate_limited, retry_not_before
+from v2.discovery_provider_requests import http_error_details, provider_rate_limited, retry_not_before, service_retry_not_before
 from v2.shared_url_identity import normalized_url
 
 CONFIG = Path(__file__).parent / "config/package2_connectors.json"
@@ -68,8 +70,11 @@ def inspect_configured(provider, url, *, reader, cooldowns, clock=time.time, pro
             deadline = retry_not_before(details, now=int(clock()))
             cooldowns[provider] = deadline
             return {"status": "RATE_LIMITED", "requests": 1, "retry_not_before": deadline}
+        deadline=service_retry_not_before(details,now=clock())
+        if deadline:
+            cooldowns[provider]=deadline
         return {"status": "HTTP_" + str(exc.code), "requests": 1}
-    except (OSError, ValueError, TypeError):
+    except (OSError, ValueError, TypeError, http.client.HTTPException, SafeFetchError):
         if propagate_errors:
             raise
         return {"status": "INCOMPLETE", "requests": 1}
