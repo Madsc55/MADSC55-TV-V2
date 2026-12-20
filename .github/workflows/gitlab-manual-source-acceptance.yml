@@ -1,11 +1,20 @@
 name: GitLab manual source acceptance
 on:
   workflow_dispatch:
+    inputs:
+      public_fixture_id:
+        description: OWNER-approved neutral public snippet ID
+        type: string
+        required: true
+      fixture_sha256:
+        description: Independently verified expected SHA-256
+        type: string
+        required: true
 permissions:
   contents: read
 jobs:
   verify:
-    if: github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && github.triggering_actor == 'Madsc55'
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
@@ -16,5 +25,7 @@ jobs:
       - name: Verify authorized public listing
         env:
           GITLAB_READ_API_TOKEN: ${{ secrets.GITLAB_READ_API_TOKEN }}
+          PUBLIC_FIXTURE_ID: ${{ inputs.public_fixture_id }}
+          FIXTURE_SHA256: ${{ inputs.fixture_sha256 }}
         run: |
-          python3 -m v2.gitlab_snippets_acceptance
+          python3 -m v2.gitlab_snippets_acceptance --public-fixture-id="$PUBLIC_FIXTURE_ID" --fixture-sha256="$FIXTURE_SHA256"

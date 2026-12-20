@@ -10,6 +10,19 @@ def fixture(events="  workflow_dispatch:\n", perms="  contents: read\n",
     return "name: test\non:\n"+events+"permissions:\n"+perms+"jobs:\n  verify:\n"+job
 
 class MainActionsGateTests(unittest.TestCase):
+    def test_gitlab_manual_fixture_inputs_remain_owner_only(self):
+        source = (Path(__file__).resolve().parents[1] / ".github/workflows/gitlab-manual-source-acceptance.yml").read_text()
+        filename = "gitlab-manual-source-acceptance.yml"
+        self.assertEqual(audit_one(filename, source), [])
+        self.assertIn("github.triggering_actor == 'Madsc55'", source)
+        self.assertIn('--public-fixture-id="$PUBLIC_FIXTURE_ID"', source)
+        self.assertIn('--fixture-sha256="$FIXTURE_SHA256"', source)
+        for modified in (source.replace(" && github.actor == 'Madsc55'", ""),
+                         source.replace("contents: read", "contents: write"),
+                         source.replace('"$PUBLIC_FIXTURE_ID"', '"'+chr(36)+'{{ inputs.public_fixture_id }}"'),
+                         source.replace("  workflow_dispatch:", "  push:\\n  workflow_dispatch:")):
+            self.assertIn("GITLAB_MANUAL_DIAGNOSTIC_SCOPE_CHANGED", audit_one(filename, modified))
+
     def test_national_combined_copy_sort_preserves_other_records(self):
         from main_actions_security_gate import safe_national_copy
         from channel_command_engine import operate
