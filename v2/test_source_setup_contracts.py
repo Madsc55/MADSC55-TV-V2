@@ -89,6 +89,31 @@ class SourceSetupContractsTests(unittest.TestCase):
                          ["PAGES_DEPLOYMENT_OK","READ_OR_DECODE_ERROR","PAGES_DEPLOYMENT_OK","PAGES_DEPLOYMENT_OK"])
         self.assertFalse(result["full_provider_acceptance"])
 
+    def test_pages_and_sourcehut_report_safe_network_and_response_causes(self):
+        import socket
+        import ssl
+        from urllib.error import URLError
+        from v2.shared_url_safe_probe import SafeFetchError
+        from v2.source_pages_setup import check
+        from v2.sourcehut_head_setup import check_sourcehut_head
+        probes = (lambda read: check("gitlab-pages", read), check_sourcehut_head)
+        for err, expected in (
+            (SafeFetchError("DNS_UNVERIFIED"), "DNS_UNVERIFIED"),
+            (URLError(socket.gaierror("details should not leak")), "DNS_UNVERIFIED"),
+            (TimeoutError("details should not leak"), "NETWORK_TIMEOUT"),
+            (ssl.SSLError("details should not leak"), "TLS_FAILED"),
+            (ConnectionRefusedError("details should not leak"), "CONNECTION_FAILED"),
+            (ValueError("details should not leak"), "RESPONSE_NOT_VERIFIED"),
+        ):
+            for probe in probes:
+                with self.subTest(error=type(err).__name__, probe=probe):
+                    def fail(*args, **kwargs):
+                        raise err
+                    result = probe(fail)
+                    self.assertEqual(result["status"], "READ_OR_DECODE_ERROR")
+                    self.assertEqual(result["reason"], expected)
+                    self.assertNotIn("details should not leak", json.dumps(result))
+
     def test_item22_requires_pinned_file_bytes_and_isolates_failed_mirrors(self):
         import hashlib
         from unittest.mock import patch
