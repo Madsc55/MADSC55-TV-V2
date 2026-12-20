@@ -15,7 +15,8 @@ PREFIX = "/owner-preview "
 
 
 
-STATUS_LEDGER = "owner_plan_20261205"
+STATUS_LEDGER = "owner_plan_20261205"  # Retained for existing status consumers.
+CURRENT_STATUS_LEDGER = "owner_system_first_plan_20261208"
 
 
 ORDERED_FIELDS = {"action", "source", "target", "channels", "range", "position"}
@@ -100,10 +101,26 @@ def owner_status(root):
     _, records = split_records(current)
     state = json.loads((root / "v2/tasks/state.json").read_text(encoding="utf-8"))
     counts = Counter(row["status"] for row in state[STATUS_LEDGER]["tasks"])
+    current_plan = state[CURRENT_STATUS_LEDGER]
+    items = current_plan["items"]
+    count = current_plan["work_item_count"]
+    if (not isinstance(items, list) or type(count) is not int or count <= 0
+            or len(items) != count
+            or any(not isinstance(row, dict) or type(row.get("id")) is not int
+                   or not isinstance(row.get("status"), str) or not row["status"].strip()
+                   for row in items)
+            or {row["id"] for row in items} != set(range(1, count + 1))):
+        raise ValueError("Invalid current OWNER task ledger")
     return {
         "status": "LEDGER_COUNTS",
         "task_ledger": STATUS_LEDGER,
         "tasks_by_status": dict(counts),
+        "current_plan": {
+            "task_ledger": CURRENT_STATUS_LEDGER,
+            "recorded_items": count,
+            "recorded_status_counts": dict(Counter(row["status"] for row in items)),
+            "production_acceptance_inferred": False,
+        },
         "playlist": {
             "sha256": checksum(current),
             "records": len(records),
