@@ -65,8 +65,11 @@ FIXTURES = {
 
 # Only the fixed Gitea API identity can follow an explicitly reviewed redirect.
 GITEA_REDIRECT_HOSTS = frozenset({"gitea.com", "gitea.cn"})
+GITEA_OWNER_SETUP_QUERY = "q=awesome-gitea&uid=3&exclusive=true&private=false&archived=false&limit=5"
 
 def approved_redirect(original, location):
+    if not isinstance(location,str) or any(c.isspace() or ord(c)<32 or ord(c)==127 or c=="\\" for c in location):
+        raise ValueError("Unapproved setup redirect")
     target = urljoin(original, location)
     old, new = urlsplit(original), urlsplit(target)
     if (old.scheme != "https" or new.scheme != "https"
@@ -74,9 +77,13 @@ def approved_redirect(original, location):
             or new.hostname not in GITEA_REDIRECT_HOSTS
             or old.port not in (None,443) or new.port not in (None,443)
             or old.username or old.password or new.username or new.password
-            or new.fragment or new.query or old.query
-            or old.path != new.path
-            or old.path not in ("/api/v1/repos/gitea/helm-chart","/api/v1/repos/gitea/helm-gitea","/api/v1/version")):
+            or new.fragment or old.fragment or old.path != new.path):
+        raise ValueError("Unapproved setup redirect")
+    if old.path=="/api/v1/repos/search":
+        if old.query!=GITEA_OWNER_SETUP_QUERY or new.query!=old.query:
+            raise ValueError("Unapproved setup search redirect")
+    elif (old.path not in ("/api/v1/repos/gitea/helm-chart","/api/v1/repos/gitea/helm-gitea","/api/v1/version")
+          or old.query or new.query):
         raise ValueError("Unapproved setup redirect")
     return target
 
@@ -138,6 +145,12 @@ def read_fixture(url, *, max_bytes=MAX_BYTES, observation=None):
     raise ValueError("Redirect limit")
 
 
+def valid_forge_version(value):
+    # Version metadata must be bounded semver-like text, not an HTML/error payload.
+    return isinstance(value,str) and len(value)<=128 and re.fullmatch(
+        r"[vV]?[0-9]+\.[0-9]+(?:\.[0-9]+)?(?:-[A-Za-z0-9.-]+)?(?:\+[A-Za-z0-9.-]+)?",value) is not None
+
+
 def response_matches(mode, key, expected, kind, body):
     if mode in {"identity", "version", "gist-shape", "archive-item"}:
         if kind != "application/json" and not kind.endswith("+json"):
@@ -159,7 +172,7 @@ def response_matches(mode, key, expected, kind, body):
             metadata = doc.get("metadata")
             return isinstance(metadata, dict) and metadata.get(key) == expected
         if mode == "version":
-            return isinstance(doc.get(key), str) and re.fullmatch(r"[vV]?\d+\.\d+[^\s]*", doc[key]) is not None
+            return valid_forge_version(doc.get(key))
         return doc.get(key) == expected
     if mode == "png-signature":
         return kind == "image/png" and body.startswith(b"\x89PNG\r\n\x1a\n")

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "item": 2,
+  "as_of": "2026-12-20",
+  "scope": "GITLAB_NON_TV_SOURCE_OPERATIONS_ONLY",
+  "historical_evidence": [
+    "v2/reports/non-tv-gitlab-public-repository-20261207.json",
+    "v2/reports/non-tv-gitlab-public-project-snippet-20261207.json",
+    "v2/reports/non-tv-gitlab-snippets-acceptance-20261207.json"
+  ],
+  "setup_change": "Pass exact independently approved public fixture ID and SHA-256 via environment to existing pinned read-only verifier; explicit OWNER-only manual dispatch; exact workflow security lock retained.",
+  "live_status": "BLOCKED_PENDING_READ_API_CREDENTIAL_AND_APPROVED_FIXTURE",
+  "fresh_external_access": false,
+  "channel_discovery_ran": false,
+  "media_requested": false,
+  "playlist_modified": false,
+  "automatic_dispatch": false
+}

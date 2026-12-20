@@ -1,0 +1,42 @@
+{
+  "scope": "HISTORICAL_ITEM4_PROVIDER_RECONCILIATION_ONLY",
+  "references": [
+    "v2/reports/non-tv-repository-source-checks-20261207.json",
+    "v2/reports/non-tv-provider-public-pages-20261207.json",
+    "v2/reports/non-tv-provider-connection-evidence-20261207.json",
+    "v2/reports/non-tv-provider-site-connections-20261207.json",
+    "v2/reports/package-b-main-provider-blockers-20261212.json"
+  ],
+  "providers": [
+    {
+      "provider": "gitea",
+      "historical_fixed_search": "FIXED_SEARCH_OK",
+      "main_configured_status": "READ_ERROR",
+      "public_diagnostic_status": "METADATA_IDENTITY_OK"
+    },
+    {
+      "provider": "forgejo",
+      "historical_main_status": "APPROVED_INSTANCE_PENDING",
+      "public_diagnostic_status": "METADATA_IDENTITY_OK",
+      "public_diagnostic_not_approved_instance": true
+    },
+    {
+      "provider": "codefloe",
+      "historical_public_status": "SETUP_FIXTURE_OK"
+    },
+    {
+      "provider": "notabug",
+      "historical_public_status": "SETUP_FIXTURE_OK",
+      "main_configured_status": "READ_OR_DECODE_ERROR"
+    },
+    {
+      "provider": "disroot",
+      "historical_fixed_search": "FIXED_SEARCH_OK",
+      "historical_version_status": "SETUP_FIXTURE_OK"
+    }
+  ],
+  "fresh_checks_performed": false,
+  "full_provider_acceptance": false,
+  "channel_search_ran": false,
+  "publication_authorized": false
+}
