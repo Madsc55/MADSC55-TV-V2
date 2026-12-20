@@ -105,7 +105,7 @@ class DiscoveryOutputTests(unittest.TestCase):
             config.write_text('{"sources": []}', encoding="utf-8")
             with (patch("v2.package7_manual_discovery.require_owner_context"), patch.object(discovery, "OUT", report),
                   patch.object(discovery, "CONFIG", config),
-                  patch.object(discovery, "QUERIES", ["tr"]),
+                  patch.object(discovery, "QUERIES", ["TR IPTV"]),
                   patch.object(discovery, "api", side_effect=api),
                   patch.object(discovery, "fetch", return_value=(
                       "#EXTM3U\n#EXTINF:-1,TRT Haber\nhttps://cdn.example/live.m3u8\n")),

@@ -14,6 +14,7 @@ from v2.discovery_provider_requests import _retry_after_seconds
 from v2.discover import entries
 from v2.federated_m3u_source_discovery import discover_provider
 from v2.discovery_34 import TARGET_IPTV_QUERIES
+from v2.targeted_discovery_queries import require_target_plan
 from v2.youtube_discovery import search
 from v2.block3_turkic_admission import PROVIDERS
 from v2.shared_url_safe_probe import vetted_target, PinnedHTTPS, SafeFetchError
@@ -24,7 +25,7 @@ SOURCE_GROUPS = {
     "official_tv": ("official broadcaster pages",),
     "youtube": ("official public live channels",),
     "code_platforms": ("github.com", "gist.github.com", "gitlab.com", "gitlab.com snippets", "codeberg.org", "gitea.com", "codefloe.com", "notabug.org", "git.disroot.org", "bitbucket.org", "sourceforge.net", "git.sr.ht", "*.github.io", "*.gitlab.io", "*.codeberg.page", "*.pages.dev"),
-    "playlist_text": ("IPTV", "M3U", "M3U8", "TR", "Türkiye", "pastebin.com", "rentry.co", "dpaste.org"),
+    "playlist_text": ("Türk IPTV", "TR IPTV", "TR M3U", "TR M3U8", "Türkiye M3U", "pastebin.com", "rentry.co", "dpaste.org"),
     "general_live_tv": ("worldwide authorized public live-TV sites",),
 }
 SOURCE_GROUPS.update({
@@ -159,7 +160,7 @@ def observation(urls, failures, attempted):
 
 def github():
     urls, failures, attempted = set(), Counter(), 0
-    for query in QUERIES:
+    for query in require_target_plan(QUERIES):
         attempted += 1
         try:
             data = get_json("https://api.github.com/search/repositories?" + urlencode({"q":query,"per_page":3}))
