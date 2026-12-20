@@ -394,10 +394,13 @@ def production_snapshot(root, env, *, deleted, dedup, reader=None):
     if report["status"]!="METADATA_COMPLETE":
         raise ValueError("Incomplete common source snapshot")
     inventory = reconcile_provider_coverage(inventory, report["source_audit"], {})
+    from v2.catalogue_repository_coverage import named_catalogue_coverage
+    named_coverage = named_catalogue_coverage(sources,{r["source"]:r["status"] for r in report["source_audit"]})
     candidates=[r for r in report["candidates"] if independent_source_review(r, rights, evidence, now=time.time(), source_audit=report["source_audit"])]
     snapshot={"schema":2,"base_sha256":digest(raw),"backup_sha256":digest(backup),
               "deleted_sha256":digest(deleted),"dedup_sha256":digest(dedup),
               "sources":report["source_audit"],"provider_inventory":inventory,"candidates":candidates,
+              "named_catalogue_coverage":named_coverage,
               "source_config_sha256":digest(sources_raw),
               "rights_sha256":digest(json.dumps(rights,sort_keys=True).encode()),
               "evidence_sha256":digest(json.dumps(evidence,sort_keys=True).encode()),
@@ -538,5 +541,7 @@ def review_all_sources(sources, raw, env, state, *, metadata_requests, metadata_
     report=run_configured(sources,raw,reader=catalogue_reader,clock=clock,**kwargs)
     metadata=reviewed_metadata_batch(metadata_requests,env,state,cooldowns=cooldowns,
                                      read=metadata_reader,clock=clock)
+    from v2.catalogue_repository_coverage import named_catalogue_coverage
     return dict(report,provider_inventory=reconcile_provider_coverage(inventory,report["source_audit"],metadata),
+                named_catalogue_coverage=named_catalogue_coverage(sources,{r["source"]:r["status"] for r in report["source_audit"]}),
                 metadata_and_catalogue_acceptance=False,publication_allowed=False,scheduler_enabled=False)
