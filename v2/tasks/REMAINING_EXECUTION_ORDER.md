@@ -1,5 +1,17 @@
 # DEĞİŞTİRİLEMEZ KALICI HAFIZA ANAYASASI
 
+## 20 Aralık 2026 — Öncelik 1: güncel MAIN kanıt mutabakatı
+
+Okunan MAIN: `3c0d48ba72a36fca94b29c38c66974298b31983d` (#1479). [Offline CI](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50675486513), [Production Security Gate](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50675486567) ve [Paket A](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50675486611) SUCCESS. Bu kanıtlar okunan MAIN sürümüne aittir; bu not değişikliğinin kendi CI sonucunun yerine geçmez.
+
+- **Güncel dosya envanteri:** tek ana playlist, 18.058 kayıt ve 22 parça; aktif 376 (ULUSAL-HEPSİ 365), YEDEKLER 1.224, TÜRK ARŞİVİ 446, YABANCI ARŞİVİ 15.872, ÇALIŞMAYANLAR 139, ANA ARŞİV 1. #1477 sonrasında fiziksel dosya değişmedi; #1478 ve #1479 sadece kod/test/kılavuz kapsamındadır. Önceki MAIN ve 334 boş logo/36 açık grup sayıları tarihsel kanıttır.
+- **#1477 fiziksel metadata:** 36 aktif farklı yayın kimliği çakışması 0'a indi; aynı yayının kategori kopyalarının kimliği korunur. YEDEKLER'e 153 logo eklendi; aktif boş logo 0, YEDEKLER boş logo 181. Aktif 125 ve YEDEKLER 910 boş TVG-ID alanı otomatik hata sayılmaz; buna EPG veya cihaz kabulü denmez. Yalnız doğrulanmış hedef yayınlar ve özgün logolar; yabancı arşiv ve logo kapsam dışı. [İşlem makbuzu](../reports/paket4-ibo-logo-20261220.json)
+- **Kaynaklar:** #1453–#1476 ortak filtre, kaynağa bağlama, kota/kesinti ve sabit tanılama kabulünü ilerletti. #1475/#1476 #1474 ile MAIN'de. 193 yayıncı sayfasının 162'si erişilebilir, 31'i açık. Gitea/Forgejo/NotABug, GitLab Snippets, Codeberg kota sonrası tam kapsam, GitLab Pages, SourceHut ve SearXNG için kalan yetkili erişimleri ayrı doğrula. Sabit sağlayıcı/proje/sayfa makbuzları gerçek dağıtım hakkı, kanal keşfi veya canlı yayın kabulü değildir.
+- **Arşiv:** #1478 manuel paket arşivleri için S3 gerektirmeyen Google Drive yolunu, #1479 kullanım düzeltmesini getirdi. Mevcut iki eski Drive geri yükleme kanıtı korunur. OWNER 20 Aralık'ta güncel arşivlerin gerçek Drive geri yükleme testini erteledi; yeni yedek yüklenmedi, geri yükleme doğrulanmadı. AWS S3 zorunlu değildir. Ayrı şifreli kasa, iki doğrulanmış güncel arşiv girdisi ve 28.844 tarihsel kararın güncel sisteme kayıpsız aktarımı doğrulanmış sayılmaz.
+- **Açık kabul:** #1428 sohbetten farklı komut tiplerini tek mesajdan gerçek yetkili MAIN sonucuna kadar doğrulama; #693 güncel cihaz sayacı/görünürlük/favori ve 1.000/2.000/2.500 paketlerin cihaz kabulü; uygun logolar ve yayın kimliği/AV/dil/kalite için kayıt bazlı kanıt; ortak motorun gerçek girdilerle güvenli kabulü ve #905 nihai mutabakat. 116 tekrar açılmayan ULUSAL-HEPSİ kaydı kalıcı arıza/silme kanıtı değildir. Günlük 14 günlük gözlem başlamadı; saatlik tarama iptal, otomatik taşıma ve birleştirme kapalı. EPG, eski sistem ve yabancı yayınlar kapsam dışı.
+
+Sıradaki etkin adım: mevcut OWNER sohbet zincirinde eksik giriş bağlantısını doğrula; yalnız güvenli önizleme ve kanıtlı kabul. Canlı liste, workflow, güvenlik kapısı, arşiv ve kilitler bu kayıtla değişmez. #905 ve #1428 açık kalır.
+
 ## Güncel MAIN envanteri ve üç defter mutabakatı — 20 Aralık 2026
 
 Denetlenen MAIN: `b6388128575c4f7545857d6fa5f51e29bbfa1c14` (#1447). Offline CI [50524111641](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50524111641), Production Security Gate [50524111605](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50524111605), Package A [50524111693](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50524111693): SUCCESS.
