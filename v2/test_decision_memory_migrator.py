@@ -76,6 +76,44 @@ class DecisionMemoryMigrationTests(unittest.TestCase):
         self.assertEqual(set(decode_decisions(encrypted,SECRET)),expected)
         self.assertFalse(report["production_accepted"])
 
+    def test_interrupted_materialization_leaves_no_partial_result(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from v2 import decision_memory_migrator as module
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            bundle = root / "inputs"
+            bundle.mkdir()
+            checkpoint = b"fixture checkpoint bytes"
+            observations = b"fixture observation bytes"
+            decisions = b"fixture current decision bytes"
+            (bundle / "ibo-scan-progress.enc").write_bytes(checkpoint)
+            (bundle / "fresh-observations.zip.enc").write_bytes(observations)
+            current = root / "current.enc"
+            current.write_bytes(decisions)
+            output = root / "result"
+            migrated, summary = b"fixture migrated bytes", {"production_accepted": False}
+            real_write = module.atomic_write
+            def interrupted(path, data):
+                if path.name == "receipt.json":
+                    raise OSError("simulated interrupted write")
+                real_write(path, data)
+            with patch.object(module, "migrate", return_value=(migrated, summary)):
+                with patch.object(module, "atomic_write", side_effect=interrupted):
+                    with self.assertRaises(OSError):
+                        module.run(bundle,current,output,SECRET,decision_sha256=sha(decisions))
+                self.assertFalse(output.exists())
+                self.assertEqual(list(root.glob(".decision-migration-*")), [])
+                self.assertEqual(module.run(bundle,current,output,SECRET,decision_sha256=sha(decisions)),summary)
+                self.assertEqual((output / "receipt.json").read_bytes(), module.canonical(summary))
+                self.assertEqual((output / "common-decisions.enc").read_bytes(), migrated)
+                self.assertEqual((output / "original-common-decisions.enc").read_bytes(), decisions)
+                self.assertEqual((output / "ibo-scan-progress.enc").read_bytes(), checkpoint)
+                self.assertEqual((output / "fresh-observations.zip.enc").read_bytes(), observations)
+                with self.assertRaises(ValueError):
+                    module.run(bundle,current,output,SECRET,decision_sha256=sha(decisions))
+
     def test_invalid_rows_and_mismatched_pin_fail_closed(self):
         for rows in ([make_row(A),make_row(A)],
                      [dict(make_row(A),url_sha256="0"*64)],

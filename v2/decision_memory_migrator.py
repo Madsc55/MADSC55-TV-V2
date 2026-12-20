@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import os
+import tempfile
 from pathlib import Path
 from v2.secure_archive import decrypt, encrypt, atomic_write, _read_regular_bounded, MAX_INPUT
 from v2.package3_common_engine import decode_decisions, unique_checkpoint_keys
@@ -109,15 +110,23 @@ def run(bundle, decision_path, output, secret, *, decision_sha256):
     decisions = _read_regular_bounded(decision_path, MAX_INPUT)
     migrated, summary = migrate(checkpoint,decisions,observations,secret,
                                 receipt=receipt,decision_sha256=decision_sha256)
-    output.mkdir(mode=0o700,parents=False)
-    for name,data in (("ibo-scan-progress.enc",checkpoint),
-                      ("fresh-observations.zip.enc",observations),
-                      ("original-common-decisions.enc",decisions),
-                      ("common-decisions.enc",migrated)):
-        atomic_write(output/name,data)
-        if _read_regular_bounded(output/name,MAX_INPUT)!=data:
-            raise ValueError("Migration readback mismatch")
-    atomic_write(output/"receipt.json",canonical(summary))
+    # A failed write must not leave an apparently complete migration at the
+    # requested location. Stage on the same filesystem, verify every byte,
+    # and publish the directory only when its receipt also matches.
+    with tempfile.TemporaryDirectory(prefix=".decision-migration-", dir=output.parent) as tmp:
+        staged = Path(tmp) / "bundle"
+        staged.mkdir(mode=0o700)
+        for name,data in (("ibo-scan-progress.enc",checkpoint),
+                          ("fresh-observations.zip.enc",observations),
+                          ("original-common-decisions.enc",decisions),
+                          ("common-decisions.enc",migrated),
+                          ("receipt.json",canonical(summary))):
+            atomic_write(staged/name,data)
+            if _read_regular_bounded(staged/name,MAX_INPUT)!=data:
+                raise ValueError("Migration readback mismatch")
+        if output.exists() or output.is_symlink():
+            raise FileExistsError("Migration destination already exists")
+        staged.rename(output)
     return summary
 
 if __name__ == "__main__":
