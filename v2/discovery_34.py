@@ -16,7 +16,7 @@ from discovery_provider_requests import (
     retry_delay, retry_not_before, _indicates_throttling,
 )
 
-from v2.targeted_discovery_queries import require_target_query, require_target_plan
+from targeted_discovery_queries import require_target_query, require_target_plan
 
 TARGET_IPTV_QUERIES = ("Türk IPTV", "Turk IPTV", "IPTV Türk", "TR IPTV", "IPTV TR", "IPTV Türkiye")
 QUERIES = ("turkiye.m3u", "tr.m3u8", "turkish-iptv", "canli-tv", "yerel-tv", "iptv-turkiye") + TARGET_IPTV_QUERIES

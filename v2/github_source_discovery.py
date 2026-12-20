@@ -11,7 +11,7 @@ from discovery_34 import (
 )
 from discovery_provider_requests import REQUEST_ERRORS, http_error_details, provider_rate_limited
 
-from v2.targeted_discovery_queries import require_target_plan
+from targeted_discovery_queries import require_target_plan
 
 CONFIG = ROOT / "v2/config/sources.json"
 OUT = ROOT / "v2/reports/github-source-discovery.json"
