@@ -297,6 +297,16 @@ def independent_source_review(candidate, rights, evidence, *, now):
             and proof.get("distribution_rights_verified") is True)
 
 
+def review_snapshot_candidates(snapshot, rights, evidence, *, now):
+    """Require the original authenticated evidence map and fresh candidate proof."""
+    if (not isinstance(snapshot, dict) or not isinstance(evidence, dict)
+            or snapshot.get("evidence_sha256") != digest(json.dumps(evidence, sort_keys=True).encode())
+            or not isinstance(snapshot.get("candidates"), list)):
+        raise ValueError("Stale independent source evidence")
+    return [row for row in snapshot["candidates"]
+            if independent_source_review(row, rights, evidence, now=now)]
+
+
 def load_independent_source_evidence(path, secret):
     """Read a dedicated authenticated evidence document; never fabricate one."""
     path = Path(path)
@@ -334,7 +344,8 @@ def production_snapshot(root, env, *, deleted, dedup, reader=None):
     sources=json.loads((root/"v2/config/sources.json").read_text())["sources"]
     inventory=reviewed_provider_inventory(sources,env,{})
     baseline_path=temp/"common-source-baseline.enc"
-    baseline=json.loads(decrypt(_read_regular_bounded(baseline_path,MAX_CHECKPOINT_BYTES),secret))
+    baseline=json.loads(decrypt(_read_regular_bounded(baseline_path,MAX_CHECKPOINT_BYTES),secret),
+                        object_pairs_hook=unique_checkpoint_keys)
     audit=baseline.get("source_audit") if isinstance(baseline,dict) else None
     if (not isinstance(audit,list) or len(audit)!=len(sources)
             or any(not isinstance(r,dict) for r in audit)
@@ -351,6 +362,7 @@ def production_snapshot(root, env, *, deleted, dedup, reader=None):
               "deleted_sha256":digest(deleted),"dedup_sha256":digest(dedup),
               "sources":report["source_audit"],"provider_inventory":inventory,"candidates":candidates,
               "rights_sha256":digest(json.dumps(rights,sort_keys=True).encode()),
+              "evidence_sha256":digest(json.dumps(evidence,sort_keys=True).encode()),
               "decision_sha256":digest(json.dumps(decisions,sort_keys=True).encode())}
     atomic_write(temp/"common-candidate-snapshot.enc",encrypt(json.dumps(snapshot,sort_keys=True).encode(),secret))
     return {"status":"METADATA_COMPLETE","candidate_count":len(candidates),"scheduler_enabled":False,"publication_allowed":False}

@@ -90,10 +90,13 @@ def append_verified(raw, rows, blocked):
 
 def collect(root,env,blocked,rights, *, deleted, dedup):
     from v2.secure_archive import decrypt, _read_regular_bounded
-    from v2.package3_common_engine import load_decisions, MAX_CHECKPOINT_BYTES
+    from v2.package3_common_engine import (load_decisions, MAX_CHECKPOINT_BYTES, unique_checkpoint_keys,
+                                          load_independent_source_evidence, review_snapshot_candidates,
+                                          independent_source_review)
     temp=Path(env["RUNNER_TEMP"])
     secret=env["V2_ARCHIVE_PASSPHRASE"]
-    snapshot=json.loads(decrypt(_read_regular_bounded(temp/"common-candidate-snapshot.enc",MAX_CHECKPOINT_BYTES),secret))
+    snapshot=json.loads(decrypt(_read_regular_bounded(temp/"common-candidate-snapshot.enc",MAX_CHECKPOINT_BYTES),secret),
+                        object_pairs_hook=unique_checkpoint_keys)
     decisions=load_decisions(temp/"common-decisions.enc",secret)
     decisions.update({h:"REJECT" for h in historical_blocks(root,temp)})
     blocked=blocked|set(decisions)
@@ -103,6 +106,10 @@ def collect(root,env,blocked,rights, *, deleted, dedup):
     if not snapshot.get("sources") or any(r["status"]!="PARSED_NOT_PLAYBACK_VERIFIED" for r in snapshot["sources"]):
         raise ValueError("Incomplete source evidence")
     raw=(root/PLAYLIST).read_bytes()
+    evidence=load_independent_source_evidence(temp/"common-independent-evidence.enc",secret)
+    reviewed=review_snapshot_candidates(snapshot,rights,evidence,now=time.time())
+    if not reviewed:
+        return raw, []
     known={normalized_url(record_url(r)) for r in split_records(raw)[1]}
     known.update(normalized_url(record_url(r)) for r in split_records((root/"YEDEKLER_PLAYLISTESI.m3u8").read_bytes())[1])
     index=directory_index(*(json.loads(fetch("https://iptv-org.github.io/api/"+name+".json",25_000_000)) for name in ("channels","streams","logos")))
@@ -110,7 +117,9 @@ def collect(root,env,blocked,rights, *, deleted, dedup):
     if not exe:
         raise ValueError("Real decoder unavailable")
     rows=[]
-    for candidate in snapshot["candidates"]:
+    for candidate in reviewed:
+        if not independent_source_review(candidate,rights,evidence,now=time.time()):
+            continue
         url=candidate["url"]
         digest=checksum(url.encode())
         if digest not in rights or normalized_url(url) in known or url_hashes(url)&blocked:
@@ -144,7 +153,7 @@ def collect(root,env,blocked,rights, *, deleted, dedup):
                 # Independent track decode is not synchronized AV acceptance.
                 continue
             measured.update(row,encryption_status="CLEAR",encryption_evidence_verified=True,encryption_url_sha256=digest)
-            if verified(measured,blocked):
+            if verified(measured,blocked) and independent_source_review(candidate,rights,evidence,now=time.time()):
                 rows.append(measured)
                 known.add(normalized_url(url))
             if len(rows)>=3:
@@ -185,9 +194,11 @@ def publish(root,env):
     from v2.package6_setup_security import verify_setup_inventory
     verify_setup_inventory(root,deleted=a,dedup=b,secret=env["V2_ARCHIVE_PASSPHRASE"])
     from v2.secure_archive import decrypt, _read_regular_bounded
-    from v2.package3_common_engine import MAX_CHECKPOINT_BYTES,load_decisions
+    from v2.package3_common_engine import (MAX_CHECKPOINT_BYTES, load_decisions, unique_checkpoint_keys,
+                                          load_independent_source_evidence, review_snapshot_candidates)
     temp=Path(env["RUNNER_TEMP"])
-    snapshot=json.loads(decrypt(_read_regular_bounded(temp/"common-candidate-snapshot.enc",MAX_CHECKPOINT_BYTES),env["V2_ARCHIVE_PASSPHRASE"]))
+    snapshot=json.loads(decrypt(_read_regular_bounded(temp/"common-candidate-snapshot.enc",MAX_CHECKPOINT_BYTES),env["V2_ARCHIVE_PASSPHRASE"]),
+                        object_pairs_hook=unique_checkpoint_keys)
     rights=rights_registry(env)
     decisions=load_decisions(temp/"common-decisions.enc",env["V2_ARCHIVE_PASSPHRASE"])
     decisions.update({h:"REJECT" for h in historical_blocks(root,temp)})
@@ -196,7 +207,9 @@ def publish(root,env):
         raise ValueError("Stale publication snapshot")
     old=Counter(normalized_url(record_url(r)) for r in split_records((root/PLAYLIST).read_bytes())[1])
     new=Counter(normalized_url(record_url(r)) for r in split_records(payloads[PLAYLIST])[1])
-    eligible={normalized_url(r["url"]) for r in snapshot["candidates"] if checksum(r["url"].encode()) in rights and not url_hashes(r["url"]) & (authenticated_blocks(a,b,env["V2_ARCHIVE_PASSPHRASE"])|set(decisions))}
+    evidence=load_independent_source_evidence(temp/"common-independent-evidence.enc",env["V2_ARCHIVE_PASSPHRASE"])
+    reviewed=review_snapshot_candidates(snapshot,rights,evidence,now=time.time())
+    eligible={normalized_url(r["url"]) for r in reviewed if checksum(r["url"].encode()) in rights and not url_hashes(r["url"]) & (authenticated_blocks(a,b,env["V2_ARCHIVE_PASSPHRASE"])|set(decisions))}
     backup={normalized_url(record_url(r)) for r in split_records((root/"YEDEKLER_PLAYLISTESI.m3u8").read_bytes())[1]}
     if old-new or any(n!=1 or u in old or u in backup or u not in eligible for u,n in (new-old).items()):
         raise ValueError("Unauthorized publication delta")
