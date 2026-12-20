@@ -601,6 +601,132 @@ def operate_display_rename(data, command, statuses=None):
     return result, dict(statuses or {}), report
 
 
+
+LOGO_FIELDS = (RENAME_FIELDS - {"new_name"}) | {"new_logo"}
+LOGO_IDENTITY_REGISTRY = ROOT / "v2/approved_logo_sources.json"
+
+
+def valid_owner_logo_url(value):
+    """Check only a single literal HTTPS asset URL; never resolve or fetch it."""
+    from urllib.parse import urlsplit
+    from v2.stage1_metadata_refresh import public_asset
+    if (not isinstance(value, str) or not value.startswith("https://")
+            or len(value) > 2048 or any(ord(c) < 33 or ord(c) > 126 for c in value)
+            or any(c in value for c in '\\\"<>|,;')
+            or "://" in value[len("https://"):]
+            or re.search(r"%(?![0-9a-fA-F]{2})|%(?:0[0-9a-fA-F]|1[0-9a-fA-F]|7[fF])", value)
+            or not public_asset(value)):
+        return False
+    try:
+        parsed = urlsplit(value)
+        # Disallow userinfo, malformed hostnames and ambiguous host spellings.
+        host = parsed.hostname or ""
+        return (parsed.username is None and parsed.password is None
+                and parsed.netloc.lower() in {host.lower(), host.lower() + ":443"}
+                and len(host) <= 253 and "." in host
+                and all(re.fullmatch(r"[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?", label)
+                        for label in host.split(".")))
+    except ValueError:
+        return False
+
+
+def require_logo_identity(record, name):
+    """Consume only existing reviewed local evidence; category/name hints are not proof."""
+    from v2.approved_logo_fill import approved_entries, match_approved_logo
+    from v2.discover import entries, excluded_claim, turkish_candidate
+    from v2.owner_metadata_filter import target_channel
+    try:
+        parsed = list(entries(record.decode("utf-8")))
+        if (len(parsed) != 1 or excluded_claim(parsed[0])
+                or parsed[0]["url"] != record_url(record)):
+            raise ValueError("Invalid metadata")
+        if ((parsed[0].get("country") or parsed[0].get("language"))
+                and not turkish_candidate(parsed[0], "candidate")):
+            raise ValueError("Non-target metadata")
+        registry = approved_entries(LOGO_IDENTITY_REGISTRY.read_bytes())
+        entry = match_approved_logo(record, registry)
+        url_sha = checksum(record_url(record).encode())
+        # Exact reviewed name and stream, even after a label-only logo replacement.
+        # Any contradictory identity at the same stream URL makes proof ambiguous.
+        claims = [row for row in registry.values() if row["url_sha256"] == url_sha]
+        if (not entry or entry["url_sha256"] != url_sha or entry["name"] != name
+                or not target_channel(entry) or not claims
+                or any(row["name"] != name or row["country"] != entry["country"]
+                       or row["languages"] != entry["languages"] for row in claims)):
+            raise ValueError("Unbound or conflicting proof")
+    except (OSError, ValueError, TypeError, KeyError, UnicodeError):
+        raise BatchCommandError("Doğrulanmış kanal kimliği kanıtı yok") from None
+
+
+def operate_logo_change(data, command, statuses=None):
+    """Edit one verified target record's logo only; no network, no input-defined proof."""
+    from v2.approved_logo_fill import HEADER
+    from v2.block2_metadata_commands import EXTINF_HEADER
+    from v2.ibo_import_visibility_audit import ATTRIBUTE
+    from v2.owner_metadata_filter import excluded_record
+    if (set(command) != LOGO_FIELDS or command.get("owner_override") is not True
+            or not isinstance(command.get("request"), str)
+            or not command["request"].startswith("OWNER_DIRECT_COMMAND:")
+            or not command["request"].removeprefix("OWNER_DIRECT_COMMAND:").strip()
+            or not isinstance(command.get("expected_git_blob_sha"), str)
+            or not re.fullmatch(r"[a-f0-9]{40}", command["expected_git_blob_sha"])
+            or not isinstance(command.get("expected_record_sha256"), str)
+            or not re.fullmatch(r"[a-f0-9]{64}", command["expected_record_sha256"])):
+        raise BatchCommandError("Logo requires exact OWNER, playlist and record evidence")
+    bind_git_blob_revision(data, command)
+    if not valid_owner_logo_url(command["new_logo"]):
+        raise BatchCommandError("Logo requires one valid HTTPS asset URL")
+    source, position = command["source"], command["position"]
+    if (not isinstance(source, str) or key(source) not in RENAME_ACTIVE_GROUPS
+            or type(position) is not int or position < 1):
+        raise BatchCommandError("Logo requires an exact active category occurrence")
+    header, rows = split_records(data)
+    indices = [i for i, record in enumerate(rows) if key(category(record)) == key(source)]
+    if position > len(indices):
+        raise BatchCommandError("Logo occurrence not found")
+    index = indices[position - 1]
+    old = rows[index]
+    evidence = command["expected_record_sha256"]
+    if checksum(old) != evidence or sum(checksum(record) == evidence for record in rows) != 1:
+        raise BatchCommandError("Logo record evidence changed or is ambiguous")
+    if excluded_record(old):
+        raise BatchCommandError("Logo record is excluded from manual target scope")
+    head, sep, body = old.partition(b"\n")
+    match = EXTINF_HEADER.fullmatch(head)
+    if not sep or not match or not HEADER.fullmatch(match[1]):
+        raise BatchCommandError("Logo record has an invalid EXTINF header")
+    meta, label = match.groups()
+    old_name = label.decode("utf-8")
+    if not old_name.strip() or "://" in old_name or old_name != command["expected_name"]:
+        raise BatchCommandError("Logo existing display name does not match")
+    attrs = list(ATTRIBUTE.finditer(meta))
+    names = [m[1].lower() for m in attrs]
+    if len(set(names)) != len(names) or b"group-title" not in names:
+        raise BatchCommandError("Logo record has ambiguous metadata")
+    require_logo_identity(old, old_name)
+    new_logo = command["new_logo"].encode("ascii")
+    existing = [m for m in attrs if m[1].lower() == b"tvg-logo"]
+    if existing:
+        m = existing[0]
+        changed_meta = meta[:m.start(2)] + new_logo + meta[m.end(2):]
+    else:
+        changed_meta = meta + b' tvg-logo="' + new_logo + b'"'
+    changed = changed_meta + b"," + label + sep + body
+    if (record_url(changed) != record_url(old) or category(changed) != category(old)
+            or changed.partition(b"\n")[2] != body):
+        raise BatchCommandError("Logo would change non-logo bytes")
+    report = {"action": "logo", "selected": [old_name], "before_total": len(rows),
+              "after_total": len(rows), "deleted": 0}
+    if changed == old:
+        return data, dict(statuses or {}), report
+    updated = list(rows)
+    updated[index] = changed
+    result = header + b"".join(updated)
+    if split_records(result) != (header, updated) or (b"\r" in result and b"\r" not in data):
+        raise BatchCommandError("Logo record reconstruction failed")
+    return result, dict(statuses or {}), report
+
+
 def operate(data, command, statuses=None):
     """Return (new_playlist_bytes, new_statuses, report). No I/O or writes."""
     if not isinstance(command, dict):
@@ -612,6 +738,8 @@ def operate(data, command, statuses=None):
         return operate_batch(data, command, statuses)
     if action == "rename":
         return operate_display_rename(data, command, statuses)
+    if action == "logo":
+        return operate_logo_change(data, command, statuses)
     if "measured_names" in command:
         return replay_measured_names(data, command, statuses)
     if "archive_moves" in command:
@@ -1027,7 +1155,7 @@ def run_cli():
         raise ValueError("Original user authorization must be recorded (12+ chars)")
     if updated != old:
         payloads, manifest = parts_for_current_layout(old, updated, PARTS)
-        if request["action"] in {"batch", "rename"}:
+        if request["action"] in {"batch", "rename", "logo"}:
             validate_batch_layout(old, updated, payloads, manifest)
         if sum(e["records"] for e in manifest["entries"]) != len(split_records(updated)[1]):
             raise ValueError("Parts count mismatch")
@@ -1043,7 +1171,7 @@ def run_cli():
         authorized = {
             "base_sha256": checksum(old), "result_sha256": checksum(updated),
             "operation": ("remove" if request.get("remove_four_exact_backup_duplicates") is True else "rename" if request.get("clean_archive_status_prefixes") is True or (request["action"] == "recount" and request.get("format_backup_names") is True)
-                          else {"batch": "category", "recount": "category", "archive": "move", "remove": "move", "add": "move", "restore": "move", "reorder": "reorder"}.get(
+                          else {"logo": "metadata", "batch": "category", "recount": "category", "archive": "move", "remove": "move", "add": "move", "restore": "move", "reorder": "reorder"}.get(
                               request["action"], request["action"])),
             "request": request_text,
             "channels": report["selected"][:2000] or ["All category count labels"],
