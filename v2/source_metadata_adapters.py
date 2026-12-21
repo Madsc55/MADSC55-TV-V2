@@ -187,7 +187,8 @@ def verify(provider, read=read_fixture, *, clock=None):
             if metadata.get("repository_id") != pinned:
                 raise ValueError("Catalogue repository ID changed")
     except urllib.error.HTTPError as error:
-        if provider == "codeberg-repository":
+        if provider in {"codeberg-repository", "github-api", "gitea-current-repository",
+                        "disroot-forgejo-version", *CATALOGUE_REPOSITORIES}:
             details = http_error_details(error)
             now = clock() if clock is not None else None
             if provider_rate_limited(details):

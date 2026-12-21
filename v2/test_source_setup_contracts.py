@@ -52,6 +52,31 @@ class SourceSetupContractsTests(unittest.TestCase):
         self.assertEqual([row["status"] for row in result["results"]],
                          ["HTTP_403", "HTTP_BLOCKED"])
 
+    def test_api_cooldowns_cross_routes_without_blocking_independent_hosts(self):
+        from urllib.error import HTTPError
+        for item in (13, 16, 27):
+            with self.subTest(item=item):
+                calls = []
+                def limited(url, **kwargs):
+                    calls.append(url)
+                    raise HTTPError(url, 429, "limited", {"Retry-After": "110"}, None)
+                rows = setup_item(item, reader=limited, clock=lambda:100)["results"]
+                self.assertEqual(rows[0]["status"], "RATE_LIMITED")
+                self.assertEqual(rows[1]["status"], "COOLDOWN_ACTIVE")
+                self.assertEqual(rows[1]["retry_not_before"], 210)
+                if item == 16:
+                    self.assertEqual(rows[2]["status"], "RATE_LIMITED")
+                    self.assertEqual(rows[3]["status"], "COOLDOWN_ACTIVE")
+                    self.assertEqual(len(calls), 4)
+                else:
+                    self.assertEqual(len(calls), 1)
+        def blocked(*args, **kwargs):
+            self.fail("unexpected request during cooldown")
+        result = setup_item(27, reader=blocked, clock=lambda:100, cooldowns={"gist": 300})
+        self.assertTrue(all(r["status"] == "COOLDOWN_ACTIVE" for r in result["results"]))
+        with self.assertRaises(ValueError):
+            setup_item(16, reader=blocked, cooldowns={"disroot": True})
+
     def test_fixed_github_gist(self):
         allowed={FIXTURES[p][0] for p in ITEMS[13]}
         def reader(url,**kwargs):

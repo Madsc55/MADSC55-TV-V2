@@ -506,19 +506,49 @@ def reviewed_snippet(provider,identifier,env,state,*,read=api_read):
         if env.get("GITHUB_READ_API_TOKEN"):
             headers["Authorization"]="Bearer "+_token(env,"GITHUB_READ_API_TOKEN")
         doc=_json_read(endpoint,{},headers,read)
-        if doc.get("public") is not True or doc.get("id")!=identifier or not isinstance(doc.get("files"),dict):
+        if (not isinstance(doc, dict) or doc.get("public") is not True or doc.get("id")!=identifier or not isinstance(doc.get("files"),dict)):
             raise ValueError("Unverified Gist")
     elif provider=="gitlab-snippets":
         if not isinstance(identifier,str) or not re.fullmatch(r"[1-9][0-9]{0,18}",identifier):
             raise ValueError("Invalid snippet identity")
         endpoint="https://gitlab.com/api/v4/snippets/"+identifier
         doc=_json_read(endpoint,{},{"PRIVATE-TOKEN":_token(env,"GITLAB_READ_API_TOKEN")},read)
-        if doc.get("visibility")!="public" or str(doc.get("id"))!=identifier:
+        if (not isinstance(doc, dict) or doc.get("visibility")!="public" or str(doc.get("id"))!=identifier):
             raise ValueError("Unverified snippet")
     else:
         raise ValueError("Unreviewed snippet API")
     return {"status":"PUBLIC_IDENTITY_ONLY","provider":provider,"identifier":identifier,
             "channel_acceptance":False}
+
+
+def identity_providers():
+    from v2.source_metadata_adapters import CATALOGUE_REPOSITORIES
+    return frozenset({"github", "gitlab", "bitbucket", "gitee", "hugging-face",
+                      "codeberg", "internet-archive", "launchpad", *FORGES,
+                      *GITLAB, *CATALOGUE_REPOSITORIES})
+
+
+def identity_route(provider, identifier):
+    """Validate a reviewed metadata identifier without network or credentials."""
+    from v2.source_metadata_adapters import CATALOGUE_REPOSITORIES
+    if not isinstance(identifier, str):
+        raise ValueError("Invalid metadata identity")
+    if provider == "internet-archive":
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}", identifier):
+            raise ValueError("Invalid collection identity")
+        return "collection"
+    if provider == "launchpad":
+        if identifier != "https://api.launchpad.net/1.0/ubuntu":
+            raise ValueError("Unreviewed distribution")
+        return "collection"
+    if provider not in identity_providers():
+        raise ValueError("No reviewed identity route")
+    if (not re.fullmatch(r"[A-Za-z0-9_-]+/[A-Za-z0-9_.-]+", identifier)
+            or len(identifier) > 256 or identifier.split("/")[-1] in (".", "..")):
+        raise ValueError("Invalid repository identity")
+    if provider in CATALOGUE_REPOSITORIES and identifier != CATALOGUE_REPOSITORIES[provider]:
+        raise ValueError("Unreviewed catalogue repository")
+    return "repository"
 
 
 def reviewed_repository_identity(provider, identifier, env, state, *, read=api_read):
@@ -527,17 +557,13 @@ def reviewed_repository_identity(provider, identifier, env, state, *, read=api_r
     require_owner_context(env,state)
     from v2.source_metadata_adapters import bitbucket_repository, github_catalogue_repository
     from v2.source_metadata_adapters import forge_repository, CATALOGUE_REPOSITORIES, CATALOGUE_REPOSITORY_IDS, gitlab_repository, gitee_repository, huggingface_model
-    if not isinstance(identifier,str) or not re.fullmatch(r"[A-Za-z0-9_-]+/[A-Za-z0-9_.-]+",identifier):
-        raise ValueError("Invalid repository identity")
-    if identifier.split("/")[-1] in (".",".."):
+    if identity_route(provider, identifier) != "repository":
         raise ValueError("Invalid repository identity")
     headers={}
     if provider=="bitbucket":
         endpoint="https://api.bitbucket.org/2.0/repositories/"+identifier
         validate=bitbucket_repository
     elif provider=="github" or provider in CATALOGUE_REPOSITORIES:
-        if provider!="github" and identifier != CATALOGUE_REPOSITORIES[provider]:
-            raise ValueError("Unreviewed catalogue repository")
         endpoint="https://api.github.com/repos/"+identifier
         validate=github_catalogue_repository
         if env.get("GITHUB_READ_API_TOKEN"):
@@ -580,14 +606,12 @@ def reviewed_collection_identity(provider,identifier,env,state,*,read=api_read):
     from v2.package7_manual_discovery import require_owner_context
     require_owner_context(env,state)
     from v2.source_metadata_adapters import archive_collection, launchpad_distribution
+    if identity_route(provider, identifier) != "collection":
+        raise ValueError("Invalid collection identity")
     if provider=="internet-archive":
-        if not isinstance(identifier,str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}",identifier):
-            raise ValueError("Invalid collection identity")
         endpoint="https://archive.org/metadata/"+identifier
         validate=archive_collection
     elif provider=="launchpad":
-        if identifier!="https://api.launchpad.net/1.0/ubuntu":
-            raise ValueError("Unreviewed distribution")
         endpoint=identifier
         validate=launchpad_distribution
     else:
