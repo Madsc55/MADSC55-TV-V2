@@ -727,6 +727,78 @@ def operate_logo_change(data, command, statuses=None):
     return result, dict(statuses or {}), report
 
 
+
+URL_CHANGE_FIELDS = (RENAME_FIELDS - {"new_name"}) | {"new_url"}
+
+
+def validate_pending_url_change(data, command):
+    """Only validate a request; the authenticated URL evidence is not available here.
+
+    A replacement stream is not a label edit. Never infer channel identity
+    from its name, accept user-supplied archive proof, or publish a new URL
+    without the existing authenticated transaction/evidence chain. That chain
+    is deliberately not connected to the chat replay in this change.
+    """
+    from urllib.parse import urlsplit
+    from v2.owner_metadata_filter import excluded_record, valid_stream_url
+    from v2.shared_url_identity import normalized_url
+
+    if (set(command) != URL_CHANGE_FIELDS or command.get("owner_override") is not True
+            or not isinstance(command.get("request"), str)
+            or not command["request"].startswith("OWNER_DIRECT_COMMAND:")
+            or not command["request"].removeprefix("OWNER_DIRECT_COMMAND:").strip()
+            or not isinstance(command.get("expected_git_blob_sha"), str)
+            or not re.fullmatch(r"[a-f0-9]{40}", command["expected_git_blob_sha"])
+            or not isinstance(command.get("expected_record_sha256"), str)
+            or not re.fullmatch(r"[a-f0-9]{64}", command["expected_record_sha256"])):
+        raise BatchCommandError("URL change requires exact OWNER, playlist and record evidence")
+    bind_git_blob_revision(data, command)
+    source, position = command["source"], command["position"]
+    if (not isinstance(source, str) or key(source) not in RENAME_ACTIVE_GROUPS
+            or type(position) is not int or position < 1):
+        raise BatchCommandError("URL change requires an exact active category occurrence")
+    _, rows = split_records(data)
+    indices = [i for i, record in enumerate(rows) if key(category(record)) == key(source)]
+    if position > len(indices):
+        raise BatchCommandError("URL change occurrence not found")
+    index = indices[position - 1]
+    old = rows[index]
+    evidence = command["expected_record_sha256"]
+    if checksum(old) != evidence or sum(checksum(record) == evidence for record in rows) != 1:
+        raise BatchCommandError("URL change record evidence changed or is ambiguous")
+    if excluded_record(old):
+        raise BatchCommandError("URL change record is excluded from manual target scope")
+    head = old.partition(b"\n")[0].rstrip(b"\r")
+    match = _ARCHIVE_DISPLAY.fullmatch(head)
+    if (not match or not match[1].strip() or
+            match[1].decode("utf-8") != command["expected_name"]):
+        raise BatchCommandError("URL change existing display name does not match")
+    value = command["new_url"]
+    if (not isinstance(value, str) or not value.startswith(("http://", "https://"))
+            or len(value) > 8192 or any(ord(c) < 33 or ord(c) > 126 for c in value)
+            or any(c in value for c in '\\\"<>|')
+            or "://" in value.split("://", 1)[-1]
+            or not valid_stream_url(value) or urlsplit(value).fragment):
+        raise BatchCommandError("URL change requires one valid HTTP(S) stream URL")
+    identity = normalized_url(value)
+    if identity is None:
+        raise BatchCommandError("URL change requires one valid HTTP(S) stream URL")
+    # Read every category including archives and backups. Do not silently skip
+    # malformed rows when assessing duplicates. No URL is emitted in errors.
+    try:
+        identities = [normalized_url(record_url(record)) for record in rows]
+    except (ValueError, UnicodeError):
+        raise BatchCommandError("URL inventory could not be verified") from None
+    if any(other == identity for i, other in enumerate(identities) if i != index):
+        raise BatchCommandError("Mükerrer yayın URL'si")
+    if any(other is None for other in identities):
+        raise BatchCommandError("URL inventory could not be verified")
+    # Even a syntactically valid, unique address is insufficient. Keep the
+    # existing archive and same-channel acceptance requirements fail-closed.
+    # No command receipt, output playlist or proposal branch is generated.
+    raise BatchCommandError("Doğrulanmış kanal kimliği ve arşiv kanıtı yok; URL değiştirilmedi")
+
+
 def operate(data, command, statuses=None):
     """Return (new_playlist_bytes, new_statuses, report). No I/O or writes."""
     if not isinstance(command, dict):
@@ -740,6 +812,9 @@ def operate(data, command, statuses=None):
         return operate_display_rename(data, command, statuses)
     if action == "logo":
         return operate_logo_change(data, command, statuses)
+    if action == "url":
+        validate_pending_url_change(data, command)
+        raise BatchCommandError("URL change publication is disabled")
     if "measured_names" in command:
         return replay_measured_names(data, command, statuses)
     if "archive_moves" in command:
