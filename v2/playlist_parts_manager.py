@@ -4,7 +4,9 @@
 import argparse
 import hashlib
 import json
+import os
 import re
+import stat
 from collections import Counter
 from pathlib import Path
 
@@ -14,6 +16,7 @@ PARTS = ROOT / "v2/playlists/parts"
 MANIFEST = PARTS / "manifest.json"
 GROUP = re.compile(rb'group-title="([^"]*)"')
 MAX_BYTES = 500_000
+MAX_MANIFEST_BYTES = 256 * 1024
 
 def split_records(data):
     offsets = [m.start() for m in re.finditer(rb"(?m)^#EXTINF:", data)]
@@ -84,9 +87,22 @@ def write_parts():
     MANIFEST.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return build()
 
+def _read_part_file(path, limit):
+    """Read a bounded regular file without following a final symlink."""
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+    with os.fdopen(os.open(path, flags), "rb") as stream:
+        info = os.fstat(stream.fileno())
+        if not stat.S_ISREG(info.st_mode) or info.st_size > limit:
+            raise ValueError("Invalid or oversized playlist input")
+        data = stream.read(limit + 1)
+        if len(data) > limit:
+            raise ValueError("Oversized playlist input")
+        return data
+
+
 def verified_parts(parts_dir):
     """Validate and reconstruct canonical parts without writing any files."""
-    manifest = json.loads((parts_dir / "manifest.json").read_text(encoding="utf-8"))
+    manifest = json.loads(_read_part_file(parts_dir / "manifest.json", MAX_MANIFEST_BYTES).decode("utf-8"))
     entries = manifest["entries"]
     if not entries or len(set(e["file"] for e in entries)) != len(entries):
         raise ValueError("Invalid manifest")
@@ -95,7 +111,7 @@ def verified_parts(parts_dir):
         filename = entry["file"]
         if not re.fullmatch(r"[0-9]{4}\.m3u", filename):
             raise ValueError("Unsafe part path")
-        data = (parts_dir / filename).read_bytes()
+        data = _read_part_file(parts_dir / filename, MAX_BYTES)
         if checksum(data) != entry["sha256"]:
             raise ValueError("Part checksum mismatch: " + filename)
         _, records = split_records(data) if data.startswith(b"#EXTINF:") else (None, None)
