@@ -168,5 +168,76 @@ class DurableHistoryTests(unittest.TestCase):
         obs["samples"]=obs["samples"][:1]
         with self.assertRaises(ValueError):
             h.seal(doc,SOURCE,KEY)
+
+class ArtifactChainTests(unittest.TestCase):
+    def advance(self, day, previous=None, previous_day=None, **kwargs):
+        return h.next_chain(daily(day, **kwargs), source(day), KEY,
+                   previous_blob=previous,
+                   previous_source=source(previous_day) if previous_day else None)
+
+    def test_missing_previous_resets_day_and_can_recover(self):
+        first = self.advance("2026-12-18")
+        store = h.ArtifactHistory(first, KEY)
+        self.assertTrue(store.payload["reset"])
+        self.assertEqual(h.durable_progress(store, "2026-12-18")["consecutive_complete_durable_days"], 0)
+        second = self.advance("2026-12-19", first, "2026-12-18")
+        self.assertEqual(h.durable_progress(h.ArtifactHistory(second, KEY), "2026-12-19")["consecutive_complete_durable_days"], 1)
+        missing = self.advance("2026-12-20")
+        self.assertEqual(h.durable_progress(h.ArtifactHistory(missing, KEY), "2026-12-20")["consecutive_complete_durable_days"], 0)
+
+    def test_corrupt_tampered_invalid_signature_and_wrong_run_reset(self):
+        first = self.advance("2026-12-18")
+        second = self.advance("2026-12-19", first, "2026-12-18")
+        import json
+        forged = json.loads(second)
+        forged["payload"]["receipts"][0]["report"]["archive_complete"] = False
+        wrong_key = h.seal_chain(h.open_chain(second, KEY), b"y"*32)
+        for bad in (b"not json", second[:-1], h.canonical(forged), wrong_key):
+            with self.subTest():
+                reset = self.advance("2026-12-20", bad, "2026-12-19")
+                self.assertTrue(h.open_chain(reset, KEY)["reset"])
+                self.assertEqual(h.durable_progress(h.ArtifactHistory(reset, KEY), "2026-12-20")["consecutive_complete_durable_days"], 0)
+        self.assertTrue(h.open_chain(self.advance("2026-12-20", second, "2026-12-18"), KEY)["reset"])
+
+    def test_missing_key_and_duplicate_day_never_count(self):
+        for key in (b"", b"short", None):
+            with self.assertRaises(ValueError):
+                h.next_chain(daily(), SOURCE, key)
+        first = self.advance("2026-12-18")
+        second = self.advance("2026-12-19", first, "2026-12-18")
+        repeat = self.advance("2026-12-19", second, "2026-12-19")
+        self.assertTrue(h.open_chain(repeat, KEY)["reset"])
+
+    def test_fourteen_days_and_no_raw_names_or_credentials(self):
+        start = datetime.date(2026, 12, 7)
+        blob = None
+        prev = None
+        for i in range(15):
+            day = (start+datetime.timedelta(days=i)).isoformat()
+            blob = self.advance(day, blob, prev, group="HABER (1)", status=p.DEAD)
+            prev = day
+        store = h.ArtifactHistory(blob, KEY)
+        self.assertEqual(h.durable_progress(store, prev)["consecutive_complete_durable_days"], 14)
+        for raw in (b"https://", b"hidden/token", b"TV HD", KEY):
+            self.assertNotIn(raw, blob)
+        self.assertEqual(h.weekly_review(store, prev)["candidate_count"], 0)
+
+    def test_favorites_uncertain_and_incomplete_day_do_not_qualify(self):
+        start = "2026-12-18"
+        first = self.advance(start)
+        for category in ("FAVORİLER (1)", "FAVORİLER 1 (1)", "FAVORİLER 2 (1)"):
+            blob, prev = first, start
+            for day in ("2026-12-19", "2026-12-20", MONDAY):
+                blob = self.advance(day, blob, prev, group=category, status=p.DEAD)
+                prev = day
+            result = h.weekly_review(h.ArtifactHistory(blob, KEY), MONDAY)
+            self.assertEqual(result["candidate_count"], 0)
+        blob = self.advance("2026-12-19", first, start, complete=False)
+        self.assertEqual(h.durable_progress(h.ArtifactHistory(blob, KEY), "2026-12-19")["consecutive_complete_durable_days"], 0)
+        for code in (401, 403, 429):
+            self.assertEqual(p.classify_http(code)["status"], p.UNCERTAIN)
+        for kind in ("ssl", "timeout", "dns"):
+            self.assertEqual(p.classify_exception(kind)["status"], p.UNCERTAIN)
+
 if __name__=="__main__":
     unittest.main()
