@@ -11,7 +11,11 @@ from v2.secure_archive import atomic_write, encrypt, decrypt
 from v2.shared_url_identity import normalized_url, url_hashes
 from v2.package_a_transaction import authenticated_blocks
 
-REQUIRED_CHECKS = {"Offline CI", "V2 Main Production Security Gate"}
+REQUIRED_CHECKS = {
+    "Offline CI",
+    "V2 Main Production Security Gate",
+    "Package A source setup receipts",
+}
 SHA = re.compile(r"[a-f0-9]{64}")
 
 
@@ -44,8 +48,11 @@ def exact_head_job_checks(head, runs, read_jobs):
     """Require the named jobs as well as successful latest exact-head workflows."""
     if not exact_head_checks(head, runs):
         return False
-    expected = {"Offline CI": "offline-tests",
-                "V2 Main Production Security Gate": "Verify suspended publishers, no cron and immutable IBO"}
+    expected = {
+        "Offline CI": "offline-tests",
+        "V2 Main Production Security Gate": "Verify suspended publishers, no cron and immutable IBO",
+        "Package A source setup receipts": "offline-contract",
+    }
     for workflow, job_name in expected.items():
         current = max((r for r in runs if r.get("head_sha")==head and r.get("name")==workflow),
                       key=lambda r:(r.get("run_number",0),r.get("run_attempt",0),r.get("id",0)))

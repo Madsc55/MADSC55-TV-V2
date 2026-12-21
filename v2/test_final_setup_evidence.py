@@ -7,7 +7,7 @@ from v2.playlist_parts_manager import checksum
 class FinalSetupEvidenceTests(unittest.TestCase):
     def test_latest_attempt_controls_acceptance(self):
         head="a"*40
-        rows=[dict(name=n,head_sha=head,status="completed",conclusion="success",run_number=1,run_attempt=1,id=i) for i,n in enumerate(("Offline CI","V2 Main Production Security Gate"),1)]
+        rows=[dict(name=n,head_sha=head,status="completed",conclusion="success",run_number=1,run_attempt=1,id=i) for i,n in enumerate(("Offline CI","V2 Main Production Security Gate","Package A source setup receipts"),1)]
         self.assertTrue(exact_head_checks(head,rows))
         self.assertFalse(exact_head_checks(head,rows+[dict(rows[0],run_attempt=2,conclusion="failure")]))
         with self.assertRaises(ValueError):

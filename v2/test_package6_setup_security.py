@@ -12,10 +12,13 @@ class PackageSixTests(unittest.TestCase):
     def test_exact_head_gate(self):
         head = "a"*40
         runs = [dict(name=n, head_sha=head, status="completed", conclusion="success")
-                for n in ("Offline CI","V2 Main Production Security Gate")]
+                for n in ("Offline CI","V2 Main Production Security Gate","Package A source setup receipts")]
         self.assertTrue(exact_head_checks(head,runs))
+        for missing in runs:
+            self.assertFalse(exact_head_checks(head,[r for r in runs if r is not missing]))
         self.assertFalse(exact_head_checks("b"*40,runs))
         self.assertFalse(exact_head_checks(head,runs+[dict(runs[0],run_number=2,conclusion="failure")]))
+        self.assertFalse(exact_head_checks(head,runs+[dict(runs[2],run_number=2,conclusion="failure")]))
 
     def test_protected_snapshot_integrity(self):
         result = playlist_integrity(ROOT)
@@ -123,7 +126,8 @@ class PackageSixTests(unittest.TestCase):
         from v2.package6_setup_security import verify_item_evidence
         state=json.loads((ROOT/"v2/tasks/state.json").read_text())
         head="a"*40
-        runs=[dict(name=n,head_sha=head,status="completed",conclusion="success") for n in ("Offline CI","V2 Main Production Security Gate")]
+        runs=[dict(name=n,head_sha=head,status="completed",conclusion="success")
+              for n in ("Offline CI","V2 Main Production Security Gate","Package A source setup receipts")]
         data=b"fixture evidence"
         evidence={"1":{"scope":"TECHNICAL_ACCEPTANCE","head_sha":head,"artifacts":[{"ref":"fixture","sha256":checksum(data)}]}}
         result=verify_item_evidence(state,evidence,read_artifact=lambda _:data,read_runs=lambda _:runs)
@@ -160,8 +164,8 @@ class PackageSixTests(unittest.TestCase):
         from v2.package6_setup_security import exact_head_job_checks
         head="a"*40
         runs=[dict(name=n,id=i,head_sha=head,status="completed",conclusion="success",run_attempt=2)
-              for i,n in enumerate(("Offline CI","V2 Main Production Security Gate"),1)]
-        names={1:"offline-tests",2:"Verify suspended publishers, no cron and immutable IBO"}
+              for i,n in enumerate(("Offline CI","V2 Main Production Security Gate","Package A source setup receipts"),1)]
+        names={1:"offline-tests",2:"Verify suspended publishers, no cron and immutable IBO",3:"offline-contract"}
         def jobs(i):
             return [dict(name=names[i],run_id=i,run_attempt=2,head_sha=head,status="completed",conclusion="success")]
         self.assertTrue(exact_head_job_checks(head,runs,jobs))
@@ -170,6 +174,10 @@ class PackageSixTests(unittest.TestCase):
             self.assertFalse(exact_head_job_checks(head,runs,lambda i:[dict(jobs(i)[0],**change)]))
         self.assertFalse(exact_head_job_checks(head,runs,lambda i:[]))
         self.assertFalse(exact_head_job_checks(head,runs,lambda i:jobs(i)*2))
+        self.assertFalse(exact_head_job_checks(head,runs,lambda i:[] if i==3 else jobs(i)))
+        for change in (dict(conclusion="failure"),dict(status="in_progress")):
+            self.assertFalse(exact_head_job_checks(
+                head,runs,lambda i:[dict(jobs(i)[0],**change)] if i==3 else jobs(i)))
 
     def test_package4_three_ledgers_and_unsubstantiated_acceptance(self):
         from v2.package6_setup_security import reconcile_package4_ledgers

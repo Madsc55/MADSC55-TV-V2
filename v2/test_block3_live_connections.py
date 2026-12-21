@@ -9,9 +9,14 @@ class LiveConnectionsTests(unittest.TestCase):
             collect("test")
             self.assertEqual([x.args[0] for x in provider.call_args_list],["gitlab","codeberg"])
             self.assertTrue(all(x.kwargs["queries"]==QUERIES for x in provider.call_args_list))
-    def test_merge_requires_both_exact_revision_gates(self):
+    def test_merge_requires_all_three_exact_revision_gates(self):
         pr=dict(head_sha="abc",state="open",draft=False,mergeable=True)
-        runs=[dict(name=n,head_sha="abc",status="completed",conclusion="success") for n in ("Offline CI","V2 Main Production Security Gate")]
+        runs=[dict(name=n,head_sha="abc",status="completed",conclusion="success")
+              for n in ("Offline CI","V2 Main Production Security Gate","Package A source setup receipts")]
         self.assertTrue(merge_eligible(pr,runs,"abc"))
-        self.assertFalse(merge_eligible(pr,runs[:1],"abc"))
-        self.assertFalse(merge_eligible(pr,[runs[0],dict(runs[1],head_sha="old")],"abc"))
+        for missing in runs:
+            self.assertFalse(merge_eligible(pr,[r for r in runs if r is not missing],"abc"))
+        self.assertFalse(merge_eligible(pr,[runs[0],runs[1],dict(runs[2],head_sha="old")],"abc"))
+        self.assertFalse(merge_eligible(pr,[runs[0],runs[1],dict(runs[2],conclusion="failure")],"abc"))
+        self.assertFalse(merge_eligible(pr,[runs[0],runs[1],dict(runs[2],status="in_progress")],"abc"))
+        self.assertFalse(merge_eligible(pr,runs+[runs[2]],"abc"))
