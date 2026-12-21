@@ -63,7 +63,7 @@ class SafeFetchError(Exception):
     """Only a fixed error code may be exposed in reports or console."""
 
 
-def vetted_target(url):
+def vetted_target(url, *, prefer_ipv4=False):
     if (not isinstance(url, str) or not 0 < len(url) <= 4096
             or any(ord(c) <= 32 or ord(c) == 127 or c == "\\" for c in url)
             or any(bad in url.lower() for bad in ("%0a", "%0d", "%00"))):
@@ -94,7 +94,10 @@ def vetted_target(url):
         if not all(public_unicast(ip) for ip in ips):
             raise SafeFetchError("PRIVATE_IP")
         # Return only vetted numeric IPs; never reconnect using the DNS name.
-        ip = sorted(ips)[0]
+        # A lexical minimum can pick an unreachable IPv6 address on IPv4-only
+        # setup runners. Select only after the entire answer set passed policy.
+        candidates = [ip for ip in ips if ":" not in ip] if prefer_ipv4 else []
+        ip = min(candidates or ips)
         path = parsed.path or "/"
         if parsed.query:
             path += "?" + parsed.query

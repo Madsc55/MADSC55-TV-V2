@@ -72,7 +72,9 @@ class PackageSixTests(unittest.TestCase):
             for reader in (None, lambda i: [], lambda i: [dict(read(i)[0], run_attempt=1)]):
                 with self.assertRaisesRegex(ValueError, "job evidence"):
                     verify(runs, reader)
-            for change in (dict(head_branch="dev"), dict(id=2), dict(run_number=True)):
+            with self.assertRaisesRegex(ValueError, "Malformed workflow order"):
+                verify([dict(runs[0], run_number=True), *runs[1:]], read)
+            for change in (dict(head_branch="dev"), dict(id=2)):
                 with self.assertRaisesRegex(ValueError, "job evidence"):
                     verify([dict(runs[0], **change), *runs[1:]], read)
             report = verify(runs, read)

@@ -101,7 +101,7 @@ def read_fixture(url, *, max_bytes=MAX_BYTES, observation=None):
     from v2.shared_url_safe_probe import vetted_target, PinnedHTTPS
     import email.message
     for hop in range(3):
-        scheme, host, port, ip, path = vetted_target(url)
+        scheme, host, port, ip, path = vetted_target(url, prefer_ipv4=True)
         if scheme != "https" or port != 443:
             raise ValueError("HTTPS required")
         connection = PinnedHTTPS(host,port,ip,10)
@@ -110,6 +110,8 @@ def read_fixture(url, *, max_bytes=MAX_BYTES, observation=None):
             connection.request("GET",path,headers={
                 "User-Agent":"MADSC55-TV-V2/2.0 (read-only metadata client)",
                 "Accept":("application/vnd.github+json" if host=="api.github.com" else
+                          "application/x-git-upload-pack-advertisement"
+                          if host=="git.sr.ht" and path.endswith("/info/refs?service=git-upload-pack") else
                           "application/vnd.apple.mpegurl, application/x-mpegURL, audio/x-mpegurl, text/plain, application/octet-stream" if host=="onureroz.com" else
                           "application/json, text/plain, text/html, image/png"),
                 "Accept-Encoding":"identity",

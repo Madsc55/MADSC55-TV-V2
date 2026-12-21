@@ -117,6 +117,12 @@ def _diagnostic_failure(error):
         if code in denied:
             return "UNVERIFIED_SafeFetchError", "NETWORK_POLICY_BLOCKED"
         return "UNVERIFIED_SafeFetchError", "SAFE_TRANSPORT_REJECTED"
+    if isinstance(error, OSError):
+        import errno
+        reason = {errno.ENETUNREACH: "NETWORK_UNREACHABLE", errno.EHOSTUNREACH: "HOST_UNREACHABLE",
+                  errno.EAFNOSUPPORT: "ADDRESS_FAMILY_UNAVAILABLE"}.get(error.errno)
+        if reason:
+            return "UNVERIFIED_OSError", reason
     for error_type, status, reason in (
         (socket.gaierror, "UNVERIFIED_gaierror", "DNS_UNVERIFIED"),
         (TimeoutError, "UNVERIFIED_TimeoutError", "TIMEOUT"),
