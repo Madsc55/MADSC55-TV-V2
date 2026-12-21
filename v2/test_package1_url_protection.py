@@ -22,6 +22,20 @@ class PackageOneURLProtection(unittest.TestCase):
             self.assertIsNone(normalized_url(url))
 
 
+    def test_exclusion_inventory_rejects_partially_parsed_snapshot(self):
+        from unittest.mock import patch
+        from v2.discover import parse_exclusion_inventory
+        from v2.package6_setup_security import guarded_inventory_candidates
+        raw = b"#EXTM3U\n#EXTINF:-1,Fixture\nhttps://example.invalid/a\n"
+        self.assertEqual(len(parse_exclusion_inventory(raw.decode())), 1)
+        for tail in (b"#EXTINF:-1,Missing address\n",
+                     b"#EXTINF:-1,Invalid address\nnot a URL\n",
+                     b"https://example.invalid/orphan\n"):
+            with patch("v2.package6_setup_security.guarded_candidates") as next_stage:
+                with self.assertRaisesRegex(ValueError, "Incomplete exclusion inventory"):
+                    guarded_inventory_candidates([], raw, raw + tail, deleted=None, dedup=None, secret=None)
+                next_stage.assert_not_called()
+
     def test_normalized_queue_and_distinct_alternatives(self):
         from v2.discovery_metadata_queue import queue_candidates, sha
         existing = "https://example.invalid/live"

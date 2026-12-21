@@ -79,8 +79,8 @@ def admit(raw,candidates,blocked,expected_sha256, *, backup_raw=None):
     before=Counter(record_url(r) for rs in buckets.values() for r in rs)
     known = {normalized_url(url) for url in before}
     if backup_raw is not None:
-        from v2.discover import parse_inventory
-        _, backup_rows = parse_inventory(backup_raw.decode("utf-8-sig"))
+        from v2.discover import parse_exclusion_inventory
+        backup_rows = parse_exclusion_inventory(backup_raw.decode("utf-8-sig"))
         known.update(normalized_url(r["url"]) for r in backup_rows)
     added=[]
     for row in consistent_claims(candidates, blocked):
