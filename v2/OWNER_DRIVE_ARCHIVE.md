@@ -8,7 +8,7 @@ authorized-vault contents, channel discovery, or scheduled health history.
 Install `v2/requirements-drive-archive.txt` in the owner environment. Supply a
 short-lived Drive OAuth access token through `V2_ARCHIVE_DRIVE_ACCESS_TOKEN`
 and the archive passphrase through the existing `V2_ARCHIVE_PASSPHRASE`.
-Use the existing reviewed backup folder in `V2_ARCHIVE_DRIVE_FOLDER_ID`; a
+Use the existing reviewed backup folder owned by the authenticated account in `V2_ARCHIVE_DRIVE_FOLDER_ID`; a
 shared drive or a public, domain, group, or unreviewed user grant is rejected.
 If the verified folder has named collaborators permitted to see this encrypted
 backup, provide their reviewed email addresses in
@@ -27,7 +27,10 @@ PYTHONPATH=v2:. python -m v2.owner_drive_archive restore --archive DELETED_BROKE
 
 For independent acceptance, execute restore in a separate authorized session
 with a fresh Drive read credential, the trusted receipt, and a new private
-output path. Backup pins a retained Drive revision; restore validates that
+output path. Backup reads back the revision ID, size and retention flag before publishing a
+private receipt atomically in an existing directory. If upload succeeds but
+verification or receipt creation fails, check the private folder for an
+unconfirmed copy before retrying. Restore validates that
 revision, encrypted SHA-256, and authenticated decrypted content before
 writing. Preserve the receipt and digest privately. Never put secrets, source
 archives, or receipts in Git. A passing offline test or backup alone is not a

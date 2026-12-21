@@ -7,7 +7,7 @@ import re
 
 from v2.package5_archive_ibo import MAX_BYTES, drive_backup, drive_restore, verify_archive
 from v2.private_source_clients import KINDS
-from v2.secure_archive import _read_regular_bounded
+from v2.secure_archive import _read_regular_bounded, atomic_write
 
 ID = re.compile(r"[A-Za-z0-9_-]{1,256}")
 SHA256 = re.compile(r"[0-9a-f]{64}")
@@ -24,11 +24,11 @@ def verify_destination(service, folder, approved_users):
     """Do not send ciphertext into an unreviewed, public, or organization-wide folder."""
     identifier(folder)
     metadata = service.files().get(
-        fileId=folder, fields="id,mimeType,trashed,driveId,capabilities(canAddChildren)"
+        fileId=folder, fields="id,mimeType,trashed,driveId,ownedByMe,capabilities(canAddChildren)"
     ).execute()
     if (metadata.get("id") != folder or metadata.get("trashed") is not False
             or metadata.get("mimeType") != "application/vnd.google-apps.folder"
-            or "driveId" in metadata
+            or "driveId" in metadata or metadata.get("ownedByMe") is not True
             or metadata.get("capabilities", {}).get("canAddChildren") is not True):
         raise ValueError("Invalid Drive backup folder")
     token = None
@@ -66,6 +66,13 @@ def backup(service, folder, kind, source, expected, secret, *, approved_users=()
     receipt = {k: report[k] for k in RECEIPT_FIELDS}
     identifier(receipt["file_id"])
     identifier(receipt["revision_id"])
+    pinned = service.revisions().get(
+        fileId=receipt["file_id"], revisionId=receipt["revision_id"],
+        fields="id,size,keepForever"
+    ).execute()
+    if (pinned.get("id") != receipt["revision_id"] or pinned.get("keepForever") is not True
+            or pinned.get("size") != str(len(blob))):
+        raise ValueError("Drive retention could not be verified")
     return receipt
 
 
@@ -118,12 +125,11 @@ def main(argv=None, *, env=None, service_factory=drive_service):
             if any(p.is_symlink() for p in (args.receipt, *args.receipt.parents)):
                 raise ValueError("Unsafe receipt destination")
             approved = [u.strip() for u in env.get("V2_ARCHIVE_DRIVE_APPROVED_USERS", "").split(",") if u.strip()]
-            fd = os.open(args.receipt, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-            with os.fdopen(fd, "w") as handle:
-                result = backup(service, env["V2_ARCHIVE_DRIVE_FOLDER_ID"], args.archive,
-                                args.file, expected, secret, approved_users=approved)
-                json.dump(result, handle, sort_keys=True)
-                handle.write("\n")
+            if args.receipt.exists() or not args.receipt.parent.is_dir():
+                raise FileExistsError("New receipt in an existing private directory required")
+            result = backup(service, env["V2_ARCHIVE_DRIVE_FOLDER_ID"], args.archive,
+                            args.file, expected, secret, approved_users=approved)
+            atomic_write(args.receipt, (json.dumps(result, sort_keys=True) + "\n").encode())
             print("Google Drive backup written; independent restore not yet verified")
         else:
             receipt = json.loads(_read_regular_bounded(args.receipt, 8192))
