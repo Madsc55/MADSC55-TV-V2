@@ -87,7 +87,8 @@ def setup_item(item,*,reader=read_fixture,cooldowns=None,clock=None):
         elif name in SEARCH_FIXTURES:
             results.extend(observe_metadata([name],cooldowns=cooldowns,reader=reader,clock=clock)["results"])
         elif name in ADAPTERS:
-            row = verify(name, read=lambda endpoint: reader(endpoint, max_bytes=192000), clock=clock)
+            row = verify(name, read=lambda endpoint: reader(endpoint, max_bytes=192000),
+                         clock=clock, group_cooldown=len(group) > 1)
             results.append(row)
         elif name in FIXTURES:
             results.append(check_fixed(name,reader,clock=clock))
