@@ -14,11 +14,11 @@ def prepare(raw, expected_sha, archives, secret, adapters, quality_groups=(), me
     if checksum(raw)!=expected_sha:
         raise ValueError("Stale source revision")
     blocked=authenticated_blocks(archives.get("deleted"),archives.get("dedup"),secret)
-    from v2.discover import parse_inventory
+    from v2.discover import parse_inventory, parse_exclusion_inventory
     if not isinstance(raw,bytes) or not isinstance(backup_raw,bytes):
         raise ValueError("Independent YEDEKLER inventory required")
     parse_inventory(raw.decode("utf-8-sig"))
-    parse_inventory(backup_raw.decode("utf-8-sig"))
+    parse_exclusion_inventory(backup_raw.decode("utf-8-sig"))
     rejected=[]
     candidates,status=discover(adapters,blocked,rejected)
     if any(x["status"]!="OBSERVED" for x in status.values()):

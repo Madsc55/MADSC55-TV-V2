@@ -74,6 +74,9 @@ class ProviderRoutingTests(unittest.TestCase):
         read.reset_mock()
         with self.assertRaises(ValueError):
             configured_candidates("github-pages","https://fixture.github.io/list.m3u","TR",main,None,**args)
+        with self.assertRaisesRegex(ValueError, "Incomplete exclusion inventory"):
+            configured_candidates("github-pages","https://fixture.github.io/list.m3u","TR",
+                                  main, backup + b"#EXTINF:-1,Missing address\n", **args)
         read.assert_not_called()
 
     def test_pagination_bound_and_public_only(self):

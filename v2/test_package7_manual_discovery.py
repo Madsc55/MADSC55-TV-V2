@@ -8,6 +8,14 @@ from v2.package7_manual_discovery import archive_inputs, require_owner_context
 import json
 
 class ManualPackageSevenTests(unittest.TestCase):
+    def test_diagnostic_pool_rejects_incomplete_backup_snapshot(self):
+        from v2.package7_manual_discovery import diagnostic_candidate_pool
+        from v2.playlist_parts_manager import checksum
+        raw = b"#EXTM3U\n#EXTINF:-1,Fixture\nhttps://example.invalid/a\n"
+        with self.assertRaisesRegex(ValueError, "Incomplete exclusion inventory"):
+            diagnostic_candidate_pool(raw, raw + b"#EXTINF:-1,Missing address\n", [],
+                                      expected_sha256=checksum(raw), approved_sources={})
+
     def test_owner_only_main(self):
         env = dict(GITHUB_EVENT_NAME="workflow_dispatch", GITHUB_REF="refs/heads/main",
                    GITHUB_REPOSITORY="Madsc55/MADSC55-TV-V2", GITHUB_ACTOR="Madsc55",
