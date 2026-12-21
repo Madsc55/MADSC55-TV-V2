@@ -1,5 +1,16 @@
 # DEĞİŞTİRİLEMEZ KALICI HAFIZA ANAYASASI
 
+## 22 Aralık 2026 — Paket 1 YEDEKLER koruması ve güncel kurulum kanıtı
+
+MAIN `2b1f55da10c08e5e4324ca3c181dac10deb2e1f4` · [Offline CI](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50909368363) · [V2 Main Production Security Gate](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50909368333) · [Package A source setup receipts](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50909368301)
+
+18058 kayıt · 22 parça · SHA-256 `016c779c8ccb47831d3765f0abfae6b2bc4589c7533af626b95259b277aad54b`
+
+- [#1511](https://github.com/Madsc55/MADSC55-TV-V2/pull/1511) ve [#1512](https://github.com/Madsc55/MADSC55-TV-V2/pull/1512), eksik veya bozuk YEDEKLER girdisini yeni kaynak bağlantısı denenmeden reddeder. Normal dış katalog ayrıştırması değişmedi. PR ve MAIN kontrollerinin üçü de geçti; koşular `setup_main_checkpoint` kaydında.
+- `38f927722097a93a6f6de964c8ef44ed9065ba2f` ile bu MAIN arasında ana playlist, 22 parça ve manifest için 24 Git nesnesi aynı.
+- Canlı arama ve fiziksel kanal işlemleri yapılmadı; arşivler değişmedi. #1428 üretim kanıtı, bağımsız Drive geri yüklemesi, yetkili canlı sağlayıcı kabulü, İBO cihaz kabulü ve #905 kapanışı bu kod/test kanıtıyla tamamlanmış sayılmaz.
+- Google Drive tek harici yedekleme yoludur. EPG/XMLTV, AWS S3 ve saatlik otomasyon iptal; ayrı OWNER emri gerektiren işler kilitli.
+
 ## 22 Aralık 2026 — Kurulum kanıtı ve geçerli OWNER kapsamı
 
 MAIN `464b1a18f221c14146739ae9be8922137f40f452` · [Offline CI](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50901098591) · [V2 Main Production Security Gate](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50901098700) · [Package A source setup receipts](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50901098650)
