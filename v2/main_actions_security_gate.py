@@ -62,7 +62,7 @@ def audit_one(filename,source):
     # Only the exact held, read-only daily observation and Monday report workflow
     # is admitted. No general cron exception and no move/publisher workflow.
     if filename == "stream-health-monitor.yml":
-        return [] if hashlib.sha256(source.encode("utf-8")).hexdigest() == "aba1f78b5b802e19d604239a2e50e1096a81521c6bf8b8755731f327fe450f4d" else ["STREAM_HEALTH_WORKFLOW_NOT_ACTIVATED"]
+        return [] if hashlib.sha256(source.encode("utf-8")).hexdigest() == "455bcffcc9fb99493deeee75f07095b08d97b55902691a01e1b8cd5ef5d8b236" else ["STREAM_HEALTH_WORKFLOW_NOT_ACTIVATED"]
     if filename in {"stream-health-move-pr.yml", "stream-health-move.yml"}:
         return ["STREAM_HEALTH_WORKFLOW_NOT_ACTIVATED"]
     if filename == "paket-b-audit-bridge.yml":
