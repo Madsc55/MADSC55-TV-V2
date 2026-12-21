@@ -7,15 +7,20 @@ from v2.dedup_archive import SCHEMA
 from v2.secure_archive import encrypt
 
 class PublicationTransactionTests(unittest.TestCase):
-    def test_exact_head_and_two_gates(self):
+    def test_exact_head_and_three_gates(self):
         c=Mock()
         c.get_pr.return_value=dict(number=1,base="main",head_sha="abc",state="open",draft=False,mergeable=True)
-        c.get_runs.return_value=[dict(name=n,head_sha="abc",status="completed",conclusion="success") for n in ("Offline CI","V2 Main Production Security Gate")]
+        c.get_runs.return_value=[dict(name=n,head_sha="abc",status="completed",conclusion="success")
+                                 for n in ("Offline CI","V2 Main Production Security Gate","Package A source setup receipts")]
         c.merge.return_value=dict(merged=True,sha="merged")
         self.assertEqual(finish(c,1,"abc")["status"],"MERGED")
         c.merge.assert_called_once_with(1,"abc")
         c.merge.reset_mock()
         c.get_runs.return_value[1]["conclusion"]="failure"
+        self.assertEqual(finish(c,1,"abc")["status"],"WAITING_FOR_GATES")
+        c.merge.assert_not_called()
+        c.get_runs.return_value[1]["conclusion"]="success"
+        c.get_runs.return_value.pop()
         self.assertEqual(finish(c,1,"abc")["status"],"WAITING_FOR_GATES")
         c.merge.assert_not_called()
     def test_no_change_never_opens_pr(self):
@@ -80,7 +85,8 @@ class PublicationTransactionTests(unittest.TestCase):
             for url in (b"/radio",b"/foreign",b"/drm",b"/unknown",b"/backup",b"/conflict"):
                 self.assertNotIn(url,proposed)
             c.get_pr.return_value=dict(number=1,base="main",head_sha=head,state="open",draft=False,mergeable=True)
-            c.get_runs.return_value=[dict(name=n,head_sha=head,status="completed",conclusion="success") for n in ("Offline CI","V2 Main Production Security Gate")]
+            c.get_runs.return_value=[dict(name=n,head_sha=head,status="completed",conclusion="success")
+                                     for n in ("Offline CI","V2 Main Production Security Gate","Package A source setup receipts")]
             c.get_runs.return_value[1]["head_sha"]="b"*40
             self.assertEqual(finish(c,1,head)["status"],"WAITING_FOR_GATES")
             c.merge.assert_not_called()

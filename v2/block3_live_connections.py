@@ -27,7 +27,7 @@ def merge_eligible(pr, runs, expected_head):
     """The caller must use an expected-head merge and not bypass branch protection."""
     if pr.get("head_sha")!=expected_head or pr.get("state")!="open" or pr.get("draft") or not pr.get("mergeable"):
         return False
-    for name in ("Offline CI","V2 Main Production Security Gate"):
+    for name in ("Offline CI","V2 Main Production Security Gate","Package A source setup receipts"):
         matching=[r for r in runs if r.get("name")==name]
         if len(matching)!=1 or matching[0].get("head_sha")!=expected_head or matching[0].get("status")!="completed" or matching[0].get("conclusion")!="success":
             return False

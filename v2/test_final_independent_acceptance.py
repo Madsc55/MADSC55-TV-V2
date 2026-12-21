@@ -133,7 +133,8 @@ class FinalIndependentAcceptance(unittest.TestCase):
             self.assertEqual(dst.read_bytes(),RAW)
         head = "a"*40
         runs = [dict(name=n, head_sha=head, status="completed", conclusion="success")
-                for n in ("Offline CI", "V2 Main Production Security Gate")]
+                for n in ("Offline CI", "V2 Main Production Security Gate",
+                          "Package A source setup receipts")]
         self.assertTrue(exact_head_checks(head, runs))
         self.assertFalse(exact_head_checks(head, runs[:1]))
         self.assertFalse(exact_head_checks("b"*40, runs))
