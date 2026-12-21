@@ -2,7 +2,7 @@
 """One-shot, owner-initiated proposal from a trusted local checkout.
 
 No scheduled workflow, no channel discovery, no direct main write.
-The existing command engine and both required PR checks remain authoritative.
+The existing command engine and all three required PR checks remain authoritative.
 """
 import argparse
 import json
@@ -19,7 +19,8 @@ from playlist_parts_manager import PLAYLIST, ROOT, checksum
 REPO = "Madsc55/MADSC55-TV-V2"
 PLAYLIST_PATH = PLAYLIST.relative_to(ROOT).as_posix()
 PARTS_PATH = "v2/playlists/parts"
-REQUIRED = frozenset({"Offline CI", "V2 Main Production Security Gate"})
+REQUIRED = frozenset({"Offline CI", "V2 Main Production Security Gate",
+                      "Package A source setup receipts"})
 REMOTE_URLS = frozenset({
     "https://github.com/" + REPO, "https://github.com/" + REPO + ".git",
     "git@github.com:" + REPO + ".git", "ssh://git@github.com/" + REPO + ".git",
@@ -164,7 +165,7 @@ def make_proposal(root, request, *, submit=False, proposal_branch=None):
             url = run(["gh", "pr", "create", "--repo", REPO, "--base", "main",
                        "--head", branch, "--title", "OWNER: canonical channel command",
                        "--body", "Exact owner command; canonical bytes and parts validated. "
-                       "Both required PR checks must pass before merge."], work)
+                       "All three required PR checks must pass before merge."], work)
             if not re.fullmatch(r"https://github\.com/Madsc55/MADSC55-TV-V2/pull/[1-9][0-9]*", url):
                 raise ValueError("Proposal pushed; PR URL could not be verified")
             return {**result, "status": "PR_OPEN", "head": head, "pr": url}
@@ -186,7 +187,7 @@ def verify_merged_tree(root, merge, head, base):
 
 
 def finish_proposal(root, pr, head, base):
-    """Merge a verified proposal only after both exact-head PR runs pass.
+    """Merge a verified proposal only after all three exact-head PR runs pass.
 
     No admin bypass, force merge, protection change or automatic retries.
     """

@@ -181,21 +181,10 @@ jobs:
         run: |
           set -euo pipefail
           if [ ! -x /usr/bin/ffmpeg ] || [ ! -x /usr/bin/ffprobe ]; then
-            # Reuse the SHA256-pinned complete decoder already accepted by the production gate.
-            # The quality module deliberately resolves only /usr/bin:/bin.
-            archive="$RUNNER_TEMP/offline-ffmpeg.tar.xz"
-            curl --fail --location --silent --show-error \
-              --connect-timeout 10 --max-time 180 --retry 2 --retry-delay 2 \
-              'https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-12-08-12-40/ffmpeg-n8.1.4-6-gb017be31ff-linux64-gpl-8.1.tar.xz' \
-              --output "$archive"
-            echo "b979d3dc0e574da03186e30704e220a12118ea631adb5cdaf5f26704c9c3a019  $archive" | sha256sum -c -
-            mkdir -p "$RUNNER_TEMP/offline-ffmpeg"
-            tar -xJf "$archive" -C "$RUNNER_TEMP/offline-ffmpeg" --no-same-owner
-            for binary in ffmpeg ffprobe; do
-              source_path="$(find "$RUNNER_TEMP/offline-ffmpeg" -type f -name "$binary" -print -quit)"
-              test -n "$source_path"
-              sudo install -m 0755 "$source_path" "/usr/bin/$binary"
-            done
+            # Use the runner's authenticated Ubuntu package sources, as in the production gate.
+            # No rolling release asset, untrusted repository, or unsigned package is accepted.
+            timeout --kill-after=15s 90s sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 -o APT::Update::Error-Mode=any update
+            timeout --kill-after=15s 420s sudo env DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 -o DPkg::Lock::Timeout=30 install -y --no-install-recommends ffmpeg
           fi
           /usr/bin/ffmpeg -hide_banner -version >/dev/null
           /usr/bin/ffprobe -hide_banner -version >/dev/null

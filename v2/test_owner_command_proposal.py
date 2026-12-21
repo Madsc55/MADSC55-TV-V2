@@ -63,13 +63,26 @@ class OwnerCommandProposalTests(unittest.TestCase):
             ):
                 self.assertEqual(verify_merged_tree(".", "a" * 40, "head", "base"), expected)
 
-    def test_both_latest_exact_head_checks_required(self):
+    def test_all_three_latest_exact_head_checks_required(self):
         head = "a"*40
+        self.assertEqual(REQUIRED, {"Offline CI", "V2 Main Production Security Gate",
+                                   "Package A source setup receipts"})
         rows = [dict(name=name, head_sha=head, event="pull_request", run_number=1,
                      run_attempt=1, status="completed", conclusion="success")
                 for name in sorted(REQUIRED)]
         self.assertTrue(required_checks_pass(rows, head))
-        self.assertFalse(required_checks_pass(rows[:1], head))
+        for missing in REQUIRED:
+            with self.subTest(missing=missing):
+                self.assertFalse(required_checks_pass([r for r in rows if r["name"] != missing], head))
+        package_a = next(r for r in rows if r["name"] == "Package A source setup receipts")
+        self.assertFalse(required_checks_pass([*rows, dict(package_a, run_attempt=2,
+                            status="completed", conclusion="failure")], head))
+        self.assertFalse(required_checks_pass([*rows, dict(package_a, run_attempt=2,
+                            status="in_progress", conclusion=None)], head))
+        self.assertFalse(required_checks_pass([r for r in rows if r != package_a] +
+                            [dict(package_a, event="push")], head))
+        self.assertFalse(required_checks_pass([r for r in rows if r != package_a] +
+                            [dict(package_a, head_sha="b"*40)], head))
         self.assertFalse(required_checks_pass(rows, "b"*40))
         self.assertFalse(required_checks_pass([*rows, dict(rows[0], run_attempt=2,
                             status="completed", conclusion="failure")], head))
