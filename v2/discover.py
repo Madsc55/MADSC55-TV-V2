@@ -86,6 +86,17 @@ def parse_inventory(content):
     return content, parsed
 
 
+def parse_exclusion_inventory(content):
+    """Do not silently drop malformed records from an exclusion snapshot."""
+    _, parsed = parse_inventory(content)
+    lines = [line.strip() for line in content.splitlines()]
+    headers = sum(line.startswith("#EXTINF:") for line in lines)
+    addresses = sum(bool(line) and not line.startswith("#") for line in lines)
+    if headers != len(parsed) or addresses != len(parsed):
+        raise ValueError("Incomplete exclusion inventory")
+    return parsed
+
+
 def read_local_inventory(path):
     if not path.is_file():
         raise ValueError("Expected a local source snapshot file")

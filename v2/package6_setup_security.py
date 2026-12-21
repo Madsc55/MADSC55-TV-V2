@@ -192,11 +192,11 @@ def review_setup(state):
 
 def guarded_inventory_candidates(rows,raw,backup_raw,*,deleted,dedup,secret):
     """Both production inventories and both archives must be readable before admission."""
-    from v2.discover import parse_inventory
+    from v2.discover import parse_inventory, parse_exclusion_inventory
     if not isinstance(raw,bytes) or not isinstance(backup_raw,bytes):
         raise ValueError("Both independent inventories required")
     _,main=parse_inventory(raw.decode("utf-8-sig"))
-    _,backup=parse_inventory(backup_raw.decode("utf-8-sig"))
+    backup=parse_exclusion_inventory(backup_raw.decode("utf-8-sig"))
     return guarded_candidates(rows,[r["url"] for r in main+backup],deleted=deleted,dedup=dedup,secret=secret)
 
 def merged_setup_readback(root,*,head,runs,expected_playlist_sha,expected_parts=22,read_jobs=None):

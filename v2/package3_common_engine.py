@@ -6,7 +6,7 @@ import socket
 import time
 from pathlib import Path
 from urllib.error import HTTPError, URLError
-from v2.discover import candidate_pool, parse_inventory, validate_sources
+from v2.discover import candidate_pool, parse_inventory, parse_exclusion_inventory, validate_sources
 from v2.discovery_provider_requests import http_error_details, provider_rate_limited, retry_not_before, service_retry_not_before
 import os
 import tempfile
@@ -91,7 +91,7 @@ def run_catalogues(sources, adapters, raw, *, deleted, dedup, secret, checkpoint
     if not isinstance(raw,bytes):
         raise ValueError("Canonical inventory required")
     parse_inventory(raw.decode("utf-8-sig"))
-    parse_inventory(backup_raw.decode("utf-8-sig"))
+    parse_exclusion_inventory(backup_raw.decode("utf-8-sig"))
     if set(adapters) != {s["id"] for s in sources} or any(not callable(a) for a in adapters.values()):
         raise ValueError("Incomplete adapter inventory")
     path = Path(checkpoint)
