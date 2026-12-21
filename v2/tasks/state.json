@@ -1,4 +1,40 @@
 {
+  "main_evidence_reconciliation_20261221": {
+    "date": "2026-12-21",
+    "observed_main_sha": "9e5f0a99e4219639b04d420397e3a472789b0e75",
+    "main_successful_runs": {
+      "offline_ci": 50827485588,
+      "production_security_gate": 50827485522,
+      "package_a": 50827485493
+    },
+    "manifest": {
+      "records": 18058,
+      "parts": 22,
+      "favorites": 128,
+      "ulusal_hepsi": 238,
+      "backups": 1224
+    },
+    "owner_implementation_merged": [
+      1489,
+      1490,
+      1491,
+      1492,
+      1493,
+      1496
+    ],
+    "url_publication_verified": false,
+    "owner_production_acceptance": "open_1428",
+    "health_infrastructure_merged": [
+      1494,
+      1495
+    ],
+    "latest_observed_scheduled_health_run": {
+      "id": 50809114371,
+      "conclusion": "skipped",
+      "counts_as_completed_day": false
+    },
+    "final_acceptance": "open_905"
+  },
   "ledger_reconciliation_late_20261220": {
     "date": "2026-12-20",
     "scope": "Three-ledger evidence refresh; older snapshots retained and not used as current metadata",
