@@ -268,10 +268,20 @@ def durable_progress(store,today):
     return {"consecutive_complete_durable_days":count,
             "fourteen_days_verified":count==14,"automatic_move_allowed":False}
 
+def compare_url_observations(previous, current):
+    """Count URL-level changes without treating renamed records as new streams."""
+    before, after = previous["observations"], current["observations"]
+    shared = before.keys() & after.keys()
+    unchanged = sum(before[key]["day_result"] == after[key]["day_result"] for key in shared)
+    return {"previous_date": previous["date"], "current_date": current["date"],
+            "shared_urls": len(shared), "unchanged_urls": unchanged,
+            "changed_urls": len(shared) - unchanged,
+            "new_urls": len(after.keys() - before.keys()),
+            "missing_urls": len(before.keys() - after.keys())}
+
+
 def weekly_review(store,today):
-    """Report only after three independently authenticated consecutive days.
-    All daily receipts remain in S3; only the last 14 days are loaded here.
-    """
+    """Review only independently authenticated dates in the last 14 days."""
     now=policy.day(today)
     if now.weekday()!=0:
         return {"weekly_evaluation":False,"candidate_count":0,"automatic_move_allowed":False}
@@ -311,6 +321,7 @@ def weekly_review(store,today):
     out=policy.dry_run_report(rows,today=today,playlist_sha256=current["playlist_sha256"],
             history_raw=raw,expected_history_sha256=policy.digest(raw),trusted_history=True)
     out.update(weekly_evaluation=True,window_days=14,verified_days=len(reports),
+               url_comparison=compare_url_observations(reports[recent[-2]], current),
                independent_alternative_evidence=False)
     return out
 

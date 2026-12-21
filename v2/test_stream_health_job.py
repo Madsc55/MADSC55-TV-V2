@@ -15,6 +15,26 @@ ENV={"GITHUB_REPOSITORY":j.REPO,"GITHUB_REF":"refs/heads/main","GITHUB_EVENT_NAM
 def command(args,**kw):
     return SHA+"\n" if args[1]=="rev-parse" else ""
 class JobTests(unittest.TestCase):
+    def test_daily_summary_distinguishes_urls_records_and_mixed_hosts(self):
+        from v2 import stream_health_monitor as policy
+        from v2.stream_health_job import daily_observation_summary
+        from v2.stream_health_runner import run_day
+        raw = (b'#EXTM3U\n#EXTINF:-1 group-title="HABER (3)",One\nhttps://example.com/a\n'
+               b'#EXTINF:-1 group-title="HABER (3)",Two\nhttps://example.com/a\n'
+               b'#EXTINF:-1 group-title="HABER (3)",Three\nhttps://example.com/b\n')
+        def probe(url, *args, **kwargs):
+            return (policy.outcome(policy.OK, "decoded_av") if url.endswith("/a")
+                    else policy.outcome(policy.DEAD, "http_404"))
+        report = run_day(lambda: raw, expected_sha256=policy.digest(raw), today="2026-12-21",
+                         blocked=set(), archive_complete=True, probe=probe, eligible=lambda row: True)
+        summary = daily_observation_summary(report)
+        self.assertEqual((summary["unique_urls"], summary["scope_records"]), (2, 3))
+        self.assertEqual(summary["url_status_counts"], {policy.OK: 1, policy.DEAD: 1})
+        self.assertEqual(summary["record_status_counts"], {policy.OK: 2, policy.DEAD: 1})
+        self.assertEqual(summary["record_reason_counts"], {"decoded_av": 2, "http_404": 1})
+        self.assertEqual(summary["host_observation_counts"], {"distinct": 1, "mixed_status": 1})
+        self.assertNotIn("example.com", str(summary))
+
     def test_exact_main_schedule_hold(self):
         self.assertEqual(j.source_from_env(ENV,Path("."),command=command)["head_sha"],SHA)
         for key,value in (("GITHUB_REF","refs/heads/dev"),("GITHUB_EVENT_NAME","pull_request"),
