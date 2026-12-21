@@ -27,7 +27,7 @@ SOURCE_FIELDS = {"repository","ref","event","head_sha","run_id","run_attempt"}
 def canonical(obj):
     return json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",",":")).encode()
 
-def strict_json(raw):
+def strict_json(raw, *, limit=MAX_RECEIPT):
     def unique(pairs):
         obj={}
         for key,value in pairs:
@@ -35,7 +35,7 @@ def strict_json(raw):
                 raise ValueError("Duplicate receipt key")
             obj[key]=value
         return obj
-    if not isinstance(raw,bytes) or not 0<len(raw)<=MAX_RECEIPT:
+    if not isinstance(raw,bytes) or not 0<len(raw)<=limit:
         raise ValueError("Receipt bounds invalid")
     return json.loads(raw,object_pairs_hook=unique)
 
@@ -313,3 +313,115 @@ def weekly_review(store,today):
     out.update(weekly_evaluation=True,window_days=14,verified_days=len(reports),
                independent_alternative_evidence=False)
     return out
+
+
+# A rolling, authenticated GitHub artifact snapshot. No S3 dependency for
+# scheduled runs. The only recovery from unverifiable history is a signed
+# empty checkpoint; the recovery day never counts towards the dry-run.
+MAX_HISTORY = 128 * 1024 * 1024
+ARTIFACT_NAME = "stream-health-history-chain"
+
+def history_key(key):
+    if not isinstance(key, bytes) or len(key) < 32:
+        raise ValueError("History authentication key required")
+    return key
+
+def private_report(doc):
+    """Keep only policy identities, fixed category keys and host observations."""
+    validate_report(doc)
+    clean = dict(doc, records=[dict(row, channel="KAYIT",
+                    category=policy.category_key(row["category"])) for row in doc["records"]])
+    return validate_report(clean)
+
+def _chain_payload(payload):
+    if (not isinstance(payload, dict) or set(payload) !=
+            {"version", "date", "source", "previous_sha256", "reset", "receipts"}
+            or type(payload["version"]) is not int or payload["version"] != 1
+            or type(payload["reset"]) is not bool or not isinstance(payload["receipts"], list)):
+        raise ValueError("Invalid history checkpoint")
+    validate_source(payload["source"])
+    if payload["source"]["event"] != "schedule":
+        raise ValueError("History requires scheduled MAIN")
+    today = policy.day(payload["date"])
+    if payload["reset"]:
+        if payload["receipts"] or payload["previous_sha256"] is not None:
+            raise ValueError("Invalid history reset")
+        return payload
+    policy.require_hash(payload["previous_sha256"])
+    receipts = payload["receipts"]
+    if not receipts:
+        raise ValueError("Missing history receipts")
+    seen = set()
+    prior = None
+    for item in receipts:
+        if not isinstance(item, dict) or set(item) != {"source", "report"}:
+            raise ValueError("Invalid history entry")
+        src = item["source"]
+        validate_source(src)
+        report = item["report"]
+        if (src["event"] != "schedule" or src["run_id"] in seen
+                or private_report(report) != report):
+            raise ValueError("Untrusted history entry")
+        day = policy.day(report["date"])
+        if prior is not None and day != prior + dt.timedelta(days=1):
+            raise ValueError("Non-consecutive history entries")
+        prior = day
+        seen.add(src["run_id"])
+    if prior != today or receipts[-1]["source"] != payload["source"]:
+        raise ValueError("History checkpoint/source mismatch")
+    return payload
+
+def seal_chain(payload, key):
+    key = history_key(key)
+    _chain_payload(payload)
+    blob = canonical({"payload": payload, "hmac_sha256":
+                      hmac.new(key, canonical(payload), hashlib.sha256).hexdigest()})
+    if len(blob) > MAX_HISTORY:
+        raise ValueError("History artifact size bound exceeded")
+    return blob
+
+def open_chain(blob, key):
+    key = history_key(key)
+    obj = strict_json(blob, limit=MAX_HISTORY)
+    if not isinstance(obj, dict) or set(obj) != {"payload", "hmac_sha256"}:
+        raise ValueError("Invalid history signature envelope")
+    mac = policy.require_hash(obj["hmac_sha256"])
+    expected = hmac.new(key, canonical(obj["payload"]), hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(mac, expected):
+        raise ValueError("History signature mismatch")
+    return _chain_payload(obj["payload"])
+
+def next_chain(report, source, key, *, previous_blob=None, previous_source=None):
+    """A bad predecessor never contributes a day, even when today's probe passed."""
+    history_key(key)
+    validate_source(source)
+    report = private_report(report)
+    date = report["date"]
+    yesterday = (policy.day(date) - dt.timedelta(days=1)).isoformat()
+    reset = dict(version=1, date=date, source=source, previous_sha256=None,
+                 reset=True, receipts=[])
+    if previous_blob is None or previous_source is None:
+        return seal_chain(reset, key)
+    try:
+        previous = open_chain(previous_blob, key)
+        if previous["source"] != previous_source or previous["date"] != yesterday:
+            raise ValueError("Previous run/date mismatch")
+        if (previous["source"]["run_id"] == source["run_id"]
+                or any(x["source"]["run_id"] == source["run_id"] for x in previous["receipts"])):
+            raise ValueError("Replayed history run")
+    except (ValueError, TypeError, KeyError, OverflowError):
+        return seal_chain(reset, key)
+    return seal_chain(dict(reset, reset=False, previous_sha256=policy.digest(previous_blob),
+                    receipts=previous["receipts"] + [{"source": source, "report": report}]), key)
+
+class ArtifactHistory:
+    def __init__(self, blob, key):
+        self.payload = open_chain(blob, key)
+        self.entries = {entry["report"]["date"]: entry for entry in self.payload["receipts"]}
+
+    def read(self, date):
+        policy.day(date)
+        entry = self.entries.get(date)
+        if entry is None:
+            return None
+        return entry, policy.digest(canonical(entry)), str(entry["source"]["run_id"])
