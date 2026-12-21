@@ -158,7 +158,7 @@ ADAPTERS = {"launchpad-ubuntu-identity": launchpad_distribution, "github-api": g
             **{name: fixture[2] for name, fixture in SETUP_DIAGNOSTIC_REPOSITORIES.items()}}
 
 
-def verify(provider, read=read_fixture, *, clock=None):
+def verify(provider, read=read_fixture, *, clock=None, group_cooldown=False):
     if provider not in ADAPTERS:
         raise ValueError("Unregistered metadata adapter")
     if provider in CATALOGUE_REPOSITORIES:
@@ -187,7 +187,7 @@ def verify(provider, read=read_fixture, *, clock=None):
             if metadata.get("repository_id") != pinned:
                 raise ValueError("Catalogue repository ID changed")
     except urllib.error.HTTPError as error:
-        if provider == "codeberg-repository":
+        if provider == "codeberg-repository" or group_cooldown:
             details = http_error_details(error)
             now = clock() if clock is not None else None
             if provider_rate_limited(details):

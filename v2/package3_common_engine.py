@@ -413,8 +413,8 @@ def reviewed_provider_inventory(sources, env, state):
     """Describe every provider, including unavailable and retired routes.
     Metadata search results are never implicitly converted to stream URLs.
     """
-    from v2.package2_provider_routing import capability_plan
-    from v2.package2_connectors import registry
+    from v2.package2_provider_routing import capability_plan, identity_providers
+    identities = identity_providers()
     plan=capability_plan()
     configured=validate_sources(sources)
     result={provider:dict(row,catalogues=[],live_verified=False)
@@ -426,6 +426,7 @@ def reviewed_provider_inventory(sources, env, state):
         result[provider]["catalogues"].append(source["id"])
     for provider,row in result.items():
         row["metadata_route_configured"]=row["mode"] in {"SCOPED_API","PAGINATED_METADATA","REVIEWED_SNIPPET"}
+        row["identity_route_configured"] = provider in identities
         row["coverage_verified"]=False
         row["catalogue_configured"]=bool(row["catalogues"])
         row["requires_reviewed_source"]=not row["catalogue_configured"] and row["mode"]!="RETIRED"
@@ -467,6 +468,10 @@ def prepare_metadata_batch(requests):
     if not isinstance(requests,dict) or not set(requests)<=set(plan):
         raise ValueError("Unknown provider in metadata batch")
     for provider,spec in requests.items():
+        if (isinstance(spec, dict) and set(spec) == {"identity"}):
+            from v2.package2_provider_routing import identity_route
+            identity_route(provider, spec["identity"])
+            continue
         if (not isinstance(spec,dict) or set(spec)!={"target","complete_pages"}
                 or type(spec["complete_pages"]) is not bool or not isinstance(spec["target"],str)):
             raise ValueError("Invalid metadata batch request")
@@ -491,14 +496,26 @@ def reviewed_metadata_batch(requests, env, state, *, cooldowns, read, clock=time
     prepare_metadata_batch(requests)
     if not isinstance(cooldowns,dict) or any(type(v) is not int or v<0 for v in cooldowns.values()):
         raise ValueError("Invalid provider cooldowns")
+    from v2.package2_provider_routing import (
+        identity_route, reviewed_collection_identity, reviewed_repository_identity)
     result={}
+    # The same API may be reachable through a search route, snippet or catalogue.
+    from v2.source_metadata_adapters import CATALOGUE_REPOSITORIES
+    groups = (("github", "gist", *CATALOGUE_REPOSITORIES),
+              ("gitlab", "gitlab-snippets"))
     for provider,spec in requests.items():
-        if cooldowns.get(provider,0)>clock():
+        family = next((group for group in groups if provider in group), (provider,))
+        if max(cooldowns.get(key, 0) for key in family)>clock():
             result[provider]={"status":"COOLDOWN_ACTIVE","row_count":0,"pagination_complete":False}
             continue
         try:
-            report=reviewed_metadata(provider,spec["target"],env,state,cooldowns=cooldowns,
-                                     read=read,clock=clock,complete_pages=spec["complete_pages"])
+            if "identity" in spec:
+                route = identity_route(provider, spec["identity"])
+                verify = reviewed_collection_identity if route == "collection" else reviewed_repository_identity
+                report = verify(provider, spec["identity"], env, state, read=read)
+            else:
+                report=reviewed_metadata(provider,spec["target"],env,state,cooldowns=cooldowns,
+                                         read=read,clock=clock,complete_pages=spec["complete_pages"])
             result[provider]={"status":report["status"],"row_count":len(report.get("rows",[])),
                               "pagination_complete":report.get("pagination_complete") is True}
         except HTTPError as exc:
@@ -506,7 +523,12 @@ def reviewed_metadata_batch(requests, env, state, *, cooldowns, read, clock=time
             if until:
                 cooldowns[provider]=until
             result[provider]={"status":reason,"row_count":0,"pagination_complete":False}
-        except (OSError, http.client.HTTPException, SafeFetchError, ValueError, KeyError, TypeError, AttributeError):
+        except (OSError, http.client.HTTPException, SafeFetchError) as exc:
+            reason, _, _ = failure(exc, clock())
+            if reason not in {"DNS", "TIMEOUT", "INCOMPLETE_RESPONSE", "SAFE_TRANSPORT_REJECTED"}:
+                reason = "METADATA_UNVERIFIED"
+            result[provider]={"status":reason,"row_count":0,"pagination_complete":False}
+        except (ValueError, KeyError, TypeError, AttributeError):
             result[provider]={"status":"METADATA_UNVERIFIED","row_count":0,"pagination_complete":False}
     return result
 

@@ -17,7 +17,7 @@ ITEMS={
 13:("github-api","github-gist-api"),
 14:("gitlab-api","gitlab-snippets-docs"),
 15:("codeberg-repository","codeberg"),
-16:("gitea-current-repository","gitea-owned","disroot-owned","codefloe-public-page","notabug-connection"),
+16:("gitea-current-repository","gitea-owned","disroot-owned","disroot-forgejo-version","codefloe-public-page","notabug-connection"),
 17:("bitbucket-project","sourceforge","sourcehut-scdoc"),
 18:("hugging-face-api","gitflic-public-page","gitverse-connection","framagit-project","gitgud-public-page","launchpad-ubuntu-identity","pagure"),
 19:("gitee","internet-archive"),
@@ -32,7 +32,16 @@ ITEMS={
 }
 from v2.source_setup_metadata_search import FIXTURES as SEARCH_FIXTURES
 
-def check_fixed(name,reader):
+# Share the longest known delay across fixed requests to a single API.
+API_GROUPS = (
+    ("github", "github-api", "github-gist-api", "gist", *CATALOGUE_REPOSITORIES),
+    ("codeberg-repository", "codeberg"),
+    ("gitea-current-repository", "gitea-owned", "gitea"),
+    ("disroot", "disroot-owned", "disroot-forgejo-version"),
+)
+
+
+def check_fixed(name,reader,*,clock=None):
     endpoint,mode,field,expected=FIXTURES[name]
     try:
         kind,body=reader(endpoint,max_bytes=192000)
@@ -42,7 +51,7 @@ def check_fixed(name,reader):
     except HTTPError as exc:
         details=http_error_details(exc)
         if provider_rate_limited(details):
-            return dict(provider=name,status="RATE_LIMITED",retry_not_before=retry_not_before(details))
+            return dict(provider=name,status="RATE_LIMITED",retry_not_before=retry_not_before(details, now=clock() if clock else None))
         return dict(provider=name,status="HTTP_BLOCKED",http_status=exc.code)
     except (ValueError,OSError,TypeError,HTTPException,SafeFetchError):
         return dict(provider=name,status="READ_ERROR")
@@ -56,18 +65,15 @@ def setup_item(item,*,reader=read_fixture,cooldowns=None,clock=None):
     import time
     clock=clock or time.time
     cooldowns=dict(cooldowns or {})
-    # These are two fixed metadata routes on the same Codeberg API origin.
-    codeberg_routes = ("codeberg-repository", "codeberg")
-    if item == 15:
-        deadlines = [cooldowns.get(route, 0) for route in codeberg_routes]
-        if any(type(value) is not int or value < 0 for value in deadlines):
-            raise ValueError("Invalid Codeberg cooldown")
-        cooldowns.update(dict.fromkeys(codeberg_routes, max(deadlines)))
+    families = {name: next((group for group in API_GROUPS if name in group), (name,))
+                for name in ITEMS[item]}
+    if any(type(cooldowns.get(key, 0)) is not int or cooldowns.get(key, 0) < 0
+           for group in families.values() for key in group):
+        raise ValueError("Invalid provider cooldown")
     results=[]
     for name in ITEMS[item]:
-        deadline=cooldowns.get(name,0)
-        if type(deadline) is not int or deadline<0:
-            raise ValueError("Invalid cooldown")
+        group = families[name]
+        deadline = max(cooldowns.get(key, 0) for key in group)
         if deadline>clock():
             results.append(dict(provider=name,status="COOLDOWN_ACTIVE",retry_not_before=deadline))
             continue
@@ -81,16 +87,15 @@ def setup_item(item,*,reader=read_fixture,cooldowns=None,clock=None):
         elif name in SEARCH_FIXTURES:
             results.extend(observe_metadata([name],cooldowns=cooldowns,reader=reader,clock=clock)["results"])
         elif name in ADAPTERS:
-            row = verify(name, read=lambda endpoint: reader(endpoint, max_bytes=192000), clock=clock)
+            row = verify(name, read=lambda endpoint: reader(endpoint, max_bytes=192000),
+                         clock=clock, group_cooldown=len(group) > 1)
             results.append(row)
-            if item == 15 and name == "codeberg-repository" and row["status"] in {
-                "RATE_LIMITED", "SERVICE_COOLDOWN",
-            }:
-                cooldowns.update(dict.fromkeys(codeberg_routes, row["retry_not_before"]))
         elif name in FIXTURES:
-            results.append(check_fixed(name,reader))
+            results.append(check_fixed(name,reader,clock=clock))
         else:
             raise ValueError("Unregistered setup route")
+        if results[-1]["status"] in {"RATE_LIMITED", "SERVICE_COOLDOWN"}:
+            cooldowns.update(dict.fromkeys(group, results[-1]["retry_not_before"]))
     return dict(item=item,results=results,setup_only=True,full_provider_acceptance=False,
                 channel_search_ran=False,stream_requested=False,playlist_modified=False,
                 archives_modified=False,scheduler_enabled=False,

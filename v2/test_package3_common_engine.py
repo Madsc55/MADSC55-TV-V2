@@ -252,6 +252,63 @@ class CommonEngineTests(unittest.TestCase):
                                catalogue_reader=forbidden,cooldowns={},clock=lambda:100)
         forbidden.assert_not_called()
 
+    def test_common_identity_batch_validates_before_read_and_stays_metadata_only(self):
+        from unittest.mock import Mock
+        from v2.package3_common_engine import reviewed_metadata_batch
+        from v2.test_package2_provider_routing import ENV, STATE
+        env = dict(ENV, V2_FORGEJO_ORIGIN="https://forge.example.invalid")
+        read = Mock()
+        def batch(requests, state=STATE):
+            return reviewed_metadata_batch(requests, env, state, cooldowns={}, read=read)
+        first = {"bitbucket": {"identity": "example/project"}}
+        for provider, spec in [
+            ("pagure", {"identity": "owner/name"}),
+            ("launchpad", {"identity": "https://example.invalid"}),
+            ("free-tv", {"identity": "other/repo"}),
+            ("gitea", {"identity": "org/.."}),
+            ("forgejo", {"identity": "org/name", "complete_pages": True}),
+        ]:
+            with self.assertRaises(ValueError):
+                batch({**first, provider: spec})
+        held = {"owner_system_first_plan_20261208": dict(
+            STATE["owner_system_first_plan_20261208"], section2_enabled=False)}
+        with self.assertRaises(ValueError):
+            batch(first, held)
+        read.assert_not_called()
+        read.side_effect = [
+            b'{"full_name":"example/project","is_private":false,"type":"repository","uuid":"abc"}',
+            b'{"metadata":{"identifier":"example","mediatype":"collection"}}',
+            b'{"full_name":"org/name","private":false,"archived":false,"id":1}',
+            b'{"full_name":"org/name","private":false,"archived":false,"id":1,"errors":[]}',
+            TimeoutError("private detail"),
+            socket.gaierror(socket.EAI_NONAME, "private detail"),
+        ]
+        rows = batch({**first, "internet-archive": {"identity": "example"},
+                      **{p: {"identity": "org/name"} for p in ("forgejo","gitea","disroot","codeberg")}})
+        self.assertEqual([r["status"] for r in rows.values()],
+                         ["PUBLIC_IDENTITY_ONLY"]*3 + ["METADATA_UNVERIFIED","TIMEOUT","DNS"])
+        self.assertTrue(all(r["row_count"] == 0 and not r["pagination_complete"] for r in rows.values()))
+        self.assertNotIn("private detail", repr(rows))
+        self.assertNotIn("org/name", repr(rows))
+
+    def test_common_metadata_quota_covers_api_aliases_only(self):
+        from unittest.mock import Mock
+        from v2.package3_common_engine import reviewed_metadata_batch
+        from v2.test_package2_provider_routing import ENV, STATE
+        read = Mock(side_effect=[HTTPError("https://example.invalid", 429, "quota",
+                                          {"Retry-After": "120"}, None),
+                                 b'{"visibility":"public","id":123}'])
+        requests = {"github": {"identity": "owner/name"}, "free-tv": {"identity": "Free-TV/IPTV"},
+                    "gist": {"target": "abc", "complete_pages": False},
+                    "gitlab-snippets": {"target": "123", "complete_pages": False}}
+        cooldowns = {}
+        result = reviewed_metadata_batch(requests, dict(ENV, GITLAB_READ_API_TOKEN="fixture"),
+                                         STATE, cooldowns=cooldowns, read=read, clock=lambda:100)
+        self.assertEqual(read.call_count, 2)
+        self.assertEqual(cooldowns["github"], 220)
+        self.assertEqual([r["status"] for r in result.values()],
+                         ["RATE_LIMITED","COOLDOWN_ACTIVE","COOLDOWN_ACTIVE","PUBLIC_IDENTITY_ONLY"])
+
     def test_common_metadata_routes_all_held_before_io(self):
         from v2.package3_common_engine import reviewed_metadata
         from v2.package2_connectors import registry
