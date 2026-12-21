@@ -78,9 +78,23 @@ def main():
         report["archives"] = dict(status="MISSING_OR_UNVERIFIED_INPUT", **input_readiness(os.environ, ("DELETED_BROKEN_ARCHIVE_B64","DEDUP_ARCHIVE_B64","DELETED_BROKEN_ARCHIVE_SHA256","DEDUP_ARCHIVE_SHA256","V2_ARCHIVE_PASSPHRASE")))
     try:
         report["decisions"] = decision_coverage(os.environ)
-        report["decision_runtime_readback"] = decision_runtime_roundtrip(os.environ)
     except Exception:
         report["decisions"] = dict(status="MISSING_OR_UNVERIFIED_INPUT", **input_readiness(os.environ, ("V2_COMMON_DECISIONS_B64","V2_COMMON_DECISIONS_SHA256","V2_ARCHIVE_PASSPHRASE")))
+        readback_status = "NOT_ATTEMPTED_UNVERIFIED_INPUT"
+    else:
+        try:
+            report["decision_runtime_readback"] = decision_runtime_roundtrip(os.environ)
+        except Exception:
+            readback_status = "ISOLATED_RUNTIME_READBACK_UNVERIFIED"
+        else:
+            readback_status = None
+    if readback_status is not None:
+        report["decision_runtime_readback"] = {
+            "status": readback_status,
+            "historical_28844_import_verified": False,
+            "runtime_integration_accepted": False,
+            "discovery_ran": False,
+        }
     (Path(os.environ["RUNNER_TEMP"])/"package-b-acceptance.json").write_text(json.dumps(report,indent=2))
 if __name__ == "__main__":
     main()

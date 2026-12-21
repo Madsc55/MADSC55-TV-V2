@@ -28,6 +28,39 @@ class PackageBReadOnlyAcceptanceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "digest mismatch"):
             decision_coverage({**env, "V2_COMMON_DECISIONS_SHA256": "0" * 64})
 
+    def test_runtime_readback_failure_preserves_authenticated_input_evidence(self):
+        import json
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+
+        summary = {"status": "AUTHENTICATED_DECISION_INDEX", "decision_count": 1,
+                   "runtime_integration_accepted": False}
+        for input_valid in (True, False):
+            with self.subTest(input_valid=input_valid), TemporaryDirectory() as tmp:
+                env = {"GITHUB_EVENT_NAME": "push", "GITHUB_REF": "refs/heads/main", "RUNNER_TEMP": tmp}
+                with (
+                    patch.dict("os.environ", env, clear=True),
+                    patch("v2.package_b_readonly_acceptance.archive_inputs", side_effect=ValueError),
+                    patch("v2.package_b_readonly_acceptance.decision_coverage",
+                          return_value=summary, side_effect=None if input_valid else ValueError),
+                    patch("v2.package_b_readonly_acceptance.decision_runtime_roundtrip",
+                          side_effect=OSError("private detail")) as readback,
+                ):
+                    main()
+                report = json.loads((Path(tmp) / "package-b-acceptance.json").read_text())
+                result = report["decision_runtime_readback"]
+                if input_valid:
+                    readback.assert_called_once()
+                    self.assertEqual(report["decisions"], summary)
+                    self.assertEqual(result["status"], "ISOLATED_RUNTIME_READBACK_UNVERIFIED")
+                else:
+                    readback.assert_not_called()
+                    self.assertEqual(report["decisions"]["status"], "MISSING_OR_UNVERIFIED_INPUT")
+                    self.assertEqual(result["status"], "NOT_ATTEMPTED_UNVERIFIED_INPUT")
+                self.assertFalse(result["historical_28844_import_verified"])
+                self.assertFalse(result["runtime_integration_accepted"])
+                self.assertNotIn("private detail", str(report))
+
     def test_pr_cannot_read_private_inputs(self):
         with patch.dict("os.environ",{"GITHUB_EVENT_NAME":"pull_request","GITHUB_REF":"refs/heads/main"},clear=True):
             with self.assertRaises(SystemExit):
