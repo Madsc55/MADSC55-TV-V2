@@ -72,6 +72,26 @@ class OwnerCommandProposalTests(unittest.TestCase):
                 dict(r, name=names[r["name"]], run_id=r["id"])])) for r in runs]
             self.assertTrue(check(runs[0]))
 
+    def test_finish_explains_missing_pr_association_without_merging(self):
+        import json
+        from owner_command_proposal import REPO, finish_proposal
+        head, base, branch = "a"*40, "b"*40, "owner/ibo-chat-123"
+        pr = f"https://github.com/{REPO}/pull/123"
+        info = dict(headRefOid=head, headRefName=branch, baseRefName="main",
+                    baseRefOid=base, state="OPEN", isCrossRepository=False, isDraft=False)
+        rows = [dict(name=name, head_sha=head, head_branch=branch, id=i,
+                     pull_requests=[], run_number=3, run_attempt=1,
+                     event="pull_request", status="completed", conclusion="success")
+                for i, name in enumerate(sorted(REQUIRED), 1)]
+        response = dict(total_count=3, workflow_runs=rows)
+        with patch("owner_command_proposal.run", side_effect=[
+            f"https://github.com/{REPO}.git", json.dumps(info), json.dumps(response)
+        ]) as run:
+            self.assertEqual(finish_proposal(".", pr, head, base),
+                             {"status": "CHECKS_NOT_PASSED", "pr": pr,
+                              "reason": "UNVERIFIED_PR_ASSOCIATION"})
+            self.assertEqual(run.call_count, 3)
+
     def test_exact_command_preview(self):
         bound, report, result = preflight(SAMPLE, self.command)
         self.assertEqual(bound["expected_sha256"], checksum(SAMPLE))

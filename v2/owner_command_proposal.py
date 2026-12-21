@@ -66,8 +66,8 @@ def required_checks_pass(runs, head):
         for _, row in latest.values())
 
 
-def checked_pr_jobs(root, head, response, *, proposal=None):
-    """Refuse incomplete inventories, skipped jobs and stale attempts."""
+def pr_checks_blocker(root, head, response, *, proposal=None):
+    """Return a fixed diagnostic without exposing evidence or weakening the checks."""
     from v2.package6_setup_security import exact_head_job_checks
 
     def complete_page(doc, key):
@@ -76,18 +76,18 @@ def checked_pr_jobs(root, head, response, *, proposal=None):
                 and len(rows) == doc["total_count"])
 
     if not complete_page(response, "workflow_runs"):
-        return False
+        return "INCOMPLETE_WORKFLOW_INVENTORY"
     runs = response["workflow_runs"]
     if not required_checks_pass(runs, head):
-        return False
+        return "REQUIRED_WORKFLOWS_NOT_PASSED"
     selected = [r for r in runs if r["name"] in REQUIRED and r.get("event") == "pull_request"
                 and r.get("head_sha") == head]
     if any(type(r.get(key)) is not int or r[key] <= 0
            for r in selected for key in ("run_attempt", "run_number", "id")):
-        return False
+        return "INVALID_WORKFLOW_IDENTITY"
 
     if len({r["id"] for r in selected}) != len(selected):
-        return False
+        return "INVALID_WORKFLOW_IDENTITY"
     if proposal is not None:
         number, branch, base = proposal
         for row in selected:
@@ -99,14 +99,18 @@ def checked_pr_jobs(root, head, response, *, proposal=None):
                                and isinstance(link.get("base"), dict)
                                and link["base"].get("sha") == base and link["base"].get("ref") == "main"
                                for link in links)):
-                return False
+                return "UNVERIFIED_PR_ASSOCIATION"
 
     def jobs(run_id):
         page = json.loads(run(["gh", "api", "repos/" + REPO +
                                f"/actions/runs/{run_id}/jobs?filter=latest&per_page=100"], root))
         return page["jobs"] if complete_page(page, "jobs") else []
 
-    return exact_head_job_checks(head, selected, jobs)
+    return None if exact_head_job_checks(head, selected, jobs) else "UNVERIFIED_REQUIRED_JOBS"
+
+
+def checked_pr_jobs(root, head, response, *, proposal=None):
+    return pr_checks_blocker(root, head, response, proposal=proposal) is None
 
 
 def validate_authorization(request):
@@ -263,8 +267,9 @@ def finish_proposal(root, pr, head, base):
                            "-f", "head_sha=" + head, "-f", "event=pull_request",
                            "-f", "per_page=100"], root))
     proposal = (int(pr.rsplit("/", 1)[1]), info["headRefName"], base)
-    if not checked_pr_jobs(root, head, runs, proposal=proposal):
-        return {"status": "CHECKS_NOT_PASSED", "pr": pr}
+    blocker = pr_checks_blocker(root, head, runs, proposal=proposal)
+    if blocker is not None:
+        return {"status": "CHECKS_NOT_PASSED", "pr": pr, "reason": blocker}
     run(["git", "fetch", "--no-tags", "origin", "refs/heads/" + info["headRefName"]], root)
     if (run(["git", "rev-parse", "FETCH_HEAD"], root) != head
             or run(["git", "show", "-s", "--format=%P", head], root) != base):
