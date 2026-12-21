@@ -19,6 +19,33 @@ class PackageAReceiptTests(unittest.TestCase):
         from v2.package_b_readonly_acceptance import input_readiness
         self.assertEqual(input_readiness({"A":"private-value"},("A","B")),{"missing_inputs":["B"],"input_presence_only":True})
 
+    def test_non_string_receipt_identity_rejected_without_exception(self):
+        for value in (None, {}, [], 1, ""):
+            with self.subTest(value=value):
+                self.assertFalse(exact([{"id": value}], "id", {"a"}, lambda r: True))
+
+    def test_incomplete_catalogue_cannot_report_kktc_evidence(self):
+        from unittest.mock import patch
+        from v2.package_a_receipt_acceptance import evaluate
+
+        active = {"id": "kktc", "scope": "CY-NORTH"}
+        inventory = {"catalogues": [active]}
+        valid = {"id": "kktc", "status": "CATALOGUE_DOCUMENT_OBSERVED"}
+        providers = [{"provider": "p", "status": "SETUP_FIXTURE_OK"}]
+        with patch("v2.package_a_receipt_acceptance.registry", return_value={"p": {}}), \
+             patch("v2.package_a_receipt_acceptance.reviewed_provider_inventory",
+                   return_value={"p": {"catalogues": ["kktc"]}}):
+            for rows in (None, {}, [None], [valid, valid], [valid, {}], [{"id": []}]):
+                with self.subTest(rows=rows):
+                    result = evaluate({"catalogues": rows, "providers": providers}, inventory, [])["item28"]
+                    self.assertFalse(result["catalogue_access_complete"])
+                    self.assertFalse(result["kktc_document_observed"])
+            for status in ("", " ", None):
+                result = evaluate({"catalogues": [valid], "providers": [{"provider": "p", "status": status}]},
+                                  inventory, [])["item28"]
+                self.assertFalse(result["provider_receipts_complete"])
+                self.assertTrue(result["kktc_document_observed"])
+
 
 class SevenProviderChecksTests(unittest.TestCase):
     def test_fixed_checks_preserve_external_instance_hold(self):

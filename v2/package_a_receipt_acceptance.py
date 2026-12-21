@@ -11,7 +11,9 @@ def exact(rows, field, expected, predicate):
     if not isinstance(rows, list) or not all(isinstance(r, dict) for r in rows):
         return False
     ids = [r.get(field) for r in rows]
-    return len(ids) == len(expected) and set(ids) == set(expected) and all(predicate(r) for r in rows)
+    return (len(ids) == len(expected)
+            and all(isinstance(value, str) and value for value in ids)
+            and set(ids) == set(expected) and all(predicate(r) for r in rows))
 
 def evaluate(receipt, inventory, sources):
     dispositions = inventory.get("readonly_catalogue_dispositions", {})
@@ -22,10 +24,14 @@ def evaluate(receipt, inventory, sources):
     coverage = set(provider_inventory) == set(providers) and {i for p in provider_inventory.values() for i in p["catalogues"]} == (expected - {k for k, v in dispositions.items() if v == "PASSIVE_ALIAS"})
     observed = exact(receipt.get("catalogues"), "id", expected, lambda r: r.get("status") == (dispositions[r["id"]] if dispositions.get(r["id"]) in {"KALICI_404_PASIF", "PASSIVE_ALIAS"} else "CATALOGUE_DOCUMENT_OBSERVED"))
     rows = receipt.get("catalogues", [])
-    by_id = {r["id"]: r for r in rows}
+    by_id = {r["id"]: r for r in rows} if observed else {}
     observed = observed and all(by_id.get(target, {}).get("status") == "CATALOGUE_DOCUMENT_OBSERVED" for target in inventory.get("catalogue_aliases", {}).values())
-    kktc = any(r.get("scope") == "CY-NORTH" and dispositions.get(r["id"]) != "KALICI_404_PASIF" and any(o.get("id") == r["id"] and o.get("status") == "CATALOGUE_DOCUMENT_OBSERVED" for o in rows) for r in catalogues)
-    provider_receipts = exact(receipt.get("providers"), "provider", providers, lambda r: True)
+    kktc = observed and any(
+        r.get("scope") == "CY-NORTH"
+        and by_id.get(r["id"], {}).get("status") == "CATALOGUE_DOCUMENT_OBSERVED"
+        for r in catalogues
+    )
+    provider_receipts = exact(receipt.get("providers"), "provider", providers, lambda r: isinstance(r.get("status"), str) and bool(r["status"].strip()))
     links = exact(receipt.get("publishers"), "publisher", {r[0] for r in PUBLISHERS}, lambda r: r.get("publisher_domain_verified") is True)
     # No trusted independent rights evidence is supplied by these HTTP receipts.
     return {"item28": {"configured_routing_inventory_complete": coverage, "provider_receipts_complete": provider_receipts, "catalogue_access_complete": observed, "kktc_document_observed": kktc, "accepted": False},
@@ -63,7 +69,7 @@ def reconcile_ab_receipts(raw, expected_playlist_sha256, audit_zip, audit_zip_sh
             or hashlib.sha256(source_receipt_bytes).hexdigest()!=source_receipt_sha256):
         raise ValueError("Source receipt digest mismatch")
     receipt=json.loads(source_receipt_bytes,object_pairs_hook=unique_checkpoint_keys)
-    if any(receipt.get(k) is not False for k in ("channel_discovery","playlist_modified","publication_authorized")):
+    if not isinstance(receipt, dict) or any(receipt.get(k) is not False for k in ("channel_discovery","playlist_modified","publication_authorized")):
         raise ValueError("Source receipt is outside read-only scope")
     audit=load_receipt(audit_zip,audit_zip_sha256)
     index=audit_inventory(audit)
@@ -74,7 +80,7 @@ def reconcile_ab_receipts(raw, expected_playlist_sha256, audit_zip, audit_zip_sh
             if position>len(rows) or hashlib.sha256(rows[position-1]).hexdigest()!=identity[0]:
                 raise ValueError("Current audit record digest mismatch")
     provider_rows=receipt.get("providers")
-    if not exact(provider_rows,"provider",registry(),lambda r:isinstance(r.get("status"),str)):
+    if not exact(provider_rows,"provider",registry(),lambda r:isinstance(r.get("status"),str) and bool(r["status"].strip())):
         raise ValueError("Incomplete provider receipt")
     pending=[]
     for row in provider_rows:
