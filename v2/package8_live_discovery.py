@@ -57,6 +57,39 @@ def scope(row):
     # already rejects missing, mixed or non-Turkish language in this case.
     return "8.4"
 
+def source_acceptance_summary(sources, audit):
+    """Match configured catalogue evidence exactly; emit only aggregate counts."""
+    if not isinstance(sources, list) or not sources or not isinstance(audit, list):
+        raise ValueError("Invalid catalogue evidence inventory")
+    expected = {}
+    for entry in sources:
+        name, url = entry.get("id"), entry.get("url")
+        if not isinstance(name, str) or not name or name in expected or not isinstance(url, str):
+            raise ValueError("Invalid configured catalogue identity")
+        expected[name] = hashlib.sha256(url.encode()).hexdigest()
+    counts = {"configured": len(expected), "parsed": 0, "fetch_failed": 0, "cooldown": 0}
+    seen = set()
+    for row in audit:
+        if not isinstance(row, dict):
+            raise ValueError("Invalid catalogue observation")
+        name, status = row.get("source"), row.get("status")
+        if not isinstance(name, str) or name in seen or name not in expected:
+            raise ValueError("Unbound or duplicate catalogue observation")
+        seen.add(name)
+        if status == "PARSED_NOT_PLAYBACK_VERIFIED":
+            if row.get("source_url_sha256") != expected[name]:
+                raise ValueError("Catalogue evidence belongs to a different source")
+            counts["parsed"] += 1
+        elif status == "FETCH_FAILED":
+            counts["fetch_failed"] += 1
+        elif status == "COOLDOWN_PENDING":
+            counts["cooldown"] += 1
+        else:
+            raise ValueError("Unexpected catalogue observation status")
+    counts["missing"] = len(expected) - len(seen)
+    return counts
+
+
 def run(root, env, report):
     require_context(env, json.loads((root/"v2/tasks/state.json").read_text()))
     temp = Path(env["RUNNER_TEMP"]).resolve()
@@ -95,9 +128,11 @@ def run(root, env, report):
     result = run_catalogues(sources,configured_adapters(sources),raw,deleted=deleted,dedup=dedup,
                            secret=secret,checkpoint=temp/"common-discovery.enc",decisions=decisions,backup_raw=backup)
     report["source_status"] = result["status"]
-    if result["status"] != "METADATA_COMPLETE":
-        raise ValueError("Incomplete catalogue snapshot")
     source_audit = result["source_audit"]
+    counts = source_acceptance_summary(sources, source_audit)
+    report["source_coverage"] = counts
+    if result["status"] != "METADATA_COMPLETE" or counts["parsed"] != counts["configured"]:
+        raise ValueError("Incomplete catalogue snapshot")
     eligible = [r for r in result["candidates"] if independent_source_review(r,rights,evidence,now=time.time(),source_audit=source_audit)]
     report["authorized_candidates"] = len(eligible)
     if not eligible:
