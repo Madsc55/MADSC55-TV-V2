@@ -1,3 +1,13 @@
+## 22 Aralık 2026 — Kaynak ve karar geri okuma kanıtları
+
+MAIN `2fc2d0691ec78b5c0bd975125b7e87359d1b3568` · [Offline CI](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50923977445) · [V2 Main Production Security Gate](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50923977502) · [Package A source setup receipts](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50923977500)
+
+18058 kayıt · 22 parça · SHA-256 `016c779c8ccb47831d3765f0abfae6b2bc4589c7533af626b95259b277aad54b`
+
+- #1513 üç defteri eşitledi. #1514 eksik katalog kayıtlarını ve geçersiz kaynak kanıtlarını reddeder. #1515 yalıtılmış karar geri yüklemesinde kayıt sayısının yanı sıra içeriği de karşılaştırır. #1516 doğrulanmış karar girdisini ve geri okuma sonucunu ayrı raporlar.
+- Bu dört PR için üç zorunlu kontrol PR ve MAIN üzerinde başarılı; commit ve koşular `setup_main_checkpoint` kaydında. Ana playlist, 22 parça ve manifest aynı 24 Git nesnesiyle korundu.
+- Kaynakların gerçek dağıtım yetkisi, #1428 üretim kanıtı, bağımsız Drive geri yüklemesi, fiziksel İBO kabulü ve #905 kapanışı bu doğrulamalarla tamamlanmış sayılmaz. Canlı keşif ve fiziksel kanal işlemleri kilitlidir; EPG/XMLTV, AWS S3 ve saatlik otomasyon iptal.
+
 ## 22 Aralık 2026 — Paket 1 YEDEKLER koruması ve güncel kurulum kanıtı
 
 MAIN `2b1f55da10c08e5e4324ca3c181dac10deb2e1f4` · [Offline CI](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50909368363) · [V2 Main Production Security Gate](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50909368333) · [Package A source setup receipts](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50909368301)
