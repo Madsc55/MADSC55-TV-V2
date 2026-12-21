@@ -48,6 +48,42 @@ class PackageFiveTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "revision"):
                 drive_restore(service, receipt, dest, SECRET)
 
+    def test_drive_restore_rejects_malformed_metadata_before_media(self):
+        from v2.package5_archive_ibo import MAX_BYTES, drive_restore
+        receipt = {"file_id": "file", "revision_id": "rev"}
+        with tempfile.TemporaryDirectory() as tmp:
+            destination = Path(tmp) / "isolated.enc"
+            for size in (True, 1, 1.0, None, "", "0", "01", "+1", " 1", "１",
+                         str(MAX_BYTES + 1), "9" * 5000):
+                with self.subTest(size_type=type(size).__name__):
+                    service = Mock()
+                    revisions = service.revisions()
+                    revisions.get().execute.return_value = dict(id="rev", size=size, keepForever=True)
+                    with self.assertRaisesRegex(ValueError, "Invalid pinned Drive revision"):
+                        drive_restore(service, receipt, destination, SECRET)
+                    revisions.get_media.assert_not_called()
+                    self.assertFalse(destination.exists())
+
+    def test_drive_cli_rejects_local_receipt_before_service_creation(self):
+        from v2.owner_drive_archive import main
+        env = dict(DEDUP_ARCHIVE_SHA256="a"*64, V2_ARCHIVE_PASSPHRASE=SECRET,
+                   V2_ARCHIVE_DRIVE_ACCESS_TOKEN="fixture")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            receipt = root / "receipt.json"
+            destination = root / "isolated.enc"
+            candidate = dict(kind="DEDUP_ARCHIVE", file_id="file", revision_id="rev",
+                             cipher_sha256="a"*64, plain_sha256="b"*64)
+            args = ["restore", "--archive", "DEDUP_ARCHIVE", "--file", str(destination),
+                    "--receipt", str(receipt)]
+            factory = Mock()
+            for bad in (dict(candidate, kind="DELETED_BROKEN_ARCHIVE"),
+                        dict(candidate, cipher_sha256="c"*64), dict(candidate, file_id="file/path")):
+                receipt.write_text(json.dumps(bad), encoding="utf-8")
+                self.assertEqual(main(args, env=env, service_factory=factory), 1)
+            factory.assert_not_called()
+            self.assertFalse(destination.exists())
+
     def test_s3_versioned_restore_contract(self):
         kind = "DELETED_BROKEN_ARCHIVE"
         blob = encrypt(b'{"schema":1,"entries":{}}', SECRET)

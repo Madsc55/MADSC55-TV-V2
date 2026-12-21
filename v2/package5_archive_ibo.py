@@ -106,12 +106,17 @@ def drive_restore(service, receipt, destination, secret):
     revisions = service.revisions()
     params = {"fileId": receipt["file_id"], "revisionId": receipt["revision_id"]}
     revision = revisions.get(**params, fields="id,size,keepForever").execute()
-    size = int(revision["size"])
-    if revision.get("id") != params["revisionId"] or revision.get("keepForever") is not True or not 0 < size <= MAX_BYTES:
+    size_text = revision.get("size") if isinstance(revision, dict) else None
+    if (not isinstance(size_text, str) or len(size_text) > len(str(MAX_BYTES))
+            or not size_text.isascii() or not size_text.isdecimal()
+            or size_text.startswith("0") or int(size_text) > MAX_BYTES
+            or revision.get("id") != params["revisionId"]
+            or revision.get("keepForever") is not True):
         raise ValueError("Invalid pinned Drive revision")
+    size = int(size_text)
     blob = revisions.get_media(**params).execute()
-    if len(blob) != size:
-        raise ValueError("Truncated Drive revision")
+    if not isinstance(blob, bytes) or len(blob) != size:
+        raise ValueError("Invalid Drive revision media")
     verified = verify_archive(receipt["kind"], blob, receipt["cipher_sha256"], secret)
     if verified["plain_sha256"] != receipt["plain_sha256"]:
         raise ValueError("Restore plaintext digest mismatch")
