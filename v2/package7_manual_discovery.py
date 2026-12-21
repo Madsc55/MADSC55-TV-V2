@@ -87,7 +87,7 @@ def diagnostic_candidate_pool(raw, backup_raw, source_snapshots, *, expected_sha
     Network retrieval and source authorization remain upstream responsibilities.
     """
     import hashlib
-    from v2.discover import candidate_pool, parse_inventory
+    from v2.discover import candidate_pool, parse_inventory, parse_exclusion_inventory
     from v2.owner_metadata_filter import valid_stream_url
     from v2.shared_url_identity import normalized_url
     from v2.package3_common_engine import digest
@@ -96,7 +96,8 @@ def diagnostic_candidate_pool(raw, backup_raw, source_snapshots, *, expected_sha
     if not isinstance(backup_raw,bytes):
         raise ValueError("Independent backup inventory required")
     live,_ = parse_inventory(raw.decode("utf-8-sig"))
-    backup,_ = parse_inventory(backup_raw.decode("utf-8-sig"))
+    parse_exclusion_inventory(backup_raw.decode("utf-8-sig"))
+    backup = backup_raw.decode("utf-8-sig")
     if not isinstance(approved_sources,dict) or not isinstance(source_snapshots,list):
         raise ValueError("Reviewed source inventory required")
     if not isinstance(known_blocked,(set,frozenset)) or any(

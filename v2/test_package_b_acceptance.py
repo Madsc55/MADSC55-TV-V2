@@ -83,6 +83,10 @@ class PackageBAcceptanceTests(unittest.TestCase):
         reader=Mock()
         with self.assertRaisesRegex(ValueError,"YEDEKLER"):
             prepare(fixture.raw,checksum(fixture.raw),fixture.archives,fixture.secret,{p:reader for p in PROVIDERS})
+        with self.assertRaisesRegex(ValueError, "Incomplete exclusion inventory"):
+            prepare(fixture.raw, checksum(fixture.raw), fixture.archives, fixture.secret,
+                    {p: reader for p in PROVIDERS},
+                    backup_raw=fixture.raw + b"#EXTINF:-1,Missing address\n")
         reader.assert_not_called()
 
     def test_final_chain_rejects_stale_revision(self):

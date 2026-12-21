@@ -12,7 +12,7 @@ from urllib.parse import urlsplit, urlencode, quote, parse_qsl
 from urllib.error import HTTPError
 from v2.package2_connectors import registry, allowed_source, read_catalogue, approved_catalogue_hints
 from v2.private_source_clients import provider_search, api_read, required, QUERIES, decode_metadata_json
-from v2.discover import parse_inventory
+from v2.discover import parse_inventory, parse_exclusion_inventory
 from v2.discovery_provider_requests import http_error_details, provider_rate_limited, retry_not_before, service_retry_not_before
 
 SEARCH = {
@@ -183,7 +183,7 @@ def configured_candidates(provider,url,scope,raw,backup_raw,*,deleted,dedup,secr
     live=raw.decode("utf-8-sig")
     backup=backup_raw.decode("utf-8-sig")
     parse_inventory(live)
-    parse_inventory(backup)
+    parse_exclusion_inventory(backup)
     if not allowed_source(provider,url):
         raise ValueError("Approved catalogue required")
     text,_=read_catalogue(provider,url,cooldowns=cooldowns,reader=reader)
