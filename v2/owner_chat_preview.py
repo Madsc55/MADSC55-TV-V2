@@ -110,6 +110,32 @@ def single_request(request):
     return request
 
 
+def setup_evidence(state, continuation, order, playlist_sha):
+    """Match the recorded MAIN checkpoint across all ledgers, without inferring live acceptance."""
+    record = state["setup_main_checkpoint"]
+    head = record["main"]
+    runs = record["successful_push_runs"]
+    names = ("Offline CI", "V2 Main Production Security Gate", "Package A source setup receipts")
+    if (not isinstance(head, str) or not re.fullmatch(r"[a-f0-9]{40}", head)
+            or not isinstance(runs, dict) or set(runs) != set(names)
+            or any(type(n) is not int or n <= 0 for n in runs.values()) or len(set(runs.values())) != 3
+            or not re.fullmatch(r"[a-f0-9]{64}", record["playlist_sha256"])
+            or record["parts"] != 22 or type(record["records"]) is not int or record["records"] < 1
+            or record.get("production_accepted") is not False):
+        raise ValueError("Invalid setup checkpoint")
+    base = "https://github.com/" + REPO + "/actions/runs/"
+    links = " · ".join(f"[{name}]({base}{runs[name]})" for name in names)
+    line = f"MAIN `{head}` · {links}"
+    inventory_line = (f'{record["records"]} kayıt · {record["parts"]} parça · '
+                      f'SHA-256 `{record["playlist_sha256"]}`')
+    for ledger in (continuation, order):
+        if ledger.count(line + "\n\n" + inventory_line + "\n") != 1:
+            raise ValueError("Setup evidence differs between ledgers")
+    return {"recorded_main": head, "recorded_push_runs": runs,
+            "playlist_matches_checkpoint": playlist_sha == record["playlist_sha256"],
+            "production_acceptance_inferred": False}
+
+
 def owner_status(root):
     """Keep historical task counts separate from verified current file inventory."""
     current = (root / PLAYLIST.name).read_bytes()
@@ -129,7 +155,14 @@ def owner_status(root):
                    for row in items)
             or {row["id"] for row in items} != set(range(1, count + 1))):
         raise ValueError("Invalid current OWNER task ledger")
+    evidence = {}
+    if "setup_main_checkpoint" in state or count == 89:
+        evidence["setup_checkpoint"] = setup_evidence(
+            state, (root / "DEVAM_NOTU.md").read_text(encoding="utf-8"),
+            (root / "v2/tasks/REMAINING_EXECUTION_ORDER.md").read_text(encoding="utf-8"),
+            checksum(current))
     return {
+        **evidence,
         "status": "LEDGER_COUNTS",
         "task_ledger": STATUS_LEDGER,
         "tasks_by_status": dict(counts),

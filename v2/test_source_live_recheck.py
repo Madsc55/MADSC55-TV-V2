@@ -27,6 +27,36 @@ class SourceLiveRecheckTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             search_credential_statuses(json.dumps(doc).encode(),head)
 
+    def test_credential_probe_does_not_override_public_failure_or_grant_access(self):
+        import json
+        from v2.source_live_readonly import search_credential_statuses
+        head = "b"*40
+        doc = dict(head=head, channel_discovery=False, playlist_modified=False, publication_authorized=False,
+                   credentials=[
+                       dict(provider="brave-search", presence={"BRAVE_SEARCH_API_KEY": False},
+                            status="OPTIONAL_KEY_NOT_CONFIGURED"),
+                       dict(provider="google-custom-search", presence={"GOOGLE_CUSTOM_SEARCH_API_KEY": False,
+                            "GOOGLE_CUSTOM_SEARCH_ENGINE_ID": False}, status="OPTIONAL_KEY_NOT_CONFIGURED"),
+                       dict(provider="github", presence={"GITHUB_READ_API_TOKEN": True},
+                            status="REPOSITORY_METADATA_ACCESS_VERIFIED"),
+                       dict(provider="codeberg", presence={"CODEBERG_READ_API_TOKEN": False},
+                            status="PUBLIC_ENDPOINT_VERIFIED")])
+        statuses = search_credential_statuses(json.dumps(doc).encode(), head)
+        with patch.dict("os.environ", {}, clear=True), patch(
+                "v2.source_live_readonly.check_provider", return_value={"status":"HTTP_403"}), patch(
+                "v2.source_live_readonly.api_read") as api:
+            row = provider_check("github", credential_statuses=statuses)
+        api.assert_not_called()
+        self.assertEqual(row["status"], "HTTP_403")
+        self.assertEqual(row["credential_probe_status"], "REPOSITORY_METADATA_ACCESS_VERIFIED")
+        self.assertFalse(row["channel_search_verified"])
+        self.assertFalse(row["distribution_rights_verified"])
+        self.assertNotIn("GITHUB_READ_API_TOKEN", repr(row))
+        for status in ("ACCESS_VERIFIED", "unexpected body"):
+            doc["credentials"][-1]["status"] = status
+            with self.assertRaises(ValueError):
+                search_credential_statuses(json.dumps(doc).encode(), head)
+
     def test_google_missing_engine_is_not_network_failure(self):
         with patch.dict("os.environ",{"GOOGLE_CUSTOM_SEARCH_API_KEY":"fixture"},clear=True), \
              patch("v2.source_live_readonly.api_read") as read:

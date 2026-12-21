@@ -23,6 +23,7 @@ def exact_head_checks(head, runs):
     if not isinstance(head, str) or not re.fullmatch(r"[a-f0-9]{40}", head):
         raise ValueError("Invalid commit identity")
     selected = {}
+    events = set()
     if not isinstance(runs, (list, tuple)):
         raise ValueError("Exact-head workflow inventory required")
     for run in runs:
@@ -31,6 +32,12 @@ def exact_head_checks(head, runs):
         name = run.get("name")
         if name not in REQUIRED_CHECKS or run.get("head_sha") != head:
             continue
+        event = run.get("event")
+        if event not in (None, "pull_request", "push"):
+            return False
+        events.add(event)
+        if len(events) != 1:
+            return False
         order = (run.get("run_number", 0), run.get("run_attempt", 0), run.get("id", 0))
         if any(type(n) is not int or n < 0 for n in order):
             raise ValueError("Malformed workflow order")
@@ -66,6 +73,8 @@ def exact_head_job_checks(head, runs, read_jobs):
         if len(matches)!=1:
             return False
         job=matches[0]
+        if type(job.get("run_id")) is not int or type(job.get("run_attempt")) is not int or job["run_attempt"] < 1:
+            return False
         if job.get("status")!="completed" or job.get("conclusion")!="success" or job.get("run_id")!=ident:
             return False
         if job.get("head_sha")!=head or job.get("run_attempt")!=current.get("run_attempt",1):
@@ -85,12 +94,15 @@ def playlist_integrity(root, *, expected_parts=22):
         raise ValueError("Symlinked authorization receipt")
     raw = _read_regular_bounded(playlist, 64*1024*1024)
     restored, manifest = verified_parts(parts)
-    if restored != raw or len(manifest["entries"]) != expected_parts:
+    if (type(expected_parts) is not int or expected_parts != 22 or restored != raw
+            or [e["file"] for e in manifest["entries"]] != [f"{i:04d}.m3u" for i in range(22)]):
         raise ValueError("Canonical playlist/parts mismatch")
     if any((parts / e["file"]).stat().st_size > MAX_BYTES for e in manifest["entries"]):
         raise ValueError("Oversized playlist part")
     receipt = json.loads(_read_regular_bounded(receipt_path, 2*1024*1024))
-    if receipt.get("result_sha256") != checksum(raw):
+    if (not isinstance(receipt, dict) or receipt.get("result_sha256") != checksum(raw)
+            or not isinstance(receipt.get("base_sha256"), str) or not SHA.fullmatch(receipt["base_sha256"])
+            or manifest.get("source_sha256") not in (receipt["base_sha256"], receipt["result_sha256"])):
         raise ValueError("Authorization receipt not bound to playlist")
     return {"playlist_sha256": checksum(raw), "records": manifest["total_records"],
             "parts": len(manifest["entries"]), "playlist_modified": False}
@@ -161,6 +173,9 @@ def review_setup(state):
     if any(plan.get(k) is not False for k in ("channel_search_enabled", "channel_transfer_enabled",
                                             "section2_enabled", "scheduler_enabled")):
         raise ValueError("Setup scope unlocked")
+    if (plan.get("epg_cancelled") is not True or plan.get("hourly_scan_cancelled") is not True
+            or plan.get("repair_publication_enabled") is not False):
+        raise ValueError("Cancelled or held features reopened")
     if any(r["status"] != "locked" for r in rows if r["id"] > 62):
         raise ValueError("Section 2 task unlocked")
     inactive = {37:"cancelled",49:"suspended",55:"excluded"}
@@ -186,12 +201,19 @@ def guarded_inventory_candidates(rows,raw,backup_raw,*,deleted,dedup,secret):
 
 def merged_setup_readback(root,*,head,runs,expected_playlist_sha,expected_parts=22):
     """Read-only exact revision acceptance; never treats fixtures as live acceptance."""
-    if not exact_head_checks(head,runs):
-        raise ValueError("Both exact-head checks required")
+    if not exact_head_checks(head,runs) or any(
+            row.get("event") != "push" for row in runs
+            if row.get("head_sha") == head and row.get("name") in REQUIRED_CHECKS):
+        raise ValueError("Three successful MAIN push workflows required")
     import subprocess
     actual=subprocess.check_output(["git","rev-parse","HEAD"],cwd=root,timeout=10).decode().strip()
     if actual!=head:
         raise ValueError("Checkout revision mismatch")
+    protected = [PLAYLIST.name, "v2/playlists/parts", "v2/ibo_authorized_change.json",
+                 "v2/tasks/state.json", "DEVAM_NOTU.md", "v2/tasks/REMAINING_EXECUTION_ORDER.md"]
+    for flags in ([], ["--cached"]):
+        subprocess.run(["git", "diff", "--quiet", "--no-ext-diff", *flags, head, "--", *protected],
+                       cwd=root, check=True, timeout=30)
     result=playlist_integrity(root,expected_parts=expected_parts)
     if result["playlist_sha256"]!=expected_playlist_sha:
         raise ValueError("Unexpected canonical playlist change")

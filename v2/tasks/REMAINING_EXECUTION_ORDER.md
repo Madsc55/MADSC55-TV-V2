@@ -1,5 +1,18 @@
 # DEĞİŞTİRİLEMEZ KALICI HAFIZA ANAYASASI
 
+## 21 Aralık 2026 — Kurulum ve üç görev defteri
+
+MAIN `80e77227344526aadaf068d8cd5252dc8464e395` · [Offline CI](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50870978244) · [V2 Main Production Security Gate](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50870978381) · [Package A source setup receipts](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50870978395)
+
+18058 kayıt · 22 parça · SHA-256 `016c779c8ccb47831d3765f0abfae6b2bc4589c7533af626b95259b277aad54b`
+
+- Yukarıdaki üç başarılı kontrol yalnızca belirtilen MAIN sürümüne aittir. #1501 ve #1502 için ayrı PR kontrol numaraları `state.json` içindeki `setup_main_checkpoint` kaydındadır.
+- #1497 birleştirilmeden kapatıldı. Offline CI düzeltmesi #1496 ile geldi. #1499 iki ayrı tarama iş akışının FFmpeg kurulumunu düzeltti. #1500 kurulum kontrollerine Package A koşulunu ekledi.
+- #1501, #1428 teklifleri için üç zorunlu test işini ve 22 parçayı denetler. Drive yedeği için klasör sahipliğini ve saklanan sürümü doğrular. Gerçek bağımsız Drive geri yüklemesi ertelendi.
+- #1502, gözden geçirilmiş depo ve koleksiyon kimliklerini ortak motora bağladı. Aynı API üzerindeki kota beklemeleri paylaşılır. Kimlik doğrulaması yayın hakkı vermez.
+- #1502 sonrası MAIN `0fa62262a8049733d0172643ccff3e184888c4fd` ile `38f927722097a93a6f6de964c8ef44ed9065ba2f` arasında ana playlist, 22 parça ve manifest için 24 Git nesnesi aynı. FAVORİLER 128, ULUSAL-HEPSİ 238, YEDEKLER 1.224.
+- #1428 için fiziksel yayın kanıtı, bağımsız arşiv kabulü, sağlayıcı erişimleri, İBO cihaz kontrolü ve #905 açık. Canlı kanal araması, fiziksel işlemler, otomasyon ve kilitli görevler açılmadı. EPG iptal. Aşağıdaki eski envanterler tarihsel kayıttır.
+
 ## 21 Aralık 2026 — MAIN kanıt mutabakatı
 
 - MAIN `9e5f0a99e4219639b04d420397e3a472789b0e75`: [Offline CI](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50827485588), [Production Security Gate](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50827485522) ve [Paket A](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50827485493) başarılı. #1496 FFmpeg kurulum düzeltmesini içerir; açık #1497 ayrıca birleşmiş değildir.

@@ -20,6 +20,50 @@ class PackageSixTests(unittest.TestCase):
         self.assertFalse(exact_head_checks(head,runs+[dict(runs[0],run_number=2,conclusion="failure")]))
         self.assertFalse(exact_head_checks(head,runs+[dict(runs[2],run_number=2,conclusion="failure")]))
 
+    def test_main_readback_refuses_pr_results_and_mixed_events(self):
+        from v2.package6_setup_security import REQUIRED_CHECKS, merged_setup_readback
+        from unittest.mock import patch
+        head = "b" * 40
+        rows = [dict(name=name, head_sha=head, event="push", status="completed", conclusion="success")
+                for name in REQUIRED_CHECKS]
+        self.assertTrue(exact_head_checks(head, rows))
+        for event in ("pull_request", None, "workflow_dispatch"):
+            mixed = [dict(rows[0], event=event), *rows[1:]]
+            self.assertFalse(exact_head_checks(head, mixed))
+        with patch("subprocess.check_output") as checkout:
+            for event in ("pull_request", None):
+                with self.assertRaises(ValueError):
+                    merged_setup_readback(ROOT, head=head, runs=[dict(row, event=event) for row in rows],
+                                          expected_playlist_sha="a"*64)
+            checkout.assert_not_called()
+
+    def test_main_readback_stops_on_dirty_index(self):
+        import subprocess
+        from unittest.mock import patch
+        from v2.package6_setup_security import REQUIRED_CHECKS, merged_setup_readback
+        head = "d" * 40
+        rows = [dict(name=name, head_sha=head, event="push", status="completed", conclusion="success")
+                for name in REQUIRED_CHECKS]
+        with patch("subprocess.check_output", return_value=head.encode()), patch(
+                "subprocess.run", side_effect=[None, subprocess.CalledProcessError(1, "git")]) as git:
+            with self.assertRaises(subprocess.CalledProcessError):
+                merged_setup_readback(ROOT, head=head, runs=rows, expected_playlist_sha="a"*64)
+            self.assertIn("--cached", git.call_args.args[0])
+
+    def test_snapshot_rejects_relabelled_parts_and_unbound_source(self):
+        from unittest.mock import patch
+        manifest = json.loads((ROOT / "v2/playlists/parts/manifest.json").read_text())
+        raw = (ROOT / "MADSC55_TV_IBO_CALISANLAR_TEST.m3u8").read_bytes()
+        with patch("v2.package6_setup_security.verified_parts", return_value=(raw, manifest)):
+            with self.assertRaises(ValueError):
+                playlist_integrity(ROOT, expected_parts=21)
+            manifest["source_sha256"] = "0"*64
+            with self.assertRaisesRegex(ValueError, "Authorization"):
+                playlist_integrity(ROOT)
+            manifest["entries"][0]["file"] = "9999.m3u"
+            with self.assertRaisesRegex(ValueError, "parts mismatch"):
+                playlist_integrity(ROOT)
+
     def test_protected_snapshot_integrity(self):
         result = playlist_integrity(ROOT)
         self.assertEqual(result["parts"],22)
@@ -50,6 +94,19 @@ class PackageSixTests(unittest.TestCase):
         self.assertEqual(guarded_candidates([dict(row,origin="US")],[],**args),[])
         with self.assertRaises(ValueError):
             guarded_candidates([row],[],**dict(args,deleted=None))
+
+    def test_cancelled_and_held_switches_are_required(self):
+        state = json.loads((ROOT/"v2/tasks/state.json").read_text())
+        plan = state["owner_system_first_plan_20261208"]
+        for key in ("epg_cancelled", "hourly_scan_cancelled", "repair_publication_enabled"):
+            with self.subTest(key=key):
+                original = plan.pop(key)
+                with self.assertRaises(ValueError):
+                    review_setup(state)
+                plan[key] = not original
+                with self.assertRaises(ValueError):
+                    review_setup(state)
+                plan[key] = original
 
     def test_setup_lock(self):
         state = json.loads((ROOT/"v2/tasks/state.json").read_text())
