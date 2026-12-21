@@ -107,8 +107,8 @@ def unique_receipt_fields(pairs):
     return result
 
 
-def restore(service, receipt, destination, expected, secret):
-    """Restore the exact retained revision to a new local file; never activate it."""
+def validate_restore_inputs(receipt, destination, expected):
+    """Reject malformed local restore inputs before opening a Drive connection."""
     if (not isinstance(receipt, dict) or set(receipt) != RECEIPT_FIELDS
             or receipt["kind"] not in KINDS
             or not isinstance(expected, str) or not SHA256.fullmatch(expected)
@@ -121,6 +121,12 @@ def restore(service, receipt, destination, expected, secret):
     path = Path(destination)
     if path.exists() or any(p.is_symlink() for p in (path, *path.parents)):
         raise FileExistsError("Restore destination must be new")
+    return path
+
+
+def restore(service, receipt, destination, expected, secret):
+    """Restore the exact retained revision to a new local file; never activate it."""
+    path = validate_restore_inputs(receipt, destination, expected)
     return drive_restore(service, receipt, path, secret)
 
 
@@ -151,13 +157,13 @@ def main(argv=None, *, env=None, service_factory=drive_service):
         secret = env["V2_ARCHIVE_PASSPHRASE"]
         if not SHA256.fullmatch(expected) or not secret or not env.get("V2_ARCHIVE_DRIVE_ACCESS_TOKEN"):
             raise ValueError("Pinned archive digest and passphrase required")
-        service = service_factory(env["V2_ARCHIVE_DRIVE_ACCESS_TOKEN"])
         if args.operation == "backup":
             if any(p.is_symlink() for p in (args.receipt, *args.receipt.parents)):
                 raise ValueError("Unsafe receipt destination")
             approved = [u.strip() for u in env.get("V2_ARCHIVE_DRIVE_APPROVED_USERS", "").split(",") if u.strip()]
             if args.receipt.exists() or not args.receipt.parent.is_dir():
                 raise FileExistsError("New receipt in an existing private directory required")
+            service = service_factory(env["V2_ARCHIVE_DRIVE_ACCESS_TOKEN"])
             result = backup(service, env["V2_ARCHIVE_DRIVE_FOLDER_ID"], args.archive,
                             args.file, expected, secret, approved_users=approved)
             atomic_write(args.receipt, (json.dumps(result, sort_keys=True) + "\n").encode())
@@ -166,6 +172,8 @@ def main(argv=None, *, env=None, service_factory=drive_service):
             receipt = json.loads(_read_regular_bounded(args.receipt, 8192), object_pairs_hook=unique_receipt_fields)
             if not isinstance(receipt, dict) or receipt.get("kind") != args.archive:
                 raise ValueError("Receipt archive does not match selected archive")
+            validate_restore_inputs(receipt, args.file, expected)
+            service = service_factory(env["V2_ARCHIVE_DRIVE_ACCESS_TOKEN"])
             restore(service, receipt, args.file, expected, secret)
             print("Google Drive pinned revision restored to an isolated file")
         return 0
