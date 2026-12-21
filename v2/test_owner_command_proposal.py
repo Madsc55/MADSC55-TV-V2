@@ -16,6 +16,38 @@ class OwnerCommandProposalTests(unittest.TestCase):
                         "expected_git_blob_sha": self.blob,
                         "request": "OWNER_DIRECT_COMMAND: move News B"}
 
+    def test_only_production_part_indices(self):
+        for n in (0, 9, 10, 19, 20, 21, 22, 99, 9999):
+            self.assertEqual(allowed_paths([f"v2/playlists/parts/{n:04d}.m3u"]), n < 22)
+
+    def test_owner_requires_complete_current_pr_jobs(self):
+        from owner_command_proposal import checked_pr_jobs
+        import json
+        head = "b" * 40
+        jobs = {"Offline CI": "offline-tests",
+                "V2 Main Production Security Gate": "Verify suspended publishers, no cron and immutable IBO",
+                "Package A source setup receipts": "offline-contract"}
+        runs = [dict(name=name, head_sha=head, event="pull_request", run_number=3, id=i,
+                     run_attempt=2, status="completed", conclusion="success")
+                for i, name in enumerate(jobs, 1)]
+        response = dict(total_count=3, workflow_runs=runs)
+        for override in ({}, {"conclusion": "skipped"}, {"run_attempt": 1}, {"head_sha": "c"*40}):
+            def read(argv, root):
+                rid = int(argv[-1].split("/")[-2])
+                row = runs[rid-1]
+                job = dict(row, name=jobs[row["name"]], run_id=rid)
+                if rid == 3:
+                    job.update(override)
+                return json.dumps(dict(total_count=1, jobs=[job]))
+            with patch("owner_command_proposal.run", side_effect=read):
+                self.assertEqual(checked_pr_jobs(".", head, response), not override)
+        with patch("owner_command_proposal.run") as read:
+            self.assertFalse(checked_pr_jobs(".", head, dict(response, total_count=4)))
+            for invalid in (dict(runs[0], event="push"), dict(runs[0], run_attempt=True)):
+                self.assertFalse(checked_pr_jobs(".", head, dict(response, workflow_runs=[invalid]+runs[1:])))
+            read.assert_not_called()
+        self.assertFalse(required_checks_pass(runs + [dict(runs[0], conclusion="failure")], head))
+
     def test_exact_command_preview(self):
         bound, report, result = preflight(SAMPLE, self.command)
         self.assertEqual(bound["expected_sha256"], checksum(SAMPLE))

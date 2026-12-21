@@ -233,7 +233,7 @@ class OwnerDriveArchiveTests(unittest.TestCase):
     def setup_folder(self, service):
         service.files().get().execute.return_value = dict(
             id="folder", mimeType="application/vnd.google-apps.folder",
-            trashed=False, capabilities={"canAddChildren": True})
+            trashed=False, ownedByMe=True, capabilities={"canAddChildren": True})
         service.permissions().list().execute.return_value = {
             "permissions": [{"type": "user", "role": "owner"}]}
 
@@ -252,6 +252,8 @@ class OwnerDriveArchiveTests(unittest.TestCase):
                 upload.files().create().execute.return_value = {
                     "id": "file", "headRevisionId": "revision", "parents": ["folder"],
                     "size": str(len(blob)), "sha256Checksum": h}
+                upload.revisions().get().execute.return_value = {
+                    "id": "revision", "keepForever": True, "size": str(len(blob))}
                 receipt = backup(upload, "folder", kind, source, h, SECRET, media_upload=Mock())
                 upload.files().create().execute.assert_called_once()
                 independent_reader.revisions().get().execute.return_value = {
@@ -282,6 +284,46 @@ class OwnerDriveArchiveTests(unittest.TestCase):
                     backup(service, "folder", "DELETED_BROKEN_ARCHIVE", source,
                            digest(blob), SECRET, media_upload=Mock())
             service.files().create.assert_not_called()
+
+    def test_backup_rejects_unowned_folder_and_unconfirmed_retention(self):
+        from v2.owner_drive_archive import backup, verify_destination
+        service = Mock()
+        self.setup_folder(service)
+        service.files().get().execute.return_value["ownedByMe"] = False
+        with self.assertRaises(ValueError):
+            verify_destination(service, "folder", set())
+        service.files().create.assert_not_called()
+        self.setup_folder(service)
+        blob = encrypt(b'{"schema":1,"entries":{}}', SECRET)
+        service.files().create().execute.return_value = dict(
+            id="file", headRevisionId="rev", parents=["folder"],
+            size=str(len(blob)), sha256Checksum=digest(blob))
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "source.enc"
+            src.write_bytes(blob)
+            for change in ({"keepForever": False}, {"id": "different"}, {"size": "0"}):
+                pin = dict(id="rev", size=str(len(blob)), keepForever=True)
+                pin.update(change)
+                service.revisions().get().execute.return_value = pin
+                with self.assertRaisesRegex(ValueError, "retention"):
+                    backup(service, "folder", "DELETED_BROKEN_ARCHIVE", src,
+                           digest(blob), SECRET, media_upload=Mock())
+
+    def test_failed_backup_does_not_leave_empty_receipt_or_overwrite(self):
+        from v2.owner_drive_archive import main
+        from unittest.mock import patch
+        env = dict(DEDUP_ARCHIVE_SHA256="a"*64, V2_ARCHIVE_PASSPHRASE=SECRET,
+                   V2_ARCHIVE_DRIVE_FOLDER_ID="folder", V2_ARCHIVE_DRIVE_ACCESS_TOKEN="fixture")
+        with tempfile.TemporaryDirectory() as tmp, patch(
+                "v2.owner_drive_archive.backup", side_effect=ValueError) as send:
+            path = Path(tmp) / "receipt"
+            args = ["backup", "--archive", "DEDUP_ARCHIVE", "--file", "src", "--receipt", str(path)]
+            self.assertEqual(main(args, env=env, service_factory=Mock()), 1)
+            self.assertFalse(path.exists())
+            path.write_bytes(b"existing")
+            self.assertEqual(main(args, env=env, service_factory=Mock()), 1)
+            self.assertEqual(path.read_bytes(), b"existing")
+            send.assert_called_once()
 
     def test_cli_cannot_read_credential_or_call_service_in_actions(self):
         from v2.owner_drive_archive import main

@@ -25,7 +25,7 @@ REMOTE_URLS = frozenset({
     "https://github.com/" + REPO, "https://github.com/" + REPO + ".git",
     "git@github.com:" + REPO + ".git", "ssh://git@github.com/" + REPO + ".git",
 })
-SAFE_PATH = re.compile(r"v2/playlists/parts/(?:[0-9]{4}\.m3u|manifest\.json)\Z")
+SAFE_PATH = re.compile(r"v2/playlists/parts/(?:00(?:[01][0-9]|2[01])\.m3u|manifest\.json)\Z")
 
 
 def run(argv, cwd, *, capture=True):
@@ -44,18 +44,54 @@ def allowed_paths(paths):
 
 def required_checks_pass(runs, head):
     """Require the latest PR attempt of EACH named workflow on the exact head."""
+    if not isinstance(runs, list) or not isinstance(head, str) or not re.fullmatch(r"[a-f0-9]{40}", head):
+        return False
     latest = {}
     for item in runs:
+        if not isinstance(item, dict) or not isinstance(item.get("name"), str):
+            return False
         if (item.get("name") not in REQUIRED or item.get("head_sha") != head
                 or item.get("event") != "pull_request"):
             continue
         name = item["name"]
         order = (item.get("run_number", 0), item.get("run_attempt", 0), item.get("id", 0))
+        if any(type(n) is not int or n < 0 for n in order):
+            return False
+        if name in latest and order == latest[name][0] and latest[name][1] != item:
+            return False
         if name not in latest or order > latest[name][0]:
             latest[name] = (order, item)
     return set(latest) == REQUIRED and all(
-        row["status"] == "completed" and row.get("conclusion") == "success"
+        row.get("status") == "completed" and row.get("conclusion") == "success"
         for _, row in latest.values())
+
+
+def checked_pr_jobs(root, head, response):
+    """Refuse incomplete inventories, skipped jobs and stale attempts."""
+    from v2.package6_setup_security import exact_head_job_checks
+
+    def complete_page(doc, key):
+        rows = doc.get(key) if isinstance(doc, dict) else None
+        return (isinstance(rows, list) and type(doc.get("total_count")) is int
+                and len(rows) == doc["total_count"])
+
+    if not complete_page(response, "workflow_runs"):
+        return False
+    runs = response["workflow_runs"]
+    if not required_checks_pass(runs, head):
+        return False
+    selected = [r for r in runs if r["name"] in REQUIRED and r.get("event") == "pull_request"
+                and r.get("head_sha") == head]
+    if any(type(r.get(key)) is not int or r[key] <= 0
+           for r in selected for key in ("run_attempt", "run_number", "id")):
+        return False
+
+    def jobs(run_id):
+        page = json.loads(run(["gh", "api", "repos/" + REPO +
+                               f"/actions/runs/{run_id}/jobs?filter=latest&per_page=100"], root))
+        return page["jobs"] if complete_page(page, "jobs") else []
+
+    return exact_head_job_checks(head, selected, jobs)
 
 
 def preflight(data, request):
@@ -119,13 +155,11 @@ def make_proposal(root, request, *, submit=False, proposal_branch=None):
                  str(request_path), "--apply"], work)
             if checksum((work / PLAYLIST_PATH).read_bytes()) != result_sha:
                 raise ValueError("Prepared and applied playlist disagree")
-            # Re-read the exact written files before any push. Batch proposals also
-            # require the production layout to remain exactly 22 verified parts.
+            # Enforce the production layout even when Python assertions are disabled.
             verifier = ("import sys; sys.path.insert(0,'v2'); from playlist_parts_manager import "
                         "verified_parts,PARTS,PLAYLIST; rebuilt,manifest=verified_parts(PARTS); "
-                        "assert rebuilt==PLAYLIST.read_bytes()")
-            if bound["action"] in {"batch", "rename", "logo"}:
-                verifier += "; assert len(manifest['entries'])==22"
+                        "sys.exit(0 if rebuilt==PLAYLIST.read_bytes() and "
+                        "len(manifest['entries'])==22 else 1)")
             run([sys.executable, "-B", "-c", verifier], work)
             run(["git", "add", "--", PLAYLIST_PATH, PARTS_PATH,
                  "v2/ibo_authorized_change.json"], work)
@@ -198,16 +232,25 @@ def finish_proposal(root, pr, head, base):
     if run(["git", "remote", "get-url", "origin"], root) not in REMOTE_URLS:
         raise ValueError("Unexpected origin repository")
     info = json.loads(run(["gh", "pr", "view", pr, "--repo", REPO, "--json",
-                           "headRefOid,headRefName,baseRefName,state,isCrossRepository,isDraft"], root))
+                           "headRefOid,headRefName,baseRefName,baseRefOid,state,isCrossRepository,isDraft"], root))
     if (info["headRefOid"] != head or info["baseRefName"] != "main"
-            or not info["headRefName"].startswith("owner/ibo-")
+            or info["baseRefOid"] != base
+            or not re.fullmatch(r"owner/ibo-(?:chat-[1-9][0-9]*|[0-9a-f]{32})", info["headRefName"])
             or info["state"] != "OPEN" or info["isCrossRepository"] or info["isDraft"]):
         raise ValueError("PR identity changed")
     runs = json.loads(run(["gh", "api", "--method", "GET", "repos/" + REPO + "/actions/runs",
                            "-f", "head_sha=" + head, "-f", "event=pull_request",
                            "-f", "per_page=100"], root))
-    if not required_checks_pass(runs["workflow_runs"], head):
+    if not checked_pr_jobs(root, head, runs):
         return {"status": "CHECKS_NOT_PASSED", "pr": pr}
+    run(["git", "fetch", "--no-tags", "origin", "refs/heads/" + info["headRefName"]], root)
+    if (run(["git", "rev-parse", "FETCH_HEAD"], root) != head
+            or run(["git", "show", "-s", "--format=%P", head], root) != base):
+        raise ValueError("Proposal must be one commit on the reviewed base")
+    changed = run(["git", "diff", "--no-renames", "--name-only", base, head], root).splitlines()
+    if not allowed_paths(changed) or not {PLAYLIST_PATH, "v2/ibo_authorized_change.json",
+                                          PARTS_PATH + "/manifest.json"}.issubset(changed):
+        raise ValueError("Unexpected proposal inventory")
     if main_sha(root) != base:
         raise ValueError("Main changed; review proposal against new baseline")
     run(["gh", "pr", "merge", pr, "--repo", REPO, "--merge",
