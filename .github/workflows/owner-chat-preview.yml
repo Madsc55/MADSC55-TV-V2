@@ -24,6 +24,49 @@ jobs:
           persist-credentials: false
       - run: PYTHONPATH=v2:. python3 -B v2/owner_chat_preview.py
 
+  evidence-readonly:
+    if: >-
+      github.repository == 'Madsc55/MADSC55-TV-V2' &&
+      github.event_name == 'issue_comment' &&
+      github.event.action == 'created' &&
+      github.ref == 'refs/heads/main' &&
+      github.run_attempt == 1 &&
+      github.event.issue.number == 1428 &&
+      !github.event.issue.pull_request &&
+      github.actor == 'Madsc55' &&
+      github.triggering_actor == 'Madsc55' &&
+      github.event.sender.login == 'Madsc55' &&
+      github.event.comment.user.login == 'Madsc55' &&
+      github.event.comment.author_association == 'OWNER' &&
+      github.event.comment.body == '/owner-status'
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install existing read-only evidence dependencies
+        run: python -m pip install --no-cache-dir -r v2/requirements-production-runtime.txt
+      - name: Read authenticated evidence without publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DELETED_BROKEN_ARCHIVE_B64: ${{ secrets.DELETED_BROKEN_ARCHIVE_B64 }}
+          DEDUP_ARCHIVE_B64: ${{ secrets.DEDUP_ARCHIVE_B64 }}
+          DELETED_BROKEN_ARCHIVE_SHA256: ${{ secrets.DELETED_BROKEN_ARCHIVE_SHA256 }}
+          DEDUP_ARCHIVE_SHA256: ${{ secrets.DEDUP_ARCHIVE_SHA256 }}
+          V2_ARCHIVE_PASSPHRASE: ${{ secrets.V2_ARCHIVE_PASSPHRASE }}
+          OWNER_APPROVED_DISCOVERY_RIGHTS_JSON: ${{ secrets.OWNER_APPROVED_DISCOVERY_RIGHTS_JSON }}
+          V2_INDEPENDENT_SOURCE_EVIDENCE_B64: ${{ secrets.V2_INDEPENDENT_SOURCE_EVIDENCE_B64 }}
+          V2_INDEPENDENT_SOURCE_EVIDENCE_SHA256: ${{ secrets.V2_INDEPENDENT_SOURCE_EVIDENCE_SHA256 }}
+        run: PYTHONPATH=v2:. python -B -m v2.owner_evidence_access
+
   proposal:
     if: >-
       github.repository == 'Madsc55/MADSC55-TV-V2' &&
