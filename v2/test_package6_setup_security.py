@@ -96,6 +96,20 @@ class PackageSixTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "parts mismatch"):
                 playlist_integrity(ROOT)
 
+    def test_part_reader_rejects_oversized_input_before_parsing(self):
+        from v2.playlist_parts_manager import MAX_BYTES, MAX_MANIFEST_BYTES, verified_parts
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            manifest = directory / "manifest.json"
+            manifest.write_bytes(b" " * (MAX_MANIFEST_BYTES + 1))
+            with self.assertRaisesRegex(ValueError, "oversized playlist input"):
+                verified_parts(directory)
+            part = directory / "0000.m3u"
+            part.write_bytes(b"x" * (MAX_BYTES + 1))
+            manifest.write_text(json.dumps({"entries": [{"file": part.name}]}))
+            with self.assertRaisesRegex(ValueError, "oversized playlist input"):
+                verified_parts(directory)
+
     def test_protected_snapshot_integrity(self):
         result = playlist_integrity(ROOT)
         self.assertEqual(result["parts"],22)
