@@ -8,7 +8,7 @@ from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from v2.setup22_live_acceptance import secret_archive_evidence
 from v2.package7_manual_discovery import decode_archive
-from v2.package_b_readonly_acceptance import decision_coverage
+from v2.package_b_readonly_acceptance import verified_decision_blob
 from v2.package3_common_engine import load_decisions
 from v2.secure_archive import atomic_write
 from v2.approved_logo_fill import approved_entries
@@ -116,16 +116,21 @@ def publisher_logo_link_receipt(entry, reader=None):
 
 
 def restore_decisions(env,tmp):
-    report=decision_coverage(env)
-    blob=decode_archive(env.get("V2_COMMON_DECISIONS_B64"))
+    blob, expected = verified_decision_blob(env)
     target=tmp/"common-decisions.enc"
     atomic_write(target,blob)
     if target.read_bytes()!=blob:
         raise ValueError("Decision ciphertext mismatch")
     rows=load_decisions(target,env["V2_ARCHIVE_PASSPHRASE"])
-    if len(rows)!=report["decision_count"]:
-        raise ValueError("Decision count mismatch")
-    return dict(report,isolated_restore_verified=True,external_storage_verified=False)
+    if rows != expected:
+        raise ValueError("Decision contents mismatch")
+    return {
+        "status": "AUTHENTICATED_DECISION_INDEX",
+        "decision_count": len(expected),
+        "runtime_integration_accepted": False,
+        "isolated_restore_verified": True,
+        "external_storage_verified": False,
+    }
 
 def restore_vault(env,tmp):
     blob=decode_archive(env.get("V2_AUTHORIZED_VAULT_SOURCE_B64"))

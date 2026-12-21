@@ -78,3 +78,30 @@ class PackageCIsolatedTests(unittest.TestCase):
         result=publisher_logo_link_receipt(entry,reader)
         self.assertTrue(result["publisher_logo_link_observed"])
         self.assertFalse(result["independent_channel_identity_verified"])
+
+
+class DecisionRestoreEvidenceTests(unittest.TestCase):
+    def test_equal_record_count_does_not_certify_changed_decisions(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+
+        env = {"V2_ARCHIVE_PASSPHRASE": "fixture-only"}
+        expected = {"a" * 64: "REJECT"}
+        for restored in ({"b" * 64: "REJECT"}, {"a" * 64: "ACCEPT"}, expected):
+            with self.subTest(identical=restored == expected):
+                with TemporaryDirectory() as directory:
+                    with (
+                        patch("v2.package_c_isolated_acceptance.verified_decision_blob",
+                              return_value=(b"fixture", expected)),
+                        patch("v2.package_c_isolated_acceptance.load_decisions", return_value=restored),
+                    ):
+                        if restored != expected:
+                            with self.assertRaisesRegex(ValueError, "Decision contents mismatch"):
+                                restore_decisions(env, Path(directory))
+                        else:
+                            result = restore_decisions(env, Path(directory))
+                            self.assertTrue(result["isolated_restore_verified"])
+                            self.assertFalse(result["external_storage_verified"])
+                            self.assertFalse(result["runtime_integration_accepted"])
+
+
