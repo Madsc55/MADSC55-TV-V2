@@ -172,4 +172,6 @@ def load_tests(loader, tests, pattern):
     tests.addTests(loader.loadTestsFromModule(test_owner_logo_command))
     from v2 import test_owner_url_command
     tests.addTests(loader.loadTestsFromModule(test_owner_url_command))
+    from v2 import test_owner_evidence_access
+    tests.addTests(loader.loadTestsFromModule(test_owner_evidence_access))
     return tests
