@@ -91,8 +91,8 @@ def reuse_chat_proposal(work, branch, base):
 
 
 def make_proposal(root, request, *, submit=False, proposal_branch=None):
-    if isinstance(request, dict) and request.get("action") in {"batch", "rename", "logo"} and submit:
-        raise BatchCommandError("OWNER batch or rename or logo requires the isolated chat proposal path")
+    if isinstance(request, dict) and request.get("action") in {"batch", "rename", "logo", "url"} and submit:
+        raise BatchCommandError("OWNER batch, rename, logo or URL requires the isolated chat proposal path")
     if run(["git", "remote", "get-url", "origin"], root) not in REMOTE_URLS:
         raise ValueError("Unexpected origin repository")
     if proposal_branch is not None and (submit or not re.fullmatch(r"owner/ibo-chat-[1-9][0-9]*", proposal_branch)):
