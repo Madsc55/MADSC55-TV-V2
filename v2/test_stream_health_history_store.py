@@ -139,6 +139,19 @@ class DurableHistoryTests(unittest.TestCase):
         result=h.weekly_review(store,MONDAY)
         self.assertEqual(len(result["manual_decisions"]),1)
         self.assertEqual(result["candidate_count"],0)
+    def test_weekly_url_comparison_ignores_record_label_changes(self):
+        store = self.store()
+        for date, group, state in (("2026-12-19", "HABER (1)", p.OK),
+                                   ("2026-12-20", "HABER (1)", p.OK),
+                                   (MONDAY, "HABER (2)", p.DEAD)):
+            store.append(daily(date, group, state), source(date))
+        result = h.weekly_review(store, MONDAY)
+        self.assertEqual(result["url_comparison"], {
+            "previous_date": "2026-12-20", "current_date": MONDAY, "shared_urls": 1,
+            "unchanged_urls": 0, "changed_urls": 1, "new_urls": 0, "missing_urls": 0})
+        self.assertEqual(result["candidate_count"], 0)
+        self.assertEqual(result["manual_decisions"], [])
+
     def test_fourteen_days_only_complete_distinct_runs(self):
         store=self.store()
         now=datetime.date.fromisoformat(MONDAY)

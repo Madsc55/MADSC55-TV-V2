@@ -349,6 +349,25 @@ def _read_snapshot(path):
         raise ValueError("History snapshot bounds")
     return raw
 
+def daily_observation_summary(report):
+    """Summarize exact observations without exposing URLs, hosts, or record identifiers."""
+    validate_report(report)
+    observations = report["observations"]
+    by_url = [item["day_result"] for item in observations.values()]
+    by_record = [observations[row["url_sha256"]]["day_result"] for row in report["records"]]
+    hosts = {}
+    for item in observations.values():
+        hosts.setdefault(item["host"], set()).add(item["day_result"]["status"])
+    return {"scope_records": report["scope_records"], "unique_urls": report["unique_urls"],
+            "url_status_counts": dict(Counter(x["status"] for x in by_url)),
+            "record_status_counts": dict(Counter(x["status"] for x in by_record)),
+            "url_reason_counts": dict(Counter(x["reason"] for x in by_url)),
+            "record_reason_counts": dict(Counter(x["reason"] for x in by_record)),
+            "host_observation_counts": {"distinct": len(hosts),
+                                        "mixed_status": sum(len(values) > 1 for values in hosts.values())},
+            "skipped_counts": dict(report["skipped"])}
+
+
 def review_summary(store, date):
     progress = durable_progress(store, date)
     weekly = weekly_review(store, date)
@@ -359,6 +378,8 @@ def review_summary(store, date):
                   "manual_host_counts": dict(Counter(row["host"] for row in weekly.get("manual_decisions", []))),
                   "restore_host_counts": dict(Counter(row["host"] for row in weekly.get("restore_report", []))),
                   "candidate_host_counts": dict(Counter(row["host"] for row in weekly.get("candidates", [])))}
+    if "url_comparison" in weekly:
+        evaluation["url_comparison"] = weekly["url_comparison"]
     return {"durable_readback_verified": True, "chain_reset": store.payload["reset"],
             "completed_durable_dry_run_day": progress["consecutive_complete_durable_days"] > 0,
             "dry_run_progress": progress, "evaluation": evaluation,
@@ -377,6 +398,7 @@ def verify_archive_job(root, temp, env):
     if not store.payload["reset"] and store.read(report["date"])[0]["report"] != report:
         raise ValueError("History artifact daily mismatch")
     result = review_summary(store, report["date"])
+    result["daily_observations"] = daily_observation_summary(report)
     if source_from_env(env, root) != source:
         raise ValueError("Tracked repository files changed")
     write_output(temp/"stream-health-result"/"storage-and-review.json", result, root, temp)
