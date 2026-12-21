@@ -210,6 +210,15 @@ class MainActionsGateTests(unittest.TestCase):
 
     def test_manual_readonly_allowed(self):
         self.assertEqual(audit_one("v2-world-discovery.yml",fixture()),[])
+    def test_world_discovery_uses_locked_signed_ffmpeg_fallback(self):
+        from main_actions_security_gate import ROOT
+        source=(ROOT/".github/workflows/v2-world-discovery.yml").read_text(encoding="utf-8")
+        self.assertEqual(audit_one("v2-world-discovery.yml",source),[])
+        self.assertIn("APT::Update::Error-Mode=any update",source)
+        self.assertNotIn("FFmpeg-Builds/FFmpeg-Builds/releases",source)
+        changed=source.replace("apt-get -o Acquire::Retries=2","apt-get --allow-unauthenticated -o Acquire::Retries=2")
+        self.assertIn("OWNER_DISCOVERY_PROPOSAL_SCOPE_CHANGED",
+                      audit_one("v2-world-discovery.yml",changed))
     def test_685_manual_publisher_is_scoped(self):
         from main_actions_security_gate import ROOT
         source=(ROOT/".github/workflows/run_move_685.yml").read_text(encoding="utf-8")

@@ -98,6 +98,29 @@ def audit_one(filename,source):
         return [] if source == expected else ["SETUP22_MANUAL_READONLY_SCOPE_CHANGED"]
     if filename == "v2-world-discovery.yml" and "v2.package7_production_proposal" in source:
         expected = "name: V2 Worldwide Channel Discovery\non:\n  workflow_dispatch:\npermissions:\n  contents: read\n  actions: read\nconcurrency:\n  group: owner-package7-discovery\n  cancel-in-progress: false\njobs:\n  discover:\n    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && github.triggering_actor == 'Madsc55'\n    runs-on: ubuntu-24.04\n    timeout-minutes: 90\n    permissions:\n      contents: write\n      pull-requests: write\n      actions: read\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          persist-credentials: false\n          fetch-depth: 0\n      - uses: actions/setup-python@v5\n        with:\n          python-version: '3.12'\n      - run: |\n          python -m pip install -r v2/requirements-production-runtime.txt\n          python -m pip check\n          PYTHONPATH=v2:. python -m v2.production_runtime_check discovery\n      - name: Install verified local decoder\n        timeout-minutes: 10\n        run: |\n          set -euo pipefail\n          if [ ! -x /usr/bin/ffmpeg ] || [ ! -x /usr/bin/ffprobe ]; then\n            archive=\"$RUNNER_TEMP/package8-ffmpeg.tar.xz\"\n            curl --fail --location --silent --show-error --connect-timeout 10 --max-time 180 --retry 2 --retry-delay 2 'https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-12-08-12-40/ffmpeg-n8.1.4-6-gb017be31ff-linux64-gpl-8.1.tar.xz' --output \"$archive\"\n            echo \"b979d3dc0e574da03186e30704e220a12118ea631adb5cdaf5f26704c9c3a019  $archive\" | sha256sum -c -\n            mkdir \"$RUNNER_TEMP/package8-ffmpeg\"\n            tar -xJf \"$archive\" -C \"$RUNNER_TEMP/package8-ffmpeg\" --no-same-owner\n            for binary in ffmpeg ffprobe; do\n              source_path=\"$(find \"$RUNNER_TEMP/package8-ffmpeg\" -type f -name \"$binary\" -print -quit)\"\n              test -n \"$source_path\"\n              sudo install -m 0755 \"$source_path\" \"/usr/bin/$binary\"\n            done\n          fi\n          /usr/bin/ffmpeg -version >/dev/null\n          /usr/bin/ffprobe -version >/dev/null\n      - name: Restore pinned historical exclusion manifest\n        uses: actions/download-artifact@v4\n        with:\n          name: v2-497-existing-audit-preview\n          run-id: 44842556117\n          github-token: ${{ github.token }}\n          path: ${{ runner.temp }}/package7-locked\n      - name: Verify private archive inputs and run protected discovery\n        env:\n          DELETED_BROKEN_ARCHIVE_B64: ${{ secrets.DELETED_BROKEN_ARCHIVE_B64 }}\n          DEDUP_ARCHIVE_B64: ${{ secrets.DEDUP_ARCHIVE_B64 }}\n          DELETED_BROKEN_ARCHIVE_SHA256: ${{ secrets.DELETED_BROKEN_ARCHIVE_SHA256 }}\n          DEDUP_ARCHIVE_SHA256: ${{ secrets.DEDUP_ARCHIVE_SHA256 }}\n          V2_ARCHIVE_PASSPHRASE: ${{ secrets.V2_ARCHIVE_PASSPHRASE }}\n          OWNER_APPROVED_DISCOVERY_RIGHTS_JSON: ${{ secrets.OWNER_APPROVED_DISCOVERY_RIGHTS_JSON }}\n        run: |\n          set -euo pipefail\n          umask 077\n          PYTHONPATH=v2:. python -m v2.package7_manual_discovery\n          git diff --exit-code\n          PYTHONPATH=v2:. python -m v2.package7_production_proposal\n          git diff --exit-code\n      - name: Open isolated proposal only after unchanged production gate\n        env:\n          GH_TOKEN: ${{ github.token }}\n        run: |\n          set -euo pipefail\n          umask 077\n          PYTHONPATH=v2:. python -m v2.package7_production_proposal --publish\n"
+        old_decoder = """          if [ ! -x /usr/bin/ffmpeg ] || [ ! -x /usr/bin/ffprobe ]; then
+            archive="$RUNNER_TEMP/package8-ffmpeg.tar.xz"
+            curl --fail --location --silent --show-error --connect-timeout 10 --max-time 180 --retry 2 --retry-delay 2 'https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-12-08-12-40/ffmpeg-n8.1.4-6-gb017be31ff-linux64-gpl-8.1.tar.xz' --output "$archive"
+            echo "b979d3dc0e574da03186e30704e220a12118ea631adb5cdaf5f26704c9c3a019  $archive" | sha256sum -c -
+            mkdir "$RUNNER_TEMP/package8-ffmpeg"
+            tar -xJf "$archive" -C "$RUNNER_TEMP/package8-ffmpeg" --no-same-owner
+            for binary in ffmpeg ffprobe; do
+              source_path="$(find "$RUNNER_TEMP/package8-ffmpeg" -type f -name "$binary" -print -quit)"
+              test -n "$source_path"
+              sudo install -m 0755 "$source_path" "/usr/bin/$binary"
+            done
+          fi
+          /usr/bin/ffmpeg -version >/dev/null
+          /usr/bin/ffprobe -version >/dev/null"""
+        new_decoder = """          if [ ! -x /usr/bin/ffmpeg ] || [ ! -x /usr/bin/ffprobe ]; then
+            timeout --kill-after=15s 90s sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 -o APT::Update::Error-Mode=any update
+            timeout --kill-after=15s 420s sudo env DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 -o DPkg::Lock::Timeout=30 install -y --no-install-recommends ffmpeg
+          fi
+          /usr/bin/ffmpeg -hide_banner -version >/dev/null
+          /usr/bin/ffprobe -hide_banner -version >/dev/null"""
+        if old_decoder not in expected:
+            return ["OWNER_DISCOVERY_EXPECTED_DECODER_MISSING"]
+        expected = expected.replace(old_decoder, new_decoder, 1)
         return [] if source == expected else ["OWNER_DISCOVERY_PROPOSAL_SCOPE_CHANGED"]
     if filename == "gitlab-manual-source-acceptance.yml":
         # Owner-authorized read-only manual diagnostic: exact content lock.
