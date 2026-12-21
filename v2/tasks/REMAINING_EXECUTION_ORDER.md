@@ -1,5 +1,13 @@
 # DEĞİŞTİRİLEMEZ KALICI HAFIZA ANAYASASI
 
+## 21 Aralık 2026 — MAIN kanıt mutabakatı
+
+- MAIN `9e5f0a99e4219639b04d420397e3a472789b0e75`: [Offline CI](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50827485588), [Production Security Gate](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50827485522) ve [Paket A](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50827485493) başarılı. #1496 FFmpeg kurulum düzeltmesini içerir; açık #1497 ayrıca birleşmiş değildir.
+- Ana manifest: 18.058 kayıt, 22 parça; FAVORİLER 128, ULUSAL-HEPSİ 238, YEDEKLER 1.224. Depo envanteri cihaz kabulü değildir.
+- #1489–#1491 OWNER toplu komut, görünen ad ve doğrulanmış kimlikli logo desteğini getirdi. #1492 URL ön kontrolü; URL yayına alma kapalı. #1493 salt okunur kanıt hazırlığı; gerçek yayın kanıtı değildir. #1496 aynı PR commit'inde üç başarılı kontrolü zorunlu tutar.
+- #1494–#1495 geçmiş ve arşiv girdisi doğrulama altyapısıdır. Son gözlenen planlı sağlık koşusu [50809114371](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50809114371) atlandı; tamamlanmış deneme günü değildir. Bu mutabakat tarama başlatmaz.
+- #1428 OWNER zincirinin uçtan uca üretim kanıtı, fiziksel İBO kabulü ve #905 açık. Kanal ekleme, silme/arşiv, kategori ve taşıma işleri ayrıca izin gelmeden açılmaz.
+
 ## 20 Aralık 2026 — Öncelik 1: güncel MAIN kanıt mutabakatı
 
 Okunan MAIN: `3c0d48ba72a36fca94b29c38c66974298b31983d` (#1479). [Offline CI](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50675486513), [Production Security Gate](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50675486567) ve [Paket A](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50675486611) SUCCESS. Bu kanıtlar okunan MAIN sürümüne aittir; bu not değişikliğinin kendi CI sonucunun yerine geçmez.
