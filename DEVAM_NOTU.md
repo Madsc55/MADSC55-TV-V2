@@ -1,3 +1,15 @@
+## 22 Aralık 2026 — Kurulum kanıtı ve geçerli OWNER kapsamı
+
+MAIN `464b1a18f221c14146739ae9be8922137f40f452` · [Offline CI](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50901098591) · [V2 Main Production Security Gate](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50901098700) · [Package A source setup receipts](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50901098650)
+
+18058 kayıt · 22 parça · SHA-256 `016c779c8ccb47831d3765f0abfae6b2bc4589c7533af626b95259b277aad54b`
+
+- #1504–#1509 için PR ve MAIN kontrollerinin üçü de geçti. Tam commit ve koşu numaraları `setup_main_checkpoint` kaydında; sonraki commitlere aktarılmaz. Önceki checkpoint tarihsel kanıt olarak korunur.
+- `38f927722097a93a6f6de964c8ef44ed9065ba2f` ile bu MAIN arasında ana playlist, 22 parça ve manifest için 24 Git nesnesi aynı.
+- #1504 kaynak bağlama, OWNER ve Drive erişim doğrulaması; #1505 Drive geri yükleme giriş denetimi; #1506 OWNER ret nedeni; #1507 parça okuma sınırı; #1508 sağlık sayıları; #1509 Paket 8 kaynak kanıtı. Bunlar canlı sağlayıcı kabulü, fiziksel kanal işlemi veya bağımsız geri yükleme değildir.
+- OWNER kapsamı: **EPG/XMLTV, AWS S3 ve saatlik otomasyon iptal. Tek harici yedekleme Google Drive.** Eski notların S3 veya EPG kayıtları tarihsel; yeni görev değildir. Mevcut salt okunur sağlık kontrolünün ayarı bu değişiklikle değişmez.
+- Canlı arama, fiziksel kanal işlemleri ve kilitli görevler ayrı OWNER emrine bağlı. #1428 üretim kanıtı, bağımsız Drive geri yüklemesi, canlı sağlayıcı kabulü, İBO cihaz kabulü ve #905 açık; kanıtsız kapanış yok.
+
 ## 21 Aralık 2026 — #1503 sonrası kurulum doğrulaması
 
 MAIN `a8a56909c9c20a313d5c5c6a7bcacaaa9d1a6717` · [Offline CI](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50873044390) · [V2 Main Production Security Gate](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50873044392) · [Package A source setup receipts](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50873044408)
