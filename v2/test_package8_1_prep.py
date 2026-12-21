@@ -170,6 +170,27 @@ class OneShotHoldIsolationTests(unittest.TestCase):
         self.assertEqual(report["authenticated_inputs"], {})
         self.assertEqual(len(report["missing_inputs"]), 6)
 
+    def test_package8_source_summary_binds_exact_catalogue_without_leaking_details(self):
+        import hashlib
+        from v2.package8_live_discovery import source_acceptance_summary
+        page = "https://example.invalid/fixture"
+        source = {"id": "fixture", "url": page}
+        good = {"source": "fixture", "status": "PARSED_NOT_PLAYBACK_VERIFIED",
+                "source_url_sha256": hashlib.sha256(page.encode()).hexdigest()}
+        self.assertEqual(source_acceptance_summary([source], [good]),
+                         {"configured": 1, "parsed": 1, "fetch_failed": 0,
+                          "cooldown": 0, "missing": 0})
+        self.assertEqual(source_acceptance_summary([source], [])["missing"], 1)
+        for status, key in (("FETCH_FAILED", "fetch_failed"), ("COOLDOWN_PENDING", "cooldown")):
+            summary = source_acceptance_summary([source], [dict(good, status=status)])
+            self.assertEqual(summary[key], 1)
+            self.assertEqual(summary["parsed"], 0)
+            self.assertNotIn("fixture", repr(summary))
+        for rows in ([good, good], [dict(good, source="unconfigured")],
+                     [dict(good, source_url_sha256="0" * 64)]):
+            with self.assertRaises(ValueError):
+                source_acceptance_summary([source], rows)
+
     def test_exact_one_shot_keeps_general_routes_locked(self):
         from v2.package8_live_discovery import require_context
         workflow = ".github/workflows/package8-live-discovery.yml"
