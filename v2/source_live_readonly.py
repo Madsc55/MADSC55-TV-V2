@@ -147,6 +147,16 @@ SEARCH_CREDENTIAL_KEYS = {
 }
 
 
+# Preserve public diagnostics separately from the already completed credential checks.
+IDENTITY_KEYS = {
+    "github": "GITHUB_READ_API_TOKEN",
+    "gist": "GIST_READ_API_TOKEN",
+    "gitlab": "GITLAB_READ_API_TOKEN",
+    "codeberg": "CODEBERG_READ_API_TOKEN",
+    "youtube": "YOUTUBE_DATA_API_KEY",
+}
+
+
 def search_credential_statuses(raw, expected_head):
     """Reuse the existing neutral credential receipt, never issue a second paid query."""
     import re
@@ -166,10 +176,27 @@ def search_credential_statuses(raw, expected_head):
         if not isinstance(provider, str) or provider in seen:
             raise ValueError("Duplicate or invalid provider")
         seen.add(provider)
-        if provider not in SEARCH_CREDENTIAL_KEYS:
-            continue
         presence = row.get("presence")
         status = row.get("status")
+        if provider in IDENTITY_KEYS:
+            key = IDENTITY_KEYS[provider]
+            if (not isinstance(presence, dict) or set(presence) != {key}
+                    or type(presence[key]) is not bool or not isinstance(status, str)):
+                raise ValueError("Invalid identity receipt")
+            allowed = {"UNVERIFIED_RESPONSE", "ACCESS_VERIFIED"} if presence[key] else set()
+            if provider == "github" and presence[key]:
+                allowed.add("REPOSITORY_METADATA_ACCESS_VERIFIED")
+            if provider == "gist" or (provider == "codeberg" and not presence[key]):
+                allowed.update({"PUBLIC_ENDPOINT_VERIFIED", "UNVERIFIED_RESPONSE"})
+            elif not presence[key]:
+                allowed.add("OPTIONAL_KEY_NOT_CONFIGURED" if provider == "youtube" else "MISSING_CONFIGURATION")
+            http_error = re.fullmatch(r"HTTP_[3-5][0-9]{2}", status)
+            if status not in allowed and not (http_error and (presence[key] or provider in {"gist", "codeberg"})):
+                raise ValueError("Inconsistent identity receipt")
+            out[provider] = status
+            continue
+        if provider not in SEARCH_CREDENTIAL_KEYS:
+            continue
         if (not isinstance(presence, dict) or set(presence) != SEARCH_CREDENTIAL_KEYS[provider]
                 or any(type(v) is not bool for v in presence.values()) or not isinstance(status, str)):
             raise ValueError("Invalid credential presence")
@@ -183,7 +210,7 @@ def search_credential_statuses(raw, expected_head):
                 and not re.fullmatch(r"HTTP_[1-5][0-9]{2}", status)):
             raise ValueError("Invalid credential status")
         out[provider] = status
-    if set(out) != set(SEARCH_CREDENTIAL_KEYS):
+    if not set(SEARCH_CREDENTIAL_KEYS).issubset(out):
         raise ValueError("Incomplete search credential receipt")
     return out
 
@@ -344,6 +371,9 @@ def provider_check(provider, *, credential_statuses=None):
     diagnostic, blocker = public_diagnostic_evidence(provider) if provider in PUBLIC_DIAGNOSTICS else (None, None)
     result={"setup_disposition":setup_disposition(status,diagnostic),"primary_failure_reason":primary_failure,"diagnostic_status":diagnostic,"diagnostic_failure_reason":blocker,"provider":provider,"item":row["item"],"status":status,"scope":scope,
             "credential_presence_verified":False,"distribution_rights_verified":False}
+    if provider in IDENTITY_KEYS and credential_statuses and provider in credential_statuses:
+        result["credential_probe_status"] = credential_statuses[provider]
+        result["channel_search_verified"] = False
     if provider in ITEM18_SCOPES:
         result.update(configured_api_access_verified=False,channel_search_verified=False,
                       item18_evidence=item18_evidence)

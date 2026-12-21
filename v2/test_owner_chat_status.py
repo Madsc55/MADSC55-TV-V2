@@ -50,6 +50,22 @@ class OwnerChatStatusTests(unittest.TestCase):
                         "body": "/owner-status"},
         }
 
+    def test_setup_receipts_match_both_markdown_ledgers(self):
+        state = json.loads((chat.ROOT / "v2/tasks/state.json").read_text(encoding="utf-8"))
+        note = (chat.ROOT / "DEVAM_NOTU.md").read_text(encoding="utf-8")
+        order = (chat.ROOT / "v2/tasks/REMAINING_EXECUTION_ORDER.md").read_text(encoding="utf-8")
+        checkpoint = state["setup_main_checkpoint"]
+        result = chat.setup_evidence(state, note, order, checkpoint["playlist_sha256"])
+        self.assertTrue(result["playlist_matches_checkpoint"])
+        self.assertFalse(result["production_acceptance_inferred"])
+        self.assertFalse(chat.setup_evidence(state, note, order, "0"*64)["playlist_matches_checkpoint"])
+        for bad_note, bad_order in ((note, ""), ("", order), (note+note, order)):
+            with self.assertRaises(ValueError):
+                chat.setup_evidence(state, bad_note, bad_order, "0"*64)
+        checkpoint["successful_push_runs"]["Offline CI"] += 1
+        with self.assertRaises(ValueError):
+            chat.setup_evidence(state, note, order, "0"*64)
+
     def test_status_uses_actual_files_not_historical_totals(self):
         with patch.object(chat, "ROOT", self.root):
             result = chat.handle(self.event)

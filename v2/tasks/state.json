@@ -1,4 +1,52 @@
 {
+  "setup_main_checkpoint": {
+    "date": "2026-12-21",
+    "main": "80e77227344526aadaf068d8cd5252dc8464e395",
+    "successful_push_runs": {
+      "Offline CI": 50870978244,
+      "V2 Main Production Security Gate": 50870978381,
+      "Package A source setup receipts": 50870978395
+    },
+    "reviewed_through": "0fa62262a8049733d0172643ccff3e184888c4fd",
+    "merged_prs": {
+      "1501": {
+        "head": "43a998a5b446ed4e060a62a9515a2ccc18328839",
+        "merge": "80e77227344526aadaf068d8cd5252dc8464e395",
+        "successful_pr_runs": {
+          "Offline CI": 50870227310,
+          "V2 Main Production Security Gate": 50870227174,
+          "Package A source setup receipts": 50870227440
+        }
+      },
+      "1502": {
+        "head": "86ff3382f3abbee6f198ecd8fc1cfb90ce26797d",
+        "merge": "0fa62262a8049733d0172643ccff3e184888c4fd",
+        "successful_pr_runs": {
+          "Offline CI": 50871378940,
+          "V2 Main Production Security Gate": 50871378958,
+          "Package A source setup receipts": 50871378921
+        }
+      }
+    },
+    "closed_without_merge": 1497,
+    "ci_fix_already_merged_in": 1496,
+    "scan_workflows_fix": 1499,
+    "records": 18058,
+    "parts": 22,
+    "playlist_sha256": "016c779c8ccb47831d3765f0abfae6b2bc4589c7533af626b95259b277aad54b",
+    "canonical_git_blob": "b56449abf49b8da2f7521f2138a63ea1e7425e27",
+    "manifest_git_blob": "d851431208a2d64a544efdf11fa50e033a07c03f",
+    "protected_blob_comparison": {
+      "base": "38f927722097a93a6f6de964c8ef44ed9065ba2f",
+      "head": "0fa62262a8049733d0172643ccff3e184888c4fd",
+      "unchanged": 24
+    },
+    "owner_1428": "production_readback_pending",
+    "drive_independent_restore": "deferred",
+    "source_live_acceptance": false,
+    "final_905": "open",
+    "production_accepted": false
+  },
   "main_evidence_reconciliation_20261221": {
     "date": "2026-12-21",
     "observed_main_sha": "9e5f0a99e4219639b04d420397e3a472789b0e75",
