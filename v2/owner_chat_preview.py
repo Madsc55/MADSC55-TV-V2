@@ -7,7 +7,7 @@ from pathlib import Path
 
 from channel_command_engine import (bind_git_blob_revision, operate, validate_batch_commands,
                                     allowed_batch_command, protected_batch_category, BatchCommandError,
-                                    RENAME_FIELDS, LOGO_FIELDS)
+                                    RENAME_FIELDS, LOGO_FIELDS, URL_CHANGE_FIELDS)
 from owner_command_proposal import PARTS_PATH, REPO, ROOT, PLAYLIST, make_proposal, preflight
 from playlist_parts_manager import checksum, inventory, split_records, verified_parts
 
@@ -89,11 +89,24 @@ def single_request(request):
                 or not request["request"].removeprefix("OWNER_DIRECT_COMMAND:").strip()):
             raise BatchCommandError("Logo requires exact OWNER, playlist and record evidence")
         return {**request, "owner_override": True}
+    if isinstance(request, dict) and request.get("action") == "url":
+        public_fields = URL_CHANGE_FIELDS - {"owner_override"}
+        if not (public_fields - {"expected_sha256"} <= set(request) <= public_fields):
+            raise BatchCommandError("URL change requires exact occurrence and display-name evidence")
+        if (not isinstance(request.get("expected_git_blob_sha"), str)
+                or not re.fullmatch(r"[a-f0-9]{40}", request["expected_git_blob_sha"])
+                or not isinstance(request.get("expected_record_sha256"), str)
+                or not re.fullmatch(r"[a-f0-9]{64}", request["expected_record_sha256"])
+                or not isinstance(request.get("request"), str)
+                or not request["request"].startswith("OWNER_DIRECT_COMMAND:")
+                or not request["request"].removeprefix("OWNER_DIRECT_COMMAND:").strip()):
+            raise BatchCommandError("URL change requires exact OWNER, playlist and record evidence")
+        return {**request, "owner_override": True}
     if not isinstance(request, dict) or not set(request) <= {
         "action", "source", "target", "channels", "range", "position",
         "expected_git_blob_sha", "expected_sha256", "request",
     } or request.get("action") not in ORDERED_OPERATIONS:
-        raise BatchCommandError("Unsupported OWNER command; only move, copy, reorder, single rename and logo are supported")
+        raise BatchCommandError("Unsupported OWNER command; only move, copy, reorder, single rename, logo and URL preflight are supported")
     return request
 
 
