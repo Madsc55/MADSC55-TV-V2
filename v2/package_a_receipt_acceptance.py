@@ -13,7 +13,7 @@ def exact(rows, field, expected, predicate):
     ids = [r.get(field) for r in rows]
     return (len(ids) == len(expected)
             and all(isinstance(value, str) and value for value in ids)
-            and set(ids) == set(expected) and all(predicate(r) for r in rows)
+            and set(ids) == set(expected) and all(predicate(r) for r in rows))
 
 def evaluate(receipt, inventory, sources):
     dispositions = inventory.get("readonly_catalogue_dispositions", {})
