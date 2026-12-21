@@ -62,6 +62,17 @@ class OwnerChatStatusTests(unittest.TestCase):
         for bad_note, bad_order in ((note, ""), ("", order), (note+note, order)):
             with self.assertRaises(ValueError):
                 chat.setup_evidence(state, bad_note, bad_order, "0"*64)
+        import copy
+        for key, value in (("source_live_acceptance", True), ("drive_independent_restore", "verified"),
+                           ("reviewed_through", "0"*40), ("owner_1428", "closed"), ("final_905", "closed")):
+            with self.assertRaises(ValueError):
+                chat.setup_evidence({"setup_main_checkpoint": dict(checkpoint, **{key: value})},
+                                    note, order, checkpoint["playlist_sha256"])
+        duplicate = copy.deepcopy(state)
+        first = next(iter(duplicate["setup_main_checkpoint"]["merged_prs"].values()))
+        first["successful_pr_runs"] = checkpoint["successful_push_runs"]
+        with self.assertRaises(ValueError):
+            chat.setup_evidence(duplicate, note, order, checkpoint["playlist_sha256"])
         checkpoint["successful_push_runs"]["Offline CI"] += 1
         with self.assertRaises(ValueError):
             chat.setup_evidence(state, note, order, "0"*64)
@@ -156,6 +167,17 @@ class OwnerChatOrderedPreviewTests(unittest.TestCase):
         with patch.object(chat, "make_proposal") as propose:
             with self.assertRaises(ValueError):
                 chat.handle(self.event("/owner-propose " + json.dumps(self.request)), propose=True)
+            propose.assert_not_called()
+
+    def test_single_command_requires_bound_authorization_before_proposal(self):
+        request = dict(self.first, expected_git_blob_sha=self.blob, request=self.request["request"])
+        with patch.object(chat, "make_proposal") as propose:
+            for change in ({"request": "OWNER_DIRECT_COMMAND:  "}, {"expected_git_blob_sha": 10**39},
+                           {"expected_git_blob_sha": ""}, {"request": None}):
+                event = self.event("/owner-propose " + json.dumps(dict(request, **change)))
+                event["comment"]["id"] = 123
+                with self.assertRaises(ValueError):
+                    chat.handle(event, propose=True)
             propose.assert_not_called()
 
     def test_protected_category_spellings_never_reach_any_step(self):

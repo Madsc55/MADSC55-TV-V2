@@ -254,7 +254,11 @@ class OwnerDriveArchiveTests(unittest.TestCase):
                     "size": str(len(blob)), "sha256Checksum": h}
                 upload.revisions().get().execute.return_value = {
                     "id": "revision", "keepForever": True, "size": str(len(blob))}
+                upload.files().get().execute.side_effect = [
+                    upload.files().get().execute.return_value,
+                    dict(upload.files().create().execute.return_value, ownedByMe=True, trashed=False)]
                 receipt = backup(upload, "folder", kind, source, h, SECRET, media_upload=Mock())
+                self.assertEqual(upload.permissions().list.call_args.kwargs["fileId"], "file")
                 upload.files().create().execute.assert_called_once()
                 independent_reader.revisions().get().execute.return_value = {
                     "id": "revision", "keepForever": True, "size": str(len(blob))}
@@ -308,6 +312,45 @@ class OwnerDriveArchiveTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "retention"):
                     backup(service, "folder", "DELETED_BROKEN_ARCHIVE", src,
                            digest(blob), SECRET, media_upload=Mock())
+
+    def test_file_grants_and_head_rechecked_before_issuing_receipt(self):
+        from v2.owner_drive_archive import backup
+        blob = encrypt(b'{"schema":1,"entries":{}}', SECRET)
+        stored = dict(id="file", headRevisionId="rev", parents=["folder"],
+                      size=str(len(blob)), sha256Checksum=digest(blob))
+        owner = {"type": "user", "role": "owner"}
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "source.enc"
+            src.write_bytes(blob)
+            for change in ({"ownedByMe": False}, {"headRevisionId": "new"}, {"parents": ["other"]}, {}):
+                service = Mock()
+                self.setup_folder(service)
+                service.files().create().execute.return_value = stored
+                current = dict(stored, ownedByMe=True, trashed=False)
+                current.update(change)
+                service.files().get().execute.side_effect = [
+                    service.files().get().execute.return_value, current]
+                service.revisions().get().execute.return_value = {
+                    "id": "rev", "keepForever": True, "size": str(len(blob))}
+                service.permissions().list().execute.side_effect = [
+                    {"permissions": [owner]}, {"permissions": [owner], "nextPageToken": "more"},
+                    {"permissions": [{"type": "anyone", "role": "reader"}]}]
+                with self.assertRaisesRegex(ValueError, "readback" if change else "audience"):
+                    backup(service, "folder", "DELETED_BROKEN_ARCHIVE", src,
+                           digest(blob), SECRET, media_upload=Mock())
+                if not change:
+                    self.assertEqual(service.permissions().list.call_args.kwargs["pageToken"], "more")
+
+    def test_malformed_paging_and_ambiguous_receipts_are_rejected(self):
+        from v2.owner_drive_archive import verify_audience, unique_receipt_fields
+        service = Mock()
+        for token in ("", 0, False, " "):
+            service.permissions().list().execute.return_value = {
+                "permissions": [{"type": "user", "role": "owner"}], "nextPageToken": token}
+            with self.assertRaises(ValueError):
+                verify_audience(service, "file", set())
+        with self.assertRaises(ValueError):
+            json.loads('{"file_id":"first","file_id":"second"}', object_pairs_hook=unique_receipt_fields)
 
     def test_failed_backup_does_not_leave_empty_receipt_or_overwrite(self):
         from v2.owner_drive_archive import main

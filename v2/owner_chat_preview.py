@@ -8,8 +8,13 @@ from pathlib import Path
 from channel_command_engine import (bind_git_blob_revision, operate, validate_batch_commands,
                                     allowed_batch_command, protected_batch_category, BatchCommandError,
                                     RENAME_FIELDS, LOGO_FIELDS, URL_CHANGE_FIELDS)
-from owner_command_proposal import PARTS_PATH, REPO, ROOT, PLAYLIST, make_proposal, preflight
+from owner_command_proposal import PARTS_PATH, REPO, ROOT, PLAYLIST, make_proposal, preflight, validate_authorization
 from playlist_parts_manager import checksum, inventory, split_records, verified_parts
+
+if __package__:
+    from .setup_checkpoint import setup_evidence
+else:
+    from setup_checkpoint import setup_evidence
 
 ISSUE = 1428
 PREFIX = "/owner-preview "
@@ -107,33 +112,8 @@ def single_request(request):
         "expected_git_blob_sha", "expected_sha256", "request",
     } or request.get("action") not in ORDERED_OPERATIONS:
         raise BatchCommandError("Unsupported OWNER command; only move, copy, reorder, single rename, logo and URL preflight are supported")
+    validate_authorization(request)
     return request
-
-
-def setup_evidence(state, continuation, order, playlist_sha):
-    """Match the recorded MAIN checkpoint across all ledgers, without inferring live acceptance."""
-    record = state["setup_main_checkpoint"]
-    head = record["main"]
-    runs = record["successful_push_runs"]
-    names = ("Offline CI", "V2 Main Production Security Gate", "Package A source setup receipts")
-    if (not isinstance(head, str) or not re.fullmatch(r"[a-f0-9]{40}", head)
-            or not isinstance(runs, dict) or set(runs) != set(names)
-            or any(type(n) is not int or n <= 0 for n in runs.values()) or len(set(runs.values())) != 3
-            or not re.fullmatch(r"[a-f0-9]{64}", record["playlist_sha256"])
-            or record["parts"] != 22 or type(record["records"]) is not int or record["records"] < 1
-            or record.get("production_accepted") is not False):
-        raise ValueError("Invalid setup checkpoint")
-    base = "https://github.com/" + REPO + "/actions/runs/"
-    links = " · ".join(f"[{name}]({base}{runs[name]})" for name in names)
-    line = f"MAIN `{head}` · {links}"
-    inventory_line = (f'{record["records"]} kayıt · {record["parts"]} parça · '
-                      f'SHA-256 `{record["playlist_sha256"]}`')
-    for ledger in (continuation, order):
-        if ledger.count(line + "\n\n" + inventory_line + "\n") != 1:
-            raise ValueError("Setup evidence differs between ledgers")
-    return {"recorded_main": head, "recorded_push_runs": runs,
-            "playlist_matches_checkpoint": playlist_sha == record["playlist_sha256"],
-            "production_acceptance_inferred": False}
 
 
 def owner_status(root):
@@ -161,6 +141,10 @@ def owner_status(root):
             state, (root / "DEVAM_NOTU.md").read_text(encoding="utf-8"),
             (root / "v2/tasks/REMAINING_EXECUTION_ORDER.md").read_text(encoding="utf-8"),
             checksum(current))
+        if (evidence["setup_checkpoint"]["playlist_matches_checkpoint"]
+                and (len(records) != state["setup_main_checkpoint"]["records"]
+                     or len(manifest["entries"]) != state["setup_main_checkpoint"]["parts"])):
+            raise ValueError("Setup inventory differs from current playlist")
     return {
         **evidence,
         "status": "LEDGER_COUNTS",

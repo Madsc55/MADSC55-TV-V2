@@ -27,8 +27,9 @@ PYTHONPATH=v2:. python -m v2.owner_drive_archive restore --archive DELETED_BROKE
 
 For independent acceptance, execute restore in a separate authorized session
 with a fresh Drive read credential, the trusted receipt, and a new private
-output path. Backup reads back the revision ID, size and retention flag before publishing a
-private receipt atomically in an existing directory. If upload succeeds but
+output path. Backup verifies the retained revision and rechecks the uploaded file's
+ownership, parent, current revision, size, digest and full permission list
+before creating a private receipt atomically in an existing directory. If upload succeeds but
 verification or receipt creation fails, check the private folder for an
 unconfirmed copy before retrying. Restore validates that
 revision, encrypted SHA-256, and authenticated decrypted content before

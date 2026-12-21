@@ -50,6 +50,36 @@ class PackageSixTests(unittest.TestCase):
                 merged_setup_readback(ROOT, head=head, runs=rows, expected_playlist_sha="a"*64)
             self.assertIn("--cached", git.call_args.args[0])
 
+    def test_main_readback_requires_current_push_jobs_and_all_three_ledgers(self):
+        from unittest.mock import patch
+        from v2.package6_setup_security import merged_setup_readback
+        state = json.loads((ROOT / "v2/tasks/state.json").read_text())
+        record = state["setup_main_checkpoint"]
+        head = "b" * 40
+        jobs = {"Offline CI": "offline-tests",
+                "V2 Main Production Security Gate": "Verify suspended publishers, no cron and immutable IBO",
+                "Package A source setup receipts": "offline-contract"}
+        runs = [dict(name=name, id=i, head_sha=head, head_branch="main", event="push",
+                     status="completed", conclusion="success", run_attempt=2, run_number=5)
+                for i, name in enumerate(jobs, 1)]
+        def read(i):
+            row = runs[i-1]
+            return [dict(row, run_id=i, name=jobs[row["name"]])]
+        def verify(rows, reader):
+            return merged_setup_readback(ROOT, head=head, runs=rows, read_jobs=reader,
+                                         expected_playlist_sha=record["playlist_sha256"])
+        with patch("subprocess.check_output", return_value=head.encode()), patch("subprocess.run"):
+            for reader in (None, lambda i: [], lambda i: [dict(read(i)[0], run_attempt=1)]):
+                with self.assertRaisesRegex(ValueError, "job evidence"):
+                    verify(runs, reader)
+            for change in (dict(head_branch="dev"), dict(id=2), dict(run_number=True)):
+                with self.assertRaisesRegex(ValueError, "job evidence"):
+                    verify([dict(runs[0], **change), *runs[1:]], read)
+            report = verify(runs, read)
+            self.assertEqual(report["setup_checkpoint"]["recorded_main"], record["main"])
+            self.assertTrue(report["setup_checkpoint"]["playlist_matches_checkpoint"])
+            self.assertFalse(report["live_acceptance"])
+
     def test_snapshot_rejects_relabelled_parts_and_unbound_source(self):
         from unittest.mock import patch
         manifest = json.loads((ROOT / "v2/playlists/parts/manifest.json").read_text())
