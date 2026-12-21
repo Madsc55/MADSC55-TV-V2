@@ -66,23 +66,39 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install -r v2/requirements-production-runtime.txt 'boto3>=1.36,<2'
+      - run: python -m pip install -r v2/requirements-production-runtime.txt
       - uses: actions/download-artifact@v4
         with:
           name: stream-health-daily
           path: ${{ runner.temp }}/stream-health-daily
-      - name: Verify durable storage and evaluate Monday report only
+      - name: Prepare authenticated GitHub history checkpoint
         env:
           STREAM_HEALTH_DRY_RUN_ENABLED: ${{ vars.STREAM_HEALTH_DRY_RUN_ENABLED }}
-          STREAM_HEALTH_S3_BUCKET: ${{ vars.STREAM_HEALTH_S3_BUCKET }}
-          STREAM_HEALTH_S3_REGION: ${{ vars.STREAM_HEALTH_S3_REGION }}
-          STREAM_HEALTH_S3_ACCESS_KEY: ${{ secrets.STREAM_HEALTH_S3_ACCESS_KEY }}
-          STREAM_HEALTH_S3_SECRET_KEY: ${{ secrets.STREAM_HEALTH_S3_SECRET_KEY }}
+          GH_TOKEN: ${{ github.token }}
           STREAM_HEALTH_HISTORY_KEY: ${{ secrets.STREAM_HEALTH_HISTORY_KEY }}
         run: |
           set -euo pipefail
           umask 077
           PYTHONPATH=v2:. python -m v2.stream_health_job archive
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: stream-health-history-chain
+          path: ${{ runner.temp }}/stream-health-history/history.json
+          retention-days: 90
+          if-no-files-found: error
+      - uses: actions/download-artifact@v4
+        with:
+          name: stream-health-history-chain
+          path: ${{ runner.temp }}/stream-health-history-readback
+      - name: Verify uploaded history and report counts only
+        env:
+          STREAM_HEALTH_DRY_RUN_ENABLED: ${{ vars.STREAM_HEALTH_DRY_RUN_ENABLED }}
+          STREAM_HEALTH_HISTORY_KEY: ${{ secrets.STREAM_HEALTH_HISTORY_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          PYTHONPATH=v2:. python -m v2.stream_health_job verify-history
       - name: Verify repository unchanged
         if: always()
         run: git diff --exit-code && git diff --cached --exit-code && test -z "$(git status --porcelain --untracked-files=no)"
