@@ -3,6 +3,7 @@ import io
 import json
 import zipfile
 import tempfile
+import shutil
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -130,6 +131,85 @@ class ArtifactTransportTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 j.archive_job(Path("."),Path("."),{})
             read.assert_not_called()
+
+
+class PinnedExclusionArtifactTests(unittest.TestCase):
+    root = Path(__file__).resolve().parents[1]
+    secret = "test-only-archive-passphrase"
+
+    def prepare(self, temp):
+        env = dict(ENV, V2_ARCHIVE_PASSPHRASE=self.secret)
+        source = j.source_from_env(ENV, self.root, command=command)
+        with patch.object(j, "source_from_env", return_value=source):
+            j.prepare_exclusion_artifact(self.root, temp, env)
+        shutil.copytree(temp / j.INPUT_ARTIFACT_DIR, temp / j.INPUT_READBACK_DIR)
+        return env, source
+
+    def test_verified_exact_pins_and_archive_artifact_readback(self):
+        with tempfile.TemporaryDirectory() as directory:
+            temp = Path(directory)
+            env, source = self.prepare(temp)
+            resolved = j.verified_exclusion_inputs(self.root, temp, env, source)
+            from v2.package7_manual_discovery import archive_inputs
+            from v2.package_b_readonly_acceptance import archive_coverage
+            coverage = archive_coverage(*archive_inputs(resolved), resolved)
+            self.assertTrue(coverage["all_record_hashes_covered"])
+            self.assertEqual(coverage["archived_record_counts"], [257, 23])
+            self.assertFalse(coverage["legacy_hash_only_complete"])
+            for file in (temp / j.INPUT_ARTIFACT_DIR).iterdir():
+                raw = file.read_bytes()
+                self.assertTrue(self.secret.encode() not in raw)
+                self.assertTrue(b"#EXTINF:" not in raw)
+
+    def test_missing_artifact_passphrase_and_same_run_binding(self):
+        with tempfile.TemporaryDirectory() as directory:
+            temp = Path(directory)
+            env, source = self.prepare(temp)
+            with self.assertRaises(ValueError):
+                j.verified_exclusion_inputs(self.root, temp, {}, source)
+            with self.assertRaises(ValueError):
+                j.verified_exclusion_inputs(self.root, temp, env, dict(source, run_id=2))
+            (temp / j.INPUT_READBACK_DIR / "DELETED_BROKEN_ARCHIVE.enc").unlink()
+            with self.assertRaises(ValueError):
+                j.verified_exclusion_inputs(self.root, temp, env, source)
+
+    def test_corrupted_readback_and_wrong_key_fail_closed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            temp = Path(directory)
+            env, source = self.prepare(temp)
+            with self.assertRaisesRegex(ValueError, "authentication failed"):
+                j.verified_exclusion_inputs(self.root, temp, dict(env,V2_ARCHIVE_PASSPHRASE="wrong-key-for-test"), source)
+            file = temp / j.INPUT_READBACK_DIR / "DEDUP_ARCHIVE.enc"
+            file.write_bytes(file.read_bytes() + b"x")
+            with self.assertRaisesRegex(ValueError, "readback mismatch"):
+                j.verified_exclusion_inputs(self.root, temp, env, source)
+
+    def test_valid_encryption_of_incomplete_snapshot_still_rejected(self):
+        from v2.secure_archive import encrypt
+        with tempfile.TemporaryDirectory() as directory:
+            temp = Path(directory)
+            env, source = self.prepare(temp)
+            doc, _, _ = j.snapshot_documents(self.root)["DEDUP_ARCHIVE"]
+            doc["entries"].pop(next(iter(doc["entries"])))
+            blob = encrypt(j.encode_report(doc), self.secret)
+            for folder in (j.INPUT_ARTIFACT_DIR, j.INPUT_READBACK_DIR):
+                path = temp / folder
+                (path / "DEDUP_ARCHIVE.enc").write_bytes(blob)
+                manifest = json.loads((path / "manifest.json").read_bytes())
+                manifest["archives"]["DEDUP_ARCHIVE"]["sha256"] = j.policy.digest(blob)
+                (path / "manifest.json").write_bytes(j.encode_report(manifest))
+            with self.assertRaisesRegex(ValueError,"snapshot mismatch"):
+                j.verified_exclusion_inputs(self.root, temp, env, source)
+
+    def test_no_snapshot_reconstruction_when_source_modified(self):
+        from v2.package8_repository_inputs import SNAPSHOTS
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            file = root / SNAPSHOTS[0][0]
+            file.parent.mkdir(parents=True)
+            file.write_bytes(b"#EXTM3U\n")
+            with self.assertRaises(ValueError):
+                j.snapshot_documents(root)
 
 if __name__=="__main__":
     unittest.main()

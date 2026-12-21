@@ -32,14 +32,29 @@ jobs:
           run-id: 44842556117
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/package7-locked
+      - name: Prepare pinned encrypted exclusion artifact
+        env:
+          STREAM_HEALTH_DRY_RUN_ENABLED: ${{ vars.STREAM_HEALTH_DRY_RUN_ENABLED }}
+          V2_ARCHIVE_PASSPHRASE: ${{ secrets.V2_ARCHIVE_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          umask 077
+          PYTHONPATH=v2:. python -m v2.stream_health_job prepare-exclusions
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: stream-health-encrypted-exclusion-inputs
+          path: ${{ runner.temp }}/stream-health-exclusion-inputs
+          retention-days: 90
+          if-no-files-found: error
+      - uses: actions/download-artifact@v4
+        with:
+          name: stream-health-encrypted-exclusion-inputs
+          path: ${{ runner.temp }}/stream-health-exclusion-readback
       - name: Collect diagnostic stream observations without mutation
         env:
           STREAM_HEALTH_DRY_RUN_ENABLED: ${{ vars.STREAM_HEALTH_DRY_RUN_ENABLED }}
-          DELETED_BROKEN_ARCHIVE_B64: ${{ secrets.DELETED_BROKEN_ARCHIVE_B64 }}
-          DEDUP_ARCHIVE_B64: ${{ secrets.DEDUP_ARCHIVE_B64 }}
           V2_ARCHIVE_PASSPHRASE: ${{ secrets.V2_ARCHIVE_PASSPHRASE }}
-          DELETED_BROKEN_ARCHIVE_SHA256: ${{ secrets.DELETED_BROKEN_ARCHIVE_SHA256 }}
-          DEDUP_ARCHIVE_SHA256: ${{ secrets.DEDUP_ARCHIVE_SHA256 }}
         run: |
           set -euo pipefail
           umask 077

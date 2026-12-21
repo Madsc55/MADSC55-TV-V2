@@ -5,6 +5,7 @@ the archive never fetches a stream URL. A missing durable configuration never
 authorizes candidates, or counts as a completed durable dry-run day.
 """
 import argparse
+import base64
 import datetime as dt
 import json
 import io
@@ -51,6 +52,126 @@ def write_bytes(path,data,root,temp):
 def write_output(path,obj,root,temp):
     write_bytes(path,encode_report(obj),root,temp)
 
+
+# This input artifact covers only the two revision-pinned reproduction
+# snapshots defined by the existing Package 8 builder. It is not a claim
+# about the independent legacy archive or historical decision-memory restore.
+INPUT_ARTIFACT_DIR = "stream-health-exclusion-inputs"
+INPUT_READBACK_DIR = "stream-health-exclusion-readback"
+
+def snapshot_documents(root):
+    from v2.package8_repository_inputs import NAMES, SNAPSHOTS
+    from v2.playlist_parts_manager import split_records
+    from v2.channel_command_engine import record_url
+    from v2.secure_archive import _read_regular_bounded
+    from v2.discovery_archive_readiness import MAX_ARCHIVE_BYTES
+    results = {}
+    for name, (relative, count, pin, schema) in zip(NAMES[:2], SNAPSHOTS):
+        file = root / relative
+        if any(p.is_symlink() for p in (file, *file.parents)):
+            raise ValueError("Symlinked exclusion snapshot")
+        raw = _read_regular_bounded(file, MAX_ARCHIVE_BYTES)
+        records = split_records(raw)[1]
+        if policy.digest(raw) != pin or len(records) != count:
+            raise ValueError("Pinned exclusion snapshot mismatch")
+        entries = {str(i): dict(record_b64=base64.b64encode(record).decode("ascii"),
+                              record_sha256=policy.digest(record),
+                              url_sha256=policy.digest(record_url(record).encode()),
+                              reason="HISTORICAL_SNAPSHOT", source_sha256=pin)
+                   for i, record in enumerate(records, 1)}
+        results[name] = (dict(schema=schema, entries=entries), count, pin)
+    if len(results) != 2:
+        raise ValueError("Two pinned exclusions required")
+    return results
+
+def exclusion_secret(env):
+    secret = env.get("V2_ARCHIVE_PASSPHRASE")
+    if not isinstance(secret, str) or len(secret) < 16 or not secret.strip():
+        raise ValueError("Archive authentication key required")
+    return secret
+
+def prepare_exclusion_artifact(root, temp, env):
+    from v2.secure_archive import encrypt
+    from v2.package_b_readonly_acceptance import archive_coverage
+    from v2.discovery_archive_readiness import MAX_ARCHIVE_BYTES
+    source = source_from_env(env, root)
+    secret = exclusion_secret(env)
+    docs = snapshot_documents(root)
+    blobs = {name: encrypt(encode_report(doc), secret)
+             for name, (doc, _, _) in docs.items()}
+    if any(not 0 < len(blob) <= MAX_ARCHIVE_BYTES for blob in blobs.values()):
+        raise ValueError("Archive ciphertext bounds")
+    metadata = {name: {"sha256": policy.digest(blobs[name]), "records": count,
+                       "snapshot_sha256": pin} for name, (_, count, pin) in docs.items()}
+    auth = {name + "_SHA256": entry["sha256"] for name, entry in metadata.items()}
+    coverage = archive_coverage(*blobs.values(), dict(auth, V2_ARCHIVE_PASSPHRASE=secret))
+    if (coverage.get("all_record_hashes_covered") is not True
+            or coverage.get("archived_record_counts") != [count for _, count, _ in docs.values()]):
+        raise ValueError("Pinned archive coverage mismatch")
+    if source_from_env(env, root) != source:
+        raise ValueError("Tracked repository files changed")
+    folder = temp / INPUT_ARTIFACT_DIR
+    for name, blob in blobs.items():
+        write_bytes(folder / (name + ".enc"), blob, root, temp)
+    write_output(folder / "manifest.json", {"version": 1, "source": source, "archives": metadata}, root, temp)
+    print("Pinned exclusion ciphertexts prepared:", len(blobs), "records:", sum(x[1] for x in docs.values()))
+
+def verified_exclusion_inputs(root, temp, env, source):
+    from v2.secure_archive import decrypt, _read_regular_bounded
+    from v2.discovery_archive_readiness import MAX_ARCHIVE_BYTES
+    from v2.package3_common_engine import unique_checkpoint_keys
+    from v2.package_b_readonly_acceptance import archive_coverage
+    secret = exclusion_secret(env)
+    docs = snapshot_documents(root)
+    names = set(docs)
+    originals = temp / INPUT_ARTIFACT_DIR
+    readback = temp / INPUT_READBACK_DIR
+    expected_files = {name + ".enc" for name in names} | {"manifest.json"}
+    def read_pair(filename, limit):
+        paths = (originals / filename, readback / filename)
+        if any(parent.is_symlink() for path in paths for parent in (path, *path.parents)):
+            raise ValueError("Symlinked exclusion artifact")
+        raw, returned = [_read_regular_bounded(path, limit) for path in paths]
+        if not raw or raw != returned:
+            raise ValueError("Exclusion artifact readback mismatch")
+        return returned
+    if any(not folder.is_dir() or {p.name for p in folder.iterdir()} != expected_files
+           for folder in (originals, readback)):
+        raise ValueError("Incomplete exclusion artifact")
+    manifest = strict_json(read_pair("manifest.json", 8192))
+    if (not isinstance(manifest, dict) or set(manifest) != {"version", "source", "archives"}
+            or type(manifest["version"]) is not int or manifest["version"] != 1
+            or manifest["source"] != source or not isinstance(manifest["archives"], dict)
+            or set(manifest["archives"]) != names):
+        raise ValueError("Untrusted exclusion artifact manifest")
+    blobs = {}
+    auth = {"V2_ARCHIVE_PASSPHRASE": secret}
+    for name, (doc, count, pin) in docs.items():
+        blob = read_pair(name + ".enc", MAX_ARCHIVE_BYTES)
+        digest = policy.digest(blob)
+        if manifest["archives"][name] != {"sha256": digest, "records": count, "snapshot_sha256": pin}:
+            raise ValueError("Exclusion artifact digest or coverage mismatch")
+        try:
+            actual = json.loads(decrypt(blob, secret), object_pairs_hook=unique_checkpoint_keys)
+        except Exception:
+            raise ValueError("Exclusion artifact authentication failed") from None
+        if actual != doc:
+            raise ValueError("Exclusion artifact snapshot mismatch")
+        blobs[name] = blob
+        auth[name + "_SHA256"] = digest
+    coverage = archive_coverage(*blobs.values(), auth)
+    if (coverage.get("all_record_hashes_covered") is not True
+            or coverage.get("archived_record_counts") != [count for _, count, _ in docs.values()]):
+        raise ValueError("Pinned archive readback coverage mismatch")
+    # In-memory adapter only: no Base64 archive is written into GitHub secrets,
+    # process environment, logs, reports or artifacts. Reuse the existing
+    # authenticated archive reader rather than treating a missing archive as
+    # an empty one. The separate pinned historical exclusions remain required.
+    resolved = dict(env, **auth)
+    for name, blob in blobs.items():
+        resolved[name + "_B64"] = base64.b64encode(blob).decode("ascii")
+    return resolved
+
 def probe_job(root,temp,env):
     from v2.package6_setup_security import playlist_integrity
     from v2.active_target_tv_audit import current_audit_exclusions
@@ -62,7 +183,11 @@ def probe_job(root,temp,env):
                                             "section2_enabled","scheduler_enabled")):
         raise ValueError("Existing discovery and publishing holds must remain closed")
     integrity=playlist_integrity(root)
-    blocked,complete=current_audit_exclusions(root,env,temp,allow_empty_archive=True)
+    resolved=verified_exclusion_inputs(root,temp,env,source)
+    blocked,complete=current_audit_exclusions(root,resolved,temp,allow_empty_archive=False)
+    if complete is not True:
+        raise ValueError("Authenticated exclusion inputs required")
+    del resolved
     if complete and not get_local_ffmpeg():
         raise ValueError("Local decoder unavailable")
     today=dt.datetime.now(dt.timezone.utc).date().isoformat()
@@ -274,7 +399,7 @@ def storage_preflight(env):
 
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument("mode",choices=("probe","archive","verify-history","storage-preflight"))
+    parser.add_argument("mode",choices=("prepare-exclusions","probe","archive","verify-history","storage-preflight"))
     args=parser.parse_args()
     root=Path(__file__).resolve().parents[1]
     try:
@@ -282,7 +407,7 @@ def main():
             storage_preflight(os.environ)
             return 0
         temp=Path(os.environ["RUNNER_TEMP"]).resolve()
-        {"probe": probe_job, "archive": archive_job, "verify-history": verify_archive_job}[args.mode](root,temp,os.environ)
+        {"prepare-exclusions": prepare_exclusion_artifact, "probe": probe_job, "archive": archive_job, "verify-history": verify_archive_job}[args.mode](root,temp,os.environ)
         return 0
     except Exception:
         # Never print a raw transport/cloud/credential exception.
