@@ -66,7 +66,7 @@ def required_checks_pass(runs, head):
         for _, row in latest.values())
 
 
-def checked_pr_jobs(root, head, response):
+def checked_pr_jobs(root, head, response, *, proposal=None):
     """Refuse incomplete inventories, skipped jobs and stale attempts."""
     from v2.package6_setup_security import exact_head_job_checks
 
@@ -86,6 +86,21 @@ def checked_pr_jobs(root, head, response):
            for r in selected for key in ("run_attempt", "run_number", "id")):
         return False
 
+    if len({r["id"] for r in selected}) != len(selected):
+        return False
+    if proposal is not None:
+        number, branch, base = proposal
+        for row in selected:
+            links = row.get("pull_requests")
+            if (row.get("head_branch") != branch or not isinstance(links, list)
+                    or not any(isinstance(link, dict) and link.get("number") == number
+                               and isinstance(link.get("head"), dict)
+                               and link["head"].get("sha") == head and link["head"].get("ref") == branch
+                               and isinstance(link.get("base"), dict)
+                               and link["base"].get("sha") == base and link["base"].get("ref") == "main"
+                               for link in links)):
+                return False
+
     def jobs(run_id):
         page = json.loads(run(["gh", "api", "repos/" + REPO +
                                f"/actions/runs/{run_id}/jobs?filter=latest&per_page=100"], root))
@@ -94,12 +109,18 @@ def checked_pr_jobs(root, head, response):
     return exact_head_job_checks(head, selected, jobs)
 
 
-def preflight(data, request):
-    if not isinstance(request, dict) or not re.fullmatch(
-            r"[0-9a-f]{40}", str(request.get("expected_git_blob_sha", ""))):
+def validate_authorization(request):
+    blob = request.get("expected_git_blob_sha") if isinstance(request, dict) else None
+    if not isinstance(blob, str) or not re.fullmatch(r"[0-9a-f]{40}", blob):
         raise ValueError("Owner request requires the exact reviewed playlist blob SHA")
-    if not isinstance(request.get("request"), str) or not request["request"].startswith("OWNER_DIRECT_COMMAND:"):
+    reason = request.get("request")
+    prefix = "OWNER_DIRECT_COMMAND:"
+    if not isinstance(reason, str) or not reason.startswith(prefix) or not reason[len(prefix):].strip():
         raise ValueError("Explicit OWNER_DIRECT_COMMAND authorization required")
+
+
+def preflight(data, request):
+    validate_authorization(request)
     bind_git_blob_revision(data, request)
     return prepare_owner_command(data, request)
 
@@ -241,7 +262,8 @@ def finish_proposal(root, pr, head, base):
     runs = json.loads(run(["gh", "api", "--method", "GET", "repos/" + REPO + "/actions/runs",
                            "-f", "head_sha=" + head, "-f", "event=pull_request",
                            "-f", "per_page=100"], root))
-    if not checked_pr_jobs(root, head, runs):
+    proposal = (int(pr.rsplit("/", 1)[1]), info["headRefName"], base)
+    if not checked_pr_jobs(root, head, runs, proposal=proposal):
         return {"status": "CHECKS_NOT_PASSED", "pr": pr}
     run(["git", "fetch", "--no-tags", "origin", "refs/heads/" + info["headRefName"]], root)
     if (run(["git", "rev-parse", "FETCH_HEAD"], root) != head

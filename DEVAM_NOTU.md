@@ -1,3 +1,14 @@
+## 21 Aralık 2026 — #1503 sonrası kurulum doğrulaması
+
+MAIN `a8a56909c9c20a313d5c5c6a7bcacaaa9d1a6717` · [Offline CI](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50873044390) · [V2 Main Production Security Gate](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50873044392) · [Package A source setup receipts](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50873044408)
+
+18058 kayıt · 22 parça · SHA-256 `016c779c8ccb47831d3765f0abfae6b2bc4589c7533af626b95259b277aad54b`
+
+- #1501, #1502 ve #1503 için PR ve MAIN kontrollerinin üçü de başarılı. Ayrı çalışma numaraları `state.json` içindeki `setup_main_checkpoint` kaydında. Bu sonuçlar sonraki değişikliklere aktarılmaz.
+- `38f927722097a93a6f6de964c8ef44ed9065ba2f` ile yukarıdaki MAIN arasında ana playlist, 22 parça ve manifest için 24 Git nesnesi aynı.
+- #1497 birleştirilmeden kapatıldı. Offline CI düzeltmesi #1496 ile uygulandı. #1499 iki ayrı tarama iş akışını kapsıyor.
+- #1428 fiziksel işlemi ve #905 nihai kabulü açık. Sağlayıcı erişimleri ve İBO cihaz kabulü doğrulanmadı. Bağımsız Drive geri yüklemesi ertelendi. Canlı arama, otomasyon ve kilitli görevler kapalı. EPG iptal.
+
 ## 21 Aralık 2026 — Kurulum ve üç görev defteri
 
 MAIN `80e77227344526aadaf068d8cd5252dc8464e395` · [Offline CI](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50870978244) · [V2 Main Production Security Gate](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50870978381) · [Package A source setup receipts](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50870978395)

@@ -309,6 +309,66 @@ class CommonEngineTests(unittest.TestCase):
         self.assertEqual([r["status"] for r in result.values()],
                          ["RATE_LIMITED","COOLDOWN_ACTIVE","COOLDOWN_ACTIVE","PUBLIC_IDENTITY_ONLY"])
 
+    def test_fixed_routes_require_owner_and_only_return_setup_status(self):
+        from unittest.mock import Mock
+        from v2.package3_common_engine import reviewed_metadata_batch
+        from v2.test_package2_provider_routing import ENV, STATE
+        from v2.source_setup_contracts import NEUTRAL_ROUTES
+        from v2.source_setup_metadata_search import FIXTURES
+        from v2.sourcehut_head_setup import ENDPOINT
+        api, setup = Mock(), Mock()
+        cooldowns = {}
+        def batch(requests, state=STATE, reader=setup):
+            return reviewed_metadata_batch(requests, ENV, state, cooldowns=cooldowns,
+                                           read=api, setup_reader=reader, clock=lambda:100)
+        request = {"neutral_setup": True}
+        plan = dict.fromkeys(NEUTRAL_ROUTES, request)
+        self.assertEqual(len(plan), 17)
+        offline = Mock(side_effect=TimeoutError("private"))
+        unavailable = batch(plan, reader=offline)
+        self.assertEqual(set(unavailable), set(plan))
+        self.assertEqual(offline.call_count, len(plan))
+        self.assertNotIn("private", repr(unavailable))
+        self.assertTrue(all(0 < c.kwargs["max_bytes"] <= 1_000_000 for c in offline.call_args_list))
+        for provider, invalid in (("pagure", request), ("sourceforge", {"neutral_setup": 1}),
+                                  ("sourcehut", dict(request, url="https://example.invalid"))):
+            with self.assertRaises(ValueError):
+                batch({**plan, provider: invalid})
+        with self.assertRaises(ValueError):
+            batch(plan, reader=None)
+        with self.assertRaises(ValueError):
+            batch(plan, {"owner_system_first_plan_20261208": dict(
+                STATE["owner_system_first_plan_20261208"], section2_enabled=False)})
+        setup.assert_not_called()
+        setup.side_effect = [
+            ("application/json", b'{"name":"7-Zip","shortname":"sevenzip","url":"private"}'),
+            HTTPError(ENDPOINT, 503, "private", {"Retry-After": "120"}, None),
+        ]
+        rows = batch({"sourceforge": request, "sourcehut": request})
+        self.assertEqual([call.args[0] for call in setup.call_args_list],
+                         [FIXTURES["sourceforge"][1], ENDPOINT])
+        self.assertEqual(rows["sourceforge"]["status"], "FIXED_PROJECT_IDENTITY_OK")
+        self.assertEqual(rows["sourcehut"]["status"], "SERVICE_COOLDOWN")
+        self.assertEqual(cooldowns["sourcehut"], 220)
+        self.assertNotIn("private", repr(rows))
+        self.assertTrue(all(not r["pagination_complete"] and not r["row_count"] for r in rows.values()))
+        self.assertEqual(batch({"sourcehut": request})["sourcehut"]["status"], "COOLDOWN_ACTIVE")
+        self.assertEqual(setup.call_count, 2)
+        api.assert_not_called()
+
+    def test_setup_deadlines_apply_to_reviewed_metadata_aliases(self):
+        from unittest.mock import Mock
+        from v2.package3_common_engine import reviewed_metadata_batch
+        from v2.test_package2_provider_routing import ENV, STATE
+        api = Mock()
+        rows = reviewed_metadata_batch(
+            {p: {"identity": "org/project"} for p in ("codeberg", "gitea", "bitbucket", "disroot", "gitlab")},
+            ENV, STATE, read=api, clock=lambda:100,
+            cooldowns=dict.fromkeys(("codeberg-repository", "gitea-owned", "bitbucket-project",
+                                     "disroot-forgejo-version", "gitlab-api"), 150))
+        self.assertTrue(all(row["status"] == "COOLDOWN_ACTIVE" for row in rows.values()))
+        api.assert_not_called()
+
     def test_common_metadata_routes_all_held_before_io(self):
         from v2.package3_common_engine import reviewed_metadata
         from v2.package2_connectors import registry

@@ -199,7 +199,7 @@ def guarded_inventory_candidates(rows,raw,backup_raw,*,deleted,dedup,secret):
     _,backup=parse_inventory(backup_raw.decode("utf-8-sig"))
     return guarded_candidates(rows,[r["url"] for r in main+backup],deleted=deleted,dedup=dedup,secret=secret)
 
-def merged_setup_readback(root,*,head,runs,expected_playlist_sha,expected_parts=22):
+def merged_setup_readback(root,*,head,runs,expected_playlist_sha,expected_parts=22,read_jobs=None):
     """Read-only exact revision acceptance; never treats fixtures as live acceptance."""
     if not exact_head_checks(head,runs) or any(
             row.get("event") != "push" for row in runs
@@ -214,12 +214,28 @@ def merged_setup_readback(root,*,head,runs,expected_playlist_sha,expected_parts=
     for flags in ([], ["--cached"]):
         subprocess.run(["git", "diff", "--quiet", "--no-ext-diff", *flags, head, "--", *protected],
                        cwd=root, check=True, timeout=30)
+    selected = [r for r in runs if r.get("head_sha") == head and r.get("name") in REQUIRED_CHECKS]
+    if (not callable(read_jobs)
+            or any(r.get("head_branch") != "main" or any(
+                type(r.get(key)) is not int or r[key] <= 0 for key in ("run_attempt", "run_number", "id"))
+                   for r in selected)
+            or len({r["id"] for r in selected}) != len(selected)
+            or not exact_head_job_checks(head, selected, read_jobs)):
+        raise ValueError("Incomplete MAIN job evidence")
     result=playlist_integrity(root,expected_parts=expected_parts)
     if result["playlist_sha256"]!=expected_playlist_sha:
         raise ValueError("Unexpected canonical playlist change")
     state=json.loads((Path(root)/"v2/tasks/state.json").read_text())
     scope=review_setup(state)
-    return dict(result,head_sha=head,scope=scope,live_acceptance=False)
+    from v2.setup_checkpoint import setup_evidence
+    checkpoint = setup_evidence(
+        state, (Path(root)/"DEVAM_NOTU.md").read_text(encoding="utf-8"),
+        (Path(root)/"v2/tasks/REMAINING_EXECUTION_ORDER.md").read_text(encoding="utf-8"),
+        result["playlist_sha256"])
+    if (not checkpoint["playlist_matches_checkpoint"]
+            or result["records"] != state["setup_main_checkpoint"]["records"]):
+        raise ValueError("Setup checkpoint inventory differs from MAIN")
+    return dict(result,head_sha=head,scope=scope,setup_checkpoint=checkpoint,live_acceptance=False)
 
 def review_closure_evidence(state,evidence):
     """Do not close tasks merely because their implementation PR passed CI."""

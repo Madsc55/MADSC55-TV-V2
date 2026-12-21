@@ -176,6 +176,51 @@ class SourceLiveRecheckTests(unittest.TestCase):
                 self.assertNotIn("private detail", repr(result))
                 self.assertFalse(result["distribution_rights_verified"])
 
+    def test_setup_readers_pin_one_vetted_address_without_retry_or_dns_fallback(self):
+        import socket
+        from unittest.mock import Mock
+        from v2.private_source_clients import api_read
+        from v2.source_provider_setup import read_fixture
+        from v2.sourcehut_head_setup import ENDPOINT, MIME
+        from v2.shared_url_safe_probe import SafeFetchError
+        v4 = (socket.AF_INET, socket.SOCK_STREAM, 6, "", ("8.8.8.8", 443))
+        v6 = (socket.AF_INET6, socket.SOCK_STREAM, 6, "", ("2606:4700:4700::1111", 443, 0, 0))
+        private = (socket.AF_INET6, socket.SOCK_STREAM, 6, "", ("::1", 443, 0, 0))
+        for read in (read_fixture, lambda url: api_read(url, {})):
+            for answers, expected in (([v6, v4], "8.8.8.8"), ([v4, v6], "8.8.8.8"),
+                                      ([v6], v6[4][0]), ([v4, private], None)):
+                with patch("v2.shared_url_safe_probe.socket.getaddrinfo", return_value=answers) as dns, \
+                     patch("v2.shared_url_safe_probe.PinnedHTTPS") as connection, \
+                     patch("v2.private_source_clients.PinnedHTTPS", connection):
+                    if expected is None:
+                        with self.assertRaisesRegex(SafeFetchError, "PRIVATE_IP"):
+                            read(ENDPOINT)
+                        connection.assert_not_called()
+                    else:
+                        response = Mock(status=200)
+                        response.getheader.side_effect = lambda name, default=None: default
+                        response.read.return_value = b"{}"
+                        connection.return_value.getresponse.return_value = response
+                        read(ENDPOINT)
+                        connection.assert_called_once()
+                        self.assertEqual(connection.call_args.args[:3], ("git.sr.ht", 443, expected))
+                        connection.return_value.request.assert_called_once()
+                        if read is read_fixture:
+                            headers = connection.return_value.request.call_args.kwargs["headers"]
+                            self.assertEqual(headers["Accept"], MIME)
+                            self.assertNotIn("Authorization", headers)
+                        connection.return_value.close.assert_called_once()
+                    dns.assert_called_once()
+
+    def test_setup_transport_diagnostics_hide_address_details(self):
+        import errno
+        from v2.source_live_readonly import _diagnostic_failure
+        for code, reason in ((errno.ENETUNREACH, "NETWORK_UNREACHABLE"),
+                             (errno.EHOSTUNREACH, "HOST_UNREACHABLE"),
+                             (errno.EAFNOSUPPORT, "ADDRESS_FAMILY_UNAVAILABLE")):
+            self.assertEqual(_diagnostic_failure(OSError(code, "private address")),
+                             ("UNVERIFIED_OSError", reason))
+
     def test_primary_validation_failure_is_not_transport_failure(self):
         with patch("v2.source_live_readonly.read_fixture", return_value=("text/html", b"<title>Wrong site</title>")), \
              patch("v2.source_live_readonly.public_diagnostic_evidence", return_value=("UNVERIFIED_SSLError", "TLS_FAILED")):

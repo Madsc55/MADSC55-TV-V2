@@ -91,7 +91,7 @@ def backup_s3_archive(env,kind,blob,*,factory=None):
     return s3_backup(create_s3_client(env,factory=factory),bucket,prefix,kind,blob,secret)
 
 def api_read(url,headers,limit=2_000_000, *, with_headers=False):
-    scheme,host,port,ip,path=vetted_target(url)
+    scheme,host,port,ip,path=vetted_target(url, prefer_ipv4=True)
     if scheme!="https" or port!=443:
         raise ValueError("HTTPS required")
     conn=PinnedHTTPS(host,port,ip,8)

@@ -35,10 +35,73 @@ from v2.source_setup_metadata_search import FIXTURES as SEARCH_FIXTURES
 # Share the longest known delay across fixed requests to a single API.
 API_GROUPS = (
     ("github", "github-api", "github-gist-api", "gist", *CATALOGUE_REPOSITORIES),
-    ("codeberg-repository", "codeberg"),
-    ("gitea-current-repository", "gitea-owned", "gitea"),
+    ("gitlab", "gitlab-api", "gitlab-snippets", "gitlab-runner-diagnostic"),
+    ("bitbucket", "bitbucket-project", "bitbucket-python-diagnostic"),
+    ("framagit", "framagit-project"),
+    ("hugging-face", "hugging-face-api"),
+    ("launchpad", "launchpad-ubuntu-identity"),
+    ("codeberg-repository", "codeberg", "codeberg-api", "codeberg-forgejo-version"),
+    ("gitea-current-repository", "gitea-owned", "gitea", "gitea-repository", "gitea-api", "gitea-version-diagnostic"),
     ("disroot", "disroot-owned", "disroot-forgejo-version"),
+    ("sourcehut", "sourcehut-scdoc"),
+    ("codefloe", "codefloe-public-page"),
+    ("notabug", "notabug-connection"),
+    ("gitflic", "gitflic-public-page"),
+    ("gitverse", "gitverse-connection"),
+    ("githubusercontent", "githubusercontent-connection"),
 )
+
+
+def api_family(name):
+    return next((group for group in API_GROUPS if name in group), (name,))
+
+
+# Fixed public setup evidence for catalogue-only providers. No user URL,
+# credentials, search text or discovered links are accepted by this route.
+NEUTRAL_ROUTES = {
+    "sourceforge": "sourceforge", "sourcehut": "sourcehut-scdoc",
+    "codefloe": "codefloe-public-page", "notabug": "notabug-connection",
+    "gitflic": "gitflic-public-page", "gitverse": "gitverse-connection",
+    "githubusercontent": "githubusercontent-connection",
+    **{key: key for key in (*PAGES, *PINNED_ENDPOINTS, *ITEMS[21])},
+}
+
+
+def neutral_observation(provider, reader, clock):
+    """Use only the existing bounded setup adapters. Discard all payload fields."""
+    from v2.sourcehut_head_setup import check_sourcehut_head
+    from v2.discovery_provider_requests import service_retry_not_before
+    name = NEUTRAL_ROUTES[provider]
+    delay = {}
+
+    def bounded_read(url, *, max_bytes):
+        try:
+            return reader(url, max_bytes=max_bytes)
+        except HTTPError as exc:
+            details = http_error_details(exc)
+            now = clock()
+            if provider_rate_limited(details):
+                delay.update(status="RATE_LIMITED", retry_not_before=retry_not_before(details, now=now))
+            else:
+                until = service_retry_not_before(details, now=now)
+                if until:
+                    delay.update(status="SERVICE_COOLDOWN", retry_not_before=until)
+                else:
+                    delay.update(status=f"HTTP_{exc.code}")
+            # Do not let a second error handler consume the same response.
+            raise OSError("Fixed setup request failed") from None
+
+    if name == "sourcehut-scdoc":
+        row = check_sourcehut_head(bounded_read)
+    elif name in PAGES:
+        row = check_pages(name, lambda url: bounded_read(url, max_bytes=MAX_PAGE_BYTES))
+    elif name in PINNED_ENDPOINTS:
+        row = check_pinned(name, bounded_read)
+    elif name == "sourceforge":
+        row = observe_metadata([name], reader=bounded_read, clock=clock)["results"][0]
+    else:
+        row = check_fixed(name, bounded_read, clock=clock)
+    return delay or {"status": row["status"]}
 
 
 def check_fixed(name,reader,*,clock=None):
@@ -65,8 +128,7 @@ def setup_item(item,*,reader=read_fixture,cooldowns=None,clock=None):
     import time
     clock=clock or time.time
     cooldowns=dict(cooldowns or {})
-    families = {name: next((group for group in API_GROUPS if name in group), (name,))
-                for name in ITEMS[item]}
+    families = {name: api_family(name) for name in ITEMS[item]}
     if any(type(cooldowns.get(key, 0)) is not int or cooldowns.get(key, 0) < 0
            for group in families.values() for key in group):
         raise ValueError("Invalid provider cooldown")

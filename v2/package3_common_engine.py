@@ -414,6 +414,7 @@ def reviewed_provider_inventory(sources, env, state):
     Metadata search results are never implicitly converted to stream URLs.
     """
     from v2.package2_provider_routing import capability_plan, identity_providers
+    from v2.source_setup_contracts import NEUTRAL_ROUTES
     identities = identity_providers()
     plan=capability_plan()
     configured=validate_sources(sources)
@@ -427,6 +428,7 @@ def reviewed_provider_inventory(sources, env, state):
     for provider,row in result.items():
         row["metadata_route_configured"]=row["mode"] in {"SCOPED_API","PAGINATED_METADATA","REVIEWED_SNIPPET"}
         row["identity_route_configured"] = provider in identities
+        row["neutral_route_configured"] = provider in NEUTRAL_ROUTES and row["mode"] != "RETIRED"
         row["coverage_verified"]=False
         row["catalogue_configured"]=bool(row["catalogues"])
         row["requires_reviewed_source"]=not row["catalogue_configured"] and row["mode"]!="RETIRED"
@@ -459,7 +461,7 @@ def reviewed_metadata(provider, query_or_identifier, env, state, *, cooldowns, r
                 source_access=plan["access"],required_configuration=plan["required_keys"])
 
 
-def prepare_metadata_batch(requests):
+def prepare_metadata_batch(requests, *, setup_reader=None):
     """Validate the entire explicit request plan before any provider I/O."""
     import re
     from v2.package2_provider_routing import capability_plan, PAGINATED_PROVIDERS
@@ -467,7 +469,14 @@ def prepare_metadata_batch(requests):
     plan=capability_plan()
     if not isinstance(requests,dict) or not set(requests)<=set(plan):
         raise ValueError("Unknown provider in metadata batch")
+    from v2.source_setup_contracts import NEUTRAL_ROUTES
     for provider,spec in requests.items():
+        if isinstance(spec, dict) and set(spec) == {"neutral_setup"}:
+            if (spec["neutral_setup"] is not True or provider not in NEUTRAL_ROUTES
+                    or plan[provider]["mode"] != "REVIEWED_CATALOGUE_ONLY"
+                    or not callable(setup_reader)):
+                raise ValueError("Invalid fixed setup request")
+            continue
         if (isinstance(spec, dict) and set(spec) == {"identity"}):
             from v2.package2_provider_routing import identity_route
             identity_route(provider, spec["identity"])
@@ -489,27 +498,29 @@ def prepare_metadata_batch(requests):
     return plan
 
 
-def reviewed_metadata_batch(requests, env, state, *, cooldowns, read, clock=time.time):
+def reviewed_metadata_batch(requests, env, state, *, cooldowns, read, clock=time.time, setup_reader=None):
     """One owner-gated metadata plan; never treat metadata rows as playable channels."""
     from v2.package7_manual_discovery import require_owner_context
     require_owner_context(env,state)
-    prepare_metadata_batch(requests)
+    prepare_metadata_batch(requests, setup_reader=setup_reader)
     if not isinstance(cooldowns,dict) or any(type(v) is not int or v<0 for v in cooldowns.values()):
         raise ValueError("Invalid provider cooldowns")
     from v2.package2_provider_routing import (
         identity_route, reviewed_collection_identity, reviewed_repository_identity)
     result={}
     # The same API may be reachable through a search route, snippet or catalogue.
-    from v2.source_metadata_adapters import CATALOGUE_REPOSITORIES
-    groups = (("github", "gist", *CATALOGUE_REPOSITORIES),
-              ("gitlab", "gitlab-snippets"))
+    from v2.source_setup_contracts import api_family, neutral_observation
     for provider,spec in requests.items():
-        family = next((group for group in groups if provider in group), (provider,))
+        family = api_family(provider)
         if max(cooldowns.get(key, 0) for key in family)>clock():
             result[provider]={"status":"COOLDOWN_ACTIVE","row_count":0,"pagination_complete":False}
             continue
         try:
-            if "identity" in spec:
+            if "neutral_setup" in spec:
+                report = neutral_observation(provider, setup_reader, clock)
+                if "retry_not_before" in report:
+                    cooldowns[provider] = report["retry_not_before"]
+            elif "identity" in spec:
                 route = identity_route(provider, spec["identity"])
                 verify = reviewed_collection_identity if route == "collection" else reviewed_repository_identity
                 report = verify(provider, spec["identity"], env, state, read=read)
@@ -552,17 +563,17 @@ def reconcile_provider_coverage(inventory, source_audit, metadata_audit):
 
 
 def review_all_sources(sources, raw, env, state, *, metadata_requests, metadata_reader, cooldowns,
-                       catalogue_reader=None, clock=time.time, **kwargs):
+                       catalogue_reader=None, setup_reader=None, clock=time.time, **kwargs):
     """Explicit, held-by-default common review; catalogues and search evidence stay separate."""
     from v2.package7_manual_discovery import require_owner_context
     require_owner_context(env,state)
-    prepare_metadata_batch(metadata_requests)
+    prepare_metadata_batch(metadata_requests, setup_reader=setup_reader)
     if not isinstance(cooldowns,dict) or any(type(v) is not int or v<0 for v in cooldowns.values()):
         raise ValueError("Invalid provider cooldowns")
     inventory=reviewed_provider_inventory(sources,env,state)
     report=run_configured(sources,raw,reader=catalogue_reader,clock=clock,**kwargs)
     metadata=reviewed_metadata_batch(metadata_requests,env,state,cooldowns=cooldowns,
-                                     read=metadata_reader,clock=clock)
+                                     read=metadata_reader,clock=clock,setup_reader=setup_reader)
     from v2.catalogue_repository_coverage import named_catalogue_coverage
     return dict(report,provider_inventory=reconcile_provider_coverage(inventory,report["source_audit"],metadata),
                 named_catalogue_coverage=named_catalogue_coverage(sources,{r["source"]:r["status"] for r in report["source_audit"]}),

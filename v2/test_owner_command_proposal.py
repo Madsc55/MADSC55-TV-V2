@@ -48,6 +48,30 @@ class OwnerCommandProposalTests(unittest.TestCase):
             read.assert_not_called()
         self.assertFalse(required_checks_pass(runs + [dict(runs[0], conclusion="failure")], head))
 
+    def test_job_receipts_must_belong_to_the_reviewed_proposal(self):
+        from owner_command_proposal import checked_pr_jobs
+        import json
+        head, base, branch = "a"*40, "b"*40, "owner/ibo-chat-123"
+        link = dict(number=123, head=dict(ref=branch, sha=head), base=dict(ref="main", sha=base))
+        names = {"Offline CI": "offline-tests",
+                 "V2 Main Production Security Gate": "Verify suspended publishers, no cron and immutable IBO",
+                 "Package A source setup receipts": "offline-contract"}
+        runs = [dict(name=name, head_sha=head, head_branch=branch, id=i, pull_requests=[link],
+                     run_number=3, run_attempt=1, event="pull_request", status="completed", conclusion="success")
+                for i, name in enumerate(names, 1)]
+        def check(first):
+            return checked_pr_jobs(".", head, dict(total_count=3, workflow_runs=[first]+runs[1:]),
+                                   proposal=(123, branch, base))
+        with patch("owner_command_proposal.run") as read:
+            for change in (dict(id=2), dict(head_branch="other"), dict(pull_requests=[]),
+                           dict(pull_requests=[dict(link, number=124)]),
+                           dict(pull_requests=[dict(link, base=dict(ref="main", sha="c"*40))])):
+                self.assertFalse(check(dict(runs[0], **change)))
+            read.assert_not_called()
+            read.side_effect = [json.dumps(dict(total_count=1, jobs=[
+                dict(r, name=names[r["name"]], run_id=r["id"])])) for r in runs]
+            self.assertTrue(check(runs[0]))
+
     def test_exact_command_preview(self):
         bound, report, result = preflight(SAMPLE, self.command)
         self.assertEqual(bound["expected_sha256"], checksum(SAMPLE))

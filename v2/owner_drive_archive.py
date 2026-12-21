@@ -31,10 +31,16 @@ def verify_destination(service, folder, approved_users):
             or "driveId" in metadata or metadata.get("ownedByMe") is not True
             or metadata.get("capabilities", {}).get("canAddChildren") is not True):
         raise ValueError("Invalid Drive backup folder")
+    verify_audience(service, folder, approved_users)
+
+
+def verify_audience(service, file_id, approved_users):
+    """Check all grants on the specific Drive object, including inherited ones."""
     token = None
+    seen = set()
     owners = 0
     for _ in range(10):
-        params = {"fileId": folder, "pageSize": 100,
+        params = {"fileId": file_id, "pageSize": 100,
                   "fields": "nextPageToken,permissions(type,role,emailAddress,deleted)"}
         if token:
             params["pageToken"] = token
@@ -42,7 +48,8 @@ def verify_destination(service, folder, approved_users):
         if not isinstance(page.get("permissions"), list):
             raise ValueError("Drive audience could not be verified")
         for row in page["permissions"]:
-            if row.get("type") != "user" or row.get("deleted") is True:
+            if (not isinstance(row, dict) or row.get("type") != "user"
+                    or row.get("deleted", False) is not False):
                 raise ValueError("Unapproved Drive folder audience")
             if row.get("role") == "owner":
                 owners += 1
@@ -50,10 +57,13 @@ def verify_destination(service, folder, approved_users):
                   or row.get("emailAddress", "").casefold() not in approved_users):
                 raise ValueError("Unapproved Drive folder audience")
         token = page.get("nextPageToken")
-        if not token:
+        if token is None:
             if owners != 1:
                 raise ValueError("Drive folder ownership could not be verified")
             return
+        if not isinstance(token, str) or not token.strip() or token in seen:
+            raise ValueError("Invalid Drive permissions page")
+        seen.add(token)
     raise ValueError("Drive audience could not be verified")
 
 
@@ -61,7 +71,8 @@ def backup(service, folder, kind, source, expected, secret, *, approved_users=()
     """Validate the independently pinned original before performing any write."""
     blob = _read_regular_bounded(Path(source), MAX_BYTES)
     verify_archive(kind, blob, expected, secret)
-    verify_destination(service, folder, {u.casefold() for u in approved_users})
+    approved = {u.strip().casefold() for u in approved_users if u.strip()}
+    verify_destination(service, folder, approved)
     report = drive_backup(service, folder, kind, blob, secret, media_upload=media_upload)
     receipt = {k: report[k] for k in RECEIPT_FIELDS}
     identifier(receipt["file_id"])
@@ -73,7 +84,27 @@ def backup(service, folder, kind, source, expected, secret, *, approved_users=()
     if (pinned.get("id") != receipt["revision_id"] or pinned.get("keepForever") is not True
             or pinned.get("size") != str(len(blob))):
         raise ValueError("Drive retention could not be verified")
+    # Folder grants can change between the preflight and the completed upload.
+    uploaded = service.files().get(
+        fileId=receipt["file_id"],
+        fields="id,parents,ownedByMe,trashed,driveId,headRevisionId,size,sha256Checksum",
+    ).execute()
+    if (uploaded.get("id") != receipt["file_id"] or uploaded.get("parents") != [folder]
+            or uploaded.get("ownedByMe") is not True or uploaded.get("trashed") is not False
+            or "driveId" in uploaded or uploaded.get("headRevisionId") != receipt["revision_id"]
+            or uploaded.get("size") != str(len(blob)) or uploaded.get("sha256Checksum") != expected):
+        raise ValueError("Drive file readback mismatch")
+    verify_audience(service, receipt["file_id"], approved)
     return receipt
+
+
+def unique_receipt_fields(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Duplicate Drive receipt field")
+        result[key] = value
+    return result
 
 
 def restore(service, receipt, destination, expected, secret):
@@ -132,7 +163,7 @@ def main(argv=None, *, env=None, service_factory=drive_service):
             atomic_write(args.receipt, (json.dumps(result, sort_keys=True) + "\n").encode())
             print("Google Drive backup written; independent restore not yet verified")
         else:
-            receipt = json.loads(_read_regular_bounded(args.receipt, 8192))
+            receipt = json.loads(_read_regular_bounded(args.receipt, 8192), object_pairs_hook=unique_receipt_fields)
             if not isinstance(receipt, dict) or receipt.get("kind") != args.archive:
                 raise ValueError("Receipt archive does not match selected archive")
             restore(service, receipt, args.file, expected, secret)
