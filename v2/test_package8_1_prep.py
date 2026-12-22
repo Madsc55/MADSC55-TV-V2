@@ -399,3 +399,41 @@ class PersonalMetadataIsolationTests(unittest.TestCase):
              patch.object(live,"catalogue_identity",return_value=("fixture",["ATV"])):
             result=live.personal_metadata_candidates(rows,{},url_hashes(rows[4]["url"]))
         self.assertEqual(result,[rows[0]])
+
+
+    def test_exact_historical_publisher_page_extends_personal_review_not_publication(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        import json
+        from v2 import package8_live_discovery as live
+        site = "https://publisher.example.invalid/live"
+        digest = hashlib.sha256(site.encode()).hexdigest()
+        denied = "https://publisher.example.invalid/other"
+        wrong_hash = hashlib.sha256(denied.encode()).hexdigest()
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / "v2/reports/historical-publisher-page-connection-recheck-20261207.json"
+            path.parent.mkdir(parents=True)
+            data = {"scope":"RECONSTRUCTED_HISTORICAL_PUBLISHER_PAGE_HEADERS_ONLY",
+                    "page_bodies_read":False,"stream_requested":False,
+                    "results":[{"page_sha256":digest,"status":"PUBLISHER_HTML_REACHABLE"},
+                               {"page_sha256":wrong_hash,"status":"HTTP_403"}]}
+            path.write_text(json.dumps(data))
+            receipts = live.personal_page_receipts(root)
+            self.assertIn(digest, receipts)
+            self.assertNotIn(wrong_hash, receipts)
+            rows = [{"url":"https://stream.example.invalid/one.m3u8"},
+                    {"url":"https://stream.example.invalid/two.m3u8"}]
+            def match(row, index):
+                return ("fixture",site if "one" in row["url"] else denied,["Fixture"],None)
+            reasons = {}
+            with patch.object(live,"eligible_catalogue_channel",return_value={"country":"TR","languages":["tur"],"name":"Fixture"}), \
+                 patch.object(live,"directory_match",side_effect=match), \
+                 patch.object(live,"catalogue_identity",return_value=("fixture",["Fixture"])):
+                selected = live.personal_metadata_candidates(rows,{},set(),page_receipts=receipts,reasons=reasons)
+            self.assertEqual(selected, rows[:1])
+            self.assertEqual(reasons, {"ELIGIBLE_FOR_FRESH_PUBLISHER_CHECK":1,
+                                       "PUBLISHER_PAGE_NOT_IN_REVIEW_ROSTER":1})
+            data["stream_requested"] = True
+            path.write_text(json.dumps(data))
+            self.assertNotIn(digest, live.personal_page_receipts(root))

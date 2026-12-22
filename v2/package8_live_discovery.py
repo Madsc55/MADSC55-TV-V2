@@ -174,32 +174,71 @@ def _bootstrap_catalogues(root, temp, env, report):
                   full_review_blocked=True)
 
 
-def personal_metadata_candidates(candidates, index, blocked):
-    """Only direct HTTPS HLS URLs on a known publisher's independent site."""
+def personal_page_receipts(root):
+    """Reuse exact historically observed HTTPS publisher pages as review hints.
+
+    Header reachability is never identity, playback, or publication proof.
+    A fresh exact publisher-page/stream match is still mandatory.
+    """
+    from v2.diaspora_publisher_pages import PAGES
+    fixed = {hashlib.sha256(page.encode()).hexdigest() for _, page, _ in PAGES}
+    path = root / "v2/reports/historical-publisher-page-connection-recheck-20261207.json"
+    try:
+        receipt = json.loads(path.read_bytes())
+        if (receipt.get("scope") != "RECONSTRUCTED_HISTORICAL_PUBLISHER_PAGE_HEADERS_ONLY"
+                or receipt.get("page_bodies_read") is not False
+                or receipt.get("stream_requested") is not False
+                or not isinstance(receipt.get("results"), list)):
+            return fixed
+        for row in receipt["results"]:
+            if not isinstance(row, dict):
+                continue
+            digest = row.get("page_sha256")
+            if (isinstance(digest, str) and re.fullmatch(r"[a-f0-9]{64}", digest)
+                    and (row.get("status") == "PUBLISHER_HTML_REACHABLE"
+                         or row.get("same_publisher_recheck") == "PUBLISHER_HTML_REACHABLE")):
+                fixed.add(digest)
+    except (OSError, ValueError, TypeError):
+        pass
+    return fixed
+
+
+def personal_metadata_candidates(candidates, index, blocked, *, page_receipts=(), reasons=None):
+    """Public HLS review hints from known publisher hosts or exact page receipts."""
     from urllib.parse import urlsplit
     from v2.official_youtube_links import PUBLISHERS
     known = {(urlsplit(site).hostname or "").lower().removeprefix("www.") for _, site, _ in PUBLISHERS}
+    def count(reason):
+        if reasons is not None:
+            reasons[reason] = reasons.get(reason, 0) + 1
     eligible = []
     for candidate in candidates:
         url = candidate["url"]
         if not normalized_url(url) or url_hashes(url) & blocked:
+            count("INVALID_OR_ARCHIVED_URL")
             continue
         parsed = urlsplit(url)
         if parsed.scheme != "https" or not parsed.path.lower().endswith(".m3u8") or parsed.username or parsed.password:
+            count("NOT_PUBLIC_HTTPS_HLS")
             continue
         channel = eligible_catalogue_channel(index, url)
         if not channel or not scope(channel):
+            count("CHANNEL_SCOPE_OR_PROTECTION_NOT_VERIFIED")
             continue
         match = directory_match(dict(url=url, tvg_id=""), index)
         cat = catalogue_identity(dict(url=url, tvg_id=""),index)
         if not match or not cat or not cat[1]:
+            count("EXACT_DIRECTORY_IDENTITY_MISSING")
             continue
-        host = (urlsplit(match[1]).hostname or "").lower().removeprefix("www.")
-        if host not in known or urlsplit(match[1]).scheme != "https":
+        site = match[1]
+        host = (urlsplit(site).hostname or "").lower().removeprefix("www.")
+        if (urlsplit(site).scheme != "https" or
+                (host not in known and hashlib.sha256(site.encode()).hexdigest() not in page_receipts)):
+            count("PUBLISHER_PAGE_NOT_IN_REVIEW_ROSTER")
             continue
+        count("ELIGIBLE_FOR_FRESH_PUBLISHER_CHECK")
         eligible.append(candidate)
     return eligible
-
 
 def run_personal_review(root, temp, env, report, deleted, dedup, decisions, blocked, secret):
     """Manual public-player diagnostics, with zero publication or distribution claims."""
@@ -219,7 +258,11 @@ def run_personal_review(root, temp, env, report, deleted, dedup, decisions, bloc
     report["metadata_candidates"] = len(result["candidates"])
     index = directory_index(*(json.loads(fetch("https://iptv-org.github.io/api/"+n+".json",25_000_000))
                               for n in ("channels","streams")),[])
-    eligible = personal_metadata_candidates(result["candidates"], index, blocked)
+    reasons = {}
+    eligible = personal_metadata_candidates(result["candidates"], index, blocked,
+                                            page_receipts=personal_page_receipts(root), reasons=reasons)
+    report["personal_metadata_reasons"] = reasons
+    report["personal_publisher_check_rejected"] = 0
     binding = {"mode":"PERSONAL_OBSERVATION_ONLY", "playlist":hashlib.sha256(raw).hexdigest(),
                "backup":hashlib.sha256(backup).hexdigest(), "archived":report["authenticated_inputs"],
                "blocked":sorted(blocked),
@@ -236,8 +279,10 @@ def run_personal_review(root, temp, env, report, deleted, dedup, decisions, bloc
         try:
             proof = publisher_identity(dict(url=url,tvg_id=""),index)
             if proof.get("publisher_url_confirmed") is not True or proof.get("channel_id") != cat[0]:
+                report["personal_publisher_check_rejected"] += 1
                 continue
         except (ValueError, OSError):
+            report["personal_publisher_check_rejected"] += 1
             continue
         exe = get_quality_decoder()
         if not exe:
