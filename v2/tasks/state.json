@@ -333,7 +333,7 @@
     "manifest_git_blob": "d851431208a2d64a544efdf11fa50e033a07c03f",
     "protected_blob_comparison": {
       "base": "38f927722097a93a6f6de964c8ef44ed9065ba2f",
-      "head": "d54562daab9a8e2fde15bcf1f2b668280f78f242",
+      "head": "0199da768a35fb4672165d4e0b5f5792de2541c3",
       "unchanged": 24
     },
     "owner_1428": "production_readback_pending",
