@@ -186,9 +186,9 @@ class StaticProductionCallPaths(unittest.TestCase):
         self.ordered("package3_common_engine", "prepare_owner_publication", "require_owner", "guarded_inventory_candidates", "publish")
         self.ordered("package6_setup_security", "guarded_inventory_candidates", "parse_inventory", "guarded_candidates")
         self.ordered("package6_setup_security", "guarded_candidates", "authenticated_blocks", "normalized_url", "verified")
-        self.ordered("discover", "main", "require_owner_context", "authenticated_blocks", "parse_inventory", "read_catalogue", "candidate_pool")
+        self.ordered("discover", "main", "require_owner_context", "authenticated_blocks", "parse_exclusion_inventory", "read_catalogue", "candidate_pool")
         self.ordered("owner_turkic_live", "main", "require_owner_context", "authenticated_blocks", "run")
-        self.ordered("rediscover_historical_candidates", "main", "require_owner_context", "authenticated_blocks", "parse_inventory", "fetch", "candidate_pool")
+        self.ordered("rediscover_historical_candidates", "main", "require_owner_context", "authenticated_blocks", "parse_exclusion_inventory", "fetch", "candidate_pool")
 
     def test_common_candidate_pool_inputs_are_explicit(self):
         for module, name in (("discover", "main"), ("package3_common_engine", "run_catalogues")):

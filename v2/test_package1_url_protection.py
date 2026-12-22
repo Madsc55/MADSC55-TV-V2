@@ -204,6 +204,82 @@ class PackageOneURLProtection(unittest.TestCase):
                     discover.main()
 
 
+    def test_legacy_online_routes_reject_partial_exclusion_before_network(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from v2 import discover, rediscover_historical_candidates as recovery
+
+        raw = b"#EXTM3U\n#EXTINF:-1,Fixture\nhttps://example.invalid/a\n"
+        with TemporaryDirectory() as work:
+            root = Path(work)
+            main, backup = root / "main.m3u", root / "backup.m3u"
+            a, b = root / "a.enc", root / "b.enc"
+            a.write_bytes(b"fixture")
+            b.write_bytes(b"fixture")
+            archives = ["--deleted-broken-archive", str(a), "--dedup-archive", str(b)]
+            recover = ["recovery", "--main", str(main), "--backup", str(backup),
+                       "--old", str(root / "old.json"), "--new", str(root / "new.json"),
+                       "--sources", str(root / "sources.json"), "--output", str(root / "out.json")]
+            for broken in (main, backup):
+                main.write_bytes(raw)
+                backup.write_bytes(raw)
+                broken.write_bytes(raw + b"#EXTINF:-1,Missing URL\n")
+                with self.subTest(broken=broken.name):
+                    with (
+                        patch("v2.package7_manual_discovery.require_owner_context"),
+                        patch("v2.package_a_transaction.authenticated_blocks", return_value=set()),
+                        patch.object(discover, "LIVE", main),
+                        patch.object(discover, "BACKUPS", backup),
+                        patch("v2.package2_connectors.read_catalogue") as network,
+                        patch.object(recovery, "fetch") as historical_fetch,
+                    ):
+                        with patch("sys.argv", ["discover"] + archives):
+                            with self.assertRaisesRegex(ValueError, "Incomplete exclusion inventory"):
+                                discover.main()
+                        with patch("sys.argv", recover + archives):
+                            with self.assertRaisesRegex(ValueError, "Incomplete exclusion inventory"):
+                                recovery.main()
+                        network.assert_not_called()
+                        historical_fetch.assert_not_called()
+
+    def test_historical_empty_catalogue_is_incomplete_not_success(self):
+        import json
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from v2 import rediscover_historical_candidates as recovery
+
+        with TemporaryDirectory() as work:
+            root = Path(work)
+            raw = b"#EXTM3U\n#EXTINF:-1,Fixture\nhttps://example.invalid/a\n"
+            for name in ("main.m3u", "backup.m3u"):
+                (root / name).write_bytes(raw)
+            for name in ("a.enc", "b.enc"):
+                (root / name).write_bytes(b"fixture")
+            for name in ("old.json", "new.json"):
+                (root / name).write_text(json.dumps({"channel_results": []}))
+            (root / "sources.json").write_text(json.dumps({"sources": [
+                {"id": "fixture", "url": "https://example.invalid/catalogue"}]}))
+            argv = ["recovery"]
+            for key, name in (("main", "main.m3u"), ("backup", "backup.m3u"),
+                              ("deleted-broken-archive", "a.enc"), ("dedup-archive", "b.enc"),
+                              ("old", "old.json"), ("new", "new.json"),
+                              ("sources", "sources.json"), ("output", "out.json")):
+                argv.extend(["--" + key, str(root / name)])
+            with (
+                patch("sys.argv", argv),
+                patch("v2.package7_manual_discovery.require_owner_context"),
+                patch("v2.package_a_transaction.authenticated_blocks", return_value=set()),
+                patch.object(recovery, "fetch", return_value="#EXTM3U\n"),
+                patch.object(recovery, "candidate_pool") as pool,
+            ):
+                with self.assertRaisesRegex(SystemExit, "coverage is incomplete"):
+                    recovery.main()
+                pool.assert_not_called()
+            result = json.loads((root / "out.json").read_text())
+            self.assertEqual(result["sources"][0]["status"], "FETCH_FAILED")
+
     def test_archive_coverage_legacy_record_hash_and_distinct_witnesses(self):
         import base64
         import hashlib

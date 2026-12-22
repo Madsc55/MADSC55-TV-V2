@@ -25,14 +25,14 @@ def main():
     a=p.parse_args()
     from v2.package_a_transaction import authenticated_blocks
     from v2.secure_archive import _read_regular_bounded
-    from v2.discover import parse_inventory
+    from v2.discover import parse_exclusion_inventory, parse_inventory
     blocked = authenticated_blocks(_read_regular_bounded(a.deleted_broken_archive, 64*1024*1024),
                                    _read_regular_bounded(a.dedup_archive, 64*1024*1024),
                                    os.environ.get("V2_ARCHIVE_PASSPHRASE"))
     live = _read_regular_bounded(a.main, 64*1024*1024).decode("utf-8-sig")
     backup = _read_regular_bounded(a.backup, 64*1024*1024).decode("utf-8-sig")
-    parse_inventory(live)
-    parse_inventory(backup)
+    parse_exclusion_inventory(live)
+    parse_exclusion_inventory(backup)
     old=json.loads(Path(a.old).read_text())
     new=json.loads(Path(a.new).read_text())
     old_decoded={x["url_sha256"]:x for x in old["channel_results"] if x.get("playback")=="VIDEO_DECODED"}
@@ -64,7 +64,7 @@ def main():
     for s in sources:
         try:
             content=fetch(s["url"])
-            parsed=list(entries(content))
+            _, parsed=parse_inventory(content)
             loaded.append((s["id"],content))
             audit.append({"source":s["id"],"parsed":len(parsed),"status":"OK"})
         except Exception as e:
@@ -81,6 +81,6 @@ def main():
     dest.write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n")
     print("Historical decoded missing:",len(missing),"rediscovered:",len(matched),"still unmatched:",len(missing)-len(matched))
     if any(x["status"]=="FETCH_FAILED" for x in audit):
-        print("WARNING: Some source fetches failed; recovery coverage is incomplete")
+        raise SystemExit("Some source fetches failed; recovery coverage is incomplete")
 if __name__=="__main__":
     main()

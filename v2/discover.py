@@ -365,8 +365,8 @@ def main():
     if not args.offline:
         from v2.secure_archive import _read_regular_bounded
         backup_text = _read_regular_bounded(BACKUPS, MAX_BYTES).decode("utf-8-sig")
-        parse_inventory(live)
-        parse_inventory(backup_text)  # Missing or malformed backup stops before network I/O.
+        parse_exclusion_inventory(live)
+        parse_exclusion_inventory(backup_text)  # Reject incomplete exclusion inputs before network I/O.
     sources = json.loads(SOURCES.read_text(encoding="utf-8"))["sources"]
     if DYNAMIC.exists() and not local:
         try:
