@@ -7,7 +7,7 @@ import subprocess
 import time
 from pathlib import Path
 from collections import Counter
-from v2.package7_manual_discovery import require_owner_context, archive_inputs
+from v2.package7_manual_discovery import require_owner_context
 from v2.package_a_transaction import authenticated_blocks
 from v2.full_autonomous_pipeline import HISTORICAL_MANIFEST_SHA256
 from v2.playlist_parts_manager import ROOT, checksum, split_records, logical, category
@@ -90,14 +90,15 @@ def append_verified(raw, rows, blocked):
 
 def collect(root,env,blocked,rights, *, deleted, dedup):
     from v2.secure_archive import decrypt, _read_regular_bounded
-    from v2.package3_common_engine import (load_decisions, MAX_CHECKPOINT_BYTES, unique_checkpoint_keys,
+    from v2.package3_common_engine import (MAX_CHECKPOINT_BYTES, unique_checkpoint_keys,
                                           load_independent_source_evidence, review_snapshot_candidates,
                                           independent_source_review)
     temp=Path(env["RUNNER_TEMP"])
     secret=env["V2_ARCHIVE_PASSPHRASE"]
     snapshot=json.loads(decrypt(_read_regular_bounded(temp/"common-candidate-snapshot.enc",MAX_CHECKPOINT_BYTES),secret),
                         object_pairs_hook=unique_checkpoint_keys)
-    decisions=load_decisions(temp/"common-decisions.enc",secret)
+    from v2.package_b_readonly_acceptance import verified_decision_blob
+    _, decisions=verified_decision_blob(env)
     decisions.update({h:"REJECT" for h in historical_blocks(root,temp)})
     blocked=blocked|set(decisions)
     bindings={"schema":2,"base_sha256":checksum((root/PLAYLIST).read_bytes()),"backup_sha256":checksum((root/"YEDEKLER_PLAYLISTESI.m3u8").read_bytes()),"deleted_sha256":checksum(deleted),"dedup_sha256":checksum(dedup),"rights_sha256":checksum(json.dumps(rights,sort_keys=True).encode()),"source_config_sha256":checksum((root/"v2/config/sources.json").read_bytes()),"decision_sha256":checksum(json.dumps(decisions,sort_keys=True).encode())}
@@ -164,9 +165,10 @@ def collect(root,env,blocked,rights, *, deleted, dedup):
 
 def prepare(root,env):
     require_owner_context(env,json.loads((root/"v2/tasks/state.json").read_text()))
-    a,b=archive_inputs(env)
+    from v2.package8_repository_inputs import sealed_runtime_inputs
+    env, a, b, decisions = sealed_runtime_inputs(root, env)
     temp=Path(env["RUNNER_TEMP"])
-    blocked=authenticated_blocks(a,b,env["V2_ARCHIVE_PASSPHRASE"])|historical_blocks(root,temp)
+    blocked=authenticated_blocks(a,b,env["V2_ARCHIVE_PASSPHRASE"])|historical_blocks(root,temp)|set(decisions)
     rights=rights_registry(env)
     raw,rows=collect(root,env,blocked,rights,deleted=a,dedup=b)
     from v2.package6_setup_security import guarded_inventory_candidates
@@ -190,17 +192,17 @@ def publish(root,env):
     expected=checksum((root/PLAYLIST).read_bytes())
     payloads=load_bundle(out,expected,expected_parts=22)
     # Reauthenticate all inventories and the reviewed candidate snapshot immediately before writing.
-    a,b=archive_inputs(env)
+    from v2.package8_repository_inputs import sealed_runtime_inputs
+    env, a, b, decisions = sealed_runtime_inputs(root, env)
     from v2.package6_setup_security import verify_setup_inventory
     verify_setup_inventory(root,deleted=a,dedup=b,secret=env["V2_ARCHIVE_PASSPHRASE"])
     from v2.secure_archive import decrypt, _read_regular_bounded
-    from v2.package3_common_engine import (MAX_CHECKPOINT_BYTES, load_decisions, unique_checkpoint_keys,
+    from v2.package3_common_engine import (MAX_CHECKPOINT_BYTES, unique_checkpoint_keys,
                                           load_independent_source_evidence, review_snapshot_candidates)
     temp=Path(env["RUNNER_TEMP"])
     snapshot=json.loads(decrypt(_read_regular_bounded(temp/"common-candidate-snapshot.enc",MAX_CHECKPOINT_BYTES),env["V2_ARCHIVE_PASSPHRASE"]),
                         object_pairs_hook=unique_checkpoint_keys)
     rights=rights_registry(env)
-    decisions=load_decisions(temp/"common-decisions.enc",env["V2_ARCHIVE_PASSPHRASE"])
     decisions.update({h:"REJECT" for h in historical_blocks(root,temp)})
     bindings={"schema":2,"base_sha256":expected,"backup_sha256":checksum((root/"YEDEKLER_PLAYLISTESI.m3u8").read_bytes()),"deleted_sha256":checksum(a),"dedup_sha256":checksum(b),"rights_sha256":checksum(json.dumps(rights,sort_keys=True).encode()),"source_config_sha256":checksum((root/"v2/config/sources.json").read_bytes()),"decision_sha256":checksum(json.dumps(decisions,sort_keys=True).encode())}
     if any(snapshot.get(k)!=v for k,v in bindings.items()):

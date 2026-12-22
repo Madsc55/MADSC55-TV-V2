@@ -363,6 +363,10 @@ def production_snapshot(root, env, *, deleted, dedup, reader=None):
     from v2.discover import LIVE, BACKUPS, SOURCES, MAX_BYTES
     root=Path(root).resolve()
     require_owner_context(env,json.loads((root/"v2/tasks/state.json").read_text()))
+    from v2.package8_repository_inputs import sealed_runtime_inputs
+    env, authenticated_deleted, authenticated_dedup, decisions = sealed_runtime_inputs(root, env)
+    if (deleted, dedup) != (authenticated_deleted, authenticated_dedup):
+        raise ValueError("Unbound common discovery archive inputs")
     secret=env["V2_ARCHIVE_PASSPHRASE"]
     temp=Path(env["RUNNER_TEMP"]).resolve()
     if not temp.is_dir() or temp==root or root in temp.parents:
@@ -370,7 +374,6 @@ def production_snapshot(root, env, *, deleted, dedup, reader=None):
     rights=rights_registry(env)
     evidence=load_independent_source_evidence(temp/"common-independent-evidence.enc",secret)
     historical=historical_blocks(root,temp)
-    decisions=load_decisions(temp/"common-decisions.enc",secret)
     decisions.update({h:"REJECT" for h in historical})
     from v2.secure_archive import encrypt, decrypt, _read_regular_bounded
     raw=_read_regular_bounded(root/LIVE.name,MAX_BYTES)

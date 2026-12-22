@@ -6,7 +6,7 @@ import re
 import time
 from collections import Counter, defaultdict
 from pathlib import Path
-from v2.package7_manual_discovery import require_owner_context, archive_inputs
+from v2.package7_manual_discovery import require_owner_context
 from v2.package7_production_proposal import rights_registry, historical_blocks
 from v2.package_a_transaction import authenticated_blocks
 from v2.package_b_readonly_acceptance import verified_decision_blob
@@ -37,9 +37,9 @@ def configured_rights(env):
 
 def preflight(root, env):
     require_owner_context(env,json.loads((root/"v2/tasks/state.json").read_text()))
-    a,b=archive_inputs(env)
-    _, decisions = verified_decision_blob(env)
-    return a, b, configured_rights(env), decisions
+    from v2.package8_repository_inputs import sealed_runtime_inputs
+    resolved, a, b, decisions = sealed_runtime_inputs(root, env)
+    return a, b, configured_rights(resolved), decisions
 
 def reviewed_rows(raw, index, rights, blocked, exe, model, history, limit, *, review=review_stream):
     records=split_records(raw)[1]
