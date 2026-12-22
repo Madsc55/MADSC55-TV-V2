@@ -1,3 +1,14 @@
+## 22 Aralık 2026 — OWNER ve Google Drive kabul kanıtları
+
+MAIN `92cdff5f80fc65eb9e0a851559aec1340d14b633` · [Offline CI](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51026109551) · [V2 Main Production Security Gate](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51026109519) · [Package A source setup receipts](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51026109585)
+
+18058 kayıt · 22 parça · SHA-256 `016c779c8ccb47831d3765f0abfae6b2bc4589c7533af626b95259b277aad54b`
+
+- #1520–#1522 PR ve MAIN üç zorunlu kontrolü geçti; tam koşu numaraları `setup_main_checkpoint` kaydında.
+- #1428 [Offline CI 51026109551](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51026109551): 63 OWNER testi ve beş izole yaşam döngüsü testi geçti. Geçmiş önizleme/durum 50337263294, 50517285315 ve izole teklif 50340687236, 50342110380 başarılı. 38–43 teknik kanıtları işlendi; bütün gerçek komut çeşitlerinin MAIN fiziksel ve cihaz kabulü açık.
+- Drive tarihsel 7.819 kayıtlık şifreli dosyanın boyut ve SHA-256'sı [43241168321](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/43241168321) bağımsız önceki restore kanıtıyla eşleşti. Güncel iki şifreli arşiv, kasa, bağımsız makbuzlar ve onaylı klasör erişimi doğrulanamadı. Yeni gerçek yedek ve restore yapılmadı; 46–48 ve 51 açık, 49 AWS S3 iptal.
+- Ana playlist, 22 parça ve manifest aynı 24 Git nesnesiyle korundu. EPG/XMLTV, AWS S3, saatlik otomasyon iptal. Canlı keşif ve fiziksel işlemler kapalı; #905 açık.
+
 ## 22 Aralık 2026 — OWNER kapsam kararı: Google araması, sağlık ve güvenli devam
 
 - Google Custom Search JSON API (madde 23 alt kapsamı) emekli: yeni müşteri kabulü yok, 1 Ocak 2027 kapanış. Yeni kurulum işi, açık kabul veya zorunlu API anahtarı değildir. Brave ve diğer izinli kaynakların açık kabulü ayrı kalır. Önceki Google kayıtları yalnız tarihsel kanıttır.

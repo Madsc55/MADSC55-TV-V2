@@ -58,6 +58,11 @@ class OwnerChatStatusTests(unittest.TestCase):
         result = chat.setup_evidence(state, note, order, checkpoint["playlist_sha256"])
         self.assertTrue(result["playlist_matches_checkpoint"])
         self.assertFalse(result["production_acceptance_inferred"])
+        self.assertEqual(result["drive_independent_restore"], checkpoint["drive_independent_restore"])
+        if checkpoint["drive_independent_restore"] == "blocked_missing_current_inputs":
+            bad = dict(checkpoint, drive_input_evidence=dict(checkpoint["drive_input_evidence"], real_restore_performed=True))
+            with self.assertRaises(ValueError):
+                chat.setup_evidence({"setup_main_checkpoint": bad}, note, order, checkpoint["playlist_sha256"])
         self.assertFalse(chat.setup_evidence(state, note, order, "0"*64)["playlist_matches_checkpoint"])
         for bad_note, bad_order in ((note, ""), ("", order), (note+note, order)):
             with self.assertRaises(ValueError):

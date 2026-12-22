@@ -200,6 +200,39 @@ class OwnerBatchTests(unittest.TestCase):
             push.assert_called_once_with(chat.ROOT, {**request, "action": "batch", "owner_override": True},
                                          proposal_branch="owner/ibo-chat-123")
 
+    def test_chat_event_to_isolated_apply_and_gate_replay(self):
+        raw = fixture_22()
+        steps = [copy_step(), move_step(), reorder_step()]
+        request = envelope(raw, steps)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            playlist, parts = write_fixture(root, raw)
+            req, auth, status = root / "request.json", root / "receipt.json", root / "status.json"
+            def isolated_proposal(_root, cmd, *, proposal_branch):
+                self.assertEqual(proposal_branch, "owner/ibo-chat-123")
+                bound, _report, expected_sha = proposal.preflight(playlist.read_bytes(), cmd)
+                req.write_text(json.dumps(bound), encoding="utf-8")
+                with patch.multiple(engine, PLAYLIST=playlist, PARTS=parts,
+                                    MANIFEST=parts / "manifest.json", AUTHORIZED=auth,
+                                    STATUS_PATH=status), patch("sys.argv", [
+                                        "engine", "--request", str(req), "--apply"]):
+                    engine.run_cli()
+                rebuilt, manifest = verified_parts(parts)
+                self.assertEqual(rebuilt, playlist.read_bytes())
+                self.assertEqual(len(manifest["entries"]), 22)
+                self.assertEqual(checksum(rebuilt), expected_sha)
+                receipt = json.loads(auth.read_text())
+                self.assertTrue(gate.safe_owner_command_replay(raw, rebuilt, receipt))
+                return {"status": "ISOLATED_FIXTURE_VERIFIED", "result_sha256": expected_sha}
+            with patch.object(chat, "make_proposal", side_effect=isolated_proposal) as submit:
+                result = chat.handle(event(raw, request), propose=True)
+                self.assertEqual(result["status"], "ISOLATED_FIXTURE_VERIFIED")
+                frozen = playlist.read_bytes()
+                with self.assertRaises(ValueError):
+                    chat.handle(event(raw, request), propose=True)
+                self.assertEqual(playlist.read_bytes(), frozen)
+                self.assertEqual(submit.call_count, 2)
+
     def test_idempotent_replay_and_duplicate_url_rejection(self):
         command = canonical(SAMPLE, [copy_step(), copy_step()])
         first, _, _ = engine.operate(SAMPLE, command)
