@@ -4,13 +4,16 @@
     "date": "2026-12-22",
     "base_main": "538401bd54da6a48126379744e8a9c0e5874646c",
     "workflow": ".github/workflows/package8-live-discovery.yml",
-    "scope": "ONE_SHOT_READ_ONLY_AUTHENTICATED_BATCH",
+    "scope": "ONE_SHOT_PERSONAL_PLAYBACK_OBSERVATION_ONLY",
     "scheduler_enabled": false,
     "publication_allowed": false,
     "owner_actor": "Madsc55",
     "publisher_rights_required": true,
     "independent_source_evidence_required": true,
-    "live_verified": false
+    "live_verified": false,
+    "personal_playback_only": true,
+    "publisher_rights_required_for_publication": true,
+    "public_repository_publication_allowed": false
   },
   "setup_main_checkpoint": {
     "date": "2026-12-22",

@@ -139,13 +139,13 @@ def assess(row, captures, catalogue, *, historical_playable):
                 observed_channel_id=identity["observed_channel_id"])
 
 
-def review_stream(row, catalogue, exe, model, history, blocked, *, reviewer=review,
-                  clear=clear_hls_tree, observer=observe_local, subtitle=observe_rendition, dash_reviewer=None, subtitle_classifier=None):
+def _review_stream(row, catalogue, exe, model, history, blocked, *, reviewer=review,
+                  clear=clear_hls_tree, observer=observe_local, subtitle=observe_rendition, dash_reviewer=None, subtitle_classifier=None, personal_observation=False):
     """One bounded target-only HLS path. Unsupported DASH remains unverified."""
     url = row.get("url")
     if (blocked is None or not normalized_url(url) or url_hashes(url) & blocked
             or not target_channel(row) or excluded_metadata(row)
-            or row.get("distribution_rights_verified") is not True
+            or (not personal_observation and row.get("distribution_rights_verified") is not True)
             or row.get("publisher_url_confirmed") is not True
             or row.get("url_sha256") != checksum(url.encode()) or not catalogue):
         raise ValueError("Unreviewed target or protected URL")
@@ -224,6 +224,31 @@ def review_stream(row, catalogue, exe, model, history, blocked, *, reviewer=revi
                 subtitle_status=subtitles.get("status","UNVERIFIED"),
                 independent_subtitle_review=subtitles.get("independent_review",{"subtitle_language_verified":False}),alternate_audio=alternate_audio,
                 playlist_modified=False, scheduler_enabled=False)
+
+
+def review_stream(row, catalogue, exe, model, history, blocked, **kwargs):
+    """Distribution-approved review; never accept the separate personal mode."""
+    if "personal_observation" in kwargs:
+        raise ValueError("Personal observation is a separate entry point")
+    return _review_stream(row, catalogue, exe, model, history, blocked, **kwargs)
+
+
+def personal_playback_review(row, catalogue, exe, model, history, blocked, *, publisher_proof):
+    """Read-only observation of exact publicly published clear HLS, never admission."""
+    from urllib.parse import urlsplit
+    url = row.get("url")
+    parsed = urlsplit(url or "")
+    if (parsed.scheme != "https" or not parsed.path.lower().endswith(".m3u8")
+            or parsed.username or parsed.password or row.get("distribution_rights_verified") is not False
+            or publisher_proof.get("publisher_url_confirmed") is not True
+            or publisher_proof.get("channel_id") != row.get("channel_id")
+            or not HASH.fullmatch(publisher_proof.get("publisher_page_sha256", ""))):
+        raise ValueError("Unconfirmed public publisher playback")
+    observation = _review_stream(row, catalogue, exe, model, history, blocked, personal_observation=True)
+    # No status or fields that can feed plan_quality or production publication.
+    return {"personal_playback_observed": observation.get("status") == "STABLE_REVIEWED",
+            "publication_authorized": False, "distribution_rights_verified": False,
+            "archive_eligible": False, "playlist_modified": False}
 
 
 def plan_quality(raw, reviewed_rows, *, deleted, dedup, secret, expected_sha):

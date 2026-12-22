@@ -123,3 +123,29 @@ class WorkflowRuntimeTests(unittest.TestCase):
         self.assertEqual(manifest['total_records'],3)
         with self.assertRaises(ValueError):
             physical_proposal(raw,plan,evidence[:1])
+
+
+class PersonalObservationIsolationTests(unittest.TestCase):
+    def test_personal_result_never_claims_distribution_or_archive(self):
+        from v2.package8_media_quality import personal_playback_review
+        import hashlib
+        url = "https://example.invalid/live.m3u8"
+        row = dict(url=url,url_sha256=hashlib.sha256(url.encode()).hexdigest(),
+                   channel_id="test",country="TR",publisher_url_confirmed=True,
+                   distribution_rights_verified=False)
+        proof = dict(publisher_url_confirmed=True,channel_id="test",publisher_page_sha256="a"*64)
+        with patch("v2.package8_media_quality._review_stream", return_value={"status":"STABLE_REVIEWED"}) as worker:
+            result = personal_playback_review(row,("test",["test"]),None,None,set(),set(),publisher_proof=proof)
+            self.assertTrue(result["personal_playback_observed"])
+            self.assertFalse(result["publication_authorized"])
+            self.assertFalse(result["archive_eligible"])
+            self.assertFalse(result["distribution_rights_verified"])
+            self.assertNotIn("status",result)
+            worker.assert_called_once()
+            for bad in (dict(proof,channel_id="other"),dict(proof,publisher_url_confirmed=False)):
+                with self.assertRaises(ValueError):
+                    personal_playback_review(row,("test",["test"]),None,None,set(),set(),publisher_proof=bad)
+        with self.assertRaises(ValueError):
+            review_stream(row,("test",["test"]),None,None,set(),set())
+        with self.assertRaises(ValueError):
+            review_stream(row,("test",["test"]),None,None,set(),set(),personal_observation=True)
