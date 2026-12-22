@@ -1,3 +1,14 @@
+## 22 Aralık 2026 — #1531–#1533 doğrulanmış kabul ve OWNER durum yolu
+
+MAIN `0199da768a35fb4672165d4e0b5f5792de2541c3` · [Offline CI](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51152880890) · [V2 Main Production Security Gate](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51152880999) · [Package A source setup receipts](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51152881173)
+
+18058 kayıt · 22 parça · SHA-256 `016c779c8ccb47831d3765f0abfae6b2bc4589c7533af626b95259b277aad54b`
+
+- #1531, #1532 ve #1533 exact PR ve MAIN üç zorunlu çalışma PASS; sabit playlist ve 22 parça değişmedi.
+- #1532 [Package C makbuzu](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51150036221) (artifact 17586971772): iki gerçek şifreli arşivin izole restore ve 152 geçerli kararın izole geri okuması doğrulandı. Google Drive kopyasının bağımsız bayt eşliği önce doğrulandı; Drive'dan anahtarla içerik çözümü ve özel kasa restore kabulü yapılmadı.
+- #1533 kişisel salt okunur yayın incelemesini mevcut yayıncı sayfası makbuzlarıyla genişletti ve ret nedenlerini topluca saydı. Bu kod kabulüdür; gerçek medya denemesi, ekleme, dağıtım yetkisi veya cihaz kabulü değildir.
+- OWNER durum yolu kişisel kapsamda yayınlama girdileri olmadan mevcut mühürlü arşiv/karar sayımlarını ayrı raporlamak üzere düzenleniyor. Güvenlik kapıları, tarihi kilitler, fiziksel yayınlama ve İBO kabulü değişmez.
+
 ## 22 Aralık 2026 — Arşiv yedeği ve doğrulanmış MAIN kanıtları
 
 MAIN `d54562daab9a8e2fde15bcf1f2b668280f78f242` · [Offline CI](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51139107586) · [V2 Main Production Security Gate](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51139107564) · [Package A source setup receipts](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51139107546)
