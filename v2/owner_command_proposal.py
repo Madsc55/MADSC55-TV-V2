@@ -171,6 +171,11 @@ def make_proposal(root, request, *, submit=False, proposal_branch=None):
         work = Path(tmp) / "checkout"
         run(["git", "worktree", "add", "--detach", str(work), base], root)
         try:
+            if submit or proposal_branch:
+                from v2.package4_owner_metadata import require_owner_publication_release
+                from v2.package3_common_engine import unique_checkpoint_keys
+                state=json.loads((work/"v2/tasks/state.json").read_bytes(),object_pairs_hook=unique_checkpoint_keys)
+                require_owner_publication_release(state)
             old = (work / PLAYLIST_PATH).read_bytes()
             bound, report, result_sha = preflight(old, request)
             request_path = Path(tmp) / "request.json"

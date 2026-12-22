@@ -98,6 +98,24 @@ class OwnerChatStatusTests(unittest.TestCase):
         })
         self.assertEqual(self.playlist_path.read_bytes(), self.playlist)
 
+    def test_official_nine_step_plan_reports_hold_and_rejects_drift(self):
+        state=json.loads(self.ledger.read_text())
+        plan={"official_order":list(range(1,10)),"setup_steps":list(range(1,7)),
+              "live_steps_locked":[7,8,9],"channel_tests_enabled":False,"channel_search_enabled":False,
+              "steps":[{"number":i,"status":"pending" if i<7 else "locked_until_separate_owner_release"} for i in range(1,10)]}
+        state["owner_nine_step_plan_20261223"]=plan
+        state["owner_scope_20261222"]={"channel_testing_on_hold":True}
+        self.ledger.write_text(json.dumps(state))
+        result=chat.owner_status(self.root)["official_plan"]
+        self.assertTrue(result["channel_testing_held"])
+        self.assertEqual(len(result["steps"]),9)
+        self.assertEqual(result["live_steps_locked"],[7,8,9])
+        self.assertFalse(result["production_acceptance_inferred"])
+        plan["channel_tests_enabled"]=True
+        self.ledger.write_text(json.dumps(state))
+        with self.assertRaisesRegex(ValueError,"setup-first hold"):
+            chat.owner_status(self.root)
+
     def test_duplicate_current_task_id_rejected(self):
         state = json.loads(self.ledger.read_text(encoding="utf-8"))
         state[chat.CURRENT_STATUS_LEDGER]["items"][2]["id"] = 2

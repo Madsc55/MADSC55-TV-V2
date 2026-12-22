@@ -285,6 +285,44 @@ class OwnerPhysicalPRTests(unittest.TestCase):
                 build_proposal(raw, command, checksum(raw), b"locked", rows, {}, "", out)
             self.assertFalse(out.exists())
 
+    def test_distinct_healthy_url_is_not_same_channel_identity_proof(self):
+        raw=(b'#EXTM3U\n#EXTINF:-1 group-title="HABER (1)",One\nhttps://example.invalid/1\n'
+             b'#EXTINF:-1 group-title="YEDEKLER (1)",Two\nhttps://example.invalid/2\n')
+        rows=[candidate("https://example.invalid/1"),candidate("https://example.invalid/new")]
+        text='"HABER" kategorisinin 1. sırasındaki kanalın URL adresini "https://example.invalid/new" olarak değiştir'
+        with tempfile.TemporaryDirectory() as tmp, patch("v2.package_a_transaction.mandatory_category_blocks",return_value=set()):
+            out=Path(tmp)/"proposal"
+            with self.assertRaisesRegex(ValueError,"signed same-channel"):
+                build_proposal(raw,text,checksum(raw),b"fixture",rows,{},"",out)
+            self.assertFalse(out.exists())
+
+    def test_exact_owner_admission_reads_sealed_decisions_and_backup(self):
+        from v2.owner_physical_pr import verify_new_owner_address
+        from v2.package8_repository_inputs import NAMES,DIRECTORY
+        from v2.secure_archive import encrypt
+        from v2.dedup_archive import SCHEMA
+        from v2.shared_url_identity import url_hashes
+        secret="fixture-admission-key-2026"
+        removed="https://example.invalid/retired"
+        decision=next(iter(url_hashes(removed)))
+        docs=[{"schema":1,"entries":{}},{"schema":SCHEMA,"entries":{}},
+              {"schema":"MADSC55-COMMON-DECISIONS-1","decisions":{decision:"REJECT"}}]
+        sealed={name:encrypt(json.dumps(doc).encode(),secret) for name,doc in zip(NAMES,docs)}
+        files={str(DIRECTORY/(name+".enc")):data for name,data in sealed.items()}
+        files[str(DIRECTORY/"manifest.json")]=json.dumps({"schema":1,"sha256":{n:checksum(b) for n,b in sealed.items()}}).encode()
+        files["YEDEKLER_PLAYLISTESI.m3u8"]=(b'#EXTM3U\n#EXTINF:-1 group-title="YEDEKLER",Backup\nhttps://example.invalid/backup\n')
+        inventory={name:(git_blob(data),"100644") for name,data in files.items()}
+        client=Mock();client.blob.side_effect={git_blob(data):data for data in files.values()}.__getitem__
+        self.assertEqual(verify_new_owner_address(client,inventory,"https://example.invalid/new",secret),
+                         {"sealed_exclusions_verified":True,"backup_inventory_verified":True})
+        for address in (removed,"https://EXAMPLE.INVALID:443/backup"):
+            with self.assertRaisesRegex(ValueError,"duplicate backup|previously rejected"):
+                verify_new_owner_address(client,inventory,address,secret)
+        for missing in ("YEDEKLER_PLAYLISTESI.m3u8",str(DIRECTORY/(NAMES[2]+".enc"))):
+            incomplete=dict(inventory);del incomplete[missing]
+            with self.assertRaises(ValueError):
+                verify_new_owner_address(client,incomplete,"https://example.invalid/new",secret)
+
     def test_physical_owner_command_does_not_change_epg_identity(self):
         raw = (b'#EXTM3U\n#EXTINF:-1 group-title="HABER (1)" tvg-id="old",One\nhttps://example.invalid/1\n'
                b'#EXTINF:-1 group-title="YEDEKLER (1)",Two\nhttps://example.invalid/2\n')
@@ -294,6 +332,21 @@ class OwnerPhysicalPRTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "EPG/TVG-ID"):
                 build_proposal(raw, command, checksum(raw), b"locked", [], {}, "", out)
             self.assertFalse(out.exists())
+
+    def test_setup_first_release_is_required_before_any_publication(self):
+        raw=b"fixture base playlist"
+        state={"owner_scope_20261222":{"setup_only":True,"channel_testing_on_hold":True},
+               "owner_nine_step_plan_20261223":{"physical_channel_writes_enabled":False}}
+        data=json.dumps(state).encode()
+        client=Mock();client.blob.return_value=data
+        paths={"v2/tasks/state.json":(git_blob(data),"100644")}
+        with patch("v2.owner_physical_pr.load_base",return_value=("base","tree",paths,raw)), \
+             patch("v2.owner_physical_pr.build_proposal") as build:
+            with self.assertRaisesRegex(ValueError,"setup-first hold"):
+                publish(client,"fixture",checksum(raw),b"locked",[],"",Path("unused"))
+            build.assert_not_called()
+            client.put_blob.assert_not_called()
+            client.repo.assert_not_called()
 
     def test_publish_rejects_unexpected_tree_before_creating_branch_or_pr(self):
         raw = b"fixture base playlist"
@@ -309,6 +362,7 @@ class OwnerPhysicalPRTests(unittest.TestCase):
         }
         with (patch("v2.owner_physical_pr.load_base", return_value=("base", "tree", base_tree, raw)),
               patch("v2.owner_physical_pr.build_proposal", return_value=payloads),
+              patch("v2.owner_physical_pr.require_exact_owner_release"),
               patch("v2.owner_physical_pr.preflight_proposal")):
             with self.assertRaisesRegex(ValueError, "Created tree differs"):
                 publish(client, "fixture", checksum(raw), b"locked", [], "", Path("unused"))
@@ -323,6 +377,7 @@ class OwnerPhysicalPRTests(unittest.TestCase):
             with (self.subTest(check_only=only),
                   patch("v2.owner_physical_pr.load_base", return_value=("base", "tree", {}, raw)),
                   patch("v2.owner_physical_pr.build_proposal", return_value=payloads),
+                  patch("v2.owner_physical_pr.require_exact_owner_release"),
                   patch("v2.owner_physical_pr.preflight_proposal",
                         side_effect=ValueError("unchanged gate rejected") if failure else None) as preflight):
                 if failure:
@@ -392,6 +447,28 @@ class OwnerPhysicalPRTests(unittest.TestCase):
             self.assertFalse(out.exists())
 
 
+
+
+    def test_owner_proposal_interruption_preserves_no_partial_output(self):
+        from v2.secure_archive import atomic_write
+        raw=('#EXTM3U\n#EXTINF:-1 group-title="HABER (1)",One\nhttps://example.invalid/1\n'
+             '#EXTINF:-1 group-title="YABANCI ARŞİVİ (1)",Foreign\nhttps://example.invalid/2\n').encode()
+        evidence=[candidate("https://example.invalid/1")]
+        command='"HABER" kategorisinin 1. sırasındaki kanalın adını "New" olarak değiştir'
+        with tempfile.TemporaryDirectory() as tmp, patch("v2.owner_physical_pr.mandatory_category_blocks",return_value=set()), patch("v2.package_a_transaction.mandatory_category_blocks",return_value=set()):
+            out=Path(tmp)/"proposal"
+            calls=[]
+            def interrupt(path,data):
+                calls.append(path)
+                if len(calls)==2:
+                    raise OSError("fixture disk interruption")
+                atomic_write(path,data)
+            with patch("v2.production_payload_bundle.atomic_write",side_effect=interrupt):
+                with self.assertRaisesRegex(OSError,"fixture disk interruption"):
+                    build_proposal(raw,command,checksum(raw),b"fixture",evidence,{},"",out)
+            self.assertEqual(list(Path(tmp).iterdir()),[])
+            files=build_proposal(raw,command,checksum(raw),b"fixture",evidence,{},"",out)
+            self.assertEqual((out/PLAYLIST).read_bytes(),files[PLAYLIST])
 
 class CurrentSnapshotOwnerHoldTests(unittest.TestCase):
     """Actual checkout is read-only; no real channel evidence is fabricated."""

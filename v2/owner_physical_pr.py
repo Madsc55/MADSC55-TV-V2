@@ -91,7 +91,48 @@ def load_base(client, expected_sha):
         raise ValueError("Stale explicit owner command")
     return base,tree,paths,raw
 
-def build_proposal(raw,command,expected_sha,locked,observations,archives,secret,output):
+def verify_new_owner_address(client, paths, address, secret):
+    """Check exact MAIN sealed decisions, both archives and separate backup; no media requests."""
+    from v2.package8_repository_inputs import NAMES, DIRECTORY, MAX_ARCHIVE_BYTES
+    from v2.package3_common_engine import unique_checkpoint_keys
+    from v2.package7_manual_discovery import archive_inputs
+    from v2.package_b_readonly_acceptance import archive_coverage, verified_decision_blob
+    from v2.package_a_transaction import authenticated_blocks
+    from v2.discover import parse_exclusion_inventory
+    from v2.shared_url_identity import normalized_url,url_hashes
+    def read(name,limit):
+        if name not in paths or paths[name][1]!="100644":
+            raise ValueError("Missing or unsafe current OWNER exclusion input")
+        data=client.blob(paths[name][0])
+        if not isinstance(data,bytes) or not 0<len(data)<=limit or git_blob(data)!=paths[name][0]:
+            raise ValueError("Unverified current OWNER exclusion input")
+        return data
+    manifest=json.loads(read(str(DIRECTORY/"manifest.json"),4096),object_pairs_hook=unique_checkpoint_keys)
+    if (not isinstance(manifest,dict) or set(manifest)!={"schema","sha256"}
+            or type(manifest["schema"]) is not int or manifest["schema"]!=1
+            or not isinstance(manifest["sha256"],dict) or set(manifest["sha256"])!=set(NAMES)):
+        raise ValueError("Invalid sealed OWNER exclusion manifest")
+    env={"V2_ARCHIVE_PASSPHRASE":secret}
+    for name in NAMES:
+        data=read(str(DIRECTORY/(name+".enc")),MAX_ARCHIVE_BYTES)
+        pin=manifest["sha256"][name]
+        if checksum(data)!=pin:
+            raise ValueError("Sealed OWNER exclusion digest mismatch")
+        env[name+"_B64"]=base64.b64encode(data).decode("ascii")
+        env[name+"_SHA256"]=pin
+    deleted,dedup=archive_inputs(env)
+    archive_coverage(deleted,dedup,env)
+    _,decisions=verified_decision_blob(env)
+    blocked=authenticated_blocks(deleted,dedup,secret)|set(decisions)
+    backup=read("YEDEKLER_PLAYLISTESI.m3u8",64*1024*1024)
+    backup_urls={normalized_url(row["url"]) for row in parse_exclusion_inventory(backup.decode("utf-8-sig"))}
+    identity=normalized_url(address)
+    if identity is None or None in backup_urls or identity in backup_urls or url_hashes(address)&blocked:
+        raise ValueError("Archived, previously rejected or duplicate backup URL")
+    return {"sealed_exclusions_verified":True,"backup_inventory_verified":True}
+
+
+def build_proposal(raw,command,expected_sha,locked,observations,archives,secret,output,*,admission_reader=None):
     if checksum(raw)!=expected_sha:
         raise ValueError("Stale explicit owner command")
     spec=bind_category_swap(raw,parse_command(command,expected_sha))
@@ -105,6 +146,10 @@ def build_proposal(raw,command,expected_sha,locked,observations,archives,secret,
         from v2.stage1_metadata_refresh import public_asset
         if not public_asset(spec.get("tvg-logo")):
             raise ValueError("A public HTTPS logo is required for new channels")
+        if admission_reader is not None:
+            receipt=admission_reader(spec["url"])
+            if receipt!={"sealed_exclusions_verified":True,"backup_inventory_verified":True}:
+                raise ValueError("Current OWNER admission exclusions were not verified")
     if spec["action"] == "edit" and "tvg-id" in spec["changes"]:
         raise ValueError("Owner EPG/TVG-ID changes are out of scope")
     if spec["action"] in {"move", "archive"}:
@@ -145,17 +190,13 @@ def build_proposal(raw,command,expected_sha,locked,observations,archives,secret,
         if updated.get(n) is not None and updated[n]!=archives.get(n):
             payloads[path]=updated[n]
     verify_payloads(payloads,expected_sha)
-    output=Path(output)
-    if any(p.is_symlink() for p in (output,*output.parents)):
-        raise ValueError("Unsafe proposal directory")
-    output.mkdir(mode=0o700,parents=True,exist_ok=False)
-    for path,data in payloads.items():
-        target=output/path
-        target.parent.mkdir(parents=True,exist_ok=True)
-        from v2.secure_archive import atomic_write
-        atomic_write(target,data)
-        if target.read_bytes()!=data:
-            raise ValueError("Physical write verification failed")
+    from v2.production_payload_bundle import materialize_isolated_files, MAX_FILE
+    from v2.secure_archive import _read_regular_bounded
+    def readback(staged):
+        files={path:_read_regular_bounded(staged/path,MAX_FILE) for path in payloads}
+        verify_payloads(files,expected_sha)
+        return files
+    materialize_isolated_files(output,payloads,readback)
     return payloads
 
 def verify_payloads(payloads,expected_sha, *, measured_artifact=False):
@@ -427,8 +468,22 @@ def preflight_proposal(base, expected_sha, payloads, *, repo_root=ROOT, measured
         raise ValueError("Local preflight could not run; refresh the checkout of main. No PR was opened") from exc
 
 
+def require_exact_owner_release(client, paths):
+    from v2.package4_owner_metadata import require_owner_publication_release
+    from v2.package3_common_engine import unique_checkpoint_keys
+    name="v2/tasks/state.json"
+    if name not in paths or paths[name][1]!="100644":
+        raise ValueError("Missing current OWNER release ledger")
+    data=client.blob(paths[name][0])
+    if not isinstance(data,bytes) or git_blob(data)!=paths[name][0]:
+        raise ValueError("Invalid current OWNER release ledger")
+    require_owner_publication_release(json.loads(data,object_pairs_hook=unique_checkpoint_keys))
+
+
 def publish(client,command,expected_sha,locked,observations,secret,output, *, check_only=False, measured_artifact=None):
     base,tree,paths,raw=load_base(client,expected_sha)
+    if not check_only:
+        require_exact_owner_release(client,paths)
     if measured_artifact is not None:
         changed = read_measured_artifact(client, measured_artifact, command, expected_sha)
         payloads = complete_measured_artifact_payloads(client, paths, raw, changed, expected_sha)
@@ -436,7 +491,8 @@ def publish(client,command,expected_sha,locked,observations,secret,output, *, ch
         preflight_proposal(base, expected_sha, payloads, measured_artifact=True)
     else:
         archives={n:client.blob(paths[p][0]) for n,p in LEDGERS.items() if p in paths}
-        payloads=build_proposal(raw,command,expected_sha,locked,observations,archives,secret,output)
+        payloads=build_proposal(raw,command,expected_sha,locked,observations,archives,secret,output,
+            admission_reader=lambda address:verify_new_owner_address(client,paths,address,secret))
         if payloads is None:
             return dict(status="NO_CHANGE")
         preflight_proposal(base, expected_sha, payloads)

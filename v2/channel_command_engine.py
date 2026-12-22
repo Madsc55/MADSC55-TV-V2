@@ -447,6 +447,16 @@ def protected_batch_category(label):
 
 
 def allowed_batch_command(command):
+    if isinstance(command,dict) and command.get("action") in {"rename","logo"}:
+        # Metadata steps bind exact intermediate occurrence, not caller proof.
+        value="new_name" if command["action"]=="rename" else "new_logo"
+        return (set(command)=={"action","source","position","expected_name","expected_record_sha256",value}
+                and isinstance(command["source"],str) and key(command["source"]) in RENAME_ACTIVE_GROUPS
+                and type(command["position"]) is int and command["position"]>0
+                and isinstance(command["expected_name"],str) and bool(command["expected_name"].strip())
+                and isinstance(command["expected_record_sha256"],str)
+                and bool(re.fullmatch(r"[a-f0-9]{64}",command["expected_record_sha256"]))
+                and isinstance(command[value],str))
     if (not isinstance(command, dict) or not set(command) <= BATCH_FIELDS
             or not isinstance(command.get("action"), str)
             or command["action"] not in BATCH_OPERATIONS
@@ -472,7 +482,7 @@ def validate_batch_commands(commands):
     for index, command in enumerate(commands, 1):
         if not allowed_batch_command(command):
             raise BatchCommandError(f"Unsupported ordered OWNER preview command at step {index}; "
-                                    "only move, copy and reorder are supported")
+                                    "only move, copy, reorder and exact rename/logo are supported")
 
 
 def operate_batch(data, command, statuses=None):
@@ -500,10 +510,22 @@ def operate_batch(data, command, statuses=None):
     selected, steps = [], []
     for index, step in enumerate(command["commands"], 1):
         try:
-            updated, next_status, report = operate(working, {
-                **step, "request": command["request"],
-                "expected_sha256": checksum(working),
-            }, current_status)
+            exact = {**step, "request": command["request"], "expected_sha256": checksum(working)}
+            metadata = step["action"] in {"rename","logo"}
+            if metadata:
+                exact.update(owner_override=True,expected_git_blob_sha=hashlib.sha1(
+                    b"blob "+str(len(working)).encode("ascii")+b"\0"+working).hexdigest())
+            updated, next_status, report = operate(working, exact, current_status)
+            prior = Counter(set_label(record,"") for record in split_records(working)[1])
+            after = Counter(set_label(record,"") for record in split_records(updated)[1])
+            removed, added = prior-after, after-prior
+            if metadata:
+                if (sum(removed.values())!=sum(added.values()) or sum(removed.values())>1
+                        or Counter(record_url(r) for r in removed.elements())!=
+                           Counter(record_url(r) for r in added.elements())):
+                    raise BatchCommandError("Metadata step changed more than one exact stream occurrence")
+            elif removed:
+                raise BatchCommandError("Transfer step would lose existing record bytes")
         except (ValueError, TypeError, KeyError, IndexError, UnicodeError):
             raise BatchCommandError(f"OWNER batch step {index} rejected by existing command validation") from None
         if protected_rows(updated) != protected or next_status != current_status:
@@ -518,7 +540,8 @@ def operate_batch(data, command, statuses=None):
     originals = Counter(set_label(record, "") for record in before_rows)
     final = Counter(set_label(record, "") for record in after_rows)
     if (before_header != after_header or (b"\r" in working and b"\r" not in data)
-            or any(final[record] < n for record, n in originals.items())):
+            or (not any(step["action"] in {"rename","logo"} for step in command["commands"])
+                and any(final[record] < n for record, n in originals.items()))):
         raise BatchCommandError("OWNER batch would lose original records or change the header")
     return working, current_status, {
         "action": "batch", "selected": selected, "steps": steps,

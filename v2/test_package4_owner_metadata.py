@@ -255,3 +255,15 @@ class ExistingRepairScopeTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OwnerPublicationHoldTests(unittest.TestCase):
+    def test_submission_holds_and_explicit_release(self):
+        from v2.package4_owner_metadata import require_owner_publication_release
+        state={"owner_scope_20261222":{"setup_only":False,"channel_testing_on_hold":False},
+               "owner_nine_step_plan_20261223":{"physical_channel_writes_enabled":True}}
+        require_owner_publication_release(state)
+        for bad in ({},dict(state,owner_scope_20261222={"setup_only":True,"channel_testing_on_hold":False}),
+                    dict(state,owner_nine_step_plan_20261223={"physical_channel_writes_enabled":False})):
+            with self.assertRaisesRegex(ValueError,"setup-first hold"):
+                require_owner_publication_release(bad)
