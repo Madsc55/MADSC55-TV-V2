@@ -47,7 +47,7 @@ def compare(previous, current, threshold=0.5):
         now = after.get("distinct_stream_urls", after.get("entries"))
         if now is not None and (type(now) is not int or now < 0):
             raise ValueError("Invalid source count")
-        if status != "PARSED_NOT_PLAYBACK_VERIFIED":
+        if status not in ("PARSED_NOT_PLAYBACK_VERIFIED", "METADATA_PARSED"):
             findings.append({"source": source, "reason": "UNVERIFIED_SOURCE_STATUS", "previous": prior, "current": None})
             continue
         if now is None or now == 0:
