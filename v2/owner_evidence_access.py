@@ -168,13 +168,47 @@ def check_inputs(root, env, temp, *, fetch=fetch_manifest):
             "matched_digest_count": len(matched)}
 
 
+def personal_scope(root):
+    """Use the already authorized read-only personal status scope, never publication."""
+    state = read_json((root / "v2/tasks/state.json").read_bytes())
+    policy = state.get("package8_manual_review_20261222", {})
+    return (policy.get("authorized") is True
+            and policy.get("personal_playback_only") is True
+            and policy.get("publication_allowed") is False
+            and policy.get("public_repository_publication_allowed") is False
+            and policy.get("scheduler_enabled") is False)
+
+
+def check_personal_inputs(root, env, temp, *, fetch=fetch_manifest):
+    """Report sealed inputs without requiring unrelated publication evidence."""
+    from v2.package8_repository_inputs import repository_inputs
+    from v2.package7_manual_discovery import archive_inputs
+    from v2.package_b_readonly_acceptance import archive_coverage, verified_decision_blob
+    from v2.package_a_transaction import authenticated_blocks, mandatory_category_blocks
+    resolved = repository_inputs(root, env)
+    deleted, dedup = archive_inputs(resolved)
+    archive_coverage(deleted, dedup, resolved)
+    _, decisions = verified_decision_blob(resolved)
+    archived = authenticated_blocks(deleted, dedup, resolved["V2_ARCHIVE_PASSPHRASE"])
+    receipt = {"archive_blocked_count": len(archived), "decision_count": len(decisions),
+               "historical_hold_verified": False, "historical_count": 0}
+    try:
+        historical = mandatory_category_blocks(fetch(env, temp))
+        receipt.update(historical_hold_verified=True, historical_count=len(historical))
+    except Exception:
+        # A failed legacy receipt is not an empty hold index or a publication allowance.
+        pass
+    return receipt
+
+
 def mask_value(value):
     """Runner command, not report content; escape commands and multiline data."""
     escaped = value.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
     print("::add-mask::" + escaped, flush=True)
 
 
-def run_status(env, event, *, root, check=check_inputs, mask=mask_value, emit=print):
+def run_status(env, event, *, root, check=check_inputs, check_personal=check_personal_inputs,
+               mask=mask_value, emit=print):
     """No exception details, no raw helper stdout/stderr, no secret return values."""
     try:
         for name in (*SECRET_NAMES, "GH_TOKEN"):
@@ -182,22 +216,34 @@ def run_status(env, event, *, root, check=check_inputs, mask=mask_value, emit=pr
             if isinstance(value, str) and value:
                 mask(value)
         require_context(env, event)
-        if any(not isinstance(env.get(k), str) or not env[k] for k in (*SECRET_NAMES, "GH_TOKEN")):
-            raise ValueError("Missing required input")
         base = Path(env["RUNNER_TEMP"]).resolve(strict=True)
         root = Path(root).resolve(strict=True)
+        state = root / "v2/tasks/state.json"
+        personal = state.is_file() and personal_scope(root)
+        required = ("V2_ARCHIVE_PASSPHRASE", "GH_TOKEN") if personal else (*SECRET_NAMES, "GH_TOKEN")
+        if any(not isinstance(env.get(k), str) or not env[k] for k in required):
+            raise ValueError("Missing required input")
         if not base.is_dir() or base == root or root in base.parents or base in root.parents:
             raise ValueError("Invalid runner storage")
         with tempfile.TemporaryDirectory(prefix="owner-evidence-", dir=base) as folder:
             temp = Path(folder)
             with open(os.devnull, "w") as sink, redirect_stdout(sink), redirect_stderr(sink):
-                counts = check(root, env, temp)
-            keys = {"historical_count", "blocked_count", "rights_count",
+                counts = (check_personal if personal else check)(root, env, temp)
+            if personal:
+                keys = {"archive_blocked_count", "decision_count", "historical_count"}
+                if (set(counts) != keys | {"historical_hold_verified"}
+                        or any(type(counts[k]) is not int or counts[k] < 0 for k in keys)
+                        or type(counts["historical_hold_verified"]) is not bool
+                        or (not counts["historical_hold_verified"] and counts["historical_count"])):
+                    raise ValueError("Invalid personal count-only receipt")
+            else:
+                keys = {"historical_count", "blocked_count", "rights_count",
                     "identity_evidence_count", "matched_digest_count"}
-            if set(counts) != keys or any(type(v) is not int or v < 0 for v in counts.values()):
-                raise ValueError("Invalid count-only receipt")
-        emit(json.dumps({"status": "OWNER_EVIDENCE_ACCESS_READ", **counts,
-                         "publication_allowed": False}, sort_keys=True))
+                if set(counts) != keys or any(type(v) is not int or v < 0 for v in counts.values()):
+                    raise ValueError("Invalid count-only receipt")
+        status = "OWNER_PERSONAL_INPUTS_READ" if personal else "OWNER_EVIDENCE_ACCESS_READ"
+        emit(json.dumps({"status": status, **counts, "publication_allowed": False,
+                         **({"publication_evidence_verified": False} if personal else {})}, sort_keys=True))
         return 0
     except Exception:
         emit(REJECTED)

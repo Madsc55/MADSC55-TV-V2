@@ -152,6 +152,57 @@ class OwnerEvidenceAccessTests(unittest.TestCase):
                 check=lambda *_: {"secret": FAKE}, mask=masked.append, emit=output.append), 1)
             self.assertEqual(output, [ev.REJECTED])
 
+    def test_personal_status_uses_sealed_scope_without_publication_inputs(self):
+        with tempfile.TemporaryDirectory() as d:
+            parent = Path(d)
+            root, runner_temp = parent / "repo", parent / "runner"
+            (root / "v2/tasks").mkdir(parents=True)
+            runner_temp.mkdir()
+            state = root / "v2/tasks/state.json"
+            policy = {"authorized":True,"personal_playback_only":True,
+                      "publication_allowed":False,"public_repository_publication_allowed":False,
+                      "scheduler_enabled":False}
+            state.write_text(json.dumps({"package8_manual_review_20261222":policy}))
+            env = environment(runner_temp)
+            for key in ev.SECRET_NAMES:
+                if key != "V2_ARCHIVE_PASSPHRASE":
+                    env.pop(key)
+            output, legacy = [], Mock()
+            receipt = {"archive_blocked_count": 280, "decision_count": 152,
+                       "historical_count": 0, "historical_hold_verified": False}
+            self.assertEqual(ev.run_status(env,event(),root=root,check=legacy,
+                check_personal=lambda *_:receipt,mask=lambda _:None,emit=output.append),0)
+            legacy.assert_not_called()
+            self.assertEqual(json.loads(output[0]),dict(receipt,status="OWNER_PERSONAL_INPUTS_READ",
+                publication_allowed=False,publication_evidence_verified=False))
+            output.clear()
+            self.assertEqual(ev.run_status(env,event(),root=root,check=legacy,
+                check_personal=lambda *_:dict(receipt,historical_count=1),
+                mask=lambda _:None,emit=output.append),1)
+            self.assertEqual(output,[ev.REJECTED])
+            policy["publication_allowed"]=True
+            state.write_text(json.dumps({"package8_manual_review_20261222":policy}))
+            self.assertEqual(ev.run_status(env,event(),root=root,check=legacy,
+                mask=lambda _:None,emit=lambda _:None),1)
+            legacy.assert_not_called()
+
+    def test_personal_status_still_authenticates_archives_and_decisions(self):
+        with tempfile.TemporaryDirectory() as d:
+            temp = Path(d)
+            env = encrypted_inputs(temp)
+            with patch("v2.package8_repository_inputs.repository_inputs",return_value=env), \
+                 patch("v2.package_b_readonly_acceptance.archive_coverage") as coverage, \
+                 patch("v2.package_b_readonly_acceptance.verified_decision_blob",return_value=(b"cipher",{"a":{} })), \
+                 patch("v2.package_a_transaction.mandatory_category_blocks",return_value={"b"*64}):
+                receipt=ev.check_personal_inputs(ROOT,env,temp,fetch=lambda *_:b"manifest")
+            coverage.assert_called_once()
+            self.assertEqual(receipt,{"archive_blocked_count":0,"decision_count":1,
+                "historical_count":1,"historical_hold_verified":True})
+            with patch("v2.package8_repository_inputs.repository_inputs",return_value=env), \
+                 patch("v2.package_b_readonly_acceptance.archive_coverage",side_effect=ValueError("invalid")):
+                with self.assertRaises(ValueError):
+                    ev.check_personal_inputs(ROOT,env,temp,fetch=lambda *_:b"manifest")
+
     def test_mask_command_escapes_newlines_and_percent(self):
         with patch("builtins.print") as out:
             ev.mask_value("fixture%\r\nline")

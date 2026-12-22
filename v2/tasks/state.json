@@ -17,14 +17,41 @@
   },
   "setup_main_checkpoint": {
     "date": "2026-12-22",
-    "main": "d54562daab9a8e2fde15bcf1f2b668280f78f242",
+    "main": "0199da768a35fb4672165d4e0b5f5792de2541c3",
     "successful_push_runs": {
-      "Package A source setup receipts": 51139107546,
-      "V2 Main Production Security Gate": 51139107564,
-      "Offline CI": 51139107586
+      "Offline CI": 51152880890,
+      "V2 Main Production Security Gate": 51152880999,
+      "Package A source setup receipts": 51152881173
     },
-    "reviewed_through": "d54562daab9a8e2fde15bcf1f2b668280f78f242",
+    "reviewed_through": "0199da768a35fb4672165d4e0b5f5792de2541c3",
     "merged_prs": {
+      "1531": {
+        "head": "ee09dbba2d2fc62f640a2473c10620ccbb771caf",
+        "merge": "b511dd65686d6e11e8b952050eae7c0e5ed366d9",
+        "successful_pr_runs": {
+          "Offline CI": 51145264403,
+          "V2 Main Production Security Gate": 51145264485,
+          "Package A source setup receipts": 51145264557
+        }
+      },
+      "1532": {
+        "head": "98ee8d2695cbd72c54bc347b064c756efa811a74",
+        "merge": "7c49336eef7c24c0a999585f156c7dcde65960b6",
+        "successful_pr_runs": {
+          "Offline CI": 51148558227,
+          "V2 Main Production Security Gate": 51148558163,
+          "Package A source setup receipts": 51148558196
+        }
+      },
+      "1533": {
+        "head": "a73dc61b6869d74f8878a3037404433939ab0f20",
+        "merge": "0199da768a35fb4672165d4e0b5f5792de2541c3",
+        "successful_pr_runs": {
+          "Offline CI": 51151810427,
+          "V2 Main Production Security Gate": 51151810698,
+          "Package A source setup receipts": 51151810500
+        }
+      },
       "1501": {
         "head": "43a998a5b446ed4e060a62a9515a2ccc18328839",
         "merge": "80e77227344526aadaf068d8cd5252dc8464e395",
@@ -306,7 +333,7 @@
     "manifest_git_blob": "d851431208a2d64a544efdf11fa50e033a07c03f",
     "protected_blob_comparison": {
       "base": "38f927722097a93a6f6de964c8ef44ed9065ba2f",
-      "head": "d54562daab9a8e2fde15bcf1f2b668280f78f242",
+      "head": "0199da768a35fb4672165d4e0b5f5792de2541c3",
       "unchanged": 24
     },
     "owner_1428": "production_readback_pending",
@@ -315,6 +342,21 @@
     "final_905": "open",
     "production_accepted": false,
     "previous_successful_push_runs": {
+      "b511dd65686d6e11e8b952050eae7c0e5ed366d9": {
+        "Offline CI": 51146252307,
+        "V2 Main Production Security Gate": 51146252333,
+        "Package A source setup receipts": 51146252521
+      },
+      "7c49336eef7c24c0a999585f156c7dcde65960b6": {
+        "Offline CI": 51150036150,
+        "V2 Main Production Security Gate": 51150036206,
+        "Package A source setup receipts": 51150036221
+      },
+      "0199da768a35fb4672165d4e0b5f5792de2541c3": {
+        "Offline CI": 51152880890,
+        "V2 Main Production Security Gate": 51152880999,
+        "Package A source setup receipts": 51152881173
+      },
       "80e77227344526aadaf068d8cd5252dc8464e395": {
         "Offline CI": 50870978244,
         "V2 Main Production Security Gate": 50870978381,
@@ -476,6 +518,21 @@
       "key_based_decryption_verified": false,
       "source_run": 51116990968,
       "source_artifact": 17573085609
+    },
+    "post_1532_1533_evidence": {
+      "scope": "AUTHENTICATED_ISOLATED_RESTORE_AND_PERSONAL_CODE_ONLY",
+      "package_c_artifact": 17586971772,
+      "package_c_run": 51150036221,
+      "deleted_broken_archive_isolated_restore": true,
+      "dedup_archive_isolated_restore": true,
+      "current_decision_index_count": 152,
+      "isolated_decision_restore": true,
+      "external_key_based_drive_restore": false,
+      "private_vault_verified": false,
+      "physical_ibo_verified": false,
+      "new_channel_search_performed": false,
+      "new_playlist_entries": 0,
+      "production_accepted": false
     },
     "owner_1428_offline_evidence": {
       "scope": "OFFLINE_FIXTURE_AND_HISTORICAL_PREVIEW_ONLY",
