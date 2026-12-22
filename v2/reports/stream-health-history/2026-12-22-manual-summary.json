@@ -1,0 +1,84 @@
+{
+  "date": "2026-12-22",
+  "kind": "MANUAL_AGGREGATE_ONLY",
+  "scope": "376 active and favorite records plus 139 quarantined records. YEDEKLER outside this review.",
+  "inventory_main": "873ac7cd11efe91eed16794ac5b9d29ab54bd472",
+  "playlist_sha256": "016c779c8ccb47831d3765f0abfae6b2bc4589c7533af626b95259b277aad54b",
+  "source": "Prior OWNER chat scan summary dated 2026-12-22. Individual observations and signed daily receipt unavailable. Excluded positions independently checked against the pinned playlist parts.",
+  "targeted": 515,
+  "scanned": 506,
+  "reported_results": {
+    "OK": 241,
+    "UNCERTAIN": 173,
+    "ONE_DAY_ROOT_FAILURE": 92
+  },
+  "excluded": [
+    {
+      "position": 2070,
+      "quarantine_position": 23,
+      "reason": "UNSUPPORTED_URL_FRAGMENT"
+    },
+    {
+      "position": 2075,
+      "quarantine_position": 28,
+      "reason": "UNSUPPORTED_URL_FRAGMENT"
+    },
+    {
+      "position": 2095,
+      "quarantine_position": 48,
+      "reason": "UNSUPPORTED_URL_FRAGMENT"
+    },
+    {
+      "position": 2096,
+      "quarantine_position": 49,
+      "reason": "UNSUPPORTED_URL_FRAGMENT"
+    },
+    {
+      "position": 2106,
+      "quarantine_position": 59,
+      "reason": "UNSUPPORTED_URL_FRAGMENT"
+    },
+    {
+      "position": 2145,
+      "quarantine_position": 98,
+      "reason": "UNSUPPORTED_URL_FRAGMENT"
+    },
+    {
+      "position": 2146,
+      "quarantine_position": 99,
+      "reason": "UNSUPPORTED_URL_FRAGMENT"
+    },
+    {
+      "position": 2158,
+      "quarantine_position": 111,
+      "reason": "UNSUPPORTED_URL_FRAGMENT"
+    },
+    {
+      "position": 2159,
+      "quarantine_position": 112,
+      "reason": "UNSUPPORTED_URL_FRAGMENT"
+    }
+  ],
+  "per_record_results": null,
+  "durable_day": false,
+  "eligible_for_streaks": false,
+  "permanent_failure_inferred": false,
+  "channels_added": 0,
+  "channels_moved": 0,
+  "reported_missing_inputs": [
+    "DELETED_BROKEN_ARCHIVE_B64",
+    "DELETED_BROKEN_ARCHIVE_SHA256",
+    "DEDUP_ARCHIVE_B64",
+    "DEDUP_ARCHIVE_SHA256",
+    "V2_COMMON_DECISIONS_B64",
+    "V2_COMMON_DECISIONS_SHA256"
+  ],
+  "repository_input_directory": "v2/config/package8-production-inputs",
+  "expected_files": [
+    "manifest.json",
+    "DELETED_BROKEN_ARCHIVE.enc",
+    "DEDUP_ARCHIVE.enc",
+    "V2_COMMON_DECISIONS.enc"
+  ],
+  "decision_memory_restored": false
+}

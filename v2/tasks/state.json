@@ -1,13 +1,13 @@
 {
   "setup_main_checkpoint": {
     "date": "2026-12-22",
-    "main": "ee6b12f71f8700fe798826aaaf79fea6a6729bf1",
+    "main": "873ac7cd11efe91eed16794ac5b9d29ab54bd472",
     "successful_push_runs": {
-      "Offline CI": 51080316499,
-      "V2 Main Production Security Gate": 51080316301,
-      "Package A source setup receipts": 51080316244
+      "Offline CI": 51084458320,
+      "V2 Main Production Security Gate": 51084458284,
+      "Package A source setup receipts": 51084458656
     },
-    "reviewed_through": "ee6b12f71f8700fe798826aaaf79fea6a6729bf1",
+    "reviewed_through": "873ac7cd11efe91eed16794ac5b9d29ab54bd472",
     "merged_prs": {
       "1501": {
         "head": "43a998a5b446ed4e060a62a9515a2ccc18328839",
@@ -215,6 +215,15 @@
           "V2 Main Production Security Gate": 51078627631,
           "Package A source setup receipts": 51078627770
         }
+      },
+      "1524": {
+        "head": "79708bfebf7b0665d24a455014e7f3cfc0bfb8bf",
+        "merge": "873ac7cd11efe91eed16794ac5b9d29ab54bd472",
+        "successful_pr_runs": {
+          "Offline CI": 51082494620,
+          "V2 Main Production Security Gate": 51082494651,
+          "Package A source setup receipts": 51082494527
+        }
       }
     },
     "closed_without_merge": 1497,
@@ -227,7 +236,7 @@
     "manifest_git_blob": "d851431208a2d64a544efdf11fa50e033a07c03f",
     "protected_blob_comparison": {
       "base": "38f927722097a93a6f6de964c8ef44ed9065ba2f",
-      "head": "ee6b12f71f8700fe798826aaaf79fea6a6729bf1",
+      "head": "873ac7cd11efe91eed16794ac5b9d29ab54bd472",
       "unchanged": 24
     },
     "owner_1428": "production_readback_pending",
@@ -376,6 +385,23 @@
       "physical_main_readback_verified": false,
       "ibo_device_verified": false
     }
+  },
+  "health_manual_summary_20261222": {
+    "summary": "v2/reports/stream-health-history/2026-12-22-manual-summary.json",
+    "inventory_main": "873ac7cd11efe91eed16794ac5b9d29ab54bd472",
+    "reported_results": {
+      "OK": 241,
+      "UNCERTAIN": 173,
+      "ONE_DAY_ROOT_FAILURE": 92
+    },
+    "scanned": 506,
+    "excluded": 9,
+    "per_record_evidence_available": false,
+    "durable_day": false,
+    "eligible_for_streaks": false,
+    "missing_six_fallback": "OWNER_GATED_METADATA_COUNTS_ONLY",
+    "production_accepted": false,
+    "playlist_modified": false
   },
   "metadata_cleanup_current_review_20261222": {
     "date": "2026-12-22",

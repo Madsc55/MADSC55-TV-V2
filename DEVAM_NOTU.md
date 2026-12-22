@@ -1,3 +1,11 @@
+## 22 Aralık 2026 — Tek günlük sağlık özeti ve güvenli katalog ön incelemesi
+
+#1524 MAIN `873ac7cd11efe91eed16794ac5b9d29ab54bd472` · [Offline CI](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51084458320) · [Production Security Gate](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51084458284) · [Package A](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51084458656)
+
+- [Önceki taramanın özeti](v2/reports/stream-health-history/2026-12-22-manual-summary.json) 515 hedeften 506'sını kapsıyor. 241 çalışan, 173 belirsiz ve 92 tek günlük kök hata bildirildi. ÇALIŞMAYANLAR içindeki 9 kaydın URL seçicisi nedeniyle kapsam dışı kaldığı MAIN parçalarından kontrol edildi. Kanal bazlı ölçümler ve imzalı günlük kayıt bulunmadığından üç günlük arıza sayacına eklenmedi. Ekleme ve taşıma yok.
+- Eksik altı giriş, `DELETED_BROKEN_ARCHIVE`, `DEDUP_ARCHIVE` ve `V2_COMMON_DECISIONS` için birer `_B64` ve `_SHA256` değeridir. Depo seçeneği `v2/config/package8-production-inputs/` altında aynı adları taşıyan üç `.enc` dosyası ve `manifest.json` gerektirir. Eski 28.844 kararın makbuzu güncel karar belgesi yerine kullanılamaz.
+- Paket 8'de altı giriş de yoksa ayrı OWNER yetkisiyle yalnızca ilk katalog ön incelemesi yapılabilir. Doğrulanan 257 ve 23 kayıtlık anlık kopyalar, tarihsel engeller, ana liste ve YEDEKLER kullanılır. Yalnızca geçici sayı raporlanır. Eksik karar hafızasıyla medya incelemesi, devam belirteci ve yayınlama kapalıdır. Kısmi veya bozuk girdi işlemi durdurur. Canlı keşif başlatılmadı.
+
 ## 22 Aralık 2026 — Mevcut playlist temizlik adaylarının güncel denetimi
 
 MAIN `ee6b12f71f8700fe798826aaaf79fea6a6729bf1` · [Offline CI](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51080316499) · [V2 Main Production Security Gate](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51080316301) · [Package A source setup receipts](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51080316244)
