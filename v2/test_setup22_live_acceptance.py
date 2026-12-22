@@ -232,3 +232,26 @@ class Setup22Tests(unittest.TestCase):
             "status":"HTTPS_RESPONSE","http_status":403,"http_success":False}) as check:
             self.assertFalse(service_head(url)["http_success"])
             check.assert_called_once()
+
+
+class CurrentRestoreScopeTests(unittest.TestCase):
+    def test_setup_readback_reuses_current_inputs_and_never_uses_cancelled_s3(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from v2.setup22_live_acceptance import current_restore_rows
+        receipts={"item46":{"isolated_restore":True,"external_storage_verified":False},
+                  "item47":{"status":"MISSING_OR_UNVERIFIED_EVIDENCE"}}
+        with TemporaryDirectory() as work, \
+             patch("v2.package_c_isolated_acceptance.archive_restore_receipts",return_value=receipts) as current, \
+             patch("v2.package_c_isolated_acceptance.restore_vault",return_value={"isolated_restore_verified":True,"external_storage_verified":False}), \
+             patch("v2.setup22_live_acceptance.create_s3_client") as s3:
+            rows=current_restore_rows(Path(work),Path(work),{"AWS_ACCESS_KEY_ID":"fixture"})
+            current.assert_called_once()
+            s3.assert_not_called()
+        self.assertEqual(rows[46]["status"],"PARTIAL")
+        self.assertEqual(rows[47]["status"],"BLOCKED")
+        self.assertEqual(rows[48]["status"],"PARTIAL")
+        self.assertEqual(rows[49]["status"],"CANCELLED")
+        self.assertFalse(rows[49]["s3_access_performed"])
+        self.assertFalse(rows[46]["external_storage_verified"])

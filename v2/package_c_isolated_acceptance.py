@@ -149,6 +149,38 @@ def attempt(fn):
     except Exception:
         return {"status":"MISSING_OR_UNVERIFIED_EVIDENCE"}
 
+def archive_restore_receipts(root, tmp, env):
+    """Reuse the production input resolver for actual sealed archive restore evidence."""
+    from v2.package8_repository_inputs import NAMES, repository_inputs
+    from v2.package_b_readonly_acceptance import archive_coverage
+    failure = {"status": "MISSING_OR_UNVERIFIED_EVIDENCE"}
+    try:
+        # Partial/mismatched repository and secret inputs are never substituted.
+        inputs = repository_inputs(root, env)
+        if not all(inputs.get(name + suffix) for name in NAMES for suffix in ("_B64", "_SHA256")):
+            raise ValueError("Missing authenticated archives")
+        deleted, dedup = (decode_archive(inputs[name + "_B64"]) for name in NAMES[:2])
+        coverage = archive_coverage(deleted, dedup, inputs)
+        if not coverage.get("all_record_hashes_covered"):
+            raise ValueError("Incomplete encrypted archive coverage")
+    except Exception:
+        return {key: dict(failure) for key in ("item46", "item47", "items50_51")}
+    source = ("GITHUB_SECRETS" if all(env.get(name + suffix) for name in NAMES
+                                      for suffix in ("_B64", "_SHA256"))
+              else "PINNED_REPOSITORY_CIPHERTEXT")
+    report = {}
+    for item, kind in ((46, "DELETED_BROKEN_ARCHIVE"), (47, "DEDUP_ARCHIVE")):
+        result = attempt(lambda: secret_archive_evidence(tmp, kind, inputs))
+        if result.get("isolated_restore") is True:
+            result["archive_source"] = source
+        report["item"+str(item)] = result
+    decisions = attempt(lambda: restore_decisions(inputs, tmp))
+    if decisions.get("isolated_restore_verified") is True:
+        decisions["archive_source"] = source
+    report["items50_51"] = decisions
+    return report
+
+
 def main():
     if os.environ.get("GITHUB_EVENT_NAME")!="push" or os.environ.get("GITHUB_REF")!="refs/heads/main":
         raise SystemExit("Trusted main push required")
@@ -158,10 +190,8 @@ def main():
     report={"playlist_modified":False,"publication_authorized":False,"channel_discovery":False,"item38":{"status":"PINNED_OFFLINE_MATRIX_CI_SEPARATE","positive_real_owner_acceptance":False}}
     with tempfile.TemporaryDirectory(prefix="package-c-") as directory:
         tmp=Path(directory)
-        for item,kind in ((46,"DELETED_BROKEN_ARCHIVE"),(47,"DEDUP_ARCHIVE")):
-            report["item"+str(item)]=attempt(lambda:secret_archive_evidence(tmp,kind,os.environ))
+        report.update(archive_restore_receipts(ROOT,tmp,os.environ))
         report["item48"]=attempt(lambda:restore_vault(os.environ,tmp))
-        report["items50_51"]=attempt(lambda:restore_decisions(os.environ,tmp))
     entries=list(approved_entries((ROOT/"v2/approved_logo_sources.json").read_bytes()).values())
     # Deduplicate approved identical images to avoid repeated upstream traffic.
     assets={(r["logo_url"],r["logo_sha256"]):r for r in entries}
