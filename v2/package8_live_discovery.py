@@ -7,12 +7,12 @@ import time
 from pathlib import Path
 from v2.package7_manual_discovery import archive_inputs, decode_archive
 from v2.package_b_readonly_acceptance import verified_decision_blob, archive_coverage
-from v2.package7_production_proposal import historical_blocks
-from v2.package8_workflow import configured_rights
+from v2.package7_production_proposal import historical_blocks, personal_candidate_receipt
+from v2.package8_workflow import configured_rights, write_personal_candidate_stage
 from v2.package8_repository_inputs import repository_inputs
 from v2.package3_common_engine import run_catalogues, configured_adapters, independent_source_review, load_independent_source_evidence
 from v2.owner_metadata_filter import target_channel, excluded_metadata, eligible_catalogue_channel
-from v2.stage1_metadata_refresh import fetch, directory_index, directory_match
+from v2.stage1_metadata_refresh import fetch, directory_index, directory_match, confirm, image_decode
 from v2.stage2_unified_runner import catalogue_identity, publisher_identity
 from v2.package8_media_quality import review_stream
 from v2.secure_archive import atomic_write
@@ -248,7 +248,8 @@ def run_personal_review(root, temp, env, report, deleted, dedup, decisions, bloc
     sources = active_sources(root)
     report.update(stage="PERSONAL_CATALOGUES", publication_authorized=False,
                   distribution_rights_verified=False, media_review_scope="PERSONAL_OBSERVATION_ONLY",
-                  personal_playback_observed=0, personal_playback_attempted=0, authorized_candidates=0)
+                  personal_playback_observed=0, personal_playback_attempted=0, authorized_candidates=0,
+                  personal_candidates_staged=0)
     result = run_catalogues(sources, configured_adapters(sources), raw, deleted=deleted, dedup=dedup,
                            secret=secret, checkpoint=temp/"common-discovery.enc", decisions=decisions, backup_raw=backup)
     counts = source_acceptance_summary(sources, result["source_audit"])
@@ -257,7 +258,7 @@ def run_personal_review(root, temp, env, report, deleted, dedup, decisions, bloc
         raise ValueError("Incomplete catalogue snapshot")
     report["metadata_candidates"] = len(result["candidates"])
     index = directory_index(*(json.loads(fetch("https://iptv-org.github.io/api/"+n+".json",25_000_000))
-                              for n in ("channels","streams")),[])
+                              for n in ("channels","streams","logos")))
     reasons = {}
     eligible = personal_metadata_candidates(result["candidates"], index, blocked,
                                             page_receipts=personal_page_receipts(root), reasons=reasons)
@@ -270,6 +271,7 @@ def run_personal_review(root, temp, env, report, deleted, dedup, decisions, bloc
     batch, continuation = review_batch(eligible,binding,offset_text=env.get("V2_PACKAGE8_BATCH_OFFSET",""),
                                        expected_digest=env.get("V2_PACKAGE8_POOL_SHA256",""))
     report["batch"] = continuation
+    staged=[]
     for candidate in batch:
         url = candidate["url"]
         channel = eligible_catalogue_channel(index,url)
@@ -296,8 +298,23 @@ def run_personal_review(root, temp, env, report, deleted, dedup, decisions, bloc
         try:
             observed = personal_playback_review(row,cat,exe,model,set(),blocked,publisher_proof=proof)
             report["personal_playback_observed"] += int(observed["personal_playback_observed"])
+            if observed["personal_playback_observed"]:
+                match=directory_match(dict(url=url,tvg_id=""),index)
+                if match:
+                    logo=confirm(dict(url=url,tvg_id="",logo="",position=0,record_sha256=row["url_sha256"]),
+                                 match,{},decode_logo=image_decode)
+                    try:
+                        personal_candidate_receipt(raw,backup,[(row,observed,proof,logo)],blocked)
+                    except (ValueError,TypeError):
+                        report["personal_logo_or_identity_rejected"]=report.get("personal_logo_or_identity_rejected",0)+1
+                    else:
+                        staged.append((row,observed,proof,logo))
         except Exception:
             report["personal_review_failures"] = report.get("personal_review_failures",0) + 1
+    if staged:
+        receipt=personal_candidate_receipt(raw,backup,staged,blocked)
+        write_personal_candidate_stage(temp/"package8-personal-stage.enc",receipt,secret)
+        report["personal_candidates_staged"]=len(receipt["candidates"])
     report["stage"] = "PERSONAL_OBSERVATION_COMPLETE"
     report["batch"]["processed"] = True
 

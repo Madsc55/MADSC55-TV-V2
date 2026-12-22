@@ -28,3 +28,39 @@ class RepairBatchTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     self.run_batch(req,folder)
                 self.assertFalse(list(Path(folder).iterdir()))
+
+
+    def test_owner_url_isolated_signed_command_and_backup_guard(self):
+        from v2.channel_command_engine import bind_git_blob_revision
+        import hashlib
+        record=b'#EXTINF:-1 tvg-id="id" tvg-country="TR" group-title="HABER",TEST TV\nhttps://example.invalid/a\n'
+        raw=b"#EXTM3U\n"+record
+        backup=b'#EXTM3U\n#EXTINF:-1 group-title="YEDEKLER",OTHER\nhttps://example.invalid/other\n'
+        new="https://example.invalid/new.m3u8"
+        command=bind_git_blob_revision(raw,dict(action="url",source="HABER",position=1,expected_name="TEST TV",
+            expected_record_sha256=checksum(record),expected_git_blob_sha=hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest(),
+            expected_sha256=checksum(raw),owner_override=True,request="OWNER_DIRECT_COMMAND: exact repair fixture",new_url=new))
+        d=checksum(new.encode())
+        ev=dict(playlist_sha256=checksum(raw),record_sha256=checksum(record),origin="TR",url_sha256=d,
+                observed_name="TEST TV",publisher_channel_id="id",observed_stream_channel_id="id",
+                independent_publisher_verified=True,decoded_video=True,decoded_audio=True,multiprogram=False,
+                encryption_status="CLEAR",encryption_evidence_verified=True,encryption_url_sha256=d,
+                old_sample_status="NOT_WORKING_IN_SAMPLES")
+        req=dict(playlist_sha256=checksum(raw),operations=[dict(operation="owner_url",position=1,
+                 record_sha256=checksum(record),command=command,evidence=ev)])
+        def run(folder, inventory, blocked=set(), auth=lambda x:True):
+            return execute(raw,self.state,self.env,req,blocked=blocked,authenticate=auth,
+                logo_registry=b'{"version":1,"records":{}}',read_logo=lambda *a:None,staging=folder,
+                backup_raw=inventory,probe=lambda *a,**k:dict(classification="WORKING",multiprogram=False))
+        with tempfile.TemporaryDirectory() as folder:
+            result=run(folder,backup)
+            self.assertEqual((Path(folder)/"candidate.m3u").read_bytes(),raw.replace(b"https://example.invalid/a",new.encode()))
+            self.assertFalse(result["publication_authorized"])
+        for inventory,blocked,auth in [(None,set(),lambda x:True),
+                                      (backup.replace(b"https://example.invalid/other",new.encode()),set(),lambda x:True),
+                                      (backup,{d},lambda x:True),
+                                      (backup,set(),lambda x: x is req)]:
+            with tempfile.TemporaryDirectory() as folder:
+                with self.assertRaises(ValueError):
+                    run(folder,inventory,blocked,auth)
+                self.assertFalse(list(Path(folder).iterdir()))

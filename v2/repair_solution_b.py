@@ -6,7 +6,7 @@ from pathlib import Path
 from collections import Counter
 from v2.active_target_tv_audit import ACTIVE,BACKUP,require_manual
 from v2.playlist_parts_manager import ROOT,checksum,split_records,category
-from v2.channel_command_engine import key,record_url
+from v2.channel_command_engine import key,record_url,_validate_url_occurrence
 from v2.discover import entries,excluded_claim
 from v2.owner_metadata_filter import excluded_record
 from v2.mpts_program_evidence import record_program
@@ -23,7 +23,7 @@ def eligible(record):
         return None
     return rows[0]
 
-def execute(raw,state,env,request,*,blocked,authenticate,logo_registry,read_logo,staging,probe=None):
+def execute(raw,state,env,request,*,blocked,authenticate,logo_registry,read_logo,staging,probe=None,backup_raw=None):
     require_manual(env,state)
     plan=state["owner_system_first_plan_20261208"]
     if (env.get("GITHUB_EVENT_NAME"),env.get("GITHUB_REF")) not in {("workflow_dispatch","refs/heads/main"),("push","refs/heads/owner/active-audit-request")} or plan.get("repair_publication_enabled") is not False or plan.get("existing_turkish_repair_enabled") is not True:
@@ -40,6 +40,7 @@ def execute(raw,state,env,request,*,blocked,authenticate,logo_registry,read_logo
     counts=Counter(urls)
     registry=approved_entries(logo_registry)
     changes={}
+    replacement_identities=set()
     for op in operations:
         pos=op["position"]
         if type(pos) is not int or not 1<=pos<=len(records) or pos in changes:
@@ -85,6 +86,38 @@ def execute(raw,state,env,request,*,blocked,authenticate,logo_registry,read_logo
             j=indices[0]
             lines[j]=new.encode()+lines[j][len(old):]
             changes[pos]=b"".join(lines)
+        elif kind=="owner_url":
+            # A signed exact OWNER command, not the public chat payload, supplies
+            # this operation. Retain all original identity and review protections.
+            command=op.get("command")
+            if not isinstance(command,dict) or command.get("expected_sha256")!=checksum(raw) or command.get("action")!="url":
+                raise ValueError("Exact revision-bound URL command required")
+            selected, original=_validate_url_occurrence(raw,command)
+            if selected!=i or original!=rec or counts[urls[i]]!=1 or ev.get("old_sample_status") not in {"NOT_WORKING_IN_SAMPLES","INTERMITTENT"}:
+                raise ValueError("Protected or healthy original")
+            if backup_raw is None:
+                raise ValueError("Verified independent backup inventory required")
+            backup_urls={normalized_url(record_url(r)) for r in split_records(backup_raw)[1]}
+            new=command["new_url"]
+            identity=normalized_url(new)
+            if None in backup_urls or identity==urls[i] or identity in backup_urls or identity in replacement_identities:
+                raise ValueError("Duplicate or invalid replacement")
+            verify_replacement(row["name"],row["tvg_id"],new,ev,blocked=blocked,trusted_receipt=authenticate)
+            if probe is None:
+                from v2.repair_live_review import review_existing
+                probe=review_existing
+            observed=probe(new,blocked,evidence=ev,authenticate=authenticate)
+            if observed["classification"]!="WORKING" or observed.get("multiprogram") is not False:
+                raise ValueError("Fresh alternative AV evidence required")
+            lines=rec.splitlines(keepends=True)
+            original_url=record_url(rec).encode()
+            matches=[j for j,line in enumerate(lines) if line.rstrip(b"\r\n")==original_url]
+            if len(matches)!=1:
+                raise ValueError("Ambiguous URL line")
+            j=matches[0]
+            lines[j]=new.encode()+lines[j][len(original_url):]
+            changes[pos]=b"".join(lines)
+            replacement_identities.add(identity)
         elif kind=="logo":
             if counts[urls[i]]!=1 or ev.get("identity_verified") is not True:
                 raise ValueError("Protected logo record")

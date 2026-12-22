@@ -42,6 +42,9 @@ def validate_operations(bundle,audit):
         elif kind=="replace":
             if row["sample_status"] not in {"NOT_WORKING_IN_SAMPLES","INTERMITTENT"} or not any(m["active_position"]==op["position"] and op["backup_position"] in m["backup_positions"] for m in doc["working_backup_matches"]):
                 raise ValueError("Unlisted replacement")
+        elif kind=="owner_url":
+            if row["sample_status"] not in {"NOT_WORKING_IN_SAMPLES","INTERMITTENT"}:
+                raise ValueError("Unlisted OWNER repair occurrence")
         elif kind=="logo":
             if row["checks"]["logo"]!="MISSING_LOGO_REVIEW":
                 raise ValueError("Logo not missing")

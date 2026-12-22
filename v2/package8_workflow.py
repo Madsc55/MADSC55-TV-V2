@@ -25,6 +25,17 @@ from v2.yedekler_quality_review import get_quality_decoder
 PLAYLIST = "MADSC55_TV_IBO_CALISANLAR_TEST.m3u8"
 BACKUP = key("YEDEKLER")
 
+def write_personal_candidate_stage(path, receipt, secret):
+    """Persist only encrypted private preparation; never write a playlist or PR."""
+    if (receipt.get("mode")!="PERSONAL_ONLY" or receipt.get("publication_allowed") is not False
+            or receipt.get("distribution_rights_verified") is not False or not receipt.get("candidates")):
+        raise ValueError("Invalid personal candidate receipt")
+    path=Path(path).resolve()
+    if path.name!="package8-personal-stage.enc" or path.parent==ROOT or ROOT in path.parents:
+        raise ValueError("External private runner path required")
+    atomic_write(path,encrypt(json.dumps(receipt,sort_keys=True,ensure_ascii=False).encode(),secret))
+
+
 def configured_rights(env):
     policy = json.loads((Path(__file__).resolve().parent / "config/package8_discovery_rights.json").read_text())
     expected = {"schema": 1, "rights_registry_env": "OWNER_APPROVED_DISCOVERY_RIGHTS_JSON",

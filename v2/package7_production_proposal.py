@@ -88,6 +88,49 @@ def append_verified(raw, rows, blocked):
     receipt=dict(operation="add",request="OWNER_DIRECT_COMMAND: reviewed Package 7 append",base_sha256=checksum(raw),result_sha256=checksum(result),channels=[record_name(r) for r in additions])
     return result,receipt,parts,manifest
 
+def personal_candidate_receipt(raw, backup_raw, rows, blocked):
+    """Private, non-publishable selection; never substitute for append_verified."""
+    from urllib.parse import urlsplit
+    if blocked is None:
+        raise ValueError("Authenticated exclusions required")
+    known={normalized_url(record_url(r)) for blob in (raw,backup_raw) for r in split_records(blob)[1]}
+    if None in known:
+        raise ValueError("Incomplete URL inventory")
+    selected=[]
+    for row, observation, publisher, logo_proof in rows:
+        url=row["url"]
+        identity=normalized_url(url)
+        parsed=urlsplit(url)
+        logo=logo_proof.get("evidence",{}).get("logo",{})
+        expected={"personal_playback_observed":True,"publication_authorized":False,
+                  "distribution_rights_verified":False,"archive_eligible":False,"playlist_modified":False}
+        if (observation!=expected or row.get("distribution_rights_verified") is not False
+                or not target_channel(row) or excluded_metadata(row)
+                or identity is None or identity in known or url_hashes(url)&blocked
+                or parsed.scheme!="https" or not parsed.path.lower().endswith(".m3u8")
+                or parsed.username or parsed.password or parsed.fragment
+                or row.get("url_sha256")!=checksum(url.encode())
+                or publisher.get("publisher_url_confirmed") is not True
+                or not row.get("channel_id") or publisher.get("channel_id")!=row["channel_id"]
+                or not re.fullmatch(r"[a-f0-9]{64}",publisher.get("publisher_page_sha256",""))
+                or logo_proof.get("channel_id")!=row["channel_id"]
+                or logo_proof.get("url_sha256")!=row["url_sha256"]
+                or logo_proof.get("publisher_page_sha256")!=publisher["publisher_page_sha256"]
+                or logo.get("channel_id")!=row["channel_id"]
+                or logo.get("official_origin_verified") is not True or logo.get("content_verified") is not True
+                or not re.fullmatch(r"[a-f0-9]{64}",logo.get("content_sha256",""))
+                or not public_asset(logo.get("url"))):
+            raise ValueError("Unverified personal candidate")
+        known.add(identity)
+        selected.append({"url":url,"url_sha256":row["url_sha256"],"channel_id":row["channel_id"],
+                         "name":clean_new_name(row["name"]),"logo":logo["url"],
+                         "publisher_page_sha256":publisher["publisher_page_sha256"],
+                         "logo_sha256":logo["content_sha256"]})
+    return {"schema":1,"mode":"PERSONAL_ONLY","base_sha256":checksum(raw),
+            "backup_sha256":checksum(backup_raw),"publication_allowed":False,
+            "distribution_rights_verified":False,"target":"YEDEKLER","candidates":selected}
+
+
 def collect(root,env,blocked,rights, *, deleted, dedup):
     from v2.secure_archive import decrypt, _read_regular_bounded
     from v2.package3_common_engine import (MAX_CHECKPOINT_BYTES, unique_checkpoint_keys,
