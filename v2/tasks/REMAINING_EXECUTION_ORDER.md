@@ -1,5 +1,17 @@
 # DEĞİŞTİRİLEMEZ KALICI HAFIZA ANAYASASI
 
+## 22 Aralık 2026 — Mevcut playlist temizlik adaylarının güncel denetimi
+
+MAIN `ee6b12f71f8700fe798826aaaf79fea6a6729bf1` · [Offline CI](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51080316499) · [V2 Main Production Security Gate](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51080316301) · [Package A source setup receipts](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51080316244)
+
+18058 kayıt · 22 parça · SHA-256 `016c779c8ccb47831d3765f0abfae6b2bc4589c7533af626b95259b277aad54b`
+
+- #1523 MAIN ve PR üç zorunlu kontrolü geçti; üç defterin OWNER/Drive kabul durumu korunur.
+- Aktif kimlik: #1477 eski 36 grubu 0'a indirdi. Güncel 376 aktif kayıtta aynı dolu kimliğe bağlı farklı URL grubu 0. 125 boş/eksik ID'den 15'i aynı adlı farklı URL'li sekiz grupta; bağımsız kimlik ve cihaz kanıtı olmadan yeni ID yazılmadı. EPG iptal.
+- YEDEKLER 1.224 kayıt, 180 boş logo. 67 onaylı kayıt ve yerel logo taşıyan 126 mevcut kayıt kontrolünde boş kayıtlar için tam URL/kimlik eşleşmesi 0; yeni logo veya yabancı kayıt değişikliği yapılmadı.
+- ÇALIŞMAYANLAR 139 kayıt/102 benzersiz adres. Önceki 58 inceleme adayının hepsi aynı ad ve adresle mevcut; diğer 81 açık. Tarihsel 28.844 kararın makbuzu var, güncel şifreli karar girdisi doğrulanmadı. Yeni kesin arıza kararı, taşıma veya silme yok.
+- [Salt okunur kanıt](../reports/metadata-cleanup-readback-20261222.json) güncel MAIN ile bağlıdır. Ana playlist, 22 parça, manifest ve arşivler değişmedi; fiziksel kabul/Drive/cihaz açık.
+
 ## 22 Aralık 2026 — OWNER ve Google Drive kabul kanıtları
 
 MAIN `92cdff5f80fc65eb9e0a851559aec1340d14b633` · [Offline CI](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51026109551) · [V2 Main Production Security Gate](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51026109519) · [Package A source setup receipts](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51026109585)
