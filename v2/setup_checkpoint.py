@@ -23,9 +23,16 @@ def setup_evidence(state, continuation, order, playlist_sha):
             or not isinstance(comparison.get("base"), str)
             or not re.fullmatch(r"[a-f0-9]{40}", comparison["base"])
             or record.get("owner_1428") != "production_readback_pending"
-            or record.get("drive_independent_restore") != "deferred"
+            or record.get("drive_independent_restore") not in {"deferred", "blocked_missing_current_inputs"}
             or record.get("source_live_acceptance") is not False or record.get("final_905") != "open"):
         raise ValueError("Invalid setup scope or protected inventory")
+    if record["drive_independent_restore"] == "blocked_missing_current_inputs":
+        evidence = record.get("drive_input_evidence")
+        if (not isinstance(evidence, dict) or evidence.get("scope") != "CURRENT_V2_ARCHIVES"
+                or any(evidence.get(field) is not False for field in (
+                    "current_ciphertexts_and_receipts_verified", "approved_destination_verified",
+                    "real_backup_performed", "real_restore_performed"))):
+            raise ValueError("Unverified current Drive evidence")
     base = "https://github.com/" + REPO + "/actions/runs/"
     links = " · ".join(f"[{name}]({base}{runs[name]})" for name in names)
     line = f"MAIN `{head}` · {links}"
@@ -57,4 +64,5 @@ def setup_evidence(state, continuation, order, playlist_sha):
             raise ValueError("Setup evidence differs between ledgers")
     return {"recorded_main": head, "recorded_push_runs": runs,
             "playlist_matches_checkpoint": playlist_sha == record["playlist_sha256"],
+            "drive_independent_restore": record["drive_independent_restore"],
             "production_acceptance_inferred": False}
