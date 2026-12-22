@@ -1,6 +1,8 @@
 ## 22 Aralık 2026 — Tek günlük sağlık özeti ve güvenli katalog ön incelemesi
 
-#1524 MAIN `873ac7cd11efe91eed16794ac5b9d29ab54bd472` · [Offline CI](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51084458320) · [Production Security Gate](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51084458284) · [Package A](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51084458656)
+MAIN `873ac7cd11efe91eed16794ac5b9d29ab54bd472` · [Offline CI](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51084458320) · [V2 Main Production Security Gate](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51084458284) · [Package A source setup receipts](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51084458656)
+
+18058 kayıt · 22 parça · SHA-256 `016c779c8ccb47831d3765f0abfae6b2bc4589c7533af626b95259b277aad54b`
 
 - [Önceki taramanın özeti](v2/reports/stream-health-history/2026-12-22-manual-summary.json) 515 hedeften 506'sını kapsıyor. 241 çalışan, 173 belirsiz ve 92 tek günlük kök hata bildirildi. ÇALIŞMAYANLAR içindeki 9 kaydın URL seçicisi nedeniyle kapsam dışı kaldığı MAIN parçalarından kontrol edildi. Kanal bazlı ölçümler ve imzalı günlük kayıt bulunmadığından üç günlük arıza sayacına eklenmedi. Ekleme ve taşıma yok.
 - Eksik altı giriş, `DELETED_BROKEN_ARCHIVE`, `DEDUP_ARCHIVE` ve `V2_COMMON_DECISIONS` için birer `_B64` ve `_SHA256` değeridir. Depo seçeneği `v2/config/package8-production-inputs/` altında aynı adları taşıyan üç `.enc` dosyası ve `manifest.json` gerektirir. Eski 28.844 kararın makbuzu güncel karar belgesi yerine kullanılamaz.
