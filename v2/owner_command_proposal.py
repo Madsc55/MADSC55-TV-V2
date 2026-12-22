@@ -239,10 +239,18 @@ def verify_merged_tree(root, merge, head, base):
     run(["git", "fetch", "--no-tags", "origin", "refs/heads/main"], root)
     run(["git", "merge-base", "--is-ancestor", merge, "FETCH_HEAD"], root)
     parents = run(["git", "show", "-s", "--format=%P", merge], root)
-    return parents.split() == [base, head] and (
+    if parents.split() != [base, head] or (
         run(["git", "rev-parse", merge + "^{tree}"], root)
-        == run(["git", "rev-parse", head + "^{tree}"], root)
-    )
+        != run(["git", "rev-parse", head + "^{tree}"], root)
+    ):
+        return False
+    # A later documentation commit is harmless; a later playlist or receipt
+    # change means the reviewed OWNER result is no longer the MAIN readback.
+    protected_changes = run(["git", "diff", "--no-renames", "--name-only",
+                             merge, "FETCH_HEAD", "--", PLAYLIST_PATH, PARTS_PATH,
+                             "v2/ibo_authorized_change.json",
+                             "v2/playlists/channel_status.json"], root)
+    return not protected_changes
 
 
 def finish_proposal(root, pr, head, base):
