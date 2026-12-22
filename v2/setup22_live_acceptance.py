@@ -303,6 +303,24 @@ def isolated_crypto_selftest(passphrase):
             "sha256_verified":True,"tamper_rejected":True,"synthetic_fixture_only":True,
             "real_archive_restore_verified":False,"external_storage_verified":False}
 
+def current_restore_rows(root, tmp, env):
+    """Use the current sealed inputs; the OWNER-cancelled AWS path stays inactive."""
+    from v2.package_c_isolated_acceptance import archive_restore_receipts, restore_vault, attempt
+    evidence = archive_restore_receipts(root,tmp,env)
+    rows = {}
+    for item in (46,47):
+        observed = evidence["item"+str(item)]
+        rows[item] = dict(observed, status="PARTIAL" if observed.get("isolated_restore") is True else "BLOCKED",
+                          reason="Current key-based isolated restore; independent Drive decryption still required")
+    with tempfile.TemporaryDirectory(prefix="vault-local-",dir=tmp) as local:
+        vault = attempt(lambda: restore_vault(env,Path(local)))
+    rows[48] = dict(vault, status="PARTIAL" if vault.get("isolated_restore_verified") is True else "BLOCKED",
+                    reason="Current local vault evidence; independent external restore required")
+    rows[49] = {"status":"CANCELLED","reason":"OWNER cancelled AWS S3; Google Drive is the only external backup",
+                "s3_access_performed":False,"s3_write_performed":False}
+    return rows
+
+
 def run(root, env):
     root=Path(root)
     require_manual(env,json.loads((root/"v2/tasks/state.json").read_text()))
@@ -347,88 +365,7 @@ def run(root, env):
             rows[i]["diagnostic"]=diagnostic(error)
     with tempfile.TemporaryDirectory(prefix="setup22-") as directory:
         tmp=Path(directory)
-        for item,kind in ((46,"DELETED_BROKEN_ARCHIVE"),(47,"DEDUP_ARCHIVE")):
-            secret_absent=missing(env,(kind+"_B64",kind+"_SHA256","V2_ARCHIVE_PASSPHRASE"))
-            if secret_absent:
-                rows[item]["missing_secret_configuration"]=secret_absent
-            else:
-                try:
-                    with tempfile.TemporaryDirectory(prefix="secret-archive-",dir=tmp) as local:
-                        evidence=secret_archive_evidence(Path(local),kind,env)
-                    rows[item].update(evidence,status="PARTIAL",reason="GitHub Secrets restore verified; external storage acceptance pending")
-                except Exception as error:
-                    rows[item]["secret_diagnostic"]=diagnostic(error)
-                    # A configured but invalid primary source cannot be masked by a fallback.
-                    continue
-            absent=missing(env,ARCHIVE_KEYS+(kind+"_SHA256",kind+"_S3_VERSION_ID"))
-            if absent:
-                rows[item]["missing_configuration"]=absent
-            else:
-                try:
-                    _,bucket,prefix=s3_settings(env)
-                    client=create_s3_client(env)
-                    if client.get_bucket_versioning(Bucket=bucket).get("Status")!="Enabled":
-                        raise ValueError("Versioning required")
-                    digest=env[kind+"_SHA256"]
-                    blob=pinned_object(client,bucket,prefix+"/"+kind+"/"+digest+".enc",env[kind+"_S3_VERSION_ID"],digest)
-                    receipt=restore_independent(kind,blob,tmp/(kind+".enc"),digest,env["V2_ARCHIVE_PASSPHRASE"])
-                    rows[item].update(status="VERIFIED",isolated_restore=receipt["isolated_restore_verified"],versioned_s3_readback_verified=True,external_storage_verified=True,reason="Versioned S3 restore verified")
-                except Exception as error:
-                    rows[item]["diagnostic"]=diagnostic(error)
-        rows[49]={"status":"PARTIAL" if all(rows[i]["status"]=="VERIFIED" for i in (46,47)) else "BLOCKED",
-                  "versioned_s3_readback_verified":all(rows[i]["status"]=="VERIFIED" for i in (46,47)),
-                  "new_backup_created":False,"missing_configuration":missing(env,ARCHIVE_KEYS),
-                  "reason":"Read-only check cannot certify a new S3 write"}
-        try:
-            absent=missing(env,ARCHIVE_KEYS+VAULT_KEYS)
-            if absent:
-                rows[48]["missing_configuration"]=absent
-                raise ValueError("Missing vault configuration")
-            _,bucket,prefix=s3_settings(env)
-            client=create_s3_client(env)
-            if client.get_bucket_versioning(Bucket=bucket).get("Status")!="Enabled":
-                raise ValueError("Versioning required")
-            digest=env["V2_AUTHORIZED_VAULT_SHA256"]
-            key=prefix+"/AUTHORIZED_TURKISH_VAULT/"+digest+".enc"
-            data=pinned_object(client,bucket,key,env["V2_AUTHORIZED_VAULT_S3_VERSION_ID"],digest)
-            import base64
-            source=tmp/"vault-source.enc"
-            copy=tmp/"vault-copy.enc"
-            original=base64.b64decode(env["V2_AUTHORIZED_VAULT_SOURCE_B64"],validate=True)
-            if not 0<len(original)<=64*1024*1024:
-                raise ValueError("Source size")
-            for path,blob in ((source,original),(copy,data)):
-                with path.open("xb") as f:
-                    os.fchmod(f.fileno(),0o600)
-                    f.write(blob)
-            verify_retrieved_vault(source,copy,digest,env["V2_AUTHORIZED_VAULT_FERNET_KEY"])
-            rows[48]={"status":"VERIFIED","isolated_restore":True,"versioned_s3_readback_verified":True}
-        except Exception as error:
-            rows[48]["diagnostic"]=diagnostic(error)
-        # A local cryptographic restore is useful evidence, not S3/provider proof.
-        for item,kind in ((46,"DELETED_BROKEN_ARCHIVE"),(47,"DEDUP_ARCHIVE"),(48,"AUTHORIZED_TURKISH_VAULT")):
-            if rows[item]["status"]=="VERIFIED" or rows[item].get("secret_archive_verified") or rows[item].get("secret_diagnostic"):
-                continue
-            try:
-                with tempfile.TemporaryDirectory(prefix="local-archive-",dir=tmp) as local:
-                    evidence=(local_vault_evidence(root,Path(local),env) if item==48
-                              else local_archive_evidence(root,Path(local),kind,env))
-                rows[item].update(evidence,status="PARTIAL",reason="Local cryptographic restore verified; external acceptance pending")
-            except Exception as error:
-                rows[item]["local_diagnostic"]=diagnostic(error)
-        # A synthetic cryptographic acceptance is distinct from restoring historical bytes.
-        if env.get("V2_ARCHIVE_PASSPHRASE"):
-            try:
-                selftest=isolated_crypto_selftest(env["V2_ARCHIVE_PASSPHRASE"])
-                for item in (46,47,48,49):
-                    if rows[item]["status"]!="VERIFIED":
-                        rows[item]["isolated_crypto_selftest"]=selftest
-                        if rows[item]["status"]=="BLOCKED" and not rows[item].get("secret_diagnostic"):
-                            rows[item]["status"]="PARTIAL"
-                            rows[item]["reason"]="Synthetic cryptography passed; actual archive/storage acceptance pending"
-            except Exception as error:
-                for item in (46,47,48,49):
-                    rows[item]["crypto_selftest_diagnostic"]=diagnostic(error)
+        rows.update(current_restore_rows(root,tmp,env))
         # Device observation must come from an actual device. A runner cannot
         # manufacture evidence of cache behavior or favorite interaction.
         try:
@@ -447,8 +384,8 @@ def run(root, env):
         raise ValueError("Playlist integrity changed")
     return {"schema":1,"items":rows,"verified":sum(r["status"]=="VERIFIED" for r in rows.values()),
             "channel_search_ran":False,"stream_requested":False,"playlist_modified":False,
-            "s3_write_performed":False,"scheduler_enabled":False,"section2_enabled":False,
-            "full_acceptance":all(r["status"]=="VERIFIED" for r in rows.values())}
+            "s3_write_performed":False,"s3_access_performed":False,"scheduler_enabled":False,"section2_enabled":False,
+            "full_acceptance":all(r["status"]=="VERIFIED" for i,r in rows.items() if i!=49)}
 
 def main():
     try:
