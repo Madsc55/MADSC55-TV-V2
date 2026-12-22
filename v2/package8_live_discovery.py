@@ -227,7 +227,6 @@ def run_personal_review(root, temp, env, report, deleted, dedup, decisions, bloc
     batch, continuation = review_batch(eligible,binding,offset_text=env.get("V2_PACKAGE8_BATCH_OFFSET",""),
                                        expected_digest=env.get("V2_PACKAGE8_POOL_SHA256",""))
     report["batch"] = continuation
-    model = None
     for candidate in batch:
         url = candidate["url"]
         channel = eligible_catalogue_channel(index,url)
@@ -243,9 +242,8 @@ def run_personal_review(root, temp, env, report, deleted, dedup, decisions, bloc
         exe = get_quality_decoder()
         if not exe:
             raise ValueError("Decoder unavailable")
-        if model is None:
-            from faster_whisper import WhisperModel
-            model = WhisperModel("base",device="cpu",compute_type="int8")
+        from faster_whisper import WhisperModel
+        model = WhisperModel("base",device="cpu",compute_type="int8")
         report["stage"] = "PERSONAL_MEDIA"
         row = dict(channel,url=url,url_sha256=hashlib.sha256(url.encode()).hexdigest(),
                    channel_id=cat[0],distribution_rights_verified=False,publisher_url_confirmed=True)
@@ -260,8 +258,7 @@ def run_personal_review(root, temp, env, report, deleted, dedup, decisions, bloc
 
 
 def run(root, env, report):
-    state = json.loads((root/"v2/tasks/state.json").read_text())
-    require_context(env, state)
+    require_context(env, state := json.loads((root/"v2/tasks/state.json").read_text()))
     temp = Path(env["RUNNER_TEMP"]).resolve()
     if temp == root or root in temp.parents:
         raise ValueError("Private runner required")
@@ -286,7 +283,7 @@ def run(root, env, report):
     report["stage"] = "HISTORICAL_EXCLUSIONS"
     decisions.update({h:"REJECT" for h in historical_blocks(root,temp)})
     blocked = authenticated_blocks(deleted,dedup,secret) | set(decisions)
-    if (state.get("package8_manual_review_20261222") or {}).get("personal_playback_only") is True:
+    if state["package8_manual_review_20261222"].get("personal_playback_only") is True:
         return run_personal_review(root,temp,env,report,deleted,dedup,decisions,blocked,secret)
     report["stage"] = "DISTRIBUTION_RIGHTS"
     rights = configured_rights(env)
