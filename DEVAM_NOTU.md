@@ -1,3 +1,14 @@
+## 22 Aralık 2026 — Madde 2, 3, 12, 32 ve 33 için ek teknik kanıt
+
+MAIN `e73829c46be05d0ebdf45c3dc8dfcbdbaf87ec5e` · [Offline CI](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51012176607) · [V2 Main Production Security Gate](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51012176556) · [Package A source setup receipts](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51012176452)
+
+18058 kayıt · 22 parça · SHA-256 `016c779c8ccb47831d3765f0abfae6b2bc4589c7533af626b95259b277aad54b`
+
+- #1518, madde 2/3/12: iki eski çevrimiçi girişte eksik ana liste ve YEDEKLER girdileri, kaynaklar okunmadan reddedilir; boş tarihsel kaynak başarı sayılmaz. 
+- #1519, madde 32/33: yeni kaynak hataları, belirsiz durum ve boş kapsam raporda görünür; mevcut checkpoint tekrar deneme davranışı regresyonla doğrulandı.
+- #1517–#1519 için üç zorunlu kontrol PR ve MAIN üzerinde PASS; commit ve koşular `setup_main_checkpoint` ile ilgili beş maddenin yeni teknik kanıt alanında. Üretim ve harici kabul yok; görev durumları yapay olarak kapatılmadı.
+- Ana playlist, 22 parça ve manifest aynı 24 Git nesnesiyle korundu. EPG/XMLTV, AWS S3 ve saatlik otomasyon iptal; canlı arama ve fiziksel işlemler kilitli.
+
 ## 22 Aralık 2026 — Kaynak ve karar geri okuma kanıtları
 
 MAIN `2fc2d0691ec78b5c0bd975125b7e87359d1b3568` · [Offline CI](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50923977445) · [V2 Main Production Security Gate](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50923977502) · [Package A source setup receipts](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/50923977500)
