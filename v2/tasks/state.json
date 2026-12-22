@@ -310,7 +310,7 @@
       "unchanged": 24
     },
     "owner_1428": "production_readback_pending",
-    "drive_independent_restore": "encrypted_backup_byte_readback_verified_decryption_and_revision_retention_pending",
+    "drive_independent_restore": "deferred",
     "source_live_acceptance": false,
     "final_905": "open",
     "production_accepted": false,

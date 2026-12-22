@@ -4,6 +4,8 @@
 
 MAIN `d54562daab9a8e2fde15bcf1f2b668280f78f242` · [Offline CI](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51139107586) · [V2 Main Production Security Gate](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51139107564) · [Package A source setup receipts](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51139107546)
 
+18058 kayıt · 22 parça · SHA-256 `016c779c8ccb47831d3765f0abfae6b2bc4589c7533af626b95259b277aad54b`
+
 - #1526–#1530 birleşti; her PR ve birleşen MAIN için üç zorunlu çalışma PASS doğrulandı. 18.058 kayıt, 22 parça, 24 korumalı Git nesnesi önceki güvenli MAIN ile aynı.
 - #1527/#1528 üç gerçek şifreli girdiyi mühürledi, 28.844 tarihsel gözlemin migrasyonu doğrulandı. #1529/#1530 manuel kişisel oynatma gözlem yolunu açtı. [51140286972](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51140286972) 35/35 katalog ve 1.899 metadata adayı; 0 uygun medya adayı, 0 canlı test, 0 yeni kayıt. OWNER bu işi şimdilik erteledi; hiçbir yayın hakkı ve fiziksel kabul uydurulmadı.
 - [51116990968](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51116990968) kaynaklı üç şifreli arşiv girdisinin 195.220 baytlık ZIP kopyası mevcut bağımsız Google Drive arşivine kaydedildi. Drive'dan tekrar indirilen baytlar birebir aynı; SHA-256 `4a4c661961c526bc295715e63dae5e403c63250ef611f1131c3737db6c6c69c2`. Drive erişim kitlesi doğrulandı; genel paylaşıma açılmadı. Özel erişim kimlikleri bu açık deftere yazılmadı.
