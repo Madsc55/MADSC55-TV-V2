@@ -210,6 +210,8 @@ class OneShotHoldIsolationTests(unittest.TestCase):
                    "scheduler_enabled": False, "publication_allowed": False}
         state = {"owner_system_first_plan_20261208": plan, "package8_manual_review_20261222": receipt}
         require_context(env, state)
+        with self.assertRaisesRegex(ValueError,"setup-first"):
+            require_context(env,dict(state,owner_scope_20261222={"channel_testing_on_hold":True}))
         for flag in ("channel_search_enabled", "section2_enabled",
                      "channel_transfer_enabled", "scheduler_enabled"):
             with self.subTest(flag=flag), self.assertRaisesRegex(ValueError, "authorization"):

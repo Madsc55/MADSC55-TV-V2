@@ -20,7 +20,9 @@ class StreamHealthPhaseOne(unittest.TestCase):
         path=Path(__file__).resolve().parents[1]/".github/workflows/stream-health-monitor.yml"
         source=path.read_text(encoding="utf-8")
         self.assertEqual(audit_one(path.name,source),[])
+        self.assertEqual(source.count("if: false && github.repository"),2)
         for altered in (
+            source.replace("if: false && ","if: "),
             source.replace("23 5 * * *","0 * * * *"),
             source.replace("contents: read","contents: write"),
             source.replace("persist-credentials: false","persist-credentials: true"),

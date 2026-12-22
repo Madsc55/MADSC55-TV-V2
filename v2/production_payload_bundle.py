@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 from v2.owner_physical_pr import PLAYLIST, PARTS, AUTH, PART, verify_payloads, encode
-from v2.playlist_parts_manager import checksum, split_records
+from v2.playlist_parts_manager import ROOT, checksum, split_records
 from v2.channel_command_engine import parts_for
 from v2.secure_archive import atomic_write, _read_regular_bounded
 
@@ -47,21 +47,62 @@ def validate_bundle(files, expected_sha, *, expected_parts=None):
         raise ValueError("No-change bundle")
     return verify_payloads(files,expected_sha)
 
-def materialize_bundle(output, files, expected_sha, *, expected_parts=None):
-    validate_bundle(files,expected_sha,expected_parts=expected_parts)
+def materialize_isolated_files(output, files, verify):
+    """Expose a directory only after complete byte readback; never clobber."""
+    import os
+    import shutil
+    import tempfile
     output=Path(output)
     if any(p.is_symlink() for p in (output,*output.parents)):
         raise ValueError("Unsafe output path")
-    output.mkdir(mode=0o700,parents=False,exist_ok=False)
+    if output.resolve()==ROOT or ROOT in output.resolve().parents:
+        raise ValueError("Isolated output outside checkout required")
+    if output.exists():
+        raise FileExistsError(output)
+    if not output.parent.is_dir():
+        raise ValueError("Existing isolated parent required")
+    if not files or any(not isinstance(name,str) or not name or Path(name).is_absolute()
+                         or ".." in Path(name).parts or "\\" in name
+                         or not isinstance(data,bytes) or len(data)>MAX_FILE
+                         for name,data in files.items()):
+        raise ValueError("Unsafe isolated payload")
+    staged=Path(tempfile.mkdtemp(prefix=".owner-proposal-",dir=output.parent))
+    reserved=False
+    installed=False
     try:
         for name,data in files.items():
-            atomic_write(output/name,data)
-        if load_bundle(output,expected_sha,expected_parts=expected_parts)!=files:
+            atomic_write(staged/name,data)
+        actual={p.relative_to(staged).as_posix():_read_regular_bounded(p,MAX_FILE)
+                for p in staged.rglob("*") if p.is_file()}
+        if actual!=files:
             raise ValueError("Proposal readback mismatch")
-    except Exception:
-        import shutil
-        shutil.rmtree(output)
+        if verify(staged)!=files:
+            raise ValueError("Proposal verification mismatch")
+        # No-clobber reservation occurs only after the staging tree is complete.
+        output.mkdir(mode=0o700,parents=False,exist_ok=False)
+        reserved=True
+        os.replace(staged,output)
+        installed=True
+        fd=os.open(output.parent,os.O_RDONLY)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+    except BaseException:
+        if installed:
+            shutil.rmtree(output)
+        elif reserved:
+            output.rmdir()
         raise
+    finally:
+        if staged.exists():
+            shutil.rmtree(staged)
+
+
+def materialize_bundle(output, files, expected_sha, *, expected_parts=None):
+    validate_bundle(files,expected_sha,expected_parts=expected_parts)
+    materialize_isolated_files(output,files,
+        lambda path:load_bundle(path,expected_sha,expected_parts=expected_parts))
 
 def load_bundle(output, expected_sha, *, expected_parts=None):
     output=Path(output)

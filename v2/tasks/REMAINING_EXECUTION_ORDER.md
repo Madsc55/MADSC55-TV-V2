@@ -1,5 +1,30 @@
 # DEĞİŞTİRİLEMEZ KALICI HAFIZA ANAYASASI
 
+## 23 Aralık 2026 — OWNER onaylı resmi 9 adımlık plan: Adım 1
+
+MAIN `66c27dd122d070e8b90c6ed28de3bb48de32cd3c` · [Offline CI](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51188034169) · [V2 Main Production Security Gate](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51188034180) · [Package A source setup receipts](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51188034602)
+
+18058 kayıt · 22 parça · SHA-256 `016c779c8ccb47831d3765f0abfae6b2bc4589c7533af626b95259b277aad54b`
+
+- #1537 exact PR/MAIN üç zorunlu çalışma PASS; imzalı izole URL onarımı, şifreli kişisel aday hazırlığı, üç defter mutabakatı. Canlı test veya fiziksel ekleme yapılmadı.
+- OWNER: kurulum tamamlanana kadar her türlü mevcut yayın testi ve yeni kanal keşfi durdurulur. 08.23 TSİ sağlık iş akışında her iki işin koşulu false; tam workflow güvenlik kontrolü ve regresyon yeniden etkinleştirmeyi reddeder.
+- Adım 1: playlist, parçalar, manifest ve değişen şifreli arşivler izole kardeş dizinde birlikte, atomik dosyalarla yazılır; bütün baytlar ve yeniden birleştirme kontrol edilmeden çıktı yayımlanmaz. Kesinti ve son hedef çakışması testleri; canonical listeye veya Drive'a hiçbir yazma yok.
+- Adım 1'in kapanışı ancak ilgili exact PR ve MAIN üç zorunlu kontrolü geçtiğinde geçerli, sonrasında Adım 2. Google Drive yedeği tekrar alınmaz.
+
+### Sabit uygulama sırası (1–6 kurulum; 7–9 ayrı OWNER emrine kadar kilitli)
+
+1. Mevcut günlük yayın testini kurulum bitene kadar kilitle; OWNER işlem paketinin kesinti koruması.
+2. OWNER komut motorunda kalan teknik entegrasyon ve izole yazılım testleri; URL, kanal/kategori, logo, kimlik ve sıra.
+3. Eksik kaynak bağlantısı, API ve ortak motorun teknik kabulü; kanal araması yok.
+4. Arşiv, karar hafızası, şifreli kasa ve mevcut Google Drive yedeğinin kurtarma zinciri; tamamlanmış yedeği tekrar alma.
+5. Bütün güvenlik, kesinti ve 22 parça bütünlüğü testleri; eski giriş yollarının koruması.
+6. Üç görev defterini uzlaştır; bütün teknik kurulum maddelerini gerçek kanıt ve zorunlu testlerle kapat.
+7. Kurulum tamamlanıp ayrı OWNER emri geldikten sonra mevcut yayınların gerçek sağlık, ses, görüntü, dil, logo ve kalite testleri; karantina değerlendirmesi.
+8. Yeni Türk/Türkî/diaspora kanal araması ve doğrulanmış yayınların yetkili YEDEKLER eklemesi.
+9. Gerçek İBO cihaz kabulü, favoriler, oynatma ve #905 nihai kapanış. Cihaz kabulü OWNER sorumluluğunda.
+
+EPG/XMLTV, AWS S3, saatlik otomasyon, yabancı kanal işleri ve eski sistem mutabakatı kapsam dışı.
+
 ## 23 Aralık 2026 — #1534–#1536 MAIN kanıt mutabakatı
 
 MAIN `cbd0beb07fc344953d8cca28bfdb7b7869947b7f` · [Offline CI](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51181671889) · [V2 Main Production Security Gate](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51181671891) · [Package A source setup receipts](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51181671917)

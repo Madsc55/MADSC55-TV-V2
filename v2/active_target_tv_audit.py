@@ -445,7 +445,8 @@ def request_sha(env,root=ROOT):
     return audit_request(env,root)[0]
 
 def main():
-    require_manual(os.environ,json.loads((ROOT/"v2/tasks/state.json").read_text()))
+    ledger=json.loads((ROOT/"v2/tasks/state.json").read_text())
+    require_manual(os.environ,ledger)
     raw=PLAYLIST.read_bytes()
     expected, mode = audit_request(os.environ)
     if sha(raw)!=expected:
@@ -455,6 +456,8 @@ def main():
         return
     if sys.argv[1:]:
         raise ValueError("Unexpected arguments")
+    if ledger.get("owner_scope_20261222",{}).get("channel_testing_on_hold") is True:
+        raise ValueError("OWNER setup-first hold: no live channel tests")
     if not get_local_ffmpeg():
         raise ValueError("Local FFmpeg required")
     temp=Path(os.environ["RUNNER_TEMP"]).resolve()

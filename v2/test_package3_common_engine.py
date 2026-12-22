@@ -502,6 +502,7 @@ class CommonEngineTests(unittest.TestCase):
             self.assertEqual(doc["permissions"],{"contents":"read","actions":"read"})
             self.assertEqual(set(doc["jobs"]),{"observe","archive-diagnostic"})
             for job in doc["jobs"].values():
+                self.assertTrue(job["if"].startswith("false && "))
                 self.assertIn("vars.STREAM_HEALTH_DRY_RUN_ENABLED == 'true'",job["if"])
                 self.assertIn("github.event_name == 'schedule'",job["if"])
                 self.assertIn("github.ref == 'refs/heads/main'",job["if"])
