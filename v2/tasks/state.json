@@ -1,4 +1,17 @@
 {
+  "package8_manual_review_20261222": {
+    "authorized": true,
+    "date": "2026-12-22",
+    "base_main": "538401bd54da6a48126379744e8a9c0e5874646c",
+    "workflow": ".github/workflows/package8-live-discovery.yml",
+    "scope": "ONE_SHOT_READ_ONLY_AUTHENTICATED_BATCH",
+    "scheduler_enabled": false,
+    "publication_allowed": false,
+    "owner_actor": "Madsc55",
+    "publisher_rights_required": true,
+    "independent_source_evidence_required": true,
+    "live_verified": false
+  },
   "setup_main_checkpoint": {
     "date": "2026-12-22",
     "main": "e69292bc5dd54d5346bc393ecf3af4e24ddab536",
