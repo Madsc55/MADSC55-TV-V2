@@ -70,20 +70,22 @@ def input_readiness(env, names):
 def main():
     if os.environ.get("GITHUB_EVENT_NAME") != "push" or os.environ.get("GITHUB_REF") != "refs/heads/main":
         raise SystemExit("Trusted main push required")
+    from v2.package8_repository_inputs import repository_inputs
+    inputs = repository_inputs(Path(__file__).resolve().parents[1], os.environ)
     report = {"playlist_modified":False,"channel_discovery":False,"publication_authorized":False}
     try:
-        deleted,dedup = archive_inputs(os.environ)
-        report["archives"] = archive_coverage(deleted,dedup,os.environ)
+        deleted,dedup = archive_inputs(inputs)
+        report["archives"] = archive_coverage(deleted,dedup,inputs)
     except Exception:
-        report["archives"] = dict(status="MISSING_OR_UNVERIFIED_INPUT", **input_readiness(os.environ, ("DELETED_BROKEN_ARCHIVE_B64","DEDUP_ARCHIVE_B64","DELETED_BROKEN_ARCHIVE_SHA256","DEDUP_ARCHIVE_SHA256","V2_ARCHIVE_PASSPHRASE")))
+        report["archives"] = dict(status="MISSING_OR_UNVERIFIED_INPUT", **input_readiness(inputs, ("DELETED_BROKEN_ARCHIVE_B64","DEDUP_ARCHIVE_B64","DELETED_BROKEN_ARCHIVE_SHA256","DEDUP_ARCHIVE_SHA256","V2_ARCHIVE_PASSPHRASE")))
     try:
-        report["decisions"] = decision_coverage(os.environ)
+        report["decisions"] = decision_coverage(inputs)
     except Exception:
-        report["decisions"] = dict(status="MISSING_OR_UNVERIFIED_INPUT", **input_readiness(os.environ, ("V2_COMMON_DECISIONS_B64","V2_COMMON_DECISIONS_SHA256","V2_ARCHIVE_PASSPHRASE")))
+        report["decisions"] = dict(status="MISSING_OR_UNVERIFIED_INPUT", **input_readiness(inputs, ("V2_COMMON_DECISIONS_B64","V2_COMMON_DECISIONS_SHA256","V2_ARCHIVE_PASSPHRASE")))
         readback_status = "NOT_ATTEMPTED_UNVERIFIED_INPUT"
     else:
         try:
-            report["decision_runtime_readback"] = decision_runtime_roundtrip(os.environ)
+            report["decision_runtime_readback"] = decision_runtime_roundtrip(inputs)
         except Exception:
             readback_status = "ISOLATED_RUNTIME_READBACK_UNVERIFIED"
         else:

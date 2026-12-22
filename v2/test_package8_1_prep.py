@@ -163,7 +163,8 @@ class OneShotHoldIsolationTests(unittest.TestCase):
         from unittest.mock import patch
         from v2 import package8_live_discovery as discovery
         report = {}
-        with TemporaryDirectory() as temp, patch.object(discovery, "require_context"):
+        with TemporaryDirectory() as temp, patch.object(discovery, "require_context"), \
+                patch("v2.package8_repository_inputs.DIRECTORY", Path(temp) / "missing"):
             with self.assertRaises(KeyError):
                 discovery.run(Path(__file__).resolve().parents[1], {"RUNNER_TEMP": temp}, report)
         self.assertEqual(report["stage"], "ARCHIVE_AUTHENTICATION")
@@ -246,6 +247,9 @@ class SafeBootstrapTests(unittest.TestCase):
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.temp = Path(temp.name)
+        absent = patch("v2.package8_repository_inputs.DIRECTORY", self.temp / "missing")
+        absent.start()
+        self.addCleanup(absent.stop)
         self.env = {"RUNNER_TEMP": temp.name, "V2_PACKAGE8_BATCH_OFFSET": "0",
                     "V2_ARCHIVE_PASSPHRASE": "offline-only-synthetic-test-key"}
 
@@ -327,3 +331,50 @@ class SafeBootstrapTests(unittest.TestCase):
         self.assertFalse(summary["eligible_for_streaks"] or summary["durable_day"])
         self.assertIsNone(summary["per_record_results"])
         self.assertEqual(len({r["position"] for r in summary["excluded"]}), 9)
+
+
+
+class SealedProductionInputTests(unittest.TestCase):
+    def test_bundle_rejects_mixed_inputs_or_changed_bytes(self):
+        import json
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from v2.package8_repository_inputs import NAMES, DIRECTORY, repository_inputs
+        with TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            folder = root / DIRECTORY
+            folder.mkdir(parents=True)
+            with self.assertRaises(ValueError):
+                repository_inputs(root, {})
+            pins = {}
+            for name in NAMES:
+                blob = name.encode()
+                pins[name] = hashlib.sha256(blob).hexdigest()
+                (folder / (name + ".enc")).write_bytes(blob)
+            (folder / "manifest.json").write_text(json.dumps({"schema": 1, "sha256": pins}))
+            self.assertEqual(len(repository_inputs(root, {})), 6)
+            with self.assertRaises(ValueError):
+                repository_inputs(root, {NAMES[0] + "_B64": "unexpected"})
+            (folder / (NAMES[2] + ".enc")).write_bytes(b"other")
+            with self.assertRaises(ValueError):
+                repository_inputs(root, {})
+
+    def test_recovery_receipt_binds_all_three_ciphertexts(self):
+        from pathlib import Path
+        import json
+        from v2.package8_repository_inputs import NAMES, repository_inputs
+        root = Path(__file__).resolve().parents[1]
+        receipt = json.loads((root / "v2/reports/package8-recovery-1526.json").read_bytes())
+        resolved = repository_inputs(root, {})
+        self.assertEqual(receipt["historical_rows"], 28844)
+        self.assertEqual(receipt["archive_records"], [257, 23])
+        self.assertEqual({name: resolved[name + "_SHA256"] for name in NAMES},
+                         receipt["sealed_sha256"])
+
+    def test_exact_active_catalogue_set(self):
+        import json
+        from pathlib import Path
+        from v2.package8_live_discovery import active_sources
+        root = Path(__file__).resolve().parents[1]
+        prior = json.loads((root / "v2/reports/package8-catalogue-review-20261222.json").read_bytes())
+        self.assertEqual({s["id"] for s in active_sources(root)}, set(prior["catalogue_sha256"]))

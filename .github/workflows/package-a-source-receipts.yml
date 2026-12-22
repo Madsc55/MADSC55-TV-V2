@@ -102,9 +102,9 @@ jobs:
             ${{ runner.temp }}/package-c-acceptance.json
             ${{ runner.temp }}/package-d-acceptance.json
           retention-days: 7
-  owner-recovery-1526:
+  owner-review-1526:
     needs: offline-contract
-    if: github.event_name == 'push' && github.event.before == '7d419ecbb2002c715b641d71d1a23bae7782318b' && github.ref == 'refs/heads/main' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && github.triggering_actor == 'Madsc55' && github.run_attempt == 1
+    if: github.event_name == 'push' && github.event.before == '86ae288905fb3b4d9bc367fe9097dd777669aa92' && github.ref == 'refs/heads/main' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && github.triggering_actor == 'Madsc55' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -120,23 +120,11 @@ jobs:
       - run: python -m pip install -r v2/requirements-production-runtime.txt
       - uses: actions/download-artifact@v4
         with:
-          name: authenticated-decisions-20261127
-          run-id: 46060758978
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/history
-      - uses: actions/download-artifact@v4
-        with:
-          name: stream-health-encrypted-exclusion-inputs
-          run-id: 51061808197
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/pair
-      - uses: actions/download-artifact@v4
-        with:
           name: v2-497-existing-audit-preview
           run-id: 44842556117
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/package7-locked
-      - name: Seal verified archive inputs and review catalogue eligibility
+      - name: Read back sealed inputs and review active catalogues
         env:
           V2_ARCHIVE_PASSPHRASE: ${{ secrets.V2_ARCHIVE_PASSPHRASE }}
           V2_COMMON_DECISIONS_B64: ${{ secrets.V2_COMMON_DECISIONS_B64 }}
@@ -151,12 +139,12 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
-          PYTHONPATH=v2:. python -m v2.recover_1526
+          PYTHONPATH=v2:. python -m v2.recover_1526 --review-sealed
           git diff --exit-code && git diff --cached --exit-code
       - uses: actions/upload-artifact@v4
         if: success()
         with:
-          name: owner-sealed-inputs-1526
-          path: ${{ runner.temp }}/sealed-1526/
+          name: owner-catalogue-review-1526
+          path: ${{ runner.temp }}/review-1526.json
           if-no-files-found: error
           retention-days: 90
