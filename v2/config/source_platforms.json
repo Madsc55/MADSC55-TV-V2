@@ -288,7 +288,7 @@
       "family": "web_search",
       "target": "customsearch.googleapis.com",
       "official_docs": "https://developers.google.com/custom-search/v1/overview",
-      "setup_limit": "CLOSED_TO_NEW_CUSTOMERS"
+      "setup_limit": "RETIRED"
     }
   ]
 }

@@ -36,10 +36,10 @@ class PackageACredentialsTests(unittest.TestCase):
         self.assertEqual(result["status"], "HTTP_403")
         self.assertNotIn("secret", str(result))
 
-    def test_google_requires_both_values(self):
+    def test_retired_google_never_reads(self):
         read = Mock()
         result = credential_receipt("google-custom-search", {"GOOGLE_CUSTOM_SEARCH_API_KEY":"test-secret"}, read)
-        self.assertEqual(result["status"], "OPTIONAL_KEY_NOT_CONFIGURED")
+        self.assertEqual(result["status"], "RETIRED")
         read.assert_not_called()
 
     def test_youtube_error_envelope_not_accepted(self):
@@ -53,6 +53,6 @@ class PackageACredentialsTests(unittest.TestCase):
 
     def test_optional_missing_credentials_never_read(self):
         reader = Mock()
-        for provider in ("brave-search","google-custom-search","youtube"):
+        for provider in ("brave-search","youtube"):
             self.assertEqual(credential_receipt(provider,{},reader)["status"],"OPTIONAL_KEY_NOT_CONFIGURED")
         reader.assert_not_called()

@@ -353,8 +353,11 @@ def daily_observation_summary(report):
     """Summarize exact observations without exposing URLs, hosts, or record identifiers."""
     validate_report(report)
     observations = report["observations"]
-    by_url = [item["day_result"] for item in observations.values()]
-    by_record = [observations[row["url_sha256"]]["day_result"] for row in report["records"]]
+    # Recompute classified reasons from validated samples so older signed
+    # receipts also retain their original DNS/connection/TLS/timeout evidence.
+    outcomes = {identity: policy.aggregate(item["samples"]) for identity,item in observations.items()}
+    by_url = list(outcomes.values())
+    by_record = [outcomes[row["url_sha256"]] for row in report["records"]]
     hosts = {}
     for item in observations.values():
         hosts.setdefault(item["host"], set()).add(item["day_result"]["status"])
@@ -365,7 +368,8 @@ def daily_observation_summary(report):
             "record_reason_counts": dict(Counter(x["reason"] for x in by_record)),
             "host_observation_counts": {"distinct": len(hosts),
                                         "mixed_status": sum(len(values) > 1 for values in hosts.values())},
-            "skipped_counts": dict(report["skipped"])}
+            "skipped_counts": dict(report["skipped"]),
+            "excluded_records": sum(report["skipped"].values())}
 
 
 def review_summary(store, date):
@@ -380,6 +384,8 @@ def review_summary(store, date):
                   "candidate_host_counts": dict(Counter(row["host"] for row in weekly.get("candidates", [])))}
     if "url_comparison" in weekly:
         evaluation["url_comparison"] = weekly["url_comparison"]
+    if "evaluation_scope" in weekly:
+        evaluation["evaluation_scope"] = weekly["evaluation_scope"]
     return {"durable_readback_verified": True, "chain_reset": store.payload["reset"],
             "completed_durable_dry_run_day": progress["consecutive_complete_durable_days"] > 0,
             "dry_run_progress": progress, "evaluation": evaluation,

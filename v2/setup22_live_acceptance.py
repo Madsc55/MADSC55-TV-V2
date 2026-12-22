@@ -195,7 +195,7 @@ FIXED_SERVICE_ROOTS={
     21:{"dpaste":"https://dpaste.org/"},
     22:{"statically":"https://cdn.statically.io/"},
     25:{"trt":"https://www.trt.net.tr/","aztv":"https://aztv.az/"},
-    23:{"brave-search":"https://api.search.brave.com/","google-custom-search":"https://customsearch.googleapis.com/"},
+    23:{"brave-search":"https://api.search.brave.com/"},
     24:{"youtube":"https://www.googleapis.com/"},
     26:{"onureroz-catalogue":"https://onureroz.com/"},
 }

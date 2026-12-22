@@ -2141,6 +2141,16 @@
           "offline_package_evidence": 1223,
           "scope": "Package-level PASS is not per-item technical acceptance",
           "pending": "Reviewed source, publisher, OWNER or API evidence as applicable"
+        },
+        "owner_scope_20261222_google_retirement": {
+          "google_custom_search": "RETIRED",
+          "effective": "2026-12-22",
+          "service_end": "2027-01-01",
+          "new_customers_allowed": false,
+          "credential_required": false,
+          "active_pending": false,
+          "other_search_providers_pending": true,
+          "reference": "https://developers.google.com/custom-search/v1/overview"
         }
       },
       {

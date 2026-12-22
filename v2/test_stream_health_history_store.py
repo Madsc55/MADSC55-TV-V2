@@ -132,13 +132,29 @@ class DurableHistoryTests(unittest.TestCase):
         for date in ("2026-12-19","2026-12-20",MONDAY):
             group="HABER (1)" if date!="2026-12-19" else "HABER (2)"
             store.append(daily(date,group,p.DEAD),source(date))
-        self.assertEqual(h.weekly_review(store,MONDAY)["manual_decisions"],[])
+        changed = h.weekly_review(store,MONDAY)
+        self.assertEqual(changed["manual_decisions"],[])
+        self.assertEqual(changed["evaluation_scope"]["excluded_records"],1)
+        self.assertEqual(changed["evaluation_scope"]["url_history_only_records"],1)
+        self.assertEqual(changed["evaluation_scope"]["url_only_three_day_dead_records"],1)
+        self.assertFalse(changed["automatic_move_allowed"])
         store=self.store()
         for date in ("2026-12-19","2026-12-20",MONDAY):
             store.append(daily(date,"HABER (1)",p.DEAD),source(date))
         result=h.weekly_review(store,MONDAY)
         self.assertEqual(len(result["manual_decisions"]),1)
         self.assertEqual(result["candidate_count"],0)
+    def test_legacy_signed_uncertain_receipt_remains_readable(self):
+        doc = daily()
+        item = next(iter(doc["observations"].values()))
+        item["samples"] = [p.outcome(p.UNCERTAIN,"dns")]
+        item["day_result"] = p.outcome(p.UNCERTAIN,"inconsistent")
+        doc["status_counts"] = {p.UNCERTAIN:1}
+        self.assertEqual(h.unseal(h.seal(doc,SOURCE,KEY),KEY)["report"],doc)
+        item["day_result"] = p.outcome(p.UNCERTAIN,"timeout")
+        with self.assertRaisesRegex(ValueError,"Observation result mismatch"):
+            h.validate_report(doc)
+
     def test_weekly_url_comparison_ignores_record_label_changes(self):
         store = self.store()
         for date, group, state in (("2026-12-19", "HABER (1)", p.OK),

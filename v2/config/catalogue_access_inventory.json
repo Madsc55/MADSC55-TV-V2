@@ -346,6 +346,11 @@
       "provider": "forgejo",
       "item": 16,
       "catalogues": [],
+      "setup_required_configuration": ["V2_FORGEJO_ORIGIN"],
+      "reviewed_instance_candidates": [
+        {"origin": "https://codeberg.org", "status": "FIXED_VERSION_METADATA_VERIFIED", "independent_provider": false, "evidence_run": 51021308923},
+        {"origin": "https://code.forgejo.org", "status": "OFFICIAL_DEVELOPMENT_ORIGIN_API_UNVERIFIED", "independent_provider": false}
+      ],
       "required_configuration": [
         "FORGEJO_READ_API_TOKEN"
       ],
@@ -614,6 +619,10 @@
       "provider": "searxng",
       "item": 23,
       "catalogues": [],
+      "setup_required_configuration": ["V2_SEARXNG_ORIGIN"],
+      "reviewed_instance_candidates": [
+        {"origin": "https://search.rhscz.eu", "status": "PUBLIC_DIRECTORY_LISTED_JSON_API_UNVERIFIED"}
+      ],
       "required_configuration": [],
       "status": "Onaylı adres bekliyor",
       "live_verified": false
@@ -622,13 +631,10 @@
       "provider": "google-custom-search",
       "item": 23,
       "catalogues": [],
-      "required_configuration": [
-        "GOOGLE_CUSTOM_SEARCH_API_KEY",
-        "GOOGLE_CUSTOM_SEARCH_ENGINE_ID"
-      ],
-      "status": "API Anahtarı Bekliyor",
+      "required_configuration": [],
+      "status": "İPTAL — 1 Ocak 2027",
       "live_verified": false,
-      "acceptance_status": "API Anahtarı / Canlı Kabul Bekliyor"
+      "acceptance_status": "İPTAL"
     },
     {
       "provider": "youtube",
@@ -729,7 +735,15 @@
     "CY_NORTH": {
       "scope": "CY-NORTH",
       "filtered_catalogue": "iptv-org-cy-turkish-filtered",
-      "status": "Harici Kaynak Bekliyor",
+      "reviewed_independent_directory": {
+        "url": "https://pio.mfa.gov.ct.tr/tv-kanallari/",
+        "scope": "CY-NORTH",
+        "kind": "publisher-directory",
+        "status": "PUBLIC_DIRECTORY_OBSERVED",
+        "catalogue_verified": false,
+        "distribution_rights_verified": false
+      },
+      "status": "Bağımsız yayıncı dizini gözlendi; yetkili akış kataloğu bekliyor",
       "live_verified": false,
       "independent": false
     },

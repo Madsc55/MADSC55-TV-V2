@@ -123,7 +123,6 @@ class ProviderRoutingTests(unittest.TestCase):
         fixtures = {
             "brave-search": b'{"web":{"results":[]},"error":{}}',
             "youtube": b'{"items":[],"items":[]}',
-            "google-custom-search": b'{"items":[],"queries":{},"errors":[]}',
             "searxng": b'{"results":[],"error":{}}',
         }
         for provider, body in fixtures.items():
@@ -231,7 +230,7 @@ class ProviderRoutingTests(unittest.TestCase):
         self.assertEqual(plan["searxng"]["access"],"REVIEWED_INSTANCE_REQUIRED")
         self.assertEqual(plan["pagure"]["access"],"RETIRED")
         self.assertEqual(plan["google-custom-search"]["required_keys"],
-                         ("GOOGLE_CUSTOM_SEARCH_API_KEY","GOOGLE_CUSTOM_SEARCH_ENGINE_ID"))
+                         ())
 
     def test_common_route_rejects_short_page_with_larger_advertised_total(self):
         from v2.package3_common_engine import reviewed_metadata
@@ -404,25 +403,12 @@ class ProviderRoutingTests(unittest.TestCase):
                 reviewed_repository_identity(provider,"fixture/repo",ENV,STATE,read=Mock(return_value=json.dumps(dict(doc,private=True)).encode()))
 
 
-    def test_google_bounded_pagination(self):
+    def test_retired_google_pagination_never_reads(self):
         from v2.package2_provider_routing import paginated_metadata
-        env=dict(ENV,GOOGLE_CUSTOM_SEARCH_API_KEY="fixture",GOOGLE_CUSTOM_SEARCH_ENGINE_ID="fixture")
-        first=dict(queries={"nextPage":[{"startIndex":11}]},searchInformation={"totalResults":"11"},
-                   items=[{"link":"https://example.invalid/"+str(i)} for i in range(10)])
-        last=dict(queries={},searchInformation={"totalResults":"11"},items=[{"link":"https://example.invalid/10"}])
-        read=Mock(side_effect=[json.dumps(x).encode() for x in (first,last)])
-        result=paginated_metadata("google-custom-search","TR M3U8",env,STATE,cooldowns={},read=read)
-        self.assertTrue(result["pagination_complete"])
-        self.assertEqual(len(result["rows"]),11)
-        self.assertFalse(result["publication_allowed"])
-        self.assertIn("start=11",read.call_args.args[0])
-        self.assertNotIn("key=fixture",read.call_args.args[0])
-        for bad in (dict(first,queries={"nextPage":[{"startIndex":99}]}),dict(first,queries={})):
-            read=Mock(return_value=json.dumps(bad).encode())
-            result=paginated_metadata("google-custom-search","TR M3U8",env,STATE,cooldowns={},read=read)
-            self.assertFalse(result["pagination_complete"])
-            self.assertEqual(result["rows"],[])
-            self.assertEqual(read.call_count,1)
+        read = Mock()
+        with self.assertRaises(ValueError):
+            paginated_metadata("google-custom-search","TR M3U8",ENV,STATE,cooldowns={},read=read)
+        read.assert_not_called()
 
     def test_additional_repository_identity_routes(self):
         from v2.package2_provider_routing import reviewed_repository_identity

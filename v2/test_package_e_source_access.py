@@ -13,7 +13,7 @@ class PackageESourceAccessTests(unittest.TestCase):
         plan = provider_access_plan()
         self.assertEqual(plan["brave-search"]["access"], "EXTERNAL_API_AUTH_REQUIRED")
         self.assertEqual(plan["gitverse"]["access"], "EXTERNAL_API_AUTH_REQUIRED")
-        self.assertEqual(plan["google-custom-search"]["access"], "LEGACY_API_ACCESS_REQUIRED")
+        self.assertEqual(plan["google-custom-search"]["access"], "RETIRED")
         self.assertEqual(plan["searxng"]["access"], "REVIEWED_ENDPOINT_REQUIRED")
         self.assertFalse(any(row["live_verified"] for row in plan.values()))
 

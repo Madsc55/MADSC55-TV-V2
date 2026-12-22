@@ -143,7 +143,7 @@ class Package81Preparation(unittest.TestCase):
 
     def test_external_configuration_is_not_live_acceptance(self):
         plan = capability_plan()
-        for provider in ("gitlab-snippets", "forgejo", "brave-search", "google-custom-search", "youtube"):
+        for provider in ("gitlab-snippets", "forgejo", "brave-search", "youtube"):
             with self.subTest(provider=provider):
                 self.assertTrue(plan[provider]["required_keys"])
                 self.assertEqual(plan[provider]["access"], "PRIVATE_CONFIGURATION_REQUIRED")
@@ -191,11 +191,12 @@ class OneShotHoldIsolationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 source_acceptance_summary([source], rows)
 
-    def test_exact_one_shot_keeps_general_routes_locked(self):
+    def test_manual_review_requires_fresh_authorization_and_holds(self):
         from v2.package8_live_discovery import require_context
         workflow = ".github/workflows/package8-live-discovery.yml"
         env = {
-            "GITHUB_EVENT_NAME": "push", "GITHUB_REF": "refs/heads/main",
+            "GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_REF": "refs/heads/main",
+            "V2_PACKAGE8_OWNER_APPROVED": "true",
             "GITHUB_REPOSITORY": "Madsc55/MADSC55-TV-V2", "GITHUB_RUN_ATTEMPT": "1",
             "GITHUB_ACTOR": "Madsc55", "GITHUB_TRIGGERING_ACTOR": "Madsc55",
             "GITHUB_WORKFLOW_REF": f"Madsc55/MADSC55-TV-V2/{workflow}@refs/heads/main",
@@ -206,15 +207,32 @@ class OneShotHoldIsolationTests(unittest.TestCase):
                 "epg_cancelled": True}
         receipt = {"workflow": workflow, "authorized": True,
                    "scheduler_enabled": False, "publication_allowed": False}
-        state = {"owner_system_first_plan_20261208": plan, "package8_one_shot_20261212": receipt}
+        state = {"owner_system_first_plan_20261208": plan, "package8_manual_review_20261222": receipt}
         require_context(env, state)
         for flag in ("channel_search_enabled", "section2_enabled",
                      "channel_transfer_enabled", "scheduler_enabled"):
             with self.subTest(flag=flag), self.assertRaisesRegex(ValueError, "authorization"):
                 require_context(env, dict(state, owner_system_first_plan_20261208=dict(plan, **{flag: True})))
         for key in ("GITHUB_WORKFLOW_REF", "GITHUB_ACTOR", "GITHUB_TRIGGERING_ACTOR",
-                    "GITHUB_EVENT_NAME", "GITHUB_RUN_ATTEMPT"):
+                    "GITHUB_EVENT_NAME", "GITHUB_RUN_ATTEMPT", "V2_PACKAGE8_OWNER_APPROVED"):
             with self.subTest(key=key), self.assertRaisesRegex(ValueError, "authorization"):
                 require_context(dict(env, **{key: "different fixture value"}), state)
         with self.assertRaisesRegex(ValueError, "authorization"):
-            require_context(env, dict(state, package8_one_shot_20261212={}))
+            require_context(env, dict(state, package8_manual_review_20261222={}))
+        with self.assertRaisesRegex(ValueError, "authorization"):
+            require_context(env, {"owner_system_first_plan_20261208": plan, "package8_one_shot_20261212": receipt})
+
+    def test_review_batches_have_no_total_cap_and_require_pinned_pool(self):
+        from v2.package8_live_discovery import review_batch
+        rows = [{"url": f"https://example.invalid/{n:02d}"} for n in range(21)]
+        first, a = review_batch(rows, {"source": "fixture"}, offset_text="0")
+        second, b = review_batch(list(reversed(rows)), {"source": "fixture"}, offset_text="8", expected_digest=a["pool_sha256"])
+        third, c = review_batch(rows, {"source": "fixture"}, offset_text="16", expected_digest=a["pool_sha256"])
+        self.assertEqual(first + second + third, rows)
+        self.assertEqual((a["next_offset"], b["next_offset"], c["next_offset"]), (8, 16, None))
+        self.assertEqual(review_batch(rows, {"source": "fixture"}, offset_text="8", expected_digest=a["pool_sha256"])[0], second)
+        for offset, digest in (("8", ""), ("1", a["pool_sha256"]), ("24", a["pool_sha256"]), ("8", "0"*64)):
+            with self.assertRaises(ValueError):
+                review_batch(rows, {"source": "fixture"}, offset_text=offset, expected_digest=digest)
+        with self.assertRaisesRegex(ValueError, "pool changed"):
+            review_batch(rows, {"source": "different"}, offset_text="8", expected_digest=a["pool_sha256"])

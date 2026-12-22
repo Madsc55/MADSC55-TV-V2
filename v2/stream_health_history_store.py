@@ -102,7 +102,14 @@ def validate_report(doc):
         result=policy.aggregate(samples)
         if result["status"]==policy.DEAD and len(samples)!=3:
             raise ValueError("Incomplete confirmed root failures")
-        if result!=policy.validate_observation(item["day_result"]):
+        declared = policy.validate_observation(item["day_result"])
+        # Existing signed v1 receipts collapsed unanimous UNCERTAIN samples
+        # to "inconsistent". Verify that exact historical representation
+        # without rewriting the receipt or accepting a status change.
+        legacy_uncertain = (result["status"] == policy.UNCERTAIN
+                            and declared == policy.outcome(policy.UNCERTAIN, "inconsistent")
+                            and all(sample == samples[0] for sample in samples))
+        if result != declared and not legacy_uncertain:
             raise ValueError("Observation result mismatch")
         statuses[result["status"]]+=1
     if doc["status_counts"]!=dict(statuses):
@@ -298,8 +305,12 @@ def weekly_review(store,today):
             reports[date]=value[0]["report"]
     recent=days[-3:]
     if not all(d in reports and reports[d]["archive_complete"] for d in recent):
+        current_count = reports[today]["scope_records"] if today in reports else None
         return {"weekly_evaluation":True,"candidate_count":0,"automatic_move_allowed":False,
-                "trusted_history":False,"reason":"MISSING_CONSECUTIVE_COMPLETE_DURABLE_DAYS"}
+                "trusted_history":False,"reason":"MISSING_CONSECUTIVE_COMPLETE_DURABLE_DAYS",
+                "evaluation_scope": {"current_records": current_count, "exact_record_eligible": 0,
+                                     "excluded_records": current_count,
+                                     "reason": "INCOMPLETE_TRUSTED_HISTORY"}}
     history={"version":1,"records":{}}
     # Count only complete archive-verified dates; incomplete dates reset streak.
     for date,report in reports.items():
@@ -317,11 +328,25 @@ def weekly_review(store,today):
         by_day.append({key for key,count in pairs.items() if count==1})
     exact=set.intersection(*by_day)
     rows=[row for row in current["records"] if (row["record_sha256"],row["url_sha256"]) in exact]
+    excluded=[row for row in current["records"] if (row["record_sha256"],row["url_sha256"]) not in exact]
+    # URL observations survive display name, logo, category and record-hash
+    # changes. They remain URL-level evidence only, never an authorization
+    # to move a changed or ambiguous occurrence.
+    shared_urls = set.intersection(*(set(reports[d]["observations"]) for d in recent))
+    url_only=[row for row in excluded if row["url_sha256"] in shared_urls]
+    scope={"current_records":len(current["records"]), "exact_record_eligible":len(rows),
+           "excluded_records":len(excluded), "url_history_only_records":len(url_only),
+           "missing_url_history_records":len(excluded)-len(url_only),
+           "url_only_three_day_dead_records":sum(
+               policy.streak(history["records"][row["url_sha256"]],today,policy.DEAD)>=3 for row in url_only),
+           "url_only_three_day_ok_records":sum(
+               policy.streak(history["records"][row["url_sha256"]],today,policy.OK)>=3 for row in url_only)}
     raw=canonical(history)
     out=policy.dry_run_report(rows,today=today,playlist_sha256=current["playlist_sha256"],
             history_raw=raw,expected_history_sha256=policy.digest(raw),trusted_history=True)
     out.update(weekly_evaluation=True,window_days=14,verified_days=len(reports),
                url_comparison=compare_url_observations(reports[recent[-2]], current),
+               evaluation_scope=scope,
                independent_alternative_evidence=False)
     return out
 

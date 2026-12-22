@@ -90,8 +90,8 @@ def aggregate(observations):
         return outcome(UNCERTAIN, "incomplete_sample")
     if all(item["status"] == OK for item in items):
         return outcome(OK, "decoded_av")
-    if all(item == items[0] and item["status"] == DEAD for item in items):
-        return items[0]
+    if all(item == items[0] for item in items):
+        return items[0]  # Preserve a unanimous typed UNCERTAIN reason as well.
     return outcome(UNCERTAIN, "inconsistent")
 
 def load_history(raw, expected_sha256):
@@ -137,7 +137,9 @@ def streak(days, today, status):
     count = 0
     while current.isoformat() in days:
         value = aggregate(days[current.isoformat()])
-        if value["status"] != status or (status == DEAD and value["reason"] != newest["reason"]):
+        # Each DEAD day still requires unanimous same-reason root failures.
+        # Different *confirmed* reasons on consecutive days do not reset a streak.
+        if value["status"] != status:
             break
         count += 1
         if current == dt.date.min:
