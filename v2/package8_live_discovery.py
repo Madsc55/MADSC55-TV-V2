@@ -116,6 +116,54 @@ def source_acceptance_summary(sources, audit):
     return counts
 
 
+def _bootstrap_catalogues(root, temp, env, report):
+    """Count provisional metadata only. Never substitute snapshots for the decision ledger."""
+    from tempfile import TemporaryDirectory
+    from v2.package8_repository_inputs import NAMES
+    from v2.secure_archive import encrypt
+    from v2.stream_health_job import exclusion_secret, snapshot_documents
+
+    if (env.get("V2_PACKAGE8_BATCH_OFFSET") != "0" or env.get("V2_PACKAGE8_POOL_SHA256")
+            or env.get("V2_ARCHIVE_INPUT_MODE", "base64") != "base64"):
+        raise ValueError("Bootstrap requires a fresh metadata-only review")
+    secret = exclusion_secret(env)
+    report.update(stage="BOOTSTRAP_EXCLUSIONS", decision_memory_verified=False,
+                  historical_28844_import_verified=False, publication_authorized=False,
+                  authorized_candidates=0, media_review_allowed=False, scheduler_enabled=False)
+    docs = snapshot_documents(root)
+    archives = [encrypt(json.dumps(docs[name][0], sort_keys=True).encode(), secret)
+                for name in NAMES[:2]]
+    pins = {name + "_SHA256": hashlib.sha256(blob).hexdigest()
+            for name, blob in zip(NAMES[:2], archives)}
+    coverage = archive_coverage(*archives, dict(pins, V2_ARCHIVE_PASSPHRASE=secret))
+    counts = [docs[name][1] for name in NAMES[:2]]
+    if (not coverage.get("all_record_hashes_covered")
+            or coverage.get("archived_record_counts") != counts or min(counts) < 1):
+        raise ValueError("Snapshot exclusions incomplete")
+    historical = historical_blocks(root, temp)
+    if not historical:
+        raise ValueError("Historical exclusions unavailable")
+    report["snapshot_records"] = dict(zip(NAMES[:2], counts))
+    sources = json.loads((root / "v2/config/sources.json").read_text())["sources"]
+    raw = (root / "MADSC55_TV_IBO_CALISANLAR_TEST.m3u8").read_bytes()
+    backup = (root / "YEDEKLER_PLAYLISTESI.m3u8").read_bytes()
+    report["stage"] = "BOOTSTRAP_CATALOGUES"
+    # Disposable checkpoint, isolated from authenticated review and continuation.
+    with TemporaryDirectory(dir=temp) as private:
+        result = run_catalogues(
+            sources, configured_adapters(sources), raw, deleted=archives[0], dedup=archives[1],
+            secret=secret, checkpoint=Path(private) / "common-discovery.enc",
+            decisions={key: "REJECT" for key in historical}, backup_raw=backup)
+    summary = source_acceptance_summary(sources, result["source_audit"])
+    report["source_coverage"] = summary
+    if result["status"] != "METADATA_COMPLETE" or summary["parsed"] != summary["configured"]:
+        raise ValueError("Incomplete bootstrap catalogue snapshot")
+    # These may still overlap the unavailable decision ledger. No rows, hashes,
+    # continuation token or stream URLs may pass into media review or export.
+    report.update(stage="BOOTSTRAP_METADATA_ONLY", provisional_count=len(result["candidates"]),
+                  full_review_blocked=True)
+
+
 def run(root, env, report):
     require_context(env, json.loads((root/"v2/tasks/state.json").read_text()))
     temp = Path(env["RUNNER_TEMP"]).resolve()
@@ -128,6 +176,10 @@ def run(root, env, report):
                                 if not env.get(name + suffix)]
     report["authenticated_inputs"] = {}
     secret = env["V2_ARCHIVE_PASSPHRASE"]
+    if len(report["missing_inputs"]) == 2 * len(names):
+        return _bootstrap_catalogues(root, temp, env, report)
+    if report["missing_inputs"]:
+        raise ValueError("Partial production inputs cannot use bootstrap")
     deleted, dedup = archive_inputs(env)
     archive_coverage(deleted, dedup, env)
     for name, blob in zip(names[:2], (deleted, dedup)):

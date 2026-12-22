@@ -236,3 +236,94 @@ class OneShotHoldIsolationTests(unittest.TestCase):
                 review_batch(rows, {"source": "fixture"}, offset_text=offset, expected_digest=digest)
         with self.assertRaisesRegex(ValueError, "pool changed"):
             review_batch(rows, {"source": "different"}, offset_text="8", expected_digest=a["pool_sha256"])
+
+
+class SafeBootstrapTests(unittest.TestCase):
+    def setUp(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        self.root = Path(__file__).resolve().parents[1]
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.temp = Path(temp.name)
+        self.env = {"RUNNER_TEMP": temp.name, "V2_PACKAGE8_BATCH_OFFSET": "0",
+                    "V2_ARCHIVE_PASSPHRASE": "offline-only-synthetic-test-key"}
+
+    def test_partial_or_malformed_input_never_downgrades(self):
+        from v2 import package8_live_discovery as live
+        from v2.package8_repository_inputs import NAMES
+        keys = [name + suffix for name in NAMES for suffix in ("_B64", "_SHA256")]
+        with patch.object(live, "require_context"), patch.object(live, "_bootstrap_catalogues") as fallback:
+            for key in keys:
+                with self.subTest(key=key), self.assertRaisesRegex(ValueError, "Partial"):
+                    live.run(self.root, dict(self.env, **{key: "corrupt"}), {})
+            with self.assertRaises(ValueError):
+                live.run(self.root, dict(self.env, **dict.fromkeys(keys, "AAAA")), {})
+            fallback.assert_not_called()
+
+    def test_no_bootstrap_without_owner_or_on_continuation(self):
+        from v2 import package8_live_discovery as live
+        with patch.object(live, "run_catalogues") as fetch:
+            with self.assertRaisesRegex(ValueError, "authorization"):
+                live.run(self.root, self.env, {})
+            with patch.object(live, "require_context"):
+                for change in ({"V2_PACKAGE8_BATCH_OFFSET": "8"}, {"V2_PACKAGE8_POOL_SHA256": "a"*64},
+                               {"V2_ARCHIVE_PASSPHRASE": ""}, {"V2_ARCHIVE_INPUT_MODE": "unknown"}):
+                    with self.subTest(change=change), self.assertRaises(ValueError):
+                        live.run(self.root, dict(self.env, **change), {})
+            fetch.assert_not_called()
+
+    def test_missing_six_uses_pinned_snapshots_and_returns_counts_only(self):
+        import json
+        from v2 import package8_live_discovery as live
+        from v2.package_a_transaction import authenticated_blocks
+        from v2.package8_repository_inputs import NAMES
+        digest = "a"*64
+        report = {}
+
+        def offline(sources, adapters, raw, **kwargs):
+            self.assertTrue(raw and kwargs["backup_raw"])
+            self.assertEqual(kwargs["decisions"], {digest: "REJECT"})
+            self.assertTrue(authenticated_blocks(kwargs["deleted"], kwargs["dedup"], kwargs["secret"]))
+            self.assertEqual(kwargs["checkpoint"].parent.parent, self.temp.resolve())
+            self.checkpoint = kwargs["checkpoint"]
+            self.checkpoint.write_bytes(b"synthetic")
+            audit = [dict(source=row["id"], status="PARSED_NOT_PLAYBACK_VERIFIED",
+                          source_url_sha256=hashlib.sha256(row["url"].encode()).hexdigest())
+                     for row in sources]
+            return dict(status="METADATA_COMPLETE", source_audit=audit,
+                        candidates=[{"url": "https://example.invalid/never-export"}])
+
+        with patch.object(live, "require_context"), patch.object(live, "historical_blocks", return_value={digest}), \
+                patch.object(live, "run_catalogues", side_effect=offline), \
+                patch.object(live, "review_stream") as media, patch.object(live, "review_batch") as batch:
+            live.run(self.root, self.env, report)
+            media.assert_not_called()
+            batch.assert_not_called()
+        self.assertEqual(report["stage"], "BOOTSTRAP_METADATA_ONLY")
+        self.assertEqual(report["snapshot_records"], {NAMES[0]: 257, NAMES[1]: 23})
+        self.assertEqual(report["provisional_count"], 1)
+        self.assertEqual(report["authorized_candidates"], 0)
+        self.assertEqual(report["authenticated_inputs"], {})
+        self.assertFalse(report["decision_memory_verified"] or report["publication_authorized"])
+        self.assertFalse(self.checkpoint.parent.exists())
+        for private in ("example.invalid", digest, self.env["V2_ARCHIVE_PASSPHRASE"], "pool_sha256"):
+            self.assertNotIn(private, json.dumps(report))
+
+    def test_pinned_input_failure_stops_before_catalogues(self):
+        from v2 import package8_live_discovery as live
+        with patch.object(live, "require_context"), patch.object(live, "run_catalogues") as fetch, \
+                patch("v2.stream_health_job.snapshot_documents", side_effect=ValueError("snapshot")):
+            with self.assertRaisesRegex(ValueError, "snapshot"):
+                live.run(self.root, self.env, {})
+            fetch.assert_not_called()
+
+    def test_health_summary_is_not_a_durable_observation(self):
+        import json
+        path = self.root / "v2/reports/stream-health-history/2026-12-22-manual-summary.json"
+        summary = json.loads(path.read_text())
+        self.assertEqual(sum(summary["reported_results"].values()), summary["scanned"])
+        self.assertEqual(summary["scanned"] + len(summary["excluded"]), summary["targeted"])
+        self.assertFalse(summary["eligible_for_streaks"] or summary["durable_day"])
+        self.assertIsNone(summary["per_record_results"])
+        self.assertEqual(len({r["position"] for r in summary["excluded"]}), 9)
