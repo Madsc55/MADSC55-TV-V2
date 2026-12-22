@@ -130,7 +130,7 @@ class CallableProductionHoldIntegration(unittest.TestCase):
             (root / "v2/tasks").mkdir(parents=True)
             (root / "v2/tasks/state.json").write_text(json.dumps(state))
             reader = Mock(side_effect=AssertionError("Unexpected network access"))
-            with patch.object(manual, "archive_inputs", side_effect=AssertionError("Unexpected archive access")), patch.object(proposal, "archive_inputs", side_effect=AssertionError("Unexpected archive access")), patch("socket.socket.connect", side_effect=AssertionError("Unexpected network access")):
+            with patch.object(manual, "archive_inputs", side_effect=AssertionError("Unexpected archive access")), patch("v2.package8_repository_inputs.sealed_runtime_inputs", side_effect=AssertionError("Unexpected archive access")), patch("socket.socket.connect", side_effect=AssertionError("Unexpected network access")):
                 for route in (lambda: manual.run(root, env),
                               lambda: common.production_snapshot(root, env, deleted=None, dedup=None, reader=reader),
                               lambda: proposal.prepare(root, env),
@@ -178,11 +178,14 @@ class StaticProductionCallPaths(unittest.TestCase):
 
     def test_registered_source_and_publication_paths(self):
         self.ordered("package8_live_discovery", "run", "require_context", "archive_inputs", "verified_decision_blob", "configured_rights", "load_independent_source_evidence", "run_catalogues", "review_stream")
-        self.ordered("package7_manual_discovery", "run", "require_owner_context", "archive_inputs", "production_snapshot")
-        self.ordered("package3_common_engine", "production_snapshot", "require_owner_context", "load_decisions", "run_catalogues", "atomic_write")
+        self.ordered("package8_repository_inputs", "sealed_runtime_inputs", "repository_inputs", "archive_inputs", "archive_coverage", "verified_decision_blob")
+        self.ordered("package7_manual_discovery", "run", "require_owner_context", "sealed_runtime_inputs", "production_snapshot")
+        self.ordered("package3_common_engine", "production_snapshot", "require_owner_context", "sealed_runtime_inputs", "run_catalogues", "atomic_write")
         self.ordered("package3_common_engine", "run_catalogues", "authenticated_blocks", "parse_inventory", "candidate_pool")
-        self.ordered("package7_production_proposal", "prepare", "require_owner_context", "archive_inputs", "authenticated_blocks", "collect", "guarded_inventory_candidates", "append_verified")
-        self.ordered("package7_production_proposal", "publish", "require_owner_context", "archive_inputs", "verify_setup_inventory", "load_decisions", "authenticated_blocks", "preflight_proposal")
+        self.ordered("package7_production_proposal", "prepare", "require_owner_context", "sealed_runtime_inputs", "authenticated_blocks", "collect", "guarded_inventory_candidates", "append_verified")
+        self.ordered("package7_production_proposal", "publish", "require_owner_context", "sealed_runtime_inputs", "verify_setup_inventory", "authenticated_blocks", "preflight_proposal")
+        self.ordered("package8_workflow", "preflight", "require_owner_context", "sealed_runtime_inputs", "configured_rights")
+        self.ordered("paket_c_global_dispatch", "run", "require_context", "sealed_runtime_inputs", "authenticated_blocks", "candidate_pool")
         self.ordered("package3_common_engine", "prepare_owner_publication", "require_owner", "guarded_inventory_candidates", "publish")
         self.ordered("package6_setup_security", "guarded_inventory_candidates", "parse_inventory", "guarded_candidates")
         self.ordered("package6_setup_security", "guarded_candidates", "authenticated_blocks", "normalized_url", "verified")

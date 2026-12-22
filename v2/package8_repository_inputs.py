@@ -31,6 +31,8 @@ def digest(blob):
 
 
 def repository_inputs(root, env):
+    if env.get("V2_ARCHIVE_INPUT_MODE", "base64") != "base64":
+        raise ValueError("Only sealed archive inputs are enabled; S3 is cancelled")
     folder = root / DIRECTORY
     path = folder / "manifest.json"
     if all(env.get(name + suffix) for name in NAMES for suffix in ("_B64", "_SHA256")):
@@ -58,6 +60,21 @@ def repository_inputs(root, env):
         resolved[key] = base64.b64encode(blob).decode("ascii")
         resolved[pin] = expected
     return resolved
+
+
+def sealed_runtime_inputs(root, env):
+    """Authenticate the complete current exclusion set before any eligible media.
+
+    Legacy routes share the same exact sealed input resolver. No S3, no new
+    archive or empty substitute, and no inferred publication permission.
+    """
+    from v2.package7_manual_discovery import archive_inputs
+    from v2.package_b_readonly_acceptance import verified_decision_blob
+    resolved = repository_inputs(root, env)
+    deleted, dedup = archive_inputs(resolved)
+    archive_coverage(deleted, dedup, resolved)
+    _, decisions = verified_decision_blob(resolved)
+    return resolved, deleted, dedup, decisions
 
 
 def build(root, history, decisions, decision_sha, secret):

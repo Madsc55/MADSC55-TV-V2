@@ -43,9 +43,6 @@ def decode_archive(value):
 
 def archive_inputs(env):
     mode = env.get("V2_ARCHIVE_INPUT_MODE", "base64")
-    if mode == "s3":
-        from v2.private_source_clients import load_s3_archives
-        return load_s3_archives(env)
     if mode != "base64":
         raise ValueError("Unknown archive input mode")
     deleted = decode_archive(env.get("DELETED_BROKEN_ARCHIVE_B64"))
@@ -60,7 +57,8 @@ def archive_inputs(env):
 def run(root, env, *, runner=subprocess.run):
     root = Path(root)
     require_owner_context(env, json.loads((root/"v2/tasks/state.json").read_text()))
-    deleted, dedup = archive_inputs(env)
+    from v2.package8_repository_inputs import sealed_runtime_inputs
+    env, deleted, dedup, _ = sealed_runtime_inputs(root, env)
     from v2.package3_common_engine import production_snapshot
     return production_snapshot(root,env,deleted=deleted,dedup=dedup)
 

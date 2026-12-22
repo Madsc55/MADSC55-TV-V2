@@ -82,11 +82,25 @@ class WorkflowRuntimeTests(unittest.TestCase):
     def test_quality_preflight_requires_authenticated_permanent_decisions(self):
         from v2 import package8_workflow as workflow
         from pathlib import Path
-        root = Path(__file__).resolve().parents[1]
-        with patch.object(workflow, "require_owner_context"), patch.object(workflow, "archive_inputs", return_value=(b"a", b"b")), patch.object(workflow, "configured_rights") as rights:
-            with self.assertRaises(ValueError):
-                workflow.preflight(root, {})
-            rights.assert_not_called()
+        from tempfile import TemporaryDirectory
+        import base64, hashlib, json
+        from v2.secure_archive import encrypt
+        from v2.dedup_archive import SCHEMA
+        secret = "quality-fixture-passphrase"
+        a = encrypt(b'{"schema":1,"entries":{}}',secret)
+        b = encrypt(json.dumps({"schema":SCHEMA,"entries":{}}).encode(),secret)
+        env={"V2_ARCHIVE_PASSPHRASE": secret}
+        for name, blob in (("DELETED_BROKEN_ARCHIVE",a),("DEDUP_ARCHIVE",b)):
+            env[name+"_B64"]=base64.b64encode(blob).decode()
+            env[name+"_SHA256"]=hashlib.sha256(blob).hexdigest()
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            (root/"v2/tasks").mkdir(parents=True)
+            (root/"v2/tasks/state.json").write_text("{}")
+            with patch.object(workflow,"require_owner_context"), patch.object(workflow,"configured_rights") as rights:
+                with self.assertRaises(ValueError):
+                    workflow.preflight(root,env)
+                rights.assert_not_called()
 
     def test_production_entrypoints_import_without_network(self):
         from v2 import package7_production_proposal, package8_workflow

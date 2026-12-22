@@ -7,11 +7,10 @@ import time
 from pathlib import Path
 from v2.discover import candidate_pool, validate_sources, parse_inventory
 from v2.package2_connectors import read_catalogue
-from v2.package7_manual_discovery import archive_inputs
 from v2.package_a_transaction import authenticated_blocks
 from v2.shared_url_identity import url_hashes
 from v2.official_youtube_links import inspect, PUBLISHERS
-from v2.package7_production_proposal import rights_registry
+from v2.package7_production_proposal import rights_registry, historical_blocks
 
 def sha(data):
     return hashlib.sha256(data).hexdigest()
@@ -57,8 +56,10 @@ def run(root,env,report,*,reader=read_catalogue,probe=sample_av,youtube=inspect)
     report["playlist_sha256"]=sha(raw)
     blocked=None
     try:
-        a,b=archive_inputs(env)
-        blocked=authenticated_blocks(a,b,env["V2_ARCHIVE_PASSPHRASE"])
+        from v2.package8_repository_inputs import sealed_runtime_inputs
+        resolved, a, b, decisions = sealed_runtime_inputs(root, env)
+        blocked=(authenticated_blocks(a,b,resolved["V2_ARCHIVE_PASSPHRASE"])|set(decisions)
+                 |historical_blocks(root,Path(env["RUNNER_TEMP"])))
     except (ValueError,KeyError,OSError):
         if skip!="true":
             raise
