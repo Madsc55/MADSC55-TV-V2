@@ -135,9 +135,25 @@ class OwnerCommandProposalTests(unittest.TestCase):
                                            ("wrong head", "same", False)):
             with self.subTest(parents=parents, actual=actual), patch(
                 "owner_command_proposal.run",
-                side_effect=["", "", parents, actual, "same"],
+                side_effect=["", "", parents, actual, "same", ""],
             ):
                 self.assertEqual(verify_merged_tree(".", "a" * 40, "head", "base"), expected)
+
+    def test_merge_readback_requires_current_protected_playlist_and_receipts(self):
+        from owner_command_proposal import PLAYLIST_PATH, PARTS_PATH
+        merge = "a" * 40
+        for changed in ("", PLAYLIST_PATH, PARTS_PATH + "/manifest.json",
+                        PARTS_PATH + "/0021.m3u", "v2/ibo_authorized_change.json",
+                        "v2/playlists/channel_status.json"):
+            with self.subTest(changed=changed), patch(
+                "owner_command_proposal.run",
+                side_effect=["", "", "base head", "same", "same", changed],
+            ) as git:
+                self.assertEqual(verify_merged_tree(".", merge, "head", "base"), not changed)
+                git.assert_called_with(["git", "diff", "--no-renames", "--name-only",
+                                        merge, "FETCH_HEAD", "--", PLAYLIST_PATH, PARTS_PATH,
+                                        "v2/ibo_authorized_change.json",
+                                        "v2/playlists/channel_status.json"], ".")
 
     def test_all_three_latest_exact_head_checks_required(self):
         head = "a"*40
