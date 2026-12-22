@@ -105,3 +105,41 @@ class DecisionRestoreEvidenceTests(unittest.TestCase):
                             self.assertFalse(result["runtime_integration_accepted"])
 
 
+
+
+class CurrentSealedInputRestoreTests(unittest.TestCase):
+    def test_pinned_input_resolution_preserves_restore_and_external_boundaries(self):
+        from pathlib import Path
+        import base64
+        from v2.package_c_isolated_acceptance import archive_restore_receipts
+        from v2.package8_repository_inputs import NAMES
+        inputs = {}
+        for name in NAMES:
+            inputs[name + "_B64"] = base64.b64encode(name.encode()).decode()
+            inputs[name + "_SHA256"] = "a"*64
+        inputs["V2_ARCHIVE_PASSPHRASE"] = "fixture-only"
+        with (
+            patch("v2.package8_repository_inputs.repository_inputs",return_value=inputs),
+            patch("v2.package_b_readonly_acceptance.archive_coverage",return_value={"all_record_hashes_covered":True}),
+            patch("v2.package_c_isolated_acceptance.secret_archive_evidence",
+                  side_effect=lambda tmp,kind,env: {"isolated_restore":True,"external_storage_verified":False}) as archives,
+            patch("v2.package_c_isolated_acceptance.restore_decisions",
+                  return_value={"isolated_restore_verified":True,"external_storage_verified":False}) as decisions,
+        ):
+            results=archive_restore_receipts(Path("/unused"),Path("/unused"),{})
+        self.assertEqual(archives.call_count,2)
+        decisions.assert_called_once_with(inputs,Path("/unused"))
+        self.assertTrue(all(v["archive_source"]=="PINNED_REPOSITORY_CIPHERTEXT" for v in results.values()))
+        self.assertTrue(all(not v["external_storage_verified"] for v in results.values()))
+
+    def test_invalid_bundle_never_reaches_restore(self):
+        from pathlib import Path
+        from v2.package_c_isolated_acceptance import archive_restore_receipts
+        with patch("v2.package8_repository_inputs.repository_inputs",side_effect=ValueError("invalid input")), \
+             patch("v2.package_c_isolated_acceptance.secret_archive_evidence") as archives, \
+             patch("v2.package_c_isolated_acceptance.restore_decisions") as decisions:
+            result=archive_restore_receipts(Path("/unused"),Path("/unused"),{})
+        archives.assert_not_called()
+        decisions.assert_not_called()
+        self.assertEqual(set(result),{"item46","item47","items50_51"})
+        self.assertTrue(all(v=={"status":"MISSING_OR_UNVERIFIED_EVIDENCE"} for v in result.values()))
