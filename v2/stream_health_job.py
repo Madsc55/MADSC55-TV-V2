@@ -178,7 +178,10 @@ def probe_job(root,temp,env):
     from v2.full_playlist_av_decode import get_local_ffmpeg
     from v2.playlist_parts_manager import PLAYLIST
     source=source_from_env(env,root)
-    state=json.loads((root/"v2/tasks/state.json").read_bytes())["owner_system_first_plan_20261208"]
+    ledger=json.loads((root/"v2/tasks/state.json").read_bytes())
+    if ledger.get("owner_scope_20261222",{}).get("channel_testing_on_hold") is True:
+        raise ValueError("OWNER setup-first hold: no live channel tests")
+    state=ledger["owner_system_first_plan_20261208"]
     if any(state.get(k) is not False for k in ("channel_search_enabled","channel_transfer_enabled",
                                             "section2_enabled","scheduler_enabled")):
         raise ValueError("Existing discovery and publishing holds must remain closed")

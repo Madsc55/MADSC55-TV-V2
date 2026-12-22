@@ -288,17 +288,29 @@ def materialize_transaction(raw,spec,secret,archives,output,candidates=None, *, 
     if spec.get("action") in {"program_admit","program_archive"}:
         raise ValueError("Program proposals require independent production publication authorization")
     result,parts,manifest,updated=prepare_transaction(raw,spec,secret,archives,candidates,locked_inventory=locked_inventory,backup_raw=backup_raw)
-    from foreign_archive_apply import materialize
+    from v2.production_payload_bundle import materialize_isolated_files, MAX_FILE
+    from v2.secure_archive import _read_regular_bounded
     output=Path(output)
     receipt={"operation":spec["action"],"base_sha256":checksum(raw),"result_sha256":checksum(result),
              "request":spec["request"],"channels":[]}
-    materialize(output,(result,receipt,parts,manifest))
+    def encoded(value):
+        return (json.dumps(value,ensure_ascii=False,indent=2)+"\n").encode()
+    files={"MADSC55_TV_IBO_CALISANLAR_TEST.m3u8":result,
+           "v2/ibo_authorized_change.json":encoded(receipt),
+           "v2/playlists/parts/manifest.json":encoded(manifest)}
+    files.update({"v2/playlists/parts/"+name:payload for name,payload in parts.items()})
     for name in ("deleted","dedup","categories"):
         if updated.get(name) and updated.get(name)!=archives.get(name):
-            (output/(name+".enc")).write_bytes(updated[name])
-    actual=(output/"MADSC55_TV_IBO_CALISANLAR_TEST.m3u8").read_bytes()
-    if actual!=result or any((output/"v2/playlists/parts"/name).read_bytes()!=value for name,value in parts.items()):
-        raise ValueError("Physical roundtrip failed")
+            files[name+".enc"]=updated[name]
+    def verify(path):
+        actual={name:_read_regular_bounded(path/name,MAX_FILE) for name in files}
+        rebuilt=bytes.fromhex(manifest["header_hex"])+b"".join(
+            actual["v2/playlists/parts/"+entry["file"]] for entry in manifest["entries"])
+        if rebuilt!=result or actual["MADSC55_TV_IBO_CALISANLAR_TEST.m3u8"]!=result:
+            raise ValueError("Physical roundtrip failed")
+        return actual
+    materialize_isolated_files(output,files,verify)
+    actual=result
     return {"base_sha256":checksum(raw),"result_sha256":checksum(actual),
             "records_before":len(split_records(raw)[1]),"records_after":len(split_records(actual)[1]),
             "parts":len(parts),"published":False}

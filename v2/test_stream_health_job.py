@@ -61,6 +61,20 @@ class JobTests(unittest.TestCase):
                 j.source_from_env(dict(ENV,**{key:value}),Path("."),command=command)
         with self.assertRaisesRegex(ValueError,"Tracked"):
             j.source_from_env(ENV,Path("."),command=lambda args,**kw:SHA if args[1]=="rev-parse" else " M file")
+    def test_setup_hold_stops_before_exclusions_and_decoder(self):
+        with tempfile.TemporaryDirectory() as dir:
+            root=Path(dir)
+            (root/"v2/tasks").mkdir(parents=True)
+            (root/"v2/tasks/state.json").write_text(json.dumps(
+                {"owner_scope_20261222":{"channel_testing_on_hold":True}}))
+            with patch.object(j,"source_from_env",return_value={}), \
+                 patch.object(j,"verified_exclusion_inputs") as exclusions, \
+                 patch.object(j,"run_day") as probe:
+                with self.assertRaisesRegex(ValueError,"setup-first"):
+                    j.probe_job(root,root,ENV)
+                exclusions.assert_not_called()
+                probe.assert_not_called()
+
     def test_missing_storage_never_configuration_default(self):
         self.assertIsNone(j.configured_store({}))
     def test_local_storage_preflight_read_only_and_held(self):

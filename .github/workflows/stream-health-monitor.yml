@@ -10,7 +10,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   observe:
-    if: github.repository == 'Madsc55/MADSC55-TV-V2' && github.ref == 'refs/heads/main' && github.event_name == 'schedule' && github.run_attempt == 1 && vars.STREAM_HEALTH_DRY_RUN_ENABLED == 'true'
+    # OWNER setup-first hold: no channel probes until explicit release.
+    if: false && github.repository == 'Madsc55/MADSC55-TV-V2' && github.ref == 'refs/heads/main' && github.event_name == 'schedule' && github.run_attempt == 1 && vars.STREAM_HEALTH_DRY_RUN_ENABLED == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 330
     steps:
@@ -70,7 +71,8 @@ jobs:
           retention-days: 90
           if-no-files-found: error
   archive-diagnostic:
-    if: github.repository == 'Madsc55/MADSC55-TV-V2' && github.ref == 'refs/heads/main' && github.event_name == 'schedule' && github.run_attempt == 1 && vars.STREAM_HEALTH_DRY_RUN_ENABLED == 'true'
+    # OWNER setup-first hold: no channel probes until explicit release.
+    if: false && github.repository == 'Madsc55/MADSC55-TV-V2' && github.ref == 'refs/heads/main' && github.event_name == 'schedule' && github.run_attempt == 1 && vars.STREAM_HEALTH_DRY_RUN_ENABLED == 'true'
     needs: observe
     runs-on: ubuntu-24.04
     timeout-minutes: 20

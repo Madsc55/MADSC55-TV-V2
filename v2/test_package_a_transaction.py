@@ -194,3 +194,27 @@ class PackageATransactionTests(unittest.TestCase):
         with patch("package_a_transaction.mandatory_category_blocks",return_value={good[0]["url_sha256"]}):
             with self.assertRaises(ValueError):
                 prepare_transaction(raw,spec,self.secret,{},good)
+
+
+    def test_archive_write_interruption_rolls_back_whole_private_bundle(self):
+        from v2.secure_archive import atomic_write, decrypt
+        spec=self.spec(self.raw,"delete",positions=[1],reason="OWNER_DELETED")
+        urls=["https://example.invalid/"+x for x in ("1","2","3","4")]
+        observations=[candidate(u) for u in urls]
+        with tempfile.TemporaryDirectory() as tmp:
+            out=Path(tmp)/"proposal"
+            def fail_archive(path,data):
+                if path.name=="deleted.enc":
+                    raise OSError("fixture disk interruption")
+                atomic_write(path,data)
+            with patch("package_a_transaction.mandatory_category_blocks",return_value=set()), \
+                 patch("v2.production_payload_bundle.atomic_write",side_effect=fail_archive):
+                with self.assertRaisesRegex(OSError,"fixture disk interruption"):
+                    materialize_transaction(self.raw,spec,self.secret,self.archives,out,observations)
+            self.assertFalse(out.exists())
+            self.assertEqual(list(Path(tmp).iterdir()),[])
+            with patch("package_a_transaction.mandatory_category_blocks",return_value=set()):
+                report=materialize_transaction(self.raw,spec,self.secret,self.archives,out,observations)
+            self.assertFalse(report["published"])
+            self.assertNotEqual(decrypt((out/"deleted.enc").read_bytes(),self.secret),decrypt(self.archives["deleted"],self.secret))
+            self.assertEqual(report["records_after"],report["records_before"]-1)

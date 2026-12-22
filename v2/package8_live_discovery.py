@@ -21,6 +21,8 @@ from v2.package_a_transaction import authenticated_blocks
 from v2.yedekler_quality_review import get_quality_decoder
 
 def require_context(env, state):
+    if state.get("owner_scope_20261222",{}).get("channel_testing_on_hold") is True:
+        raise ValueError("OWNER setup-first authorization: no live discovery or channel tests")
     plan = state["owner_system_first_plan_20261208"]
     receipt = state.get("package8_manual_review_20261222") or {}
     workflow = ".github/workflows/package8-live-discovery.yml"
