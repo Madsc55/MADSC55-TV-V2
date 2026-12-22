@@ -17,13 +17,13 @@
   },
   "setup_main_checkpoint": {
     "date": "2026-12-22",
-    "main": "e69292bc5dd54d5346bc393ecf3af4e24ddab536",
+    "main": "d54562daab9a8e2fde15bcf1f2b668280f78f242",
     "successful_push_runs": {
-      "Offline CI": 51098490370,
-      "V2 Main Production Security Gate": 51098490363,
-      "Package A source setup receipts": 51098490706
+      "Package A source setup receipts": 51139107546,
+      "V2 Main Production Security Gate": 51139107564,
+      "Offline CI": 51139107586
     },
-    "reviewed_through": "e69292bc5dd54d5346bc393ecf3af4e24ddab536",
+    "reviewed_through": "d54562daab9a8e2fde15bcf1f2b668280f78f242",
     "merged_prs": {
       "1501": {
         "head": "43a998a5b446ed4e060a62a9515a2ccc18328839",
@@ -249,6 +249,51 @@
           "V2 Main Production Security Gate": 51097366825,
           "Package A source setup receipts": 51097366773
         }
+      },
+      "1526": {
+        "head": "4930624903422b4c9e3005a0c0582b44bbb6e05e",
+        "merge": "7d419ecbb2002c715b641d71d1a23bae7782318b",
+        "successful_pr_runs": {
+          "Package A source setup receipts": 51101588410,
+          "Offline CI": 51101588119,
+          "V2 Main Production Security Gate": 51101587876
+        }
+      },
+      "1527": {
+        "head": "578bad0a9508a7da847dbb934117288da19397ce",
+        "merge": "86ae288905fb3b4d9bc367fe9097dd777669aa92",
+        "successful_pr_runs": {
+          "Package A source setup receipts": 51111916739,
+          "Offline CI": 51111917024,
+          "V2 Main Production Security Gate": 51111916941
+        }
+      },
+      "1528": {
+        "head": "06772d66999c3929ddd02ec05089583aeb1ab95a",
+        "merge": "538401bd54da6a48126379744e8a9c0e5874646c",
+        "successful_pr_runs": {
+          "Package A source setup receipts": 51117825297,
+          "Offline CI": 51117825327,
+          "V2 Main Production Security Gate": 51117825062
+        }
+      },
+      "1529": {
+        "head": "1a7e44f0d7a31ec8955035da3478db80efac57a0",
+        "merge": "c32f011a0a70ab55604f252e1e619f948657e0f7",
+        "successful_pr_runs": {
+          "V2 Main Production Security Gate": 51129646354,
+          "Package A source setup receipts": 51129646353,
+          "Offline CI": 51129646500
+        }
+      },
+      "1530": {
+        "head": "a76b1c6b509fdf6cac8caff4bbd8ec597caf17ae",
+        "merge": "d54562daab9a8e2fde15bcf1f2b668280f78f242",
+        "successful_pr_runs": {
+          "Package A source setup receipts": 51137812457,
+          "V2 Main Production Security Gate": 51137812485,
+          "Offline CI": 51137812660
+        }
       }
     },
     "closed_without_merge": 1497,
@@ -261,11 +306,11 @@
     "manifest_git_blob": "d851431208a2d64a544efdf11fa50e033a07c03f",
     "protected_blob_comparison": {
       "base": "38f927722097a93a6f6de964c8ef44ed9065ba2f",
-      "head": "e69292bc5dd54d5346bc393ecf3af4e24ddab536",
+      "head": "d54562daab9a8e2fde15bcf1f2b668280f78f242",
       "unchanged": 24
     },
     "owner_1428": "production_readback_pending",
-    "drive_independent_restore": "blocked_missing_current_inputs",
+    "drive_independent_restore": "encrypted_backup_byte_readback_verified_decryption_and_revision_retention_pending",
     "source_live_acceptance": false,
     "final_905": "open",
     "production_accepted": false,
@@ -379,19 +424,58 @@
         "Offline CI": 51026109551,
         "V2 Main Production Security Gate": 51026109519,
         "Package A source setup receipts": 51026109585
+      },
+      "e69292bc5dd54d5346bc393ecf3af4e24ddab536": {
+        "Offline CI": 51098490370,
+        "V2 Main Production Security Gate": 51098490363,
+        "Package A source setup receipts": 51098490706
+      },
+      "7d419ecbb2002c715b641d71d1a23bae7782318b": {
+        "Package A source setup receipts": 51102660897,
+        "Offline CI": 51102660926,
+        "V2 Main Production Security Gate": 51102661244
+      },
+      "86ae288905fb3b4d9bc367fe9097dd777669aa92": {
+        "V2 Main Production Security Gate": 51116990817,
+        "Package A source setup receipts": 51116990968,
+        "Offline CI": 51116990740
+      },
+      "538401bd54da6a48126379744e8a9c0e5874646c": {
+        "V2 Main Production Security Gate": 51118890519,
+        "Offline CI": 51118890307,
+        "Package A source setup receipts": 51118890355
+      },
+      "c32f011a0a70ab55604f252e1e619f948657e0f7": {
+        "Offline CI": 51131434461,
+        "V2 Main Production Security Gate": 51131434431,
+        "Package A source setup receipts": 51131434414
+      },
+      "d54562daab9a8e2fde15bcf1f2b668280f78f242": {
+        "Package A source setup receipts": 51139107546,
+        "V2 Main Production Security Gate": 51139107564,
+        "Offline CI": 51139107586
       }
     },
     "drive_input_evidence": {
       "scope": "CURRENT_V2_ARCHIVES",
-      "current_ciphertexts_and_receipts_verified": false,
-      "approved_destination_verified": false,
-      "real_backup_performed": false,
+      "current_ciphertexts_and_receipts_verified": true,
+      "approved_destination_verified": true,
+      "real_backup_performed": true,
       "real_restore_performed": false,
       "historical_stage4_metadata_match": true,
       "historical_independent_restore_run": 43241168321,
       "historical_archive_bytes": 7832688,
       "historical_archive_sha256": "29f5498c3173b39afe5c4bee824e4423cc8229961fb5f7cbf26e402d449f4241",
-      "historical_rows": 7819
+      "historical_rows": 7819,
+      "external_archive_copy_scope": "EXACT_ENCRYPTED_PACKAGE8_BUNDLE",
+      "backup_bytes": 195220,
+      "backup_zip_sha256": "4a4c661961c526bc295715e63dae5e403c63250ef611f1131c3737db6c6c69c2",
+      "backup_ciphertext_member_count": 3,
+      "drive_independent_byte_readback_verified": true,
+      "drive_revision_keep_forever_verified": false,
+      "key_based_decryption_verified": false,
+      "source_run": 51116990968,
+      "source_artifact": 17573085609
     },
     "owner_1428_offline_evidence": {
       "scope": "OFFLINE_FIXTURE_AND_HISTORICAL_PREVIEW_ONLY",
@@ -409,6 +493,20 @@
       ],
       "physical_main_readback_verified": false,
       "ibo_device_verified": false
+    },
+    "latest_package8_manual_observation": {
+      "run": 51140286972,
+      "artifact": 17581377170,
+      "stage": "PERSONAL_OBSERVATION_COMPLETE",
+      "configured_catalogues": 35,
+      "parsed_catalogues": 35,
+      "metadata_candidates": 1899,
+      "eligible": 0,
+      "personal_playback_attempted": 0,
+      "personal_playback_observed": 0,
+      "added_to_yedekler": 0,
+      "publication_authorized": false,
+      "owner_deferred_candidate_work": true
     }
   },
   "package8_catalogue_observation_20261222": {
