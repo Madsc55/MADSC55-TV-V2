@@ -163,3 +163,44 @@ class PersonalObservationIsolationTests(unittest.TestCase):
             review_stream(row,("test",["test"]),None,None,set(),set())
         with self.assertRaises(ValueError):
             review_stream(row,("test",["test"]),None,None,set(),set(),personal_observation=True)
+
+
+class PersonalCandidateStageTests(unittest.TestCase):
+    def test_private_stage_never_admits_publication(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        from v2.playlist_parts_manager import checksum
+        from v2.package7_production_proposal import personal_candidate_receipt, append_verified
+        from v2.package8_workflow import write_personal_candidate_stage
+        from v2.secure_archive import decrypt
+        raw=b'#EXTM3U\n#EXTINF:-1 group-title="YEDEKLER",OLD\nhttps://example.invalid/old\n'
+        backup=b'#EXTM3U\n#EXTINF:-1 group-title="YEDEKLER",OTHER\nhttps://example.invalid/other\n'
+        url="https://example.invalid/live.m3u8"
+        row=dict(url=url,url_sha256=checksum(url.encode()),channel_id="fixture",name="Fixture TV",country="TR",
+                 distribution_rights_verified=False)
+        obs=dict(personal_playback_observed=True,publication_authorized=False,distribution_rights_verified=False,
+                 archive_eligible=False,playlist_modified=False)
+        publisher=dict(publisher_url_confirmed=True,channel_id="fixture",publisher_page_sha256="a"*64)
+        logo=dict(channel_id="fixture",url_sha256=row["url_sha256"],publisher_page_sha256="a"*64,
+                  evidence={"logo":dict(channel_id="fixture",url="https://example.invalid/logo.png",
+                             official_origin_verified=True,content_verified=True,content_sha256="b"*64)})
+        rows=[(row,obs,publisher,logo)]
+        receipt=personal_candidate_receipt(raw,backup,rows,set())
+        self.assertEqual(len(receipt["candidates"]),1)
+        self.assertFalse(receipt["publication_allowed"])
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/"package8-personal-stage.enc"
+            write_personal_candidate_stage(path,receipt,"test-long-private-passphrase")
+            self.assertNotIn(url.encode(),path.read_bytes())
+            self.assertEqual(json.loads(decrypt(path.read_bytes(),"test-long-private-passphrase")),receipt)
+            with self.assertRaises(FileExistsError):
+                write_personal_candidate_stage(path,receipt,"test-long-private-passphrase")
+        with self.assertRaises(ValueError):
+            append_verified(raw,[dict(row,logo="https://example.invalid/logo.png")],set())
+        for test_rows, blocks, backup_raw in [(rows,{row["url_sha256"]},backup),(rows*2,set(),backup),
+            (rows,set(),backup.replace(b"https://example.invalid/other",url.encode())),
+            ([(row,dict(obs,personal_playback_observed=False),publisher,logo)],set(),backup),
+            ([(row,obs,publisher,dict(logo,publisher_page_sha256="c"*64))],set(),backup)]:
+            with self.assertRaises(ValueError):
+                personal_candidate_receipt(raw,backup_raw,test_rows,blocks)

@@ -67,5 +67,7 @@ jobs:
         if: always()
         with:
           name: package8-discovery-report
-          path: ${{ runner.temp }}/package8-discovery-report.json
+          path: |
+            ${{ runner.temp }}/package8-discovery-report.json
+            ${{ runner.temp }}/package8-personal-stage.enc
           if-no-files-found: warn

@@ -731,7 +731,7 @@ def operate_logo_change(data, command, statuses=None):
 URL_CHANGE_FIELDS = (RENAME_FIELDS - {"new_name"}) | {"new_url"}
 
 
-def validate_pending_url_change(data, command):
+def _validate_url_occurrence(data, command):
     """Only validate a request; the authenticated URL evidence is not available here.
 
     A replacement stream is not a label edit. Never infer channel identity
@@ -793,6 +793,11 @@ def validate_pending_url_change(data, command):
         raise BatchCommandError("Mükerrer yayın URL'si")
     if any(other is None for other in identities):
         raise BatchCommandError("URL inventory could not be verified")
+    return index, old
+
+
+def validate_pending_url_change(data, command):
+    _validate_url_occurrence(data, command)
     # Even a syntactically valid, unique address is insufficient. Keep the
     # existing archive and same-channel acceptance requirements fail-closed.
     # No command receipt, output playlist or proposal branch is generated.
@@ -814,7 +819,6 @@ def operate(data, command, statuses=None):
         return operate_logo_change(data, command, statuses)
     if action == "url":
         validate_pending_url_change(data, command)
-        raise BatchCommandError("URL change publication is disabled")
     if "measured_names" in command:
         return replay_measured_names(data, command, statuses)
     if "archive_moves" in command:

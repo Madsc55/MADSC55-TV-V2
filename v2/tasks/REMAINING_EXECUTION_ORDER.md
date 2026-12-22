@@ -1,5 +1,16 @@
 # DEĞİŞTİRİLEMEZ KALICI HAFIZA ANAYASASI
 
+## 23 Aralık 2026 — #1534–#1536 MAIN kanıt mutabakatı
+
+MAIN `cbd0beb07fc344953d8cca28bfdb7b7869947b7f` · [Offline CI](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51181671889) · [V2 Main Production Security Gate](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51181671891) · [Package A source setup receipts](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51181671917)
+
+18058 kayıt · 22 parça · SHA-256 `016c779c8ccb47831d3765f0abfae6b2bc4589c7533af626b95259b277aad54b`
+
+- #1534–#1536 exact PR ve MAIN üç zorunlu çalışması başarıyla doğrulandı; koşular state.json'da.
+- #1534 gerçek OWNER salt okunur [51159261369](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51159261369): 152 aktif karar, 734 tarihi koruma; fiziksel kabul değil. #1535 Forgejo sürüm metadata ve KKTC resmi dizin kanıtı; SearXNG 429 ve tam arama açık.
+- #1536 eski girişleri güncel mühürlü arşiv/karar girdilerine bağladı; eksik veya bozuk girdiyle yazma yok. 18.058 kayıt, 22 parça, 24 korumalı nesne değişmedi.
+- Mevcut Türk yayınlarının izole onarım izni zaten açık, fiziksel yayınlama ayrı; imzalı tam URL komutu ve şifreli kişisel aday hazırlığı teknik kapsamdır. Kamuya açık playlist'e kişisel gözlem kanıtıyla yayınlama yok. Canlı ve cihaz kabulü, bağımsız Drive/kasa geri yüklemesi, #905 kapanışı açık kalır.
+
 ## 22 Aralık 2026 — #1531–#1533 doğrulanmış kabul ve OWNER durum yolu
 
 MAIN `0199da768a35fb4672165d4e0b5f5792de2541c3` · [Offline CI](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51152880890) · [V2 Main Production Security Gate](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51152880999) · [Package A source setup receipts](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51152881173)

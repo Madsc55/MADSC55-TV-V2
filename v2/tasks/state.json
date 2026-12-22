@@ -16,14 +16,14 @@
     "public_repository_publication_allowed": false
   },
   "setup_main_checkpoint": {
-    "date": "2026-12-22",
-    "main": "0199da768a35fb4672165d4e0b5f5792de2541c3",
+    "date": "2026-12-23",
+    "main": "cbd0beb07fc344953d8cca28bfdb7b7869947b7f",
     "successful_push_runs": {
-      "Offline CI": 51152880890,
-      "V2 Main Production Security Gate": 51152880999,
-      "Package A source setup receipts": 51152881173
+      "Offline CI": 51181671889,
+      "V2 Main Production Security Gate": 51181671891,
+      "Package A source setup receipts": 51181671917
     },
-    "reviewed_through": "0199da768a35fb4672165d4e0b5f5792de2541c3",
+    "reviewed_through": "cbd0beb07fc344953d8cca28bfdb7b7869947b7f",
     "merged_prs": {
       "1531": {
         "head": "ee09dbba2d2fc62f640a2473c10620ccbb771caf",
@@ -321,6 +321,33 @@
           "V2 Main Production Security Gate": 51137812485,
           "Offline CI": 51137812660
         }
+      },
+      "1534": {
+        "head": "681a474eb4fe07e5c20e14f01e7b780cba238c89",
+        "merge": "3ac3b712ecc40c3589ffaeafe76cdac11cb000da",
+        "successful_pr_runs": {
+          "Package A source setup receipts": 51156290559,
+          "V2 Main Production Security Gate": 51156290616,
+          "Offline CI": 51156290438
+        }
+      },
+      "1535": {
+        "head": "03d98305f84fabc0babb0fb15253f957f792f4d4",
+        "merge": "0b267ee23f00831a14077dcee34e491862e24f34",
+        "successful_pr_runs": {
+          "V2 Main Production Security Gate": 51160892775,
+          "Package A source setup receipts": 51160892783,
+          "Offline CI": 51160892771
+        }
+      },
+      "1536": {
+        "head": "fe7563f997f4f1729f23a3c74e4627bf74d3288b",
+        "merge": "cbd0beb07fc344953d8cca28bfdb7b7869947b7f",
+        "successful_pr_runs": {
+          "Package A source setup receipts": 51169925484,
+          "V2 Main Production Security Gate": 51169925597,
+          "Offline CI": 51169925507
+        }
       }
     },
     "closed_without_merge": 1497,
@@ -333,7 +360,7 @@
     "manifest_git_blob": "d851431208a2d64a544efdf11fa50e033a07c03f",
     "protected_blob_comparison": {
       "base": "38f927722097a93a6f6de964c8ef44ed9065ba2f",
-      "head": "0199da768a35fb4672165d4e0b5f5792de2541c3",
+      "head": "cbd0beb07fc344953d8cca28bfdb7b7869947b7f",
       "unchanged": 24
     },
     "owner_1428": "production_readback_pending",
@@ -496,6 +523,21 @@
         "Package A source setup receipts": 51139107546,
         "V2 Main Production Security Gate": 51139107564,
         "Offline CI": 51139107586
+      },
+      "3ac3b712ecc40c3589ffaeafe76cdac11cb000da": {
+        "V2 Main Production Security Gate": 51157685075,
+        "Package A source setup receipts": 51157685067,
+        "Offline CI": 51157685025
+      },
+      "0b267ee23f00831a14077dcee34e491862e24f34": {
+        "V2 Main Production Security Gate": 51163166631,
+        "Package A source setup receipts": 51163166613,
+        "Offline CI": 51163166698
+      },
+      "cbd0beb07fc344953d8cca28bfdb7b7869947b7f": {
+        "Offline CI": 51181671889,
+        "V2 Main Production Security Gate": 51181671891,
+        "Package A source setup receipts": 51181671917
       }
     },
     "drive_input_evidence": {
@@ -549,7 +591,15 @@
         50342110380
       ],
       "physical_main_readback_verified": false,
-      "ibo_device_verified": false
+      "ibo_device_verified": false,
+      "latest_real_readonly_run": 51159261369,
+      "latest_real_readonly_receipt": {
+        "archive_blocked_count": 152,
+        "decision_count": 152,
+        "historical_hold_verified": true,
+        "historical_count": 734,
+        "physical_main_readback_verified": false
+      }
     },
     "latest_package8_manual_observation": {
       "run": 51140286972,
@@ -564,6 +614,13 @@
       "added_to_yedekler": 0,
       "publication_authorized": false,
       "owner_deferred_candidate_work": true
+    },
+    "post_1534_1536_evidence": {
+      "owner_readonly_run": 51159261369,
+      "provider_receipt_run": 51163166613,
+      "provider_scope": "public metadata/directory observation only; SearXNG 429; full search not verified",
+      "legacy_routes_sealed_inputs_pr": 1536,
+      "production_accepted": false
     }
   },
   "package8_catalogue_observation_20261222": {
@@ -787,7 +844,10 @@
       "issue": 1428,
       "preview_run": 50337263294,
       "status_run": 50517285315,
-      "proposal_runs": [50340687236, 50342110380],
+      "proposal_runs": [
+        50340687236,
+        50342110380
+      ],
       "isolated_proposal_branches_verified": true,
       "general_current_main_publication_verified": false
     },
@@ -1235,6 +1295,17 @@
           "static_contract_tests": "pass",
           "scope": "Verified offline test and source review; not exhaustive dynamic production acceptance",
           "status": "offline_evidence_verified"
+        },
+        "verified_legacy_sealed_routes_20261223": {
+          "pr": 1536,
+          "merge": "cbd0beb07fc344953d8cca28bfdb7b7869947b7f",
+          "main_checks": {
+            "Offline CI": 51181671889,
+            "V2 Main Production Security Gate": 51181671891,
+            "Package A source setup receipts": 51181671917
+          },
+          "scope": "Authenticated complete current archive/decision inputs on registered legacy routes; no production writes or exhaustive live acceptance",
+          "production_accepted": false
         }
       },
       {
@@ -1314,6 +1385,17 @@
           "static_contract_tests": "pass",
           "scope": "Verified offline test and source review; not exhaustive dynamic production acceptance",
           "status": "offline_evidence_verified"
+        },
+        "verified_legacy_sealed_routes_20261223": {
+          "pr": 1536,
+          "merge": "cbd0beb07fc344953d8cca28bfdb7b7869947b7f",
+          "main_checks": {
+            "Offline CI": 51181671889,
+            "V2 Main Production Security Gate": 51181671891,
+            "Package A source setup receipts": 51181671917
+          },
+          "scope": "Authenticated complete current archive/decision inputs on registered legacy routes; no production writes or exhaustive live acceptance",
+          "production_accepted": false
         }
       },
       {
@@ -1888,6 +1970,17 @@
           },
           "scope": "Registered discover and rediscover_historical_candidates paths now require complete main and YEDEKLER inputs before external I/O; production archives and live acceptance remain separate.",
           "production_accepted": false
+        },
+        "verified_legacy_sealed_routes_20261223": {
+          "pr": 1536,
+          "merge": "cbd0beb07fc344953d8cca28bfdb7b7869947b7f",
+          "main_checks": {
+            "Offline CI": 51181671889,
+            "V2 Main Production Security Gate": 51181671891,
+            "Package A source setup receipts": 51181671917
+          },
+          "scope": "Authenticated complete current archive/decision inputs on registered legacy routes; no production writes or exhaustive live acceptance",
+          "production_accepted": false
         }
       },
       {
@@ -2112,6 +2205,11 @@
           "offline_package_evidence": 1223,
           "scope": "Package-level PASS is not per-item technical acceptance",
           "pending": "Reviewed source, publisher, OWNER or API evidence as applicable"
+        },
+        "provider_endpoint_review_20261223": {
+          "pr": 1535,
+          "merge": "0b267ee23f00831a14077dcee34e491862e24f34",
+          "scope": "Forgejo public version metadata, official KKTC directory; SearXNG rate limited; no full API acceptance"
         }
       },
       {
@@ -2514,6 +2612,11 @@
           "active_pending": false,
           "other_search_providers_pending": true,
           "reference": "https://developers.google.com/custom-search/v1/overview"
+        },
+        "provider_endpoint_review_20261223": {
+          "pr": 1535,
+          "merge": "0b267ee23f00831a14077dcee34e491862e24f34",
+          "scope": "Forgejo public version metadata, official KKTC directory; SearXNG rate limited; no full API acceptance"
         }
       },
       {
@@ -2626,6 +2729,11 @@
           "offline_package_evidence": 1223,
           "scope": "Package-level PASS is not per-item technical acceptance",
           "pending": "Reviewed source, publisher, OWNER or API evidence as applicable"
+        },
+        "provider_endpoint_review_20261223": {
+          "pr": 1535,
+          "merge": "0b267ee23f00831a14077dcee34e491862e24f34",
+          "scope": "Forgejo public version metadata, official KKTC directory; SearXNG rate limited; no full API acceptance"
         }
       },
       {
@@ -2817,6 +2925,17 @@
           "static_contract_tests": "pass",
           "scope": "Verified offline test and source review; not exhaustive dynamic production acceptance",
           "status": "offline_evidence_verified"
+        },
+        "verified_legacy_sealed_routes_20261223": {
+          "pr": 1536,
+          "merge": "cbd0beb07fc344953d8cca28bfdb7b7869947b7f",
+          "main_checks": {
+            "Offline CI": 51181671889,
+            "V2 Main Production Security Gate": 51181671891,
+            "Package A source setup receipts": 51181671917
+          },
+          "scope": "Authenticated complete current archive/decision inputs on registered legacy routes; no production writes or exhaustive live acceptance",
+          "production_accepted": false
         }
       },
       {
@@ -3336,6 +3455,17 @@
           "static_contract_tests": "pass",
           "scope": "Verified offline test and source review; not exhaustive dynamic production acceptance",
           "status": "offline_evidence_verified"
+        },
+        "verified_legacy_sealed_routes_20261223": {
+          "pr": 1536,
+          "merge": "cbd0beb07fc344953d8cca28bfdb7b7869947b7f",
+          "main_checks": {
+            "Offline CI": 51181671889,
+            "V2 Main Production Security Gate": 51181671891,
+            "Package A source setup receipts": 51181671917
+          },
+          "scope": "Authenticated complete current archive/decision inputs on registered legacy routes; no production writes or exhaustive live acceptance",
+          "production_accepted": false
         }
       },
       {
@@ -3517,6 +3647,13 @@
           "ibo_device_verified": false,
           "offline_contract_completed": true,
           "production_accepted": false
+        },
+        "owner_readonly_acceptance_20261223": {
+          "pr": 1534,
+          "run": 51159261369,
+          "archive_decisions": 152,
+          "historical_hold": 734,
+          "physical_main_readback_verified": false
         }
       },
       {
@@ -3619,6 +3756,13 @@
           "ibo_device_verified": false,
           "offline_contract_completed": true,
           "production_accepted": false
+        },
+        "owner_readonly_acceptance_20261223": {
+          "pr": 1534,
+          "run": 51159261369,
+          "archive_decisions": 152,
+          "historical_hold": 734,
+          "physical_main_readback_verified": false
         }
       },
       {
@@ -3997,6 +4141,13 @@
           "ibo_device_verified": false,
           "offline_contract_completed": true,
           "production_accepted": false
+        },
+        "owner_readonly_acceptance_20261223": {
+          "pr": 1534,
+          "run": 51159261369,
+          "archive_decisions": 152,
+          "historical_hold": 734,
+          "physical_main_readback_verified": false
         }
       },
       {
@@ -4857,6 +5008,17 @@
           "static_contract_tests": "pass",
           "scope": "Verified offline test and source review; not exhaustive dynamic production acceptance",
           "status": "offline_evidence_verified"
+        },
+        "verified_legacy_sealed_routes_20261223": {
+          "pr": 1536,
+          "merge": "cbd0beb07fc344953d8cca28bfdb7b7869947b7f",
+          "main_checks": {
+            "Offline CI": 51181671889,
+            "V2 Main Production Security Gate": 51181671891,
+            "Package A source setup receipts": 51181671917
+          },
+          "scope": "Authenticated complete current archive/decision inputs on registered legacy routes; no production writes or exhaustive live acceptance",
+          "production_accepted": false
         }
       },
       {
@@ -5017,6 +5179,17 @@
           "static_contract_tests": "pass",
           "scope": "Verified offline test and source review; not exhaustive dynamic production acceptance",
           "status": "offline_evidence_verified"
+        },
+        "verified_legacy_sealed_routes_20261223": {
+          "pr": 1536,
+          "merge": "cbd0beb07fc344953d8cca28bfdb7b7869947b7f",
+          "main_checks": {
+            "Offline CI": 51181671889,
+            "V2 Main Production Security Gate": 51181671891,
+            "Package A source setup receipts": 51181671917
+          },
+          "scope": "Authenticated complete current archive/decision inputs on registered legacy routes; no production writes or exhaustive live acceptance",
+          "production_accepted": false
         }
       },
       {
@@ -8297,6 +8470,18 @@
       "baseline_pending": true,
       "external_acceptance": false,
       "live_discovery": false
+    },
+    "latest_technical_reconciliation_20261223": {
+      "main": "cbd0beb07fc344953d8cca28bfdb7b7869947b7f",
+      "verified_prs": [
+        1534,
+        1535,
+        1536
+      ],
+      "registered_legacy_inputs_authenticated": true,
+      "current_status_only": true,
+      "physical_acceptance": false,
+      "notes": "Do not infer production closure from package CI. New signed OWNER URL staging and personal encrypted candidate handling proposed separately; no canonical changes."
     }
   },
   "section1_880_historical_lock_readback_20261207": {
@@ -15972,8 +16157,7 @@
     "discovery_enabled": false,
     "scheduler_enabled": false,
     "epg_enabled": false
-  }
-,
+  },
   "package8_1_readonly_prep_20261212": {
     "status": "OFFLINE_PREPARATION_TESTS_ADDED_CI_PENDING",
     "base_main": "6e7c51db499cc72dec0d814b65aca0b1c16ff21c",
@@ -15988,8 +16172,7 @@
     "scheduler_enabled": false,
     "production_accepted": false,
     "external_credentials": "pending separate live acceptance"
-  }
-,
+  },
   "owner_package4_final_20261212": {
     "base_sha": "07d145074783c0704e44065963de350de1d188cd",
     "prior_pr": 1324,
@@ -16011,8 +16194,7 @@
     ],
     "archive_modified": false,
     "playlist_modified": false
-  }
-,
+  },
   "package2_two_artifact_final_review": {
     "status": "PARTIAL_THREE_ARTIFACT_COMPARISON",
     "artifacts": [
@@ -16079,23 +16261,23 @@
     "artifact_sha256": "f015421241677d3ad498606e6596e6263bc1676f9818813e6df7c386df85ded8"
   },
   "items_1_10_technical_reconciliation_20261212": {
-  "base": "3d2dd0172860f61217cbb58204e1e868bdf499cc",
-  "report": "v2/reports/package2-two-artifact-final-review.json",
-  "ambiguous_groups": 27,
-  "publisher_player_transport_matches": [
-    996,
-    1160
-  ],
-  "catalogue_only_logo_candidates": 52,
-  "registered_route_and_isolated_acceptance_tests_passed": 49,
-  "previous_merged_prs": [
-    1330,
-    1336,
-    1338
-  ],
-  "production_accepted": false,
-  "playlist_modified": false
-},
+    "base": "3d2dd0172860f61217cbb58204e1e868bdf499cc",
+    "report": "v2/reports/package2-two-artifact-final-review.json",
+    "ambiguous_groups": 27,
+    "publisher_player_transport_matches": [
+      996,
+      1160
+    ],
+    "catalogue_only_logo_candidates": 52,
+    "registered_route_and_isolated_acceptance_tests_passed": 49,
+    "previous_merged_prs": [
+      1330,
+      1336,
+      1338
+    ],
+    "production_accepted": false,
+    "playlist_modified": false
+  },
   "owner_package7_final_20261212": {
     "base_main": "3d2dd0172860f61217cbb58204e1e868bdf499cc",
     "status": "TECHNICAL_CLOSURE_CANDIDATE_CI_PENDING",
@@ -16719,7 +16901,15 @@
     "xmltv_enabled": false,
     "playlist_modified": false
   },
-  "package8_one_shot_20261212": {"authorized": true, "base_main": "7479a6a1dc75bb9b4cdd96cfb8dfb4b8038d82f1", "workflow": ".github/workflows/package8-live-discovery.yml", "live_verified": false, "historical_28844_import_verified": false, "scheduler_enabled": false, "publication_allowed": false},
+  "package8_one_shot_20261212": {
+    "authorized": true,
+    "base_main": "7479a6a1dc75bb9b4cdd96cfb8dfb4b8038d82f1",
+    "workflow": ".github/workflows/package8-live-discovery.yml",
+    "live_verified": false,
+    "historical_28844_import_verified": false,
+    "scheduler_enabled": false,
+    "publication_allowed": false
+  },
   "master_wave_a_20261212": {
     "base": "6d3fd3ebf11ee15904e2c4fc3375267eec4f9303",
     "run_id": 49023915942,
@@ -16762,8 +16952,7 @@
     "production_inputs_verified": false,
     "scheduler_enabled": false,
     "issue_905_closed": false
-  }
-,
+  },
   "owner_command_policy_20261213": {
     "status": "policy_recorded_ci_pending",
     "queue": "v2/owner_command_queue.json",
@@ -16795,8 +16984,7 @@
     "playlist_records": 18412,
     "superseded_record_count": 18157,
     "playlist_sha256": "9a545080cc0df3d6ad05292c741915d1ac58d7e9b742dd9d2faf61d77ae14f95"
-  }
-,
+  },
   "owner_broken_channel_quarantine_20261213": {
     "rule": "Çalışmayan, açılmayan veya sorunlu tespit edilen Türk/OWNER kanalları otomatik olarak doğrudan silinmez; orijinal kategori bilgisi ve kayıt kimliği korunarak ⚠️ ÇALIŞMAYANLAR karantina kategorisine taşınır. OWNER, İBO Player üzerinden kontrol edip çalışan kayıtları özgün kategorisine geri alabilir. Yabancı kanallar, EPG/XMLTV ve mevcut güvenlik korumaları değişmez. 139 kaydın fiziksel taşıması PR #1379 ile doğrulandı. Cihazdan geri yükleme kabulü açıktır. Önceki otomatik bozuk kayıt silme talimatlarına bu kural üstün gelir.",
     "category": "⚠️ ÇALIŞMAYANLAR",
@@ -16809,8 +16997,7 @@
     "decision_code_commit": "a96c1d5c66707c43c4a137145d419b5204249290",
     "physical_transfer_verified": true,
     "physical_transfer_pr": 1379
-  }
-,
+  },
   "owner_end_to_end_open_tasks_20261213": {
     "status": "OPEN",
     "priority": "OWNER_FIRST",

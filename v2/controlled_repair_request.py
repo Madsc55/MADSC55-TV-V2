@@ -28,12 +28,12 @@ def validate_request(request,raw):
     if request!={"confirmation":"STAGE_CONTROLLED_TURKISH_REPAIR","playlist_sha256":checksum(raw),"audit_run_id":48386639090}:
         raise ValueError("Exact current revision request required")
 
-def run(raw,state,env,request,bundle,*,authenticate,blocked,logo_registry,staging,read_logo=pinned_logo_reader):
+def run(raw,state,env,request,bundle,*,authenticate,blocked,logo_registry,staging,read_logo=pinned_logo_reader,backup_raw=None):
     require_manual(env,state)
     validate_request(request,raw)
     if not authenticate(bundle) or bundle.get("playlist_sha256")!=checksum(raw) or bundle.get("audit_run_id")!=request["audit_run_id"]:
         raise ValueError("Missing authenticated current repair bundle")
-    return execute(raw,state,env,bundle,blocked=blocked,authenticate=authenticate,logo_registry=logo_registry,read_logo=read_logo,staging=staging)
+    return execute(raw,state,env,bundle,blocked=blocked,authenticate=authenticate,logo_registry=logo_registry,read_logo=read_logo,staging=staging,backup_raw=backup_raw)
 
 def main():
     env=os.environ
@@ -65,7 +65,7 @@ def main():
             raise ValueError("Invalid signed repair bundle")
         validate_operations(bundle,audit)
         with tempfile.TemporaryDirectory(dir=temp) as staging:
-            receipt=run(raw,state,env,request,bundle,authenticate=auth,blocked=blocked,logo_registry=(ROOT/"v2/approved_logo_sources.json").read_bytes(),staging=staging)
+            receipt=run(raw,state,env,request,bundle,authenticate=auth,blocked=blocked,logo_registry=(ROOT/"v2/approved_logo_sources.json").read_bytes(),staging=staging,backup_raw=(ROOT/"YEDEKLER_PLAYLISTESI.m3u8").read_bytes())
             receipt["status"]="ISOLATED_CANDIDATE_VALIDATED"
     if PLAYLIST.read_bytes()!=raw:
         raise ValueError("Canonical playlist changed")
