@@ -1,13 +1,13 @@
 {
   "setup_main_checkpoint": {
     "date": "2026-12-22",
-    "main": "92cdff5f80fc65eb9e0a851559aec1340d14b633",
+    "main": "ee6b12f71f8700fe798826aaaf79fea6a6729bf1",
     "successful_push_runs": {
-      "Offline CI": 51026109551,
-      "V2 Main Production Security Gate": 51026109519,
-      "Package A source setup receipts": 51026109585
+      "Offline CI": 51080316499,
+      "V2 Main Production Security Gate": 51080316301,
+      "Package A source setup receipts": 51080316244
     },
-    "reviewed_through": "92cdff5f80fc65eb9e0a851559aec1340d14b633",
+    "reviewed_through": "ee6b12f71f8700fe798826aaaf79fea6a6729bf1",
     "merged_prs": {
       "1501": {
         "head": "43a998a5b446ed4e060a62a9515a2ccc18328839",
@@ -206,6 +206,15 @@
           "V2 Main Production Security Gate": 51024050472,
           "Package A source setup receipts": 51024050573
         }
+      },
+      "1523": {
+        "head": "82a51292db56495f0b5db37e25f07b1c91ce6450",
+        "merge": "ee6b12f71f8700fe798826aaaf79fea6a6729bf1",
+        "successful_pr_runs": {
+          "Offline CI": 51078627923,
+          "V2 Main Production Security Gate": 51078627631,
+          "Package A source setup receipts": 51078627770
+        }
       }
     },
     "closed_without_merge": 1497,
@@ -218,7 +227,7 @@
     "manifest_git_blob": "d851431208a2d64a544efdf11fa50e033a07c03f",
     "protected_blob_comparison": {
       "base": "38f927722097a93a6f6de964c8ef44ed9065ba2f",
-      "head": "92cdff5f80fc65eb9e0a851559aec1340d14b633",
+      "head": "ee6b12f71f8700fe798826aaaf79fea6a6729bf1",
       "unchanged": 24
     },
     "owner_1428": "production_readback_pending",
@@ -331,6 +340,11 @@
         "Offline CI": 51021308929,
         "V2 Main Production Security Gate": 51021309048,
         "Package A source setup receipts": 51021308923
+      },
+      "92cdff5f80fc65eb9e0a851559aec1340d14b633": {
+        "Offline CI": 51026109551,
+        "V2 Main Production Security Gate": 51026109519,
+        "Package A source setup receipts": 51026109585
       }
     },
     "drive_input_evidence": {
@@ -362,6 +376,67 @@
       "physical_main_readback_verified": false,
       "ibo_device_verified": false
     }
+  },
+  "metadata_cleanup_current_review_20261222": {
+    "date": "2026-12-22",
+    "reviewed_main": "ee6b12f71f8700fe798826aaaf79fea6a6729bf1",
+    "playlist_sha256": "016c779c8ccb47831d3765f0abfae6b2bc4589c7533af626b95259b277aad54b",
+    "records": 18058,
+    "parts": 22,
+    "protected_git_objects_unchanged": 24,
+    "active_ibo": {
+      "historical_pr": 1477,
+      "historical_collision_groups": 36,
+      "historical_resolved": 36,
+      "current_active_records": 376,
+      "current_nonblank_id_distinct_url_collision_groups": 0,
+      "blank_or_absent_ids": 125,
+      "similar_display_name_distinct_url_groups_with_blanks": 8,
+      "blank_records_in_those_groups": 15,
+      "verified_required_missing_ids": 0,
+      "device_verified": false,
+      "physical_ids_changed": 0
+    },
+    "backup_logos": {
+      "historical_pr": 1477,
+      "historical_logos_added": 153,
+      "current_records": 1224,
+      "current_blank_logo_fields": 180,
+      "blank_before_known_foreign_tail": 144,
+      "blank_in_known_foreign_tail": 36,
+      "registered_exact_reviewed_entries": 67,
+      "blank_exact_record_hash_matches": 0,
+      "blank_exact_url_hash_matches": 0,
+      "other_nonforeign_local_logo_records_checked": 126,
+      "blank_same_url_local_logo_matches": 0,
+      "verified_eligible_local_logo_additions": 0,
+      "foreign_archive_modified": false
+    },
+    "quarantine": {
+      "current_records": 139,
+      "current_distinct_exact_urls": 102,
+      "prior_review_plan_records": 58,
+      "name_and_exact_url_matches_to_prior_plan": 58,
+      "other_records": 81,
+      "legacy_authenticated_decision_rows": 28844,
+      "legacy_receipt_run": 46060758978,
+      "legacy_artifact_id": 15228706985,
+      "legacy_artifact_not_expired": true,
+      "current_runtime_decision_ledger_verified": false,
+      "permanent_dead_newly_confirmed": 0,
+      "record_status_changed": 0,
+      "automatic_move_allowed": false,
+      "automatic_delete_allowed": false
+    },
+    "limits": [
+      "No device evidence to require blank identifiers; EPG cancelled.",
+      "No verified local publisher-and-stream match for a currently blank backup logo.",
+      "Historical decision receipt and quarantine plan are not a current authenticated live decision ledger or permanent failure evidence."
+    ],
+    "playlist_modified": false,
+    "archives_modified": false,
+    "channel_discovery": false,
+    "production_accepted": false
   },
   "owner_scope_20261222": {
     "external_backup": "google_drive_only",
@@ -3754,6 +3829,12 @@
           "offline_package_evidence": 1224,
           "scope": "Package-level PASS is not per-item technical acceptance",
           "pending": "Reviewed source, publisher, OWNER or API evidence as applicable"
+        },
+        "metadata_cleanup_evidence_20261222": {
+          "reviewed_main": "ee6b12f71f8700fe798826aaaf79fea6a6729bf1",
+          "receipt": "v2/reports/metadata-cleanup-readback-20261222.json",
+          "scope": "backup_logos",
+          "production_accepted": false
         }
       },
       {
@@ -4364,6 +4445,12 @@
           "code": "v2/package_d_ibo_acceptance.py",
           "test": "v2/test_package_d_ibo_acceptance.py",
           "production_accepted": false
+        },
+        "metadata_cleanup_evidence_20261222": {
+          "reviewed_main": "ee6b12f71f8700fe798826aaaf79fea6a6729bf1",
+          "receipt": "v2/reports/metadata-cleanup-readback-20261222.json",
+          "scope": "active_ibo",
+          "production_accepted": false
         }
       },
       {
@@ -4877,6 +4964,12 @@
           "static_contract_tests": "pass",
           "scope": "Verified offline test and source review; not exhaustive dynamic production acceptance",
           "status": "offline_evidence_verified"
+        },
+        "metadata_cleanup_evidence_20261222": {
+          "reviewed_main": "ee6b12f71f8700fe798826aaaf79fea6a6729bf1",
+          "receipt": "v2/reports/metadata-cleanup-readback-20261222.json",
+          "scope": "protected_inventory",
+          "production_accepted": false
         }
       },
       {
