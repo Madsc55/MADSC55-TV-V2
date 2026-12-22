@@ -378,3 +378,24 @@ class SealedProductionInputTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         prior = json.loads((root / "v2/reports/package8-catalogue-review-20261222.json").read_bytes())
         self.assertEqual({s["id"] for s in active_sources(root)}, set(prior["catalogue_sha256"]))
+
+
+class PersonalMetadataIsolationTests(unittest.TestCase):
+    def test_only_known_official_https_clear_hls_metadata_is_reviewed(self):
+        from v2 import package8_live_discovery as live
+        rows=[{"url":"https://stream.example.invalid/good.m3u8"},
+              {"url":"https://stream.example.invalid/wrong.m3u8"},
+              {"url":"https://stream.example.invalid/radio.m3u8"},
+              {"url":"https://stream.example.invalid/protected.m3u8"},
+              {"url":"https://stream.example.invalid/blocked.m3u8"},
+              {"url":"https://stream.example.invalid/dash.mpd"}]
+        def channel(index,url):
+            return {"country":"TR","languages":["tur"],"name":("Radio" if "radio" in url else "ATV"),
+                    "drm":"protected" in url}
+        def match(row,index):
+            return ("fixture","https://unverified.example.invalid/" if "wrong" in row["url"] else "https://www.atv.com.tr/",["ATV"],None)
+        with patch.object(live,"eligible_catalogue_channel",side_effect=channel), \
+             patch.object(live,"directory_match",side_effect=match), \
+             patch.object(live,"catalogue_identity",return_value=("fixture",["ATV"])):
+            result=live.personal_metadata_candidates(rows,{},url_hashes(rows[4]["url"]))
+        self.assertEqual(result,[rows[0]])

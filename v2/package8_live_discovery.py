@@ -174,8 +174,94 @@ def _bootstrap_catalogues(root, temp, env, report):
                   full_review_blocked=True)
 
 
+def personal_metadata_candidates(candidates, index, blocked):
+    """Only direct HTTPS HLS URLs on a known publisher's independent site."""
+    from urllib.parse import urlsplit
+    from v2.official_youtube_links import PUBLISHERS
+    known = {(urlsplit(site).hostname or "").lower().removeprefix("www.") for _, site, _ in PUBLISHERS}
+    eligible = []
+    for candidate in candidates:
+        url = candidate["url"]
+        if not normalized_url(url) or url_hashes(url) & blocked:
+            continue
+        parsed = urlsplit(url)
+        if parsed.scheme != "https" or not parsed.path.lower().endswith(".m3u8") or parsed.username or parsed.password:
+            continue
+        channel = eligible_catalogue_channel(index, url)
+        if not channel or not scope(channel):
+            continue
+        match = directory_match(dict(url=url, tvg_id=""), index)
+        cat = catalogue_identity(dict(url=url, tvg_id=""),index)
+        if not match or not cat or not cat[1]:
+            continue
+        host = (urlsplit(match[1]).hostname or "").lower().removeprefix("www.")
+        if host not in known or urlsplit(match[1]).scheme != "https":
+            continue
+        eligible.append(candidate)
+    return eligible
+
+
+def run_personal_review(root, temp, env, report, deleted, dedup, decisions, blocked, secret):
+    """Manual public-player diagnostics, with zero publication or distribution claims."""
+    from v2.package8_media_quality import personal_playback_review
+    raw = (root/"MADSC55_TV_IBO_CALISANLAR_TEST.m3u8").read_bytes()
+    backup = (root/"YEDEKLER_PLAYLISTESI.m3u8").read_bytes()
+    sources = active_sources(root)
+    report.update(stage="PERSONAL_CATALOGUES", publication_authorized=False,
+                  distribution_rights_verified=False, media_review_scope="PERSONAL_OBSERVATION_ONLY",
+                  personal_playback_observed=0, personal_playback_attempted=0, authorized_candidates=0)
+    result = run_catalogues(sources, configured_adapters(sources), raw, deleted=deleted, dedup=dedup,
+                           secret=secret, checkpoint=temp/"common-discovery.enc", decisions=decisions, backup_raw=backup)
+    counts = source_acceptance_summary(sources, result["source_audit"])
+    report["source_coverage"] = counts
+    if result["status"] != "METADATA_COMPLETE" or counts["parsed"] != counts["configured"]:
+        raise ValueError("Incomplete catalogue snapshot")
+    report["metadata_candidates"] = len(result["candidates"])
+    index = directory_index(*(json.loads(fetch("https://iptv-org.github.io/api/"+n+".json",25_000_000))
+                              for n in ("channels","streams")),[])
+    eligible = personal_metadata_candidates(result["candidates"], index, blocked)
+    binding = {"mode":"PERSONAL_OBSERVATION_ONLY", "playlist":hashlib.sha256(raw).hexdigest(),
+               "backup":hashlib.sha256(backup).hexdigest(), "archived":report["authenticated_inputs"],
+               "blocked":sorted(blocked),
+               "sources":sorted((r["source"],r.get("catalogue_sha256")) for r in result["source_audit"])}
+    batch, continuation = review_batch(eligible,binding,offset_text=env.get("V2_PACKAGE8_BATCH_OFFSET",""),
+                                       expected_digest=env.get("V2_PACKAGE8_POOL_SHA256",""))
+    report["batch"] = continuation
+    model = None
+    for candidate in batch:
+        url = candidate["url"]
+        channel = eligible_catalogue_channel(index,url)
+        cat = catalogue_identity(dict(url=url,tvg_id=""),index)
+        if not channel or not scope(channel) or not cat or not cat[1]:
+            continue
+        try:
+            proof = publisher_identity(dict(url=url,tvg_id=""),index)
+            if proof.get("publisher_url_confirmed") is not True or proof.get("channel_id") != cat[0]:
+                continue
+        except (ValueError, OSError):
+            continue
+        exe = get_quality_decoder()
+        if not exe:
+            raise ValueError("Decoder unavailable")
+        if model is None:
+            from faster_whisper import WhisperModel
+            model = WhisperModel("base",device="cpu",compute_type="int8")
+        report["stage"] = "PERSONAL_MEDIA"
+        row = dict(channel,url=url,url_sha256=hashlib.sha256(url.encode()).hexdigest(),
+                   channel_id=cat[0],distribution_rights_verified=False,publisher_url_confirmed=True)
+        report["personal_playback_attempted"] += 1
+        try:
+            observed = personal_playback_review(row,cat,exe,model,set(),blocked,publisher_proof=proof)
+            report["personal_playback_observed"] += int(observed["personal_playback_observed"])
+        except Exception:
+            report["personal_review_failures"] = report.get("personal_review_failures",0) + 1
+    report["stage"] = "PERSONAL_OBSERVATION_COMPLETE"
+    report["batch"]["processed"] = True
+
+
 def run(root, env, report):
-    require_context(env, json.loads((root/"v2/tasks/state.json").read_text()))
+    state = json.loads((root/"v2/tasks/state.json").read_text())
+    require_context(env, state)
     temp = Path(env["RUNNER_TEMP"]).resolve()
     if temp == root or root in temp.parents:
         raise ValueError("Private runner required")
@@ -200,6 +286,8 @@ def run(root, env, report):
     report["stage"] = "HISTORICAL_EXCLUSIONS"
     decisions.update({h:"REJECT" for h in historical_blocks(root,temp)})
     blocked = authenticated_blocks(deleted,dedup,secret) | set(decisions)
+    if (state.get("package8_manual_review_20261222") or {}).get("personal_playback_only") is True:
+        return run_personal_review(root,temp,env,report,deleted,dedup,decisions,blocked,secret)
     report["stage"] = "DISTRIBUTION_RIGHTS"
     rights = configured_rights(env)
     report["stage"] = "INDEPENDENT_SOURCE_EVIDENCE"
