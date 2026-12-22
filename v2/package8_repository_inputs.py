@@ -38,23 +38,24 @@ def repository_inputs(root, env):
     if any(p.is_symlink() for p in (folder, *folder.parents, path)):
         raise ValueError("Invalid production manifest path")
     if not path.exists():
+        if folder.exists():
+            raise ValueError("Incomplete production bundle")
         return env
     manifest = json.loads(_read_regular_bounded(path, 4096), object_pairs_hook=unique_checkpoint_keys)
-    if manifest.get("schema") != 1 or set(manifest["sha256"]) != set(NAMES):
+    if (type(manifest.get("schema")) is not int or manifest["schema"] != 1
+            or set(manifest) != {"schema", "sha256"} or not isinstance(manifest["sha256"], dict)
+            or set(manifest["sha256"]) != set(NAMES)):
         raise ValueError("Invalid production input manifest")
+    if any(env.get(k + s) for k in NAMES for s in ("_B64", "_SHA256")):
+        raise ValueError("Cannot mix partial external credentials with sealed inputs")
     resolved = dict(env)
     for name in NAMES:
         key, pin = name + "_B64", name + "_SHA256"
         expected = manifest["sha256"][name]
-        if resolved.get(key) and resolved.get(pin):
-            continue
-        if resolved.get(pin) and resolved[pin] != expected:
-            raise ValueError("Conflicting production input pins")
-        if not resolved.get(key):
-            blob = _read_regular_bounded(folder / (name + ".enc"), MAX_ARCHIVE_BYTES)
-            if digest(blob) != expected:
-                raise ValueError("Repository ciphertext digest mismatch")
-            resolved[key] = base64.b64encode(blob).decode("ascii")
+        blob = _read_regular_bounded(folder / (name + ".enc"), MAX_ARCHIVE_BYTES)
+        if digest(blob) != expected:
+            raise ValueError("Repository ciphertext digest mismatch")
+        resolved[key] = base64.b64encode(blob).decode("ascii")
         resolved[pin] = expected
     return resolved
 

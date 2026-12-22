@@ -83,6 +83,16 @@ def scope(row):
     # already rejects missing, mixed or non-Turkish language in this case.
     return "8.4"
 
+def active_sources(root):
+    """Apply the same reviewed passive catalogue list as the source receipt."""
+    folder = root / "v2/config"
+    sources = json.loads((folder / "sources.json").read_bytes())["sources"]
+    inventory = json.loads((folder / "catalogue_access_inventory.json").read_bytes())
+    dispositions = inventory["readonly_catalogue_dispositions"]
+    return [s for s in sources if dispositions.get(s["id"]) not in
+            {"KALICI_404_PASIF", "PASSIVE_ALIAS"}]
+
+
 def source_acceptance_summary(sources, audit):
     """Match configured catalogue evidence exactly; emit only aggregate counts."""
     if not isinstance(sources, list) or not sources or not isinstance(audit, list):
@@ -144,7 +154,7 @@ def _bootstrap_catalogues(root, temp, env, report):
     if not historical:
         raise ValueError("Historical exclusions unavailable")
     report["snapshot_records"] = dict(zip(NAMES[:2], counts))
-    sources = json.loads((root / "v2/config/sources.json").read_text())["sources"]
+    sources = active_sources(root)
     raw = (root / "MADSC55_TV_IBO_CALISANLAR_TEST.m3u8").read_bytes()
     backup = (root / "YEDEKLER_PLAYLISTESI.m3u8").read_bytes()
     report["stage"] = "BOOTSTRAP_CATALOGUES"
@@ -201,7 +211,7 @@ def run(root, env, report):
     evidence = load_independent_source_evidence(evidence_path,secret)
     raw = (root/"MADSC55_TV_IBO_CALISANLAR_TEST.m3u8").read_bytes()
     backup = (root/"YEDEKLER_PLAYLISTESI.m3u8").read_bytes()
-    sources = json.loads((root/"v2/config/sources.json").read_text())["sources"]
+    sources = active_sources(root)
     report["stage"] = "CATALOGUE_DISCOVERY"
     result = run_catalogues(sources,configured_adapters(sources),raw,deleted=deleted,dedup=dedup,
                            secret=secret,checkpoint=temp/"common-discovery.enc",decisions=decisions,backup_raw=backup)

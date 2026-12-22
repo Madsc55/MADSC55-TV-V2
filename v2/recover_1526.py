@@ -1,6 +1,7 @@
 """One-time OWNER recovery after #1526. No publication or inferred AV decisions."""
 import json
 import os
+import sys
 from pathlib import Path
 import time
 
@@ -11,7 +12,7 @@ from v2.package3_common_engine import (configured_adapters, independent_source_r
 from v2.package6_setup_security import playlist_integrity
 from v2.package7_manual_discovery import archive_inputs, decode_archive
 from v2.package7_production_proposal import historical_blocks
-from v2.package8_live_discovery import source_acceptance_summary
+from v2.package8_live_discovery import active_sources, source_acceptance_summary
 from v2.package8_repository_inputs import NAMES, DIRECTORY, repository_inputs
 from v2.package8_workflow import configured_rights
 from v2.package_a_transaction import authenticated_blocks
@@ -91,10 +92,15 @@ def review(root, temp, env, pair, decisions, report):
     raw = (root / "MADSC55_TV_IBO_CALISANLAR_TEST.m3u8").read_bytes()
     if digest(raw) != prior["inventories"]["playlist_sha256"]:
         raise ValueError("Inventory changed")
-    sources = json.loads((root / "v2/config/sources.json").read_bytes())["sources"]
+    sources = active_sources(root)
+    if {s["id"] for s in sources} != set(prior["catalogue_sha256"]):
+        raise ValueError("Unreviewed source set")
     runtime = dict(decisions)
     runtime.update(dict.fromkeys(historical_blocks(root, temp), "REJECT"))
     report["stage"] = "CATALOGUES"
+    report["grants_present"] = bool(env.get("OWNER_APPROVED_DISCOVERY_RIGHTS_JSON"))
+    report["proof_inputs_present"] = bool(env.get("V2_INDEPENDENT_SOURCE_EVIDENCE_B64")
+                                            and env.get("V2_INDEPENDENT_SOURCE_EVIDENCE_SHA256"))
     result = run_catalogues(sources, configured_adapters(sources), raw,
         deleted=pair[0], dedup=pair[1], secret=secret, decisions=runtime,
         checkpoint=temp / "common-discovery.enc", backup_raw=(root / "YEDEKLER_PLAYLISTESI.m3u8").read_bytes())
@@ -131,14 +137,29 @@ def main():
             or os.environ["GITHUB_ACTOR"] != "Madsc55" or temp == root or root in temp.parents
             or playlist_integrity(root)["parts"] != 22):
         raise SystemExit("Incorrect recovery context")
-    pair, decisions, stage = recover(root, temp, os.environ)
+    if sys.argv[1:] == ["--review-sealed"]:
+        inputs = repository_inputs(root, os.environ)
+        pair = archive_inputs(inputs)
+        coverage = archive_coverage(*pair, inputs)
+        ledger, decisions = verified_decision_blob(inputs)
+        receipt = json.loads((root / "v2/reports/package8-recovery-1526.json").read_bytes())
+        pins = dict(zip(NAMES, map(digest, (*pair, ledger))))
+        if (pins != receipt["sealed_sha256"] or len(decisions) != receipt["result_rejections"]
+                or coverage["archived_record_counts"] != receipt["archive_records"]):
+            raise ValueError("Readback mismatch")
+        output = temp / "review-1526.json"
+    elif len(sys.argv) == 1:
+        pair, decisions, stage = recover(root, temp, os.environ)
+        output = stage / "review.json"
+    else:
+        raise SystemExit("Unexpected arguments")
     report = {"publication_authorized": False, "media_probes": 0, "stage": "EXCLUSIONS"}
     try:
         review(root, temp, os.environ, pair, decisions, report)
     except Exception:
         # Keep a verified archive even when an independent provider is unavailable.
         report["review_incomplete"] = True
-    atomic_write(stage / "review.json", canonical(report))
+    atomic_write(output, canonical(report))
 
 
 if __name__ == "__main__":

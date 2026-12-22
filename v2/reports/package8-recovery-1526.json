@@ -1,0 +1,32 @@
+{
+  "archive_records": [
+    257,
+    23
+  ],
+  "archive_run": 51061808197,
+  "decision_plaintext_sha256": "4d2026ad398ba06002fda5d5e536eaa835f2c68c73516c1ed77bf12d5c38d4c2",
+  "decision_source": "OWNER_ARCHIVE_REENTRY_EXCLUSIONS",
+  "distribution_rights_verified": false,
+  "existing_rejections": 152,
+  "fresh_av_verified": false,
+  "historical_28844_import_verified": true,
+  "historical_checkpoint_sha256": "984e01ffe5f6689f9fa81bb4e814f93d55e53defff5512e312ea1c55a1e94dde",
+  "historical_nonpositive_rows": 20148,
+  "historical_observations_sha256": "9a96fd001327b6f21fd6db3e66647a6fe70f3348a1bc665fe0037770b152cd38",
+  "historical_positive_rows": 8696,
+  "historical_rows": 28844,
+  "history_run": 46060758978,
+  "normalized_rejections_added": 0,
+  "playlist_modified": false,
+  "production_accepted": false,
+  "publication_authorized": false,
+  "result_rejections": 152,
+  "sealed_sha256": {
+    "DEDUP_ARCHIVE": "736f3601f0861aa0f703ffde545fc89384b6dae5782b8aa4bfd04f39d4aaebef",
+    "DELETED_BROKEN_ARCHIVE": "b933314f10f09e6f74fa8293c789fd8012a5c33eef8867b9e04ef58f4952d7a7",
+    "V2_COMMON_DECISIONS": "04ea6042a69bc3b6d05cebf1eda5aa2e9b8409f120bfdab66662f45a70cd9d0e"
+  },
+  "run": 51116990968,
+  "artifact": 17573085609,
+  "artifact_sha256": "4a4c661961c526bc295715e63dae5e403c63250ef611f1131c3737db6c6c69c2"
+}
