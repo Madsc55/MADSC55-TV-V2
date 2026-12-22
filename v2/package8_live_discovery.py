@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+import re
 import time
 from pathlib import Path
 from v2.package7_manual_discovery import archive_inputs, decode_archive
@@ -21,10 +22,11 @@ from v2.yedekler_quality_review import get_quality_decoder
 
 def require_context(env, state):
     plan = state["owner_system_first_plan_20261208"]
-    receipt = state.get("package8_one_shot_20261212") or {}
+    receipt = state.get("package8_manual_review_20261222") or {}
     workflow = ".github/workflows/package8-live-discovery.yml"
-    if (env.get("GITHUB_EVENT_NAME") != "push" or env.get("GITHUB_REF") != "refs/heads/main"
+    if (env.get("GITHUB_EVENT_NAME") != "workflow_dispatch" or env.get("GITHUB_REF") != "refs/heads/main"
         or env.get("GITHUB_REPOSITORY") != "Madsc55/MADSC55-TV-V2"
+        or env.get("V2_PACKAGE8_OWNER_APPROVED") != "true"
         or env.get("GITHUB_RUN_ATTEMPT") != "1"
         or env.get("GITHUB_ACTOR") != "Madsc55"
         or env.get("GITHUB_TRIGGERING_ACTOR") != "Madsc55"
@@ -41,6 +43,30 @@ def require_context(env, state):
         or plan.get("channel_transfer_enabled") is not False
         or plan.get("epg_cancelled") is not True):
         raise ValueError("Package 8 authorization unavailable")
+
+REVIEW_BATCH_SIZE = 8
+
+def review_batch(eligible, binding, *, offset_text, expected_digest=""):
+    if not isinstance(offset_text, str) or not re.fullmatch(r"0|[1-9][0-9]{0,8}", offset_text):
+        raise ValueError("Invalid review offset")
+    offset = int(offset_text)
+    if offset % REVIEW_BATCH_SIZE or (offset and not expected_digest):
+        raise ValueError("A continuation requires the reviewed pool digest and batch boundary")
+    if not isinstance(expected_digest, str) or (expected_digest and not re.fullmatch(r"[a-f0-9]{64}", expected_digest)):
+        raise ValueError("Invalid reviewed pool digest")
+    identities = [normalized_url(row.get("url")) for row in eligible]
+    if any(not x for x in identities) or len(set(identities)) != len(identities):
+        raise ValueError("Ambiguous candidate pool")
+    ordered = [row for _, row in sorted(zip(identities, eligible), key=lambda pair: pair[0])]
+    digest = hashlib.sha256(json.dumps([binding, ordered], sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    if expected_digest and digest != expected_digest:
+        raise ValueError("Review pool changed; restart with fresh OWNER approval")
+    if offset and offset >= len(ordered):
+        raise ValueError("Review offset outside candidate pool")
+    next_offset = offset + REVIEW_BATCH_SIZE
+    return ordered[offset:next_offset], {"pool_sha256": digest, "offset": offset,
+            "eligible": len(ordered), "next_offset": next_offset if next_offset < len(ordered) else None}
+
 
 def scope(row):
     if not target_channel(row) or excluded_metadata(row):
@@ -135,8 +161,16 @@ def run(root, env, report):
         raise ValueError("Incomplete catalogue snapshot")
     eligible = [r for r in result["candidates"] if independent_source_review(r,rights,evidence,now=time.time(),source_audit=source_audit)]
     report["authorized_candidates"] = len(eligible)
+    binding = {"playlist": hashlib.sha256(raw).hexdigest(), "backup": hashlib.sha256(backup).hexdigest(),
+               "archived": report["authenticated_inputs"], "blocked": sorted(blocked),
+               "evidence": hashlib.sha256(blob).hexdigest(),
+               "rights": rights, "sources": sorted((r["source"], r.get("catalogue_sha256")) for r in source_audit)}
+    batch, continuation = review_batch(eligible, binding, offset_text=env.get("V2_PACKAGE8_BATCH_OFFSET", ""),
+                                       expected_digest=env.get("V2_PACKAGE8_POOL_SHA256", ""))
+    report["batch"] = {k: v for k, v in continuation.items() if k != "next_offset"}
     if not eligible:
         report["stage"] = "NO_AUTHORIZED_CANDIDATES"
+        report["batch"].update(next_offset=None, processed=True)
         return
     index = directory_index(*(json.loads(fetch("https://iptv-org.github.io/api/"+n+".json",25_000_000)) for n in ("channels","streams")),[])
     exe = get_quality_decoder()
@@ -146,14 +180,15 @@ def run(root, env, report):
     model = WhisperModel("base",device="cpu",compute_type="int8")
     report["stage"] = "LIVE_MEDIA"
     seen = set()
-    for candidate in eligible:
+    review_failures = 0
+    for candidate in batch:
         url = candidate["url"]
         identity = normalized_url(url)
         if not identity or identity in seen or url_hashes(url)&blocked:
             continue
         channel = eligible_catalogue_channel(index,url)
         group = scope(channel) if channel else None
-        if not group or report["scopes"][group]["attempted"] >= 2:
+        if not group:
             continue
         digest = hashlib.sha256(url.encode()).hexdigest()
         match = directory_match(dict(url=url,tvg_id=""),index)
@@ -166,6 +201,7 @@ def run(root, env, report):
         report["scopes"][group]["attempted"] += 1
         try:
             if not independent_source_review(candidate,rights,evidence,now=time.time(),source_audit=source_audit):
+                review_failures += 1
                 continue
             if publisher_identity(dict(url=url,tvg_id=""),index).get("publisher_url_confirmed") is not True:
                 continue
@@ -173,11 +209,17 @@ def run(root, env, report):
                        distribution_rights_verified=True,publisher_url_confirmed=True)
             result = review_stream(row,cat,exe,model,set(),blocked)
             if not independent_source_review(candidate, rights, evidence, now=time.time(),source_audit=source_audit):
+                review_failures += 1
                 continue
             if result.get("status") == "STABLE_REVIEWED" and result.get("observed_channel_id") == cat[0]:
                 report["scopes"][group]["verified"].append({"name":channel["name"],"url_sha256":digest,"quality":result["quality_label"]})
         except Exception:
-            continue
+            review_failures += 1
+    report["batch"]["review_failures"] = review_failures
+    if review_failures:
+        report["stage"] = "BOUNDED_REVIEW_INCOMPLETE"
+        raise ValueError("Retry reviewed batch at the same offset")
+    report["batch"].update(next_offset=continuation["next_offset"], processed=True)
     report["stage"] = "BOUNDED_REVIEW_COMPLETE"
 
 def main():

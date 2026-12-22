@@ -65,6 +65,20 @@ class HealthPolicyTests(unittest.TestCase):
             m.append_observation(doc,U,DATES[1],outcome)
             self.assertEqual(report([row()],doc)["candidate_count"],0)
 
+    def test_homogeneous_uncertain_reasons_preserved(self):
+        for reason in ("dns", "connection", "ssl", "timeout"):
+            obs = m.outcome(m.UNCERTAIN, reason)
+            self.assertEqual(m.aggregate([obs]), obs)
+            self.assertEqual(m.aggregate([obs, obs]), obs)
+
+    def test_distinct_confirmed_daily_reasons_keep_three_day_streak(self):
+        doc = {"version": 1, "records": {}}
+        for date, reason in zip(DATES, ("http_404", "http_410", "empty_manifest")):
+            for _ in range(3):
+                m.append_observation(doc, U, date, m.outcome(m.DEAD, reason))
+        self.assertEqual(m.streak(doc["records"][U], TODAY, m.DEAD), 3)
+        self.assertEqual(report([row()], doc)["candidate_count"], 1)
+
     def test_duplicate_day_does_not_count_and_history_is_retained(self):
         doc = history(dates=(TODAY,TODAY,TODAY))
         m.append_observation(doc,U,"2025-01-01",m.outcome(m.DEAD,"http_404"))

@@ -1,3 +1,10 @@
+## 22 Aralık 2026 — OWNER kapsam kararı: Google araması, sağlık ve güvenli devam
+
+- Google Custom Search JSON API (madde 23 alt kapsamı) emekli: yeni müşteri kabulü yok, 1 Ocak 2027 kapanış. Yeni kurulum işi, açık kabul veya zorunlu API anahtarı değildir. Brave ve diğer izinli kaynakların açık kabulü ayrı kalır. Önceki Google kayıtları yalnız tarihsel kanıttır.
+- Sağlık değerlendirmesi geçici hata nedenlerini korur; farklı günlerdeki kesin ve tutarlı kök hata nedenleri üç gün zincirini kesmez. Aynı gün karışık sonuç, DNS, TLS, timeout ve bağlantı hataları DEAD değildir. URL geçmişi korunur; metadata değişen/çakışan kayıtlar yalnız ayrı inceleme sayacına girer.
+- Paket 8 toplam aday sınırı yerine kimlik özetiyle bağlı güvenli 8'li gruplar; yeni OWNER izni ve MAIN manuel tetikleme şartı. Üretim araması, taşıma, otomatik merge ve yayınlama kapalı.
+- Forgejo ve SearXNG için adres gözlemleri, KKTC için bağımsız resmi yayıncı dizini katalog envanterinde kayıtlıdır. Doğrulanmamış API veya akış kabulü açık kalır. Fiziksel liste ve arşivler değişmez.
+
 # OWNER — Sistem öncelikli açık işler (2026-12-08)
 
 ## 2026-12-09 — OWNER: yalnız V2 kapsamı

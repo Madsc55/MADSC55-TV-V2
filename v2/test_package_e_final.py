@@ -131,8 +131,7 @@ class PackageEFinalTests(unittest.TestCase):
     def test_workflow_retains_approved_secret_bindings(self):
         from pathlib import Path
         yaml = (Path(__file__).resolve().parents[1]/".github/workflows/package-a-source-receipts.yml").read_text()
-        for name in ("BRAVE_SEARCH_API_KEY", "BRAVE_API_KEY", "GOOGLE_CUSTOM_SEARCH_API_KEY", "GOOGLE_SEARCH_API_KEY",
-                     "GOOGLE_CUSTOM_SEARCH_ENGINE_ID", "GOOGLE_CSE_ID", "YOUTUBE_DATA_API_KEY", "YOUTUBE_API_KEY", "YT_API_KEY"):
+        for name in ("BRAVE_SEARCH_API_KEY", "BRAVE_API_KEY", "YOUTUBE_DATA_API_KEY", "YOUTUBE_API_KEY", "YT_API_KEY"):
             self.assertIn("secrets."+name, yaml)
 
     def test_resume_completed_slice_without_restarting(self):
@@ -179,8 +178,13 @@ class PackageEFinalTests(unittest.TestCase):
 
     def test_optional_pagination_no_network(self):
         reader = Mock()
-        for p in ("brave-search","google-custom-search"):
+        for p in ("brave-search",):
             self.assertEqual(pagination_receipt(p,{},reader)["status"],"OPTIONAL_KEY_NOT_CONFIGURED")
+        reader.assert_not_called()
+
+    def test_retired_google_never_reads(self):
+        reader = Mock()
+        self.assertEqual(pagination_receipt("google-custom-search", {}, reader)["status"], "RETIRED")
         reader.assert_not_called()
 
     def test_github_probe_drift_with_terminal_unique_ids(self):

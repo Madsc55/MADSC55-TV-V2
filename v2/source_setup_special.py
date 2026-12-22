@@ -77,7 +77,7 @@ def directory_contract(row,approved):
 
 def setup_special(item):
     if item==23:
-        return {"providers":["brave-search","searxng","google-custom-search"],"pending":"Approved credentials or instance"}
+        return {"providers":["brave-search","searxng"],"pending":"Approved credentials or instance"}
     if item==24:
         return {"publishers":[r[0] for r in PUBLISHERS],"pending":"Official channel API acceptance"}
     if item==25:

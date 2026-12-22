@@ -8,6 +8,7 @@ import datetime as dt
 import http.client
 import json
 import re
+import socket
 import ssl
 import threading
 from collections import Counter
@@ -157,6 +158,8 @@ def production_probe(url, blocked, *, archive_complete):
     except SafeFetchError as exc:
         kind = "dns" if str(exc) == "DNS_UNVERIFIED" else "unsupported"
         return policy.outcome(policy.UNCERTAIN, kind)
+    except socket.gaierror:
+        return policy.classify_exception("dns")
     except ssl.SSLError:
         return policy.classify_exception("ssl")
     except TimeoutError:

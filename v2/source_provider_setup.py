@@ -228,7 +228,9 @@ def provider_access_plan():
         name = row["id"]
         keys = REQUIRED_KEYS.get(name, ())
         limit = row.get("setup_limit")
-        if limit == "CLOSED_TO_NEW_CUSTOMERS":
+        if limit == "RETIRED":
+            access = "RETIRED"
+        elif limit == "CLOSED_TO_NEW_CUSTOMERS":
             access = "LEGACY_API_ACCESS_REQUIRED"
         elif keys or limit in {"API_KEY_REQUIRED", "REPOSITORY_READ_TOKEN_REQUIRED"}:
             access = "EXTERNAL_API_AUTH_REQUIRED"

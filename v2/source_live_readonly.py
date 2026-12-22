@@ -149,7 +149,6 @@ def setup_disposition(status, diagnostic):
 
 SEARCH_CREDENTIAL_KEYS = {
     "brave-search": {"BRAVE_SEARCH_API_KEY"},
-    "google-custom-search": {"GOOGLE_CUSTOM_SEARCH_API_KEY", "GOOGLE_CUSTOM_SEARCH_ENGINE_ID"},
 }
 
 

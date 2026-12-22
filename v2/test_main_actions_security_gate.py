@@ -568,5 +568,5 @@ class Package8OneShotGateTests(unittest.TestCase):
         name = "package8-live-discovery.yml"
         source = (ROOT / ".github/workflows" / name).read_text()
         self.assertEqual(audit_one(name, source), [])
-        for changed in (source.replace("contents: read", "contents: write"), source.replace("push:", "schedule:"), source.replace("persist-credentials: false", "persist-credentials: true"), source.replace("github.run_attempt == 1", "true")):
+        for changed in (source.replace("contents: read", "contents: write"), source.replace("workflow_dispatch:", "push:"), source.replace("default: false", "default: true"), source.replace("persist-credentials: false", "persist-credentials: true"), source.replace("github.run_attempt == 1", "true")):
             self.assertTrue(audit_one(name, changed))

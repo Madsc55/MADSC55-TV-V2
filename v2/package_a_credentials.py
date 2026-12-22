@@ -7,6 +7,8 @@ from v2.private_source_clients import api_read, required, decode_metadata_json
 from v2.source_setup_special import search_request, validate_search_response
 
 def credential_receipt(provider, env, read=api_read):
+    if provider == "google-custom-search":
+        return {"provider": provider, "status": "RETIRED", "presence": {}}
     if provider == "codeberg" and not env.get("CODEBERG_READ_API_TOKEN"):
         result = {"provider": provider, "presence": {"CODEBERG_READ_API_TOKEN": False}, "status": "UNVERIFIED_RESPONSE"}
         try:
@@ -85,7 +87,7 @@ def credential_receipt(provider, env, read=api_read):
 def main():
     if os.environ.get("GITHUB_EVENT_NAME") != "push" or os.environ.get("GITHUB_REF") != "refs/heads/main":
         raise SystemExit("Trusted main push required")
-    providers = ("github", "gist", "gitlab", "codeberg", "brave-search", "google-custom-search", "youtube")
+    providers = ("github", "gist", "gitlab", "codeberg", "brave-search", "youtube")
     report = {"credentials": [credential_receipt(p, os.environ) for p in providers],
               "head": os.environ.get("GITHUB_SHA"), "channel_discovery": False,
               "playlist_modified": False, "publication_authorized": False}

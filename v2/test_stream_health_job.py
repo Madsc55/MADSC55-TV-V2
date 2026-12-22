@@ -35,6 +35,23 @@ class JobTests(unittest.TestCase):
         self.assertEqual(summary["host_observation_counts"], {"distinct": 1, "mixed_status": 1})
         self.assertNotIn("example.com", str(summary))
 
+    def test_summary_exposes_homogeneous_legacy_error_reason_and_skip_count(self):
+        from v2 import stream_health_monitor as policy
+        from v2.stream_health_runner import run_day
+        from v2.stream_health_job import daily_observation_summary
+        raw = (b'#EXTM3U\n#EXTINF:-1 group-title="HABER (1)",One\nhttps://example.com/a\n'
+               b'#EXTINF:-1 group-title="YABANCI ARSIVI",Two\nhttps://example.com/b\n')
+        report = run_day(lambda:raw, expected_sha256=policy.digest(raw), today="2026-12-21",
+                         blocked=set(), archive_complete=True,
+                         probe=lambda *a,**k:policy.outcome(policy.UNCERTAIN,"dns"),
+                         eligible=lambda _:True)
+        item = next(iter(report["observations"].values()))
+        self.assertEqual(item["day_result"],policy.outcome(policy.UNCERTAIN,"dns"))
+        item["day_result"] = policy.outcome(policy.UNCERTAIN,"inconsistent")
+        summary = daily_observation_summary(report)
+        self.assertEqual(summary["record_reason_counts"],{"dns":1})
+        self.assertEqual(summary["excluded_records"],1)
+
     def test_exact_main_schedule_hold(self):
         self.assertEqual(j.source_from_env(ENV,Path("."),command=command)["head_sha"],SHA)
         for key,value in (("GITHUB_REF","refs/heads/dev"),("GITHUB_EVENT_NAME","pull_request"),

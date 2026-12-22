@@ -58,7 +58,6 @@ REQUIRED_KEYS = {
     "codeberg": ("CODEBERG_READ_API_TOKEN",),
     "brave-search": ("BRAVE_SEARCH_API_KEY",),
     "youtube": ("YOUTUBE_DATA_API_KEY",),
-    "google-custom-search": ("GOOGLE_CUSTOM_SEARCH_API_KEY","GOOGLE_CUSTOM_SEARCH_ENGINE_ID"),
     "gitee": ("GITEE_READ_API_TOKEN",),
     **{p:(key,) for p,(_,key) in {**FORGES,**GITLAB}.items()},
 }
@@ -86,7 +85,7 @@ def capability_plan():
                 else "PUBLIC_METADATA")
         result[provider]={"item":row["item"],"mode":mode,"instance_required":provider in INSTANCE,
                           "live_verified":False,"access":access,"required_keys":keys,
-                          "acceptance_status":"API Anahtarı / Canlı Kabul Bekliyor" if keys else "Canlı Kabul Bekliyor"}
+                          "acceptance_status":"İPTAL" if mode=="RETIRED" else "API Anahtarı / Canlı Kabul Bekliyor" if keys else "Canlı Kabul Bekliyor"}
     return result
 
 def _json_read(endpoint, params, headers, read):
@@ -199,7 +198,7 @@ EXTRA_APIS={
     "internet-archive":("https://archive.org/advancedsearch.php",None,None),
     "gist":("https://api.github.com/gists/public","GITHUB_READ_API_TOKEN","bearer"),
 }
-PAGINATED_PROVIDERS = frozenset({"github","gitlab","codeberg","youtube","brave-search","google-custom-search",*FORGES,*GITLAB,"gitee","hugging-face","internet-archive"})
+PAGINATED_PROVIDERS = frozenset({"github","gitlab","codeberg","youtube","brave-search",*FORGES,*GITLAB,"gitee","hugging-face","internet-archive"})
 
 def _huggingface_next(link, endpoint, params):
     """Accept only a scoped HTTPS cursor on the original dataset endpoint."""

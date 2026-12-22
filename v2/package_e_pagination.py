@@ -105,6 +105,8 @@ def gitlab_next_page(headers, endpoint, params, page):
 
 
 def pagination_receipt(provider, env, read=read_page, *, clock=time.monotonic, budget_seconds=180, query=QUERY, identities=None, sleep=time.sleep):
+    if provider == "google-custom-search":
+        return {"provider": provider, "status": "RETIRED", "pages": 0, "continuation_verified": False, "full_coverage_verified": False, "terminal_evidence": None, "rows_observed": 0}
     endpoint, key, header, prefix = SPECS[provider]
     out = {"provider": provider, "status": "MISSING_CONFIGURATION", "pages": 0,
            "continuation_verified": False, "full_coverage_verified": False,
@@ -531,7 +533,7 @@ def main():
     # Retry only resumable work within the existing 30-minute MAIN budget.
     if not baseline_file.is_file() and github.get("terminal_evidence") == "TIME_BUDGET_EXHAUSTED" and github.get("checkpoint"):
         github = github_exhaustive_receipt(os.environ, checkpoint=github["checkpoint"], budget_seconds=180)
-    report = {"head": os.environ.get("GITHUB_SHA"), "providers": [github if p == "github" else codeberg_live_receipt(os.environ) if p == "codeberg" else pagination_receipt(p, os.environ) for p in SPECS],
+    report = {"head": os.environ.get("GITHUB_SHA"), "providers": [github if p == "github" else codeberg_live_receipt(os.environ) if p == "codeberg" else pagination_receipt(p, os.environ) for p in SPECS if p != "google-custom-search"],
               "channel_discovery": False, "playlist_modified": False, "publication_authorized": False}
     Path(os.environ["RUNNER_TEMP"], "package-e-pagination.json").write_text(json.dumps(report, indent=2))
     print("Neutral pagination receipts saved; full coverage requires terminal evidence.")

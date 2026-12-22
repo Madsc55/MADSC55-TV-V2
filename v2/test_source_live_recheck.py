@@ -20,7 +20,7 @@ class SourceLiveRecheckTests(unittest.TestCase):
         self.assertEqual(brave["status"],"ACCESS_VERIFIED")
         self.assertEqual(brave["scope"],"revision_bound_neutral_credential_receipt")
         self.assertFalse(brave["distribution_rights_verified"])
-        self.assertEqual(google["status"],"APPROVED_ENGINE_ID_PENDING")
+        self.assertEqual(google["status"],"RETIRED")
         with self.assertRaises(ValueError):
             search_credential_statuses(json.dumps(doc).encode(),"b"*40)
         doc["credentials"].append(doc["credentials"][0])
@@ -60,7 +60,7 @@ class SourceLiveRecheckTests(unittest.TestCase):
     def test_google_missing_engine_is_not_network_failure(self):
         with patch.dict("os.environ",{"GOOGLE_CUSTOM_SEARCH_API_KEY":"fixture"},clear=True), \
              patch("v2.source_live_readonly.api_read") as read:
-            self.assertEqual(provider_check("google-custom-search")["status"],"APPROVED_ENGINE_ID_PENDING")
+            self.assertEqual(provider_check("google-custom-search")["status"],"RETIRED")
         read.assert_not_called()
 
     def test_dpaste_uses_readable_public_page(self):

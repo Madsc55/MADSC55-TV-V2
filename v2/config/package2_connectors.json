@@ -250,8 +250,8 @@
     {
       "item": 23,
       "id": "google-custom-search",
-      "target": "customsearch.googleapis.com",
-      "mode": "legacy_credentials_required",
+      "target": null,
+      "mode": "retired",
       "search_api": null
     },
     {

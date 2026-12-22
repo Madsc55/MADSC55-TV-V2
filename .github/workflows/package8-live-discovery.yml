@@ -1,9 +1,24 @@
 name: Package 8 one-shot live discovery
 on:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/package8-live-discovery.yml'
+  workflow_dispatch:
+    inputs:
+      batch_offset:
+        description: Reviewed next candidate offset (0 for first batch)
+        type: string
+        required: true
+        default: '0'
+      pool_sha256:
+        description: Previous report pool SHA256 (required for later batches)
+        type: string
+        required: false
+      owner_approved:
+        description: Explicit OWNER approval for read-only batch
+        type: boolean
+        required: true
+        default: false
+concurrency:
+  group: owner-package8-review
+  cancel-in-progress: false
 permissions:
   contents: read
   actions: read
@@ -11,7 +26,7 @@ jobs:
   discovery:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
-    if: github.run_attempt == 1 && github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && github.triggering_actor == 'Madsc55'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.owner_approved == true && github.run_attempt == 1 && github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && github.triggering_actor == 'Madsc55'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,6 +46,9 @@ jobs:
         run: PYTHONPATH=v2:. python -c "from v2.package6_setup_security import playlist_integrity; print(playlist_integrity('.'))"
       - name: Authenticated bounded discovery
         env:
+          V2_PACKAGE8_BATCH_OFFSET: ${{ inputs.batch_offset }}
+          V2_PACKAGE8_POOL_SHA256: ${{ inputs.pool_sha256 }}
+          V2_PACKAGE8_OWNER_APPROVED: ${{ inputs.owner_approved }}
           DELETED_BROKEN_ARCHIVE_B64: ${{ secrets.DELETED_BROKEN_ARCHIVE_B64 }}
           DEDUP_ARCHIVE_B64: ${{ secrets.DEDUP_ARCHIVE_B64 }}
           DELETED_BROKEN_ARCHIVE_SHA256: ${{ secrets.DELETED_BROKEN_ARCHIVE_SHA256 }}
