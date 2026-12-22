@@ -455,6 +455,53 @@ def publisher_check(row):
             "expected_domain":urlsplit(row[1]).hostname,
             "publisher_domain_verified":status=="PUBLISHER_LINK_VERIFIED" and observation.get("host")==urlsplit(row[1]).hostname}
 
+def reviewed_optional_connectivity(inventory, *, api=api_read, reader=read_fixture):
+    """Probe only the three already reviewed public addresses, not channel search.
+
+    Neutral setup observations supplement the configured-instance receipts;
+    they never approve an arbitrary origin, stream, or publication.
+    """
+    reviewed = {row["provider"]: row for row in inventory["providers"]}
+    fixed = {
+        "forgejo": "https://code.forgejo.org",
+        "searxng": "https://search.rhscz.eu",
+        "independent-cy-north": "https://pio.mfa.gov.ct.tr/tv-kanallari/",
+    }
+    output = {}
+    for provider, endpoint in fixed.items():
+        if provider == "independent-cy-north":
+            configured = inventory["country_coverage"]["CY_NORTH"]["reviewed_independent_directory"]
+            approved = (configured.get("url") == endpoint and configured.get("scope") == "CY-NORTH"
+                        and configured.get("kind") == "publisher-directory")
+        else:
+            approved = any(row.get("origin") == endpoint for row in
+                           reviewed[provider].get("reviewed_instance_candidates", ()))
+        if not approved:
+            output[provider] = {"status": "UNREGISTERED_REVIEWED_ADDRESS"}
+            continue
+        def inspect():
+            if provider == "forgejo":
+                from v2.source_metadata_adapters import forge_version
+                forge_version(decode_metadata_json(api(endpoint + "/api/v1/version", {})), "reviewed-public")
+                return "PUBLIC_VERSION_METADATA_VERIFIED"
+            if provider == "searxng":
+                request = search_request("searxng", approved_instance=endpoint)
+                validate_search_response("searxng", decode_metadata_json(api(request["endpoint"], {})))
+                return "PUBLIC_NEUTRAL_JSON_API_VERIFIED"
+            observation = {}
+            kind, body = reader(endpoint, max_bytes=2_000_000, observation=observation)
+            if (kind not in {"text/html", "application/xhtml+xml"} or not isinstance(body, bytes)
+                    or not 0 < len(body) <= 2_000_000
+                    or observation.get("host") != urlsplit(endpoint).hostname
+                    or b"<title" not in body.lower()):
+                raise ValueError("Independent publisher directory response unverified")
+            return "PUBLIC_PUBLISHER_DIRECTORY_OBSERVED"
+        output[provider] = {"status": attempt(inspect), "configured_search_accepted": False,
+                            "stream_catalogue_verified": False, "publication_allowed": False,
+                            "channel_discovery": False}
+    return output
+
+
 def acceptance_summary(providers,catalogues,publishers):
     active=[r for r in catalogues if r["status"] not in {"KALICI_404_PASIF", "PASSIVE_ALIAS"}]
     observed=sum(r["status"]=="CATALOGUE_DOCUMENT_OBSERVED" for r in active)
@@ -492,6 +539,7 @@ def main():
     from v2.catalogue_repository_coverage import named_catalogue_coverage
     report["named_catalogue_coverage"] = named_catalogue_coverage(inventory["catalogues"],
         {r["id"]:r["status"] for r in catalogues},{r["provider"]:r["status"] for r in providers})
+    report["reviewed_optional_connectivity"] = reviewed_optional_connectivity(inventory)
     report["external_optional_pending"] = ["independent-cy-north"] + [r["provider"] for r in providers if r["status"] in {"OPTIONAL_API_KEY_MISSING","APPROVED_ENGINE_ID_PENDING","OFFICIAL_LINK_RESULTS_SEPARATE_API_PENDING","APPROVED_INSTANCE_PENDING","APPROVED_INSTANCE_METADATA_ONLY"}]
     report["readonly_setup_only"] = True
     print(json.dumps(report,ensure_ascii=False,indent=2))

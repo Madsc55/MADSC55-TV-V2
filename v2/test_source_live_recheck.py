@@ -3,6 +3,39 @@ from unittest.mock import patch
 from v2.source_live_readonly import provider_check, catalogue_check
 
 class SourceLiveRecheckTests(unittest.TestCase):
+    def test_reviewed_optional_connectivity_is_fixed_neutral_readonly(self):
+        import json
+        from pathlib import Path
+        from unittest.mock import Mock
+        from v2.source_live_readonly import reviewed_optional_connectivity
+        root = Path(__file__).resolve().parents[1]
+        inventory = json.loads((root / "v2/config/catalogue_access_inventory.json").read_bytes())
+        api = Mock(side_effect=[b'{"version":"9.0.1"}',b'{"results":[{"url":"https://docs.example.invalid/"}]}'])
+        def reader(url, max_bytes, observation):
+            observation["host"] = "pio.mfa.gov.ct.tr"
+            return "text/html", b"<title>TV Kanallari</title>"
+        result = reviewed_optional_connectivity(inventory,api=api,reader=reader)
+        self.assertEqual(result["forgejo"]["status"],"PUBLIC_VERSION_METADATA_VERIFIED")
+        self.assertEqual(result["searxng"]["status"],"PUBLIC_NEUTRAL_JSON_API_VERIFIED")
+        self.assertEqual(result["independent-cy-north"]["status"],"PUBLIC_PUBLISHER_DIRECTORY_OBSERVED")
+        self.assertTrue(all(not row["publication_allowed"] and not row["channel_discovery"] and
+                            not row["configured_search_accepted"] and not row["stream_catalogue_verified"]
+                            for row in result.values()))
+        self.assertEqual(api.call_count,2)
+        self.assertEqual(api.call_args_list[0].args,("https://code.forgejo.org/api/v1/version",{}))
+        self.assertTrue(api.call_args_list[1].args[0].startswith("https://search.rhscz.eu/search?"))
+        self.assertEqual(api.call_args_list[1].args[1],{})
+        for row in inventory["providers"]:
+            if row["provider"] in ("forgejo","searxng"):
+                row["reviewed_instance_candidates"] = [{"origin":"https://unreviewed.example.invalid"}]
+        inventory["country_coverage"]["CY_NORTH"]["reviewed_independent_directory"]["url"] = "https://unreviewed.example.invalid"
+        api.reset_mock()
+        reader = Mock()
+        result = reviewed_optional_connectivity(inventory,api=api,reader=reader)
+        self.assertTrue(all(row["status"]=="UNREGISTERED_REVIEWED_ADDRESS" for row in result.values()))
+        api.assert_not_called()
+        reader.assert_not_called()
+
     def test_revision_bound_search_receipt_reused_without_network(self):
         import json
         from v2.source_live_readonly import search_credential_statuses
