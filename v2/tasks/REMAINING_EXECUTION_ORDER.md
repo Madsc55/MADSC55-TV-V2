@@ -1,5 +1,15 @@
 # DEĞİŞTİRİLEMEZ KALICI HAFIZA ANAYASASI
 
+## 22 Aralık 2026 — Yeni yayın araması
+
+MAIN `e69292bc5dd54d5346bc393ecf3af4e24ddab536` · [Offline CI](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51098490370) · [V2 Main Production Security Gate](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51098490363) · [Package A source setup receipts](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51098490706)
+
+18058 kayıt · 22 parça · SHA-256 `016c779c8ccb47831d3765f0abfae6b2bc4589c7533af626b95259b277aad54b`
+
+- [Katalog incelemesi](../reports/package8-catalogue-review-20261222.json) için 35 aktif kaynağın içeriği yeniden alındı. SHA-256 değerleri #1525 MAIN kaynak raporuyla eşleşti. Ortak motor 72.276 satırdan 1.899 farklı adres adayı çıkardı. Ana liste, bağımsız yedek listesi, iki arşiv kopyası ve tarihsel engeller kontrol edildi.
+- Tekil dizin eşleşmesi 6, yayıncı sitesiyle eşleşme 4, hedef dil ve kimlik bilgisi bulunan yayın 3. Bu üç kaydın hiçbirinde yalnız Türkçeyi gösteren dil bilgisi doğrulanmadı. Codeberg HTTP 429 verdi. SearXNG ve Forgejo için onaylı sunucu bekleniyor.
+- Altı arşiv ve karar girdisi eksik. Güncel yayın izni ve bağımsız yayın kanıtı doğrulanamadı. Canlı ses ve görüntü testi yapılmadı. YEDEKLER'e 0 ekleme yapıldı. 180 boş logo için 67 onaylı kayıtta uygun eşleşme bulunmadı. Liste, parçalar ve manifest değişmedi.
+
 ## 22 Aralık 2026 — Tek günlük sağlık özeti ve güvenli katalog ön incelemesi
 
 MAIN `873ac7cd11efe91eed16794ac5b9d29ab54bd472` · [Offline CI](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51084458320) · [V2 Main Production Security Gate](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51084458284) · [Package A source setup receipts](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51084458656)

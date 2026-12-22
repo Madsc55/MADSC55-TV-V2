@@ -1,0 +1,123 @@
+{
+  "date": "2026-12-22",
+  "mode": "READ_ONLY_CATALOGUE_SNAPSHOT",
+  "main": "e69292bc5dd54d5346bc393ecf3af4e24ddab536",
+  "sources": {
+    "configured": 35,
+    "parsed": 35,
+    "fetch_failed": 0,
+    "cooldown": 0,
+    "missing": 0
+  },
+  "catalogue_rows": 72276,
+  "provisional_metadata_count": 1899,
+  "decision_memory_verified": false,
+  "publication_authorized": false,
+  "directory_review": {
+    "unique_directory_url": 6,
+    "with_station_website": 4,
+    "target_feed_metadata": 3,
+    "turkish_feed_metadata": 0
+  },
+  "duplicate_url_overlap": 0,
+  "directory_sha256": {
+    "channels": "096f6f1c1cfa13cdbf2fa009a092bdb9f79f6cf089098f901f1e9bb25be99548",
+    "feeds": "15c34a042edbaeb519c2d615745e686456ed8cfc7b0ac96b03bdc68d5b0e31cd",
+    "streams": "e7e01bc90c4fb1bafefc6e8a47d719cc3c234cc65e98e46bbfce4e1a280c13c7"
+  },
+  "catalogue_sha256": {
+    "iptv-org": "215ff84e27ab0496175c9861103622e7b5a2fb541d66de2642e1901111cfad7e",
+    "iptv-org-tr": "46b8af1912a198cdd19e722b1f3422fb492463627d705a2c3cfc11e9dd3e6a8c",
+    "iptv-org-se": "ab4a2d149a1bac0f3899c86a755c6e8c456e02d5034408b205ecec5e6257daf7",
+    "free-tv-independent": "68f8ee8abfff5217d8755a5bc376948471c4c201d7ce5c249ec6b71459bd0f30",
+    "turkiye-community-independent": "c9ae129fe8873cbbe763d50dc739702d536993b4a1c3ff4c33f9792553fdc7bd",
+    "dearbulut-tr": "ae1bed8ca59eace3e7fbb9314ee8cd0870bd5b3bd945e5ffee6232cd5eb69cf3",
+    "dearbulut-online": "49ea364d292c7ad9a4fabe995878f7346d2ae99855c2fcd432a1bf3529542741",
+    "omerdenizhan-iptv-org-tr": "63011990a555062b847daa83b6e7d7843f8d55f88b6b7a013dda4a6d7326d6d3",
+    "hayatiptv-tr-master": "c4c36830ff93607e14ceecfedb95d0b65d03e883a9d253664b0333f500a19731",
+    "sayatsirinoglu-tr": "b9705995ef9e740ebc871fff019b4a66bc1a53c8a24ed45f1ea9274330c1be36",
+    "iptv-turk-tr": "535e0919093ba3a0ec37011effd828b4badf14f440b10b3b7d57e15443fec187",
+    "discevisita-tr": "3c7dc194c5369cd475684c92af2b96ca30ec9fb1767b536321ffbf6a45a185ba",
+    "qazim-turk": "de09660c1c0176264bc05974e2bf4bd33085129ec83e1bd4772a960b7ec86909",
+    "iptv-org-tr-streams": "ee4b6c66e3248d0bda0a0d53650af3d0aeb853b85e0cdfc6d2cc784672763b78",
+    "iptv-org-az": "b11ba31e71e57bfa2e8cebc717e5d9a47302659c0ba591c0fa0ed825e665c941",
+    "iptv-org-aze-language": "77f08e7bf541310d38d9e77bea106932af9f74438f006c1920669dc09ac4fb7a",
+    "iptv-org-az-streams": "4ff97f711a4be58952ef79e1f822c529303dc910344e1fcbaff3decd66bb182f",
+    "iptv-org-tur-language": "3899a32061913711ff8f3a563b63e2ce05e4dfb7eede01f19ac1d73a7b2cf66e",
+    "iptv-org-region-asia": "4b684b2c12cae2610a826f57d624537cdd489a70bf36bc1978821d5b6e13d73a",
+    "iptv-org-region-europe": "b2fd526bee50c60fb580e16d270600e61430426ae849998109d8c44857388663",
+    "turktv-itasli-archive": "20a029fbabe052e6c34b7984fce62bb8ea00fd283294ffea5ae6a2ea67c027cf",
+    "dearbulut-all-candidates": "fd2b33a2c5c89e8f013a838725873538c4f2f0769c3fd03afef7f2faf35b7024",
+    "dearbulut-best-ranked": "f34872fd1011c31b6a98a510a24ae90ce1cb2ecb8955bc0904bc60eefbd6c337",
+    "onureroz-turk-index": "e0aa96e0e31652c5717fcd485644ba622671ad71dd3d9546d38776b610d8ae13",
+    "onureroz-turk-all": "adbd8b6a0e441a233b6b3bd057d3c0e87b582baceb604d7be6e274b0579e5883",
+    "onureroz-turk-karma": "9c10a951c8edc1e2fba123b30a4f5183aaf4724bd38c2646ed5a7305900d3007",
+    "onureroz-world-index": "d7ca203d69fc532b116d6d4f64493cfcb5e2b0500033427c5730afacfea7e085",
+    "iptv-org-region-americas": "3c3d596c96b502312136756d10921c6a3d298792a97793941067333297fda440",
+    "iptv-org-region-africa": "555e4bd73dc5eb520f7b0f9e78bfb9f13ba9414563beb199b85c92fbe1be54a1",
+    "iptv-org-region-oceania": "79f4d3b4ff276613206f2d48e20e8d97a825fa08a6934c76270c27a72f478605",
+    "iptv-org-tm": "5c036f0cc349df7b7741fcaf280d4b15ded4ae04e239f48ce699b77594190601",
+    "iptv-org-kz": "3de61360e667433fbb5f0a3e2a8c053b2879dc25d04ab1e91c84c7482a45b2b3",
+    "iptv-org-uz": "b4ed014ce277aa0c89885cc567037ebbef296e81b66497dfd0b9729bfada33c4",
+    "iptv-org-kg": "e351c74c867ad4e5fe97519868acb52997cf380a22f893676bd8d26208576f8a",
+    "iptv-org-cy-turkish-filtered": "d4fd000a3f30a1a8fc9095ef9d38a64ed46e4d603b14c67fd6ca4dbb13904b47"
+  },
+  "source_receipt": {
+    "run": 51098490706,
+    "artifact": 17563841903,
+    "observed": "2026-12-22T15:41:06.707537+00:00",
+    "independently_retrieved_matching_documents": 35,
+    "passive": [
+      "hayatiptv-tr",
+      "akan1970-newlisttr"
+    ]
+  },
+  "method": "Common run_catalogues on 35 independently fetched documents matched by SHA-256 to MAIN receipts. In-memory snapshot exclusions and historical blocks. Aggregate metadata only. No workflow dispatch, permanent decision substitution or media admission.",
+  "inventories": {
+    "canonical_records": 18058,
+    "parts": 22,
+    "playlist_sha256": "016c779c8ccb47831d3765f0abfae6b2bc4589c7533af626b95259b277aad54b",
+    "backup_inventory_rows": 32488,
+    "deleted_snapshot": 257,
+    "dedup_snapshot": 23,
+    "historical_hashes": 734,
+    "historical_manifest_run": 44842556117
+  },
+  "external_metadata": {
+    "github": "Public repository search plus approved catalogue snapshots",
+    "gitlab": "Public project search only",
+    "internet_archive": "Two metadata hits only",
+    "codeberg": "HTTP 429",
+    "searxng": "Approved instance pending",
+    "forgejo": "Approved instance pending",
+    "official_directory_references": 300,
+    "official_directory_tr": 204,
+    "official_directory_az": 24,
+    "official_directory_cy": 7,
+    "official_directory_cy_is_not_proof_of_northern_cyprus": true,
+    "additional_public_pages_checked": [
+      "KKTC government TV directory",
+      "AZTV live page",
+      "Bakırköy TV live page"
+    ],
+    "admitted_from_extra_searches": 0
+  },
+  "blocking_evidence": {
+    "missing_archive_and_decision_inputs": 6,
+    "source": "package-b-acceptance.json",
+    "current_publisher_grants_verified": false,
+    "independent_stream_evidence_verified": false
+  },
+  "media_probes": 0,
+  "decoded_language_verified": 0,
+  "approved_new_channels": 0,
+  "added_to_yedekler": 0,
+  "logo_check": {
+    "approved_entries": 67,
+    "blank_in_scope": 180,
+    "exact_matches": 0,
+    "filled": 0
+  },
+  "playlist_modified": false,
+  "production_accepted": false
+}

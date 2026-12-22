@@ -1,13 +1,13 @@
 {
   "setup_main_checkpoint": {
     "date": "2026-12-22",
-    "main": "873ac7cd11efe91eed16794ac5b9d29ab54bd472",
+    "main": "e69292bc5dd54d5346bc393ecf3af4e24ddab536",
     "successful_push_runs": {
-      "Offline CI": 51084458320,
-      "V2 Main Production Security Gate": 51084458284,
-      "Package A source setup receipts": 51084458656
+      "Offline CI": 51098490370,
+      "V2 Main Production Security Gate": 51098490363,
+      "Package A source setup receipts": 51098490706
     },
-    "reviewed_through": "873ac7cd11efe91eed16794ac5b9d29ab54bd472",
+    "reviewed_through": "e69292bc5dd54d5346bc393ecf3af4e24ddab536",
     "merged_prs": {
       "1501": {
         "head": "43a998a5b446ed4e060a62a9515a2ccc18328839",
@@ -224,6 +224,15 @@
           "V2 Main Production Security Gate": 51082494651,
           "Package A source setup receipts": 51082494527
         }
+      },
+      "1525": {
+        "head": "2101b3cf723b7e07443ad8b9fe3d636eb69a3836",
+        "merge": "e69292bc5dd54d5346bc393ecf3af4e24ddab536",
+        "successful_pr_runs": {
+          "Offline CI": 51097366863,
+          "V2 Main Production Security Gate": 51097366825,
+          "Package A source setup receipts": 51097366773
+        }
       }
     },
     "closed_without_merge": 1497,
@@ -236,7 +245,7 @@
     "manifest_git_blob": "d851431208a2d64a544efdf11fa50e033a07c03f",
     "protected_blob_comparison": {
       "base": "38f927722097a93a6f6de964c8ef44ed9065ba2f",
-      "head": "873ac7cd11efe91eed16794ac5b9d29ab54bd472",
+      "head": "e69292bc5dd54d5346bc393ecf3af4e24ddab536",
       "unchanged": 24
     },
     "owner_1428": "production_readback_pending",
@@ -385,6 +394,17 @@
       "physical_main_readback_verified": false,
       "ibo_device_verified": false
     }
+  },
+  "package8_catalogue_observation_20261222": {
+    "report": "v2/reports/package8-catalogue-review-20261222.json",
+    "main": "e69292bc5dd54d5346bc393ecf3af4e24ddab536",
+    "active_catalogues": 35,
+    "provisional_metadata_count": 1899,
+    "media_probes": 0,
+    "approved_new_channels": 0,
+    "added_to_yedekler": 0,
+    "logos_added": 0,
+    "production_accepted": false
   },
   "health_manual_summary_20261222": {
     "summary": "v2/reports/stream-health-history/2026-12-22-manual-summary.json",
