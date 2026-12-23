@@ -594,3 +594,32 @@ class Package8OneShotGateTests(unittest.TestCase):
         self.assertEqual(audit_one(name, source), [])
         for changed in (source.replace("contents: read", "contents: write"), source.replace("workflow_dispatch:", "push:"), source.replace("default: false", "default: true"), source.replace("persist-credentials: false", "persist-credentials: true"), source.replace("github.run_attempt == 1", "true")):
             self.assertTrue(audit_one(name, changed))
+
+class Step7ExistingHealthTests(unittest.TestCase):
+    def test_step7_workflow_only_exact_manual(self):
+        source=(Path(__file__).resolve().parents[1]/".github/workflows/v2-step7-existing-health.yml").read_text()
+        self.assertEqual(audit_one("v2-step7-existing-health.yml",source),[])
+        for changed in (source.replace("workflow_dispatch:","push:",1),
+                        source.replace("contents: read","contents: write",1),
+                        source.replace("github.run_attempt == 1","true",1)):
+            self.assertTrue(audit_one("v2-step7-existing-health.yml",changed))
+
+    def test_step7_actual_inventory_and_exact_release(self):
+        import json, copy
+        from v2.step7_existing_health import selection,existing_release,SHA,CONFIRM,RELEASE
+        from v2.playlist_parts_manager import PLAYLIST,ROOT
+        state=json.loads((ROOT/"v2/tasks/state.json").read_text())
+        env=dict(GITHUB_REPOSITORY="Madsc55/MADSC55-TV-V2",GITHUB_ACTOR="Madsc55",
+                 GITHUB_TRIGGERING_ACTOR="Madsc55",GITHUB_REF="refs/heads/main",
+                 GITHUB_EVENT_NAME="workflow_dispatch",GITHUB_RUN_ATTEMPT="1",
+                 STEP7_CONFIRM=CONFIRM,STEP7_PLAYLIST_SHA=SHA)
+        existing_release(state,env)
+        for key,value in (("GITHUB_ACTOR","other"),("GITHUB_RUN_ATTEMPT","2"),
+                          ("GITHUB_EVENT_NAME","schedule"),("STEP7_PLAYLIST_SHA","0"*64)):
+            with self.assertRaises(ValueError):existing_release(state,dict(env,**{key:value}))
+        change=copy.deepcopy(state); change[RELEASE]["new_discovery"]=True
+        with self.assertRaises(ValueError):existing_release(change,env)
+        raw=PLAYLIST.read_bytes(); _,rows,skips=selection(raw)
+        self.assertEqual((len(rows),len({r["url_sha256"] for r in rows})),(1589,1226))
+        self.assertEqual(sum(skips.values())+len(rows),18058)
+        with self.assertRaises(ValueError):selection(raw+b"\n")
