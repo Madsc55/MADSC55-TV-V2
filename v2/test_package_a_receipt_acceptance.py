@@ -24,27 +24,44 @@ class PackageAReceiptTests(unittest.TestCase):
             with self.subTest(value=value):
                 self.assertFalse(exact([{"id": value}], "id", {"a"}, lambda r: True))
 
-    def test_incomplete_catalogue_cannot_report_kktc_evidence(self):
+    def test_cancelled_catalogues_are_not_missing_access_or_false_success(self):
         from unittest.mock import patch
         from v2.package_a_receipt_acceptance import evaluate
 
-        active = {"id": "kktc", "scope": "CY-NORTH"}
-        inventory = {"catalogues": [active]}
-        valid = {"id": "kktc", "status": "CATALOGUE_DOCUMENT_OBSERVED"}
+        inventory = {"catalogues": [
+            {"id": "tr", "scope": "TR"},
+            {"id": "kktc", "scope": "CY-NORTH"},
+            {"id": "iptv-org-cy-turkish-filtered", "scope": "world"},
+        ]}
+        valid = [
+            {"id": "tr", "status": "CATALOGUE_DOCUMENT_OBSERVED"},
+            {"id": "kktc", "status": "OWNER_CANCELLED_SCOPE"},
+            {"id": "iptv-org-cy-turkish-filtered", "status": "OWNER_CANCELLED_SCOPE"},
+        ]
         providers = [{"provider": "p", "status": "SETUP_FIXTURE_OK"}]
         with patch("v2.package_a_receipt_acceptance.registry", return_value={"p": {}}), \
              patch("v2.package_a_receipt_acceptance.reviewed_provider_inventory",
-                   return_value={"p": {"catalogues": ["kktc"]}}):
-            for rows in (None, {}, [None], [valid, valid], [valid, {}], [{"id": []}]):
+                   return_value={"p": {"catalogues": ["tr", "kktc", "iptv-org-cy-turkish-filtered"]}}):
+            good = evaluate({"catalogues": valid, "providers": providers}, inventory, [])["item28"]
+            self.assertTrue(good["catalogue_access_complete"])
+            self.assertFalse(good["kktc_document_observed"])
+            self.assertEqual(good["kktc_discovery_status"], "OWNER_CANCELLED_SCOPE")
+            self.assertEqual(good["owner_cancelled_catalogue_ids"], ["iptv-org-cy-turkish-filtered", "kktc"])
+            self.assertFalse(good["accepted"])
+            for rows in (None, {}, [None], [valid[0], valid[0]], valid[:2],
+                         [{"id": []}], [{**valid[0], "status": "HTTP_403"}, *valid[1:]],
+                         [valid[0], {**valid[1], "status": "CATALOGUE_DOCUMENT_OBSERVED"}, valid[2]],
+                         [{**valid[0], "status": "OWNER_CANCELLED_SCOPE"}, *valid[1:]]):
                 with self.subTest(rows=rows):
                     result = evaluate({"catalogues": rows, "providers": providers}, inventory, [])["item28"]
                     self.assertFalse(result["catalogue_access_complete"])
                     self.assertFalse(result["kktc_document_observed"])
             for status in ("", " ", None):
-                result = evaluate({"catalogues": [valid], "providers": [{"provider": "p", "status": status}]},
+                result = evaluate({"catalogues": valid, "providers": [{"provider": "p", "status": status}]},
                                   inventory, [])["item28"]
                 self.assertFalse(result["provider_receipts_complete"])
-                self.assertTrue(result["kktc_document_observed"])
+                self.assertTrue(result["catalogue_access_complete"])
+                self.assertFalse(result["kktc_document_observed"])
 
 
 class SevenProviderChecksTests(unittest.TestCase):
