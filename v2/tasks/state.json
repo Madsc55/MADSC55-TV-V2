@@ -17603,12 +17603,39 @@
       {
         "number": 2,
         "title": "OWNER komut motorunda kalan teknik entegrasyon ve izole yazılım testleri; URL, kanal/kategori, logo, kimlik ve sıra.",
-        "status": "implemented_awaiting_exact_merge_evidence"
+        "status": "complete",
+        "verified_completion": {
+          "pr": 1539,
+          "merge": "8f81a0d45f2d626d0fba9b6f4cdba2acfb1d9481",
+          "pr_checks": {
+            "Offline CI": 51207567550,
+            "V2 Main Production Security Gate": 51207567504,
+            "Package A source setup receipts": 51207567556
+          },
+          "main_checks": {
+            "Offline CI": 51208434439,
+            "V2 Main Production Security Gate": 51208434512,
+            "Package A source setup receipts": 51208434469
+          },
+          "local_offline_tests": 1026,
+          "playlist_modified": false
+        }
       },
       {
         "number": 3,
         "title": "Eksik kaynak bağlantısı, API ve ortak motorun teknik kabulü; kanal araması yok.",
-        "status": "pending"
+        "status": "implemented_awaiting_exact_merge_evidence",
+        "technical_evidence": {
+          "reviewed_defaults": [
+            "https://code.forgejo.org",
+            "https://search.rhscz.eu"
+          ],
+          "neutral_directory": "https://pio.mfa.gov.ct.tr/tv-kanallari/",
+          "fixture_only": true,
+          "explicit_hold": true,
+          "playlist_modified": false,
+          "live_acceptance_verified": false
+        }
       },
       {
         "number": 4,

@@ -13,6 +13,24 @@ def playlist(url):
     return ('#EXTM3U\n#EXTINF:-1 tvg-country="TR",Türk Fixture\n'+url+'\n').encode()
 
 class ProviderRoutingTests(unittest.TestCase):
+    def test_reviewed_guest_forgejo_and_shared_alias_cooldown(self):
+        from v2.package2_provider_routing import approved_instance, paginated_metadata
+        self.assertEqual(approved_instance("forgejo",{}),"https://code.forgejo.org")
+        self.assertEqual(approved_instance("searxng",{}),"https://search.rhscz.eu")
+        for route in (search_metadata,paginated_metadata):
+            read=Mock(return_value=b'{"ok":true,"data":[]}')
+            self.assertIn(route("forgejo","TR M3U8",ENV,STATE,cooldowns={},read=read)["status"],{"METADATA_PAGE_ONLY","METADATA_PAGES_COMPLETE"})
+            self.assertEqual(read.call_args.args[1],{})
+            blocked=Mock()
+            result=route("forgejo","TR M3U8",dict(ENV,V2_FORGEJO_ORIGIN="https://codeberg.org"),STATE,cooldowns={"codeberg":999},clock=lambda:100,read=blocked)
+            self.assertEqual(result["status"],"COOLDOWN_ACTIVE")
+            blocked.assert_not_called()
+        held=dict(STATE,owner_scope_20261222={"channel_testing_on_hold":True})
+        read=Mock()
+        with self.assertRaises(ValueError):
+            search_metadata("forgejo","TR M3U8",ENV,held,cooldowns={},read=read)
+        read.assert_not_called()
+
     def test_safe_transport_rejections_and_maintenance_cooldown(self):
         from v2.package2_provider_routing import paginated_metadata
         from v2.shared_url_safe_probe import SafeFetchError
@@ -227,7 +245,7 @@ class ProviderRoutingTests(unittest.TestCase):
         self.assertEqual(plan["brave-search"]["access"],"PRIVATE_CONFIGURATION_REQUIRED")
         self.assertEqual(plan["internet-archive"]["access"],"PUBLIC_METADATA")
         self.assertEqual(plan["github-pages"]["access"],"APPROVED_CATALOGUE_REQUIRED")
-        self.assertEqual(plan["searxng"]["access"],"REVIEWED_INSTANCE_REQUIRED")
+        self.assertEqual(plan["searxng"]["access"],"REVIEWED_PUBLIC_INSTANCE_CONFIGURED")
         self.assertEqual(plan["pagure"]["access"],"RETIRED")
         self.assertEqual(plan["google-custom-search"]["required_keys"],
                          ())

@@ -38,10 +38,31 @@ DIRECT_ONLY = frozenset({
 })
 INSTANCE = frozenset({"forgejo","searxng","official-broadcasters","other-authorized-tv-directories"})
 
+def reviewed_default_instance(provider):
+    from pathlib import Path
+    fixed = {"forgejo": "https://code.forgejo.org", "searxng": "https://search.rhscz.eu"}
+    if provider not in fixed:
+        return None
+    rows=json.loads((Path(__file__).parent/"config/catalogue_access_inventory.json").read_text())["providers"]
+    row=next(r for r in rows if r["provider"]==provider)
+    origin=row.get("reviewed_default_origin")
+    if origin!=fixed[provider] or not any(c.get("origin")==origin for c in row.get("reviewed_instance_candidates", [])):
+        raise ValueError("Unregistered reviewed default instance")
+    return origin
+
+def provider_cooldown_family(provider, env):
+    from v2.source_setup_contracts import api_family
+    family=api_family(provider)
+    if provider in {"codeberg", "forgejo"} and approved_instance("forgejo",env)=="https://codeberg.org":
+        return tuple(set(api_family("codeberg")) | {"forgejo"})
+    return family
+
 def approved_instance(provider, env):
     if provider not in INSTANCE:
         raise ValueError("Provider has fixed origin")
-    value=required(env,"V2_"+provider.upper().replace("-","_")+"_ORIGIN")
+    value=env.get("V2_"+provider.upper().replace("-","_")+"_ORIGIN") or reviewed_default_instance(provider)
+    if not value:
+        raise ValueError("Reviewed instance required")
     p=urlsplit(value)
     if (p.scheme!="https" or not p.hostname or p.username is not None or p.password is not None
             or p.port not in (None,443) or p.path not in ("","/") or p.query or p.fragment
@@ -59,7 +80,7 @@ REQUIRED_KEYS = {
     "brave-search": ("BRAVE_SEARCH_API_KEY",),
     "youtube": ("YOUTUBE_DATA_API_KEY",),
     "gitee": ("GITEE_READ_API_TOKEN",),
-    **{p:(key,) for p,(_,key) in {**FORGES,**GITLAB}.items()},
+    **{p:(key,) for p,(_,key) in {**FORGES,**GITLAB}.items() if p!="forgejo"},
 }
 
 def capability_plan():
@@ -80,10 +101,10 @@ def capability_plan():
             raise ValueError("Unclassified provider")
         keys=REQUIRED_KEYS.get(provider,())
         access=("RETIRED" if mode=="RETIRED" else "PRIVATE_CONFIGURATION_REQUIRED" if keys
-                else "REVIEWED_INSTANCE_REQUIRED" if provider in INSTANCE
+                else "REVIEWED_PUBLIC_INSTANCE_CONFIGURED" if reviewed_default_instance(provider) else "REVIEWED_INSTANCE_REQUIRED" if provider in INSTANCE
                 else "APPROVED_CATALOGUE_REQUIRED" if mode=="REVIEWED_CATALOGUE_ONLY"
                 else "PUBLIC_METADATA")
-        result[provider]={"item":row["item"],"mode":mode,"instance_required":provider in INSTANCE,
+        result[provider]={"item":row["item"],"mode":mode,"instance_required":provider in INSTANCE and not reviewed_default_instance(provider),
                           "live_verified":False,"access":access,"required_keys":keys,
                           "acceptance_status":"İPTAL" if mode=="RETIRED" else "API Anahtarı / Canlı Kabul Bekliyor" if keys else "Canlı Kabul Bekliyor"}
     return result
@@ -113,7 +134,7 @@ def search_metadata(provider,query,env,state,*,cooldowns,clock=time.time,read=ap
     plan=capability_plan()
     if provider not in plan or plan[provider]["mode"]!="SCOPED_API":
         raise ValueError("No reviewed search API")
-    deadline=cooldowns.get(provider,0)
+    deadline=max(cooldowns.get(k,0) for k in provider_cooldown_family(provider,env))
     if type(deadline) is not int or deadline<0:
         raise ValueError("Invalid cooldown")
     if deadline>clock():
@@ -124,7 +145,8 @@ def search_metadata(provider,query,env,state,*,cooldowns,clock=time.time,read=ap
         elif provider in FORGES:
             endpoint,key=FORGES[provider]
             endpoint=endpoint or approved_instance(provider,env)+"/api/v1/repos/search"
-            doc=_json_read(endpoint,{"q":query,"limit":50},{"Authorization":"token "+_token(env,key)},read)
+            headers={} if provider=="forgejo" and not env.get(key) else {"Authorization":"token "+_token(env,key)}
+            doc=_json_read(endpoint,{"q":query,"limit":50},headers,read)
             if doc.get("ok") is not True:
                 raise ValueError("Incomplete forge response")
             rows=_rows(doc["data"],lambda r:r.get("private") is False and r.get("archived") is False)
@@ -181,7 +203,7 @@ def configured_candidates(provider,url,scope,raw,backup_raw,*,deleted,dedup,secr
         raise ValueError("Both playlist inventories required")
     live=raw.decode("utf-8-sig")
     backup=backup_raw.decode("utf-8-sig")
-    parse_inventory(live)
+    parse_exclusion_inventory(live)
     parse_exclusion_inventory(backup)
     if not allowed_source(provider,url):
         raise ValueError("Approved catalogue required")
@@ -243,7 +265,7 @@ def paginated_metadata(provider,query,env,state,*,cooldowns,max_pages=MAX_PAGES,
         raise ValueError("Invalid query or page budget")
     if provider not in PAGINATED_PROVIDERS:
         raise ValueError("No reviewed pagination contract")
-    until=cooldowns.get(provider,0)
+    until=max(cooldowns.get(k,0) for k in provider_cooldown_family(provider,env))
     if type(until) is not int or until<0:
         raise ValueError("Invalid cooldown")
     if until>clock():
@@ -263,7 +285,8 @@ def paginated_metadata(provider,query,env,state,*,cooldowns,max_pages=MAX_PAGES,
     elif provider in {"codeberg",*FORGES}:
         endpoint,key=FORGES.get(provider,("https://codeberg.org/api/v1/repos/search","CODEBERG_READ_API_TOKEN"))
         endpoint=endpoint or approved_instance(provider,env)+"/api/v1/repos/search"
-        headers["Authorization"]="token "+_token(env,key)
+        if provider!="forgejo" or env.get(key):
+            headers["Authorization"]="token "+_token(env,key)
         params={"q":query,"limit":PAGE_SIZE}
         kind="forge"
     elif provider=="youtube":

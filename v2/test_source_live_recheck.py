@@ -36,6 +36,24 @@ class SourceLiveRecheckTests(unittest.TestCase):
         api.assert_not_called()
         reader.assert_not_called()
 
+    def test_common_setup_receipt_reused_without_search(self):
+        from v2.package3_common_engine import reviewed_setup_metadata_batch
+        from unittest.mock import Mock
+        from pathlib import Path
+        import json
+        inventory=json.loads((Path(__file__).parent/"config/catalogue_access_inventory.json").read_text())
+        api=Mock(side_effect=[b'{"version":"9.0.1"}', b'{"results":[{"url":"https://docs.example.invalid/"}]}'])
+        def reader(url, max_bytes, observation):
+            observation["host"]="pio.mfa.gov.ct.tr"
+            return "text/html",b"<title>Fixture</title>"
+        evidence=reviewed_setup_metadata_batch(inventory,api=api,reader=reader)
+        with patch.dict("os.environ",{},clear=True),patch("v2.source_live_readonly.api_read") as network:
+            for provider in ("forgejo","searxng"):
+                row=provider_check(provider,optional_receipts=evidence)
+                self.assertFalse(row["channel_search_verified"])
+                self.assertFalse(row["configured_api_access_verified"])
+            network.assert_not_called()
+
     def test_revision_bound_search_receipt_reused_without_network(self):
         import json
         from v2.source_live_readonly import search_credential_statuses

@@ -23,6 +23,8 @@ def require_owner_context(env, state):
                 "GITHUB_TRIGGERING_ACTOR": "Madsc55"}
     if any(env.get(k) != v for k, v in expected.items()):
         raise ValueError("OWNER manual main dispatch required")
+    if state.get("owner_scope_20261222",{}).get("channel_testing_on_hold") is True or state.get("owner_scope_20261222",{}).get("channel_discovery_on_hold") is True:
+        raise ValueError("OWNER system-first hold: no live discovery or media until explicit release")
     plan = state["owner_system_first_plan_20261208"]
     if plan.get("channel_search_enabled") is not True or plan.get("section2_enabled") is not True:
         raise ValueError("OWNER system-first hold: no live discovery or media until explicit release")

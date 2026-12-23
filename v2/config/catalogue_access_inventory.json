@@ -346,17 +346,29 @@
       "provider": "forgejo",
       "item": 16,
       "catalogues": [],
-      "setup_required_configuration": ["V2_FORGEJO_ORIGIN"],
+      "setup_required_configuration": [],
       "reviewed_instance_candidates": [
-        {"origin": "https://codeberg.org", "status": "FIXED_VERSION_METADATA_VERIFIED", "independent_provider": false, "evidence_run": 51021308923},
-        {"origin": "https://code.forgejo.org", "status": "OFFICIAL_DEVELOPMENT_ORIGIN_API_UNVERIFIED", "independent_provider": false}
+        {
+          "origin": "https://codeberg.org",
+          "status": "FIXED_VERSION_METADATA_VERIFIED",
+          "independent_provider": false,
+          "evidence_run": 51021308923
+        },
+        {
+          "origin": "https://code.forgejo.org",
+          "status": "OFFICIAL_DEVELOPMENT_ORIGIN_API_UNVERIFIED",
+          "independent_provider": false
+        }
       ],
-      "required_configuration": [
-        "FORGEJO_READ_API_TOKEN"
-      ],
-      "status": "API Anahtarı Bekliyor",
+      "required_configuration": [],
+      "status": "Canlı Kabul Bekliyor",
       "live_verified": false,
-      "acceptance_status": "API Anahtarı / Canlı Kabul Bekliyor"
+      "acceptance_status": "Canlı Kabul Bekliyor",
+      "reviewed_default_origin": "https://code.forgejo.org",
+      "optional_configuration": [
+        "FORGEJO_READ_API_TOKEN",
+        "V2_FORGEJO_ORIGIN"
+      ]
     },
     {
       "provider": "codefloe",
@@ -619,13 +631,21 @@
       "provider": "searxng",
       "item": 23,
       "catalogues": [],
-      "setup_required_configuration": ["V2_SEARXNG_ORIGIN"],
+      "setup_required_configuration": [],
       "reviewed_instance_candidates": [
-        {"origin": "https://search.rhscz.eu", "status": "PUBLIC_DIRECTORY_LISTED_JSON_API_UNVERIFIED"}
+        {
+          "origin": "https://search.rhscz.eu",
+          "status": "PUBLIC_DIRECTORY_LISTED_JSON_API_UNVERIFIED"
+        }
       ],
       "required_configuration": [],
-      "status": "Onaylı adres bekliyor",
-      "live_verified": false
+      "status": "Canlı Kabul Bekliyor",
+      "live_verified": false,
+      "reviewed_default_origin": "https://search.rhscz.eu",
+      "optional_configuration": [
+        "V2_SEARXNG_ORIGIN"
+      ],
+      "acceptance_status": "Canlı Kabul Bekliyor"
     },
     {
       "provider": "google-custom-search",

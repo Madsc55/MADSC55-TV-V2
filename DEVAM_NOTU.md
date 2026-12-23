@@ -1,3 +1,10 @@
+## 23 Aralık 2026 — Adım 2 doğrulandı; Adım 3 teknik kaynak bağlantısı
+
+- Adım 2: #1539 MAIN 8f81a0d45f2d626d0fba9b6f4cdba2acfb1d9481; PR 51207567550 / 51207567504 / 51207567556; MAIN 51208434439 / 51208434512 / 51208434469 PASS.
+- Adım 3: Forgejo ve SearXNG önceden incelenmiş sabit varsayılan adresleri; Forgejo misafir metadata yolu, Codeberg ortak kota koruması. KKTC resmî yayıncı dizini yalnız nötr bağlantı kanıtı. Ortak motor ve mevcut kaynak raporu tek gözlem kullanır; gerçek arama kabulü ileri aşamaya kalır.
+- Ana ve bağımsız YEDEKLER dışlama girdileri tam ayrıştırılır; eksik/bozuk kayıt ağ isteği başlamadan durdurulur. Kanal araması ve yayın testi kapalı; hiçbir playlist/arşiv değişikliği yok.
+- Adım 3 ancak üç zorunlu PR ve MAIN kontrolü PASS olunca kapanır. Sonra Adım 4.
+
 ## 23 Aralık 2026 — Adım 1 doğrulandı; Adım 2 OWNER teknik zincir
 
 MAIN `49f41baa86c59b448406293c6b034519fe79a113` · [Offline CI](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51196320911) · [V2 Main Production Security Gate](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51196320873) · [Package A source setup receipts](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51196320879)
