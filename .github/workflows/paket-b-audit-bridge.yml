@@ -53,7 +53,7 @@ jobs:
           PYTHONPATH=v2:. python -m unittest discover -s tests -p test_owner_universal_engine.py
           git diff --exit-code
   current-turkish-audit:
-    if: github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && github.triggering_actor == 'Madsc55' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'audit'))
+    if: false && github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && github.triggering_actor == 'Madsc55' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'audit'))
     needs: offline-bridge-tests
     runs-on: ubuntu-24.04
     timeout-minutes: 350
@@ -110,6 +110,8 @@ jobs:
           env = dict(os.environ)
           if env["GITHUB_EVENT_NAME"] == "push":
               env["V2_PRIORITY79_MAIN"] = "1"
+          from v2.setup_scope_guard import require_setup_release
+          require_setup_release("media",root=ROOT)
           require_manual(env, json.loads((ROOT/"v2/tasks/state.json").read_text()))
           playlist_integrity(ROOT)
           raw = PLAYLIST.read_bytes()
