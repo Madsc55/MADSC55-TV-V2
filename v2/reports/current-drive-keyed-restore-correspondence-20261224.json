@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "scope": "CURRENT_ENCRYPTED_DRIVE_COPY_TO_VERIFIED_KEYED_RUNNER_RESTORE_CORRESPONDENCE",
+  "observed_local_date": "2026-12-24",
+  "base_main": "e8eb6bd67ac0584a79b999a4acca94fc772bcf3b",
+  "drive": {
+    "backup_bytes": 195220,
+    "zip_sha256": "4a4c661961c526bc295715e63dae5e403c63250ef611f1131c3737db6c6c69c2",
+    "metadata_sha_matches_download": true,
+    "zip_crc_pass": true,
+    "member_hashes_match_current_manifest": true,
+    "manifest_git_blob": "d8a6bf3e84afe173e0291935aaa5c4e3abad4225",
+    "member_sha256": {
+      "DEDUP_ARCHIVE": "736f3601f0861aa0f703ffde545fc89384b6dae5782b8aa4bfd04f39d4aaebef",
+      "DELETED_BROKEN_ARCHIVE": "b933314f10f09e6f74fa8293c789fd8012a5c33eef8867b9e04ef58f4952d7a7",
+      "V2_COMMON_DECISIONS": "04ea6042a69bc3b6d05cebf1eda5aa2e9b8409f120bfdab66662f45a70cd9d0e"
+    },
+    "public_domain_or_group_grant_observed": false,
+    "named_reader_present": true,
+    "named_reader_authorization_revalidated": false,
+    "revision_count": 1,
+    "current_revision_observed": true,
+    "keep_forever": false,
+    "backup_repeated": false
+  },
+  "keyed_runner": {
+    "run_id": 51150036221,
+    "head_sha": "7c49336eef7c24c0a999585f156c7dcde65960b6",
+    "artifact_id": 17586971772,
+    "artifact_sha256": "4874b6e672feb136e33fb556d94f8d7591b7818e06a2bba2e2bf6fa1fb97ce4e",
+    "source": "PINNED_REPOSITORY_CIPHERTEXT",
+    "same_manifest_as_current_drive": true,
+    "deleted_broken_archive_isolated_restore": true,
+    "dedup_archive_isolated_restore": true,
+    "decision_index_isolated_restore": true,
+    "decision_count": 152,
+    "runtime_integration_accepted": false
+  },
+  "owner_historical": {
+    "pr": 1389,
+    "merge": "3c1a233b881f2e21d27587127c7f3d6266f688de",
+    "receipt": "v2/reports/owner-reorder-roundtrip.json",
+    "commands": 2,
+    "scope": "ORDERED_CATEGORY_ROUNDTRIP_ONLY",
+    "main_checks": [
+      49180544031,
+      49180544037,
+      49180544010
+    ],
+    "full_current_chat_to_physical_main_acceptance": false
+  },
+  "direct_keyed_drive_restore": false,
+  "private_vault_restore_verified": false,
+  "physical_ibo_verified": false,
+  "production_accepted": false,
+  "playlist_modified": false,
+  "channel_discovery": false
+}
