@@ -33,6 +33,9 @@ def verify_archive(kind, blob, expected_sha, secret):
 
 def restore_independent(kind, retrieved, destination, expected_sha, secret):
     path = Path(destination)
+    root = Path(__file__).resolve().parents[1]
+    if path.resolve().is_relative_to(root) or not path.parent.is_dir():
+        raise ValueError("Isolated existing private parent required")
     if path.name != kind + ".enc" or any(p.is_symlink() for p in (path, *path.parents)):
         raise ValueError("Unsafe restore destination")
     receipt = verify_archive(kind, retrieved, expected_sha, secret)
@@ -102,7 +105,8 @@ def drive_backup(service, folder_id, kind, blob, secret, *, media_upload=None):
                 independent_restore_verified=False)
 
 
-def drive_restore(service, receipt, destination, secret):
+def retrieve_drive_revision(service, receipt, secret):
+    """Read and authenticate a retained revision without any local output."""
     revisions = service.revisions()
     params = {"fileId": receipt["file_id"], "revisionId": receipt["revision_id"]}
     revision = revisions.get(**params, fields="id,size,keepForever").execute()
@@ -120,8 +124,13 @@ def drive_restore(service, receipt, destination, secret):
     verified = verify_archive(receipt["kind"], blob, receipt["cipher_sha256"], secret)
     if verified["plain_sha256"] != receipt["plain_sha256"]:
         raise ValueError("Restore plaintext digest mismatch")
-    result = restore_independent(receipt["kind"], blob, destination, receipt["cipher_sha256"], secret)
-    return dict(result, revision_id=params["revisionId"])
+    return blob, dict(verified, revision_id=params["revisionId"])
+
+
+def drive_restore(service, receipt, destination, secret):
+    blob, verified = retrieve_drive_revision(service,receipt,secret)
+    result = restore_independent(receipt["kind"],blob,destination,receipt["cipher_sha256"],secret)
+    return dict(result,revision_id=verified["revision_id"])
 
 
 def reconcile_history(old_rows, current_rows):
@@ -185,8 +194,6 @@ def favorite_plan(rows):
 
 def restore_archive_pair(sources, retrieved, expected, destination, secret):
     """Validate both independent copies before creating an isolated directory."""
-    import tempfile
-    import os
     from v2.private_source_clients import KINDS
     target=Path(destination)
     if set(sources)!=set(KINDS) or set(retrieved)!=set(KINDS) or set(expected)!=set(KINDS):
@@ -206,23 +213,25 @@ def restore_archive_pair(sources, retrieved, expected, destination, secret):
             raise ValueError("Archive source/copy mismatch")
         verify_archive(kind,data,expected[kind],secret)
         blobs[kind]=data
-    # Stage both before the no-clobber destination is exposed.
-    with tempfile.TemporaryDirectory(prefix=".archive-pair-",dir=target.parent) as tmp:
-        receipts={k:restore_independent(k,blobs[k],Path(tmp)/(k+".enc"),expected[k],secret) for k in KINDS}
-        target.mkdir(mode=0o700,exist_ok=False)
-        try:
-            for k in KINDS:
-                os.link(Path(tmp)/(k+".enc"),target/(k+".enc"))
-            if any(_read_regular_bounded(target/(k+".enc"),MAX_BYTES)!=blobs[k] for k in KINDS):
-                raise ValueError("Pair readback mismatch")
-        except Exception:
-            for k in KINDS:
-                p=target/(k+".enc")
-                if p.exists():
-                    p.unlink()
-            target.rmdir()
-            raise
-    return {"archives":receipts,"pair_verified":True,"external_storage_verified":False}
+    return materialize_archive_pair(blobs,expected,target,secret)
+
+
+def materialize_archive_pair(blobs, expected, destination, secret):
+    """Authenticate both ciphertexts before atomic, no-clobber promotion."""
+    from v2.private_source_clients import KINDS
+    from v2.production_payload_bundle import materialize_isolated_files
+    if not isinstance(blobs,dict) or not isinstance(expected,dict) or set(blobs)!=set(KINDS) or set(expected)!=set(KINDS):
+        raise ValueError("Both archive inputs required")
+    receipts={k:verify_archive(k,blobs[k],expected[k],secret) for k in KINDS}
+    files={k+".enc":blobs[k] for k in KINDS}
+    def verify(staged):
+        actual={k+".enc":_read_regular_bounded(staged/(k+".enc"),MAX_BYTES) for k in KINDS}
+        if actual!=files:
+            raise ValueError("Pair readback mismatch")
+        return actual
+    materialize_isolated_files(destination,files,verify)
+    return {"archives":{k:dict(v,isolated_restore_verified=True) for k,v in receipts.items()},
+            "pair_verified":True,"external_storage_verified":False}
 
 def reconcile_decisions(old_rows,current_rows,decision_blob,secret):
     """Preserve historical rejections and add matched canonical hashes only."""

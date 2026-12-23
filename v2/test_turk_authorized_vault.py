@@ -40,6 +40,7 @@ class VaultTests(unittest.TestCase):
         restored = Vault(self.root / "restored.enc", self.key)
         restored.restore(backup, digest)
         self.assertEqual(restored.read(), self.vault.read())
+        self.assertEqual(restored.path.read_bytes(),backup.read_bytes())
         with self.assertRaises(ValueError):
             restored.restore(backup, digest)
         with self.assertRaises(ValueError):

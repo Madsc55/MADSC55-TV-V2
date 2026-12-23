@@ -36,3 +36,26 @@ revision, encrypted SHA-256, and authenticated decrypted content before
 writing. Preserve the receipt and digest privately. Never put secrets, source
 archives, or receipts in Git. A passing offline test or backup alone is not a
 live restore receipt. No production archive or playlist is automatically replaced.
+
+
+## Recover the existing pair as one isolated transaction
+
+Do not create another backup to test recovery. Assemble the two previously
+retained receipt objects into a private JSON mapping keyed exactly by the two
+archive names. Both independently recorded ciphertext SHA-256 pins must be
+available in the corresponding environment variables. In a separate
+authorized owner session:
+
+```sh
+PYTHONPATH=v2:. python -m v2.owner_drive_archive restore-pair \
+  --file /private/isolated/new-archive-pair --receipt /private/receipts/pair.json
+```
+
+Both receipt bindings are checked before the Drive connection; both retained
+revisions are authenticated before creating the isolated result directory.
+Any failed download, malformed receipt, digest mismatch, interruption or
+existing output blocks recovery rather than exposing a partial pair. The
+existing Drive files are read only. The recovered pair is not installed into
+production. The separate Turkish authorized vault recovery preserves exact
+authenticated ciphertext, original decisions, and private output permissions.
+Actual keyed restore and device acceptance are separate from offline tests.

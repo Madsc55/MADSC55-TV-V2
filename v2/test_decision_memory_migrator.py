@@ -94,17 +94,18 @@ class DecisionMemoryMigrationTests(unittest.TestCase):
             current.write_bytes(decisions)
             output = root / "result"
             migrated, summary = b"fixture migrated bytes", {"production_accepted": False}
-            real_write = module.atomic_write
+            from v2 import production_payload_bundle as materializer
+            real_write = materializer.atomic_write
             def interrupted(path, data):
                 if path.name == "receipt.json":
                     raise OSError("simulated interrupted write")
                 real_write(path, data)
             with patch.object(module, "migrate", return_value=(migrated, summary)):
-                with patch.object(module, "atomic_write", side_effect=interrupted):
+                with patch.object(materializer, "atomic_write", side_effect=interrupted):
                     with self.assertRaises(OSError):
                         module.run(bundle,current,output,SECRET,decision_sha256=sha(decisions))
                 self.assertFalse(output.exists())
-                self.assertEqual(list(root.glob(".decision-migration-*")), [])
+                self.assertEqual(list(root.glob(".owner-proposal-*")), [])
                 self.assertEqual(module.run(bundle,current,output,SECRET,decision_sha256=sha(decisions)),summary)
                 self.assertEqual((output / "receipt.json").read_bytes(), module.canonical(summary))
                 self.assertEqual((output / "common-decisions.enc").read_bytes(), migrated)

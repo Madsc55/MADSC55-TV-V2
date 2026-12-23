@@ -1,3 +1,10 @@
+## 23 Aralık 2026 — Adım 3 doğrulandı; Adım 4 arşiv ve kurtarma
+
+- Adım 3: #1540 MAIN be53268af540aa6e9c716e2c37544349efc94e53; PR 51284360921 / 51284360954 / 51284360929 ve MAIN 51285388158 / 51285388117 / 51285388135 PASS.
+- Adım 4: mevcut Google Drive yedekleri tekrar alınmaz. İki bağımsız pinli receipt ağ bağlantısından önce doğrulanır, iki saklanan revizyon okunup şifresi çözülür, ardından tek izole kurtarma dizini atomik oluşturulur; yarım çift, hatalı 2. dosya ve çakışan hedef kabul edilmez.
+- Karar hafızası orijinal şifreli gözlemler, kararlar ve receipt ile aynı atomik, üzerine yazmayan doğrulanmış dizin yoluna bağlandı. Türk yetkili kasası doğrulanan şifreli baytları aynen ve özel izinle kurtarır; çift JSON alanı reddedilir.
+- Gerçek anahtarlı dış restore OWNER tarafından ertelenmiş durumdadır; sentetik test gerçek kabul değildir. Yeni Drive yedeği, kanal arama/testi, playlist/arşiv değişikliği ve otomasyon yok. Adım 4 teknik kapanışı üç PR ve MAIN zorunlu PASS sonrası; sonra Adım 5.
+
 ## 23 Aralık 2026 — Adım 2 doğrulandı; Adım 3 teknik kaynak bağlantısı
 
 - Adım 2: #1539 MAIN 8f81a0d45f2d626d0fba9b6f4cdba2acfb1d9481; PR 51207567550 / 51207567504 / 51207567556; MAIN 51208434439 / 51208434512 / 51208434469 PASS.

@@ -37,6 +37,7 @@ class ExternalVaultAcceptanceTests(unittest.TestCase):
         proof = self.verify()
         self.assertTrue(proof["encrypted_source_and_copy_byte_identical"])
         self.assertTrue(proof["isolated_restore_contents_identical"])
+        self.assertTrue(proof["isolated_restore_ciphertext_identical"])
         self.assertTrue(proof["isolated_restore_private_permissions"])
         self.assertEqual(proof["restored_entry_count"], 1)
         self.assertEqual(proof["network_requests"], 0)
@@ -47,6 +48,13 @@ class ExternalVaultAcceptanceTests(unittest.TestCase):
                        "authorized licensed provenance", self.key.decode()):
             self.assertNotIn(secret, serialized)
         self.assertFalse((self.root / "restored-private.enc").exists())
+
+    def test_duplicate_authenticated_json_is_rejected(self):
+        blob=self.vault.cipher.encrypt(b'{"version":1,"entries":{},"entries":{}}')
+        self.source.write_bytes(blob)
+        self.external.write_bytes(blob)
+        with self.assertRaises(ValueError):
+            self.verify(sha=hashlib.sha256(blob).hexdigest())
 
     def test_rejects_wrong_key(self):
         with self.assertRaises(ValueError):

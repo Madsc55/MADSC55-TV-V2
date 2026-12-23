@@ -47,11 +47,14 @@ def validate_bundle(files, expected_sha, *, expected_parts=None):
         raise ValueError("No-change bundle")
     return verify_payloads(files,expected_sha)
 
-def materialize_isolated_files(output, files, verify):
+def materialize_isolated_files(output, files, verify, *, max_file=MAX_FILE):
     """Expose a directory only after complete byte readback; never clobber."""
     import os
     import shutil
     import tempfile
+    from v2.secure_archive import MAX_INPUT
+    if type(max_file) is not int or not 0 < max_file <= MAX_INPUT:
+        raise ValueError("Invalid isolated file size limit")
     output=Path(output)
     if any(p.is_symlink() for p in (output,*output.parents)):
         raise ValueError("Unsafe output path")
@@ -63,7 +66,7 @@ def materialize_isolated_files(output, files, verify):
         raise ValueError("Existing isolated parent required")
     if not files or any(not isinstance(name,str) or not name or Path(name).is_absolute()
                          or ".." in Path(name).parts or "\\" in name
-                         or not isinstance(data,bytes) or len(data)>MAX_FILE
+                         or not isinstance(data,bytes) or len(data)>max_file
                          for name,data in files.items()):
         raise ValueError("Unsafe isolated payload")
     staged=Path(tempfile.mkdtemp(prefix=".owner-proposal-",dir=output.parent))
@@ -72,7 +75,7 @@ def materialize_isolated_files(output, files, verify):
     try:
         for name,data in files.items():
             atomic_write(staged/name,data)
-        actual={p.relative_to(staged).as_posix():_read_regular_bounded(p,MAX_FILE)
+        actual={p.relative_to(staged).as_posix():_read_regular_bounded(p,max_file)
                 for p in staged.rglob("*") if p.is_file()}
         if actual!=files:
             raise ValueError("Proposal readback mismatch")
