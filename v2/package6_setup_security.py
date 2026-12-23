@@ -99,7 +99,11 @@ def playlist_integrity(root, *, expected_parts=22):
         raise ValueError("Canonical playlist/parts mismatch")
     if any((parts / e["file"]).stat().st_size > MAX_BYTES for e in manifest["entries"]):
         raise ValueError("Oversized playlist part")
-    receipt = json.loads(_read_regular_bounded(receipt_path, 2*1024*1024))
+    from v2.setup_scope_guard import _unique
+    from v2.discover import parse_exclusion_inventory
+    if len(parse_exclusion_inventory(raw.decode("utf-8-sig"))) != manifest["total_records"]:
+        raise ValueError("Malformed canonical channel record")
+    receipt = json.loads(_read_regular_bounded(receipt_path, 2*1024*1024),object_pairs_hook=_unique)
     if (not isinstance(receipt, dict) or receipt.get("result_sha256") != checksum(raw)
             or not isinstance(receipt.get("base_sha256"), str) or not SHA.fullmatch(receipt["base_sha256"])
             or manifest.get("source_sha256") not in (receipt["base_sha256"], receipt["result_sha256"])):
@@ -136,9 +140,11 @@ def save_recovery(raw, destination, secret, expected_sha):
     if decrypt(blob, secret) != raw:
         raise ValueError("Recovery roundtrip mismatch before write")
     atomic_write(path, blob)
-    if decrypt(path.read_bytes(), secret) != raw:
+    from v2.secure_archive import _read_regular_bounded
+    confirmed=_read_regular_bounded(path,MAX_INPUT+128)
+    if confirmed!=blob or decrypt(confirmed, secret) != raw:
         raise ValueError("Recovery roundtrip mismatch")
-    return {"source_sha256": expected_sha, "recovery_sha256": checksum(path.read_bytes())}
+    return {"source_sha256": expected_sha, "recovery_sha256": checksum(confirmed)}
 
 
 def recover_to_isolated_file(source, destination, secret, receipt):
@@ -160,7 +166,7 @@ def recover_to_isolated_file(source, destination, secret, receipt):
         raise ValueError("Recovery source mismatch")
     # Atomic creation deliberately preserves FileExistsError on collision.
     atomic_write(destination, raw)
-    if destination.read_bytes() != raw:
+    if _read_regular_bounded(destination,MAX_INPUT) != raw:
         raise ValueError("Recovery readback mismatch")
     return {"restored_sha256": checksum(raw), "live_playlist_modified": False}
 
@@ -195,7 +201,7 @@ def guarded_inventory_candidates(rows,raw,backup_raw,*,deleted,dedup,secret):
     from v2.discover import parse_inventory, parse_exclusion_inventory
     if not isinstance(raw,bytes) or not isinstance(backup_raw,bytes):
         raise ValueError("Both independent inventories required")
-    _,main=parse_inventory(raw.decode("utf-8-sig"))
+    main=parse_exclusion_inventory(raw.decode("utf-8-sig"))
     backup=parse_exclusion_inventory(backup_raw.decode("utf-8-sig"))
     return guarded_candidates(rows,[r["url"] for r in main+backup],deleted=deleted,dedup=dedup,secret=secret)
 

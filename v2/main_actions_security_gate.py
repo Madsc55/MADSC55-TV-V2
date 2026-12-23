@@ -180,11 +180,11 @@ def audit_one(filename,source):
         jobs=mapping(doc.get("jobs"))
         if set(jobs)!={"build","command-branch"} or mapping(jobs["build"].get("permissions"))!={"contents":"write"}:
             return ["PARTS_BUILD_JOB_PERMISSIONS_CHANGED"]
-        if jobs["build"].get("if")!="github.ref == 'refs/heads/main' && !contains(github.event.head_commit.message, '[skip ci]')":
+        if jobs["build"].get("if")!="false && github.ref == 'refs/heads/main' && !contains(github.event.head_commit.message, '[skip ci]')":
             return ["PARTS_BUILD_MAIN_ONLY_REQUIRED"]
         command_job = mapping(jobs.get("command-branch"))
         if (command_job.get("if") !=
-                "startsWith(github.ref, 'refs/heads/command/ibo-') && github.actor == 'Madsc55'"
+                "false && startsWith(github.ref, 'refs/heads/command/ibo-') && github.actor == 'Madsc55'"
                 or mapping(command_job.get("permissions")) != {"contents":"write"}):
             return ["PARTS_BUILD_COMMAND_BRANCH_GUARD_CHANGED"]
         command_required = (
@@ -1204,12 +1204,36 @@ def build_pinned_prefix_copy(original, prefix, blocked):
     return updated[:last]+[set_label(r,label) for r in selected]+updated[last:], [record_name(r) for r in selected]
 
 
+def setup_protected_diff(base_state, changed):
+    """The trusted base hold forbids protected data edits even on an OWNER PR."""
+    scope=base_state.get("owner_scope_20261222",{})
+    plan=base_state.get("owner_nine_step_plan_20261223",{})
+    held=(scope.get("setup_only") is not False or scope.get("release_requires_new_owner_order") is not False
+          or plan.get("physical_channel_writes_enabled") is not True)
+    fixed={"MADSC55_TV_IBO_CALISANLAR_TEST.m3u8","YEDEKLER_PLAYLISTESI.m3u8",
+           "v2/ibo_authorized_change.json","v2/owner_cleanup_protection.json",
+           "v2/playlists/channel_status.json"}
+    prefixes=("v2/playlists/parts/","v2/archives/","archive/","yedekler/")
+    return held and any(p in fixed or p.startswith(prefixes) for p in changed)
+
+
 def audit(root=ROOT):
     root=Path(root)
     folder=root/".github/workflows"
     found={p.name for p in folder.iterdir() if p.is_file() and p.suffix in (".yml",".yaml")}
     expected=ORIGINAL_FILES|{PASS1,GATE,OFFLINE,HISTORICAL_AUDIT,HEALTH_REPORT,OFFLINE_CI,PARTS_BUILD,"full_autonomous_pipeline.yml","autonomous_discovery_readonly.yml","v2-stage6-grouped-acceptance.yml","ibo-authorized-500.yml","v2-offline-import-15.yml","run_move_685.yml","owner-turkic-prefix-live.yml","sort-turkic-top.yml","gitlab-manual-source-acceptance.yml","v2-setup-22-live-acceptance.yml","v2-active-target-tv-audit.yml","v2-existing-turkish-repair-plan.yml","v2-controlled-turkish-repair.yml","package-a-source-receipts.yml","v2-priority79-main-audit.yml","package8-live-discovery.yml","paket-b-audit-bridge.yml","stream-health-monitor.yml","owner-chat-preview.yml"}
     errors={}
+    import os
+    if os.environ.get("GITHUB_EVENT_NAME")=="pull_request":
+        from v2.setup_scope_guard import _unique
+        import subprocess
+        try:
+            base=json.loads(subprocess.check_output(["git","show","origin/main:v2/tasks/state.json"],cwd=root),object_pairs_hook=_unique)
+            changed=subprocess.check_output(["git","diff","--name-only","-z","origin/main","--"],cwd=root).decode().split("\0")
+            if setup_protected_diff(base,changed):
+                errors["OWNER_SETUP_HOLD"]=["PROTECTED_DATA_CHANGE_FORBIDDEN_DURING_SETUP"]
+        except (OSError,ValueError,TypeError,AttributeError,subprocess.CalledProcessError):
+            errors["OWNER_SETUP_HOLD"]=["TRUSTED_BASE_HOLD_UNVERIFIED"]
     if found!=expected:
         errors["WORKFLOW_INVENTORY"]={"missing":sorted(expected-found),
                                       "unexpected":sorted(found-expected)}

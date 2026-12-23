@@ -132,6 +132,11 @@ class GlobalDispatchTests(unittest.TestCase):
             root=Path(temp)
             env["RUNNER_TEMP"]=temp
             (root/"v2/config").mkdir(parents=True)
+            (root/"v2/tasks").mkdir()
+            (root/"v2/tasks/state.json").write_text(json.dumps({
+                "owner_scope_20261222":{"setup_only":False,"release_requires_new_owner_order":False,
+                    "channel_testing_on_hold":False,"channel_discovery_on_hold":False},
+                "owner_nine_step_plan_20261223":{"channel_tests_enabled":True,"channel_search_enabled":True}}))
             (root/"v2/config/sources.json").write_text('{"sources":[]}')
             (root/"MADSC55_TV_IBO_CALISANLAR_TEST.m3u8").write_bytes(raw)
             (root/"YEDEKLER_PLAYLISTESI.m3u8").write_bytes(raw)

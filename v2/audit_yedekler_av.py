@@ -45,6 +45,8 @@ def check(item, timeout):
             "classification": "WORKING" if status == "AV_VERIFIED" else "RECHECK_REQUIRED"}
 
 def main():
+    from v2.setup_scope_guard import require_setup_release
+    require_setup_release("media")
     p = argparse.ArgumentParser()
     p.add_argument("--workers", type=int, default=8)
     p.add_argument("--timeout", type=int, default=15)

@@ -53,7 +53,7 @@ def _read_regular_bounded(path, maximum):
 
     The byte limit is enforced while reading, not just by a prior stat().
     """
-    flags = os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0)
+    flags = os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
     fd = os.open(path, flags)
     try:
         info = os.fstat(fd)

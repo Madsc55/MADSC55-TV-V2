@@ -9,6 +9,8 @@ DECODE = ROOT / "v2/reports/turkish-stream-decode.json"
 OUT = ROOT / "v2/reports/turkish-stream-review-queue.json"
 
 def main():
+    from v2.setup_scope_guard import require_setup_release
+    require_setup_release("media")
     catalog = json.loads(CANDIDATES.read_text(encoding="utf-8"))
     decoded = json.loads(DECODE.read_text(encoding="utf-8"))
     by_id = {}

@@ -104,6 +104,9 @@ def main():
     ap.add_argument("--offline", action="store_true",
                     help="Metadata-only dry run: no network requests")
     args = ap.parse_args()
+    if not args.offline:
+        from v2.setup_scope_guard import require_setup_release
+        require_setup_release("media")
     original = args.playlist.read_bytes()
     sha = hashlib.sha256(original).hexdigest()
     previous = None

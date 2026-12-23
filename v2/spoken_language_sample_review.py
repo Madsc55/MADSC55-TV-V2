@@ -48,6 +48,8 @@ def transcribe_sample(wav, model):
 
 
 def run():
+    from v2.setup_scope_guard import require_setup_release
+    require_setup_release("media")
     parser = argparse.ArgumentParser()
     parser.add_argument("--snapshot", type=Path, default=REPORTS / "private-playback-snapshot.json")
     parser.add_argument("--playback", type=Path, default=REPORTS / "all-source-playback-aggregate.json")

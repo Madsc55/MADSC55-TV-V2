@@ -434,6 +434,9 @@ def main():
     args=parser.parse_args()
     root=Path(__file__).resolve().parents[1]
     try:
+        if args.mode=="probe":
+            from v2.setup_scope_guard import require_setup_release
+            require_setup_release("media",root=root)
         if args.mode=="storage-preflight":
             storage_preflight(os.environ)
             return 0

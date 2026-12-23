@@ -46,6 +46,8 @@ def inventory(records):
     return Counter(logical(category(r)) for r in records)
 
 def write_parts():
+    from v2.setup_scope_guard import require_setup_release
+    require_setup_release("physical")
     if MANIFEST.exists():
         raise ValueError("Parts already initialized; refusing to overwrite")
     original = PLAYLIST.read_bytes()
@@ -102,8 +104,26 @@ def _read_part_file(path, limit):
 
 def verified_parts(parts_dir):
     """Validate and reconstruct canonical parts without writing any files."""
-    manifest = json.loads(_read_part_file(parts_dir / "manifest.json", MAX_MANIFEST_BYTES).decode("utf-8"))
+    from v2.setup_scope_guard import _unique
+    parts_dir=Path(parts_dir)
+    if any(p.is_symlink() for p in (parts_dir,*parts_dir.parents)):
+        raise ValueError("Symlinked parts directory")
+    manifest = json.loads(_read_part_file(parts_dir / "manifest.json", MAX_MANIFEST_BYTES).decode("utf-8"), object_pairs_hook=_unique)
+    if (not isinstance(manifest,dict) or set(manifest)!={"version","header_hex","source_sha256","total_records","entries"}
+            or type(manifest["version"]) is not int or manifest["version"]!=1
+            or not isinstance(manifest["source_sha256"],str) or not re.fullmatch(r"[a-f0-9]{64}",manifest["source_sha256"])
+            or type(manifest["total_records"]) is not int or manifest["total_records"]<=0
+            or not isinstance(manifest["header_hex"],str) or not isinstance(manifest["entries"],list)):
+        raise ValueError("Invalid manifest schema")
     entries = manifest["entries"]
+    for entry in entries:
+        if (not isinstance(entry,dict) or set(entry) not in ({"file","group","records","sha256"},{"file","group","groups","records","sha256"})
+                or not isinstance(entry["file"],str) or type(entry["records"]) is not int or entry["records"]<=0
+                or not isinstance(entry["sha256"],str) or not re.fullmatch(r"[a-f0-9]{64}",entry["sha256"])
+                or not isinstance(entry["group"],str) or not entry["group"]):
+            raise ValueError("Invalid part manifest entry")
+    if [e["file"] for e in entries]!=[f"{i:04d}.m3u" for i in range(len(entries))]:
+        raise ValueError("Noncontiguous manifest part ordering")
     if not entries or len(set(e["file"] for e in entries)) != len(entries):
         raise ValueError("Invalid manifest")
     parts = []
@@ -147,7 +167,10 @@ def verified_parts(parts_dir):
 
 def build():
     data, _ = verified_parts(PARTS)
-    PLAYLIST.write_bytes(data)
+    if _read_part_file(PLAYLIST,64*1024*1024) != data:
+        from v2.setup_scope_guard import require_setup_release
+        require_setup_release("physical")
+        PLAYLIST.write_bytes(data)
     return data
 
 if __name__ == "__main__":

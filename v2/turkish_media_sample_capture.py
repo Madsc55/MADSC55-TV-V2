@@ -143,6 +143,8 @@ def capture(url, destination, *, seconds=4, timeout=17, runner=subprocess.run, w
                 "device_verified": False}
 
 def main():
+    from v2.setup_scope_guard import require_setup_release
+    require_setup_release("media")
     parser = argparse.ArgumentParser()
     parser.add_argument("--url", required=True)
     parser.add_argument("--output", required=True)

@@ -155,6 +155,8 @@ def verify_decoded_av(url, timeout=25, ffmpeg='ffmpeg'):
 
 
 def main():
+    from v2.setup_scope_guard import require_setup_release
+    require_setup_release("media")
     parser = argparse.ArgumentParser()
     parser.add_argument('url')
     parser.add_argument('--timeout', type=float, default=25)

@@ -113,4 +113,6 @@ def configured_coverage_plan(config):
 
 
 if __name__ == "__main__":
+    from v2.setup_scope_guard import require_setup_release
+    require_setup_release("discovery")
     main()

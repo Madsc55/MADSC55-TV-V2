@@ -727,6 +727,8 @@ def record_metadata_result(report, output, refresh):
     return complete
 
 def main():
+    from v2.setup_scope_guard import require_setup_release
+    require_setup_release("discovery")
     p=argparse.ArgumentParser()
     p.add_argument("--output",type=Path,required=True)
     p.add_argument("--model-dir",type=Path,required=True)

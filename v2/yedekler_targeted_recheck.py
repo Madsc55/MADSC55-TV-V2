@@ -119,6 +119,8 @@ def main():
     if args.self_test:
         self_test()
         return
+    from v2.setup_scope_guard import require_setup_release
+    require_setup_release("media")
     raw, rows=targets(args.prior)
     if args.followup:
         rows=followup_targets(rows,args.followup)

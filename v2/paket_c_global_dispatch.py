@@ -42,6 +42,8 @@ def sample_av(url, blocked):
                 language_verified=False,continuous_playback_verified=False)
 
 def run(root,env,report,*,reader=read_catalogue,probe=sample_av,youtube=inspect):
+    from v2.setup_scope_guard import require_setup_release
+    require_setup_release("discovery",root=root)
     require_context(env)
     skip=env.get("SKIP_ARCHIVE_LOCK","true")
     if skip not in ("true","false"):
