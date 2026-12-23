@@ -356,7 +356,8 @@
         },
         {
           "origin": "https://code.forgejo.org",
-          "status": "OFFICIAL_DEVELOPMENT_ORIGIN_API_UNVERIFIED",
+          "status": "OFFICIAL_DEVELOPMENT_VERSION_METADATA_VERIFIED",
+          "evidence_report": "v2/reports/public-source-neutral-recheck-20261224.json",
           "independent_provider": false
         }
       ],
