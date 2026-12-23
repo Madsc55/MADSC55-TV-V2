@@ -58,7 +58,7 @@ def mapping(v):
 
 def audit_one(filename,source):
     if filename == "v2-step7-existing-health.yml":
-        return [] if hashlib.sha256(source.encode("utf-8")).hexdigest() == "410aa8deca81b13360d86c8ad1ab104f599c315a4d660acfb58ccbf17f9f6f21" else ["STEP7_EXISTING_HEALTH_SCOPE_CHANGED"]
+        return [] if hashlib.sha256(source.encode("utf-8")).hexdigest() == "a1487114396528a2064d75096affcbcf826e6816dcddca045c8ad41f6f5eec2c" else ["STEP7_EXISTING_HEALTH_SCOPE_CHANGED"]
     if filename == "owner-chat-preview.yml":
         return [] if hashlib.sha256(source.encode("utf-8")).hexdigest() == "a5200cab4be0d48d35bcf2047966d140fde593a3ca448b075ce17f663d0b9161" else ["OWNER_CHAT_PREVIEW_SCOPE_CHANGED"]
     # Only the exact held, read-only daily observation and Monday report workflow

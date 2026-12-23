@@ -41,7 +41,7 @@ def selection(raw):
     rows, skips = inventory(raw, eligible=allowed)
     return allowed, rows, skips
 
-def existing_release(state, env):
+def existing_release(state, env, *, confirmation=CONFIRM):
     plan = state["owner_nine_step_plan_20261223"]
     scope = state["owner_scope_20261222"]
     release = state.get(RELEASE, {})
@@ -60,7 +60,9 @@ def existing_release(state, env):
             or env.get("GITHUB_REF") != "refs/heads/main"
             or env.get("GITHUB_EVENT_NAME") != "workflow_dispatch"
             or env.get("GITHUB_RUN_ATTEMPT") != "1"
-            or env.get("STEP7_CONFIRM") != CONFIRM
+            or confirmation not in (CONFIRM, "READ_ONLY_STEP7_QUALITY")
+            or (confirmation != CONFIRM and release.get("quality_authorization") != confirmation)
+            or env.get("STEP7_CONFIRM") != confirmation
             or env.get("STEP7_PLAYLIST_SHA") != SHA):
         raise ValueError("Exact one-shot OWNER Step 7 authorization required")
 
