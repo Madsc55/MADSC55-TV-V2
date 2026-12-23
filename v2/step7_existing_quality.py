@@ -52,12 +52,14 @@ def targets(raw, receipt):
         raise ValueError("Incomplete quality target coverage")
     return groups
 
-def bounded_long_probe(address, exe, *, model, labels, inspector=None):
+def bounded_long_probe(address, exe, *, model, labels, inspector=None, language_summary=None):
     """Use the existing pinned, bounded multi-segment collector for 20s quality.
     Never promote a partial, discontinuous, ambiguous or non-TS observation.
     """
     from v2.stage2_unified_runner import observe_local
-    from v2.package8_media_quality import language_observations
+    if language_summary is None:
+        from v2.package8_media_quality import language_observations
+        language_summary=language_observations
     from v2.yedekler_quality_review import inspect, MAX_BYTES, MEDIA_SECONDS
     from shared_url_safe_probe import program_table
     inspector = inspector or inspect
@@ -74,7 +76,7 @@ def bounded_long_probe(address, exe, *, model, labels, inspector=None):
         return {"status":"BOUNDED_LOCAL_OBSERVATION","sample_sha256":checksum(data),
                 "measurements":local.get("measurements",{}),
                 "program_sha256":checksum(json.dumps(programs[0],sort_keys=True).encode()),
-                "speech_and_subtitle_hints":language_observations([local]),
+                "speech_and_subtitle_hints":language_summary([local]),
                 "ocr_catalogue_label_hint":local.get("ocr",{}).get("catalogue_label_observed") is True,
                 "publisher_identity_verified":False}
 

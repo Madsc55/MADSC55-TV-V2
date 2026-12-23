@@ -664,7 +664,7 @@ class Step7ExistingQualityTests(unittest.TestCase):
                 return (out/name).read_bytes()[:limit],url
             with patch("v2.yedekler_quality_review.safe_sample",side_effect=fixture),patch(
                 "v2.stage2_unified_runner.observe_local",return_value={"measurements":{"height":72}}):
-                result=bounded_long_probe("https://example.test/list.m3u8",exe,model=None,labels=[])
+                result=bounded_long_probe("https://example.test/list.m3u8",exe,model=None,labels=[],language_summary=lambda _: {})
             self.assertEqual(len([x for x in calls if x.endswith(".ts")]),5)
             self.assertTrue(result["decoded_video"])
             self.assertTrue(result["decoded_audio"])
@@ -684,14 +684,14 @@ class Step7ExistingQualityTests(unittest.TestCase):
         def inspector(url,exe,*,timeout,seconds,language_probe):
             return [dict(row,language_review=language_probe(b"fixture","mpegts"))]
         with patch("shared_url_safe_probe.program_table",return_value=[program,program]):
-            r=bounded_long_probe("https://example.test/a","ffmpeg",model=None,labels=[],inspector=inspector)
+            r=bounded_long_probe("https://example.test/a","ffmpeg",model=None,labels=[],inspector=inspector,language_summary=lambda _: {})
         self.assertEqual(r["status"],"MULTIPROGRAM_REQUIRES_SELECTION")
         self.assertNotIn("decoded_video",r)
         with patch("shared_url_safe_probe.program_table",return_value=[program]),patch(
             "v2.stage2_unified_runner.observe_local",return_value={}):
             def partial(url,exe,**kwargs):
                 return [{"status":"FETCH_FAILED","video":False,"audio":False}]+inspector(url,exe,**kwargs)
-            r=bounded_long_probe("https://example.test/a","ffmpeg",model=None,labels=[],inspector=partial)
+            r=bounded_long_probe("https://example.test/a","ffmpeg",model=None,labels=[],inspector=partial,language_summary=lambda _: {})
         self.assertFalse(r["media_observation"]["quality_sample_eligible"])
         self.assertTrue(r["media_observation"]["capture_error_observed"])
         self.assertFalse(independent_quality_observation({"attempts":[r,r]}))
