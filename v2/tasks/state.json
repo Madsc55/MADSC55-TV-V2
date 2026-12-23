@@ -19388,5 +19388,27 @@
     "channel_discovery": false,
     "playlist_modified": false,
     "publication_authorized": false
+  },
+  "owner_cancelled_catalogue_acceptance_fix_20261224": {
+    "base_main": "97564d77d587608a3e7d7242725b9c059ac7e1f5",
+    "source_run": 51455439587,
+    "artifact_id": 17714212418,
+    "artifact_zip_sha256": "0d92e48e2b35217b4bc355c55f3fc402e9745d10c367c903951b1e6bb8a1654c",
+    "catalogue_rows": 39,
+    "active_catalogues_observed": 27,
+    "owner_cancelled": 8,
+    "passive_404": 2,
+    "passive_alias": 2,
+    "prior_catalogue_access_complete": false,
+    "corrected_catalogue_access_complete": true,
+    "focused_tests_passed": 54,
+    "current_authenticated_archives": true,
+    "current_authenticated_decision_index_count": 152,
+    "isolated_runtime_readback_verified": true,
+    "historical_28844_runtime_import_verified": false,
+    "full_provider_acceptance": false,
+    "publication_authorized": false,
+    "channel_discovery": false,
+    "playlist_modified": false
   }
 }

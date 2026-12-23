@@ -5,6 +5,7 @@ import os
 from v2.package2_connectors import registry
 from v2.official_youtube_links import PUBLISHERS
 from v2.package3_common_engine import reviewed_provider_inventory
+from v2.owner_country_scope import CANCELLED_STATUS, cancelled_catalogue
 
 ROOT = Path(__file__).parent
 def exact(rows, field, expected, predicate):
@@ -22,19 +23,24 @@ def evaluate(receipt, inventory, sources):
     providers = registry()
     provider_inventory = reviewed_provider_inventory(sources, {}, {})
     coverage = set(provider_inventory) == set(providers) and {i for p in provider_inventory.values() for i in p["catalogues"]} == (expected - {k for k, v in dispositions.items() if v == "PASSIVE_ALIAS"})
-    observed = exact(receipt.get("catalogues"), "id", expected, lambda r: r.get("status") == (dispositions[r["id"]] if dispositions.get(r["id"]) in {"KALICI_404_PASIF", "PASSIVE_ALIAS"} else "CATALOGUE_DOCUMENT_OBSERVED"))
+    cancelled = {r["id"] for r in catalogues if cancelled_catalogue(r)}
+    def expected_status(row):
+        key = row["id"]
+        if key in cancelled:
+            return CANCELLED_STATUS
+        disposition = dispositions.get(key)
+        return disposition if disposition in {"KALICI_404_PASIF", "PASSIVE_ALIAS"} else "CATALOGUE_DOCUMENT_OBSERVED"
+    observed = exact(receipt.get("catalogues"), "id", expected,
+                     lambda r: r.get("status") == expected_status(r))
     rows = receipt.get("catalogues", [])
     by_id = {r["id"]: r for r in rows} if observed else {}
     observed = observed and all(by_id.get(target, {}).get("status") == "CATALOGUE_DOCUMENT_OBSERVED" for target in inventory.get("catalogue_aliases", {}).values())
-    kktc = observed and any(
-        r.get("scope") == "CY-NORTH"
-        and by_id.get(r["id"], {}).get("status") == "CATALOGUE_DOCUMENT_OBSERVED"
-        for r in catalogues
-    )
+    # Cancelled dedicated scopes remain accounted for, never observed/accepted.
+    kktc = False
     provider_receipts = exact(receipt.get("providers"), "provider", providers, lambda r: isinstance(r.get("status"), str) and bool(r["status"].strip()))
     links = exact(receipt.get("publishers"), "publisher", {r[0] for r in PUBLISHERS}, lambda r: r.get("publisher_domain_verified") is True)
     # No trusted independent rights evidence is supplied by these HTTP receipts.
-    return {"item28": {"configured_routing_inventory_complete": coverage, "provider_receipts_complete": provider_receipts, "catalogue_access_complete": observed, "kktc_document_observed": kktc, "accepted": False},
+    return {"item28": {"configured_routing_inventory_complete": coverage, "provider_receipts_complete": provider_receipts, "catalogue_access_complete": observed, "kktc_document_observed": kktc, "kktc_discovery_status": CANCELLED_STATUS, "owner_cancelled_catalogue_ids": sorted(cancelled), "accepted": False},
             "item29": {"accepted": False, "reason": "INDEPENDENT_RIGHTS_AND_CONTENT_FRESHNESS_PENDING"},
             "item30": {"registered_first_party_links_verified": links, "accepted": False},
             "publication_authorized": False, "channel_discovery": False}
