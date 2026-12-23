@@ -78,7 +78,7 @@ def unique_checkpoint_keys(pairs):
 
 
 def run_catalogues(sources, adapters, raw, *, deleted, dedup, secret, checkpoint,
-                   decisions, baseline=None, backup_raw=None, clock=time.time, sleep=time.sleep):
+                   decisions, baseline=None, backup_raw=None, clock=time.time, sleep=time.sleep, claim_filter=None):
     """All supplied catalogue adapters feed one pool. Never publish from this function.
     The caller supplies reviewed adapters; no provider credentials are stored in reports.
     """
@@ -183,7 +183,7 @@ def run_catalogues(sources, adapters, raw, *, deleted, dedup, secret, checkpoint
     pool = []
     if complete:
         pool, _ = candidate_pool(loaded, raw.decode("utf-8-sig"), scopes, blocked=blocked | rejected,
-                                 backup_text=backup_raw.decode("utf-8-sig"))
+                                 backup_text=backup_raw.decode("utf-8-sig"), claim_filter=claim_filter)
     return {"status": "METADATA_COMPLETE" if complete else "INCOMPLETE",
             "source_audit": audit, "source_loss_audit": comparison,
             "candidates": pool if complete else [], "publication_allowed": False,

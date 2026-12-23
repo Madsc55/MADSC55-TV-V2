@@ -123,8 +123,12 @@ class Package81Preparation(unittest.TestCase):
     def test_package8_one_shot_scope_and_context(self):
         from v2.package8_live_discovery import scope, require_context
         self.assertEqual(scope(dict(country="TR", languages=["tur"])), "8.1")
-        self.assertEqual(scope(dict(country="AZ", languages=["aze"])), "8.2")
-        self.assertEqual(scope(dict(country="KZ", languages=["kaz"])), "8.3")
+        for country in ("CY", "CY-NORTH", "AZ", "TM", "KZ", "UZ", "KG", "az", "AZ;TR"):
+            with self.subTest(country=country):
+                self.assertIsNone(scope(dict(country=country, languages=["tur"])))
+                self.assertIsNone(scope(dict(country=country)))
+        self.assertIsNone(scope(dict(country="TR", languages=["aze"])))
+        self.assertIsNone(scope(dict(country="TR", languages=["tur"], tvg_id="Example.az")))
         self.assertEqual(scope(dict(country="DE", languages=["tur"])), "8.4")
         # A foreign-named channel may have no country metadata. Only explicit
         # Turkish language permits worldwide review; not playback or rights.
@@ -377,10 +381,29 @@ class SealedProductionInputTests(unittest.TestCase):
     def test_exact_active_catalogue_set(self):
         import json
         from pathlib import Path
-        from v2.package8_live_discovery import active_sources
+        from v2.package8_live_discovery import active_sources, CANCELLED_COUNTRIES, CANCELLED_SOURCE_IDS
         root = Path(__file__).resolve().parents[1]
         prior = json.loads((root / "v2/reports/package8-catalogue-review-20261222.json").read_bytes())
-        self.assertEqual({s["id"] for s in active_sources(root)}, set(prior["catalogue_sha256"]))
+        all_sources = json.loads((root / "v2/config/sources.json").read_bytes())["sources"]
+        cancelled = {s["id"] for s in all_sources if s["scope"].upper() in CANCELLED_COUNTRIES or s["id"] in CANCELLED_SOURCE_IDS}
+        self.assertEqual(len(cancelled), 8)
+        allowed = {s["id"] for s in active_sources(root)}
+        self.assertEqual(allowed, set(prior["catalogue_sha256"]) - cancelled)
+        self.assertFalse(allowed & cancelled)
+        self.assertIn("iptv-org-tr", allowed)
+        self.assertIn("iptv-org", allowed)
+
+    def test_cancelled_claim_cannot_borrow_another_source(self):
+        from v2.discover import candidate_pool
+        from v2.package8_live_discovery import allowed_claim
+        url = "https://example.invalid/shared"
+        a = HEADER + row("Shared", url, "TR", "tur")
+        b = HEADER + row("Shared", url, "AZ", "tur")
+        c = HEADER + row("Allowed diaspora", "https://example.invalid/diaspora", "DE", "tur")
+        pool, _ = candidate_pool([("tr", a), ("world", b+c[len(HEADER):])], HEADER, {"tr":"TR","world":"world"}, backup_text=HEADER, claim_filter=allowed_claim)
+        self.assertEqual([r["name"] for r in pool], ["Allowed diaspora"])
+        self.assertFalse(allowed_claim("iptv-org-cy-turkish-filtered", {"country":"TR"}))
+        self.assertFalse(allowed_claim("world", {"country":"TR","tvg_id":"Shared.az"}))
 
 
 class PersonalMetadataIsolationTests(unittest.TestCase):

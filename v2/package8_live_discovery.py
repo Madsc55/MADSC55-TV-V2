@@ -11,7 +11,7 @@ from v2.package7_production_proposal import historical_blocks, personal_candidat
 from v2.package8_workflow import configured_rights, write_personal_candidate_stage
 from v2.package8_repository_inputs import repository_inputs
 from v2.package3_common_engine import run_catalogues, configured_adapters, independent_source_review, load_independent_source_evidence
-from v2.owner_metadata_filter import target_channel, excluded_metadata, eligible_catalogue_channel
+from v2.owner_metadata_filter import target_channel, excluded_metadata, eligible_catalogue_channel, only_target_languages, TURKISH_LANGUAGES
 from v2.stage1_metadata_refresh import fetch, directory_index, directory_match, confirm, image_decode
 from v2.stage2_unified_runner import catalogue_identity, publisher_identity
 from v2.package8_media_quality import review_stream
@@ -70,29 +70,55 @@ def review_batch(eligible, binding, *, offset_text, expected_digest=""):
             "eligible": len(ordered), "next_offset": next_offset if next_offset < len(ordered) else None}
 
 
+# OWNER 2026-12-23: the six country-specific discovery tasks are cancelled.
+# CY and CY-NORTH are both excluded to avoid re-entering through catalogue aliases.
+CANCELLED_COUNTRIES = frozenset({"CY", "CY-NORTH", "AZ", "TM", "KZ", "UZ", "KG"})
+CANCELLED_SOURCE_IDS = frozenset({"iptv-org-cy-turkish-filtered"})
+
+
+def cancelled_claim(source, row):
+    country = row.get("country") or ""
+    if not isinstance(country, str):
+        return True
+    country = country.strip().upper()
+    if country and not re.fullmatch(r"[A-Z]{2}|CY-NORTH", country):
+        return True  # Do not treat ambiguous origins as diaspora.
+    # An explicit catalogue ID suffix is a conservative exclusion hint too.
+    # Do not use suffixes as positive identity evidence.
+    tvg_id = row.get("tvg_id") or ""
+    suffix = tvg_id.rsplit(".", 1)[-1].upper() if isinstance(tvg_id, str) and "." in tvg_id else ""
+    return (source in CANCELLED_SOURCE_IDS or country in CANCELLED_COUNTRIES
+            or suffix in CANCELLED_COUNTRIES)
+
+
+def allowed_claim(source, row):
+    return not cancelled_claim(source, row)
+
+
 def scope(row):
-    if not target_channel(row) or excluded_metadata(row):
+    if not target_channel(row) or excluded_metadata(row) or cancelled_claim("", row):
         return None
     country = row.get("country")
-    if country in ("TR", "CY-NORTH", "CY"):
+    languages = row.get("languages") or row.get("language")
+    if languages and not only_target_languages(languages, TURKISH_LANGUAGES):
+        return None
+    if country == "TR":
         return "8.1"
-    if country in ("AZ", "TM"):
-        return "8.2"
-    if country in ("KZ", "UZ", "KG"):
-        return "8.3"
-    # A country-less catalogue with explicit Turkish language is a global
-    # review candidate, not verified diaspora origin. target_channel above
-    # already rejects missing, mixed or non-Turkish language in this case.
-    return "8.4"
+    # Country-less or other origin requires explicit Turkish-language metadata;
+    # neither geographic origin nor an unverified name establishes diaspora.
+    return "8.4" if languages else None
+
 
 def active_sources(root):
-    """Apply the same reviewed passive catalogue list as the source receipt."""
+    """Preserve old receipts, but never fetch dedicated cancelled-country sources."""
     folder = root / "v2/config"
     sources = json.loads((folder / "sources.json").read_bytes())["sources"]
     inventory = json.loads((folder / "catalogue_access_inventory.json").read_bytes())
     dispositions = inventory["readonly_catalogue_dispositions"]
     return [s for s in sources if dispositions.get(s["id"]) not in
-            {"KALICI_404_PASIF", "PASSIVE_ALIAS"}]
+            {"KALICI_404_PASIF", "PASSIVE_ALIAS"}
+            and s["id"] not in CANCELLED_SOURCE_IDS
+            and s.get("scope", "").upper() not in CANCELLED_COUNTRIES]
 
 
 def source_acceptance_summary(sources, audit):
@@ -165,7 +191,7 @@ def _bootstrap_catalogues(root, temp, env, report):
         result = run_catalogues(
             sources, configured_adapters(sources), raw, deleted=archives[0], dedup=archives[1],
             secret=secret, checkpoint=Path(private) / "common-discovery.enc",
-            decisions={key: "REJECT" for key in historical}, backup_raw=backup)
+            decisions={key: "REJECT" for key in historical}, backup_raw=backup, claim_filter=allowed_claim)
     summary = source_acceptance_summary(sources, result["source_audit"])
     report["source_coverage"] = summary
     if result["status"] != "METADATA_COMPLETE" or summary["parsed"] != summary["configured"]:
@@ -216,7 +242,7 @@ def personal_metadata_candidates(candidates, index, blocked, *, page_receipts=()
     eligible = []
     for candidate in candidates:
         url = candidate["url"]
-        if not normalized_url(url) or url_hashes(url) & blocked:
+        if not normalized_url(url) or url_hashes(url) & blocked or cancelled_claim(candidate.get("source"), candidate):
             count("INVALID_OR_ARCHIVED_URL")
             continue
         parsed = urlsplit(url)
@@ -253,7 +279,7 @@ def run_personal_review(root, temp, env, report, deleted, dedup, decisions, bloc
                   personal_playback_observed=0, personal_playback_attempted=0, authorized_candidates=0,
                   personal_candidates_staged=0)
     result = run_catalogues(sources, configured_adapters(sources), raw, deleted=deleted, dedup=dedup,
-                           secret=secret, checkpoint=temp/"common-discovery.enc", decisions=decisions, backup_raw=backup)
+                           secret=secret, checkpoint=temp/"common-discovery.enc", decisions=decisions, backup_raw=backup, claim_filter=allowed_claim)
     counts = source_acceptance_summary(sources, result["source_audit"])
     report["source_coverage"] = counts
     if result["status"] != "METADATA_COMPLETE" or counts["parsed"] != counts["configured"]:
@@ -278,7 +304,7 @@ def run_personal_review(root, temp, env, report, deleted, dedup, decisions, bloc
         url = candidate["url"]
         channel = eligible_catalogue_channel(index,url)
         cat = catalogue_identity(dict(url=url,tvg_id=""),index)
-        if not channel or not scope(channel) or not cat or not cat[1]:
+        if not allowed_claim(candidate.get("source"), candidate) or not channel or not scope(channel) or not cat or not cat[1]:
             continue
         try:
             proof = publisher_identity(dict(url=url,tvg_id=""),index)
@@ -363,14 +389,14 @@ def run(root, env, report):
     sources = active_sources(root)
     report["stage"] = "CATALOGUE_DISCOVERY"
     result = run_catalogues(sources,configured_adapters(sources),raw,deleted=deleted,dedup=dedup,
-                           secret=secret,checkpoint=temp/"common-discovery.enc",decisions=decisions,backup_raw=backup)
+                           secret=secret,checkpoint=temp/"common-discovery.enc",decisions=decisions,backup_raw=backup, claim_filter=allowed_claim)
     report["source_status"] = result["status"]
     source_audit = result["source_audit"]
     counts = source_acceptance_summary(sources, source_audit)
     report["source_coverage"] = counts
     if result["status"] != "METADATA_COMPLETE" or counts["parsed"] != counts["configured"]:
         raise ValueError("Incomplete catalogue snapshot")
-    eligible = [r for r in result["candidates"] if independent_source_review(r,rights,evidence,now=time.time(),source_audit=source_audit)]
+    eligible = [r for r in result["candidates"] if allowed_claim(r.get("source"), r) and independent_source_review(r,rights,evidence,now=time.time(),source_audit=source_audit)]
     report["authorized_candidates"] = len(eligible)
     binding = {"playlist": hashlib.sha256(raw).hexdigest(), "backup": hashlib.sha256(backup).hexdigest(),
                "archived": report["authenticated_inputs"], "blocked": sorted(blocked),

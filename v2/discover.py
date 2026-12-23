@@ -235,7 +235,7 @@ def excluded_claim(entry):
     return entry.get("policy_excluded") is True or excluded_metadata({**entry, "categories": entry.get("group", "")})
 
 
-def candidate_pool(source_texts, live_text, scopes, *, blocked=frozenset(), backup_text=None, program_indexes=None, program_proofs=None):
+def candidate_pool(source_texts, live_text, scopes, *, blocked=frozenset(), backup_text=None, program_indexes=None, program_proofs=None, claim_filter=None):
     """One read-only pool; conflicting claims never inherit first-source authority."""
     if blocked is None:
         raise ValueError("Missing authenticated exclusion index")
@@ -255,6 +255,8 @@ def candidate_pool(source_texts, live_text, scopes, *, blocked=frozenset(), back
 
     candidates, review = [], []
     for url, claims in by_url.items():
+        if claim_filter is not None and not all(claim_filter(source, entry) for source, entry in claims):
+            continue  # A conflicting excluded scope must not borrow another source claim.
         target = [(source, entry) for source, entry in claims
                   if turkish_candidate(entry, scopes.get(source, "candidate"))
                   and (source != "iptv-org-cy-turkish-filtered" or cy_turkish_metadata(entry))
