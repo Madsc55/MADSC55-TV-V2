@@ -19201,5 +19201,16 @@
     "existing_channels_unchanged": true,
     "turkey_discovery_retained": true,
     "live_release_unchanged": true
+  },
+  "owner_step7_existing_review_20261223": {
+    "date": "2026-12-23",
+    "authorization": "READ_ONLY_STEP7_EXISTING",
+    "playlist_sha256": "016c779c8ccb47831d3765f0abfae6b2bc4589c7533af626b95259b277aad54b",
+    "foreign_tail_excluded": 41,
+    "new_discovery": false,
+    "physical_write": false,
+    "status": "AUTHORIZED_ONE_SHOT_MANUAL_DIAGNOSTIC_PENDING_REAL_RUN",
+    "owner_scope": "Current Turkish active, YEDEKLER and quarantine only; no new discovery; verified physical proposals only after independent evidence; existing scheduled and broad legacy operations remain held.",
+    "report": "v2/reports/step7-existing-review-20261223.json"
   }
 }

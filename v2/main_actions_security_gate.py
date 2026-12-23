@@ -57,6 +57,8 @@ def mapping(v):
     return v if isinstance(v,dict) else {}
 
 def audit_one(filename,source):
+    if filename == "v2-step7-existing-health.yml":
+        return [] if hashlib.sha256(source.encode("utf-8")).hexdigest() == "410aa8deca81b13360d86c8ad1ab104f599c315a4d660acfb58ccbf17f9f6f21" else ["STEP7_EXISTING_HEALTH_SCOPE_CHANGED"]
     if filename == "owner-chat-preview.yml":
         return [] if hashlib.sha256(source.encode("utf-8")).hexdigest() == "a5200cab4be0d48d35bcf2047966d140fde593a3ca448b075ce17f663d0b9161" else ["OWNER_CHAT_PREVIEW_SCOPE_CHANGED"]
     # Only the exact held, read-only daily observation and Monday report workflow
@@ -1221,7 +1223,7 @@ def audit(root=ROOT):
     root=Path(root)
     folder=root/".github/workflows"
     found={p.name for p in folder.iterdir() if p.is_file() and p.suffix in (".yml",".yaml")}
-    expected=ORIGINAL_FILES|{PASS1,GATE,OFFLINE,HISTORICAL_AUDIT,HEALTH_REPORT,OFFLINE_CI,PARTS_BUILD,"full_autonomous_pipeline.yml","autonomous_discovery_readonly.yml","v2-stage6-grouped-acceptance.yml","ibo-authorized-500.yml","v2-offline-import-15.yml","run_move_685.yml","owner-turkic-prefix-live.yml","sort-turkic-top.yml","gitlab-manual-source-acceptance.yml","v2-setup-22-live-acceptance.yml","v2-active-target-tv-audit.yml","v2-existing-turkish-repair-plan.yml","v2-controlled-turkish-repair.yml","package-a-source-receipts.yml","v2-priority79-main-audit.yml","package8-live-discovery.yml","paket-b-audit-bridge.yml","stream-health-monitor.yml","owner-chat-preview.yml"}
+    expected=ORIGINAL_FILES|{"v2-step7-existing-health.yml",PASS1,GATE,OFFLINE,HISTORICAL_AUDIT,HEALTH_REPORT,OFFLINE_CI,PARTS_BUILD,"full_autonomous_pipeline.yml","autonomous_discovery_readonly.yml","v2-stage6-grouped-acceptance.yml","ibo-authorized-500.yml","v2-offline-import-15.yml","run_move_685.yml","owner-turkic-prefix-live.yml","sort-turkic-top.yml","gitlab-manual-source-acceptance.yml","v2-setup-22-live-acceptance.yml","v2-active-target-tv-audit.yml","v2-existing-turkish-repair-plan.yml","v2-controlled-turkish-repair.yml","package-a-source-receipts.yml","v2-priority79-main-audit.yml","package8-live-discovery.yml","paket-b-audit-bridge.yml","stream-health-monitor.yml","owner-chat-preview.yml"}
     errors={}
     import os
     if os.environ.get("GITHUB_EVENT_NAME")=="pull_request":

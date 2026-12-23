@@ -1,0 +1,83 @@
+{
+  "date": "2026-12-23",
+  "base_main": "b01dd24b8da917002aa0dff164e45bd7a7c02d41",
+  "audit_main": "695882507728b3888d700010df6f95f0dba2cb30",
+  "integrity": {
+    "playlist_sha256": "016c779c8ccb47831d3765f0abfae6b2bc4589c7533af626b95259b277aad54b",
+    "records": 18058,
+    "parts": 22,
+    "playlist_modified": false
+  },
+  "scope_counts": {
+    "FAVORILER": 128,
+    "FAVORILER 1": 1,
+    "FAVORILER 2": 1,
+    "ULUSAL-HEPSI": 238,
+    "SINEMA": 1,
+    "HABER": 1,
+    "SPOR": 1,
+    "BELGESEL": 1,
+    "COCUK": 1,
+    "MUZIK": 1,
+    "YEREL": 1,
+    "DINI": 1,
+    "YEDEKLER": 1224,
+    "CALISMAYANLAR": 139
+  },
+  "total_scope_records": 1739,
+  "known_foreign_backup_excluded": 41,
+  "eligible_existing_diagnostic_records": 1589,
+  "eligible_unique_exact_urls": 1226,
+  "eligible_counts": {
+    "FAVORILER": 128,
+    "FAVORILER 1": 1,
+    "FAVORILER 2": 1,
+    "ULUSAL-HEPSI": 238,
+    "SINEMA": 1,
+    "HABER": 1,
+    "SPOR": 1,
+    "BELGESEL": 1,
+    "COCUK": 1,
+    "MUZIK": 1,
+    "YEREL": 1,
+    "DINI": 1,
+    "YEDEKLER": 1083,
+    "CALISMAYANLAR": 130
+  },
+  "inventory_skips": {
+    "UNSUPPORTED_URL_FRAGMENT": 108,
+    "PROTECTED_OR_COMPLEX_RECORD": 42,
+    "OUTSIDE_SCOPE": 16318,
+    "INVALID_OR_UNSAFE_RECORD": 1
+  },
+  "prior_health": {
+    "historical_sample_scope": 515,
+    "scanned": 506,
+    "results": {
+      "OK": 241,
+      "UNCERTAIN": 173,
+      "ONE_DAY_ROOT_FAILURE": 92
+    },
+    "per_record_results_available": false,
+    "durable_day": false
+  },
+  "prior_quality": {
+    "old_playlist_sha256": "f76355dd1845727075cec37778435f39478708ea672481d9c1668e6e50c731cf",
+    "exact_record_and_url_matches": 0,
+    "older_exact_url_overlap": 195,
+    "historical_signal_only": true
+  },
+  "metadata": {
+    "blank_logos": {
+      "YEDEKLER": 180,
+      "CALISMAYANLAR": 43
+    },
+    "active_blank_ids": 125,
+    "verified_logo_updates": 0,
+    "verified_required_id_updates": 0
+  },
+  "permanent_dead_confirmed": 0,
+  "physical_changes": 0,
+  "live_run_completed": false,
+  "new_discovery": false
+}
