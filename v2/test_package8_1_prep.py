@@ -143,13 +143,14 @@ class Package81Preparation(unittest.TestCase):
 
     def test_external_configuration_is_not_live_acceptance(self):
         plan = capability_plan()
-        for provider in ("gitlab-snippets", "forgejo", "brave-search", "youtube"):
+        for provider in ("gitlab-snippets", "brave-search", "youtube"):
             with self.subTest(provider=provider):
                 self.assertTrue(plan[provider]["required_keys"])
                 self.assertEqual(plan[provider]["access"], "PRIVATE_CONFIGURATION_REQUIRED")
-        self.assertTrue(plan["forgejo"]["instance_required"])
-        self.assertTrue(plan["searxng"]["instance_required"])
-        self.assertEqual(plan["searxng"]["access"], "REVIEWED_INSTANCE_REQUIRED")
+        self.assertFalse(plan["forgejo"]["instance_required"])
+        self.assertFalse(plan["forgejo"]["required_keys"])
+        self.assertFalse(plan["searxng"]["instance_required"])
+        self.assertEqual(plan["searxng"]["access"], "REVIEWED_PUBLIC_INSTANCE_CONFIGURED")
         self.assertTrue(all(not r["live_verified"] for r in plan.values()))
 
 if __name__ == "__main__":

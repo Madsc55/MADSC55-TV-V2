@@ -90,7 +90,7 @@ def run_catalogues(sources, adapters, raw, *, deleted, dedup, secret, checkpoint
         raise ValueError("Independent YEDEKLER inventory required")
     if not isinstance(raw,bytes):
         raise ValueError("Canonical inventory required")
-    parse_inventory(raw.decode("utf-8-sig"))
+    parse_exclusion_inventory(raw.decode("utf-8-sig"))
     parse_exclusion_inventory(backup_raw.decode("utf-8-sig"))
     if set(adapters) != {s["id"] for s in sources} or any(not callable(a) for a in adapters.values()):
         raise ValueError("Incomplete adapter inventory")
@@ -378,7 +378,7 @@ def production_snapshot(root, env, *, deleted, dedup, reader=None):
     from v2.secure_archive import encrypt, decrypt, _read_regular_bounded
     raw=_read_regular_bounded(root/LIVE.name,MAX_BYTES)
     backup=_read_regular_bounded(root/BACKUPS.name,MAX_BYTES)
-    parse_inventory(raw.decode("utf-8-sig"))
+    parse_exclusion_inventory(raw.decode("utf-8-sig"))
     sources_raw=(root/"v2/config/sources.json").read_bytes()
     sources=json.loads(sources_raw)["sources"]
     inventory=reviewed_provider_inventory(sources,env,{})
@@ -410,6 +410,16 @@ def production_snapshot(root, env, *, deleted, dedup, reader=None):
               "decision_sha256":digest(json.dumps(decisions,sort_keys=True).encode())}
     atomic_write(temp/"common-candidate-snapshot.enc",encrypt(json.dumps(snapshot,sort_keys=True).encode(),secret))
     return {"status":"METADATA_COMPLETE","candidate_count":len(candidates),"scheduler_enabled":False,"publication_allowed":False}
+
+
+def reviewed_setup_metadata_batch(inventory, *, api=None, reader=None, cooldowns=None, clock=time.time):
+    """Fixed, bounded connectivity metadata only. No channel search, no media
+    and no acceptance promotion. Uses existing reviewed endpoint contracts."""
+    from v2.source_live_readonly import reviewed_optional_connectivity
+    kwargs={"cooldowns":cooldowns,"clock":clock}
+    if api is not None: kwargs["api"]=api
+    if reader is not None: kwargs["reader"]=reader
+    return reviewed_optional_connectivity(inventory, **kwargs)
 
 
 def reviewed_provider_inventory(sources, env, state):
@@ -512,9 +522,10 @@ def reviewed_metadata_batch(requests, env, state, *, cooldowns, read, clock=time
         identity_route, reviewed_collection_identity, reviewed_repository_identity)
     result={}
     # The same API may be reachable through a search route, snippet or catalogue.
-    from v2.source_setup_contracts import api_family, neutral_observation
+    from v2.source_setup_contracts import neutral_observation
+    from v2.package2_provider_routing import provider_cooldown_family
     for provider,spec in requests.items():
-        family = api_family(provider)
+        family = provider_cooldown_family(provider,env)
         if max(cooldowns.get(key, 0) for key in family)>clock():
             result[provider]={"status":"COOLDOWN_ACTIVE","row_count":0,"pagination_complete":False}
             continue

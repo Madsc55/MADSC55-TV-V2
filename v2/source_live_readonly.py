@@ -230,8 +230,16 @@ ITEM18_SCOPES = {
 }
 
 
-def provider_check(provider, *, credential_statuses=None):
+def provider_check(provider, *, credential_statuses=None, optional_receipts=None):
     row=registry()[provider]
+    if provider in {"forgejo","searxng"} and optional_receipts is not None and not os.environ.get("V2_"+provider.upper()+"_ORIGIN"):
+        evidence=optional_receipts[provider]
+        return {"provider":provider,"item":row["item"],"status":evidence["status"],
+                "scope":"fixed_public_setup_only","setup_disposition":"EXTERNAL_ACCESS_PENDING",
+                "primary_failure_reason":evidence.get("status") if evidence["status"] not in {"PUBLIC_VERSION_METADATA_VERIFIED","PUBLIC_NEUTRAL_JSON_API_VERIFIED"} else None,
+                "diagnostic_status":None,"diagnostic_failure_reason":None,
+                "credential_presence_verified":False,"distribution_rights_verified":False,
+                "configured_api_access_verified":False,"channel_search_verified":False}
     if row["mode"]=="retired":
         result={"provider":provider,"item":row["item"],"status":"RETIRED","scope":"none"}
         if provider=="pagure":
@@ -455,7 +463,7 @@ def publisher_check(row):
             "expected_domain":urlsplit(row[1]).hostname,
             "publisher_domain_verified":status=="PUBLISHER_LINK_VERIFIED" and observation.get("host")==urlsplit(row[1]).hostname}
 
-def reviewed_optional_connectivity(inventory, *, api=api_read, reader=read_fixture):
+def reviewed_optional_connectivity(inventory, *, api=api_read, reader=read_fixture, cooldowns=None, clock=time.time):
     """Probe only the three already reviewed public addresses, not channel search.
 
     Neutral setup observations supplement the configured-instance receipts;
@@ -468,6 +476,9 @@ def reviewed_optional_connectivity(inventory, *, api=api_read, reader=read_fixtu
         "independent-cy-north": "https://pio.mfa.gov.ct.tr/tv-kanallari/",
     }
     output = {}
+    cooldowns = {} if cooldowns is None else cooldowns
+    if not isinstance(cooldowns,dict) or any(type(v) is not int or v<0 for v in cooldowns.values()):
+        raise ValueError("Invalid setup cooldowns")
     for provider, endpoint in fixed.items():
         if provider == "independent-cy-north":
             configured = inventory["country_coverage"]["CY_NORTH"]["reviewed_independent_directory"]
@@ -496,9 +507,24 @@ def reviewed_optional_connectivity(inventory, *, api=api_read, reader=read_fixtu
                     or b"<title" not in body.lower()):
                 raise ValueError("Independent publisher directory response unverified")
             return "PUBLIC_PUBLISHER_DIRECTORY_OBSERVED"
-        output[provider] = {"status": attempt(inspect), "configured_search_accepted": False,
+        from v2.discovery_provider_requests import http_error_details, provider_rate_limited, retry_not_before, service_retry_not_before
+        deadline=cooldowns.get(provider,0)
+        if deadline>clock():
+            status="COOLDOWN_ACTIVE"
+        else:
+            try:
+                status=inspect()
+            except HTTPError as exc:
+                details=http_error_details(exc)
+                deadline=retry_not_before(details,now=int(clock())) if provider_rate_limited(details) else service_retry_not_before(details,now=clock())
+                if deadline: cooldowns[provider]=deadline
+                status="HTTP_"+str(exc.code)
+            except (ValueError, OSError, TypeError, SafeFetchError, IncompleteRead) as exc:
+                status="UNVERIFIED_"+type(exc).__name__
+        output[provider] = {"status": status, "configured_search_accepted": False,
                             "stream_catalogue_verified": False, "publication_allowed": False,
                             "channel_discovery": False}
+        if deadline: output[provider]["retry_not_before"]=deadline
     return output
 
 
@@ -522,8 +548,10 @@ def main():
         if receipt_path.is_file():
             with receipt_path.open("rb") as receipt:
                 credential_statuses = search_credential_statuses(receipt.read(2_000_001), os.environ.get("GITHUB_SHA"))
+    from v2.package3_common_engine import reviewed_setup_metadata_batch
+    optional=reviewed_setup_metadata_batch(inventory)
     with ThreadPoolExecutor(max_workers=4) as pool:
-        providers=list(pool.map(lambda p: provider_check(p, credential_statuses=credential_statuses),registry()))
+        providers=list(pool.map(lambda p: provider_check(p, credential_statuses=credential_statuses, optional_receipts=optional),registry()))
         dispositions=inventory.get("readonly_catalogue_dispositions",{})
         catalogues=list(pool.map(lambda r: catalogue_check(r,dispositions=dispositions),
                                  [r for r in inventory["catalogues"] if r["connector"]!="onureroz-catalogue"]))
@@ -539,7 +567,7 @@ def main():
     from v2.catalogue_repository_coverage import named_catalogue_coverage
     report["named_catalogue_coverage"] = named_catalogue_coverage(inventory["catalogues"],
         {r["id"]:r["status"] for r in catalogues},{r["provider"]:r["status"] for r in providers})
-    report["reviewed_optional_connectivity"] = reviewed_optional_connectivity(inventory)
+    report["reviewed_optional_connectivity"] = optional
     report["external_optional_pending"] = ["independent-cy-north"] + [r["provider"] for r in providers if r["status"] in {"OPTIONAL_API_KEY_MISSING","APPROVED_ENGINE_ID_PENDING","OFFICIAL_LINK_RESULTS_SEPARATE_API_PENDING","APPROVED_INSTANCE_PENDING","APPROVED_INSTANCE_METADATA_ONLY"}]
     report["readonly_setup_only"] = True
     print(json.dumps(report,ensure_ascii=False,indent=2))

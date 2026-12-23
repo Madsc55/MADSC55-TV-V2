@@ -92,7 +92,7 @@ def parse_exclusion_inventory(content):
     lines = [line.strip() for line in content.splitlines()]
     headers = sum(line.startswith("#EXTINF:") for line in lines)
     addresses = sum(bool(line) and not line.startswith("#") for line in lines)
-    if headers != len(parsed) or addresses != len(parsed):
+    if headers != len(parsed) or addresses != len(parsed) or any(normalized_url(row["url"]) is None for row in parsed):
         raise ValueError("Incomplete exclusion inventory")
     return parsed
 
@@ -239,9 +239,13 @@ def candidate_pool(source_texts, live_text, scopes, *, blocked=frozenset(), back
     """One read-only pool; conflicting claims never inherit first-source authority."""
     if blocked is None:
         raise ValueError("Missing authenticated exclusion index")
-    existing = {normalized_url(e["url"]) for e in entries(live_text)}
+    # Header-only inputs are allowed only for isolated candidate fixtures;
+    # production entrypoints additionally require nonempty inventories.
+    def inventory_rows(content):
+        return [] if content.strip()=="#EXTM3U" else parse_exclusion_inventory(content)
+    existing = {normalized_url(e["url"]) for e in inventory_rows(live_text)}
     if backup_text is not None:
-        existing.update(normalized_url(e["url"]) for e in entries(backup_text))
+        existing.update(normalized_url(e["url"]) for e in inventory_rows(backup_text))
     by_url = defaultdict(list)
     for source, content in source_texts:
         for entry in entries(content):

@@ -225,6 +225,8 @@ class CommonEngineTests(unittest.TestCase):
                 return b'{"incomplete_results":false,"items":[{"private":false,"archived":false,"disabled":false,"url":"https://not-a-catalogue.invalid/live.m3u8"}]}'
             if host=="www.googleapis.com":
                 return b'{"items":[]}'
+            if host=="search.rhscz.eu":
+                raise HTTPError(url,429,"limited",{"Retry-After":"60"},None)
             self.fail("Unexpected provider request")
         cooldowns={}
         result=review_all_sources(sources,RAW,env,STATE,metadata_requests=requests,metadata_reader=metadata,
@@ -236,7 +238,7 @@ class CommonEngineTests(unittest.TestCase):
         self.assertEqual(inventory["github"]["metadata_observation"]["row_count"],1)
         self.assertEqual(inventory["codeberg"]["metadata_observation"]["status"],"RATE_LIMITED")
         self.assertEqual(cooldowns["codeberg"],160)
-        self.assertEqual(inventory["searxng"]["metadata_observation"]["status"],"METADATA_UNVERIFIED")
+        self.assertEqual(inventory["searxng"]["metadata_observation"]["status"],"RATE_LIMITED")
         self.assertEqual(inventory["gist"]["metadata_observation"]["status"],"PUBLIC_IDENTITY_ONLY")
         self.assertEqual(inventory["youtube"]["metadata_observation"]["status"],"METADATA_PAGE_ONLY")
         self.assertEqual(inventory["pagure"]["mode"],"RETIRED")
