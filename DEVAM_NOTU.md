@@ -2756,3 +2756,7 @@ MAIN `ad726b306cd883b4bfcd266b68d4805d2e593e8e`; #1408 Offline CI `49541546028`,
 ## 2026-12-19 — Madde 29 görünen ad biçimi kabulü
 
 2026-12-19 — 376 aktif ve 1.224 YEDEKLER kaydının Türkçe büyük harf, NFC ve boşluk biçimini MAIN dosyasında doğruladık. Görünen adlarda biçim hatası bulunmadı. Playlist SHA-256: 7f33aad184ba1e6efa93272ff8f1db69bbd9b871ba4f6fb6de76d165cdabc68e.
+
+
+## OWNER — 2026-12-23 kanal keşfi kapsam iptali
+Ekran görüntüsündeki 29–34: KKTC, Azerbaycan, Türkmenistan, Kazakistan, Özbekistan ve Kırgızistan kanal keşfi tamamen iptal ve kapsam dışıdır. Önceki planlardaki bu ülkelere ait keşif yükümlülükleri yeniden açılmaz ve kalan iş sayısına dahil edilmez. Bu idari iptal teknik tamamlanma değildir. Türkiye keşfi ve diğer görevler korunur; mevcut kanallar, playlist, arşivler ve canlı işlem kilitleri değişmez. Bu numaralar diğer görev defterlerindeki farklı numaralandırmalara uygulanmaz.
