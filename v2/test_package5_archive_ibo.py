@@ -48,6 +48,63 @@ class PackageFiveTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "revision"):
                 drive_restore(service, receipt, dest, SECRET)
 
+    def test_drive_pair_preflight_and_interruption_no_partial_output(self):
+        from v2.owner_drive_archive import restore_pair
+        from unittest.mock import patch
+        from v2.private_source_clients import KINDS
+        blobs={k:encrypt(json.dumps({"schema":schema,"entries":{}}).encode(),SECRET)
+               for k,schema in zip(KINDS,(1,SCHEMA))}
+        expected={k:digest(b) for k,b in blobs.items()}
+        receipts={k:dict(verify_archive(k,b,expected[k],SECRET),file_id="file"+str(i),revision_id="rev"+str(i))
+                  for i,(k,b) in enumerate(blobs.items())}
+        for r in receipts.values():
+            del r["entries"];del r["excluded_hashes"]
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);output=root/"pair"
+            service=Mock()
+            bad={k:dict(r) for k,r in receipts.items()}
+            bad[KINDS[1]]["cipher_sha256"]="0"*64
+            with self.assertRaises(ValueError):
+                restore_pair(service,bad,output,expected,SECRET)
+            service.revisions.assert_not_called()
+            def get(**kwargs):
+                i=int(kwargs["fileId"][-1]); blob=blobs[KINDS[i]]
+                return Mock(execute=Mock(return_value=dict(id="rev"+str(i),size=str(len(blob)),keepForever=True)))
+            revisions=service.revisions()
+            revisions.get.side_effect=get
+            def media(**kwargs):
+                i=int(kwargs["fileId"][-1])
+                return Mock(execute=Mock(return_value=blobs[KINDS[i]]))
+            revisions.get_media.side_effect=media
+            with patch("os.replace",side_effect=KeyboardInterrupt):
+                with self.assertRaises(KeyboardInterrupt):
+                    restore_pair(service,receipts,output,expected,SECRET)
+            self.assertFalse(output.exists())
+            self.assertEqual(list(root.iterdir()),[])
+            result=restore_pair(service,receipts,output,expected,SECRET)
+            self.assertTrue(result["drive_pinned_revisions_verified"])
+            self.assertFalse(result["production_accepted"])
+            for k,blob in blobs.items():
+                self.assertEqual((output/(k+".enc")).read_bytes(),blob)
+            service.files.assert_not_called()
+            with self.assertRaises(FileExistsError):
+                restore_pair(service,receipts,output,expected,SECRET)
+
+    def test_drive_pair_cli_rejects_missing_or_duplicate_receipts_before_connection(self):
+        from v2.owner_drive_archive import main
+        from v2.private_source_clients import KINDS
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); path=root/"receipt.json"; output=root/"pair"
+            args=["restore-pair","--file",str(output),"--receipt",str(path)]
+            env=dict(V2_ARCHIVE_PASSPHRASE=SECRET,V2_ARCHIVE_DRIVE_ACCESS_TOKEN="fixture")
+            env.update({k+"_SHA256":"a"*64 for k in KINDS})
+            factory=Mock()
+            for body in ("{}", '{"DEDUP_ARCHIVE":{},"DEDUP_ARCHIVE":{}}'):
+                path.write_text(body)
+                self.assertEqual(main(args,env=env,service_factory=factory),1)
+            factory.assert_not_called()
+            self.assertFalse(output.exists())
+
     def test_drive_restore_rejects_malformed_metadata_before_media(self):
         from v2.package5_archive_ibo import MAX_BYTES, drive_restore
         receipt = {"file_id": "file", "revision_id": "rev"}

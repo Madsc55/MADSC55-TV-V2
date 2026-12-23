@@ -47,6 +47,8 @@ def verify_retrieved_vault(source, downloaded_copy, expected_sha256, key):
         isolated_path = Path(directory) / "restored-private.enc"
         recovered = Vault(isolated_path, key)
         recovered.restore(downloaded_copy, expected_sha256)
+        if _private_bytes(isolated_path)!=backup:
+            raise ValueError("Restored vault ciphertext changed")
         restored_doc = recovered.read()
         if restored_doc != original_doc:
             raise ValueError("Decrypted vault contents or decision history changed")
@@ -60,6 +62,7 @@ def verify_retrieved_vault(source, downloaded_copy, expected_sha256, key):
         "encrypted_bytes_sha256": expected_sha256,
         "encrypted_source_and_copy_byte_identical": True,
         "isolated_restore_contents_identical": True,
+        "isolated_restore_ciphertext_identical": True,
         "isolated_restore_private_permissions": True,
         "restored_entry_count": len(original_doc["entries"]),
         "network_requests": 0,

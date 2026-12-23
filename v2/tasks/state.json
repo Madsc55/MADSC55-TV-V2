@@ -17624,7 +17624,7 @@
       {
         "number": 3,
         "title": "Eksik kaynak bağlantısı, API ve ortak motorun teknik kabulü; kanal araması yok.",
-        "status": "implemented_awaiting_exact_merge_evidence",
+        "status": "complete",
         "technical_evidence": {
           "reviewed_defaults": [
             "https://code.forgejo.org",
@@ -17635,12 +17635,36 @@
           "explicit_hold": true,
           "playlist_modified": false,
           "live_acceptance_verified": false
+        },
+        "verified_completion": {
+          "pr": 1540,
+          "merge": "be53268af540aa6e9c716e2c37544349efc94e53",
+          "pr_checks": {
+            "Offline CI": 51284360921,
+            "V2 Main Production Security Gate": 51284360954,
+            "Package A source setup receipts": 51284360929
+          },
+          "main_checks": {
+            "Offline CI": 51285388158,
+            "V2 Main Production Security Gate": 51285388117,
+            "Package A source setup receipts": 51285388135
+          },
+          "playlist_modified": false,
+          "live_provider_acceptance": false
         }
       },
       {
         "number": 4,
         "title": "Arşiv, karar hafızası, şifreli kasa ve mevcut Google Drive yedeğinin kurtarma zinciri; tamamlanmış yedeği tekrar alma.",
-        "status": "pending"
+        "status": "implemented_awaiting_exact_merge_evidence",
+        "technical_evidence": {
+          "existing_drive_backup_repeated": false,
+          "drive_pinned_pair_restore": "preflight both receipts, read authenticated retained revisions, atomic isolated pair promotion",
+          "decision_history": "original ciphertexts and receipt staged, no clobber, common isolated materialization",
+          "authorized_vault": "exact authenticated ciphertext, duplicate JSON rejection and private readback",
+          "actual_external_restore": "owner-deferred; offline fixtures only",
+          "playlist_modified": false
+        }
       },
       {
         "number": 5,

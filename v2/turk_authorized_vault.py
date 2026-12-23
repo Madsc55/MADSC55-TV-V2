@@ -16,6 +16,9 @@ MAX_VAULT_BYTES = 512 * 1024 * 1024
 
 def _private_bytes(path):
     """Open a private regular vault by descriptor; reject symlink swaps and oversize."""
+    path=Path(path)
+    if any(p.is_symlink() for p in path.parents):
+        raise ValueError("Symlink vault parent forbidden")
     flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
     try:
         fd = os.open(path, flags)
@@ -62,11 +65,18 @@ class Vault:
         self.cipher = Fernet(key)
 
     def _decode(self, raw):
+        def unique_fields(pairs):
+            result={}
+            for key,value in pairs:
+                if key in result:
+                    raise ValueError("Duplicate vault field")
+                result[key]=value
+            return result
         try:
-            doc = json.loads(self.cipher.decrypt(raw))
+            doc = json.loads(self.cipher.decrypt(raw), object_pairs_hook=unique_fields)
         except (InvalidToken, ValueError, UnicodeDecodeError) as exc:
             raise ValueError("Vault integrity or decryption failure") from exc
-        if doc.get("version") != VERSION or not isinstance(doc.get("entries"), dict):
+        if not isinstance(doc,dict) or type(doc.get("version")) is not int or doc["version"] != VERSION or not isinstance(doc.get("entries"), dict):
             raise ValueError("Unsupported vault format")
         for channel_id, entry in doc["entries"].items():
             if not isinstance(channel_id, str) or not isinstance(entry, dict):
@@ -154,10 +164,16 @@ class Vault:
             raise ValueError("Missing backup source")
         if _digest(raw) != expected_sha256:
             raise ValueError("Backup checksum mismatch")
-        doc = self._decode(raw)  # Same validated bytes are restored.
+        self._decode(raw)
         if self.path.exists() or self.path.is_symlink():
             raise ValueError("Refusing to overwrite existing vault")
-        self._write(doc, exclusive=True)
+        if any(p.is_symlink() for p in self.path.parents) or not self.path.parent.is_dir():
+            raise ValueError("Existing isolated vault parent required")
+        # Keep the original pinned ciphertext, not a fresh encryption.
+        from v2.secure_archive import atomic_write
+        atomic_write(self.path,raw)
+        if _private_bytes(self.path)!=raw:
+            raise ValueError("Restored vault byte mismatch")
 
     def public_report(self):
         doc = self.read()
