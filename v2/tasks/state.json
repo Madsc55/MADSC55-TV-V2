@@ -17,13 +17,13 @@
   },
   "setup_main_checkpoint": {
     "date": "2026-12-23",
-    "main": "66c27dd122d070e8b90c6ed28de3bb48de32cd3c",
+    "main": "49f41baa86c59b448406293c6b034519fe79a113",
     "successful_push_runs": {
-      "Offline CI": 51188034169,
-      "V2 Main Production Security Gate": 51188034180,
-      "Package A source setup receipts": 51188034602
+      "Offline CI": 51196320911,
+      "V2 Main Production Security Gate": 51196320873,
+      "Package A source setup receipts": 51196320879
     },
-    "reviewed_through": "66c27dd122d070e8b90c6ed28de3bb48de32cd3c",
+    "reviewed_through": "49f41baa86c59b448406293c6b034519fe79a113",
     "merged_prs": {
       "1531": {
         "head": "ee09dbba2d2fc62f640a2473c10620ccbb771caf",
@@ -357,6 +357,15 @@
           "V2 Main Production Security Gate": 51186339625,
           "Package A source setup receipts": 51186339463
         }
+      },
+      "1538": {
+        "head": "6f0aa2c746dd4329eb04124569eae183ce16fb2c",
+        "merge": "49f41baa86c59b448406293c6b034519fe79a113",
+        "successful_pr_runs": {
+          "Offline CI": 51195373169,
+          "V2 Main Production Security Gate": 51195373159,
+          "Package A source setup receipts": 51195373034
+        }
       }
     },
     "closed_without_merge": 1497,
@@ -369,7 +378,7 @@
     "manifest_git_blob": "d851431208a2d64a544efdf11fa50e033a07c03f",
     "protected_blob_comparison": {
       "base": "38f927722097a93a6f6de964c8ef44ed9065ba2f",
-      "head": "66c27dd122d070e8b90c6ed28de3bb48de32cd3c",
+      "head": "49f41baa86c59b448406293c6b034519fe79a113",
       "unchanged": 24
     },
     "owner_1428": "production_readback_pending",
@@ -552,6 +561,11 @@
         "Offline CI": 51188034169,
         "V2 Main Production Security Gate": 51188034180,
         "Package A source setup receipts": 51188034602
+      },
+      "49f41baa86c59b448406293c6b034519fe79a113": {
+        "Offline CI": 51196320911,
+        "V2 Main Production Security Gate": 51196320873,
+        "Package A source setup receipts": 51196320879
       }
     },
     "drive_input_evidence": {
@@ -5353,6 +5367,16 @@
           },
           "scope": "Signed isolated OWNER URL repair and encrypted personal candidate staging; production write and live acceptance not verified",
           "production_accepted": false
+        },
+        "verified_step1_component_evidence": {
+          "pr": 1538,
+          "merge": "49f41baa86c59b448406293c6b034519fe79a113",
+          "main_checks": {
+            "Offline CI": 51196320911,
+            "V2 Main Production Security Gate": 51196320873,
+            "Package A source setup receipts": 51196320879
+          },
+          "scope": "Scheduled live test hold and atomic isolated transaction rollback; no physical write"
         }
       },
       {
@@ -5538,6 +5562,16 @@
           "static_contract_tests": "pass",
           "scope": "Verified offline test and source review; not exhaustive dynamic production acceptance",
           "status": "offline_evidence_verified"
+        },
+        "verified_step1_component_evidence": {
+          "pr": 1538,
+          "merge": "49f41baa86c59b448406293c6b034519fe79a113",
+          "main_checks": {
+            "Offline CI": 51196320911,
+            "V2 Main Production Security Gate": 51196320873,
+            "Package A source setup receipts": 51196320879
+          },
+          "scope": "Scheduled live test hold and atomic isolated transaction rollback; no physical write"
         }
       },
       {
@@ -5650,6 +5684,16 @@
           "status": "offline_evidence_verified",
           "three_ledgers_updated": true,
           "new_pr_ci": "pending"
+        },
+        "verified_step1_component_evidence": {
+          "pr": 1538,
+          "merge": "49f41baa86c59b448406293c6b034519fe79a113",
+          "main_checks": {
+            "Offline CI": 51196320911,
+            "V2 Main Production Security Gate": 51196320873,
+            "Package A source setup receipts": 51196320879
+          },
+          "scope": "Scheduled live test hold and atomic isolated transaction rollback; no physical write"
         }
       },
       {
@@ -17537,12 +17581,29 @@
       {
         "number": 1,
         "title": "Mevcut günlük yayın testini kurulum bitene kadar kilitle; OWNER işlem paketinin kesinti koruması.",
-        "status": "implemented_awaiting_exact_merge_evidence"
+        "status": "complete",
+        "verified_completion": {
+          "pr": 1538,
+          "merge": "49f41baa86c59b448406293c6b034519fe79a113",
+          "pr_checks": {
+            "Offline CI": 51195373169,
+            "V2 Main Production Security Gate": 51195373159,
+            "Package A source setup receipts": 51195373034
+          },
+          "main_checks": {
+            "Offline CI": 51196320911,
+            "V2 Main Production Security Gate": 51196320873,
+            "Package A source setup receipts": 51196320879
+          },
+          "local_offline_tests": 1015,
+          "scheduled_health_both_jobs_held": true,
+          "playlist_modified": false
+        }
       },
       {
         "number": 2,
         "title": "OWNER komut motorunda kalan teknik entegrasyon ve izole yazılım testleri; URL, kanal/kategori, logo, kimlik ve sıra.",
-        "status": "pending"
+        "status": "implemented_awaiting_exact_merge_evidence"
       },
       {
         "number": 3,
@@ -17580,6 +17641,27 @@
         "status": "locked_until_separate_owner_release"
       }
     ],
-    "next_step_after_step1_exact_main_pass": 2
+    "next_step_after_step1_exact_main_pass": 2,
+    "step2_technical_evidence": {
+      "base_main": "49f41baa86c59b448406293c6b034519fe79a113",
+      "strict_turkish_cli_and_chat": "exact revision, single and ordered 2–10 commands, exact ordinal/range, safe rename/logo with intermediate record SHA; guarded URL/add/delete/archive/category operations hand off revision-bound confirmation to existing authenticated transaction",
+      "further_guards": "generic URL replacement denied without exact signed same-channel proof; production OWNER addition checks all sealed archive/decision inputs and independent backup from exact MAIN; setup-only hold blocks both proposal submission paths",
+      "isolated_owner_proposal_materialization": "shared atomic directory publish; complete readback before exposure; fault injection",
+      "owner_status": "official 9-step plan state, locked live steps, no inferred production acceptance",
+      "regression_tests": [
+        "v2.test_owner_batch_commands",
+        "v2.test_owner_physical_pr",
+        "v2.test_owner_chat_status",
+        "v2.test_package4_owner_metadata",
+        "v2.test_owner_url_command",
+        "v2.test_package_a_transaction"
+      ],
+      "completion_requires": "all three required PR and MAIN runs PASS on exact commits",
+      "channel_search": false,
+      "live_channel_test": false,
+      "physical_playlist_write": false,
+      "production_accepted": false
+    },
+    "next_step_after_step2_exact_main_pass": 3
   }
 }

@@ -97,6 +97,25 @@ def main():
     with TemporaryDirectory() as tmp, patch("socket.socket.connect",side_effect=AssertionError("network forbidden")), patch("socket.getaddrinfo",side_effect=AssertionError("network forbidden")), patch("v2.package4_owner_metadata.require_original_logo",return_value=logo):
         for i,command in enumerate(commands):
             print(f"OWNER fixture operation {i+1}",flush=True)
+            if i==1:
+                # The old generic edit did not prove the replacement was the
+                # same channel. It must now reject even synthetic healthy URLs.
+                target=Path(tmp)/str(i)
+                try:
+                    build_proposal(raw,command,checksum(raw),locked,evidence,{},secret,target)
+                except ValueError as exc:
+                    assert "exact signed same-channel OWNER repair" in str(exc),str(exc)
+                else:
+                    raise AssertionError("Unsigned URL replacement accepted")
+                assert not target.exists()
+                # Exercise the actual replacement route on an independently
+                # signed synthetic occurrence, including archive/backup guards.
+                from unittest import TestResult
+                from v2.test_repair_solution_b import RepairBatchTests
+                receipt=TestResult()
+                RepairBatchTests("test_owner_url_isolated_signed_command_and_backup_guard").run(receipt)
+                assert receipt.testsRun==1 and receipt.wasSuccessful(),repr(receipt.errors+receipt.failures)
+                continue
             files=build_proposal(raw,command,checksum(raw),locked,evidence,{},secret,Path(tmp)/str(i))
             assert files and files[PLAYLIST]!=raw
             verify_payloads(files,checksum(raw))
@@ -106,6 +125,6 @@ def main():
                 restored=build_proposal(hidden,'"ITEM38 B" kategorisini geri yükle',checksum(hidden),locked,evidence,{"categories":files[LEDGERS["categories"]]},secret,Path(tmp)/"restore")
                 assert restored[PLAYLIST]==raw
         assert (ROOT/PLAYLIST).read_bytes()==original
-    print(json.dumps({"locked_identities":685,"protected_occurrences":len(protected),"fixture_transformations":10,"real_channel_evidence":False,"published":False}))
+    print(json.dumps({"locked_identities":685,"protected_occurrences":len(protected),"fixture_transformations":10,"unsigned_url_rejected":True,"signed_url_fixture_verified":True,"real_channel_evidence":False,"published":False}))
 if __name__=="__main__":
     main()

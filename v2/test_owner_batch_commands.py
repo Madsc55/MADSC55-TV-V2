@@ -276,5 +276,108 @@ class OwnerBatchTests(unittest.TestCase):
                              ["OWNER_CHAT_PREVIEW_SCOPE_CHANGED"])
 
 
+
+class TurkishOwnerBridgeTests(unittest.TestCase):
+    def text_envelope(self, raw, commands):
+        return {"expected_git_blob_sha":blob(raw),
+                ("command_text" if isinstance(commands,str) else "command_texts"):commands}
+
+    def test_turkish_copy_logo_rename_reorder_all_replay_in_one_fixture(self):
+        from test_owner_logo_command import logo_fixture,registry,NEW
+        raw=logo_fixture(fixture_22())
+        texts=['"HABER" kategorisinin 1. sırasındaki kanalı "FAVORİLER 1" kategorisinin sonuna kopyala',
+               f'"FAVORİLER 1" kategorisinin 2. sırasındaki kanalın logosunu "{NEW}" olarak değiştir',
+               '"FAVORİLER 1" kategorisinin 2. sırasındaki kanalın adını "Yeni haber" olarak değiştir',
+               '"FAVORİLER 1" kategorisinin 2. sırasındaki kanalı 1. sıraya taşı']
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            with patch.object(engine,"LOGO_IDENTITY_REGISTRY",registry(root,raw)), \
+                 patch("socket.getaddrinfo",side_effect=AssertionError("network forbidden")):
+                req,guard=chat.text_request(raw,self.text_envelope(raw,texts))
+                self.assertIsNone(guard)
+                self.assertEqual([x["action"] for x in req["commands"]],["copy","logo","rename","reorder"])
+                result,_,report=engine.operate(raw,req)
+                _,before,_=engine.grouped(raw)
+                _,after,_=engine.grouped(result)
+                self.assertEqual(before[engine.key("HABER")],after[engine.key("HABER")])
+                self.assertEqual(engine.record_name(after[engine.key("FAVORİLER 1")][0]),"YENİ HABER")
+                self.assertIn(NEW.encode(),after[engine.key("FAVORİLER 1")][0])
+                self.assertEqual(report["after_total"],report["before_total"]+1)
+                receipt={"operation":"category","base_sha256":checksum(raw),"result_sha256":checksum(result),
+                         "channels":report["selected"],"owner_override":True,"request":req["request"],"command":req}
+                self.assertTrue(gate.safe_owner_command_replay(raw,result,receipt))
+                corrupt=dict(req,commands=[dict(s) for s in req["commands"]])
+                corrupt["commands"][1]["expected_record_sha256"]="0"*64
+                with self.assertRaises(ValueError):
+                    engine.operate(raw,corrupt)
+                self.assertFalse(gate.safe_owner_command_replay(raw,result,dict(receipt,command=corrupt)))
+
+    def test_guarded_turkish_actions_produce_no_mutation_or_push(self):
+        texts=[
+            ('"HABER" kategorisinin 1. sırasındaki kanalın URL adresini "https://sample.test/new.m3u8" olarak değiştir',"url"),
+            ('"New TV" kanalını "https://sample.test/new.m3u8" adresiyle ve "https://sample.test/logo.png" logosuyla yeni "NEW GROUP" kategorisine ekle',"add"),
+            ('"HABER" kategorisinin 1. sırasındaki kanalı sil',"delete"),
+            ('"HABER" kategorisini gizle',"hide_category"),
+            ('"HIDDEN" kategorisini geri yükle',"restore_category"),
+            ('"HABER" ve "FAVORİLER 1" kategorilerinin yerini değiştir',"category_reorder")
+        ]
+        for text,action in texts:
+            with self.subTest(action=action):
+                command,guard=chat.text_request(SAMPLE,self.text_envelope(SAMPLE,text))
+                self.assertIsNone(command)
+                self.assertEqual(guard["action"],action)
+                self.assertEqual(guard["status"],"AUTHENTICATED_TRANSACTION_REQUIRED")
+                self.assertFalse(guard["playlist_written"])
+                self.assertFalse(guard["proposal_pushed"])
+                self.assertEqual(guard["confirmation_command_sha256"],checksum(text.encode()))
+                self.assertNotIn("https://",str(guard))
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/"playlist.m3u8";path.write_bytes(SAMPLE)
+            request=self.text_envelope(SAMPLE,texts[0][0])
+            payload=event(SAMPLE,request)
+            with patch.object(chat,"PLAYLIST",path),patch.object(chat,"make_proposal") as submit:
+                with self.assertRaisesRegex(ValueError,"Authenticated"):
+                    chat.handle(payload,propose=True)
+                payload["comment"]["body"]="/owner-preview "+json.dumps(request)
+                self.assertEqual(chat.handle(payload)["status"],"AUTHENTICATED_TRANSACTION_REQUIRED")
+                submit.assert_not_called()
+            self.assertEqual(path.read_bytes(),SAMPLE)
+
+    def test_bad_text_envelopes_and_mixed_guarded_batch_reject(self):
+        move='"HABER" kategorisinin 1. sırasındaki kanalı "FAVORİLER 1" kategorisinin sonuna kopyala'
+        for request in [
+            dict(self.text_envelope(SAMPLE,move),expected_git_blob_sha="0"*40),
+            dict(self.text_envelope(SAMPLE,move),archive_proof=True),
+            self.text_envelope(SAMPLE,'"HABER" kategorisinin 1. sırasındaki kanalın EPG kimliğini "id" olarak değiştir'),
+            self.text_envelope(SAMPLE,'"YABANCI ARŞİVİ" kategorisinin 1. sırasındaki kanalı "HABER" kategorisinin sonuna taşı'),
+            self.text_envelope(SAMPLE,'"YABANCI ARŞİVİ" ve "HABER" kategorilerinin yerini değiştir'),
+            self.text_envelope(SAMPLE,[move,'"HABER" kategorisinin 1. sırasındaki kanalı sil']),
+            self.text_envelope(SAMPLE,'"HABER" kategorisinin 99. sırasındaki kanalı "FAVORİLER 1" kategorisinin sonuna taşı'),
+        ]:
+            with self.assertRaises(ValueError):
+                chat.text_request(SAMPLE,request)
+
+    def test_single_text_transfer_has_replayable_owner_authorization(self):
+        text='"HABER" kategorisinin 1. sırasındaki kanalı "FAVORİLER 1" kategorisinin sonuna kopyala'
+        req,guard=chat.text_request(SAMPLE,self.text_envelope(SAMPLE,text))
+        self.assertIsNone(guard)
+        self.assertTrue(req["owner_override"])
+        result,_,report=engine.operate(SAMPLE,req)
+        receipt={"operation":"copy","base_sha256":checksum(SAMPLE),"result_sha256":checksum(result),
+                 "channels":report["selected"],"owner_override":True,"request":req["request"],"command":req}
+        self.assertTrue(gate.safe_owner_command_replay(SAMPLE,result,receipt))
+
+    def test_authenticated_text_event_routes_exact_single_existing_proposal(self):
+        request=self.text_envelope(SAMPLE,'"HABER" kategorisinin 1. sırasındaki kanalın adını "Yeni haber" olarak değiştir')
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/"playlist.m3u8";path.write_bytes(SAMPLE)
+            with patch.object(chat,"PLAYLIST",path),patch.object(chat,"make_proposal",return_value={"status":"BRANCH_PUSHED"}) as push:
+                self.assertEqual(chat.handle(event(SAMPLE,request),propose=True)["status"],"BRANCH_PUSHED")
+                args,kwargs=push.call_args
+                self.assertEqual(args[1]["action"],"rename")
+                self.assertEqual(args[1]["expected_record_sha256"],checksum(engine.grouped(SAMPLE)[1][engine.key("HABER")][0]))
+                self.assertEqual(kwargs["proposal_branch"],"owner/ibo-chat-123")
+            self.assertEqual(path.read_bytes(),SAMPLE)
+
 if __name__ == "__main__":
     unittest.main()

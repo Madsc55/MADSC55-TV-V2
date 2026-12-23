@@ -100,7 +100,21 @@ def owner_preflight(raw, spec, blocked, observations):
         from v2.package4_owner_metadata import require_original_logo
         require_original_logo(spec["url"],spec.get("tvg-logo"),observations)
     if action == "edit" and "url" in spec["changes"]:
-        require_url(spec["changes"]["url"])
+        from v2.shared_url_identity import normalized_url
+        new_url=spec["changes"]["url"]
+        require_url(new_url)
+        selected=resolve_selectors(buckets,spec)
+        if len(selected)!=1:
+            raise ValueError("One exact URL occurrence required")
+        g,p,old=selected[0]
+        if new_url!=record_url(old):
+            if any(normalized_url(record_url(record))==normalized_url(new_url)
+                   for group,records in buckets.items() for pos,record in enumerate(records,1)
+                   if (group,pos)!=(g,p)):
+                raise ValueError("Replacement URL already belongs to another record")
+            # Two independently healthy URLs do not establish the same channel.
+            # The signed controlled repair route is the only changing-URL path.
+            raise ValueError("Replacement requires exact signed same-channel OWNER repair")
     if action == "edit" and "tvg-logo" in spec["changes"]:
         from v2.package4_owner_metadata import require_original_logo
         selected=resolve_selectors(buckets,spec)

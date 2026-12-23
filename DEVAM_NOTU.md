@@ -1,3 +1,14 @@
+## 23 Aralık 2026 — Adım 1 doğrulandı; Adım 2 OWNER teknik zincir
+
+MAIN `49f41baa86c59b448406293c6b034519fe79a113` · [Offline CI](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51196320911) · [V2 Main Production Security Gate](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51196320873) · [Package A source setup receipts](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51196320879)
+
+18058 kayıt · 22 parça · SHA-256 `016c779c8ccb47831d3765f0abfae6b2bc4589c7533af626b95259b277aad54b`
+
+- Adım 1 #1538 exact PR ve MAIN üç zorunlu çalışma PASS; resmi dokuz adım korunur, 08.23 TSİ sağlık işlerinin iki koşulu false. 1.015 yerel test. Canlı test, keşif, fiziksel liste yazma yok.
+- Adım 2: Türkçe kesin sohbet komutları mevcut ortak OWNER grameri ile tekil ve 2–10 sıralı replays; taşı/kopyala/sırala + kesin isim/logo seçiminin birleşik işlemi. URL, ekleme, silme, arşiv ve kategori yönetimi için yalnızca doğrulanmış işlemin kapsamını ve revizyonu bağlayan güvenli önizleme. Genel URL değiştirme yolu imzalı aynı kanal onarım kanıtı olmadan kapalı; gerçek OWNER eklemesi güncel şifreli arşiv/karar ve bağımsız YEDEKLER engel kontrolünden geçer.
+- OWNER fiziksel teklif dosyaları Adım 1 atomik izole hazırlık yolunu kullanır. Resmi dokuz adım /owner-status çıktısına eklenir; kurulum kilidi iki üretim gönderim yolunda ayrı OWNER emrine kadar açık kalır. İBO, canlı yayın, fiziksel yayınlama ve #905 kabulü çıkarılmaz.
+- Adım 2 teknik kapanışı yalnız exact PR ve MAIN üç zorunlu kontrol PASS olduğunda; sonra Adım 3. EPG, S3, saatlik otomasyon ve yabancı kanal işleri kapalı.
+
 ## 23 Aralık 2026 — OWNER onaylı resmi 9 adımlık plan: Adım 1
 
 MAIN `66c27dd122d070e8b90c6ed28de3bb48de32cd3c` · [Offline CI](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51188034169) · [V2 Main Production Security Gate](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51188034180) · [Package A source setup receipts](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51188034602)

@@ -56,6 +56,15 @@ def prepare_blank_logos(raw, registry_bytes, expected_sha):
     return result, changed
 
 
+def require_owner_publication_release(state):
+    """Technical command previews are allowed; submission needs separate OWNER release."""
+    scope=state.get("owner_scope_20261222",{}) if isinstance(state,dict) else {}
+    plan=state.get("owner_nine_step_plan_20261223",{}) if isinstance(state,dict) else {}
+    if (scope.get("setup_only") is not False or scope.get("channel_testing_on_hold") is not False
+            or plan.get("physical_channel_writes_enabled") is not True):
+        raise ValueError("OWNER setup-first hold: physical channel submission is not enabled")
+
+
 def prepare_chat_command(client, command, expected_sha, locked, observations, secret, output, *, submit=False):
     """Explicit foreground OWNER command through existing physical preflight.
     Default is check-only; never merges or schedules.
