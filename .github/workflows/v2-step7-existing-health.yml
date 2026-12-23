@@ -1,9 +1,10 @@
 name: Step 7 Existing Turkish TV Health (one-shot)
+run-name: Step 7 ${{ inputs.confirmation }}
 on:
   workflow_dispatch:
     inputs:
       confirmation:
-        description: 'Type READ_ONLY_STEP7_EXISTING'
+        description: 'READ_ONLY_STEP7_EXISTING (health) or READ_ONLY_STEP7_QUALITY (quality)'
         type: string
         required: true
       playlist_sha256:
@@ -19,7 +20,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   observe:
-    if: github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && github.triggering_actor == 'Madsc55' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && github.run_attempt == 1 && inputs.confirmation == 'READ_ONLY_STEP7_EXISTING'
+    if: github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && github.triggering_actor == 'Madsc55' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && github.run_attempt == 1 && (inputs.confirmation == 'READ_ONLY_STEP7_EXISTING' || inputs.confirmation == 'READ_ONLY_STEP7_QUALITY')
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     steps:
@@ -42,6 +43,7 @@ jobs:
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/package7-locked
       - name: Observe existing channels without changes
+        if: inputs.confirmation == 'READ_ONLY_STEP7_EXISTING'
         env:
           STEP7_CONFIRM: ${{ inputs.confirmation }}
           STEP7_PLAYLIST_SHA: ${{ inputs.playlist_sha256 }}
@@ -50,13 +52,39 @@ jobs:
           set -euo pipefail
           umask 077
           PYTHONPATH=v2:. python -m v2.step7_existing_health
+      - name: Prepare existing local language decoder
+        if: inputs.confirmation == 'READ_ONLY_STEP7_QUALITY'
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          sudo apt-get install -y tesseract-ocr tesseract-ocr-tur
+          python -m pip install 'numpy==1.26.4' 'faster-whisper==1.2.1'
+          python -m pip check
+          PYTHONPATH=v2:. python -m v2.production_runtime_check quality
+          model_dir="$(mktemp -d "$RUNNER_TEMP/v2-quality-model.XXXXXX")"
+          python - "$model_dir" <<'PYMODEL'
+          import sys
+          from huggingface_hub import snapshot_download
+          snapshot_download(repo_id="Systran/faster-whisper-tiny",local_dir=sys.argv[1])
+          PYMODEL
+          printf 'V2_AUDIT_WHISPER_MODEL=%s\n' "$model_dir" >> "$GITHUB_ENV"
+      - name: Measure today working channels only
+        if: inputs.confirmation == 'READ_ONLY_STEP7_QUALITY'
+        env:
+          STEP7_CONFIRM: ${{ inputs.confirmation }}
+          STEP7_PLAYLIST_SHA: ${{ inputs.playlist_sha256 }}
+          V2_ARCHIVE_PASSPHRASE: ${{ secrets.V2_ARCHIVE_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          umask 077
+          PYTHONPATH=v2:. python -m v2.step7_existing_quality
       - name: Verify tracked files unchanged
         if: always()
         run: git diff --exit-code && git diff --cached --exit-code
       - uses: actions/upload-artifact@v4
         if: success()
         with:
-          name: step7-existing-health
-          path: ${{ runner.temp }}/step7-existing/daily.json
+          name: ${{ inputs.confirmation == 'READ_ONLY_STEP7_QUALITY' && 'step7-existing-quality' || 'step7-existing-health' }}
+          path: ${{ runner.temp }}/step7-existing/*.json
           retention-days: 90
           if-no-files-found: error

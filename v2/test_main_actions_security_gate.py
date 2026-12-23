@@ -623,3 +623,23 @@ class Step7ExistingHealthTests(unittest.TestCase):
         self.assertEqual((len(rows),len({r["url_sha256"] for r in rows})),(1589,1226))
         self.assertEqual(sum(skips.values())+len(rows),18058)
         with self.assertRaises(ValueError):selection(raw+b"\n")
+
+class Step7ExistingQualityTests(unittest.TestCase):
+    def test_quality_only_working_receipt_and_release(self):
+        import json,copy
+        from v2.step7_existing_quality import targets,RECEIPT,CONFIRM
+        from v2.step7_existing_health import existing_release,SHA,RELEASE
+        from v2.playlist_parts_manager import ROOT,PLAYLIST
+        raw=PLAYLIST.read_bytes();receipt=(ROOT/RECEIPT).read_bytes()
+        groups=targets(raw,receipt)
+        self.assertEqual((len(groups),sum(map(len,groups.values()))),(415,615))
+        with self.assertRaises(ValueError):targets(raw,receipt+b" ")
+        state=json.loads((ROOT/"v2/tasks/state.json").read_text())
+        env=dict(GITHUB_REPOSITORY="Madsc55/MADSC55-TV-V2",GITHUB_ACTOR="Madsc55",
+                 GITHUB_TRIGGERING_ACTOR="Madsc55",GITHUB_REF="refs/heads/main",
+                 GITHUB_EVENT_NAME="workflow_dispatch",GITHUB_RUN_ATTEMPT="1",
+                 STEP7_CONFIRM=CONFIRM,STEP7_PLAYLIST_SHA=SHA)
+        existing_release(state,env,confirmation=CONFIRM)
+        with self.assertRaises(ValueError):existing_release(state,env)
+        other=copy.deepcopy(state);del other[RELEASE]["quality_authorization"]
+        with self.assertRaises(ValueError):existing_release(other,env,confirmation=CONFIRM)
