@@ -19237,6 +19237,30 @@
     "eligible_for_signed_streaks": false,
     "technical_health_run_passed": true,
     "production_accepted": false,
-    "remaining": "Three independent daily observations for permanent outage or recovery, current verified quality/identity and eligible publisher logos; no physical move or new discovery."
+    "remaining": "Three independent daily observations for permanent outage or recovery, current verified quality/identity and eligible publisher logos; no physical move or new discovery.",
+    "long_quality_observation": {
+      "status": "REAL_LONG_QUALITY_OBSERVATION_VERIFIED",
+      "run_id": 51383811570,
+      "artifact_id": 17690947398,
+      "receipt": "v2/reports/step7-long-quality-20261223.json",
+      "receipt_sha256": "50a863171269e14ad8668021413d25253f0b512a4fa17172de6b23a538aaed5c",
+      "records": 615,
+      "unique_urls": 415,
+      "record_status_counts": {
+        "INTERMITTENT": 18,
+        "WORKING_SAMPLE": 421,
+        "NOT_WORKING_IN_SAMPLES": 176
+      },
+      "url_status_counts": {
+        "INTERMITTENT": 12,
+        "NOT_WORKING_IN_SAMPLES": 110,
+        "WORKING_SAMPLE": 293
+      },
+      "full_samples": 540,
+      "eligible_full_samples": 471,
+      "independent_20s_quality_urls": 205,
+      "independent_20s_quality_records": 302,
+      "production_accepted": false
+    }
   }
 }
