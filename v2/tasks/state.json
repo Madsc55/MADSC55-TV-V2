@@ -17,13 +17,13 @@
   },
   "setup_main_checkpoint": {
     "date": "2026-12-23",
-    "main": "6acf7f7967b2dc700def34f3426b3b53a6c267c6",
+    "main": "695882507728b3888d700010df6f95f0dba2cb30",
     "successful_push_runs": {
-      "Offline CI": 51297355935,
-      "V2 Main Production Security Gate": 51297356002,
-      "Package A source setup receipts": 51297355979
+      "Offline CI": 51301240542,
+      "V2 Main Production Security Gate": 51301240548,
+      "Package A source setup receipts": 51301240538
     },
-    "reviewed_through": "6acf7f7967b2dc700def34f3426b3b53a6c267c6",
+    "reviewed_through": "695882507728b3888d700010df6f95f0dba2cb30",
     "merged_prs": {
       "1531": {
         "head": "ee09dbba2d2fc62f640a2473c10620ccbb771caf",
@@ -411,6 +411,15 @@
           "V2 Main Production Security Gate": 51296298213,
           "Package A source setup receipts": 51296298206
         }
+      },
+      "1544": {
+        "head": "dc1fcf7faa1b45396caa0cb34017014ffc182314",
+        "merge": "695882507728b3888d700010df6f95f0dba2cb30",
+        "successful_pr_runs": {
+          "Offline CI": 51299865164,
+          "V2 Main Production Security Gate": 51299865251,
+          "Package A source setup receipts": 51299865154
+        }
       }
     },
     "closed_without_merge": 1497,
@@ -423,7 +432,7 @@
     "manifest_git_blob": "d851431208a2d64a544efdf11fa50e033a07c03f",
     "protected_blob_comparison": {
       "base": "66c27dd122d070e8b90c6ed28de3bb48de32cd3c",
-      "head": "6acf7f7967b2dc700def34f3426b3b53a6c267c6",
+      "head": "695882507728b3888d700010df6f95f0dba2cb30",
       "unchanged": 24
     },
     "owner_1428": "production_readback_pending",
@@ -636,6 +645,11 @@
         "Offline CI": 51297355935,
         "V2 Main Production Security Gate": 51297356002,
         "Package A source setup receipts": 51297355979
+      },
+      "695882507728b3888d700010df6f95f0dba2cb30": {
+        "Offline CI": 51301240542,
+        "V2 Main Production Security Gate": 51301240548,
+        "Package A source setup receipts": 51301240538
       }
     },
     "drive_input_evidence": {
@@ -18413,13 +18427,29 @@
       {
         "number": 6,
         "title": "Üç görev defterini uzlaştır; bütün teknik kurulum maddelerini gerçek kanıt ve zorunlu testlerle kapat.",
-        "status": "implemented_awaiting_exact_merge_evidence",
+        "status": "complete",
         "technical_evidence": {
           "base_main": "6acf7f7967b2dc700def34f3426b3b53a6c267c6",
           "per_item_offline_contracts": 59,
           "specific_independent_tests_passed": 94,
           "live_acceptance": false,
           "completion_requires": "New PR and exact MAIN three checks PASS; separate OWNER release for any real channel test"
+        },
+        "verified_completion": {
+          "pr": 1544,
+          "head": "dc1fcf7faa1b45396caa0cb34017014ffc182314",
+          "merge": "695882507728b3888d700010df6f95f0dba2cb30",
+          "base": "6acf7f7967b2dc700def34f3426b3b53a6c267c6",
+          "pr_checks": {
+            "Offline CI": 51299865164,
+            "V2 Main Production Security Gate": 51299865251,
+            "Package A source setup receipts": 51299865154
+          },
+          "main_checks": {
+            "Offline CI": 51301240542,
+            "V2 Main Production Security Gate": 51301240548,
+            "Package A source setup receipts": 51301240538
+          }
         }
       },
       {
@@ -18459,14 +18489,16 @@
       "physical_playlist_write": false,
       "production_accepted": false
     },
-    "next_step_after_step2_exact_main_pass": 3
+    "next_step_after_step2_exact_main_pass": 3,
+    "technical_setup_complete": true,
+    "next_step_requires_new_owner_release": 7
   },
   "official_setup_review_20261223": {
-    "recorded_main": "6acf7f7967b2dc700def34f3426b3b53a6c267c6",
+    "recorded_main": "695882507728b3888d700010df6f95f0dba2cb30",
     "main_checks": {
-      "Offline CI": 51297355935,
-      "V2 Main Production Security Gate": 51297356002,
-      "Package A source setup receipts": 51297355979
+      "Offline CI": 51301240542,
+      "V2 Main Production Security Gate": 51301240548,
+      "Package A source setup receipts": 51301240538
     },
     "pr_chain": [
       {
@@ -18563,6 +18595,22 @@
           "Offline CI": 51297355935,
           "V2 Main Production Security Gate": 51297356002,
           "Package A source setup receipts": 51297355979
+        }
+      },
+      {
+        "pr": 1544,
+        "head": "dc1fcf7faa1b45396caa0cb34017014ffc182314",
+        "merge": "695882507728b3888d700010df6f95f0dba2cb30",
+        "base": "6acf7f7967b2dc700def34f3426b3b53a6c267c6",
+        "pr_checks": {
+          "Offline CI": 51299865164,
+          "V2 Main Production Security Gate": 51299865251,
+          "Package A source setup receipts": 51299865154
+        },
+        "main_checks": {
+          "Offline CI": 51301240542,
+          "V2 Main Production Security Gate": 51301240548,
+          "Package A source setup receipts": 51301240538
         }
       }
     ],
@@ -19126,6 +19174,7 @@
     "independent_tests_passed": 94,
     "external_restore_verified": false,
     "live_acceptance": false,
-    "production_accepted": false
+    "production_accepted": false,
+    "technical_setup_complete": true
   }
 }
