@@ -219,7 +219,7 @@ class PackageSixTests(unittest.TestCase):
         result=review_closure_evidence(state,{})
         self.assertEqual(result["missing_evidence"],[i for i in range(1,63) if i not in (37,49,55)])
         self.assertEqual(result["inactive_ids"],[37,49,55])
-        self.assertEqual(len(result["open_ids"]),59)
+        self.assertEqual(result["open_ids"],[r["id"] for r in state["owner_system_first_plan_20261208"]["items"][:62] if r["id"] not in (37,49,55) and r["status"]!="completed"])
         state["owner_system_first_plan_20261208"]["items"][36]["status"]="pending"
         with self.assertRaises(ValueError):
             review_setup(state)

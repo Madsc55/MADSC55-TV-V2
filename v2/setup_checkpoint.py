@@ -66,3 +66,52 @@ def setup_evidence(state, continuation, order, playlist_sha):
             "playlist_matches_checkpoint": playlist_sha == record["playlist_sha256"],
             "drive_independent_restore": record["drive_independent_restore"],
             "production_acceptance_inferred": False}
+
+
+def official_setup_evidence(state, continuation, order):
+    """Verify per-item repository evidence and the explicit remaining live scope.
+
+    This is a ledger integrity check, not a claim of authenticated external
+    restore, real stream tests or production/device acceptance.
+    """
+    import hashlib
+    import json
+    record=state["official_setup_review_20261223"]
+    checkpoint=state["setup_main_checkpoint"]
+    plan=state["owner_nine_step_plan_20261223"]
+    original=state["owner_system_first_plan_20261208"]["items"]
+    if [row["id"] for row in original]!=list(range(1,90)):
+        raise ValueError("Invalid 89-item plan")
+    excluded={37,49,55}
+    active=set(range(1,63))-excluded
+    external={row["id"] for row in original[:62] if row["final_reconciliation"]["category"]=="external"}
+    items=record["items"]
+    if (set(items)!={str(i) for i in active} or record["external_pending_ids"]!=sorted(external)
+            or record["inactive_ids"]!=sorted(excluded) or record["recorded_main"]!=checkpoint["main"]
+            or record["main_checks"]!=checkpoint["successful_push_runs"]
+            or record.get("external_restore_verified") is not False
+            or record.get("live_acceptance") is not False or record.get("production_accepted") is not False):
+        raise ValueError("Missing or overstated technical evidence")
+    for i in active:
+        item=items[str(i)]
+        row=original[i-1]
+        if (item.get("offline_result")!="PASS" or item.get("scope")!="REPOSITORY_OFFLINE_CONTRACT"
+                or not isinstance(item.get("tests"),list) or not item["tests"]
+                or len(set(item["tests"]))!=len(item["tests"])
+                or any(not isinstance(t,str) or not re.fullmatch(r"v2\.test_[A-Za-z0-9_]+\.[A-Za-z0-9_]+\.test_[A-Za-z0-9_]+",t) for t in item["tests"])
+                or item.get("external_acceptance_pending")!=(i in external)
+                or row.get("official_setup_evidence")!=item
+                or row.get("status")!=("pending" if i in external else "completed")):
+            raise ValueError("Per-item setup evidence differs from task ledger")
+    if (plan.get("live_steps_locked")!=[7,8,9] or any(plan.get(k) is not False for k in
+            ("channel_tests_enabled","channel_search_enabled","automatic_merge_enabled","physical_channel_writes_enabled"))
+            or any(original[i-1]["status"]!="locked" for i in range(63,90))
+            or any(row["status"]!="complete" for row in plan["steps"][:5])):
+        raise ValueError("Setup-first hold changed")
+    digest=hashlib.sha256(json.dumps(items,sort_keys=True,ensure_ascii=False,separators=(",",":")).encode()).hexdigest()
+    marker=f"SETUP-ITEM-EVIDENCE-20261223: {digest} | offline={len(items)} | external_pending={len(external)} | live_locked=27"
+    if record["item_evidence_sha256"]!=digest or any(text.splitlines().count(marker)!=1 for text in (continuation,order)):
+        raise ValueError("Three setup ledgers differ")
+    return {"offline_contract_count":len(items),"technical_only_complete":len(active-external),
+            "external_pending_ids":sorted(external),"inactive_ids":sorted(excluded),
+            "live_locked_count":27,"production_accepted":False,"item_evidence_sha256":digest}
