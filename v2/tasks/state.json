@@ -19337,5 +19337,56 @@
     "external_acceptance_pending": true,
     "playlist_modified": false,
     "channel_discovery": false
+  },
+  "primary_provider_connection_recheck_20261224": {
+    "base_main": "57953362f148e5fd898bb3445e52f2d416c8726f",
+    "checked_utc": "2026-12-23T22:34Z",
+    "scope": "NEUTRAL_PRIMARY_METADATA_CONNECTION_ONLY",
+    "observations": [
+      {
+        "provider": "gitea",
+        "endpoint": "https://gitea.com/api/v1/repos/gitea/helm-gitea",
+        "http_status": 200,
+        "identity": "gitea/helm-gitea",
+        "body_sha256": "c9477810858f74ea40ae09be743d07b26d7ac8138b1ac5eaea96184af59a6c2a"
+      },
+      {
+        "provider": "gitlab-pages",
+        "endpoint": "https://pages.gitlab.io/plain-html/",
+        "http_status": 200,
+        "identity": "Plain HTML site using GitLab Pages",
+        "body_sha256": "5784fd92b4bf82d4915933d8517a9a8de21b68c2a3532551ad5067780458a478"
+      },
+      {
+        "provider": "framagit",
+        "endpoint": "https://framagit.org/public/projects",
+        "http_status": 200,
+        "identity": "Explore projects · GitLab",
+        "body_sha256": "b2490a1b6a561ef39a5089590abfe477b27c061a8cf45dcda12d611f1213655c",
+        "version_api_http_status": 401
+      },
+      {
+        "provider": "gitflic",
+        "endpoint": "https://gitflic.ru/",
+        "http_status": 200,
+        "body_sha256": "3f8298d47c3ad669154f11c3ec7fc43c14fb3852b2f27fcc746e87b97f25e0c5",
+        "scope": "HOMEPAGE_ONLY"
+      },
+      {
+        "provider": "gitverse",
+        "endpoint": "https://gitverse.ru/docs/",
+        "http_status": 200,
+        "body_sha256": "4a0f2253c7ee638d165599900fac6d011e30bd92232aaed17e58ad7199a9c86f",
+        "scope": "DOCUMENTATION_ONLY"
+      }
+    ],
+    "primary_connection_recovered": [
+      "gitea",
+      "gitlab-pages"
+    ],
+    "full_provider_acceptance": false,
+    "channel_discovery": false,
+    "playlist_modified": false,
+    "publication_authorized": false
   }
 }
