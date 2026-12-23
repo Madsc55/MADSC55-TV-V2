@@ -19200,7 +19200,17 @@
     ],
     "existing_channels_unchanged": true,
     "turkey_discovery_retained": true,
-    "live_release_unchanged": true
+    "live_release_unchanged": true,
+    "step8_runtime_scope": {
+      "status": "OFFLINE_RUNTIME_ENFORCEMENT",
+      "cancelled_country_codes": ["CY", "CY-NORTH", "AZ", "TM", "KZ", "UZ", "KG"],
+      "dedicated_sources_excluded": 8,
+      "active_catalogues": 27,
+      "mixed_catalogue_claims_filtered": true,
+      "retained": ["TR", "TURKISH_LANGUAGE_DIASPORA"],
+      "existing_channels_unchanged": true,
+      "live_discovery_started": false
+    }
   },
   "owner_step7_existing_review_20261223": {
     "date": "2026-12-23",
