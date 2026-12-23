@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "observed_local_date": "2026-12-24",
+  "observed_utc_date": "2026-12-23",
+  "base_main": "f811ba2786124c5d84bc88d32138cb700028e17a",
+  "scope": "PUBLIC_FIXED_METADATA_OR_NEUTRAL_QUERY_ONLY",
+  "channel_discovery": false,
+  "stream_requested": false,
+  "publication_authorized": false,
+  "playlist_modified": false,
+  "configured_search_accepted": false,
+  "full_provider_acceptance": false,
+  "results": [
+    {
+      "name": "Forgejo official development",
+      "endpoint": "https://code.forgejo.org/api/v1/version",
+      "http_status": 200,
+      "actual_url": "https://code.forgejo.org/api/v1/version",
+      "body_sha256": "e18a7b44bc3b11016f0b0f18a770856fcefe8c10fe496cb830b2a303d3194d3c",
+      "json": true,
+      "version": "18.0.0-dev-433-fcb4217c9f+gitea-1.22.0"
+    },
+    {
+      "name": "Codeberg",
+      "endpoint": "https://codeberg.org/api/v1/version",
+      "http_status": 429
+    },
+    {
+      "name": "Gitea",
+      "endpoint": "https://gitea.com/api/v1/version",
+      "http_status": 200,
+      "actual_url": "https://gitea.com/api/v1/version",
+      "body_sha256": "b28349453e8044bc18bf02326a9eedcdd15febe1dadedd2828bca8dcbba9e959",
+      "json": true,
+      "version": "29.0.0+dev-661-gf2968818eb"
+    },
+    {
+      "name": "Disroot",
+      "endpoint": "https://git.disroot.org/api/v1/version",
+      "http_status": 200,
+      "actual_url": "https://git.disroot.org/api/v1/version",
+      "body_sha256": "d2e7b606345f3a18dee645ecde723211fc532fef1fa95e71d19e2d3d7f6ea07b",
+      "json": true,
+      "version": "17.0.4+gitea-1.22.0"
+    },
+    {
+      "name": "SourceHut neutral project",
+      "endpoint": "https://git.sr.ht/~sircmpwn/scdoc",
+      "http_status": 200,
+      "actual_url": "https://git.sr.ht/~sircmpwn/scdoc",
+      "body_sha256": "7dbab628c308a96a44f475085b6f61ae59747c3c19a15a7705eb26ce0d41c909",
+      "json": false
+    },
+    {
+      "name": "Hugging Face fixed model metadata",
+      "endpoint": "https://huggingface.co/api/models/Systran/faster-whisper-tiny",
+      "http_status": 200,
+      "actual_url": "https://huggingface.co/api/models/Systran/faster-whisper-tiny",
+      "body_sha256": "b6e6b0d06e003f79d318eef146f19072ff879e4206aa8295c7cb70679b797b25",
+      "json": true,
+      "identifier": "Systran/faster-whisper-tiny"
+    },
+    {
+      "name": "SearXNG neutral query",
+      "endpoint": "https://search.rhscz.eu/search?q=OpenStreetMap&format=json",
+      "http_status": 429
+    }
+  ],
+  "notabug": {
+    "endpoint": "https://notabug.org/",
+    "status": "PROVIDER_PUBLIC_OUTAGE_NOTICE",
+    "scope": "Website notice; git and channel catalogue access not tested"
+  },
+  "summary": {
+    "metadata_endpoints_http_200": 5,
+    "rate_limited": 2,
+    "provider_outage_notice": 1
+  }
+}

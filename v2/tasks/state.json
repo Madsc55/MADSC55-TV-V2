@@ -19272,5 +19272,29 @@
       "independent_20s_quality_records": 302,
       "production_accepted": false
     }
+  },
+  "public_source_neutral_recheck_20261224": {
+    "scope": "PUBLIC_FIXED_METADATA_OR_NEUTRAL_QUERY_ONLY",
+    "base_main": "f811ba2786124c5d84bc88d32138cb700028e17a",
+    "report": "v2/reports/public-source-neutral-recheck-20261224.json",
+    "report_sha256": "54301bf0f957dc329bdbdd471f6329990ebd6fa01a86771765135e2983f2a774",
+    "observed_http_200": [
+      "forgejo",
+      "gitea",
+      "disroot",
+      "sourcehut",
+      "hugging-face"
+    ],
+    "rate_limited": [
+      "codeberg",
+      "searxng"
+    ],
+    "provider_outage_notice": [
+      "notabug"
+    ],
+    "configured_search_accepted": false,
+    "full_provider_acceptance": false,
+    "channel_discovery": false,
+    "playlist_modified": false
   }
 }

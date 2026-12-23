@@ -2779,3 +2779,7 @@ OWNER manuel MAIN [51313473258](https://github.com/Madsc55/MADSC55-TV-V2/actions
 
 ## 23 Aralık 2026 — İptal edilen keşif ülkelerinin çalışma zamanı koruması
 #1546 OWNER iptali artık Adım 8 çalışma zamanında da uygulanır: KKTC (CY ve CY-NORTH), Azerbaycan, Türkmenistan, Kazakistan, Özbekistan ve Kırgızistan. 8 ülkeye özgü katalog kaynağı çağrılmayacak; 27 etkin katalog kalır. Karma katalogda iptal edilmiş ülke iddiası olan URL reddedilir; başka kaynaktaki çelişkili iddia korumayı atlatamaz. Gerçek medya incelemesinden önce kesin kapsam denetlenir. Türkiye ve açık Türkçe dil metadata bilgisi olan diaspora adayları kalır; bu bilgi tek başına yayıncı veya fiziksel kabul değildir. Eski kaynak/kanıt kayıtları korunur. Mevcut kanallar, playlist, 22 parça, arşivler ve canlı keşif kilitleri değişmez. Yeni kanal araması yapılmadı.
+
+
+## 24 Aralık 2026 — Toplu salt okunur kaynak erişimi
+SHA-bağlı kanıt: `v2/reports/public-source-neutral-recheck-20261224.json` (SHA-256 `54301bf0f957dc329bdbdd471f6329990ebd6fa01a86771765135e2983f2a774`). Forgejo resmi geliştirme origin, Gitea ve Disroot sürüm API'leri, Hugging Face sabit model metadatası, SourceHut sabit proje sayfası HTTP 200. Codeberg ve SearXNG 429; NotABug resmi sitesi hizmet kesintisini bildiriyor. Bu sadece nötr bağlantı ön kontrolüdür; tam API/katalog/üretim kabulü değildir. İptal edilen ülke kapsamları, mevcut playlist, 22 parça, arşivler ve zamanlayıcı değişmez; yeni keşif yapılmadı.
