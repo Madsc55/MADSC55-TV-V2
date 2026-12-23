@@ -19177,4 +19177,29 @@
     "production_accepted": false,
     "technical_setup_complete": true
   }
+,
+  "owner_country_discovery_cancellation_20261223": {
+    "date": "2026-12-23",
+    "status": "OWNER_CANCELLED",
+    "supersedes_prior_discovery_scope": true,
+    "excluded_country_discovery": [
+      "KKTC",
+      "Azerbaycan",
+      "Türkmenistan",
+      "Kazakistan",
+      "Özbekistan",
+      "Kırgızistan"
+    ],
+    "screenshot_task_numbers": [
+      29,
+      30,
+      31,
+      32,
+      33,
+      34
+    ],
+    "existing_channels_unchanged": true,
+    "turkey_discovery_retained": true,
+    "live_release_unchanged": true
+  }
 }
