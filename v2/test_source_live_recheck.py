@@ -11,13 +11,12 @@ class SourceLiveRecheckTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         inventory = json.loads((root / "v2/config/catalogue_access_inventory.json").read_bytes())
         api = Mock(side_effect=[b'{"version":"9.0.1"}',b'{"results":[{"url":"https://docs.example.invalid/"}]}'])
-        def reader(url, max_bytes, observation):
-            observation["host"] = "pio.mfa.gov.ct.tr"
-            return "text/html", b"<title>TV Kanallari</title>"
+        reader = Mock(side_effect=AssertionError("Cancelled directory must not be fetched"))
         result = reviewed_optional_connectivity(inventory,api=api,reader=reader)
         self.assertEqual(result["forgejo"]["status"],"PUBLIC_VERSION_METADATA_VERIFIED")
         self.assertEqual(result["searxng"]["status"],"PUBLIC_NEUTRAL_JSON_API_VERIFIED")
-        self.assertEqual(result["independent-cy-north"]["status"],"PUBLIC_PUBLISHER_DIRECTORY_OBSERVED")
+        self.assertEqual(result["independent-cy-north"]["status"],"OWNER_CANCELLED_SCOPE")
+        reader.assert_not_called()
         self.assertTrue(all(not row["publication_allowed"] and not row["channel_discovery"] and
                             not row["configured_search_accepted"] and not row["stream_catalogue_verified"]
                             for row in result.values()))
@@ -32,7 +31,8 @@ class SourceLiveRecheckTests(unittest.TestCase):
         api.reset_mock()
         reader = Mock()
         result = reviewed_optional_connectivity(inventory,api=api,reader=reader)
-        self.assertTrue(all(row["status"]=="UNREGISTERED_REVIEWED_ADDRESS" for row in result.values()))
+        self.assertTrue(all(result[p]["status"]=="UNREGISTERED_REVIEWED_ADDRESS" for p in ("forgejo","searxng")))
+        self.assertEqual(result["independent-cy-north"]["status"],"OWNER_CANCELLED_SCOPE")
         api.assert_not_called()
         reader.assert_not_called()
 
@@ -43,10 +43,9 @@ class SourceLiveRecheckTests(unittest.TestCase):
         import json
         inventory=json.loads((Path(__file__).parent/"config/catalogue_access_inventory.json").read_text())
         api=Mock(side_effect=[b'{"version":"9.0.1"}', b'{"results":[{"url":"https://docs.example.invalid/"}]}'])
-        def reader(url, max_bytes, observation):
-            observation["host"]="pio.mfa.gov.ct.tr"
-            return "text/html",b"<title>Fixture</title>"
+        reader = Mock(side_effect=AssertionError("Cancelled directory must not be fetched"))
         evidence=reviewed_setup_metadata_batch(inventory,api=api,reader=reader)
+        reader.assert_not_called()
         with patch.dict("os.environ",{},clear=True),patch("v2.source_live_readonly.api_read") as network:
             for provider in ("forgejo","searxng"):
                 row=provider_check(provider,optional_receipts=evidence)
@@ -279,3 +278,20 @@ class SourceLiveRecheckTests(unittest.TestCase):
         self.assertEqual(result["status"], "UNEXPECTED_RESPONSE")
         self.assertEqual(result["primary_failure_reason"], "RESPONSE_VALIDATION_FAILED")
         self.assertEqual(result["diagnostic_failure_reason"], "TLS_FAILED")
+
+    def test_owner_cancelled_catalogues_are_not_read_or_counted(self):
+        import json
+        from pathlib import Path
+        from unittest.mock import Mock
+        from v2.owner_country_scope import cancelled_catalogue, CANCELLED_STATUS
+        from v2.source_live_readonly import catalogue_check, acceptance_summary
+        inventory=json.loads((Path(__file__).parent/"config/catalogue_access_inventory.json").read_text())
+        cancelled=[r for r in inventory["catalogues"] if cancelled_catalogue(r)]
+        self.assertEqual(len(cancelled), 8)
+        reader=Mock(side_effect=AssertionError("Cancelled catalogue must not be fetched"))
+        receipts=[catalogue_check(r,reader=reader) for r in cancelled]
+        reader.assert_not_called()
+        self.assertTrue(all(r["status"]==CANCELLED_STATUS for r in receipts))
+        summary=acceptance_summary([],receipts+[{"status":"CATALOGUE_DOCUMENT_OBSERVED"}],[])
+        self.assertEqual(summary["item28"]["active_catalogues"],1)
+        self.assertTrue(summary["item28"]["document_access_complete"])

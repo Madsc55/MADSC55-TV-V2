@@ -72,8 +72,7 @@ def review_batch(eligible, binding, *, offset_text, expected_digest=""):
 
 # OWNER 2026-12-23: the six country-specific discovery tasks are cancelled.
 # CY and CY-NORTH are both excluded to avoid re-entering through catalogue aliases.
-CANCELLED_COUNTRIES = frozenset({"CY", "CY-NORTH", "AZ", "TM", "KZ", "UZ", "KG"})
-CANCELLED_SOURCE_IDS = frozenset({"iptv-org-cy-turkish-filtered"})
+from v2.owner_country_scope import CANCELLED_COUNTRIES, CANCELLED_SOURCE_IDS, cancelled_catalogue
 
 
 def cancelled_claim(source, row):
@@ -117,8 +116,7 @@ def active_sources(root):
     dispositions = inventory["readonly_catalogue_dispositions"]
     return [s for s in sources if dispositions.get(s["id"]) not in
             {"KALICI_404_PASIF", "PASSIVE_ALIAS"}
-            and s["id"] not in CANCELLED_SOURCE_IDS
-            and s.get("scope", "").upper() not in CANCELLED_COUNTRIES]
+            and not cancelled_catalogue(s)]
 
 
 def source_acceptance_summary(sources, audit):

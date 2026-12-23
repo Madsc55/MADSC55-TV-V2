@@ -2783,3 +2783,7 @@ OWNER manuel MAIN [51313473258](https://github.com/Madsc55/MADSC55-TV-V2/actions
 
 ## 24 Aralık 2026 — Toplu salt okunur kaynak erişimi
 SHA-bağlı kanıt: `v2/reports/public-source-neutral-recheck-20261224.json` (SHA-256 `54301bf0f957dc329bdbdd471f6329990ebd6fa01a86771765135e2983f2a774`). Forgejo resmi geliştirme origin, Gitea ve Disroot sürüm API'leri, Hugging Face sabit model metadatası, SourceHut sabit proje sayfası HTTP 200. Codeberg ve SearXNG 429; NotABug resmi sitesi hizmet kesintisini bildiriyor. Bu sadece nötr bağlantı ön kontrolüdür; tam API/katalog/üretim kabulü değildir. İptal edilen ülke kapsamları, mevcut playlist, 22 parça, arşivler ve zamanlayıcı değişmez; yeni keşif yapılmadı.
+
+
+## 24 Aralık 2026 — OWNER iptal kapsamının kaynak ön kontrolünde korunması
+Adım 8 çalışma zamanı korumasıyla aynı ülke kapsamı, salt okunur kaynak makbuzlarına da uygulanır. 8 iptal edilmiş katalog ve bağımsız KKTC dizini ağ üzerinden çağrılmaz; OWNER_CANCELLED_SCOPE olarak ayrı kaydedilir, aktif kabul paydasına veya bekleyen isteğe dahil edilmez. Türkiye/diaspora kapsamı, eski kanıtlar, mevcut kanallar ve arşivler korunur. 82 odaklı çevrimdışı test geçti; zorunlu PR ve MAIN kontrolleri beklenir. Yeni keşif ve playlist değişikliği yok.

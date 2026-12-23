@@ -19296,5 +19296,26 @@
     "full_provider_acceptance": false,
     "channel_discovery": false,
     "playlist_modified": false
+  },
+  "owner_country_cancelled_source_receipts_20261224": {
+    "base_main": "b6c1358b6955fe214da348dc247b781c0442d330",
+    "scope": "READONLY_SOURCE_RECEIPTS_ONLY",
+    "excluded_country_codes": [
+      "CY",
+      "CY-NORTH",
+      "AZ",
+      "TM",
+      "KZ",
+      "UZ",
+      "KG"
+    ],
+    "cancelled_catalogue_count": 8,
+    "cancelled_independent_directory": true,
+    "cancelled_counted_as_pending": false,
+    "cancelled_status": "OWNER_CANCELLED_SCOPE",
+    "historical_evidence_preserved": true,
+    "technical_tests_passed": 82,
+    "channel_discovery": false,
+    "playlist_modified": false
   }
 }
