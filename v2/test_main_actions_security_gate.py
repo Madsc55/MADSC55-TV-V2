@@ -143,6 +143,15 @@ class MainActionsGateTests(unittest.TestCase):
             self.assertTrue(setup_protected_diff(state,[path]))
         self.assertFalse(setup_protected_diff(state,["v2/package6_setup_security.py","v2/tasks/state.json"]))
 
+    def test_old_paket_b_push_audit_is_held(self):
+        from main_actions_security_gate import ROOT
+        name="paket-b-audit-bridge.yml"
+        source=(ROOT/".github/workflows"/name).read_text()
+        self.assertEqual(audit_one(name,source),[])
+        self.assertIn("false && github.repository",source)
+        self.assertIn('require_setup_release("media",root=ROOT)',source)
+        self.assertTrue(audit_one(name,source.replace("false && github.repository","github.repository",1)))
+
     def test_parts_builder_setup_hold_cannot_be_removed(self):
         from main_actions_security_gate import ROOT, PARTS_BUILD
         source=(ROOT/".github/workflows"/PARTS_BUILD).read_text()
