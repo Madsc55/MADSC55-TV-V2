@@ -643,3 +643,55 @@ class Step7ExistingQualityTests(unittest.TestCase):
         with self.assertRaises(ValueError):existing_release(state,env)
         other=copy.deepcopy(state);del other[RELEASE]["quality_authorization"]
         with self.assertRaises(ValueError):existing_release(other,env,confirmation=CONFIRM)
+
+    def test_quality_multi_segment_collector_and_distinct_sample_guard(self):
+        import shutil, subprocess
+        from unittest.mock import patch
+        from v2.step7_existing_quality import bounded_long_probe, independent_quality_observation
+        from v2.yedekler_quality_review import MAX_BYTES
+        exe=shutil.which("ffmpeg")
+        if not exe:
+            self.skipTest("local FFmpeg unavailable")
+        with tempfile.TemporaryDirectory() as td:
+            out=Path(td)
+            subprocess.run([exe,"-nostdin","-hide_banner","-loglevel","error","-f","lavfi","-i","testsrc2=size=128x72:rate=10",
+                "-f","lavfi","-i","sine=frequency=600:sample_rate=44100","-t","25","-c:v","mpeg2video","-g","10",
+                "-c:a","mp2","-f","hls","-hls_time","5","-hls_list_size","0",
+                "-hls_segment_filename",str(out/"seg-%d.ts"),str(out/"list.m3u8")],check=True,timeout=30)
+            calls=[]
+            def fixture(url,limit,**kw):
+                name=url.rsplit("/",1)[-1];calls.append(name)
+                return (out/name).read_bytes()[:limit],url
+            with patch("v2.yedekler_quality_review.safe_sample",side_effect=fixture),patch(
+                "v2.stage2_unified_runner.observe_local",return_value={"measurements":{"height":72}}):
+                result=bounded_long_probe("https://example.test/list.m3u8",exe,model=None,labels=[])
+            self.assertEqual(len([x for x in calls if x.endswith(".ts")]),5)
+            self.assertTrue(result["decoded_video"])
+            self.assertTrue(result["decoded_audio"])
+            self.assertTrue(result["media_observation"]["sample_quality"]["full_sample"])
+            self.assertEqual(result["media_observation"]["quality_sample_eligible"],
+                             result["media_observation"]["sample_quality"]["contiguous_timestamps"])
+            a=dict(result["media_observation"],quality_sample_eligible=True)
+            self.assertFalse(independent_quality_observation({"attempts":[{"media_observation":a},{"media_observation":a}]}))
+            self.assertTrue(independent_quality_observation({"attempts":[{"media_observation":a},{"media_observation":dict(a,sample_sha256="b"*64)}]}))
+
+    def test_quality_partial_error_and_ambiguous_program_never_accepted(self):
+        from unittest.mock import patch
+        from v2.step7_existing_quality import bounded_long_probe, independent_quality_observation
+        row=dict(status="MEDIA_20S",video=True,audio=True,video_seconds=20,audio_seconds=20,
+                 full_sample=True,contiguous_timestamps=True,quality_flags=[])
+        program={"video_pids":[1],"audio_pids":[2]}
+        def inspector(url,exe,*,timeout,seconds,language_probe):
+            return [dict(row,language_review=language_probe(b"fixture","mpegts"))]
+        with patch("shared_url_safe_probe.program_table",return_value=[program,program]):
+            r=bounded_long_probe("https://example.test/a","ffmpeg",model=None,labels=[],inspector=inspector)
+        self.assertEqual(r["status"],"MULTIPROGRAM_REQUIRES_SELECTION")
+        self.assertNotIn("decoded_video",r)
+        with patch("shared_url_safe_probe.program_table",return_value=[program]),patch(
+            "v2.stage2_unified_runner.observe_local",return_value={}):
+            def partial(url,exe,**kwargs):
+                return [{"status":"FETCH_FAILED","video":False,"audio":False}]+inspector(url,exe,**kwargs)
+            r=bounded_long_probe("https://example.test/a","ffmpeg",model=None,labels=[],inspector=partial)
+        self.assertFalse(r["media_observation"]["quality_sample_eligible"])
+        self.assertTrue(r["media_observation"]["capture_error_observed"])
+        self.assertFalse(independent_quality_observation({"attempts":[r,r]}))
