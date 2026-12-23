@@ -19317,5 +19317,25 @@
     "technical_tests_passed": 82,
     "channel_discovery": false,
     "playlist_modified": false
+  },
+  "current_drive_keyed_restore_correspondence_20261224": {
+    "report": "v2/reports/current-drive-keyed-restore-correspondence-20261224.json",
+    "report_sha256": "e1cc1c3c34a8834b42051aabb35e10af8040723062492a5720586865bc7fdd2c",
+    "drive_copy_verified": true,
+    "three_ciphertexts_match_real_keyed_isolated_restore": true,
+    "task_ids": [
+      46,
+      47,
+      50,
+      51
+    ],
+    "direct_keyed_drive_restore": false,
+    "revision_keep_forever": false,
+    "private_vault_restore_verified": false,
+    "item38_historical_two_ordered_category_commands_verified": true,
+    "item38_full_current_production_acceptance": false,
+    "external_acceptance_pending": true,
+    "playlist_modified": false,
+    "channel_discovery": false
   }
 }
