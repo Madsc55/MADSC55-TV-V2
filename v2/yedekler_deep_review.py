@@ -197,6 +197,8 @@ def main():
     self_test()
     if a.self_test:
         return
+    from v2.setup_scope_guard import require_setup_release
+    require_setup_release("media")
     raw,scope=load_scope(a.prior)
     if a.merge_dir:
         parts=[json.loads(p.read_text()) for p in a.merge_dir.rglob("deep-*.json")]

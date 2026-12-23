@@ -10,6 +10,8 @@ OUT = ROOT / "v2/reports/turkish-stream-candidates.json"
 MAX_BYTES = 40_000_000
 
 def main():
+    from v2.setup_scope_guard import require_setup_release
+    require_setup_release("discovery")
     request = urllib.request.Request(API, headers={"User-Agent": "MADSC55-TV-V2-Discovery/1.0"})
     with urllib.request.urlopen(request, timeout=40) as response:
         data = response.read(MAX_BYTES + 1)

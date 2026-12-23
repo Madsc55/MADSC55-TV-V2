@@ -50,6 +50,8 @@ def decode(item):
 
 
 def main():
+    from v2.setup_scope_guard import require_setup_release
+    require_setup_release("media")
     try:
         from turkish_stream_probe import probe
     except ModuleNotFoundError:

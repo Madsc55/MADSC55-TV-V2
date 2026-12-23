@@ -1,3 +1,10 @@
+## 23 Aralık 2026 — Adım 4 doğrulandı; Adım 5 güvenlik ve bütünlük
+
+- Adım 4: #1541 MAIN dc4b53e186d02509873df220fded0b906ca68a4a; PR 51287463578 / 51287463550 / 51287463512; MAIN 51288559882 / 51288559438 / 51288559398 PASS. Gerçek harici restore ertelendi; yeni yedek alınmadı.
+- Adım 5: eski medya, canlı keşif ve fiziksel işlem CLI girişleri ortak OWNER kurulum kilidini kullanır; sentetik self-test ile salt-okunur istek doğrulaması ayrı. Parts build ve command-branch işleri kurulum sırasında iki literal false korumasıyla kapalı; Security Gate yeniden açılmasını reddeder.
+- Manifest şema/tür, çift JSON alanı, sıra ve parça hash doğrulaması; kanonik URL envanteri tamamen ayrıştırılır, receipt ayrı doğrulanır. Kesinti kurtarma disk readback sınırlandırıldı, FIFO açılışı beklemez. Playlist, 22 parça, arşivler ve otomasyon değişmez; kanal arama/yayın testi yok.
+- Adım 5 teknik kapanışı PR ve MAIN üç zorunlu kontrol PASS olduğunda; Adım 6 görev defteri ve kurulum nihai kabulü sırada.
+
 ## 23 Aralık 2026 — Adım 3 doğrulandı; Adım 4 arşiv ve kurtarma
 
 - Adım 3: #1540 MAIN be53268af540aa6e9c716e2c37544349efc94e53; PR 51284360921 / 51284360954 / 51284360929 ve MAIN 51285388158 / 51285388117 / 51285388135 PASS.

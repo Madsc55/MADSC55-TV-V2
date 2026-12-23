@@ -50,6 +50,8 @@ def probe(item):
     return result
 
 def main():
+    from v2.setup_scope_guard import require_setup_release
+    require_setup_release("media")
     if not SNAPSHOT.exists():
         raise SystemExit("Shared private candidate snapshot missing; refusing inconsistent per-shard fetch")
     snap = json.loads(SNAPSHOT.read_text(encoding="utf-8"))

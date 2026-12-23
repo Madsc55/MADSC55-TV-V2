@@ -59,7 +59,12 @@ def dry_run(raw, manifest, parts, queue):
     require(isinstance(commands, list) and commands, "Empty OWNER plan")
     require(len(parts) == len(manifest["entries"]) == 22, "Expected 22 parts")
     header, rows = split_records(raw)
-    require(manifest["source_sha256"] == checksum(raw)
+    # source_sha256 binds the previous source; the queue and each part
+    # bind the current canonical bytes. Never substitute one for the other.
+    require(isinstance(manifest.get("source_sha256"),str)
+            and re.fullmatch(r"[a-f0-9]{64}",manifest["source_sha256"])
+            and manifest.get("version")==1
+            and [e["file"] for e in manifest["entries"]]==[f"{i:04d}.m3u" for i in range(22)]
             and manifest["total_records"] == len(rows)
             and header.hex() == manifest["header_hex"]
             and header + b"".join(parts) == raw, "Base playlist mismatch")

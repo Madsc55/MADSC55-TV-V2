@@ -106,6 +106,8 @@ def check(e):
     return result
 
 def main():
+    from v2.setup_scope_guard import require_setup_release
+    require_setup_release("media")
     live = list(entries(LIVE.read_text(encoding="utf-8-sig")))
     categories = Counter(e["group"] or "KATEGORİSİZ" for e in live)
     unique = {identity(e) for e in live}

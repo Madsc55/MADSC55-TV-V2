@@ -135,6 +135,21 @@ class MainActionsGateTests(unittest.TestCase):
         self.assertIn("PARTS_BUILD_UNAPPROVED_TRIGGER",
                       audit_one(PARTS_BUILD, untrusted))
 
+    def test_trusted_base_hold_blocks_protected_pr_data(self):
+        from main_actions_security_gate import setup_protected_diff
+        state={"owner_scope_20261222":{"setup_only":True,"release_requires_new_owner_order":True},
+               "owner_nine_step_plan_20261223":{"physical_channel_writes_enabled":False}}
+        for path in ("MADSC55_TV_IBO_CALISANLAR_TEST.m3u8","YEDEKLER_PLAYLISTESI.m3u8","v2/playlists/parts/manifest.json","v2/archives/file.enc"):
+            self.assertTrue(setup_protected_diff(state,[path]))
+        self.assertFalse(setup_protected_diff(state,["v2/package6_setup_security.py","v2/tasks/state.json"]))
+
+    def test_parts_builder_setup_hold_cannot_be_removed(self):
+        from main_actions_security_gate import ROOT, PARTS_BUILD
+        source=(ROOT/".github/workflows"/PARTS_BUILD).read_text()
+        self.assertEqual(audit_one(PARTS_BUILD,source),[])
+        for marker in ('false && github.ref','false && startsWith'):
+            self.assertTrue(audit_one(PARTS_BUILD,source.replace(marker,marker.replace("false && ","",1),1)))
+
     def test_owner_aliases_are_allowed_on_command_branch(self):
         from main_actions_security_gate import ROOT, PARTS_BUILD, audit_one
         source = (ROOT / ".github/workflows" / PARTS_BUILD).read_text(encoding="utf-8")

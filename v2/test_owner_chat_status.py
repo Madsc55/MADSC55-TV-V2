@@ -31,7 +31,7 @@ class OwnerChatStatusTests(unittest.TestCase):
         self.playlist = self.header + b"".join(chunks)
         self.playlist_path.write_bytes(self.playlist)
         (self.parts / "manifest.json").write_text(json.dumps({
-            "header_hex": self.header.hex(), "total_records": 2, "entries": entries
+            "version": 1, "source_sha256": checksum(self.playlist), "header_hex": self.header.hex(), "total_records": 2, "entries": entries
         }), encoding="utf-8")
         self.ledger = self.root / "v2/tasks/state.json"
         self.ledger.parent.mkdir(parents=True)

@@ -19,11 +19,13 @@ def main():
     if not args.run:
         parser.print_help()
         return 0
+    from v2.setup_scope_guard import require_setup_release
+    require_setup_release("media")
     if not PLAYLIST.is_file():
         print("ERROR: Protected playlist not found", file=sys.stderr)
         return 2
     before = sha256(PLAYLIST)
-    scripts = ["v2/turkish_tv_health.py", "v2/assets_health.py", "v2/logo_attribution.py", "v2/epg_integrity.py", "v2/master_summary.py"]
+    scripts = ["v2/turkish_tv_health.py", "v2/assets_health.py", "v2/logo_attribution.py", "v2/master_summary.py"]
     code = 0
     for script in scripts:
         print(f"RUN: {script}", flush=True)

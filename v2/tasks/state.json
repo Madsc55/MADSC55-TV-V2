@@ -17656,7 +17656,7 @@
       {
         "number": 4,
         "title": "Arşiv, karar hafızası, şifreli kasa ve mevcut Google Drive yedeğinin kurtarma zinciri; tamamlanmış yedeği tekrar alma.",
-        "status": "implemented_awaiting_exact_merge_evidence",
+        "status": "complete",
         "technical_evidence": {
           "existing_drive_backup_repeated": false,
           "drive_pinned_pair_restore": "preflight both receipts, read authenticated retained revisions, atomic isolated pair promotion",
@@ -17664,12 +17664,37 @@
           "authorized_vault": "exact authenticated ciphertext, duplicate JSON rejection and private readback",
           "actual_external_restore": "owner-deferred; offline fixtures only",
           "playlist_modified": false
+        },
+        "verified_completion": {
+          "pr": 1541,
+          "merge": "dc4b53e186d02509873df220fded0b906ca68a4a",
+          "pr_checks": {
+            "Offline CI": 51287463578,
+            "V2 Main Production Security Gate": 51287463550,
+            "Package A source setup receipts": 51287463512
+          },
+          "main_checks": {
+            "Offline CI": 51288559882,
+            "V2 Main Production Security Gate": 51288559438,
+            "Package A source setup receipts": 51288559398
+          },
+          "local_offline_tests": 1030,
+          "actual_external_restore": false,
+          "playlist_modified": false
         }
       },
       {
         "number": 5,
         "title": "Bütün güvenlik, kesinti ve 22 parça bütünlüğü testleri; eski giriş yollarının koruması.",
-        "status": "pending"
+        "status": "implemented_awaiting_exact_merge_evidence",
+        "technical_evidence": {
+          "legacy_media_and_discovery_cli": "shared fail-closed OWNER ledger; self-test and metadata-only validations retained",
+          "physical_parts_workflow": "both jobs false during setup, regression rejects reactivation",
+          "playlist_integrity": "strict manifest schema and duplicate keys, contiguous numbered parts, canonical full URL inventory and receipt validation",
+          "recovery": "bounded no-FIFO readback, archives and playlist unchanged",
+          "channel_tests_enabled": false,
+          "publication_authorized": false
+        }
       },
       {
         "number": 6,

@@ -100,6 +100,8 @@ def main():
     self_test()
     if args.self_test:
         return
+    from v2.setup_scope_guard import require_setup_release
+    require_setup_release("media")
     raw=PLAYLIST.read_bytes()
     rows=inventory(raw)
     if args.merge_dir:

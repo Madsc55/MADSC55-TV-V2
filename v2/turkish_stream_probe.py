@@ -39,6 +39,8 @@ def probe(item):
                 "error_type": type(exc).__name__}
 
 def main():
+    from v2.setup_scope_guard import require_setup_release
+    require_setup_release("media")
     report = json.loads(SOURCE.read_text(encoding="utf-8"))
     candidates = report["candidates"][:MAX_PROBES]
     with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:

@@ -49,6 +49,20 @@ class UniversalOwnerTests(unittest.TestCase):
             self.run_plan([dict(action="ibo_startup_order")],base_sha256="0"*64)
         with self.assertRaises(ValueError):
             self.run_plan([dict(action="ibo_startup_order")],owner_override=False)
+    def test_previous_source_hash_does_not_override_current_revision_binding(self):
+        import copy
+        q=dict(version=2,owner_override=True,base_sha256=checksum(self.raw),
+               commands=[dict(action="archive_visibility",categories=["Ana Arşiv"],visible=False)])
+        manifest=copy.deepcopy(self.manifest)
+        manifest["source_sha256"]="a"*64
+        self.assertFalse(dry_run(self.raw,manifest,self.parts,q)["playlist_written"])
+        manifest["entries"][0]["sha256"]="0"*64
+        with self.assertRaisesRegex(ValueError,"Part digest mismatch"):
+            dry_run(self.raw,manifest,self.parts,q)
+        manifest["source_sha256"]="invalid"
+        with self.assertRaisesRegex(ValueError,"Base playlist mismatch"):
+            dry_run(self.raw,manifest,self.parts,q)
+
     def test_no_write(self):
         self.run_plan([dict(action="archive_visibility",categories=["Ana Arşiv"],visible=False)])
         self.assertEqual((ROOT/"MADSC55_TV_IBO_CALISANLAR_TEST.m3u8").read_bytes(),self.raw)

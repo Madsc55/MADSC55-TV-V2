@@ -586,10 +586,16 @@ if __name__=="__main__":
         queue = json.loads((ROOT / "v2/owner_command_queue.json").read_text())
         print(json.dumps(dry_run((ROOT / PLAY).read_bytes(), manifest, parts, queue), ensure_ascii=False))
     elif sys.argv[1:] == ["--queue"]:
+        from v2.setup_scope_guard import require_setup_release
+        require_setup_release("physical")
         apply_queue()
     elif len(sys.argv)==3 and sys.argv[1]=="--audit":
+        from v2.setup_scope_guard import require_setup_release
+        require_setup_release("physical")
         apply_queue(sys.argv[2])
     elif not sys.argv[1:]:
+        from v2.setup_scope_guard import require_setup_release
+        require_setup_release("physical")
         main()
     else:
         raise SystemExit("Use --dry-run for version-2 OWNER plans, --queue for version-1 commands, or no arguments for legacy restore.")

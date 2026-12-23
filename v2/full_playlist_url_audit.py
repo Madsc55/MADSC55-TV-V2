@@ -193,6 +193,8 @@ def consolidate(text, reports):
 
 
 def main():
+    from v2.setup_scope_guard import require_setup_release
+    require_setup_release("media")
     ap = argparse.ArgumentParser()
     ap.add_argument("--shard", type=int)
     ap.add_argument("--output", type=Path, required=True)

@@ -240,6 +240,8 @@ def read_small_json(path):
 
 
 def main():
+    from v2.setup_scope_guard import require_setup_release
+    require_setup_release("media")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sample", type=Path, required=True)
     parser.add_argument("--local-asr-model", type=Path)

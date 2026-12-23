@@ -142,6 +142,8 @@ def audit_one(item):
     }
 
 def main():
+    from v2.setup_scope_guard import require_setup_release
+    require_setup_release("media")
     parser = argparse.ArgumentParser()
     parser.add_argument("--retry-manifest", type=Path, required=True)
     parser.add_argument("--playlist", type=Path, default=PLAYLIST)

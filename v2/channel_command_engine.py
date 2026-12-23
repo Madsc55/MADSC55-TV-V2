@@ -1236,6 +1236,9 @@ def run_cli():
     mode.add_argument("--apply", action="store_true", help="write a reviewable local PR diff")
     mode.add_argument("--prepare", action="store_true", help="validate and emit a canonical revision-bound command without writing")
     args = parser.parse_args()
+    if args.apply and PLAYLIST.resolve().is_relative_to(ROOT):
+        from v2.setup_scope_guard import require_setup_release
+        require_setup_release("physical")
     request = json.loads(args.request.read_text(encoding="utf-8"))
     old = PLAYLIST.read_bytes()
     if args.prepare:

@@ -187,7 +187,7 @@ class StaticProductionCallPaths(unittest.TestCase):
         self.ordered("package8_workflow", "preflight", "require_owner_context", "sealed_runtime_inputs", "configured_rights")
         self.ordered("paket_c_global_dispatch", "run", "require_context", "sealed_runtime_inputs", "authenticated_blocks", "candidate_pool")
         self.ordered("package3_common_engine", "prepare_owner_publication", "require_owner", "guarded_inventory_candidates", "publish")
-        self.ordered("package6_setup_security", "guarded_inventory_candidates", "parse_inventory", "guarded_candidates")
+        self.ordered("package6_setup_security", "guarded_inventory_candidates", "parse_exclusion_inventory", "guarded_candidates")
         self.ordered("package6_setup_security", "guarded_candidates", "authenticated_blocks", "normalized_url", "verified")
         self.ordered("discover", "main", "require_owner_context", "authenticated_blocks", "parse_exclusion_inventory", "read_catalogue", "candidate_pool")
         self.ordered("owner_turkic_live", "main", "require_owner_context", "authenticated_blocks", "run")
@@ -208,3 +208,51 @@ class StaticProductionCallPaths(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SetupHoldRegression(unittest.TestCase):
+    def test_registered_legacy_media_cli_first_guard(self):
+        names=("stream_probe","full_playlist_av_decode","full_playlist_url_audit",
+               "turkish_stream_probe","turkish_stream_decode","turkish_tv_health",
+               "turkish_stream_review","turkish_media_sample_capture","audit_yedekler_av",
+               "all_source_playback","turkish_sample_review",
+               "ibo_495_yedekler_av_audit",
+               "turkish_stream_catalog","spoken_language_sample_review","paket_c_global_dispatch","stage2_unified_runner")
+        for name in names:
+            tree=ast.parse((ROOT/"v2"/(name+".py")).read_text())
+            node=functions(tree)["run" if name in {"spoken_language_sample_review","paket_c_global_dispatch"} else "main"]
+            first=next(n for n in node.body if not isinstance(n,(ast.Import,ast.ImportFrom)))
+            self.assertIsInstance(first,ast.Expr,name)
+            self.assertEqual(first.value.func.id,"require_setup_release",name)
+
+    def test_retired_unpinned_legacy_decoder_never_spawns(self):
+        from unittest.mock import patch
+        from v2 import verify_legacy_7650_queue as legacy
+        with patch("subprocess.run",side_effect=AssertionError("decoder forbidden")):
+            with self.assertRaises(ValueError):
+                legacy.probe("https://example.invalid/a",1)
+            with self.assertRaises(SystemExit):
+                legacy.main()
+
+    def test_self_test_modes_preserved_before_live_hold(self):
+        for name in ("yedekler_quality_review","yedekler_reason_audit","yedekler_targeted_recheck","yedekler_deep_review","yedekler_av_20261124"):
+            node=functions(ast.parse((ROOT/"v2"/(name+".py")).read_text()))["main"]
+            guard=calls(node,"require_setup_release")
+            self.assertEqual(len(guard),1,name)
+            self.assertGreater(guard[0].lineno,min(n.lineno for n in ast.walk(node) if isinstance(n,ast.Return)),name)
+
+    def test_current_ledger_rejects_all_real_operations_before_network(self):
+        import importlib
+        from unittest.mock import patch
+        from v2.setup_scope_guard import require_setup_release
+        for op in ("media","discovery","physical"):
+            with self.assertRaisesRegex(ValueError,"hold"):
+                require_setup_release(op)
+        with patch("socket.getaddrinfo",side_effect=AssertionError("network forbidden")),patch("socket.socket.connect",side_effect=AssertionError("network forbidden")):
+            for name in ("stream_probe","turkish_stream_catalog","full_playlist_url_audit","audit_yedekler_av"):
+                with self.subTest(name=name),self.assertRaisesRegex(ValueError,"hold"):
+                    importlib.import_module("v2."+name).main()
+        with patch("sys.argv",["engine","--request","does-not-exist.json","--apply"]):
+            from v2.channel_command_engine import run_cli
+            with self.assertRaisesRegex(ValueError,"hold"):
+                run_cli()

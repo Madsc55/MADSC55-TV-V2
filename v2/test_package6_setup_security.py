@@ -106,9 +106,33 @@ class PackageSixTests(unittest.TestCase):
                 verified_parts(directory)
             part = directory / "0000.m3u"
             part.write_bytes(b"x" * (MAX_BYTES + 1))
-            manifest.write_text(json.dumps({"entries": [{"file": part.name}]}))
+            manifest.write_text(json.dumps({"version":1,"header_hex":"234558544d33550a","source_sha256":"a"*64,"total_records":1,"entries": [{"file": part.name,"records":1,"group":"Fixture","sha256":"b"*64}]}))
             with self.assertRaisesRegex(ValueError, "oversized playlist input"):
                 verified_parts(directory)
+
+    def test_strict_manifest_duplicate_and_order_rejection(self):
+        from v2.playlist_parts_manager import verified_parts
+        with tempfile.TemporaryDirectory() as tmp:
+            directory=Path(tmp)
+            (directory/"manifest.json").write_text('{"version":1,"version":1}')
+            with self.assertRaisesRegex(ValueError,"Duplicate"):
+                verified_parts(directory)
+            manifest=json.loads((ROOT/"v2/playlists/parts/manifest.json").read_text())
+            manifest["entries"][0],manifest["entries"][1]=manifest["entries"][1],manifest["entries"][0]
+            (directory/"manifest.json").write_text(json.dumps(manifest))
+            with self.assertRaisesRegex(ValueError,"ordering"):
+                verified_parts(directory)
+
+    def test_fifo_archive_refused_without_blocking(self):
+        import os
+        from v2.secure_archive import _read_regular_bounded
+        if not hasattr(os,"mkfifo"):
+            self.skipTest("POSIX fixture only")
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"fifo"
+            os.mkfifo(path)
+            with self.assertRaises(ValueError):
+                _read_regular_bounded(path,1024)
 
     def test_protected_snapshot_integrity(self):
         result = playlist_integrity(ROOT)
