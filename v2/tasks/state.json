@@ -19209,8 +19209,21 @@
     "foreign_tail_excluded": 41,
     "new_discovery": false,
     "physical_write": false,
-    "status": "AUTHORIZED_ONE_SHOT_MANUAL_DIAGNOSTIC_PENDING_REAL_RUN",
+    "status": "REAL_SINGLE_DAY_HEALTH_OBSERVATION_VERIFIED",
     "owner_scope": "Current Turkish active, YEDEKLER and quarantine only; no new discovery; verified physical proposals only after independent evidence; existing scheduled and broad legacy operations remain held.",
-    "report": "v2/reports/step7-existing-review-20261223.json"
+    "report": "v2/reports/step7-existing-review-20261223.json",
+    "health_receipt": "v2/reports/stream-health-history/2026-12-23-step7-manual.json",
+    "health_run": 51313473258,
+    "health_artifact": 17655155776,
+    "health_receipt_sha256": "e73c2bb751aa788887fede535b830f77e0be411aa8954ab38f82d096ea889f3c",
+    "health_record_counts": {"OK": 615, "UNCERTAIN": 866, "DEAD_ONE_DAY": 108},
+    "unique_url_counts": {"OK": 415, "UNCERTAIN": 728, "DEAD_ONE_DAY": 83},
+    "first_day_quarantine_recovery_candidates": 15,
+    "first_day_nonquarantine_failures": 20,
+    "permanent_confirmed_failures": 0,
+    "eligible_for_signed_streaks": false,
+    "technical_health_run_passed": true,
+    "production_accepted": false,
+    "remaining": "Three independent daily observations for permanent outage or recovery, current verified quality/identity and eligible publisher logos; no physical move or new discovery."
   }
 }
