@@ -1,3 +1,18 @@
+## 23 Aralık 2026 — Adım 6 teknik kurulum kabulü
+
+MAIN `6acf7f7967b2dc700def34f3426b3b53a6c267c6` · [Offline CI](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51297355935) · [V2 Main Production Security Gate](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51297356002) · [Package A source setup receipts](https://github.com/Madsc55/MADSC55-TV-V2/actions/runs/51297355979)
+
+18058 kayıt · 22 parça · SHA-256 `016c779c8ccb47831d3765f0abfae6b2bc4589c7533af626b95259b277aad54b`
+
+SETUP-ITEM-EVIDENCE-20261223: 4fc0b434a47ceaabc735b76812def6ca2c6910d48aba3020b8bee256c12e9d3e | offline=59 | external_pending=27 | live_locked=27
+
+- #1538–#1543 gerçek PR ve MAIN üç zorunlu kontrol kanıtları state.json içinde head/merge ve run kimlikleriyle kayıtlı; eski #1542 Paket B çalışması 51293511407 kanal testi başlamadan iptal, #1543 MAIN run 51297355942 eski audit işi SKIPPED, offline köprü PASS.
+- Kurulum başı ile karşılaştırma: ana playlist + 22 parça + manifest 24/24 Git blob aynı; bağımsız YEDEKLER ve arşiv kapsamı 13/13 Git blob aynı.
+- 59 aktif kurulum maddesinin her biri için 94 ayrı hedefli çevrimdışı test PASS, madde bazında test adları state.json içinde. 32 yalnız teknik kurulum maddesi kod/test bakımından kapalı, 27 harici kabul bekliyor; bunlar canlı kaynak/kimlik/logo, harici şifreli geri yükleme, OWNER gerçek işlem ve İBO cihaz kabulüdür; üretim kabulü değildir.
+- 37 saatlik otomasyon iptal, 49 AWS S3 iptal, 55 eski sistem mutabakatı kapsam dışı; EPG/XMLTV ve yabancı kanal işlemleri iptal/yasak.
+- 63–89 (27 canlı kabul kalemi) ve resmi Adım 7–9 ayrı OWNER emrine kadar KİLİTLİ. Yeni kanal araması, mevcut canlı yayın testi veya fiziksel işlem yapılmadı.
+- Adım 6 yeni PR ve MAIN aynı commit'te üç zorunlu kontrol PASS olduğunda teknik kurulum kapanır; hiçbir cihaz/harici canlı kabul veya Issue #905 kapanışı varsayılmaz.
+
 ## 23 Aralık 2026 — Adım 4 doğrulandı; Adım 5 güvenlik ve bütünlük
 
 - Adım 4: #1541 MAIN dc4b53e186d02509873df220fded0b906ca68a4a; PR 51287463578 / 51287463550 / 51287463512; MAIN 51288559882 / 51288559438 / 51288559398 PASS. Gerçek harici restore ertelendi; yeni yedek alınmadı.

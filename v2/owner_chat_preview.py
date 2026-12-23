@@ -283,6 +283,11 @@ def owner_status(root):
                      or official.get("live_steps_locked")!=[7,8,9]
                      or any(row["status"]!="locked_until_separate_owner_release" for row in steps[6:])):
             raise ValueError("Official plan violates setup-first hold")
+        if "official_setup_review_20261223" in state:
+            from v2.setup_checkpoint import official_setup_evidence
+            evidence["official_setup_review"]=official_setup_evidence(
+                state,(root/"DEVAM_NOTU.md").read_text(encoding="utf-8"),
+                (root/"v2/tasks/REMAINING_EXECUTION_ORDER.md").read_text(encoding="utf-8"))
         evidence["official_plan"]={"task_ledger":"owner_nine_step_plan_20261223",
             "steps":[{"number":row["number"],"status":row["status"]} for row in steps],
             "setup_steps":official["setup_steps"],"live_steps_locked":official.get("live_steps_locked"),

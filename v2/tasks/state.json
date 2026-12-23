@@ -17,13 +17,13 @@
   },
   "setup_main_checkpoint": {
     "date": "2026-12-23",
-    "main": "49f41baa86c59b448406293c6b034519fe79a113",
+    "main": "6acf7f7967b2dc700def34f3426b3b53a6c267c6",
     "successful_push_runs": {
-      "Offline CI": 51196320911,
-      "V2 Main Production Security Gate": 51196320873,
-      "Package A source setup receipts": 51196320879
+      "Offline CI": 51297355935,
+      "V2 Main Production Security Gate": 51297356002,
+      "Package A source setup receipts": 51297355979
     },
-    "reviewed_through": "49f41baa86c59b448406293c6b034519fe79a113",
+    "reviewed_through": "6acf7f7967b2dc700def34f3426b3b53a6c267c6",
     "merged_prs": {
       "1531": {
         "head": "ee09dbba2d2fc62f640a2473c10620ccbb771caf",
@@ -366,6 +366,51 @@
           "V2 Main Production Security Gate": 51195373159,
           "Package A source setup receipts": 51195373034
         }
+      },
+      "1539": {
+        "head": "6159aee293a96aa6214dab93b8beae7ea5be0fff",
+        "merge": "8f81a0d45f2d626d0fba9b6f4cdba2acfb1d9481",
+        "successful_pr_runs": {
+          "Offline CI": 51207567550,
+          "V2 Main Production Security Gate": 51207567504,
+          "Package A source setup receipts": 51207567556
+        }
+      },
+      "1540": {
+        "head": "5059f554624fb74d581163a8e5b7b118c311e6fd",
+        "merge": "be53268af540aa6e9c716e2c37544349efc94e53",
+        "successful_pr_runs": {
+          "Offline CI": 51284360921,
+          "V2 Main Production Security Gate": 51284360954,
+          "Package A source setup receipts": 51284360929
+        }
+      },
+      "1541": {
+        "head": "e4e39489e342ae90744907b391e1143337e21908",
+        "merge": "dc4b53e186d02509873df220fded0b906ca68a4a",
+        "successful_pr_runs": {
+          "Offline CI": 51287463578,
+          "V2 Main Production Security Gate": 51287463550,
+          "Package A source setup receipts": 51287463512
+        }
+      },
+      "1542": {
+        "head": "f4ab80eca00a87bed724e574d94d6ed78f9c2008",
+        "merge": "49bda4045386a1956fdd8e1162d21c8b4dfefb8c",
+        "successful_pr_runs": {
+          "Offline CI": 51292469588,
+          "V2 Main Production Security Gate": 51292469897,
+          "Package A source setup receipts": 51292469646
+        }
+      },
+      "1543": {
+        "head": "3bdaee582ce5303fa5cb87996a7844fee2cee174",
+        "merge": "6acf7f7967b2dc700def34f3426b3b53a6c267c6",
+        "successful_pr_runs": {
+          "Offline CI": 51296298158,
+          "V2 Main Production Security Gate": 51296298213,
+          "Package A source setup receipts": 51296298206
+        }
       }
     },
     "closed_without_merge": 1497,
@@ -377,8 +422,8 @@
     "canonical_git_blob": "b56449abf49b8da2f7521f2138a63ea1e7425e27",
     "manifest_git_blob": "d851431208a2d64a544efdf11fa50e033a07c03f",
     "protected_blob_comparison": {
-      "base": "38f927722097a93a6f6de964c8ef44ed9065ba2f",
-      "head": "49f41baa86c59b448406293c6b034519fe79a113",
+      "base": "66c27dd122d070e8b90c6ed28de3bb48de32cd3c",
+      "head": "6acf7f7967b2dc700def34f3426b3b53a6c267c6",
       "unchanged": 24
     },
     "owner_1428": "production_readback_pending",
@@ -566,6 +611,31 @@
         "Offline CI": 51196320911,
         "V2 Main Production Security Gate": 51196320873,
         "Package A source setup receipts": 51196320879
+      },
+      "8f81a0d45f2d626d0fba9b6f4cdba2acfb1d9481": {
+        "Offline CI": 51208434439,
+        "V2 Main Production Security Gate": 51208434512,
+        "Package A source setup receipts": 51208434469
+      },
+      "be53268af540aa6e9c716e2c37544349efc94e53": {
+        "Offline CI": 51285388158,
+        "V2 Main Production Security Gate": 51285388117,
+        "Package A source setup receipts": 51285388135
+      },
+      "dc4b53e186d02509873df220fded0b906ca68a4a": {
+        "Offline CI": 51288559882,
+        "V2 Main Production Security Gate": 51288559438,
+        "Package A source setup receipts": 51288559398
+      },
+      "49bda4045386a1956fdd8e1162d21c8b4dfefb8c": {
+        "Offline CI": 51293511525,
+        "V2 Main Production Security Gate": 51293511448,
+        "Package A source setup receipts": 51293511457
+      },
+      "6acf7f7967b2dc700def34f3426b3b53a6c267c6": {
+        "Offline CI": 51297355935,
+        "V2 Main Production Security Gate": 51297356002,
+        "Package A source setup receipts": 51297355979
       }
     },
     "drive_input_evidence": {
@@ -656,6 +726,10 @@
       "public_playlist_written": false,
       "live_channel_test_performed": false,
       "production_accepted": false
+    },
+    "step5_additional_protected_blobs": {
+      "unchanged": 13,
+      "backup_archive_unchanged": true
     }
   },
   "package8_catalogue_observation_20261222": {
@@ -991,7 +1065,7 @@
         "id": 1,
         "package": 1,
         "title": "Ortak URL normalizasyonu",
-        "status": "pending",
+        "status": "completed",
         "evidence_scope": "Offline URL normalization and exclusion regressions; complete legacy paths and external archive inputs open",
         "implementation_pr": 1170,
         "code_ci_review": {
@@ -1026,10 +1100,9 @@
         },
         "final_reconciliation": {
           "category": "review",
-          "technical_accepted": false,
+          "technical_accepted": true,
           "offline_package_evidence": 1223,
-          "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+          "scope": "Specific offline repository contract reviewed and tested; no live operation or production acceptance inferred"
         },
         "independent_offline_acceptance": {
           "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
@@ -1064,13 +1137,21 @@
           "static_contract_tests": "pass",
           "scope": "Verified offline test and source review; not exhaustive dynamic production acceptance",
           "status": "offline_evidence_verified"
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_package1_url_protection.PackageOneURLProtection.test_equivalent_urls"
+          ],
+          "external_acceptance_pending": false
         }
       },
       {
         "id": 2,
         "package": 1,
         "title": "Ana liste URL tekrar engeli",
-        "status": "pending",
+        "status": "completed",
         "evidence_scope": "Offline URL normalization and exclusion regressions; complete legacy paths and external archive inputs open",
         "implementation_pr": 1170,
         "code_ci_review": {
@@ -1105,10 +1186,9 @@
         },
         "final_reconciliation": {
           "category": "review",
-          "technical_accepted": false,
+          "technical_accepted": true,
           "offline_package_evidence": 1223,
-          "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+          "scope": "Specific offline repository contract reviewed and tested; no live operation or production acceptance inferred"
         },
         "independent_offline_acceptance": {
           "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
@@ -1160,13 +1240,22 @@
           },
           "scope": "Online legacy main inventory fails closed when an exclusion record is incomplete.",
           "production_accepted": false
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_independent_setup_acceptance.IndependentSetupAcceptance.test_pool_and_last_mile_exclusion_matrix",
+            "v2.test_package1_url_protection.PackageOneURLProtection.test_exclusion_inventory_rejects_partially_parsed_snapshot"
+          ],
+          "external_acceptance_pending": false
         }
       },
       {
         "id": 3,
         "package": 1,
         "title": "YEDEKLER URL tekrar engeli",
-        "status": "pending",
+        "status": "completed",
         "evidence_scope": "Offline URL normalization and exclusion regressions; complete legacy paths and external archive inputs open",
         "implementation_pr": 1170,
         "code_ci_review": {
@@ -1201,10 +1290,9 @@
         },
         "final_reconciliation": {
           "category": "review",
-          "technical_accepted": false,
+          "technical_accepted": true,
           "offline_package_evidence": 1223,
-          "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+          "scope": "Specific offline repository contract reviewed and tested; no live operation or production acceptance inferred"
         },
         "independent_offline_acceptance": {
           "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
@@ -1256,13 +1344,21 @@
           },
           "scope": "Online legacy YEDEKLER inventory fails closed when an exclusion record is incomplete.",
           "production_accepted": false
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_package1_url_protection.PackageOneURLProtection.test_backup_pool_exclusion_preserves_distinct_alternatives"
+          ],
+          "external_acceptance_pending": false
         }
       },
       {
         "id": 4,
         "package": 1,
         "title": "DELETED_BROKEN_ARCHIVE tüm URL engeli",
-        "status": "pending",
+        "status": "completed",
         "evidence_scope": "Offline URL normalization and exclusion regressions; complete legacy paths and external archive inputs open",
         "implementation_pr": 1170,
         "code_ci_review": {
@@ -1297,10 +1393,9 @@
         },
         "final_reconciliation": {
           "category": "review",
-          "technical_accepted": false,
+          "technical_accepted": true,
           "offline_package_evidence": 1223,
-          "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+          "scope": "Specific offline repository contract reviewed and tested; no live operation or production acceptance inferred"
         },
         "independent_offline_acceptance": {
           "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
@@ -1346,13 +1441,21 @@
           },
           "scope": "Authenticated complete current archive/decision inputs on registered legacy routes; no production writes or exhaustive live acceptance",
           "production_accepted": false
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_package1_url_protection.PackageOneURLProtection.test_both_archives_are_authenticated_and_all_reasons_block_rediscovery"
+          ],
+          "external_acceptance_pending": false
         }
       },
       {
         "id": 5,
         "package": 1,
         "title": "DEDUP_ARCHIVE tüm URL engeli",
-        "status": "pending",
+        "status": "completed",
         "evidence_scope": "Offline URL normalization and exclusion regressions; complete legacy paths and external archive inputs open",
         "implementation_pr": 1170,
         "code_ci_review": {
@@ -1387,10 +1490,9 @@
         },
         "final_reconciliation": {
           "category": "review",
-          "technical_accepted": false,
+          "technical_accepted": true,
           "offline_package_evidence": 1223,
-          "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+          "scope": "Specific offline repository contract reviewed and tested; no live operation or production acceptance inferred"
         },
         "independent_offline_acceptance": {
           "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
@@ -1436,13 +1538,21 @@
           },
           "scope": "Authenticated complete current archive/decision inputs on registered legacy routes; no production writes or exhaustive live acceptance",
           "production_accepted": false
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_package1_url_protection.PackageOneURLProtection.test_both_archives_are_authenticated_and_all_reasons_block_rediscovery"
+          ],
+          "external_acceptance_pending": false
         }
       },
       {
         "id": 6,
         "package": 1,
         "title": "Aday havuzunda tekil URL",
-        "status": "pending",
+        "status": "completed",
         "evidence_scope": "Offline URL normalization and exclusion regressions; complete legacy paths and external archive inputs open",
         "implementation_pr": 1170,
         "code_ci_review": {
@@ -1477,10 +1587,9 @@
         },
         "final_reconciliation": {
           "category": "review",
-          "technical_accepted": false,
+          "technical_accepted": true,
           "offline_package_evidence": 1223,
-          "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+          "scope": "Specific offline repository contract reviewed and tested; no live operation or production acceptance inferred"
         },
         "independent_offline_acceptance": {
           "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
@@ -1515,13 +1624,21 @@
           "static_contract_tests": "pass",
           "scope": "Verified offline test and source review; not exhaustive dynamic production acceptance",
           "status": "offline_evidence_verified"
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_package1_url_protection.PackageOneURLProtection.test_normalized_queue_and_distinct_alternatives"
+          ],
+          "external_acceptance_pending": false
         }
       },
       {
         "id": 7,
         "package": 1,
         "title": "Yalnız gerçekten farklı yayın adresi alternatifleri",
-        "status": "pending",
+        "status": "completed",
         "evidence_scope": "Offline URL normalization and exclusion regressions; complete legacy paths and external archive inputs open",
         "implementation_pr": 1170,
         "code_ci_review": {
@@ -1556,10 +1673,9 @@
         },
         "final_reconciliation": {
           "category": "review",
-          "technical_accepted": false,
+          "technical_accepted": true,
           "offline_package_evidence": 1223,
-          "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+          "scope": "Specific offline repository contract reviewed and tested; no live operation or production acceptance inferred"
         },
         "independent_offline_acceptance": {
           "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
@@ -1594,13 +1710,22 @@
           "static_contract_tests": "pass",
           "scope": "Verified offline test and source review; not exhaustive dynamic production acceptance",
           "status": "offline_evidence_verified"
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_package1_url_protection.PackageOneURLProtection.test_distinct_stream_selectors",
+            "v2.test_package1_url_protection.PackageOneURLProtection.test_normalized_queue_and_distinct_alternatives"
+          ],
+          "external_acceptance_pending": false
         }
       },
       {
         "id": 8,
         "package": 1,
         "title": "Yabancı kanal keşfini tüm motorlarda kapat",
-        "status": "pending",
+        "status": "completed",
         "evidence_scope": "Offline URL normalization and exclusion regressions; complete legacy paths and external archive inputs open",
         "implementation_pr": 1170,
         "code_ci_review": {
@@ -1635,10 +1760,9 @@
         },
         "final_reconciliation": {
           "category": "review",
-          "technical_accepted": false,
+          "technical_accepted": true,
           "offline_package_evidence": 1223,
-          "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+          "scope": "Specific offline repository contract reviewed and tested; no live operation or production acceptance inferred"
         },
         "independent_offline_acceptance": {
           "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
@@ -1673,13 +1797,21 @@
           "static_contract_tests": "pass",
           "scope": "Verified offline test and source review; not exhaustive dynamic production acceptance",
           "status": "offline_evidence_verified"
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_package1_url_protection.PackageOneURLProtection.test_explicit_foreign_row_cannot_inherit_target_feed_scope"
+          ],
+          "external_acceptance_pending": false
         }
       },
       {
         "id": 9,
         "package": 1,
         "title": "Radyo ve yalnız ses elemesi",
-        "status": "pending",
+        "status": "completed",
         "evidence_scope": "Offline URL normalization and exclusion regressions; complete legacy paths and external archive inputs open",
         "implementation_pr": 1170,
         "code_ci_review": {
@@ -1714,10 +1846,9 @@
         },
         "final_reconciliation": {
           "category": "review",
-          "technical_accepted": false,
+          "technical_accepted": true,
           "offline_package_evidence": 1223,
-          "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+          "scope": "Specific offline repository contract reviewed and tested; no live operation or production acceptance inferred"
         },
         "independent_offline_acceptance": {
           "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
@@ -1752,13 +1883,21 @@
           "static_contract_tests": "pass",
           "scope": "Verified offline test and source review; not exhaustive dynamic production acceptance",
           "status": "offline_evidence_verified"
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_package1_url_protection.PackageOneURLProtection.test_final_admission_requires_scope_clear_and_unique_address"
+          ],
+          "external_acceptance_pending": false
         }
       },
       {
         "id": 10,
         "package": 1,
         "title": "DRM/şifreli ret, bilinmeyen şifre kesin kabul değil",
-        "status": "pending",
+        "status": "completed",
         "evidence_scope": "Offline URL normalization and exclusion regressions; complete legacy paths and external archive inputs open",
         "implementation_pr": 1170,
         "code_ci_review": {
@@ -1793,10 +1932,9 @@
         },
         "final_reconciliation": {
           "category": "review",
-          "technical_accepted": false,
+          "technical_accepted": true,
           "offline_package_evidence": 1223,
-          "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+          "scope": "Specific offline repository contract reviewed and tested; no live operation or production acceptance inferred"
         },
         "independent_offline_acceptance": {
           "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
@@ -1831,13 +1969,21 @@
           "static_contract_tests": "pass",
           "scope": "Verified offline test and source review; not exhaustive dynamic production acceptance",
           "status": "offline_evidence_verified"
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_package1_url_protection.PackageOneURLProtection.test_legacy_av_probe_is_not_called_for_encrypted_or_partial_manifest"
+          ],
+          "external_acceptance_pending": false
         }
       },
       {
         "id": 11,
         "package": 1,
         "title": "TR/KKTC/Türkî/diaspora ortak kimlik filtresi",
-        "status": "pending",
+        "status": "completed",
         "evidence_scope": "Offline URL normalization and exclusion regressions; complete legacy paths and external archive inputs open",
         "implementation_pr": 1170,
         "code_ci_review": {
@@ -1872,10 +2018,9 @@
         },
         "final_reconciliation": {
           "category": "review",
-          "technical_accepted": false,
+          "technical_accepted": true,
           "offline_package_evidence": 1223,
-          "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+          "scope": "Specific offline repository contract reviewed and tested; no live operation or production acceptance inferred"
         },
         "independent_offline_acceptance": {
           "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
@@ -1910,13 +2055,22 @@
           "static_contract_tests": "pass",
           "scope": "Verified offline test and source review; not exhaustive dynamic production acceptance",
           "status": "offline_evidence_verified"
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_package1_url_protection.PackageOneURLProtection.test_final_admission_requires_scope_clear_and_unique_address",
+            "v2.test_package2_provider_routing.ProviderRoutingTests.test_existing_catalogue_cy_tur_scope_regression"
+          ],
+          "external_acceptance_pending": false
         }
       },
       {
         "id": 12,
         "package": 1,
         "title": "Tüm keşif ve yazma yollarında zorunlu kontrol; arşiv yoksa fail closed",
-        "status": "pending",
+        "status": "completed",
         "evidence_scope": "Offline URL normalization and exclusion regressions; complete legacy paths and external archive inputs open",
         "implementation_pr": 1170,
         "code_ci_review": {
@@ -1951,10 +2105,9 @@
         },
         "final_reconciliation": {
           "category": "review",
-          "technical_accepted": false,
+          "technical_accepted": true,
           "offline_package_evidence": 1223,
-          "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+          "scope": "Specific offline repository contract reviewed and tested; no live operation or production acceptance inferred"
         },
         "independent_offline_acceptance": {
           "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
@@ -2021,6 +2174,15 @@
           },
           "scope": "Authenticated complete current archive/decision inputs on registered legacy routes; no production writes or exhaustive live acceptance",
           "production_accepted": false
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_legacy_entrypoint_regression.CallableProductionHoldIntegration.test_registered_production_routes_and_common_filter_contracts",
+            "v2.test_package1_url_protection.PackageOneURLProtection.test_legacy_online_routes_reject_partial_exclusion_before_network"
+          ],
+          "external_acceptance_pending": false
         }
       },
       {
@@ -2076,7 +2238,17 @@
           "technical_accepted": false,
           "offline_package_evidence": 1223,
           "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable"
+          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable",
+          "offline_contract_verified": true
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_package2_provider_routing.ProviderRoutingTests.test_reviewed_gist_and_snippet_token_boundary",
+            "v2.test_source_setup_contracts.SourceSetupContractsTests.test_fixed_github_gist"
+          ],
+          "external_acceptance_pending": true
         }
       },
       {
@@ -2132,7 +2304,16 @@
           "technical_accepted": false,
           "offline_package_evidence": 1223,
           "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable"
+          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable",
+          "offline_contract_verified": true
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_package2_provider_routing.ProviderRoutingTests.test_reviewed_gist_and_snippet_token_boundary"
+          ],
+          "external_acceptance_pending": true
         }
       },
       {
@@ -2188,7 +2369,17 @@
           "technical_accepted": false,
           "offline_package_evidence": 1223,
           "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable"
+          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable",
+          "offline_contract_verified": true
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_package2_provider_routing.ProviderRoutingTests.test_codeberg_cooldown_expires_and_transport_failure_is_incomplete",
+            "v2.test_source_setup_contracts.SourceSetupContractsTests.test_codeberg_retry_after_stops_second_request_on_same_server"
+          ],
+          "external_acceptance_pending": true
         }
       },
       {
@@ -2244,12 +2435,22 @@
           "technical_accepted": false,
           "offline_package_evidence": 1223,
           "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable"
+          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable",
+          "offline_contract_verified": true
         },
         "provider_endpoint_review_20261223": {
           "pr": 1535,
           "merge": "0b267ee23f00831a14077dcee34e491862e24f34",
           "scope": "Forgejo public version metadata, official KKTC directory; SearXNG rate limited; no full API acceptance"
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_package2_provider_routing.ProviderRoutingTests.test_fixed_catalogue_and_forge_identity_adapters",
+            "v2.test_package2_provider_routing.ProviderRoutingTests.test_reviewed_guest_forgejo_and_shared_alias_cooldown"
+          ],
+          "external_acceptance_pending": true
         }
       },
       {
@@ -2305,7 +2506,18 @@
           "technical_accepted": false,
           "offline_package_evidence": 1223,
           "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable"
+          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable",
+          "offline_contract_verified": true
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_package2_provider_routing.ProviderRoutingTests.test_bitbucket_reviewed_repository_identity",
+            "v2.test_package2_provider_routing.ProviderRoutingTests.test_direct_provider_contracts",
+            "v2.test_source_setup_contracts.SourceSetupContractsTests.test_pages_and_sourcehut_report_safe_network_and_response_causes"
+          ],
+          "external_acceptance_pending": true
         }
       },
       {
@@ -2361,7 +2573,18 @@
           "technical_accepted": false,
           "offline_package_evidence": 1223,
           "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable"
+          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable",
+          "offline_contract_verified": true
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_package2_provider_routing.ProviderRoutingTests.test_additional_repository_identity_routes",
+            "v2.test_source_live_recheck.SourceLiveRecheckTests.test_item18_huggingface_and_launchpad_require_exact_metadata",
+            "v2.test_source_live_recheck.SourceLiveRecheckTests.test_pagure_remains_retired_without_io"
+          ],
+          "external_acceptance_pending": true
         }
       },
       {
@@ -2417,7 +2640,17 @@
           "technical_accepted": false,
           "offline_package_evidence": 1223,
           "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable"
+          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable",
+          "offline_contract_verified": true
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_package2_provider_routing.ProviderRoutingTests.test_gitee_authenticated_pagination_keeps_target_query",
+            "v2.test_package2_provider_routing.ProviderRoutingTests.test_public_archive_metadata_common_route"
+          ],
+          "external_acceptance_pending": true
         }
       },
       {
@@ -2473,7 +2706,16 @@
           "technical_accepted": false,
           "offline_package_evidence": 1223,
           "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable"
+          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable",
+          "offline_contract_verified": true
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_source_setup_contracts.SourceSetupContractsTests.test_item20_checks_deployments_not_service_brand_or_root"
+          ],
+          "external_acceptance_pending": true
         }
       },
       {
@@ -2529,7 +2771,16 @@
           "technical_accepted": false,
           "offline_package_evidence": 1223,
           "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable"
+          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable",
+          "offline_contract_verified": true
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_source_paste_setup.SourcePasteSetupTests.test_exact_documents_only_never_api_or_paste_content"
+          ],
+          "external_acceptance_pending": true
         }
       },
       {
@@ -2585,7 +2836,16 @@
           "technical_accepted": false,
           "offline_package_evidence": 1223,
           "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable"
+          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable",
+          "offline_contract_verified": true
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_source_setup_contracts.SourceSetupContractsTests.test_item22_requires_pinned_file_bytes_and_isolates_failed_mirrors"
+          ],
+          "external_acceptance_pending": true
         }
       },
       {
@@ -2641,7 +2901,8 @@
           "technical_accepted": false,
           "offline_package_evidence": 1223,
           "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable"
+          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable",
+          "offline_contract_verified": true
         },
         "owner_scope_20261222_google_retirement": {
           "google_custom_search": "RETIRED",
@@ -2657,6 +2918,15 @@
           "pr": 1535,
           "merge": "0b267ee23f00831a14077dcee34e491862e24f34",
           "scope": "Forgejo public version metadata, official KKTC directory; SearXNG rate limited; no full API acceptance"
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_package2_provider_routing.ProviderRoutingTests.test_retired_google_pagination_never_reads",
+            "v2.test_source_setup_special.SpecialSetupTests.test_api_contracts"
+          ],
+          "external_acceptance_pending": true
         }
       },
       {
@@ -2712,7 +2982,17 @@
           "technical_accepted": false,
           "offline_package_evidence": 1223,
           "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable"
+          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable",
+          "offline_contract_verified": true
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_package2_provider_routing.ProviderRoutingTests.test_youtube_key_not_in_url",
+            "v2.test_source_setup_special.SpecialSetupTests.test_api_contracts"
+          ],
+          "external_acceptance_pending": true
         }
       },
       {
@@ -2768,12 +3048,22 @@
           "technical_accepted": false,
           "offline_package_evidence": 1223,
           "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable"
+          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable",
+          "offline_contract_verified": true
         },
         "provider_endpoint_review_20261223": {
           "pr": 1535,
           "merge": "0b267ee23f00831a14077dcee34e491862e24f34",
           "scope": "Forgejo public version metadata, official KKTC directory; SearXNG rate limited; no full API acceptance"
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_package3_common_engine.CommonEngineTests.test_independent_source_review",
+            "v2.test_source_setup_special.SpecialSetupTests.test_publisher_and_directory"
+          ],
+          "external_acceptance_pending": true
         }
       },
       {
@@ -2829,7 +3119,17 @@
           "technical_accepted": false,
           "offline_package_evidence": 1223,
           "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable"
+          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable",
+          "offline_contract_verified": true
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_package2_provider_routing.ProviderRoutingTests.test_reviewed_catalogue_pipeline",
+            "v2.test_source_setup_special.SpecialSetupTests.test_publisher_and_directory"
+          ],
+          "external_acceptance_pending": true
         }
       },
       {
@@ -2885,14 +3185,24 @@
           "technical_accepted": false,
           "offline_package_evidence": 1223,
           "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable"
+          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable",
+          "offline_contract_verified": true
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_package2_connectors.PackageTwoConnectors.test_all_static_catalogues_have_approved_connectors",
+            "v2.test_package2_provider_routing.ProviderRoutingTests.test_collection_and_github_identity_routes"
+          ],
+          "external_acceptance_pending": true
         }
       },
       {
         "id": 28,
         "package": 3,
         "title": "Tek komut ortak keşif",
-        "status": "pending",
+        "status": "completed",
         "evidence_scope": "Common catalogue engine and encrypted checkpoint; all routes and publisher/distribution acceptance open",
         "implementation_pr": 1172,
         "code_ci_review": {
@@ -2927,10 +3237,9 @@
         },
         "final_reconciliation": {
           "category": "review",
-          "technical_accepted": false,
+          "technical_accepted": true,
           "offline_package_evidence": 1223,
-          "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+          "scope": "Specific offline repository contract reviewed and tested; no live operation or production acceptance inferred"
         },
         "independent_offline_acceptance": {
           "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
@@ -2976,6 +3285,14 @@
           },
           "scope": "Authenticated complete current archive/decision inputs on registered legacy routes; no production writes or exhaustive live acceptance",
           "production_accepted": false
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_package3_common_engine.CommonEngineTests.test_all_fixed_catalogue_adapters_share_filtered_pool"
+          ],
+          "external_acceptance_pending": false
         }
       },
       {
@@ -3020,7 +3337,16 @@
           "technical_accepted": false,
           "offline_package_evidence": 1223,
           "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable"
+          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable",
+          "offline_contract_verified": true
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_package3_common_engine.CommonEngineTests.test_independent_evidence_authenticated"
+          ],
+          "external_acceptance_pending": true
         }
       },
       {
@@ -3065,14 +3391,24 @@
           "technical_accepted": false,
           "offline_package_evidence": 1223,
           "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable"
+          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable",
+          "offline_contract_verified": true
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_package3_common_engine.CommonEngineTests.test_independent_source_review",
+            "v2.test_package3_common_engine.CommonEngineTests.test_source_observation_includes_exact_content_and_fetch_time"
+          ],
+          "external_acceptance_pending": true
         }
       },
       {
         "id": 31,
         "package": 3,
         "title": "403/404/429/503/DNS/timeout yönetimi",
-        "status": "pending",
+        "status": "completed",
         "evidence_scope": "Common catalogue engine and encrypted checkpoint; all routes and publisher/distribution acceptance open",
         "implementation_pr": 1172,
         "code_ci_review": {
@@ -3107,10 +3443,9 @@
         },
         "final_reconciliation": {
           "category": "review",
-          "technical_accepted": false,
+          "technical_accepted": true,
           "offline_package_evidence": 1223,
-          "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+          "scope": "Specific offline repository contract reviewed and tested; no live operation or production acceptance inferred"
         },
         "independent_offline_acceptance": {
           "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
@@ -3145,13 +3480,23 @@
           "static_contract_tests": "pass",
           "scope": "Verified offline test and source review; not exhaustive dynamic production acceptance",
           "status": "offline_evidence_verified"
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_package2_provider_routing.ProviderRoutingTests.test_safe_transport_rejections_and_maintenance_cooldown",
+            "v2.test_package3_common_engine.CommonEngineTests.test_dns_policy_failure_does_not_stop_unrelated_source",
+            "v2.test_package3_common_engine.CommonEngineTests.test_failure_classes"
+          ],
+          "external_acceptance_pending": false
         }
       },
       {
         "id": 32,
         "package": 3,
         "title": "Kaynak kaybı ve eksik tarama koruması",
-        "status": "pending",
+        "status": "completed",
         "evidence_scope": "Common catalogue engine and encrypted checkpoint; all routes and publisher/distribution acceptance open",
         "implementation_pr": 1172,
         "code_ci_review": {
@@ -3186,10 +3531,9 @@
         },
         "final_reconciliation": {
           "category": "review",
-          "technical_accepted": false,
+          "technical_accepted": true,
           "offline_package_evidence": 1223,
-          "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+          "scope": "Specific offline repository contract reviewed and tested; no live operation or production acceptance inferred"
         },
         "independent_offline_acceptance": {
           "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
@@ -3241,13 +3585,21 @@
           },
           "scope": "Source-loss comparison includes newly configured failed sources and unknown or empty current coverage; legacy metadata status remains recognized.",
           "production_accepted": false
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_package3_common_engine.CommonEngineTests.test_decision_and_source_loss"
+          ],
+          "external_acceptance_pending": false
         }
       },
       {
         "id": 33,
         "package": 3,
         "title": "Sınırlı retry/resume",
-        "status": "pending",
+        "status": "completed",
         "evidence_scope": "Common catalogue engine and encrypted checkpoint; all routes and publisher/distribution acceptance open",
         "implementation_pr": 1172,
         "code_ci_review": {
@@ -3282,10 +3634,9 @@
         },
         "final_reconciliation": {
           "category": "review",
-          "technical_accepted": false,
+          "technical_accepted": true,
           "offline_package_evidence": 1223,
-          "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+          "scope": "Specific offline repository contract reviewed and tested; no live operation or production acceptance inferred"
         },
         "independent_offline_acceptance": {
           "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
@@ -3337,13 +3688,21 @@
           },
           "scope": "Existing checkpoint retry regression verifies that healthy sources are reused and degraded sources remain retry candidates. Live retry acceptance remains separate.",
           "production_accepted": false
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_package3_common_engine.CommonEngineTests.test_bounded_retry_and_resume_without_candidate_leak"
+          ],
+          "external_acceptance_pending": false
         }
       },
       {
         "id": 34,
         "package": 3,
         "title": "Tek aday snapshot",
-        "status": "pending",
+        "status": "completed",
         "evidence_scope": "Common catalogue engine and encrypted checkpoint; all routes and publisher/distribution acceptance open",
         "implementation_pr": 1172,
         "code_ci_review": {
@@ -3378,10 +3737,9 @@
         },
         "final_reconciliation": {
           "category": "review",
-          "technical_accepted": false,
+          "technical_accepted": true,
           "offline_package_evidence": 1223,
-          "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+          "scope": "Specific offline repository contract reviewed and tested; no live operation or production acceptance inferred"
         },
         "independent_offline_acceptance": {
           "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
@@ -3416,13 +3774,21 @@
           "static_contract_tests": "pass",
           "scope": "Verified offline test and source review; not exhaustive dynamic production acceptance",
           "status": "offline_evidence_verified"
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_package3_common_engine.CommonEngineTests.test_resume_and_normalized_pool"
+          ],
+          "external_acceptance_pending": false
         }
       },
       {
         "id": 35,
         "package": 3,
         "title": "Kalıcı karar hafızası entegrasyonu",
-        "status": "pending",
+        "status": "completed",
         "evidence_scope": "Common catalogue engine and encrypted checkpoint; all routes and publisher/distribution acceptance open",
         "implementation_pr": 1172,
         "code_ci_review": {
@@ -3457,10 +3823,9 @@
         },
         "final_reconciliation": {
           "category": "review",
-          "technical_accepted": false,
+          "technical_accepted": true,
           "offline_package_evidence": 1223,
-          "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+          "scope": "Specific offline repository contract reviewed and tested; no live operation or production acceptance inferred"
         },
         "independent_offline_acceptance": {
           "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
@@ -3506,13 +3871,22 @@
           },
           "scope": "Authenticated complete current archive/decision inputs on registered legacy routes; no production writes or exhaustive live acceptance",
           "production_accepted": false
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_decision_memory_migrator.DecisionMemoryMigrationTests.test_historical_scale_without_real_private_history",
+            "v2.test_package3_common_engine.CommonEngineTests.test_duplicate_decision_ledger_fails_closed"
+          ],
+          "external_acceptance_pending": false
         }
       },
       {
         "id": 36,
         "package": 3,
         "title": "Yetkili otomatik ekleme ve fiziksel yayın zinciri hazırlığı",
-        "status": "pending",
+        "status": "completed",
         "evidence_scope": "Common catalogue engine and encrypted checkpoint; all routes and publisher/distribution acceptance open",
         "implementation_pr": 1172,
         "code_ci_review": {
@@ -3547,10 +3921,9 @@
         },
         "final_reconciliation": {
           "category": "review",
-          "technical_accepted": false,
+          "technical_accepted": true,
           "offline_package_evidence": 1223,
-          "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+          "scope": "Specific offline repository contract reviewed and tested; no live operation or production acceptance inferred"
         },
         "independent_offline_acceptance": {
           "base": "22958941e7293f0730b1ca94a92a3ef0e6040457",
@@ -3600,6 +3973,15 @@
           },
           "scope": "Signed isolated OWNER URL repair and encrypted personal candidate staging; production write and live acceptance not verified",
           "production_accepted": false
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_package3_common_engine.CommonEngineTests.test_owner_proposal_hold_before_publication",
+            "v2.test_package_a_transaction.PackageATransactionTests.test_physical_admission_and_archive_exclusion"
+          ],
+          "external_acceptance_pending": false
         }
       },
       {
@@ -3678,7 +4060,8 @@
           "technical_accepted": false,
           "offline_package_evidence": 1224,
           "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable"
+          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable",
+          "offline_contract_verified": true
         },
         "owner_acceptance_20261222": {
           "scope": "OFFLINE_FIXTURE_AND_HISTORICAL_PREVIEW_ONLY",
@@ -3716,13 +4099,21 @@
           },
           "scope": "Signed isolated OWNER URL repair and encrypted personal candidate staging; production write and live acceptance not verified",
           "production_accepted": false
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_owner_batch_commands.OwnerBatchTests.test_chat_event_to_isolated_apply_and_gate_replay"
+          ],
+          "external_acceptance_pending": true
         }
       },
       {
         "id": 39,
         "package": 4,
         "title": "Ad/URL/logo/sıra komut entegrasyonu",
-        "status": "pending",
+        "status": "completed",
         "evidence_scope": "OWNER command and verified logo preparation; live command and logo discovery acceptance open",
         "implementation_pr": 1173,
         "code_ci_review": {
@@ -3761,10 +4152,9 @@
         "kabul_kaniti": null,
         "final_reconciliation": {
           "category": "review",
-          "technical_accepted": false,
+          "technical_accepted": true,
           "offline_package_evidence": 1224,
-          "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+          "scope": "Specific offline repository contract reviewed and tested; no live operation or production acceptance inferred"
         },
         "independent_offline_acceptance": {
           "base": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
@@ -3836,13 +4226,22 @@
           },
           "scope": "Signed isolated OWNER URL repair and encrypted personal candidate staging; production write and live acceptance not verified",
           "production_accepted": false
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_owner_batch_commands.TurkishOwnerBridgeTests.test_turkish_copy_logo_rename_reorder_all_replay_in_one_fixture",
+            "v2.test_package4_owner_metadata.ExistingRepairScopeTests.test_exact_existing_turkish_repair_scope_and_holds"
+          ],
+          "external_acceptance_pending": false
         }
       },
       {
         "id": 40,
         "package": 4,
         "title": "Kategori oluşturma/sıralama/gizleme",
-        "status": "pending",
+        "status": "completed",
         "evidence_scope": "OWNER command and verified logo preparation; live command and logo discovery acceptance open",
         "implementation_pr": 1173,
         "code_ci_review": {
@@ -3871,10 +4270,9 @@
         "kabul_kaniti": null,
         "final_reconciliation": {
           "category": "review",
-          "technical_accepted": false,
+          "technical_accepted": true,
           "offline_package_evidence": 1224,
-          "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+          "scope": "Specific offline repository contract reviewed and tested; no live operation or production acceptance inferred"
         },
         "independent_offline_acceptance": {
           "base": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
@@ -3928,13 +4326,23 @@
           "ibo_device_verified": false,
           "offline_contract_completed": true,
           "production_accepted": false
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_package4_owner_metadata.PackageFourTests.test_category_removal_is_lossless_hide",
+            "v2.test_package_a_transaction.PackageATransactionTests.test_explicit_turkish_category_order",
+            "v2.test_package_a_transaction.PackageATransactionTests.test_owner_metadata_add_category_and_restore"
+          ],
+          "external_acceptance_pending": false
         }
       },
       {
         "id": 41,
         "package": 4,
         "title": "Kategori kaldırma ve kayıpsız restore altyapısı",
-        "status": "pending",
+        "status": "completed",
         "evidence_scope": "OWNER command and verified logo preparation; live command and logo discovery acceptance open",
         "implementation_pr": 1173,
         "code_ci_review": {
@@ -3963,10 +4371,9 @@
         "kabul_kaniti": null,
         "final_reconciliation": {
           "category": "review",
-          "technical_accepted": false,
+          "technical_accepted": true,
           "offline_package_evidence": 1224,
-          "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+          "scope": "Specific offline repository contract reviewed and tested; no live operation or production acceptance inferred"
         },
         "independent_offline_acceptance": {
           "base": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
@@ -4020,13 +4427,21 @@
           "ibo_device_verified": false,
           "offline_contract_completed": true,
           "production_accepted": false
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_final_independent_acceptance.FinalIndependentAcceptance.test_category_roundtrip_and_unrelated_mutation_rejection"
+          ],
+          "external_acceptance_pending": false
         }
       },
       {
         "id": 42,
         "package": 4,
         "title": "Sıra/aralık komut doğrulaması",
-        "status": "pending",
+        "status": "completed",
         "evidence_scope": "OWNER command and verified logo preparation; live command and logo discovery acceptance open",
         "implementation_pr": 1173,
         "code_ci_review": {
@@ -4065,10 +4480,9 @@
         "kabul_kaniti": null,
         "final_reconciliation": {
           "category": "review",
-          "technical_accepted": false,
+          "technical_accepted": true,
           "offline_package_evidence": 1224,
-          "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+          "scope": "Specific offline repository contract reviewed and tested; no live operation or production acceptance inferred"
         },
         "independent_offline_acceptance": {
           "base": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
@@ -4122,13 +4536,22 @@
           "ibo_device_verified": false,
           "offline_contract_completed": true,
           "production_accepted": false
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_package4_owner_metadata.PackageFourTests.test_exact_selector_revision_and_bounds",
+            "v2.test_package4_owner_metadata.PackageFourTests.test_owner_range_limits_before_transform"
+          ],
+          "external_acceptance_pending": false
         }
       },
       {
         "id": 43,
         "package": 4,
         "title": "Sohbet OWNER komut zinciri",
-        "status": "pending",
+        "status": "completed",
         "evidence_scope": "OWNER command and verified logo preparation; live command and logo discovery acceptance open",
         "implementation_pr": 1173,
         "code_ci_review": {
@@ -4157,10 +4580,9 @@
         "kabul_kaniti": null,
         "final_reconciliation": {
           "category": "review",
-          "technical_accepted": false,
+          "technical_accepted": true,
           "offline_package_evidence": 1224,
-          "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+          "scope": "Specific offline repository contract reviewed and tested; no live operation or production acceptance inferred"
         },
         "independent_offline_acceptance": {
           "base": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
@@ -4232,6 +4654,15 @@
           },
           "scope": "Signed isolated OWNER URL repair and encrypted personal candidate staging; production write and live acceptance not verified",
           "production_accepted": false
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_owner_batch_commands.OwnerBatchTests.test_authenticated_batch_routes_one_isolated_proposal",
+            "v2.test_owner_batch_commands.TurkishOwnerBridgeTests.test_authenticated_text_event_routes_exact_single_existing_proposal"
+          ],
+          "external_acceptance_pending": false
         }
       },
       {
@@ -4280,20 +4711,30 @@
           "technical_accepted": false,
           "offline_package_evidence": 1224,
           "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable"
+          "pending": "Reviewed source, publisher, OWNER or API evidence as applicable",
+          "offline_contract_verified": true
         },
         "metadata_cleanup_evidence_20261222": {
           "reviewed_main": "ee6b12f71f8700fe798826aaaf79fea6a6729bf1",
           "receipt": "v2/reports/metadata-cleanup-readback-20261222.json",
           "scope": "backup_logos",
           "production_accepted": false
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_package4_owner_metadata.PackageFourTests.test_original_logo_required_before_fetch",
+            "v2.test_package4_owner_metadata.PackageFourTests.test_publisher_logo_bytes_and_foreign_no_fetch"
+          ],
+          "external_acceptance_pending": true
         }
       },
       {
         "id": 45,
         "package": 4,
         "title": "Yeni kanal ad standardı",
-        "status": "pending",
+        "status": "completed",
         "evidence_scope": "OWNER command and verified logo preparation; live command and logo discovery acceptance open",
         "implementation_pr": 1173,
         "code_ci_review": {
@@ -4332,10 +4773,9 @@
         "kabul_kaniti": null,
         "final_reconciliation": {
           "category": "review",
-          "technical_accepted": false,
+          "technical_accepted": true,
           "offline_package_evidence": 1224,
-          "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+          "scope": "Specific offline repository contract reviewed and tested; no live operation or production acceptance inferred"
         },
         "independent_offline_acceptance": {
           "base": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
@@ -4370,6 +4810,15 @@
           "static_contract_tests": "pass",
           "scope": "Verified offline test and source review; not exhaustive dynamic production acceptance",
           "status": "offline_evidence_verified"
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_final_independent_acceptance.FinalIndependentAcceptance.test_name_normalization",
+            "v2.test_package4_owner_metadata.PackageFourTests.test_new_name"
+          ],
+          "external_acceptance_pending": false
         }
       },
       {
@@ -4414,7 +4863,8 @@
           "technical_accepted": false,
           "offline_package_evidence": 1224,
           "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Authenticated real V2 archive / decision inputs"
+          "pending": "Authenticated real V2 archive / decision inputs",
+          "offline_contract_verified": true
         },
         "latest_external_review": {
           "status": "Gerçek arşiv/karar hafızası kanıtı bekliyor",
@@ -4438,6 +4888,15 @@
           "historical_rows": 7819,
           "offline_ci": 51026109551,
           "production_accepted": false
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_package5_archive_ibo.PackageFiveTests.test_drive_pair_preflight_and_interruption_no_partial_output",
+            "v2.test_package5_archive_ibo.PackageFiveTests.test_independent_archives_no_clobber"
+          ],
+          "external_acceptance_pending": true
         }
       },
       {
@@ -4482,7 +4941,8 @@
           "technical_accepted": false,
           "offline_package_evidence": 1224,
           "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Authenticated real V2 archive / decision inputs"
+          "pending": "Authenticated real V2 archive / decision inputs",
+          "offline_contract_verified": true
         },
         "latest_external_review": {
           "status": "Gerçek arşiv/karar hafızası kanıtı bekliyor",
@@ -4506,6 +4966,15 @@
           "historical_rows": 7819,
           "offline_ci": 51026109551,
           "production_accepted": false
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_package5_archive_ibo.PackageFiveTests.test_drive_pair_preflight_and_interruption_no_partial_output",
+            "v2.test_package5_archive_ibo.PackageFiveTests.test_independent_archives_no_clobber"
+          ],
+          "external_acceptance_pending": true
         }
       },
       {
@@ -4544,7 +5013,8 @@
           "technical_accepted": false,
           "offline_package_evidence": 1224,
           "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Authenticated real V2 archive / decision inputs"
+          "pending": "Authenticated real V2 archive / decision inputs",
+          "offline_contract_verified": true
         },
         "latest_external_review": {
           "status": "Gerçek arşiv/karar hafızası kanıtı bekliyor",
@@ -4568,6 +5038,15 @@
           "historical_rows": 7819,
           "offline_ci": 51026109551,
           "production_accepted": false
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_authorized_vault_external_restore_acceptance.ExternalVaultAcceptanceTests.test_duplicate_authenticated_json_is_rejected",
+            "v2.test_authorized_vault_external_restore_acceptance.ExternalVaultAcceptanceTests.test_success_keeps_urls_identifiers_and_secrets_private"
+          ],
+          "external_acceptance_pending": true
         }
       },
       {
@@ -4660,7 +5139,8 @@
           "technical_accepted": false,
           "offline_package_evidence": 1224,
           "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Authenticated real V2 archive / decision inputs"
+          "pending": "Authenticated real V2 archive / decision inputs",
+          "offline_contract_verified": true
         },
         "latest_external_review": {
           "status": "Gerçek arşiv/karar hafızası kanıtı bekliyor",
@@ -4684,6 +5164,15 @@
             "new_decryption_performed": false,
             "current_ledger_verified": false
           }
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_decision_memory_migrator.DecisionMemoryMigrationTests.test_historical_scale_without_real_private_history",
+            "v2.test_package5_archive_ibo.PackageFiveTests.test_historical_hash_reconciliation"
+          ],
+          "external_acceptance_pending": true
         }
       },
       {
@@ -4728,7 +5217,8 @@
           "technical_accepted": false,
           "offline_package_evidence": 1224,
           "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Authenticated real V2 archive / decision inputs"
+          "pending": "Authenticated real V2 archive / decision inputs",
+          "offline_contract_verified": true
         },
         "latest_external_review": {
           "status": "Gerçek arşiv/karar hafızası kanıtı bekliyor",
@@ -4765,6 +5255,15 @@
           "historical_rows": 7819,
           "offline_ci": 51026109551,
           "production_accepted": false
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_package5_archive_ibo.PackageFiveTests.test_drive_pair_preflight_and_interruption_no_partial_output",
+            "v2.test_package5_archive_ibo.PackageFiveTests.test_pair_restore_rejects_bad_copy_before_output"
+          ],
+          "external_acceptance_pending": true
         }
       },
       {
@@ -4814,7 +5313,8 @@
           "technical_accepted": false,
           "offline_package_evidence": 1224,
           "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "IBO device observations and imported revision"
+          "pending": "IBO device observations and imported revision",
+          "offline_contract_verified": true
         },
         "latest_external_review": {
           "status": "Canlı Cihaz Gözlemi Bekliyor",
@@ -4826,6 +5326,15 @@
           "code": "v2/package_d_ibo_acceptance.py",
           "test": "v2/test_package_d_ibo_acceptance.py",
           "production_accepted": false
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_owner_chat_status.OwnerChatStatusTests.test_status_uses_actual_files_not_historical_totals",
+            "v2.test_package6_ibo_remaining.PackageSixTests.test_693_ambiguous_metadata"
+          ],
+          "external_acceptance_pending": true
         }
       },
       {
@@ -4885,7 +5394,8 @@
           "technical_accepted": false,
           "offline_package_evidence": 1224,
           "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "IBO device observations and imported revision"
+          "pending": "IBO device observations and imported revision",
+          "offline_contract_verified": true
         },
         "latest_external_review": {
           "status": "Canlı Cihaz Gözlemi Bekliyor",
@@ -4903,6 +5413,14 @@
           "receipt": "v2/reports/metadata-cleanup-readback-20261222.json",
           "scope": "active_ibo",
           "production_accepted": false
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_package5_archive_ibo.PackageFiveTests.test_75_synthetic_favorite_groups_stable_unique_plan"
+          ],
+          "external_acceptance_pending": true
         }
       },
       {
@@ -4952,7 +5470,8 @@
           "technical_accepted": false,
           "offline_package_evidence": 1224,
           "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "IBO device observations and imported revision"
+          "pending": "IBO device observations and imported revision",
+          "offline_contract_verified": true
         },
         "latest_external_review": {
           "status": "Canlı Cihaz Gözlemi Bekliyor",
@@ -4964,6 +5483,16 @@
           "code": "v2/package_d_ibo_acceptance.py",
           "test": "v2/test_package_d_ibo_acceptance.py",
           "production_accepted": false
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_ibo_package_acceptance.PackageTests.test_both_targets",
+            "v2.test_package5_archive_ibo.PackageFiveTests.test_2500_package_exact_readback",
+            "v2.test_package6_ibo_remaining.PackageSixTests.test_three_package_handoff"
+          ],
+          "external_acceptance_pending": true
         }
       },
       {
@@ -5020,7 +5549,7 @@
         "id": 56,
         "package": 6,
         "title": "Ortak filtre/arşiv regresyonu",
-        "status": "pending",
+        "status": "completed",
         "evidence_scope": "Offline setup security gate, recovery verification and ledger evidence review; exact-head CI and merge readback pending",
         "code_ci_review": {
           "classification": "code_ci_completed",
@@ -5054,10 +5583,9 @@
         },
         "final_reconciliation": {
           "category": "review",
-          "technical_accepted": false,
+          "technical_accepted": true,
           "offline_package_evidence": 1223,
-          "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+          "scope": "Specific offline repository contract reviewed and tested; no live operation or production acceptance inferred"
         },
         "independent_offline_acceptance": {
           "base": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
@@ -5103,13 +5631,22 @@
           },
           "scope": "Authenticated complete current archive/decision inputs on registered legacy routes; no production writes or exhaustive live acceptance",
           "production_accepted": false
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_independent_setup_acceptance.IndependentSetupAcceptance.test_pool_and_last_mile_exclusion_matrix",
+            "v2.test_legacy_entrypoint_regression.CallableProductionHoldIntegration.test_registered_production_routes_and_common_filter_contracts"
+          ],
+          "external_acceptance_pending": false
         }
       },
       {
         "id": 57,
         "package": 6,
         "title": "HLS/DASH/FFmpeg ağ izolasyonu altyapısı",
-        "status": "pending",
+        "status": "completed",
         "evidence_scope": "Offline setup security gate, recovery verification and ledger evidence review; exact-head CI and merge readback pending",
         "code_ci_review": {
           "classification": "code_ci_completed",
@@ -5147,10 +5684,9 @@
         "kabul_kaniti": null,
         "final_reconciliation": {
           "category": "review",
-          "technical_accepted": false,
+          "technical_accepted": true,
           "offline_package_evidence": 1224,
-          "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+          "scope": "Specific offline repository contract reviewed and tested; no live operation or production acceptance inferred"
         },
         "independent_offline_acceptance": {
           "base": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
@@ -5185,13 +5721,23 @@
           "static_contract_tests": "pass",
           "scope": "Verified offline test and source review; not exhaustive dynamic production acceptance",
           "status": "offline_evidence_verified"
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_block4_media_guard.MediaGuardTests.test_decoder_pipe_only",
+            "v2.test_block4_media_guard.MediaGuardTests.test_prevalidate_all_children",
+            "v2.test_package6_setup_security.PackageSixTests.test_dash_decoder_uses_pipe_only_fixture"
+          ],
+          "external_acceptance_pending": false
         }
       },
       {
         "id": 58,
         "package": 6,
         "title": "Yetkisiz yazma/hatalı aday/mükerrer işlem engeli",
-        "status": "pending",
+        "status": "completed",
         "evidence_scope": "Offline setup security gate, recovery verification and ledger evidence review; exact-head CI and merge readback pending",
         "code_ci_review": {
           "classification": "code_ci_completed",
@@ -5225,10 +5771,9 @@
         },
         "final_reconciliation": {
           "category": "review",
-          "technical_accepted": false,
+          "technical_accepted": true,
           "offline_package_evidence": 1223,
-          "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+          "scope": "Specific offline repository contract reviewed and tested; no live operation or production acceptance inferred"
         },
         "independent_offline_acceptance": {
           "base": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
@@ -5274,13 +5819,23 @@
           },
           "scope": "Authenticated complete current archive/decision inputs on registered legacy routes; no production writes or exhaustive live acceptance",
           "production_accepted": false
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_main_actions_security_gate.MainActionsGateTests.test_trusted_base_hold_blocks_protected_pr_data",
+            "v2.test_owner_batch_commands.OwnerBatchTests.test_idempotent_replay_and_duplicate_url_rejection",
+            "v2.test_package6_setup_security.PackageSixTests.test_candidate_archive_and_duplicate_guard"
+          ],
+          "external_acceptance_pending": false
         }
       },
       {
         "id": 59,
         "package": 6,
         "title": "Rollback ve güvenli toparlanma",
-        "status": "pending",
+        "status": "completed",
         "evidence_scope": "Offline setup security gate, recovery verification and ledger evidence review; exact-head CI and merge readback pending",
         "code_ci_review": {
           "classification": "code_ci_completed",
@@ -5318,10 +5873,9 @@
         "kabul_kaniti": null,
         "final_reconciliation": {
           "category": "review",
-          "technical_accepted": false,
+          "technical_accepted": true,
           "offline_package_evidence": 1224,
-          "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+          "scope": "Specific offline repository contract reviewed and tested; no live operation or production acceptance inferred"
         },
         "independent_offline_acceptance": {
           "base": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
@@ -5377,13 +5931,22 @@
             "Package A source setup receipts": 51196320879
           },
           "scope": "Scheduled live test hold and atomic isolated transaction rollback; no physical write"
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_package7_final_recovery.Package7FinalRecovery.test_interrupted_restore_retry_and_no_clobber",
+            "v2.test_package_a_transaction.PackageATransactionTests.test_archive_write_interruption_rolls_back_whole_private_bundle"
+          ],
+          "external_acceptance_pending": false
         }
       },
       {
         "id": 60,
         "package": 6,
         "title": "Yeni zincirde tek playlist/parts bütünlüğü",
-        "status": "pending",
+        "status": "completed",
         "evidence_scope": "Offline setup security gate, recovery verification and ledger evidence review; exact-head CI and merge readback pending",
         "code_ci_review": {
           "classification": "code_ci_completed",
@@ -5421,10 +5984,9 @@
         "kabul_kaniti": null,
         "final_reconciliation": {
           "category": "review",
-          "technical_accepted": false,
+          "technical_accepted": true,
           "offline_package_evidence": 1224,
-          "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Independent per-item code and acceptance review; do not assume live-only"
+          "scope": "Specific offline repository contract reviewed and tested; no live operation or production acceptance inferred"
         },
         "independent_offline_acceptance": {
           "base": "74dc6c896e0158479abd1232f5d45bd9d4c8c644",
@@ -5465,13 +6027,23 @@
           "receipt": "v2/reports/metadata-cleanup-readback-20261222.json",
           "scope": "protected_inventory",
           "production_accepted": false
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_package6_setup_security.PackageSixTests.test_protected_snapshot_integrity",
+            "v2.test_package6_setup_security.PackageSixTests.test_strict_manifest_duplicate_and_order_rejection",
+            "v2.test_package7_final_recovery.Package7FinalRecovery.test_current_main_inventory"
+          ],
+          "external_acceptance_pending": false
         }
       },
       {
         "id": 61,
         "package": 6,
         "title": "Toplu PR, iki kapı ve merge sonrası dosya doğrulama",
-        "status": "pending",
+        "status": "completed",
         "evidence_scope": "Offline setup security gate, recovery verification and ledger evidence review; exact-head CI and merge readback pending",
         "code_ci_review": {
           "classification": "code_ci_completed",
@@ -5499,10 +6071,9 @@
         "kabul_kaniti": null,
         "final_reconciliation": {
           "category": "review",
-          "technical_accepted": false,
+          "technical_accepted": true,
           "offline_package_evidence": 1224,
-          "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Independent file readback and item acceptance; prior exact-head and main CI verified"
+          "scope": "Specific offline repository contract reviewed and tested; no live operation or production acceptance inferred"
         },
         "latest_verified_ci": {
           "baseline_main": "4358a3bce92a9ffbd0d80935ac62c6084f36a498",
@@ -5572,13 +6143,22 @@
             "Package A source setup receipts": 51196320879
           },
           "scope": "Scheduled live test hold and atomic isolated transaction rollback; no physical write"
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_package6_setup_security.PackageSixTests.test_exact_required_jobs_reject_stale_or_skipped_results",
+            "v2.test_package6_setup_security.PackageSixTests.test_main_readback_requires_current_push_jobs_and_all_three_ledgers"
+          ],
+          "external_acceptance_pending": false
         }
       },
       {
         "id": 62,
         "package": 6,
         "title": "Üç görev defterinde gerçek kanıtla kurulum kapanışı",
-        "status": "pending",
+        "status": "completed",
         "evidence_scope": "Offline setup security gate, recovery verification and ledger evidence review; exact-head CI and merge readback pending",
         "code_ci_review": {
           "classification": "code_ci_completed",
@@ -5617,10 +6197,9 @@
         },
         "final_reconciliation": {
           "category": "review",
-          "technical_accepted": false,
+          "technical_accepted": true,
           "offline_package_evidence": 1224,
-          "scope": "Package-level PASS is not per-item technical acceptance",
-          "pending": "Three-ledger reconciliation incomplete until all original text is available; independent per-item technical acceptance remains open"
+          "scope": "Specific offline repository contract reviewed and tested; no live operation or production acceptance inferred"
         },
         "latest_verified_ci": {
           "baseline_main": "4358a3bce92a9ffbd0d80935ac62c6084f36a498",
@@ -5694,6 +6273,16 @@
             "Package A source setup receipts": 51196320879
           },
           "scope": "Scheduled live test hold and atomic isolated transaction rollback; no physical write"
+        },
+        "official_setup_evidence": {
+          "scope": "REPOSITORY_OFFLINE_CONTRACT",
+          "offline_result": "PASS",
+          "tests": [
+            "v2.test_owner_chat_status.OwnerChatStatusTests.test_official_nine_step_plan_reports_hold_and_rejects_drift",
+            "v2.test_owner_chat_status.OwnerChatStatusTests.test_setup_receipts_match_both_markdown_ledgers",
+            "v2.test_package6_setup_security.PackageSixTests.test_package4_three_ledgers_and_unsubstantiated_acceptance"
+          ],
+          "external_acceptance_pending": false
         }
       },
       {
@@ -17598,7 +18187,25 @@
           "local_offline_tests": 1015,
           "scheduled_health_both_jobs_held": true,
           "playlist_modified": false
-        }
+        },
+        "verified_completion_chain": [
+          {
+            "pr": 1538,
+            "head": "6f0aa2c746dd4329eb04124569eae183ce16fb2c",
+            "merge": "49f41baa86c59b448406293c6b034519fe79a113",
+            "base": "66c27dd122d070e8b90c6ed28de3bb48de32cd3c",
+            "pr_checks": {
+              "Offline CI": 51195373169,
+              "V2 Main Production Security Gate": 51195373159,
+              "Package A source setup receipts": 51195373034
+            },
+            "main_checks": {
+              "Offline CI": 51196320911,
+              "V2 Main Production Security Gate": 51196320873,
+              "Package A source setup receipts": 51196320879
+            }
+          }
+        ]
       },
       {
         "number": 2,
@@ -17619,7 +18226,25 @@
           },
           "local_offline_tests": 1026,
           "playlist_modified": false
-        }
+        },
+        "verified_completion_chain": [
+          {
+            "pr": 1539,
+            "head": "6159aee293a96aa6214dab93b8beae7ea5be0fff",
+            "merge": "8f81a0d45f2d626d0fba9b6f4cdba2acfb1d9481",
+            "base": "49f41baa86c59b448406293c6b034519fe79a113",
+            "pr_checks": {
+              "Offline CI": 51207567550,
+              "V2 Main Production Security Gate": 51207567504,
+              "Package A source setup receipts": 51207567556
+            },
+            "main_checks": {
+              "Offline CI": 51208434439,
+              "V2 Main Production Security Gate": 51208434512,
+              "Package A source setup receipts": 51208434469
+            }
+          }
+        ]
       },
       {
         "number": 3,
@@ -17651,7 +18276,25 @@
           },
           "playlist_modified": false,
           "live_provider_acceptance": false
-        }
+        },
+        "verified_completion_chain": [
+          {
+            "pr": 1540,
+            "head": "5059f554624fb74d581163a8e5b7b118c311e6fd",
+            "merge": "be53268af540aa6e9c716e2c37544349efc94e53",
+            "base": "8f81a0d45f2d626d0fba9b6f4cdba2acfb1d9481",
+            "pr_checks": {
+              "Offline CI": 51284360921,
+              "V2 Main Production Security Gate": 51284360954,
+              "Package A source setup receipts": 51284360929
+            },
+            "main_checks": {
+              "Offline CI": 51285388158,
+              "V2 Main Production Security Gate": 51285388117,
+              "Package A source setup receipts": 51285388135
+            }
+          }
+        ]
       },
       {
         "number": 4,
@@ -17681,12 +18324,30 @@
           "local_offline_tests": 1030,
           "actual_external_restore": false,
           "playlist_modified": false
-        }
+        },
+        "verified_completion_chain": [
+          {
+            "pr": 1541,
+            "head": "e4e39489e342ae90744907b391e1143337e21908",
+            "merge": "dc4b53e186d02509873df220fded0b906ca68a4a",
+            "base": "be53268af540aa6e9c716e2c37544349efc94e53",
+            "pr_checks": {
+              "Offline CI": 51287463578,
+              "V2 Main Production Security Gate": 51287463550,
+              "Package A source setup receipts": 51287463512
+            },
+            "main_checks": {
+              "Offline CI": 51288559882,
+              "V2 Main Production Security Gate": 51288559438,
+              "Package A source setup receipts": 51288559398
+            }
+          }
+        ]
       },
       {
         "number": 5,
         "title": "Bütün güvenlik, kesinti ve 22 parça bütünlüğü testleri; eski giriş yollarının koruması.",
-        "status": "implemented_awaiting_exact_merge_evidence",
+        "status": "complete",
         "technical_evidence": {
           "legacy_media_and_discovery_cli": "shared fail-closed OWNER ledger; self-test and metadata-only validations retained",
           "physical_parts_workflow": "both jobs false during setup, regression rejects reactivation",
@@ -17694,12 +18355,72 @@
           "recovery": "bounded no-FIFO readback, archives and playlist unchanged",
           "channel_tests_enabled": false,
           "publication_authorized": false
+        },
+        "verified_completion_chain": [
+          {
+            "pr": 1542,
+            "head": "f4ab80eca00a87bed724e574d94d6ed78f9c2008",
+            "merge": "49bda4045386a1956fdd8e1162d21c8b4dfefb8c",
+            "base": "dc4b53e186d02509873df220fded0b906ca68a4a",
+            "pr_checks": {
+              "Offline CI": 51292469588,
+              "V2 Main Production Security Gate": 51292469897,
+              "Package A source setup receipts": 51292469646
+            },
+            "main_checks": {
+              "Offline CI": 51293511525,
+              "V2 Main Production Security Gate": 51293511448,
+              "Package A source setup receipts": 51293511457
+            }
+          },
+          {
+            "pr": 1543,
+            "head": "3bdaee582ce5303fa5cb87996a7844fee2cee174",
+            "merge": "6acf7f7967b2dc700def34f3426b3b53a6c267c6",
+            "base": "49bda4045386a1956fdd8e1162d21c8b4dfefb8c",
+            "pr_checks": {
+              "Offline CI": 51296298158,
+              "V2 Main Production Security Gate": 51296298213,
+              "Package A source setup receipts": 51296298206
+            },
+            "main_checks": {
+              "Offline CI": 51297355935,
+              "V2 Main Production Security Gate": 51297356002,
+              "Package A source setup receipts": 51297355979
+            }
+          }
+        ],
+        "verified_completion": {
+          "pr": 1543,
+          "merge": "6acf7f7967b2dc700def34f3426b3b53a6c267c6",
+          "pr_checks": {
+            "Offline CI": 51296298158,
+            "V2 Main Production Security Gate": 51296298213,
+            "Package A source setup receipts": 51296298206
+          },
+          "main_checks": {
+            "Offline CI": 51297355935,
+            "V2 Main Production Security Gate": 51297356002,
+            "Package A source setup receipts": 51297355979
+          },
+          "prior_pr": 1542,
+          "playlist_modified": false,
+          "old_audit_cancelled_before_media": 51293511407,
+          "new_bridge_run": 51297355942,
+          "live_audit_job": "skipped"
         }
       },
       {
         "number": 6,
         "title": "Üç görev defterini uzlaştır; bütün teknik kurulum maddelerini gerçek kanıt ve zorunlu testlerle kapat.",
-        "status": "pending"
+        "status": "implemented_awaiting_exact_merge_evidence",
+        "technical_evidence": {
+          "base_main": "6acf7f7967b2dc700def34f3426b3b53a6c267c6",
+          "per_item_offline_contracts": 59,
+          "specific_independent_tests_passed": 94,
+          "live_acceptance": false,
+          "completion_requires": "New PR and exact MAIN three checks PASS; separate OWNER release for any real channel test"
+        }
       },
       {
         "number": 7,
@@ -17739,5 +18460,672 @@
       "production_accepted": false
     },
     "next_step_after_step2_exact_main_pass": 3
+  },
+  "official_setup_review_20261223": {
+    "recorded_main": "6acf7f7967b2dc700def34f3426b3b53a6c267c6",
+    "main_checks": {
+      "Offline CI": 51297355935,
+      "V2 Main Production Security Gate": 51297356002,
+      "Package A source setup receipts": 51297355979
+    },
+    "pr_chain": [
+      {
+        "pr": 1538,
+        "head": "6f0aa2c746dd4329eb04124569eae183ce16fb2c",
+        "merge": "49f41baa86c59b448406293c6b034519fe79a113",
+        "base": "66c27dd122d070e8b90c6ed28de3bb48de32cd3c",
+        "pr_checks": {
+          "Offline CI": 51195373169,
+          "V2 Main Production Security Gate": 51195373159,
+          "Package A source setup receipts": 51195373034
+        },
+        "main_checks": {
+          "Offline CI": 51196320911,
+          "V2 Main Production Security Gate": 51196320873,
+          "Package A source setup receipts": 51196320879
+        }
+      },
+      {
+        "pr": 1539,
+        "head": "6159aee293a96aa6214dab93b8beae7ea5be0fff",
+        "merge": "8f81a0d45f2d626d0fba9b6f4cdba2acfb1d9481",
+        "base": "49f41baa86c59b448406293c6b034519fe79a113",
+        "pr_checks": {
+          "Offline CI": 51207567550,
+          "V2 Main Production Security Gate": 51207567504,
+          "Package A source setup receipts": 51207567556
+        },
+        "main_checks": {
+          "Offline CI": 51208434439,
+          "V2 Main Production Security Gate": 51208434512,
+          "Package A source setup receipts": 51208434469
+        }
+      },
+      {
+        "pr": 1540,
+        "head": "5059f554624fb74d581163a8e5b7b118c311e6fd",
+        "merge": "be53268af540aa6e9c716e2c37544349efc94e53",
+        "base": "8f81a0d45f2d626d0fba9b6f4cdba2acfb1d9481",
+        "pr_checks": {
+          "Offline CI": 51284360921,
+          "V2 Main Production Security Gate": 51284360954,
+          "Package A source setup receipts": 51284360929
+        },
+        "main_checks": {
+          "Offline CI": 51285388158,
+          "V2 Main Production Security Gate": 51285388117,
+          "Package A source setup receipts": 51285388135
+        }
+      },
+      {
+        "pr": 1541,
+        "head": "e4e39489e342ae90744907b391e1143337e21908",
+        "merge": "dc4b53e186d02509873df220fded0b906ca68a4a",
+        "base": "be53268af540aa6e9c716e2c37544349efc94e53",
+        "pr_checks": {
+          "Offline CI": 51287463578,
+          "V2 Main Production Security Gate": 51287463550,
+          "Package A source setup receipts": 51287463512
+        },
+        "main_checks": {
+          "Offline CI": 51288559882,
+          "V2 Main Production Security Gate": 51288559438,
+          "Package A source setup receipts": 51288559398
+        }
+      },
+      {
+        "pr": 1542,
+        "head": "f4ab80eca00a87bed724e574d94d6ed78f9c2008",
+        "merge": "49bda4045386a1956fdd8e1162d21c8b4dfefb8c",
+        "base": "dc4b53e186d02509873df220fded0b906ca68a4a",
+        "pr_checks": {
+          "Offline CI": 51292469588,
+          "V2 Main Production Security Gate": 51292469897,
+          "Package A source setup receipts": 51292469646
+        },
+        "main_checks": {
+          "Offline CI": 51293511525,
+          "V2 Main Production Security Gate": 51293511448,
+          "Package A source setup receipts": 51293511457
+        }
+      },
+      {
+        "pr": 1543,
+        "head": "3bdaee582ce5303fa5cb87996a7844fee2cee174",
+        "merge": "6acf7f7967b2dc700def34f3426b3b53a6c267c6",
+        "base": "49bda4045386a1956fdd8e1162d21c8b4dfefb8c",
+        "pr_checks": {
+          "Offline CI": 51296298158,
+          "V2 Main Production Security Gate": 51296298213,
+          "Package A source setup receipts": 51296298206
+        },
+        "main_checks": {
+          "Offline CI": 51297355935,
+          "V2 Main Production Security Gate": 51297356002,
+          "Package A source setup receipts": 51297355979
+        }
+      }
+    ],
+    "items": {
+      "1": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_package1_url_protection.PackageOneURLProtection.test_equivalent_urls"
+        ],
+        "external_acceptance_pending": false
+      },
+      "2": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_independent_setup_acceptance.IndependentSetupAcceptance.test_pool_and_last_mile_exclusion_matrix",
+          "v2.test_package1_url_protection.PackageOneURLProtection.test_exclusion_inventory_rejects_partially_parsed_snapshot"
+        ],
+        "external_acceptance_pending": false
+      },
+      "3": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_package1_url_protection.PackageOneURLProtection.test_backup_pool_exclusion_preserves_distinct_alternatives"
+        ],
+        "external_acceptance_pending": false
+      },
+      "4": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_package1_url_protection.PackageOneURLProtection.test_both_archives_are_authenticated_and_all_reasons_block_rediscovery"
+        ],
+        "external_acceptance_pending": false
+      },
+      "5": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_package1_url_protection.PackageOneURLProtection.test_both_archives_are_authenticated_and_all_reasons_block_rediscovery"
+        ],
+        "external_acceptance_pending": false
+      },
+      "6": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_package1_url_protection.PackageOneURLProtection.test_normalized_queue_and_distinct_alternatives"
+        ],
+        "external_acceptance_pending": false
+      },
+      "7": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_package1_url_protection.PackageOneURLProtection.test_distinct_stream_selectors",
+          "v2.test_package1_url_protection.PackageOneURLProtection.test_normalized_queue_and_distinct_alternatives"
+        ],
+        "external_acceptance_pending": false
+      },
+      "8": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_package1_url_protection.PackageOneURLProtection.test_explicit_foreign_row_cannot_inherit_target_feed_scope"
+        ],
+        "external_acceptance_pending": false
+      },
+      "9": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_package1_url_protection.PackageOneURLProtection.test_final_admission_requires_scope_clear_and_unique_address"
+        ],
+        "external_acceptance_pending": false
+      },
+      "10": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_package1_url_protection.PackageOneURLProtection.test_legacy_av_probe_is_not_called_for_encrypted_or_partial_manifest"
+        ],
+        "external_acceptance_pending": false
+      },
+      "11": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_package1_url_protection.PackageOneURLProtection.test_final_admission_requires_scope_clear_and_unique_address",
+          "v2.test_package2_provider_routing.ProviderRoutingTests.test_existing_catalogue_cy_tur_scope_regression"
+        ],
+        "external_acceptance_pending": false
+      },
+      "12": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_legacy_entrypoint_regression.CallableProductionHoldIntegration.test_registered_production_routes_and_common_filter_contracts",
+          "v2.test_package1_url_protection.PackageOneURLProtection.test_legacy_online_routes_reject_partial_exclusion_before_network"
+        ],
+        "external_acceptance_pending": false
+      },
+      "13": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_package2_provider_routing.ProviderRoutingTests.test_reviewed_gist_and_snippet_token_boundary",
+          "v2.test_source_setup_contracts.SourceSetupContractsTests.test_fixed_github_gist"
+        ],
+        "external_acceptance_pending": true
+      },
+      "14": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_package2_provider_routing.ProviderRoutingTests.test_reviewed_gist_and_snippet_token_boundary"
+        ],
+        "external_acceptance_pending": true
+      },
+      "15": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_package2_provider_routing.ProviderRoutingTests.test_codeberg_cooldown_expires_and_transport_failure_is_incomplete",
+          "v2.test_source_setup_contracts.SourceSetupContractsTests.test_codeberg_retry_after_stops_second_request_on_same_server"
+        ],
+        "external_acceptance_pending": true
+      },
+      "16": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_package2_provider_routing.ProviderRoutingTests.test_fixed_catalogue_and_forge_identity_adapters",
+          "v2.test_package2_provider_routing.ProviderRoutingTests.test_reviewed_guest_forgejo_and_shared_alias_cooldown"
+        ],
+        "external_acceptance_pending": true
+      },
+      "17": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_package2_provider_routing.ProviderRoutingTests.test_bitbucket_reviewed_repository_identity",
+          "v2.test_package2_provider_routing.ProviderRoutingTests.test_direct_provider_contracts",
+          "v2.test_source_setup_contracts.SourceSetupContractsTests.test_pages_and_sourcehut_report_safe_network_and_response_causes"
+        ],
+        "external_acceptance_pending": true
+      },
+      "18": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_package2_provider_routing.ProviderRoutingTests.test_additional_repository_identity_routes",
+          "v2.test_source_live_recheck.SourceLiveRecheckTests.test_item18_huggingface_and_launchpad_require_exact_metadata",
+          "v2.test_source_live_recheck.SourceLiveRecheckTests.test_pagure_remains_retired_without_io"
+        ],
+        "external_acceptance_pending": true
+      },
+      "19": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_package2_provider_routing.ProviderRoutingTests.test_gitee_authenticated_pagination_keeps_target_query",
+          "v2.test_package2_provider_routing.ProviderRoutingTests.test_public_archive_metadata_common_route"
+        ],
+        "external_acceptance_pending": true
+      },
+      "20": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_source_setup_contracts.SourceSetupContractsTests.test_item20_checks_deployments_not_service_brand_or_root"
+        ],
+        "external_acceptance_pending": true
+      },
+      "21": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_source_paste_setup.SourcePasteSetupTests.test_exact_documents_only_never_api_or_paste_content"
+        ],
+        "external_acceptance_pending": true
+      },
+      "22": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_source_setup_contracts.SourceSetupContractsTests.test_item22_requires_pinned_file_bytes_and_isolates_failed_mirrors"
+        ],
+        "external_acceptance_pending": true
+      },
+      "23": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_package2_provider_routing.ProviderRoutingTests.test_retired_google_pagination_never_reads",
+          "v2.test_source_setup_special.SpecialSetupTests.test_api_contracts"
+        ],
+        "external_acceptance_pending": true
+      },
+      "24": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_package2_provider_routing.ProviderRoutingTests.test_youtube_key_not_in_url",
+          "v2.test_source_setup_special.SpecialSetupTests.test_api_contracts"
+        ],
+        "external_acceptance_pending": true
+      },
+      "25": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_package3_common_engine.CommonEngineTests.test_independent_source_review",
+          "v2.test_source_setup_special.SpecialSetupTests.test_publisher_and_directory"
+        ],
+        "external_acceptance_pending": true
+      },
+      "26": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_package2_provider_routing.ProviderRoutingTests.test_reviewed_catalogue_pipeline",
+          "v2.test_source_setup_special.SpecialSetupTests.test_publisher_and_directory"
+        ],
+        "external_acceptance_pending": true
+      },
+      "27": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_package2_connectors.PackageTwoConnectors.test_all_static_catalogues_have_approved_connectors",
+          "v2.test_package2_provider_routing.ProviderRoutingTests.test_collection_and_github_identity_routes"
+        ],
+        "external_acceptance_pending": true
+      },
+      "28": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_package3_common_engine.CommonEngineTests.test_all_fixed_catalogue_adapters_share_filtered_pool"
+        ],
+        "external_acceptance_pending": false
+      },
+      "29": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_package3_common_engine.CommonEngineTests.test_independent_evidence_authenticated"
+        ],
+        "external_acceptance_pending": true
+      },
+      "30": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_package3_common_engine.CommonEngineTests.test_independent_source_review",
+          "v2.test_package3_common_engine.CommonEngineTests.test_source_observation_includes_exact_content_and_fetch_time"
+        ],
+        "external_acceptance_pending": true
+      },
+      "31": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_package2_provider_routing.ProviderRoutingTests.test_safe_transport_rejections_and_maintenance_cooldown",
+          "v2.test_package3_common_engine.CommonEngineTests.test_dns_policy_failure_does_not_stop_unrelated_source",
+          "v2.test_package3_common_engine.CommonEngineTests.test_failure_classes"
+        ],
+        "external_acceptance_pending": false
+      },
+      "32": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_package3_common_engine.CommonEngineTests.test_decision_and_source_loss"
+        ],
+        "external_acceptance_pending": false
+      },
+      "33": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_package3_common_engine.CommonEngineTests.test_bounded_retry_and_resume_without_candidate_leak"
+        ],
+        "external_acceptance_pending": false
+      },
+      "34": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_package3_common_engine.CommonEngineTests.test_resume_and_normalized_pool"
+        ],
+        "external_acceptance_pending": false
+      },
+      "35": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_decision_memory_migrator.DecisionMemoryMigrationTests.test_historical_scale_without_real_private_history",
+          "v2.test_package3_common_engine.CommonEngineTests.test_duplicate_decision_ledger_fails_closed"
+        ],
+        "external_acceptance_pending": false
+      },
+      "36": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_package3_common_engine.CommonEngineTests.test_owner_proposal_hold_before_publication",
+          "v2.test_package_a_transaction.PackageATransactionTests.test_physical_admission_and_archive_exclusion"
+        ],
+        "external_acceptance_pending": false
+      },
+      "38": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_owner_batch_commands.OwnerBatchTests.test_chat_event_to_isolated_apply_and_gate_replay"
+        ],
+        "external_acceptance_pending": true
+      },
+      "39": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_owner_batch_commands.TurkishOwnerBridgeTests.test_turkish_copy_logo_rename_reorder_all_replay_in_one_fixture",
+          "v2.test_package4_owner_metadata.ExistingRepairScopeTests.test_exact_existing_turkish_repair_scope_and_holds"
+        ],
+        "external_acceptance_pending": false
+      },
+      "40": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_package4_owner_metadata.PackageFourTests.test_category_removal_is_lossless_hide",
+          "v2.test_package_a_transaction.PackageATransactionTests.test_explicit_turkish_category_order",
+          "v2.test_package_a_transaction.PackageATransactionTests.test_owner_metadata_add_category_and_restore"
+        ],
+        "external_acceptance_pending": false
+      },
+      "41": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_final_independent_acceptance.FinalIndependentAcceptance.test_category_roundtrip_and_unrelated_mutation_rejection"
+        ],
+        "external_acceptance_pending": false
+      },
+      "42": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_package4_owner_metadata.PackageFourTests.test_exact_selector_revision_and_bounds",
+          "v2.test_package4_owner_metadata.PackageFourTests.test_owner_range_limits_before_transform"
+        ],
+        "external_acceptance_pending": false
+      },
+      "43": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_owner_batch_commands.OwnerBatchTests.test_authenticated_batch_routes_one_isolated_proposal",
+          "v2.test_owner_batch_commands.TurkishOwnerBridgeTests.test_authenticated_text_event_routes_exact_single_existing_proposal"
+        ],
+        "external_acceptance_pending": false
+      },
+      "44": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_package4_owner_metadata.PackageFourTests.test_original_logo_required_before_fetch",
+          "v2.test_package4_owner_metadata.PackageFourTests.test_publisher_logo_bytes_and_foreign_no_fetch"
+        ],
+        "external_acceptance_pending": true
+      },
+      "45": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_final_independent_acceptance.FinalIndependentAcceptance.test_name_normalization",
+          "v2.test_package4_owner_metadata.PackageFourTests.test_new_name"
+        ],
+        "external_acceptance_pending": false
+      },
+      "46": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_package5_archive_ibo.PackageFiveTests.test_drive_pair_preflight_and_interruption_no_partial_output",
+          "v2.test_package5_archive_ibo.PackageFiveTests.test_independent_archives_no_clobber"
+        ],
+        "external_acceptance_pending": true
+      },
+      "47": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_package5_archive_ibo.PackageFiveTests.test_drive_pair_preflight_and_interruption_no_partial_output",
+          "v2.test_package5_archive_ibo.PackageFiveTests.test_independent_archives_no_clobber"
+        ],
+        "external_acceptance_pending": true
+      },
+      "48": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_authorized_vault_external_restore_acceptance.ExternalVaultAcceptanceTests.test_duplicate_authenticated_json_is_rejected",
+          "v2.test_authorized_vault_external_restore_acceptance.ExternalVaultAcceptanceTests.test_success_keeps_urls_identifiers_and_secrets_private"
+        ],
+        "external_acceptance_pending": true
+      },
+      "50": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_decision_memory_migrator.DecisionMemoryMigrationTests.test_historical_scale_without_real_private_history",
+          "v2.test_package5_archive_ibo.PackageFiveTests.test_historical_hash_reconciliation"
+        ],
+        "external_acceptance_pending": true
+      },
+      "51": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_package5_archive_ibo.PackageFiveTests.test_drive_pair_preflight_and_interruption_no_partial_output",
+          "v2.test_package5_archive_ibo.PackageFiveTests.test_pair_restore_rejects_bad_copy_before_output"
+        ],
+        "external_acceptance_pending": true
+      },
+      "52": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_owner_chat_status.OwnerChatStatusTests.test_status_uses_actual_files_not_historical_totals",
+          "v2.test_package6_ibo_remaining.PackageSixTests.test_693_ambiguous_metadata"
+        ],
+        "external_acceptance_pending": true
+      },
+      "53": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_package5_archive_ibo.PackageFiveTests.test_75_synthetic_favorite_groups_stable_unique_plan"
+        ],
+        "external_acceptance_pending": true
+      },
+      "54": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_ibo_package_acceptance.PackageTests.test_both_targets",
+          "v2.test_package5_archive_ibo.PackageFiveTests.test_2500_package_exact_readback",
+          "v2.test_package6_ibo_remaining.PackageSixTests.test_three_package_handoff"
+        ],
+        "external_acceptance_pending": true
+      },
+      "56": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_independent_setup_acceptance.IndependentSetupAcceptance.test_pool_and_last_mile_exclusion_matrix",
+          "v2.test_legacy_entrypoint_regression.CallableProductionHoldIntegration.test_registered_production_routes_and_common_filter_contracts"
+        ],
+        "external_acceptance_pending": false
+      },
+      "57": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_block4_media_guard.MediaGuardTests.test_decoder_pipe_only",
+          "v2.test_block4_media_guard.MediaGuardTests.test_prevalidate_all_children",
+          "v2.test_package6_setup_security.PackageSixTests.test_dash_decoder_uses_pipe_only_fixture"
+        ],
+        "external_acceptance_pending": false
+      },
+      "58": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_main_actions_security_gate.MainActionsGateTests.test_trusted_base_hold_blocks_protected_pr_data",
+          "v2.test_owner_batch_commands.OwnerBatchTests.test_idempotent_replay_and_duplicate_url_rejection",
+          "v2.test_package6_setup_security.PackageSixTests.test_candidate_archive_and_duplicate_guard"
+        ],
+        "external_acceptance_pending": false
+      },
+      "59": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_package7_final_recovery.Package7FinalRecovery.test_interrupted_restore_retry_and_no_clobber",
+          "v2.test_package_a_transaction.PackageATransactionTests.test_archive_write_interruption_rolls_back_whole_private_bundle"
+        ],
+        "external_acceptance_pending": false
+      },
+      "60": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_package6_setup_security.PackageSixTests.test_protected_snapshot_integrity",
+          "v2.test_package6_setup_security.PackageSixTests.test_strict_manifest_duplicate_and_order_rejection",
+          "v2.test_package7_final_recovery.Package7FinalRecovery.test_current_main_inventory"
+        ],
+        "external_acceptance_pending": false
+      },
+      "61": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_package6_setup_security.PackageSixTests.test_exact_required_jobs_reject_stale_or_skipped_results",
+          "v2.test_package6_setup_security.PackageSixTests.test_main_readback_requires_current_push_jobs_and_all_three_ledgers"
+        ],
+        "external_acceptance_pending": false
+      },
+      "62": {
+        "scope": "REPOSITORY_OFFLINE_CONTRACT",
+        "offline_result": "PASS",
+        "tests": [
+          "v2.test_owner_chat_status.OwnerChatStatusTests.test_official_nine_step_plan_reports_hold_and_rejects_drift",
+          "v2.test_owner_chat_status.OwnerChatStatusTests.test_setup_receipts_match_both_markdown_ledgers",
+          "v2.test_package6_setup_security.PackageSixTests.test_package4_three_ledgers_and_unsubstantiated_acceptance"
+        ],
+        "external_acceptance_pending": false
+      }
+    },
+    "item_evidence_sha256": "4fc0b434a47ceaabc735b76812def6ca2c6910d48aba3020b8bee256c12e9d3e",
+    "inactive_ids": [
+      37,
+      49,
+      55
+    ],
+    "external_pending_ids": [
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      29,
+      30,
+      38,
+      44,
+      46,
+      47,
+      48,
+      50,
+      51,
+      52,
+      53,
+      54
+    ],
+    "independent_tests_passed": 94,
+    "external_restore_verified": false,
+    "live_acceptance": false,
+    "production_accepted": false
   }
 }
