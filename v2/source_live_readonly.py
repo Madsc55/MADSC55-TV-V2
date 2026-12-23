@@ -20,6 +20,7 @@ from v2.official_youtube_links import PUBLISHERS
 from v2.source_setup_special import publisher_identity, search_request, validate_search_response
 from v2.private_source_clients import api_read, decode_metadata_json, required
 from v2.shared_url_safe_probe import SafeFetchError
+from v2.owner_country_scope import CANCELLED_STATUS, cancelled_catalogue
 
 ALIASES = {"github":"github-api","gist":"github-gist-api","gitlab":"gitlab-api",
 "gitlab-snippets":"gitlab-snippets-docs","codeberg":"codeberg-repository","gitea":"gitea-current-repository",
@@ -407,6 +408,8 @@ def catalogue_check(row, *, dispositions=None, reader=None, sleeper=None):
     sleeper = sleeper or time.sleep
     observation = {}
     def run():
+        if cancelled_catalogue(row):
+            return CANCELLED_STATUS
         if (dispositions or {}).get(row["id"]) in {"KALICI_404_PASIF", "PASSIVE_ALIAS"}:
             return dispositions[row["id"]]
         if not allowed_source(row["connector"], row["url"]):
@@ -451,6 +454,7 @@ def closure_catalogue_summary(inventory, receipts):
     return {"gitlab": mirrors, "onureroz": onureroz,
             "cy_north_observed_candidates": independent,
             "independent_cy_north_verified": False,
+            "independent_cy_north_status": CANCELLED_STATUS,
             "publication_authorized": False, "channel_discovery": False}
 
 def publisher_check(row):
@@ -464,7 +468,7 @@ def publisher_check(row):
             "publisher_domain_verified":status=="PUBLISHER_LINK_VERIFIED" and observation.get("host")==urlsplit(row[1]).hostname}
 
 def reviewed_optional_connectivity(inventory, *, api=api_read, reader=read_fixture, cooldowns=None, clock=time.time):
-    """Probe only the three already reviewed public addresses, not channel search.
+    """Probe only the two active reviewed public addresses, not channel search.
 
     Neutral setup observations supplement the configured-instance receipts;
     they never approve an arbitrary origin, stream, or publication.
@@ -473,20 +477,16 @@ def reviewed_optional_connectivity(inventory, *, api=api_read, reader=read_fixtu
     fixed = {
         "forgejo": "https://code.forgejo.org",
         "searxng": "https://search.rhscz.eu",
-        "independent-cy-north": "https://pio.mfa.gov.ct.tr/tv-kanallari/",
     }
-    output = {}
+    output = {"independent-cy-north": {"status": CANCELLED_STATUS,
+                "configured_search_accepted": False, "stream_catalogue_verified": False,
+                "publication_allowed": False, "channel_discovery": False}}
     cooldowns = {} if cooldowns is None else cooldowns
     if not isinstance(cooldowns,dict) or any(type(v) is not int or v<0 for v in cooldowns.values()):
         raise ValueError("Invalid setup cooldowns")
     for provider, endpoint in fixed.items():
-        if provider == "independent-cy-north":
-            configured = inventory["country_coverage"]["CY_NORTH"]["reviewed_independent_directory"]
-            approved = (configured.get("url") == endpoint and configured.get("scope") == "CY-NORTH"
-                        and configured.get("kind") == "publisher-directory")
-        else:
-            approved = any(row.get("origin") == endpoint for row in
-                           reviewed[provider].get("reviewed_instance_candidates", ()))
+        approved = any(row.get("origin") == endpoint for row in
+                       reviewed[provider].get("reviewed_instance_candidates", ()))
         if not approved:
             output[provider] = {"status": "UNREGISTERED_REVIEWED_ADDRESS"}
             continue
@@ -499,14 +499,7 @@ def reviewed_optional_connectivity(inventory, *, api=api_read, reader=read_fixtu
                 request = search_request("searxng", approved_instance=endpoint)
                 validate_search_response("searxng", decode_metadata_json(api(request["endpoint"], {})))
                 return "PUBLIC_NEUTRAL_JSON_API_VERIFIED"
-            observation = {}
-            kind, body = reader(endpoint, max_bytes=2_000_000, observation=observation)
-            if (kind not in {"text/html", "application/xhtml+xml"} or not isinstance(body, bytes)
-                    or not 0 < len(body) <= 2_000_000
-                    or observation.get("host") != urlsplit(endpoint).hostname
-                    or b"<title" not in body.lower()):
-                raise ValueError("Independent publisher directory response unverified")
-            return "PUBLIC_PUBLISHER_DIRECTORY_OBSERVED"
+            raise ValueError("Unregistered active optional provider")
         from v2.discovery_provider_requests import http_error_details, provider_rate_limited, retry_not_before, service_retry_not_before
         deadline=cooldowns.get(provider,0)
         if deadline>clock():
@@ -529,7 +522,7 @@ def reviewed_optional_connectivity(inventory, *, api=api_read, reader=read_fixtu
 
 
 def acceptance_summary(providers,catalogues,publishers):
-    active=[r for r in catalogues if r["status"] not in {"KALICI_404_PASIF", "PASSIVE_ALIAS"}]
+    active=[r for r in catalogues if r["status"] not in {"KALICI_404_PASIF", "PASSIVE_ALIAS", CANCELLED_STATUS}]
     observed=sum(r["status"]=="CATALOGUE_DOCUMENT_OBSERVED" for r in active)
     domains=sum(r.get("publisher_domain_verified") is True for r in publishers)
     return {"item28":{"active_catalogues":len(active),"observed_catalogues":observed,
@@ -565,10 +558,12 @@ def main():
     report["acceptance_summary"]=acceptance_summary(providers,catalogues,publishers)
     report["package_e_catalogue_closure"] = closure_catalogue_summary(inventory, catalogues)
     from v2.catalogue_repository_coverage import named_catalogue_coverage
-    report["named_catalogue_coverage"] = named_catalogue_coverage(inventory["catalogues"],
+    report["named_catalogue_coverage"] = named_catalogue_coverage(
+        [r for r in inventory["catalogues"] if not cancelled_catalogue(r)],
         {r["id"]:r["status"] for r in catalogues},{r["provider"]:r["status"] for r in providers})
     report["reviewed_optional_connectivity"] = optional
-    report["external_optional_pending"] = ["independent-cy-north"] + [r["provider"] for r in providers if r["status"] in {"OPTIONAL_API_KEY_MISSING","APPROVED_ENGINE_ID_PENDING","OFFICIAL_LINK_RESULTS_SEPARATE_API_PENDING","APPROVED_INSTANCE_PENDING","APPROVED_INSTANCE_METADATA_ONLY"}]
+    report["owner_cancelled_catalogue_ids"] = sorted(r["id"] for r in catalogues if r["status"]==CANCELLED_STATUS)
+    report["external_optional_pending"] = [r["provider"] for r in providers if r["status"] in {"OPTIONAL_API_KEY_MISSING","APPROVED_ENGINE_ID_PENDING","OFFICIAL_LINK_RESULTS_SEPARATE_API_PENDING","APPROVED_INSTANCE_PENDING","APPROVED_INSTANCE_METADATA_ONLY"}]
     report["readonly_setup_only"] = True
     print(json.dumps(report,ensure_ascii=False,indent=2))
     Path(os.environ["RUNNER_TEMP"],"source-live-receipt.json").write_text(json.dumps(report,ensure_ascii=False))
