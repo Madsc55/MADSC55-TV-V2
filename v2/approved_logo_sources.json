@@ -804,6 +804,18 @@
       "logo_url": "https://cbcsport.az/wp-content/uploads/2025/07/CBC_Sport_512x512_favico-150x150.png",
       "logo_sha256": "d8a03a34f69c9d03fdb3c6658e699194787f7fa31b7f1812294859bbd60a4241",
       "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
+    },
+    "1e88e34c1a04a0e06c774cd10492ab3597fcbbde5d3cb6d6e2051d502f3f06c6": {
+      "name": "KANAL PLUS",
+      "country": "TR",
+      "languages": [
+        "tr"
+      ],
+      "url_sha256": "538694b0a36a197555397e58fc739c478e84815260555699ca737cedb9f58c5e",
+      "publisher_page": "https://www.kanalplus.com.tr/",
+      "logo_url": "https://www.kanalplus.com.tr/resimler/logo.webp",
+      "logo_sha256": "78faf4b481c0af8f50e9383de0a76ec9505308d80ac83f1f44795a5de1033fe2",
+      "evidence": "PUBLISHER_CONFIRMED_RECORD_AND_LOGO"
     }
   }
 }
