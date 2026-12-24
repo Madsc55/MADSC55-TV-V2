@@ -7,6 +7,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import http.client
 import json
+import math
 from pathlib import Path
 import re
 import shutil
@@ -155,6 +156,62 @@ def safe_sample(url,limit=MAX_BYTES,*,root=False, connection_factory=None, timeo
             con.close()
     raise SafeFetchError("REDIRECT_LIMIT")
 
+def decoded_pts(logs, tag):
+    """Return finite timestamps and continuity without hiding malformed PTS."""
+    times=[]
+    valid=True
+    for line in logs.splitlines():
+        if tag not in line:
+            continue
+        match=re.search(r"\bpts_time:(\S+)",line)
+        if not match:
+            continue
+        try:
+            value=float(match.group(1))
+        except (ValueError,OverflowError):
+            valid=False
+            continue
+        if not math.isfinite(value):
+            valid=False
+            continue
+        times.append(value)
+    span=max(times)-min(times) if len(times)>1 else 0.0
+    if not math.isfinite(span):
+        valid=False
+        span=0.0
+    contiguous=(valid and len(times)>=2 and span>0 and
+                all(0<=b-a<=1 for a,b in zip(times,times[1:])))
+    return times,span,contiguous
+
+
+def av_timestamp_evidence(video_pts,audio_pts,seconds):
+    """Compare decoded timestamp windows; this cannot prove lip synchronization."""
+    def continuous(times):
+        return (len(times)>=2 and all(math.isfinite(t) for t in times)
+                and all(0<=b-a<=1 for a,b in zip(times,times[1:]))
+                and math.isfinite(times[-1]-times[0]) and times[-1]>times[0])
+    result={"status":"AV_TIMESTAMP_UNVERIFIED","lip_sync_verified":False}
+    if not continuous(video_pts) or not continuous(audio_pts):
+        return result
+    v0,v1=video_pts[0],video_pts[-1]
+    a0,a1=audio_pts[0],audio_pts[-1]
+    overlap=max(0,min(v1,a1)-max(v0,a0))
+    start_offset=a0-v0
+    end_offset=a1-v1
+    if not all(math.isfinite(v) for v in (overlap,start_offset,end_offset)):
+        return result
+    full_windows=min(v1-v0,a1-a0)>=seconds-.5
+    if abs(start_offset)>1 or abs(end_offset)>1 or (full_windows and overlap<seconds-.5):
+        status="AV_TIMESTAMP_MISMATCH"
+    elif overlap>=seconds-.5:
+        status="AV_TIMESTAMP_ALIGNED"
+    else:
+        status="AV_TIMESTAMP_UNVERIFIED"
+    return dict(result,status=status,overlap_seconds=round(overlap,3),
+                audio_minus_video_start_seconds=round(start_offset,3),
+                audio_minus_video_end_seconds=round(end_offset,3))
+
+
 def quality(data,fmt,exe,seconds=20):
     """Observe up to 20.5 seconds of local media, not a 20-second network promise."""
     cmd=[exe,"-nostdin","-hide_banner","-nostats","-loglevel","info","-threads","1",
@@ -169,21 +226,23 @@ def quality(data,fmt,exe,seconds=20):
         logs=r.stderr.decode("utf-8",errors="replace")
     except (OSError,subprocess.TimeoutExpired,ValueError):
         return {"status":"LOCAL_DECODE_TIMEOUT","video":False,"audio":False}
-    def span(tag):
-        times=[float(m.group(1)) for line in logs.splitlines() if tag in line
-               for m in [re.search(r"\bpts_time:([-+]?\d+(?:\.\d+)?)",line)] if m]
-        if len(times) < 2:
-            return 0.0, False
-        return round(max(times)-min(times),3), all(0 <= b-a <= 1 for a,b in zip(times,times[1:]))
-    vspan, video_contiguous = span("Parsed_showinfo")
-    aspan, audio_contiguous = span("Parsed_ashowinfo")
+    vpts,vspan,video_contiguous=decoded_pts(logs,"Parsed_showinfo")
+    apts,aspan,audio_contiguous=decoded_pts(logs,"Parsed_ashowinfo")
+    timing=(av_timestamp_evidence(vpts,apts,seconds) if video_contiguous and audio_contiguous
+            else {"status":"AV_TIMESTAMP_UNVERIFIED","lip_sync_verified":False})
     v=vspan>0 or local_frame(data,fmt,"v",exe)
     a=aspan>0 or local_frame(data,fmt,"a",exe)
     full=r.returncode==0 and min(vspan,aspan)>=seconds-0.5
     flags=[label for pattern,label in [(r"black_start:","BLACK_INTERVAL"),(r"freeze_start:","FREEZE_INTERVAL"),
             (r"silence_start:","SILENCE_INTERVAL")] if re.search(pattern,logs)]
+    if full and timing["status"]!="AV_TIMESTAMP_ALIGNED":
+        flags.append(timing["status"])
+    fps=(len(vpts)-1)/vspan if video_contiguous else None
     return {"status":f"MEDIA_{seconds}S" if full else "SHORT_OR_PARTIAL_MEDIA",
-            "video":v,"audio":a,"video_seconds":vspan,"audio_seconds":aspan,
+            "video":v,"audio":a,"video_seconds":round(vspan,3),"audio_seconds":round(aspan,3),
+            "av_timestamp_evidence":timing,
+            "observed_video_fps":round(fps,3) if fps is not None and math.isfinite(fps) else None,
+            "observed_fps_method":"decoded_frame_pts_span" if fps is not None and math.isfinite(fps) else None,
             "contiguous_timestamps":video_contiguous and audio_contiguous,
             "quality_flags":flags,"full_sample":full,"decoder_returncode":r.returncode}
 

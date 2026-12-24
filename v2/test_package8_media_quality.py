@@ -51,11 +51,17 @@ class PackageEightTests(unittest.TestCase):
         self.assertFalse(assess(row,[],None,historical_playable=False)["archive_eligible"])
 
     def test_stable_requires_distinct_samples_and_actual_raster(self):
-        e=dict(status="MEDIA_60S",full_sample=True,video=True,audio=True,decoder_returncode=0,quality_flags=[],video_seconds=60,audio_seconds=60)
+        e=dict(status="MEDIA_60S",full_sample=True,video=True,audio=True,decoder_returncode=0,quality_flags=[],contiguous_timestamps=True,av_timestamp_evidence={"status":"AV_TIMESTAMP_ALIGNED"},video_seconds=60,audio_seconds=60)
         row=dict(url_sha256="a"*64,country="TR",rounds=[dict(started=i*181,finished=i*181+60,healthy_60s=True,startup_seconds=2,evidence=[e]) for i in range(3)])
         captures=[dict(capture_status="CAPTURED",sample_sha256=str(i)*64,asr=dict(speech_detected=True,language_probability=.9,detected_language="tr"),measurements=dict(width=1920,height=1080,fps=25,video_bitrate=3000000)) for i in range(3)]
         with patch("v2.package8_media_quality.corroborated_identity",return_value=dict(identity_evidence_verified=True,observed_channel_id="Test.tr")):
             self.assertEqual(assess(row,captures,None,historical_playable=False)["quality_label"],"1080P FHD")
+            for bad in ({"status":"AV_TIMESTAMP_MISMATCH"},{"status":"AV_TIMESTAMP_UNVERIFIED"},None):
+                e["av_timestamp_evidence"]=bad
+                self.assertEqual(assess(row,captures,None,historical_playable=False)["status"],"REVIEW_REQUIRED")
+            e["av_timestamp_evidence"]={"status":"AV_TIMESTAMP_ALIGNED"}
+            bad_captures=[dict(c,asr=dict(c["asr"],language_probability=1.2)) for c in captures]
+            self.assertEqual(assess(row,bad_captures,None,historical_playable=False)["status"],"REVIEW_REQUIRED")
             captures[0]["measurements"]["fps"]=0
             self.assertEqual(assess(row,captures,None,historical_playable=False)["status"],"REVIEW_REQUIRED")
 

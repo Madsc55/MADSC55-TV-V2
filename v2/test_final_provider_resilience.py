@@ -38,7 +38,7 @@ class ProviderResilienceTests(unittest.TestCase):
         self.assertTrue(broadcast_label_match("TRT Haber",{"TRT Haber"}))
         self.assertFalse(broadcast_label_match("Haber",{"Haber"}))
         self.assertFalse(broadcast_label_match("TRT Haber programı",{"TRT Haber"}))
-        captures=[{"sample_sha256":c*64,"ocr":{"catalogue_label_observed":True},
+        captures=[{"capture_status":"CAPTURED","sample_sha256":c*64,"ocr":{"catalogue_label_observed":True},
                    "asr":{"speech_detected":True,"detected_language":"tr","language_probability":0.95}} for c in ("a","b")]
         row={"url_sha256":"a"*64,"classification":"AV_60S_VERIFIED",
              "rounds":[{"started":i*180,"finished":i*180+60,"healthy_60s":True,
@@ -48,3 +48,8 @@ class ProviderResilienceTests(unittest.TestCase):
         self.assertTrue(corroborated_identity(row,cat)["identity_evidence_verified"])
         self.assertFalse(corroborated_identity(dict(row,local_captures=captures[:1]),cat))
         self.assertFalse(corroborated_identity(dict(row,rounds=[]),cat))
+        for bad in (True,1.2,float("nan"),"0.95"):
+            bad_captures=[dict(c,asr=dict(c["asr"],language_probability=bad)) for c in captures]
+            self.assertFalse(corroborated_identity(dict(row,local_captures=bad_captures),cat))
+        self.assertFalse(corroborated_identity(dict(row,local_captures=[
+            dict(c,capture_status="INVALID_SAMPLE") for c in captures]),cat))

@@ -99,6 +99,8 @@ def bounded_long_probe(address, exe, *, model, labels, inspector=None, language_
     media["quality_sample_eligible"]=bool(
         len(rows)==1 and video and audio and result.get("full_sample") is True
         and result.get("contiguous_timestamps") is True
+        and isinstance(result.get("av_timestamp_evidence"),dict)
+        and result["av_timestamp_evidence"].get("status")=="AV_TIMESTAMP_ALIGNED"
         and min(result.get("video_seconds",0),result.get("audio_seconds",0))>=MEDIA_SECONDS-0.5
         and not result.get("quality_flags"))
     media["capture_error_observed"]=len(rows)!=1

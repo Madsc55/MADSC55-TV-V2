@@ -33,6 +33,10 @@ def language_observations(captures, rendition=None):
     """
     speech = defaultdict(set)
     subtitle_samples = set()
+    decoded_subtitle_samples=set()
+    subtitle_text_hint_samples=set()
+    decoded_subtitle_tracks=0
+    decoded_subtitle_cues=0
     seen = set()
     for capture in captures:
         if not isinstance(capture, dict) or capture.get("capture_status") != "CAPTURED":
@@ -60,6 +64,14 @@ def language_observations(captures, rendition=None):
         if not isinstance(cues_tracks,list) or not cues_tracks:
             cues_tracks=[capture.get("webvtt")]
         for cues in cues_tracks[:4]:
+            if (isinstance(cues,dict) and cues.get("status")=="DECODED_CUES"
+                    and type(cues.get("cue_count")) is int and cues["cue_count"]>=0):
+                decoded_subtitle_tracks+=1
+                decoded_subtitle_cues+=cues["cue_count"]
+                if cues["cue_count"]>0:
+                    decoded_subtitle_samples.add(digest)
+                    if cues.get("turkish_text_hint") is True:
+                        subtitle_text_hint_samples.add(digest)
             if isinstance(cues,dict) and type(cues.get("cue_count")) is int and cues["cue_count"] > 0 and cues.get("tag_and_text_turkish_hint") is True:
                 subtitle_samples.add(digest)
     if isinstance(rendition, dict):
@@ -73,6 +85,10 @@ def language_observations(captures, rendition=None):
         "speech_sample_counts": {lang: len(samples) for lang, samples in sorted(speech.items())},
         "turkish_speech_observed": bool(speech.get("tr")),
         "mixed_speech_observed": len(speech) > 1,
+        "decoded_subtitle_track_observations":decoded_subtitle_tracks,
+        "decoded_subtitle_cue_count":decoded_subtitle_cues,
+        "decoded_subtitle_cue_samples":len(decoded_subtitle_samples),
+        "turkish_decoded_subtitle_text_hint_samples":len(subtitle_text_hint_samples),
         "turkish_subtitle_cue_hint_samples": len(subtitle_samples),
         "turkish_subtitle_language_verified": False,
         "publication_authorized": False,
@@ -103,7 +119,10 @@ def assess(row, captures, catalogue, *, historical_playable):
         return result
     if not all(any(e.get("full_sample") is True and e.get("video") is True
                    and e.get("audio") is True and e.get("decoder_returncode") == 0
-                   and e.get("quality_flags") == [] and number(e.get("video_seconds"))
+                   and e.get("quality_flags") == [] and e.get("contiguous_timestamps") is True
+                   and isinstance(e.get("av_timestamp_evidence"),dict)
+                   and e["av_timestamp_evidence"].get("status")=="AV_TIMESTAMP_ALIGNED"
+                   and number(e.get("video_seconds"))
                    and number(e.get("audio_seconds"))
                    and abs(e["video_seconds"] - e["audio_seconds"]) <= 1
                    for e in r.get("evidence", [])) for r in rounds):
@@ -112,13 +131,13 @@ def assess(row, captures, catalogue, *, historical_playable):
     if not identity.get("identity_evidence_verified"):
         return result
     languages = TARGET_LANGUAGES if row.get("country") in TARGET else TURKISH_LANGUAGES
-    speech = [c.get("asr", {}) for c in captures]
-    spoken = [s for s in speech if s.get("speech_detected") is True
-              and number(s.get("language_probability")) and s["language_probability"] >= .8]
-    if not spoken or any(s.get("detected_language") not in languages for s in spoken):
-        return result
-    samples = [c for c in captures if c.get("capture_status") == "CAPTURED"
+    samples = [c for c in captures if isinstance(c,dict) and c.get("capture_status") == "CAPTURED"
                and isinstance(c.get("sample_sha256"), str) and HASH.fullmatch(c["sample_sha256"])]
+    speech=[c.get("asr",{}) for c in samples]
+    spoken=[a for a in speech if isinstance(a,dict) and a.get("speech_detected") is True
+            and number(a.get("language_probability")) and .8<=a["language_probability"]<=1]
+    if not spoken or any(a.get("detected_language") not in languages for a in spoken):
+        return result
     if len({c["sample_sha256"] for c in samples}) < 3:
         return result
     metrics = [c.get("measurements", {}) for c in samples]

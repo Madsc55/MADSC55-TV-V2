@@ -19747,5 +19747,53 @@
     "private_vault_restored": false,
     "direct_drive_keyed_restore": false,
     "production_interruption_recovery_accepted": false
+  },
+  "owner_media_engine_12_tasks_20261224": {
+    "base_main": "2e211aa61c6cccdc997f73453ef342757ea26653",
+    "owner_registered_scope": "12 media analysis engine tasks, technical work only while daily evidence pending",
+    "technical_fixes": [
+      "DASH finite chronological contiguous local timestamps required for full sample",
+      "AV timestamp overlap/start/end offset and explicit unverified/mismatch flags; decoded frame PTS span FPS observation",
+      "Step7 and Package8 quality acceptance requires aligned timestamp evidence; lip-sync not asserted",
+      "Preserve local decoded WebVTT track/cue/text hints once per exact capture without language/rights acceptance",
+      "ASR/OCR identity corroboration requires CAPTURED exact digests and finite numeric confidence .8 through 1"
+    ],
+    "focused_offline_tests_passed": 181,
+    "existing_real_evidence": {
+      "run": 51383811570,
+      "artifact": 17690947398,
+      "unique_urls": 415,
+      "decoded_av_samples": 598,
+      "full_samples": 540,
+      "eligible_full_samples": 471,
+      "two_independent_full_quality_urls": 205,
+      "records": 302,
+      "freeze_flags": 42,
+      "silence_flags": 20,
+      "black_flags_in_this_receipt": 0,
+      "turkish_speech_hint_urls": 210,
+      "verified_subtitle_urls": 0,
+      "publisher_identity_verified": false
+    },
+    "registered_items": {
+      "MPTS_program_PID": "existing selected-program implementation and tests; real production acceptance pending",
+      "DASH": "continuity defect fixed; real independent tracks acceptance pending",
+      "decoded_AV": "historical real observation exists; full production acceptance pending",
+      "black_screen": "existing detector; no positive black in cited receipt",
+      "freeze_and_interruption": "historical real flags observed; no final production acceptance",
+      "silence": "historical real flags observed",
+      "AV_sync": "timestamp overlap fixed; no physical lip-sync acceptance",
+      "resolution_bitrate_FPS": "historical measurements available, decoded-frame FPS now separately observed",
+      "ASR": "historical hints measured; tightened confidence gate",
+      "OCR": "identity corroboration tightened; no authoritative publisher claim",
+      "subtitle": "decoded cue observation preserved; independent language acceptance pending",
+      "source_loss": "existing safety guards and tests, no new discovery"
+    },
+    "third_health_day_unchanged_schedule": true,
+    "live_media_test_started": false,
+    "production_accepted": false,
+    "playlist_modified": false,
+    "archives_modified": false,
+    "discovery_started": false
   }
 }
