@@ -9,7 +9,7 @@ from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from v2.step7_existing_health import selection, existing_release, SHA, RELEASE
+from v2.step7_existing_health import selection, existing_release, existing_media_exclusions, SHA, RELEASE
 from v2.playlist_parts_manager import ROOT, PLAYLIST, checksum, split_records
 from v2.ibo_import_visibility_audit import record_fields
 from v2.stream_health_history_store import validate_source
@@ -115,9 +115,6 @@ def independent_quality_observation(result):
 
 def main():
     from v2.package6_setup_security import playlist_integrity
-    from v2.package8_repository_inputs import sealed_runtime_inputs
-    from v2.package_a_transaction import authenticated_blocks
-    from v2.package7_production_proposal import historical_blocks
     from v2.active_target_tv_audit import attempts
     from v2.yedekler_quality_review import get_quality_decoder
     from shared_url_safe_probe import owner_iptv_scope
@@ -140,9 +137,7 @@ def main():
     exe=get_quality_decoder()
     if temp==ROOT or ROOT in temp.parents or not temp.is_dir() or not exe:
         raise ValueError("Isolated decoder required")
-    resolved,deleted,dedup,_=sealed_runtime_inputs(ROOT,os.environ)
-    blocked=historical_blocks(ROOT,temp)|authenticated_blocks(deleted,dedup,resolved["V2_ARCHIVE_PASSPHRASE"])
-    del resolved,deleted,dedup
+    blocked=existing_media_exclusions(ROOT,temp,os.environ)
     os.environ.pop("V2_ARCHIVE_PASSPHRASE",None)
     from faster_whisper import WhisperModel
     model=WhisperModel(os.environ["V2_AUDIT_WHISPER_MODEL"],device="cpu",compute_type="int8",
