@@ -138,6 +138,49 @@ def verify(bundle, playlist, secret):
     return receipt
 
 
+def current_runtime_readback(root, bundle, receipt, secret):
+    """Re-authenticate the retained history against the current sealed runtime.
+
+    This is read-only. Historical AV observations are not permanent rejects,
+    and repository ciphertext authentication is not direct Drive provenance.
+    """
+    from v2.package8_repository_inputs import sealed_runtime_inputs
+    from v2.package_b_readonly_acceptance import verified_decision_blob
+    from v2.decision_memory_migrator import migrate
+    from v2.package3_common_engine import decode_decisions
+    from v2.secure_archive import _read_regular_bounded, MAX_INPUT
+    pinned = json.loads((root / "v2/reports/decision-memory-20261127-index.json").read_bytes())["receipt"]
+    if receipt != pinned or receipt["restored_rows"] != ROW_COUNT:
+        raise ValueError("Pinned historical receipt mismatch")
+    resolved, _, _, current = sealed_runtime_inputs(root, {"V2_ARCHIVE_PASSPHRASE": secret})
+    decision_blob, expected = verified_decision_blob(resolved)
+    if current != expected:
+        raise ValueError("Current runtime decision mismatch")
+    restored, summary = migrate(
+        _read_regular_bounded(bundle / CHECKPOINT, MAX_INPUT), decision_blob,
+        _read_regular_bounded(bundle / OBSERVATIONS, MAX_INPUT), secret,
+        receipt=pinned, decision_sha256=digest(decision_blob))
+    if (decode_decisions(restored, secret) != current
+            or summary["normalized_rejections_added"] != 0
+            or summary["historical_rows"] != ROW_COUNT):
+        raise ValueError("Historical decisions differ from current runtime")
+    return {"status": "CURRENT_SEALED_HISTORY_READBACK_VERIFIED",
+            "historical_rows": summary["historical_rows"],
+            "historical_positive_rows": summary["historical_positive_rows"],
+            "decision_count": len(current), "normalized_rejections_added": 0,
+            "historical_28844_import_verified": True,
+            "runtime_integration_accepted": False, "direct_keyed_drive_restore": False,
+            "playlist_modified": False, "discovery_ran": False}
+
+
+def current_group2_job(env):
+    return (env.get("GITHUB_JOB") == "group2-independent-decision-restore"
+            and env.get("GITHUB_EVENT_NAME") == "push"
+            and env.get("GITHUB_REF") == "refs/heads/main"
+            and env.get("GITHUB_REPOSITORY") == "Madsc55/MADSC55-TV-V2"
+            and env.get("GITHUB_ACTOR") == "Madsc55")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("operation", choices=["build", "verify"])
@@ -175,6 +218,9 @@ def main():
     elif json.loads((bundle / RECEIPT).read_bytes()) != receipt:
         raise ValueError("Restore receipt mismatch")
     print(json.dumps(receipt, sort_keys=True))
+    if args.operation == "verify" and current_group2_job(os.environ):
+        result = current_runtime_readback(Path(__file__).resolve().parents[1], bundle, receipt, secret)
+        print(json.dumps(result, sort_keys=True))
 
 
 if __name__ == "__main__":

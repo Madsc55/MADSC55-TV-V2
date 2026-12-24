@@ -19541,5 +19541,25 @@
     "channel_discovery": false,
     "archive_modified": false,
     "scheduler_enabled": false
+  },
+  "production_stage1_current_history_readback_20261224": {
+    "base_main": "464ed9f410afbff7ad09c06180ec2b96a6633dc5",
+    "historical_artifact_id": 15228706985,
+    "historical_artifact_sha256": "ef54521aa1d55079eef9111c521a846113cf9d346ef461448b6defbdd41b8031",
+    "current_keyed_run": 51563814750,
+    "current_keyed_artifact": 17759267008,
+    "drive_zip_sha256": "4a4c661961c526bc295715e63dae5e403c63250ef611f1131c3737db6c6c69c2",
+    "drive_ciphertext_matches_main": true,
+    "current_keyed_archive_records": [
+      257,
+      23
+    ],
+    "current_keyed_decisions": 152,
+    "focused_tests_passed": 21,
+    "historical_readback_status": "AWAITING_EXISTING_GROUP2_KEYED_RUN",
+    "direct_keyed_drive_restore": false,
+    "stage1_accepted": false,
+    "playlist_modified": false,
+    "discovery_ran": false
   }
 }
