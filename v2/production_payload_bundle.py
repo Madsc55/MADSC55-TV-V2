@@ -47,8 +47,58 @@ def validate_bundle(files, expected_sha, *, expected_parts=None):
         raise ValueError("No-change bundle")
     return verify_payloads(files,expected_sha)
 
+def _promote_no_replace(parent_fd, source, destination):
+    """Linux atomic directory publication without an empty target reservation."""
+    import ctypes
+    import errno
+    import os
+    libc=ctypes.CDLL(None,use_errno=True)
+    renameat2=getattr(libc,"renameat2",None)
+    if renameat2 is None:
+        raise OSError(errno.ENOSYS,"Atomic no-replace directory promotion unavailable")
+    renameat2.argtypes=[ctypes.c_int,ctypes.c_char_p,ctypes.c_int,ctypes.c_char_p,ctypes.c_uint]
+    renameat2.restype=ctypes.c_int
+    if renameat2(parent_fd,os.fsencode(source),parent_fd,os.fsencode(destination),1)!=0:
+        error=ctypes.get_errno()
+        raise OSError(error,os.strerror(error),destination)
+
+
+def _staging_identity(output):
+    import hashlib
+    import os
+    identity=hashlib.sha256(os.fsencode(output.name)).hexdigest()
+    return ".owner-proposal-"+identity[:24]+"-", ("MADSC55_ISOLATED_STAGE_V1:"+identity+"\n").encode()
+
+
+def _remove_owned_staging(parent, prefix, marker):
+    """Under the parent lock, clean only positively identified private stage roots."""
+    import os
+    import shutil
+    import stat
+    if not shutil.rmtree.avoids_symlink_attacks:
+        raise OSError("Safe staging cleanup unavailable")
+    for candidate in parent.glob(prefix+"*"):
+        try:
+            st=candidate.lstat()
+            if (not stat.S_ISDIR(st.st_mode) or st.st_uid!=os.getuid()
+                    or stat.S_IMODE(st.st_mode)!=0o700):
+                continue
+            marker_path=candidate/".stage-owner"
+            mark=marker_path.lstat()
+            if (not stat.S_ISREG(mark.st_mode) or mark.st_uid!=os.getuid()
+                    or stat.S_IMODE(mark.st_mode)!=0o600 or mark.st_nlink!=1
+                    or _read_regular_bounded(marker_path,1024)!=marker):
+                continue
+        except (FileNotFoundError,ValueError):
+            # A process can die before completing its marker. Never remove
+            # an unrecognized directory; it cannot contain staged payload.
+            continue
+        shutil.rmtree(candidate)
+
+
 def materialize_isolated_files(output, files, verify, *, max_file=MAX_FILE):
-    """Expose a directory only after complete byte readback; never clobber."""
+    """Expose only a complete independently read-back directory; restart safely."""
+    import fcntl
     import os
     import shutil
     import tempfile
@@ -60,8 +110,6 @@ def materialize_isolated_files(output, files, verify, *, max_file=MAX_FILE):
         raise ValueError("Unsafe output path")
     if output.resolve()==ROOT or ROOT in output.resolve().parents:
         raise ValueError("Isolated output outside checkout required")
-    if output.exists():
-        raise FileExistsError(output)
     if not output.parent.is_dir():
         raise ValueError("Existing isolated parent required")
     if not files or any(not isinstance(name,str) or not name or Path(name).is_absolute()
@@ -69,37 +117,48 @@ def materialize_isolated_files(output, files, verify, *, max_file=MAX_FILE):
                          or not isinstance(data,bytes) or len(data)>max_file
                          for name,data in files.items()):
         raise ValueError("Unsafe isolated payload")
-    staged=Path(tempfile.mkdtemp(prefix=".owner-proposal-",dir=output.parent))
-    reserved=False
+    # Kernel releases this advisory lock even after SIGKILL. No lock file
+    # or visible empty reservation is needed. All project writers serialize.
+    parent_fd=os.open(output.parent,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
+    staged=None
     installed=False
+    owned_inode=None
     try:
+        fcntl.flock(parent_fd,fcntl.LOCK_EX)
+        prefix, marker=_staging_identity(output)
+        _remove_owned_staging(output.parent,prefix,marker)
+        if output.exists() or output.is_symlink():
+            raise FileExistsError(output)
+        staged=Path(tempfile.mkdtemp(prefix=prefix,dir=output.parent))
+        atomic_write(staged/".stage-owner",marker)
+        payload=staged/"payload"
+        payload.mkdir(mode=0o700)
         for name,data in files.items():
-            atomic_write(staged/name,data)
-        actual={p.relative_to(staged).as_posix():_read_regular_bounded(p,max_file)
-                for p in staged.rglob("*") if p.is_file()}
+            atomic_write(payload/name,data)
+        actual={p.relative_to(payload).as_posix():_read_regular_bounded(p,max_file)
+                for p in payload.rglob("*") if p.is_file()}
         if actual!=files:
             raise ValueError("Proposal readback mismatch")
-        if verify(staged)!=files:
+        if verify(payload)!=files:
             raise ValueError("Proposal verification mismatch")
-        # No-clobber reservation occurs only after the staging tree is complete.
-        output.mkdir(mode=0o700,parents=False,exist_ok=False)
-        reserved=True
-        os.replace(staged,output)
+        # Atomic no-clobber rename: an existing target, even empty, survives.
+        st=payload.stat()
+        owned_inode=(st.st_dev,st.st_ino)
+        _promote_no_replace(parent_fd,staged.name+"/payload",output.name)
         installed=True
-        fd=os.open(output.parent,os.O_RDONLY)
-        try:
-            os.fsync(fd)
-        finally:
-            os.close(fd)
+        os.fsync(parent_fd)
     except BaseException:
-        if installed:
-            shutil.rmtree(output)
-        elif reserved:
-            output.rmdir()
+        if installed and output.is_dir() and not output.is_symlink():
+            st=output.stat()
+            if (st.st_dev,st.st_ino)==owned_inode:
+                shutil.rmtree(output)
         raise
     finally:
-        if staged.exists():
-            shutil.rmtree(staged)
+        try:
+            if staged is not None and staged.exists():
+                shutil.rmtree(staged)
+        finally:
+            os.close(parent_fd)
 
 
 def materialize_bundle(output, files, expected_sha, *, expected_parts=None):

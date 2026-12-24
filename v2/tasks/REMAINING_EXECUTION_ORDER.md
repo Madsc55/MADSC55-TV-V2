@@ -2081,3 +2081,9 @@ Mevcut üç gerçek Drive dosyasının sağlayıcı SHA-256 ve revizyon bilgiler
 ### 24.12.2026 UTC — Medya motoru kaynak kaybı/eksik tarama koruması
 - #1569 sonrası mevcut MAIN `8eeff8b06a9865938ed54c3e65b326d8b0248473` üzerinde iki boş kaynak denetim raporunun yanlışlıkla `NO_LARGE_REGRESSION` verdiği doğrudan yeniden üretildi. Artık `REVIEW_REQUIRED / NO_SOURCE_COVERAGE`; bunun yanında boş seçilmiş kaynak kümesi checkpoint katmanında I/O öncesi reddedilir. Gerçek, ilk başarılı kaynak bulunan boş başlangıç raporu hâlâ geçerli.
 - Kaynak regresyonu, checkpoint, Package E ve discovery çevrim dışı regresyonları: 84 PASS. Canlı kaynak/medya taraması, playlist, arşiv, manifest, 22 parça ve zamanlayıcı değişmedi; bu teknik koruma canlı üretim kabulü değildir.
+
+
+### 24.12.2026 UTC — Ani kesinti sonrası izole işlem paketi güvenliği
+- #1568 gerçek MAIN kopyası kesinti kanıtındaki sahipsiz staging ve hedef rezervasyonu boş kalma riski giderildi. Linux atomik no-replace taşıma, süreç ölünce serbest kalan üst dizin kilidi ve yalnız tanınan özel, hedefe bağlı işaretli staging temizliği; ilgisiz dizinler korunur, var olan boş hedef de ezilmez.
+- `38f7a328e93ed3ba43ca28b3425341ea4562e93a` gerçek snapshot 27 dosya, 22 parça, üç şifreli arşiv ve manifest: ayrı izolasyonda iki gerçek SIGKILL (-9); ilkinde yalnız 1 dosya yazılmıştı, diğerinde tam staging doğrulama sonrası kesildi. İkisinden sonra 27 dosya kayıpsız yeniden oluşturuldu, hedefte yarım paket görünmedi, tanınan geçici paket temizlendi, ilgisiz dosya ve kaynaklar korundu. 121 hedefli yerel regresyon PASS. Bu gerçek veriyle izole kanıttır; canlı MAIN/Drive anahtarlı restore/özel kasa veya canlı üretim kurtarma kabulü sayılmaz.
+- Playlist, manifest, 22 parça, arşivler ve zamanlayıcı değişmedi; 25 Aralık üçüncü sağlık günü ayrı.
