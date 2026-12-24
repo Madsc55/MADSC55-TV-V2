@@ -19672,5 +19672,59 @@
       51609915821
     ],
     "runtime_integration_accepted": false
+  },
+  "owner_backup_security_eight_tasks_20261224": {
+    "base_main": "1410fc83413f583e791d6c0bfaf93271940d0d5f",
+    "scope": "Eight existing backup/data safety acceptance tasks; actual provider metadata, prior keyed restore/MAIN evidence, no new restore or physical change",
+    "owner_equivalence_accepted": true,
+    "drive_recovery_current": {
+      "size": 195220,
+      "sha256": "4a4c661961c526bc295715e63dae5e403c63250ef611f1131c3737db6c6c69c2",
+      "matches_verified_ciphertext": true,
+      "revision_keep_forever": false
+    },
+    "drive_authenticated_history": {
+      "size": 22035701,
+      "sha256": "ef54521aa1d55079eef9111c521a846113cf9d346ef461448b6defbdd41b8031",
+      "matches_pinned_artifact_id": 15228706985,
+      "revision_keep_forever": false
+    },
+    "drive_historical_stage4": {
+      "size": 7832688,
+      "sha256": "29f5498c3173b39afe5c4bee824e4423cc8229961fb5f7cbf26e402d449f4241",
+      "matches_previous_restore_receipt": true,
+      "restored_rows": 7819,
+      "current_revision_keep_forever": true
+    },
+    "two_archives_keyed_isolated_restore": {
+      "counts": [
+        257,
+        23
+      ],
+      "run": 51563814750,
+      "artifact": 17759267008,
+      "owner_accepted_equivalence": true
+    },
+    "decision_history_real_keyed": {
+      "run": 51609915821,
+      "job": 159519385432,
+      "historical_rows": 28844,
+      "decisions": 152,
+      "runtime_integration_accepted": false
+    },
+    "verified_main_gate_runs": [
+      51622759215,
+      51622759218,
+      51622759268
+    ],
+    "direct_current_keyed_drive_restore": false,
+    "private_vault_external_backup_identified": false,
+    "private_vault_independent_restore_verified": false,
+    "physical_runtime_archive_restore_accepted": false,
+    "real_interruption_recovery_accepted": false,
+    "revision_keep_forever_all": false,
+    "playlist_modified": false,
+    "archives_modified": false,
+    "channel_discovery": false
   }
 }
