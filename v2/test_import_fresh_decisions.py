@@ -81,3 +81,18 @@ class DecisionImportTests(unittest.TestCase):
                 (root/OBSERVATIONS).write_bytes(b"corrupt")
                 with self.assertRaises(ValueError):
                     current_runtime_readback(root,root,receipt,secret)
+
+    def test_current_history_marker_is_exclusive_to_guarded_readonly_job(self):
+        import yaml
+        from pathlib import Path
+        path = Path(__file__).resolve().parents[1] / ".github/workflows/ci.yml"
+        jobs = yaml.safe_load(path.read_text())["jobs"]
+        marker = "[group2-current-history-readback]"
+        matched = [name for name, job in jobs.items() if marker in str(job.get("if", ""))]
+        self.assertEqual(matched, ["group2-independent-decision-restore"])
+        job = jobs[matched[0]]
+        for predicate in ("github.event_name == 'push'", "github.ref == 'refs/heads/main'",
+                          "github.repository == 'Madsc55/MADSC55-TV-V2'", "github.actor == 'Madsc55'"):
+            self.assertIn(predicate, job["if"])
+        self.assertNotIn("[group2-live-acceptance]",job["if"])
+        self.assertEqual(job["permissions"],{"contents":"read","actions":"read"})
