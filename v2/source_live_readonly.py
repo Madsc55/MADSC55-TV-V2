@@ -1,6 +1,7 @@
 """One-shot source connectivity receipts; never follow catalogue entries."""
 import json
 import os
+import re
 import socket
 import ssl
 from http.client import IncompleteRead
@@ -377,11 +378,15 @@ def provider_check(provider, *, credential_statuses=None, optional_receipts=None
         return "APPROVED_ENDPOINT_OR_CONFIGURATION_PENDING"
     status=attempt(run)
     if primary_failure is None:
-        primary_failure = {
+        # Some fixed fixture/identity adapters return a normalized failure
+        # status rather than propagating the original exception. Preserve
+        # the known HTTP/validation class without guessing a transport cause.
+        primary_failure = ("HTTP_RESPONSE" if re.fullmatch(r"HTTP_[1-5][0-9]{2}", status) else {
             "SIZE_LIMIT": "RESPONSE_SIZE_LIMIT",
             "UNEXPECTED_RESPONSE": "RESPONSE_VALIDATION_FAILED",
             "UNEXPECTED_METADATA": "RESPONSE_VALIDATION_FAILED",
-        }.get(status)
+            "READ_OR_DECODE_ERROR": "READ_OR_DECODE_UNVERIFIED",
+        }.get(status))
     diagnostic, blocker = public_diagnostic_evidence(provider) if provider in PUBLIC_DIAGNOSTICS else (None, None)
     result={"setup_disposition":setup_disposition(status,diagnostic),"primary_failure_reason":primary_failure,"diagnostic_status":diagnostic,"diagnostic_failure_reason":blocker,"provider":provider,"item":row["item"],"status":status,"scope":scope,
             "credential_presence_verified":False,"distribution_rights_verified":False}
