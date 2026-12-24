@@ -113,6 +113,8 @@ def source_origin(url):
 
 
 def audit(sources, path, *, baseline=None, reader=read_catalogue, clock=time.time):
+    if not isinstance(sources,list) or not sources:
+        raise ValueError("Nonempty selected source coverage required")
     path = Path(path)
     if path.suffix != ".json":
         raise ValueError("Use a separate .json checkpoint file")

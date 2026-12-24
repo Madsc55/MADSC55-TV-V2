@@ -19795,5 +19795,22 @@
     "playlist_modified": false,
     "archives_modified": false,
     "discovery_started": false
+  },
+  "owner_empty_source_coverage_guard_20261224": {
+    "base_main": "8eeff8b06a9865938ed54c3e65b326d8b0248473",
+    "registered_media_task": "Kaynak kaybı ve eksik tarama koruması",
+    "observed_before": {
+      "previous_sources": 0,
+      "current_sources": 0,
+      "findings": [],
+      "status": "NO_LARGE_REGRESSION"
+    },
+    "fix": "Two empty source reports now REVIEW_REQUIRED / NO_SOURCE_COVERAGE; empty selected metadata source inventory rejects before IO; new positive source with empty baseline preserved.",
+    "focused_offline_tests_passed": 84,
+    "live_run_started": false,
+    "production_accepted": false,
+    "playlist_modified": false,
+    "archive_modified": false,
+    "schedule_modified": false
   }
 }

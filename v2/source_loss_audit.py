@@ -23,6 +23,12 @@ def compare(previous, current, threshold=0.5):
         raise ValueError("threshold must be between 0 and 1")
     old, new = index(previous), index(current)
     findings = []
+    # Two empty inventories do not establish coverage. Do not let an empty
+    # checkpoint or accidentally skipped scan become a successful comparison.
+    # A genuinely new nonempty inventory still works with an empty baseline.
+    if not old and not new:
+        findings.append({"source": None, "reason": "NO_SOURCE_COVERAGE",
+                         "previous": 0, "current": 0})
     failure_statuses = frozenset({
         "FETCH_FAILED", "COOLDOWN_PENDING", "TIMEOUT", "DNS_ERROR",
         "CONNECTION_ERROR", "READ_ERROR", "RATE_LIMITED", "SIZE_LIMIT",
