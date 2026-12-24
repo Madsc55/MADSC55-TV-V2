@@ -76,7 +76,7 @@ class PackageFiveTests(unittest.TestCase):
                 i=int(kwargs["fileId"][-1])
                 return Mock(execute=Mock(return_value=blobs[KINDS[i]]))
             revisions.get_media.side_effect=media
-            with patch("os.replace",side_effect=KeyboardInterrupt):
+            with patch("v2.production_payload_bundle._promote_no_replace",side_effect=KeyboardInterrupt):
                 with self.assertRaises(KeyboardInterrupt):
                     restore_pair(service,receipts,output,expected,SECRET)
             self.assertFalse(output.exists())

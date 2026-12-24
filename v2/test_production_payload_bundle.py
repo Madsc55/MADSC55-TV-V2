@@ -77,13 +77,67 @@ class PublicationBundleTests(unittest.TestCase):
             self.assertEqual(list(Path(temp).iterdir()),[path])
 
 
+    def test_empty_destination_collision_never_replaced(self):
+        from v2.production_payload_bundle import materialize_isolated_files
+        with tempfile.TemporaryDirectory() as temp:
+            path=Path(temp)/"proposal"
+            inode=[]
+            def verify(staged):
+                path.mkdir()
+                inode.append(path.stat().st_ino)
+                return {"fixture":(staged/"fixture").read_bytes()}
+            with self.assertRaises(FileExistsError):
+                materialize_isolated_files(path,{"fixture":b"new"},verify)
+            self.assertEqual(path.stat().st_ino,inode[0])
+            self.assertEqual(list(path.iterdir()),[])
+            self.assertEqual(list(Path(temp).iterdir()),[path])
+
+    def test_real_kill_restart_cleans_only_owned_stage(self):
+        import multiprocessing
+        import os
+        import signal
+        from v2.production_payload_bundle import materialize_isolated_files, _staging_identity
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp)
+            path=root/"proposal"
+            files={"fixture":b"bounded regression bytes"}
+            prefix,_=_staging_identity(path)
+            unrelated=root/(prefix+"unrecognized")
+            unrelated.mkdir(mode=0o700)
+            (unrelated/"keep").write_bytes(b"do not delete")
+            context=multiprocessing.get_context("fork")
+            ready=context.Event()
+            def verify(staged):
+                result={"fixture":(staged/"fixture").read_bytes()}
+                ready.set()
+                signal.pause()
+                return result
+            p=context.Process(target=materialize_isolated_files,args=(path,files,verify))
+            p.start()
+            try:
+                self.assertTrue(ready.wait(10))
+                self.assertFalse(path.exists())
+                os.kill(p.pid,signal.SIGKILL)
+                p.join(5)
+                self.assertEqual(p.exitcode,-signal.SIGKILL)
+                self.assertEqual(len(list(root.glob(prefix+"*"))),2)
+                materialize_isolated_files(path,files,
+                    lambda staged:{"fixture":(staged/"fixture").read_bytes()})
+                self.assertEqual((path/"fixture").read_bytes(),files["fixture"])
+                self.assertEqual((unrelated/"keep").read_bytes(),b"do not delete")
+                self.assertEqual(list(root.glob(prefix+"*")),[unrelated])
+            finally:
+                if p.is_alive():
+                    p.kill()
+                    p.join(5)
+
     def test_promotion_interruption_removes_reservation(self):
         from unittest.mock import patch
         raw,result,auth=self.fixture()
         files=build_payloads(raw,result,auth,expected_parts=22)
         with tempfile.TemporaryDirectory() as temp:
             path=Path(temp)/"proposal"
-            with patch("os.replace",side_effect=KeyboardInterrupt("promotion interrupted")):
+            with patch("v2.production_payload_bundle._promote_no_replace",side_effect=KeyboardInterrupt("promotion interrupted")):
                 with self.assertRaises(KeyboardInterrupt):
                     materialize_bundle(path,files,checksum(raw),expected_parts=22)
             self.assertFalse(path.exists())

@@ -19812,5 +19812,33 @@
     "playlist_modified": false,
     "archive_modified": false,
     "schedule_modified": false
+  },
+  "owner_atomic_process_restart_20261224": {
+    "base_main": "38f7a328e93ed3ba43ca28b3425341ea4562e93a",
+    "registered_task": "Kesinti sonrası kayıpsız arşivleme ve güvenli yeniden başlatma",
+    "prev_isolated_test_pr": 1568,
+    "observed_prior_gap": "hard termination left private staged directory; output reservation before rename could leave empty destination",
+    "fix": "Linux atomic no-replace directory promotion, parent advisory lock released on process death, positively identified private destination-bound marked stage cleanup only; unrecognized paths preserved; no empty reservation.",
+    "actual_current_snapshot": {
+      "files": 27,
+      "parts": 22,
+      "encrypted_archive_files": 3,
+      "playlist_sha256": "016c779c8ccb47831d3765f0abfae6b2bc4589c7533af626b95259b277aad54b",
+      "sigkill_during_partial_stage": -9,
+      "partial_file_count": 1,
+      "sigkill_after_verified_stage": -9,
+      "visible_partial_target": false,
+      "all_27_bytes_identical_after_both_retries": true,
+      "recognized_stage_removed": true,
+      "unrecognized_stage_preserved": true,
+      "source_unchanged": true
+    },
+    "focused_offline_tests_passed": 121,
+    "production_written": false,
+    "external_keyed_drive_restore": false,
+    "private_vault_restore": false,
+    "real_live_recovery_accepted": false,
+    "playlist_modified": false,
+    "workflow_modified": false
   }
 }
