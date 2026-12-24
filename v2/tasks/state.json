@@ -19235,12 +19235,28 @@
     "quality_artifact": 17673759001,
     "quality_result_receipt": "v2/reports/step7-quality-20261223.json",
     "quality_result_sha256": "b82e45def7d20b13da23d1333f14e86f047373af9dc8b5e80a374269249ab1b2",
-    "quality_record_counts": {"WORKING_SAMPLE": 583, "INTERMITTENT": 16, "NOT_WORKING_IN_SAMPLES": 16},
-    "quality_url_counts": {"WORKING_SAMPLE": 396, "INTERMITTENT": 7, "NOT_WORKING_IN_SAMPLES": 12},
+    "quality_record_counts": {
+      "WORKING_SAMPLE": 583,
+      "INTERMITTENT": 16,
+      "NOT_WORKING_IN_SAMPLES": 16
+    },
+    "quality_url_counts": {
+      "WORKING_SAMPLE": 396,
+      "INTERMITTENT": 7,
+      "NOT_WORKING_IN_SAMPLES": 12
+    },
     "quality_full_samples": 0,
     "quality_production_accepted": false,
-    "health_record_counts": {"OK": 615, "UNCERTAIN": 866, "DEAD_ONE_DAY": 108},
-    "unique_url_counts": {"OK": 415, "UNCERTAIN": 728, "DEAD_ONE_DAY": 83},
+    "health_record_counts": {
+      "OK": 615,
+      "UNCERTAIN": 866,
+      "DEAD_ONE_DAY": 108
+    },
+    "unique_url_counts": {
+      "OK": 415,
+      "UNCERTAIN": 728,
+      "DEAD_ONE_DAY": 83
+    },
     "first_day_quarantine_recovery_candidates": 15,
     "first_day_nonquarantine_failures": 20,
     "permanent_confirmed_failures": 0,
@@ -19271,7 +19287,10 @@
       "independent_20s_quality_urls": 205,
       "independent_20s_quality_records": 302,
       "production_accepted": false
-    }
+    },
+    "day3_authorization": "READ_ONLY_STEP7_DAY3",
+    "day3_utc_date": "2026-12-25",
+    "day2_receipt_sha256": "762b14226a0dda3858e864d66ffb7419280b805f2fe812ebb3604b0a214d7dc3"
   },
   "public_source_neutral_recheck_20261224": {
     "scope": "PUBLIC_FIXED_METADATA_OR_NEUTRAL_QUERY_ONLY",
@@ -19590,5 +19609,23 @@
     "stage1_accepted": false,
     "playlist_modified": false,
     "channel_discovery": false
+  },
+  "production_stage1_owner_equivalent_acceptance_20261224": {
+    "owner_accepted_at_utc": "2026-12-24T15:18:00Z",
+    "owner_instruction": "Kabul et, Aşama 2’ye geç",
+    "stage2_authorized": true,
+    "drive_ciphertext_exact_match": true,
+    "direct_keyed_drive_restore": false,
+    "historical_28844_import_verified": true,
+    "decision_count": 152,
+    "historical_readback_run": 51609915821,
+    "historical_readback_job": 159519385432,
+    "main": "7bb0837e552869f7918e3d1d3e776bf91b34bd98",
+    "required_checks_pass": [
+      51609915910,
+      51609915810,
+      51609915821
+    ],
+    "runtime_integration_accepted": false
   }
 }

@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       confirmation:
-        description: 'READ_ONLY_STEP7_EXISTING (health) or READ_ONLY_STEP7_QUALITY (quality)'
+        description: 'READ_ONLY_STEP7_EXISTING (health), READ_ONLY_STEP7_DAY3 (third day), or READ_ONLY_STEP7_QUALITY (quality)'
         type: string
         required: true
       playlist_sha256:
@@ -20,7 +20,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   observe:
-    if: github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && github.triggering_actor == 'Madsc55' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && github.run_attempt == 1 && (inputs.confirmation == 'READ_ONLY_STEP7_EXISTING' || inputs.confirmation == 'READ_ONLY_STEP7_QUALITY')
+    if: github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && github.triggering_actor == 'Madsc55' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && github.run_attempt == 1 && (inputs.confirmation == 'READ_ONLY_STEP7_EXISTING' || inputs.confirmation == 'READ_ONLY_STEP7_QUALITY' || inputs.confirmation == 'READ_ONLY_STEP7_DAY3')
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     steps:
@@ -30,6 +30,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Require independent UTC day for Day 3
+        if: inputs.confirmation == 'READ_ONLY_STEP7_DAY3'
+        run: test "$(date -u +%F)" = '2026-12-25'
       - name: Install bounded decoder
         run: |
           set -euo pipefail
@@ -43,7 +46,7 @@ jobs:
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/package7-locked
       - name: Observe existing channels without changes
-        if: inputs.confirmation == 'READ_ONLY_STEP7_EXISTING'
+        if: inputs.confirmation == 'READ_ONLY_STEP7_EXISTING' || inputs.confirmation == 'READ_ONLY_STEP7_DAY3'
         env:
           STEP7_CONFIRM: ${{ inputs.confirmation }}
           STEP7_PLAYLIST_SHA: ${{ inputs.playlist_sha256 }}
@@ -84,7 +87,53 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: success()
         with:
-          name: ${{ inputs.confirmation == 'READ_ONLY_STEP7_QUALITY' && 'step7-existing-quality' || 'step7-existing-health' }}
+          name: ${{ inputs.confirmation == 'READ_ONLY_STEP7_QUALITY' && 'step7-existing-quality' || (inputs.confirmation == 'READ_ONLY_STEP7_DAY3' && 'step7-day3-health' || 'step7-existing-health') }}
           path: ${{ runner.temp }}/step7-existing/*.json
           retention-days: 90
           if-no-files-found: error
+
+  authenticate-day3:
+    if: github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && github.triggering_actor == 'Madsc55' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && github.run_attempt == 1 && inputs.confirmation == 'READ_ONLY_STEP7_DAY3'
+    needs: observe
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r v2/requirements-production-runtime.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: step7-day3-health
+          path: ${{ runner.temp }}/step7-day3-unsigned
+      - name: Sign only the newly observed day
+        env:
+          STEP7_CONFIRM: ${{ inputs.confirmation }}
+          STEP7_PLAYLIST_SHA: ${{ inputs.playlist_sha256 }}
+          STREAM_HEALTH_HISTORY_KEY: ${{ secrets.STREAM_HEALTH_HISTORY_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          PYTHONPATH=v2:. python -m v2.step7_day3_receipt seal
+      - uses: actions/upload-artifact@v4
+        with:
+          name: step7-day3-signed
+          path: ${{ runner.temp }}/step7-day3-signed/daily-signed.json
+          retention-days: 90
+          if-no-files-found: error
+      - uses: actions/download-artifact@v4
+        with:
+          name: step7-day3-signed
+          path: ${{ runner.temp }}/step7-day3-readback
+      - name: Verify signed artifact readback
+        env:
+          STEP7_CONFIRM: ${{ inputs.confirmation }}
+          STEP7_PLAYLIST_SHA: ${{ inputs.playlist_sha256 }}
+          STREAM_HEALTH_HISTORY_KEY: ${{ secrets.STREAM_HEALTH_HISTORY_KEY }}
+        run: PYTHONPATH=v2:. python -m v2.step7_day3_receipt verify
+      - name: Verify tracked files unchanged
+        if: always()
+        run: git diff --exit-code && git diff --cached --exit-code
