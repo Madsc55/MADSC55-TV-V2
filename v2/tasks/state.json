@@ -19726,5 +19726,26 @@
     "playlist_modified": false,
     "archives_modified": false,
     "channel_discovery": false
+  },
+  "owner_real_snapshot_interruption_20261224": {
+    "base_main": "45da25574d1de7ff3bad53dfec4f0611fa75a0a9",
+    "scope": "Real current MAIN snapshot, isolated filesystem, existing materialize_isolated_files; no live production write or key use",
+    "snapshot_file_count": 27,
+    "playlist_records": 18058,
+    "playlist_parts": 22,
+    "encrypted_archive_files": 3,
+    "playlist_sha256": "016c779c8ccb47831d3765f0abfae6b2bc4589c7533af626b95259b277aad54b",
+    "actual_child_signal": "SIGKILL (-9)",
+    "partial_destination_visible": false,
+    "orphan_staging_dirs_after_interruption": 1,
+    "retry_success": true,
+    "all_27_file_bytes_identical": true,
+    "manifest_rebuild_matches": true,
+    "original_27_files_unchanged": true,
+    "isolated_temp_parent_cleaned": true,
+    "production_written": false,
+    "private_vault_restored": false,
+    "direct_drive_keyed_restore": false,
+    "production_interruption_recovery_accepted": false
   }
 }
