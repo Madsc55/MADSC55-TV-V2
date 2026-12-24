@@ -19519,5 +19519,27 @@
     "channel_discovery": false,
     "playlist_modified": false,
     "publication_authorized": false
+  },
+  "step7_authenticated_decision_media_exclusions_20261224": {
+    "base_main": "c6e1af6cc992aa537b7438f66c61187a47b4472a",
+    "previous_source_fix": {
+      "pr": 1561,
+      "main_checks": [
+        51559532301,
+        51559532225,
+        51559532252
+      ]
+    },
+    "original_tasks": "Karar hafızası / gerçek medya koruma bağlantısı (57–58)",
+    "observed_gap": "Step7 existing health and quality discarded authenticated REJECT decision hashes.",
+    "fix": "Both entry points use the same sealed-input resolver: historical + authenticated archives + explicit REJECT decisions. Existing exact current-root diagnostic exception stays unchanged; rejected secondary redirects and segments remain blocked.",
+    "focused_offline_tests_passed": 76,
+    "production_runtime_accepted": false,
+    "third_independent_health_day_completed": false,
+    "automatic_streak_claimed": false,
+    "physical_playlist_changed": false,
+    "channel_discovery": false,
+    "archive_modified": false,
+    "scheduler_enabled": false
   }
 }

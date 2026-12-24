@@ -36,6 +36,46 @@ def root(response):
         http=Connection,https=Connection)
 
 class ReadonlyRunnerTests(unittest.TestCase):
+    def test_existing_media_uses_authenticated_decisions_and_archives(self):
+        from unittest.mock import patch
+        from urllib.parse import urlsplit
+        from v2.step7_existing_health import existing_media_exclusions
+        from v2.step7_existing_quality import existing_media_exclusions as quality_exclusions
+        from v2.shared_url_identity import url_hashes
+        from shared_url_safe_probe import owner_iptv_scope, _check_owner_target, SafeFetchError
+        root = "https://example.com/known-current.m3u8"
+        rejected = "https://example.com/rejected-segment.ts"
+        root_hash = next(iter(url_hashes(root)))
+        rejected_hash = next(iter(url_hashes(rejected)))
+        archived = {"a" * 64}
+        historical = {"b" * 64}
+        decisions = {root_hash: "REJECT", rejected_hash: "REJECT"}
+        # Both existing read-only routes must use the same sealed decision input.
+        with patch("v2.package8_repository_inputs.sealed_runtime_inputs",
+                   return_value=({"V2_ARCHIVE_PASSPHRASE": "fixture"}, b"a", b"b", decisions)), patch(
+                   "v2.package_a_transaction.authenticated_blocks", return_value=archived), patch(
+                   "v2.package7_production_proposal.historical_blocks", return_value=historical):
+            blocked = existing_media_exclusions(None, None, {})
+            self.assertEqual(quality_exclusions(None, None, {}), blocked)
+        self.assertEqual(blocked, archived | historical | set(decisions))
+        with owner_iptv_scope(root, blocked, {root}, active_audit=True,
+                              diagnostic_current_root=True):
+            # Existing exact-root diagnostic exception is unchanged, not a
+            # candidate/publication permission or a redirect exception.
+            _check_owner_target(root, urlsplit(root))
+            with self.assertRaisesRegex(SafeFetchError, "PROTECTED_URL"):
+                _check_owner_target(rejected, urlsplit(rejected))
+
+    def test_existing_media_exclusions_fail_closed_when_sealed_inputs_fail(self):
+        from unittest.mock import patch
+        from v2.step7_existing_health import existing_media_exclusions
+        with patch("v2.package8_repository_inputs.sealed_runtime_inputs",
+                   side_effect=ValueError("Invalid decision input")), patch(
+                   "v2.package7_production_proposal.historical_blocks") as historical:
+            with self.assertRaisesRegex(ValueError, "Invalid decision input"):
+                existing_media_exclusions(None, None, {})
+            historical.assert_not_called()
+
     def test_root_only_http_codes_and_no_redirect(self):
         for status in (404,410):
             self.assertEqual(root(FakeResponse(status))["status"],p.DEAD)

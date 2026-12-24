@@ -66,11 +66,18 @@ def existing_release(state, env, *, confirmation=CONFIRM):
             or env.get("STEP7_PLAYLIST_SHA") != SHA):
         raise ValueError("Exact one-shot OWNER Step 7 authorization required")
 
-def main():
-    from v2.package6_setup_security import playlist_integrity
+def existing_media_exclusions(root, temp, env):
+    """Reuse all authenticated rejection inputs on both existing-media routes."""
     from v2.package8_repository_inputs import sealed_runtime_inputs
     from v2.package_a_transaction import authenticated_blocks
     from v2.package7_production_proposal import historical_blocks
+    resolved, deleted, dedup, decisions = sealed_runtime_inputs(root, env)
+    return (historical_blocks(root, temp)
+            | authenticated_blocks(deleted, dedup, resolved["V2_ARCHIVE_PASSPHRASE"])
+            | set(decisions))
+
+def main():
+    from v2.package6_setup_security import playlist_integrity
     from v2.full_playlist_av_decode import get_local_ffmpeg
     from v2.stream_health_job import write_output
     state = json.loads((ROOT/"v2/tasks/state.json").read_bytes(), object_pairs_hook=_unique)
@@ -89,10 +96,7 @@ def main():
     temp = Path(os.environ["RUNNER_TEMP"]).resolve()
     if temp == ROOT or ROOT in temp.parents or not temp.is_dir() or not get_local_ffmpeg():
         raise ValueError("Isolated decoder environment required")
-    resolved, deleted, dedup, _ = sealed_runtime_inputs(ROOT, os.environ)
-    blocked = historical_blocks(ROOT, temp) | authenticated_blocks(
-        deleted, dedup, resolved["V2_ARCHIVE_PASSPHRASE"])
-    del resolved, deleted, dedup
+    blocked = existing_media_exclusions(ROOT, temp, os.environ)
     os.environ.pop("V2_ARCHIVE_PASSPHRASE", None)
     today = dt.datetime.now(dt.timezone.utc).date().isoformat()
     report = run_day(PLAYLIST.read_bytes, expected_sha256=SHA, today=today,
