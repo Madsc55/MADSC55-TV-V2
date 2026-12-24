@@ -90,10 +90,10 @@ def inventory(raw, *, eligible=metadata_scope):
             skipped["INVALID_OR_UNSAFE_RECORD"] += 1
     return rows, dict(skipped)
 
-def root_http(url, *, vetted, http, https):
+def root_http(url, *, vetted, http, https, timeout=6):
     """Direct root only, no redirect, no segment errors promoted to DEAD."""
     scheme, host, port, ip, path = vetted(url)
-    connection = (https if scheme == "https" else http)(host, port, ip, 6)
+    connection = (https if scheme == "https" else http)(host, port, ip, timeout)
     try:
         connection.request("GET", path, headers={"Accept-Encoding": "identity",
                             "User-Agent": "MADSC55-TV-V2-HealthReadOnly/1.0"})
@@ -126,7 +126,7 @@ def root_http(url, *, vetted, http, https):
     finally:
         connection.close()
 
-def production_probe(url, blocked, *, archive_complete):
+def production_probe(url, blocked, *, archive_complete, extended=False):
     """Network boundary: only vetted/pinned public IP; no stream URL in logs."""
     # The existing decoder imports the same top-level safe transport module.
     from shared_url_safe_probe import (owner_iptv_scope, vetted_target,
@@ -137,13 +137,16 @@ def production_probe(url, blocked, *, archive_complete):
             return policy.outcome(policy.UNCERTAIN, "unsupported")
         with owner_iptv_scope(url, blocked, {url}, active_audit=True,
                               diagnostic_current_root=True):
-            result = root_http(url, vetted=vetted_target, http=PinnedHTTP, https=PinnedHTTPS)
+            result = root_http(url, vetted=vetted_target, http=PinnedHTTP, https=PinnedHTTPS,
+                               timeout=15 if extended else 6)
             if result is not None:
                 return result
             # Root-only checking is allowed in diagnostic mode; without both
             # archive inputs do not follow CDN/manifest media subresources.
             if archive_complete is not True:
                 return policy.outcome(policy.UNCERTAIN, "unsupported")
+            if extended:
+                return bounded_extended_probe(url)
             evidence = decode_url(url, follow_manifest_redirect=True, fetch_timeout=6,
                                   process_timeout=8)
             if (evidence.get("status") == "VIDEO_AND_AUDIO_DECODED"
@@ -168,6 +171,34 @@ def production_probe(url, blocked, *, archive_complete):
         return policy.classify_exception("connection")
     except Exception:
         return policy.classify_exception("ambiguous")
+
+def bounded_extended_probe(url, *, inspector=None, decoder=None):
+    """Existing safe multi-segment collector; no uncertain/partial sample is DEAD."""
+    from v2.yedekler_quality_review import inspect, get_quality_decoder
+    from shared_url_safe_probe import program_table
+    inspector = inspector or inspect
+    decoder = decoder or get_quality_decoder()
+    if not decoder:
+        return policy.outcome(policy.UNCERTAIN, "unsupported")
+
+    def single_program(data, fmt):
+        if fmt != "mpegts":
+            return {"single_clear_program": False}
+        programs = program_table(data)
+        return {"single_clear_program": len(programs) == 1
+                and bool(programs[0]["video_pids"]) and bool(programs[0]["audio_pids"])}
+
+    rows = inspector(url, decoder, timeout=15, seconds=20, language_probe=single_program)
+    if len(rows) == 1:
+        row = rows[0]
+        if (row.get("video") is True and row.get("audio") is True
+                and row.get("full_sample") is True
+                and row.get("contiguous_timestamps") is True
+                and not row.get("quality_flags")
+                and row.get("language_review", {}).get("single_clear_program") is True):
+            return policy.outcome(policy.OK, "decoded_av")
+    return policy.outcome(policy.UNCERTAIN, "incomplete_sample")
+
 
 def run_day(read_playlist, *, expected_sha256, today, blocked, archive_complete,
             probe=production_probe, eligible=metadata_scope):

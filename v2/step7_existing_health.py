@@ -9,7 +9,7 @@ from collections import Counter
 from pathlib import Path
 
 from v2 import stream_health_monitor as policy
-from v2.stream_health_runner import inventory, metadata_scope, run_day, encode_report
+from v2.stream_health_runner import inventory, metadata_scope, run_day, encode_report, production_probe
 from v2.stream_health_history_store import private_report, validate_source
 from v2.playlist_parts_manager import ROOT, PLAYLIST, checksum, split_records, category
 from v2.channel_command_engine import record_url
@@ -19,6 +19,10 @@ from v2.setup_scope_guard import _unique
 SHA = "016c779c8ccb47831d3765f0abfae6b2bc4589c7533af626b95259b277aad54b"
 RELEASE = "owner_step7_existing_review_20261223"
 CONFIRM = "READ_ONLY_STEP7_EXISTING"
+DAY3_CONFIRM = "READ_ONLY_STEP7_DAY3"
+DAY3_DATE = "2026-12-25"
+DAY2_RECEIPT = "v2/reports/stream-health-history/2026-12-24-step7-manual.json"
+DAY2_PIN = "762b14226a0dda3858e864d66ffb7419280b805f2fe812ebb3604b0a214d7dc3"
 SCOPES = policy.ACTIVE | policy.FAVORITES | {policy.QUARANTINE}
 
 def selection(raw):
@@ -60,8 +64,13 @@ def existing_release(state, env, *, confirmation=CONFIRM):
             or env.get("GITHUB_REF") != "refs/heads/main"
             or env.get("GITHUB_EVENT_NAME") != "workflow_dispatch"
             or env.get("GITHUB_RUN_ATTEMPT") != "1"
-            or confirmation not in (CONFIRM, "READ_ONLY_STEP7_QUALITY")
-            or (confirmation != CONFIRM and release.get("quality_authorization") != confirmation)
+            or confirmation not in (CONFIRM, "READ_ONLY_STEP7_QUALITY", DAY3_CONFIRM)
+            or (confirmation == "READ_ONLY_STEP7_QUALITY" and release.get("quality_authorization") != confirmation)
+            or (confirmation == DAY3_CONFIRM and
+                (release.get("day3_authorization") != confirmation
+                 or release.get("day3_utc_date") != DAY3_DATE
+                 or release.get("day2_receipt_sha256") != DAY2_PIN
+                 or state.get("production_stage1_owner_equivalent_acceptance_20261224", {}).get("stage2_authorized") is not True))
             or env.get("STEP7_CONFIRM") != confirmation
             or env.get("STEP7_PLAYLIST_SHA") != SHA):
         raise ValueError("Exact one-shot OWNER Step 7 authorization required")
@@ -76,12 +85,49 @@ def existing_media_exclusions(root, temp, env):
             | authenticated_blocks(deleted, dedup, resolved["V2_ARCHIVE_PASSPHRASE"])
             | set(decisions))
 
+def retry_targets(raw, receipt):
+    if checksum(receipt) != DAY2_PIN:
+        raise ValueError("Second-day receipt digest changed")
+    doc = json.loads(receipt, object_pairs_hook=_unique)
+    if (doc["date"] != "2026-12-24" or doc["source"]["run_id"] != 51545315491
+            or doc["playlist_integrity"]["playlist_sha256"] != SHA):
+        raise ValueError("Second-day receipt mismatch")
+    _, rows, _ = selection(raw)
+    positions = {r["position"]: r for r in rows}
+    seen, targets, reasons = set(), set(), Counter()
+    for pos, rank, group, record_hash, url_hash, status, reason in doc["records"]:
+        actual = positions.get(pos)
+        if (pos in seen or actual is None or actual["category_position"] != rank
+                or actual["record_sha256"] != record_hash or actual["url_sha256"] != url_hash
+                or policy.category_key(actual["category"]) != policy.category_key(group)):
+            raise ValueError("Second-day occurrence mismatch")
+        seen.add(pos)
+        if status == policy.UNCERTAIN and reason in {"incomplete_sample", "timeout"}:
+            targets.add(url_hash)
+            reasons[reason] += 1
+    if (seen != set(positions) or reasons != {"incomplete_sample": 287, "timeout": 77}
+            or len(targets) != 267):
+        raise ValueError("Second-day retry scope changed")
+    return targets
+
+
+def require_day3_date(today):
+    if today != DAY3_DATE:
+        raise ValueError("Independent third UTC date required")
+
+
 def main():
     from v2.package6_setup_security import playlist_integrity
     from v2.full_playlist_av_decode import get_local_ffmpeg
     from v2.stream_health_job import write_output
     state = json.loads((ROOT/"v2/tasks/state.json").read_bytes(), object_pairs_hook=_unique)
-    existing_release(state, os.environ)
+    confirmation = os.environ.get("STEP7_CONFIRM")
+    existing_release(state, os.environ, confirmation=confirmation)
+    if confirmation not in {CONFIRM, DAY3_CONFIRM}:
+        raise ValueError("Health confirmation required")
+    today = dt.datetime.now(dt.timezone.utc).date().isoformat()
+    if confirmation == DAY3_CONFIRM:
+        require_day3_date(today)
     head = subprocess.check_output(["git","rev-parse","HEAD"], cwd=ROOT, text=True).strip()
     source = dict(repository=os.environ["GITHUB_REPOSITORY"], ref=os.environ["GITHUB_REF"],
                   event=os.environ["GITHUB_EVENT_NAME"], head_sha=head,
@@ -98,14 +144,19 @@ def main():
         raise ValueError("Isolated decoder environment required")
     blocked = existing_media_exclusions(ROOT, temp, os.environ)
     os.environ.pop("V2_ARCHIVE_PASSPHRASE", None)
-    today = dt.datetime.now(dt.timezone.utc).date().isoformat()
+    targets = retry_targets(raw, (ROOT/DAY2_RECEIPT).read_bytes()) if confirmation == DAY3_CONFIRM else set()
+    def probe(address, blocks, *, archive_complete):
+        return production_probe(address, blocks, archive_complete=archive_complete,
+                                extended=policy.digest(address.encode()) in targets)
     report = run_day(PLAYLIST.read_bytes, expected_sha256=SHA, today=today,
-                     blocked=blocked, archive_complete=True, eligible=allowed)
+                     blocked=blocked, archive_complete=True, eligible=allowed, probe=probe)
     if (playlist_integrity(ROOT) != integrity or report["scope_records"] != len(rows)
             or report["skipped"] != skips):
         raise ValueError("Step 7 scope or integrity changed")
     write_output(temp/"step7-existing"/"daily.json",
                  {"source":source,"report":private_report(report)}, ROOT,temp)
+    if confirmation == DAY3_CONFIRM:
+        print("Extended sample targets:", len(targets))
     counts = Counter(report["observations"][r["url_sha256"]]["day_result"]["status"]
                      for r in report["records"])
     print("Existing records checked:", report["scope_records"], "distinct URLs:",

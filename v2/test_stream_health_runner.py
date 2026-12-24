@@ -151,3 +151,75 @@ class ReadonlyRunnerTests(unittest.TestCase):
 
 if __name__=="__main__":
     unittest.main()
+
+
+class Step7ThirdDayTests(unittest.TestCase):
+    def test_pin_scope_and_owner_date(self):
+        from v2.step7_existing_health import (retry_targets, require_day3_date,
+            DAY2_RECEIPT, DAY3_CONFIRM, DAY3_DATE, SHA, RELEASE, existing_release)
+        from v2.playlist_parts_manager import ROOT, PLAYLIST
+        raw = PLAYLIST.read_bytes()
+        receipt = (ROOT/DAY2_RECEIPT).read_bytes()
+        self.assertEqual(len(retry_targets(raw, receipt)), 267)
+        with self.assertRaises(ValueError):
+            retry_targets(raw, receipt+b" ")
+        require_day3_date(DAY3_DATE)
+        for date in ("2026-12-24", "2026-12-26"):
+            with self.assertRaises(ValueError):
+                require_day3_date(date)
+        state=json.loads((ROOT/"v2/tasks/state.json").read_bytes())
+        env=dict(GITHUB_REPOSITORY="Madsc55/MADSC55-TV-V2", GITHUB_ACTOR="Madsc55",
+                 GITHUB_TRIGGERING_ACTOR="Madsc55", GITHUB_REF="refs/heads/main",
+                 GITHUB_EVENT_NAME="workflow_dispatch", GITHUB_RUN_ATTEMPT="1",
+                 STEP7_CONFIRM=DAY3_CONFIRM, STEP7_PLAYLIST_SHA=SHA)
+        existing_release(state, env, confirmation=DAY3_CONFIRM)
+        state["production_stage1_owner_equivalent_acceptance_20261224"]["stage2_authorized"]=False
+        with self.assertRaises(ValueError):
+            existing_release(state,env,confirmation=DAY3_CONFIRM)
+
+    def test_extended_health_only_accepts_complete_single_program(self):
+        from unittest.mock import Mock
+        good=dict(video=True,audio=True,full_sample=True,contiguous_timestamps=True,
+                  quality_flags=[],language_review={"single_clear_program":True})
+        inspector=Mock(return_value=[good])
+        result=r.bounded_extended_probe("https://example.com/live",inspector=inspector,decoder="test")
+        self.assertEqual(result,p.outcome(p.OK,"decoded_av"))
+        self.assertEqual(inspector.call_args.kwargs["seconds"],20)
+        self.assertEqual(inspector.call_args.kwargs["timeout"],15)
+        for rows in ([dict(good,full_sample=False)], [dict(good,contiguous_timestamps=False)],
+                     [dict(good,language_review={"single_clear_program":False})],
+                     [dict(good,quality_flags=["freeze"])], [good,good], []):
+            inspector.return_value=rows
+            self.assertEqual(r.bounded_extended_probe("https://example.com/live",
+                inspector=inspector,decoder="test"),p.outcome(p.UNCERTAIN,"incomplete_sample"))
+
+    def test_new_signed_day_cannot_relabel_old_unsigned_day(self):
+        from v2.step7_existing_health import (selection, DAY3_CONFIRM,DAY3_DATE,SHA)
+        from v2.stream_health_history_store import private_report, seal, unseal
+        from v2.step7_day3_receipt import validated_receipt
+        from v2.playlist_parts_manager import ROOT, PLAYLIST
+        raw=PLAYLIST.read_bytes()
+        allowed,_,_=selection(raw)
+        # Explicitly synthetic offline unit fixture, never uploaded as evidence.
+        report=private_report(r.run_day(lambda:raw,expected_sha256=SHA,today=DAY3_DATE,
+            blocked=set(),archive_complete=True,eligible=allowed,
+            probe=lambda *a,**kw:p.outcome(p.UNCERTAIN,"timeout")))
+        state=json.loads((ROOT/"v2/tasks/state.json").read_bytes())
+        env=dict(GITHUB_REPOSITORY="Madsc55/MADSC55-TV-V2", GITHUB_ACTOR="Madsc55",
+                 GITHUB_TRIGGERING_ACTOR="Madsc55", GITHUB_REF="refs/heads/main",
+                 GITHUB_EVENT_NAME="workflow_dispatch", GITHUB_RUN_ATTEMPT="1",
+                 GITHUB_SHA="a"*40,GITHUB_RUN_ID="123",
+                 STEP7_CONFIRM=DAY3_CONFIRM, STEP7_PLAYLIST_SHA=SHA)
+        source=dict(repository=env["GITHUB_REPOSITORY"],ref=env["GITHUB_REF"],
+                    event="workflow_dispatch",head_sha=env["GITHUB_SHA"],run_id=123,run_attempt=1)
+        obj=dict(source=source,report=report)
+        actual,origin=validated_receipt(r.encode_report(obj),env,state)
+        key=b"k"*32
+        self.assertEqual(unseal(seal(actual,origin,key),key)["report"],report)
+        obj["report"]=dict(report,date="2026-12-24")
+        with self.assertRaises(ValueError):
+            validated_receipt(r.encode_report(obj),env,state)
+        obj["report"]=report
+        obj["source"]=dict(source,run_id=124)
+        with self.assertRaises(ValueError):
+            validated_receipt(r.encode_report(obj),env,state)
