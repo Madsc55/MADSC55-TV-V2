@@ -42,16 +42,16 @@ def allowed_paths(paths):
         for p in paths)
 
 
-def required_checks_pass(runs, head):
-    """Require the latest PR attempt of EACH named workflow on the exact head."""
-    if not isinstance(runs, list) or not isinstance(head, str) or not re.fullmatch(r"[a-f0-9]{40}", head):
+def required_checks_pass(runs, head, *, event="pull_request"):
+    """Require the latest attempt of EACH named workflow on the exact revision."""
+    if event not in {"pull_request", "push"} or not isinstance(runs, list) or not isinstance(head, str) or not re.fullmatch(r"[a-f0-9]{40}", head):
         return False
     latest = {}
     for item in runs:
         if not isinstance(item, dict) or not isinstance(item.get("name"), str):
             return False
         if (item.get("name") not in REQUIRED or item.get("head_sha") != head
-                or item.get("event") != "pull_request"):
+                or item.get("event") != event):
             continue
         name = item["name"]
         order = (item.get("run_number", 0), item.get("run_attempt", 0), item.get("id", 0))
@@ -66,7 +66,7 @@ def required_checks_pass(runs, head):
         for _, row in latest.values())
 
 
-def pr_checks_blocker(root, head, response, *, proposal=None):
+def pr_checks_blocker(root, head, response, *, proposal=None, event="pull_request"):
     """Return a fixed diagnostic without exposing evidence or weakening the checks."""
     from v2.package6_setup_security import exact_head_job_checks
 
@@ -78,9 +78,9 @@ def pr_checks_blocker(root, head, response, *, proposal=None):
     if not complete_page(response, "workflow_runs"):
         return "INCOMPLETE_WORKFLOW_INVENTORY"
     runs = response["workflow_runs"]
-    if not required_checks_pass(runs, head):
+    if not required_checks_pass(runs, head, event=event):
         return "REQUIRED_WORKFLOWS_NOT_PASSED"
-    selected = [r for r in runs if r["name"] in REQUIRED and r.get("event") == "pull_request"
+    selected = [r for r in runs if r["name"] in REQUIRED and r.get("event") == event
                 and r.get("head_sha") == head]
     if any(type(r.get(key)) is not int or r[key] <= 0
            for r in selected for key in ("run_attempt", "run_number", "id")):
@@ -88,6 +88,8 @@ def pr_checks_blocker(root, head, response, *, proposal=None):
 
     if len({r["id"] for r in selected}) != len(selected):
         return "INVALID_WORKFLOW_IDENTITY"
+    if event == "push" and (proposal is not None or any(row.get("head_branch") != "main" for row in selected)):
+        return "UNVERIFIED_MAIN_ASSOCIATION"
     if proposal is not None:
         number, branch, base = proposal
         for row in selected:
@@ -258,6 +260,26 @@ def verify_merged_tree(root, merge, head, base):
     return not protected_changes
 
 
+def verify_finished_proposal(root, pr, head, base, merge):
+    """Read back the exact completed merge, including all MAIN checks.
+
+    A failed or interrupted readback is retryable; no second merge or write.
+    """
+    result = {"status": "MERGED_READBACK_UNVERIFIED", "pr": pr, "merge_commit": merge}
+    try:
+        if not verify_merged_tree(root, merge, head, base):
+            return result
+        runs = json.loads(run(["gh", "api", "--method", "GET", "repos/" + REPO + "/actions/runs",
+                               "-f", "head_sha=" + merge, "-f", "event=push",
+                               "-f", "per_page=100"], root))
+        blocker = pr_checks_blocker(root, merge, runs, event="push")
+        if blocker is not None:
+            return {**result, "status": "MERGED_MAIN_CHECKS_NOT_PASSED", "reason": blocker}
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return result
+    return {**result, "status": "MERGED"}
+
+
 def finish_proposal(root, pr, head, base):
     """Merge a verified proposal only after all three exact-head PR runs pass.
 
@@ -270,11 +292,11 @@ def finish_proposal(root, pr, head, base):
     if run(["git", "remote", "get-url", "origin"], root) not in REMOTE_URLS:
         raise ValueError("Unexpected origin repository")
     info = json.loads(run(["gh", "pr", "view", pr, "--repo", REPO, "--json",
-                           "headRefOid,headRefName,baseRefName,baseRefOid,state,isCrossRepository,isDraft"], root))
+                           "headRefOid,headRefName,baseRefName,baseRefOid,state,isCrossRepository,isDraft,mergeCommit"], root))
     if (info["headRefOid"] != head or info["baseRefName"] != "main"
-            or info["baseRefOid"] != base
+            or (info["state"] == "OPEN" and info["baseRefOid"] != base)
             or not re.fullmatch(r"owner/ibo-(?:chat-[1-9][0-9]*|[0-9a-f]{32})", info["headRefName"])
-            or info["state"] != "OPEN" or info["isCrossRepository"] or info["isDraft"]):
+            or info["state"] not in {"OPEN", "MERGED"} or info["isCrossRepository"] or info["isDraft"]):
         raise ValueError("PR identity changed")
     runs = json.loads(run(["gh", "api", "--method", "GET", "repos/" + REPO + "/actions/runs",
                            "-f", "head_sha=" + head, "-f", "event=pull_request",
@@ -283,6 +305,8 @@ def finish_proposal(root, pr, head, base):
     blocker = pr_checks_blocker(root, head, runs, proposal=proposal)
     if blocker is not None:
         return {"status": "CHECKS_NOT_PASSED", "pr": pr, "reason": blocker}
+    if info["state"] == "MERGED":
+        return verify_finished_proposal(root, pr, head, base, (info.get("mergeCommit") or {}).get("oid"))
     run(["git", "fetch", "--no-tags", "origin", "refs/heads/" + info["headRefName"]], root)
     if (run(["git", "rev-parse", "FETCH_HEAD"], root) != head
             or run(["git", "show", "-s", "--format=%P", head], root) != base):
@@ -293,28 +317,41 @@ def finish_proposal(root, pr, head, base):
         raise ValueError("Unexpected proposal inventory")
     if main_sha(root) != base:
         raise ValueError("Main changed; review proposal against new baseline")
+    # Re-check the exact base release even when resuming a prepared PR.
+    from v2.package4_owner_metadata import require_owner_publication_release
+    from v2.package3_common_engine import unique_checkpoint_keys
+    state = json.loads(run(["git", "show", base + ":v2/tasks/state.json"], root),
+                       object_pairs_hook=unique_checkpoint_keys)
+    require_owner_publication_release(state)
     run(["gh", "pr", "merge", pr, "--repo", REPO, "--merge",
          "--match-head-commit", head], root)
     state = json.loads(run(["gh", "pr", "view", pr, "--repo", REPO,
                             "--json", "state,mergeCommit"], root))
     commit = (state.get("mergeCommit") or {}).get("oid")
-    result = {"status": "NOT_MERGED", "pr": pr, "merge_commit": commit}
     if state["state"] == "MERGED":
-        try:
-            verified = verify_merged_tree(root, commit, head, base)
-        except (OSError, subprocess.SubprocessError):
-            verified = False
-        result["status"] = "MERGED" if verified else "MERGED_READBACK_UNVERIFIED"
-    return result
+        return verify_finished_proposal(root, pr, head, base, commit)
+    return {"status": "NOT_MERGED", "pr": pr, "merge_commit": commit}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--request", required=True, help="JSON command file or - to read one command from stdin")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--request", help="JSON command file or - to read one command from stdin")
+    mode.add_argument("--resume-pr", help="Exact existing OWNER PR URL; no new proposal")
+    parser.add_argument("--expected-head", help="Exact previously reviewed proposal commit")
+    parser.add_argument("--expected-base", help="Exact previously reviewed base commit")
     parser.add_argument("--submit", action="store_true", help="push one isolated proposal and open one PR")
     parser.add_argument("--publish", action="store_true",
                         help="also wait for PR checks in this foreground process and merge if safe")
     args = parser.parse_args()
+    if args.resume_pr:
+        if args.submit or args.publish or not args.expected_head or not args.expected_base:
+            parser.error("--resume-pr requires both exact revisions and no new submission")
+        final = finish_proposal(ROOT, args.resume_pr, args.expected_head, args.expected_base)
+        print(json.dumps(final, ensure_ascii=False, indent=2), flush=True)
+        return 0 if final["status"] == "MERGED" else 2
+    if args.expected_head or args.expected_base:
+        parser.error("Expected revisions are only for --resume-pr")
     if args.publish and not args.submit:
         parser.error("--publish requires --submit")
     if args.request == "-":
