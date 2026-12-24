@@ -107,6 +107,30 @@ class SourceLiveRecheckTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 search_credential_statuses(json.dumps(doc).encode(), head)
 
+    def test_normalized_provider_http_failures_keep_primary_reason(self):
+        # MAIN #1560 reported HTTP_403 for these two real providers
+        # while primary_failure_reason was null. Never make another request
+        # or infer successful access from this failure.
+        for provider, adapter in (("disroot", "check_provider"), ("sphinxroot-iptv", "verify")):
+            for status in ("HTTP_403", "HTTP_429", "HTTP_503"):
+                with self.subTest(provider=provider, status=status), patch(
+                    "v2.source_live_readonly." + adapter,
+                    return_value={"status": status},
+                ) as mocked:
+                    result = provider_check(provider)
+                    self.assertEqual(mocked.call_count, 1)
+                    self.assertEqual(result["status"], status)
+                    self.assertEqual(result["primary_failure_reason"], "HTTP_RESPONSE")
+                    self.assertEqual(result["setup_disposition"], "EXTERNAL_ACCESS_PENDING")
+                    self.assertFalse(result["distribution_rights_verified"])
+
+    def test_normalized_read_error_is_not_claimed_as_dns_or_tls(self):
+        with patch("v2.source_live_readonly.check_provider",
+                   return_value={"status":"READ_OR_DECODE_ERROR"}):
+            result = provider_check("disroot")
+        self.assertEqual(result["primary_failure_reason"], "READ_OR_DECODE_UNVERIFIED")
+        self.assertEqual(result["setup_disposition"], "EXTERNAL_ACCESS_PENDING")
+
     def test_google_missing_engine_is_not_network_failure(self):
         with patch.dict("os.environ",{"GOOGLE_CUSTOM_SEARCH_API_KEY":"fixture"},clear=True), \
              patch("v2.source_live_readonly.api_read") as read:

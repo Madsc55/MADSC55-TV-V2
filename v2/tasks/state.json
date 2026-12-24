@@ -19486,5 +19486,38 @@
     "physical_changes": 0,
     "channel_discovery": false,
     "production_accepted": false
+  },
+  "current_provider_receipt_failure_reason_20261224": {
+    "source_main": "3c87cf9383e0699efb9e982b902a032e1525d540",
+    "source_run": 51548141439,
+    "artifact_id": 17751363626,
+    "artifact_zip_sha256": "3e1f190e715c2c8da7ccc840bf372816448e3c5988f2e8b501b2c688f0a36de9",
+    "active_catalogues_observed": 27,
+    "active_catalogues": 27,
+    "owner_cancelled": 8,
+    "publisher_connections_verified": 8,
+    "catalogue_access_complete": true,
+    "full_source_acceptance": false,
+    "observed_diagnostic_gap": [
+      {
+        "provider": "disroot",
+        "status": "HTTP_403",
+        "old_reason": null,
+        "corrected_reason": "HTTP_RESPONSE",
+        "access_accepted": false
+      },
+      {
+        "provider": "sphinxroot-iptv",
+        "status": "HTTP_403",
+        "old_reason": null,
+        "corrected_reason": "HTTP_RESPONSE",
+        "access_accepted": false
+      }
+    ],
+    "focused_tests_passed": 50,
+    "new_source_network_requests": false,
+    "channel_discovery": false,
+    "playlist_modified": false,
+    "publication_authorized": false
   }
 }
