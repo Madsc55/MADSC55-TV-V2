@@ -80,6 +80,26 @@ class SourceLossTests(unittest.TestCase):
             self.assertEqual(compare(before, after, threshold=0)["findings"][0]["reason"],
                              "EMPTY_OR_NO_RECORDS")
 
+    def test_two_empty_inventories_require_review(self):
+        for threshold in (0, .5, 1):
+            result=compare(report(),report(),threshold)
+            self.assertEqual(result["status"],"REVIEW_REQUIRED")
+            self.assertEqual(result["findings"],[
+                {"source":None,"reason":"NO_SOURCE_COVERAGE","previous":0,"current":0}])
+
+    def test_empty_metadata_checkpoint_selection_stops_before_io(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from unittest.mock import Mock
+        from v2.source_metadata_checkpoint import audit
+        with TemporaryDirectory() as temp:
+            path=Path(temp)/"checkpoint.json"
+            reader=Mock(side_effect=AssertionError("no source IO"))
+            with self.assertRaises(ValueError):
+                audit([],path,reader=reader)
+            reader.assert_not_called()
+            self.assertFalse(path.exists())
+
     def test_new_successful_source_is_not_regression(self):
         self.assertEqual(compare(report(), report(("new", "PARSED_NOT_PLAYBACK_VERIFIED", 10)))["status"],
                          "NO_LARGE_REGRESSION")
