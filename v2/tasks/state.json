@@ -17754,7 +17754,52 @@
     "playlist_records": 18412,
     "parts": 22,
     "source_audit_run": 49124334185,
-    "source_audit_artifact": 16681418599
+    "source_audit_artifact": 16681418599,
+    "current_evidence_20261224": {
+      "main": "8c8bb5f6fa5e677bdfb132a315fff3e17476ca2e",
+      "chat_issue": 1428,
+      "real_batch_preview_comment_id": 8038327545,
+      "real_batch_preview_run": 51617720111,
+      "real_batch_preview_job": 159545541879,
+      "ordered_commands": [
+        "copy",
+        "reorder"
+      ],
+      "before_total": 18058,
+      "preview_after_total": 18059,
+      "preview_result_sha256": "8feaf5b7b42833d8069834402fca90714c0422c475c9bacf33d69e9fcd6cd36b",
+      "preview_playlist_written": false,
+      "preview_proposal_pushed": false,
+      "historical_actual_chat_proposals": [
+        {
+          "run": 50340687236,
+          "pr": 1431,
+          "merged": false
+        },
+        {
+          "run": 50342110380,
+          "pr": 1433,
+          "merged": false
+        }
+      ],
+      "historical_real_owner_move_pr": 1485,
+      "historical_real_owner_move_main": "c0df295079ef9acc7d9e2c5fb0952dd5edf9b979",
+      "historical_real_owner_move_main_pass": [
+        50682760388,
+        50682760512,
+        50682760407
+      ],
+      "current_same_playlist_git_blob": "b56449abf49b8da2f7521f2138a63ea1e7425e27",
+      "current_same_manifest_git_blob": "d851431208a2d64a544efdf11fa50e033a07c03f",
+      "current_playlist_sha256": "016c779c8ccb47831d3765f0abfae6b2bc4589c7533af626b95259b277aad54b",
+      "current_parts": 22,
+      "foreground_resume_requires_exact_head_base": true,
+      "foreground_resume_rechecks_main_after_merge": true,
+      "new_real_physical_chat_publication": false,
+      "physical_transfer_verified": false,
+      "device_accepted": false,
+      "owner_production_hold_unchanged": true
+    }
   },
   "pr_1379_1392_reconciliation_20261214": {
     "base_main": "5b272fb9c8d7de8e6282b18f015082ad21fa8a27",

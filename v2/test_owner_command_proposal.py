@@ -181,6 +181,65 @@ class OwnerCommandProposalTests(unittest.TestCase):
         self.assertFalse(required_checks_pass([*rows, dict(rows[0], run_number=2,
                             status="in_progress", conclusion=None)], head))
 
+    def test_resume_merged_pr_never_merges_again(self):
+        import json
+        from owner_command_proposal import REPO, finish_proposal
+        head, base, merge = "a"*40, "b"*40, "c"*40
+        pr = f"https://github.com/{REPO}/pull/123"
+        info = dict(headRefOid=head, headRefName="owner/ibo-chat-123", baseRefName="main",
+                    baseRefOid=merge, state="MERGED", mergeCommit={"oid": merge},
+                    isCrossRepository=False, isDraft=False)
+        with patch("owner_command_proposal.run", side_effect=[
+            f"https://github.com/{REPO}.git", json.dumps(info), '{"workflow_runs":[]}'
+        ]) as run, patch("owner_command_proposal.pr_checks_blocker", return_value=None), patch(
+                "owner_command_proposal.verify_finished_proposal", return_value={"status":"MERGED"}) as readback:
+            self.assertEqual(finish_proposal(".",pr,head,base)["status"],"MERGED")
+            readback.assert_called_once_with(".",pr,head,base,merge)
+            self.assertEqual(run.call_count,3)
+        info["state"]="CLOSED"
+        with patch("owner_command_proposal.run", side_effect=[
+            f"https://github.com/{REPO}.git", json.dumps(info)
+        ]) as run:
+            with self.assertRaises(ValueError):
+                finish_proposal(".",pr,head,base)
+            self.assertEqual(run.call_count,2)
+
+    def test_finished_proposal_requires_readback_and_main_checks(self):
+        import json
+        from owner_command_proposal import REPO, verify_finished_proposal
+        head, base, merge = "a"*40, "b"*40, "c"*40
+        pr = f"https://github.com/{REPO}/pull/123"
+        with patch("owner_command_proposal.verify_merged_tree",return_value=False), patch(
+                "owner_command_proposal.run") as run:
+            self.assertEqual(verify_finished_proposal(".",pr,head,base,merge)["status"],
+                             "MERGED_READBACK_UNVERIFIED")
+            run.assert_not_called()
+        for blocker in ("REQUIRED_WORKFLOWS_NOT_PASSED", None):
+            with patch("owner_command_proposal.verify_merged_tree",return_value=True), patch(
+                    "owner_command_proposal.run", return_value=json.dumps({"workflow_runs":[]})) as run, patch(
+                    "owner_command_proposal.pr_checks_blocker",return_value=blocker) as checks:
+                result=verify_finished_proposal(".",pr,head,base,merge)
+                self.assertEqual(result["status"],"MERGED_MAIN_CHECKS_NOT_PASSED" if blocker else "MERGED")
+                self.assertIn("event=push",run.call_args.args[0])
+                checks.assert_called_once_with(".",merge,{"workflow_runs":[]},event="push")
+
+    def test_exact_main_checks_cannot_substitute_pr_or_branch(self):
+        import json
+        from owner_command_proposal import pr_checks_blocker
+        head="a"*40
+        names={"Offline CI":"offline-tests","V2 Main Production Security Gate":"Verify suspended publishers, no cron and immutable IBO","Package A source setup receipts":"offline-contract"}
+        rows=[dict(name=name,head_sha=head,head_branch="main",id=i,run_number=4,run_attempt=1,
+                   event="push",status="completed",conclusion="success") for i,name in enumerate(names,1)]
+        with patch("owner_command_proposal.run",side_effect=[
+            json.dumps(dict(total_count=1,jobs=[dict(row,name=names[row["name"]],run_id=row["id"])]))
+            for row in rows]):
+            self.assertIsNone(pr_checks_blocker(".",head,dict(total_count=3,workflow_runs=rows),event="push"))
+        for bad in (dict(rows[0],head_branch="other"),dict(rows[0],event="pull_request"),
+                    dict(rows[0],conclusion="failure"),dict(rows[0],status="in_progress",conclusion=None)):
+            with patch("owner_command_proposal.run") as run:
+                self.assertIsNotNone(pr_checks_blocker(".",head,dict(total_count=3,workflow_runs=[bad]+rows[1:]),event="push"))
+                run.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()
