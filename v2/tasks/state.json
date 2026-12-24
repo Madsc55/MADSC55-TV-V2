@@ -19561,5 +19561,34 @@
     "stage1_accepted": false,
     "playlist_modified": false,
     "discovery_ran": false
+  },
+  "production_stage1_real_history_readback_and_marker_isolation_20261224": {
+    "main": "8c970f390da283ae5d4442507ff05738fc465973",
+    "pr": 1563,
+    "run": 51608092064,
+    "group2_job": 159513188850,
+    "status": "CURRENT_SEALED_HISTORY_READBACK_VERIFIED",
+    "historical_rows": 28844,
+    "historical_positive_rows": 8696,
+    "decision_count": 152,
+    "normalized_rejections_added": 0,
+    "real_keyed_readback": true,
+    "unexpected_legacy_job_failures": [
+      {
+        "job": 159513188553,
+        "reason": "OWNER setup hold: explicit separate release required"
+      },
+      {
+        "job": 159513188662,
+        "reason": "Missing cryptography dependency; retired metadata not run"
+      }
+    ],
+    "correction": "Exclusive marker [group2-current-history-readback] only existing guarded read-only Group 2 job; no change to legacy jobs",
+    "focused_test_count": 61,
+    "direct_keyed_drive_restore": false,
+    "runtime_integration_accepted": false,
+    "stage1_accepted": false,
+    "playlist_modified": false,
+    "channel_discovery": false
   }
 }

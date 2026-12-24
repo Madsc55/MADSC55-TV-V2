@@ -1447,7 +1447,7 @@ jobs:
 
   group2-independent-decision-restore:
     name: Group 2 independent authenticated decision archive restore
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && contains(github.event.head_commit.message, '[group2-live-acceptance]')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && contains(github.event.head_commit.message, '[group2-current-history-readback]')
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
