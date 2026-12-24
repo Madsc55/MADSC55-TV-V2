@@ -38,7 +38,7 @@ class FinalClientTests(unittest.TestCase):
             self.assertEqual(cmd[cmd.index("-i")+1],"pipe:0")
             self.assertFalse(any("https://" in s for s in cmd))
             tag="showinfo" if "-vf" in cmd else "ashowinfo"
-            return Mock(returncode=0,stderr=("Parsed_"+tag+" pts_time:0\nParsed_"+tag+" pts_time:60\n").encode())
+            return Mock(returncode=0,stderr="\n".join(f"Parsed_{tag} pts_time:{i/4}" for i in range(241)).encode())
         report=review_dash(ROOT,set(),read=read,runner=run)
         self.assertTrue(report["tracks"]["video"]["full_sample"])
         self.assertTrue(report["tracks"]["audio"]["full_sample"])

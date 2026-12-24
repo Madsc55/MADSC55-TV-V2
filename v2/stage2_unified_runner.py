@@ -4,6 +4,7 @@ import argparse
 import os
 import hashlib
 import json
+import math
 import subprocess
 import sys
 import tempfile
@@ -438,14 +439,24 @@ def corroborated_identity(row,catalogue):
     if not catalogue or row.get("url_sha256") not in positive_av([row]):
         return {}
     cid,_=catalogue
-    captures=row.get("local_captures",[])
+    captures=[c for c in row.get("local_captures",[]) if isinstance(c,dict)
+              and c.get("capture_status")=="CAPTURED"
+              and isinstance(c.get("sample_sha256"),str)
+              and re.fullmatch(r"[a-f0-9]{64}",c["sample_sha256"])]
     # Require two distinct decoded samples with observed exact station branding,
     # and positive target-language speech in at least one of those samples.
-    branded={c.get("sample_sha256") for c in captures if c.get("ocr",{}).get("catalogue_label_observed") is True
-             and isinstance(c.get("sample_sha256"),str) and re.fullmatch(r"[a-f0-9]{64}",c["sample_sha256"])}
-    speech=any(c.get("sample_sha256") in branded and c.get("asr",{}).get("speech_detected") is True
-               and c["asr"].get("detected_language") in {"tr","az","tk","kk","uz","ky","tur","aze","tuk","kaz","uzb","kir"}
-               and c["asr"].get("language_probability",0)>=0.8 for c in captures)
+    branded={c["sample_sha256"] for c in captures if isinstance(c.get("ocr"),dict)
+             and c["ocr"].get("catalogue_label_observed") is True}
+    def valid_speech(c):
+        a=c.get("asr")
+        if not isinstance(a,dict):
+            return False
+        probability=a.get("language_probability")
+        return (a.get("speech_detected") is True and
+                a.get("detected_language") in {"tr","az","tk","kk","uz","ky","tur","aze","tuk","kaz","uzb","kir"}
+                and type(probability) in (int,float) and math.isfinite(probability)
+                and .8<=probability<=1)
+    speech=any(c["sample_sha256"] in branded and valid_speech(c) for c in captures)
     if len(branded)<2 or not speech:
         return {}
     return {"channel_id":cid,"observed_channel_id":cid,"identity_evidence_verified":True,

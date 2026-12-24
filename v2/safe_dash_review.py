@@ -3,6 +3,7 @@ Unsupported MPD layouts, protection and incomplete samples fail closed.
 No live access at import, no channel admission or playlist publication.
 """
 import os
+import math
 import re
 import subprocess
 import xml.etree.ElementTree as ET
@@ -133,11 +134,33 @@ def decode_track(data, kind, *, seconds=60, runner=subprocess.run):
     result = runner(cmd,input=data,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,
                     timeout=seconds+30,check=False,env={"PATH":"/usr/bin:/bin","LANG":"C"})
     logs = result.stderr.decode("utf-8",errors="replace")
-    times = [float(m.group(1)) for line in logs.splitlines() if "Parsed_"+filt in line
-             for m in [re.search(r"\bpts_time:([-+]?\d+(?:\.\d+)?)",line)] if m]
-    span = max(times)-min(times) if len(times)>1 else 0
-    return {"decoded":result.returncode==0 and len(times)>1,
-            "seconds":round(span,3),"full_sample":result.returncode==0 and span>=seconds-0.5}
+    times=[]
+    invalid=False
+    for line in logs.splitlines():
+        if "Parsed_"+filt not in line:
+            continue
+        match=re.search(r"\bpts_time:(\S+)",line)
+        if not match:
+            continue
+        try:
+            value=float(match.group(1))
+        except (ValueError,OverflowError):
+            invalid=True
+            continue
+        if not math.isfinite(value):
+            invalid=True
+            continue
+        times.append(value)
+    span=max(times)-min(times) if len(times)>1 else 0
+    if not math.isfinite(span):
+        invalid=True
+        span=0
+    steps=[b-a for a,b in zip(times,times[1:])]
+    contiguous=(not invalid and len(times)>=3 and all(0<step<=0.5 for step in steps))
+    decoded=result.returncode==0 and len(times)>1 and not invalid
+    return {"decoded":decoded,"seconds":round(span,3),
+            "contiguous_timestamps":contiguous,
+            "full_sample":decoded and contiguous and span>=seconds-0.5}
 
 def review_dash(url, blocked, *, read=fetch_complete, runner=subprocess.run, seconds=60):
     """Explicit selected-URL review only; independent tracks are not A/V sync proof."""
