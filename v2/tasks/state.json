@@ -19410,5 +19410,81 @@
     "publication_authorized": false,
     "channel_discovery": false,
     "playlist_modified": false
+  },
+  "owner_step7_second_day_health_20261224": {
+    "status": "REAL_SECOND_INDEPENDENT_MANUAL_HEALTH_OBSERVATION_VERIFIED",
+    "source_main": "8a773dec5b7392f2a2b30c30229bc6139ed9daea",
+    "run_id": 51545315491,
+    "job_id": 159303899562,
+    "artifact": {
+      "id": 17750309027,
+      "zip_sha256": "545ef9c9273405ca7e1fca3b37f1fd881808ed5cf8da14bbc4b4a328009e8de7",
+      "report_sha256": "8ac41a896577a3cb5d41750c9fae2c8d33d27db4b92acccb2b4ec15c9b06880e"
+    },
+    "receipt": "v2/reports/stream-health-history/2026-12-24-step7-manual.json",
+    "receipt_sha256": "762b14226a0dda3858e864d66ffb7419280b805f2fe812ebb3604b0a214d7dc3",
+    "playlist_integrity": {
+      "playlist_sha256": "016c779c8ccb47831d3765f0abfae6b2bc4589c7533af626b95259b277aad54b",
+      "records": 18058,
+      "parts": 22,
+      "playlist_modified": false
+    },
+    "record_count": 1589,
+    "unique_urls": 1226,
+    "record_status_counts": {
+      "OK": 607,
+      "UNCERTAIN": 869,
+      "DEAD": 113
+    },
+    "url_status_counts": {
+      "DEAD": 85,
+      "OK": 412,
+      "UNCERTAIN": 729
+    },
+    "comparison": {
+      "previous_receipt_sha256": "e73c2bb751aa788887fede535b830f77e0be411aa8954ab38f82d096ea889f3c",
+      "previous_run_id": 51313473258,
+      "exact_occurrences": 1589,
+      "url_comparison": {
+        "previous_date": "2026-12-23",
+        "current_date": "2026-12-24",
+        "shared_urls": 1226,
+        "unchanged_urls": 1192,
+        "changed_urls": 34,
+        "new_urls": 0,
+        "missing_urls": 0
+      },
+      "record_status_transitions": {
+        "OK->OK": 590,
+        "UNCERTAIN->UNCERTAIN": 846,
+        "DEAD->DEAD": 107,
+        "OK->UNCERTAIN": 23,
+        "UNCERTAIN->OK": 16,
+        "OK->DEAD": 2,
+        "DEAD->OK": 1,
+        "UNCERTAIN->DEAD": 4
+      },
+      "url_status_transitions": {
+        "UNCERTAIN->UNCERTAIN": 715,
+        "OK->OK": 400,
+        "DEAD->DEAD": 82,
+        "UNCERTAIN->OK": 11,
+        "OK->UNCERTAIN": 14,
+        "UNCERTAIN->DEAD": 2,
+        "OK->DEAD": 1,
+        "DEAD->OK": 1
+      },
+      "two_day_quarantine_av_candidates": 12,
+      "two_day_nonquarantine_failure_candidates": 19,
+      "permanent_failures": 0,
+      "eligible_for_automatic_streaks": false
+    },
+    "archive_complete": true,
+    "durable_signed_day": false,
+    "eligible_for_automatic_streaks": false,
+    "permanent_failures": 0,
+    "physical_changes": 0,
+    "channel_discovery": false,
+    "production_accepted": false
   }
 }
