@@ -20881,5 +20881,35 @@
     "channel_discovery_executed": false,
     "playlist_modified": false,
     "production_acceptance": false
+  },
+  "owner_gitlab_snippets_public_listing_acceptance_20261225": {
+    "main_commit": "4b10c853cc9a01bec87ae215caa0dfe2f8ac54f4",
+    "source_run_id": 51840975420,
+    "source_job_id": 160271417546,
+    "artifact_id": 17870086490,
+    "artifact_zip_sha256": "eb2f21bb945e9ec16e8e593e5bf19c612036ea3c91769f55414997e5d68c3d5b",
+    "source_receipt_sha256": "110c4b8f45d3695accd0b5f96a0368f20288ebc030c74c4814590aed3e1e3fa2",
+    "credential_receipt_sha256": "9b62fbfddfed4ccb8c3648e705179674be7453c90ba008171251217d2a2636f1",
+    "required_main_runs": {
+      "Offline CI": 51840975408,
+      "Production Security Gate": 51840975407,
+      "Package A": 51840975420
+    },
+    "all_three_required_main_jobs_pass": true,
+    "gitlab_snippets": {
+      "status": "PUBLIC_SNIPPET_LISTING_VERIFIED",
+      "global_public_listing_verified": true,
+      "full_snippets_api_acceptance": false,
+      "raw_fixture_owner_gate_preserved": true
+    },
+    "catalogue_documents_current": {
+      "active_catalogues": 27,
+      "observed_catalogues": 23,
+      "document_access_complete": false,
+      "discovery_coverage_verified": false
+    },
+    "production_acceptance": false,
+    "channel_discovery_executed": false,
+    "playlist_modified": false
   }
 }
