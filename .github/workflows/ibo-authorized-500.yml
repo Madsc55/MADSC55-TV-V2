@@ -1,11 +1,17 @@
 name: One-time authorized IBO complete old and V2 archives transfer
 on:
   workflow_dispatch:
+    inputs:
+      confirmation:
+        description: Explicit OWNER approval for this historical proposal only
+        type: string
+        required: true
 permissions:
   contents: write
   pull-requests: write
 jobs:
   import:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && github.triggering_actor == 'Madsc55' && github.ref_type == 'branch' && github.ref_name == 'main' && github.run_attempt == 1 && inputs.confirmation == 'OWNER_REVIEW_LEGACY_IBO_IMPORT'
     runs-on: ubuntu-latest
     timeout-minutes: 49
     steps:

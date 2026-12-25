@@ -56,6 +56,23 @@ PERSISTED=re.compile(r"persist-credentials\s*:\s*(?:true|yes)\b",re.I)
 def mapping(v):
     return v if isinstance(v,dict) else {}
 
+def legacy_owner_dispatch(doc,events,job,token):
+    """Historical branch writers must not start on generic dispatch/rerun."""
+    dispatch=mapping(events.get("workflow_dispatch"))
+    inputs=mapping(dispatch.get("inputs"))
+    confirmation=mapping(inputs.get("confirmation"))
+    expected=(
+        "github.event_name == 'workflow_dispatch' && github.repository == 'Madsc55/MADSC55-TV-V2' && "
+        "github.actor == 'Madsc55' && github.triggering_actor == 'Madsc55' && "
+        "github.ref_type == 'branch' && github.ref_name == 'main' && github.run_attempt == 1 && "
+        f"inputs.confirmation == '{token}'")
+    condition=mapping(mapping(doc.get("jobs")).get(job)).get("if")
+    return (set(dispatch)=={"inputs"} and set(inputs)=={"confirmation"}
+            and set(confirmation)=={"description","type","required"}
+            and confirmation.get("type")=="string" and confirmation.get("required")=="true"
+            and isinstance(condition,str) and " ".join(condition.split())==expected)
+
+
 def audit_one(filename,source):
     if filename == "v2-step7-existing-health.yml":
         return [] if hashlib.sha256(source.encode("utf-8")).hexdigest() == "115ec8bd6f1bb0f3af7f39155f0ab9f1d778f2073fbc313a488279bc824503f3" else ["STEP7_EXISTING_HEALTH_SCOPE_CHANGED"]
@@ -242,9 +259,11 @@ def audit_one(filename,source):
             return ["ONE_TIME_PERMISSIONS_CHANGED"]
         if set(mapping(doc.get("jobs")))!={"import"}:
             return ["ONE_TIME_JOB_CHANGED"]
+        if not legacy_owner_dispatch(doc,events,"import","OWNER_REVIEW_LEGACY_IBO_IMPORT"):
+            return ["ONE_TIME_OWNER_CONFIRMATION_REQUIRED"]
         if ("14136864383" not in source or "python3 v2/import_every_archive_both_systems.py --old-repo /tmp/old-madsc-tv --scan-dir /tmp/all-scan" not in source or "python3 v2/test_playlist_invariants.py" not in source or "v2/ibo_authorized_change.json" not in source):
             return ["ONE_TIME_IMPORT_INVARIANTS_CHANGED"]
-        return []
+        return [] if hashlib.sha256(source.encode("utf-8")).hexdigest()=="443991e6acc7ee0534e7367225c79315852690c92de714c942ab9748cb495c1f" else ["ONE_TIME_PUBLISHER_SCOPE_CHANGED"]
     if filename=="run_move_685.yml":
         # One explicitly authorized manual-only writer. Never run on push/PR.
         if set(events)!={"workflow_dispatch"}:
@@ -253,6 +272,8 @@ def audit_one(filename,source):
             return ["685_WRONG_PERMISSIONS"]
         if set(mapping(doc.get("jobs")))!={"preview-685"}:
             return ["685_UNEXPECTED_JOB"]
+        if not legacy_owner_dispatch(doc,events,"preview-685","OWNER_REVIEW_LEGACY_685_MOVE"):
+            return ["685_OWNER_CONFIRMATION_REQUIRED"]
         required=("v2/unlock_and_move_685.py", "44842556117",
                   "git switch -c", "gh pr create --base main",
                   "git push origin", "git diff --exit-code",
@@ -261,7 +282,7 @@ def audit_one(filename,source):
             return ["685_PUBLISHER_INVARIANTS_CHANGED"]
         if "refs/heads/main" in source or "git push origin main" in source:
             return ["685_DIRECT_MAIN_WRITE_FORBIDDEN"]
-        return []
+        return [] if hashlib.sha256(source.encode("utf-8")).hexdigest()=="5ceafcecd49cf78b874cec54d2e606001163dfcb2e373ad82fcce27686f8dab1" else ["685_PUBLISHER_SCOPE_CHANGED"]
     if filename=="sort-turkic-top.yml":
         # Exact owner-authorized offline proposal; never write protected main.
         return [] if source == "name: Offline Turkic archive prefix\non:\n  push:\n    branches: [main]\n    paths:\n      - v2/sort_turkic_top.py\n      - .github/workflows/sort-turkic-top.yml\npermissions:\n  contents: write\n  actions: read\njobs:\n  sort:\n    if: github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && github.ref == 'refs/heads/main'\n    runs-on: ubuntu-24.04\n    timeout-minutes: 10\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          persist-credentials: false\n          fetch-depth: 0\n      - uses: actions/setup-python@v5\n        with:\n          python-version: '3.12'\n      - run: python -m pip install 'cryptography>=42,<47' PyYAML==6.0.2\n      - uses: actions/download-artifact@v4\n        with:\n          name: v2-497-existing-audit-preview\n          run-id: 44842556117\n          github-token: ${{ github.token }}\n          path: ${{ runner.temp }}/locked\n      - name: Prepare offline physical reorder\n        run: |\n          set -euo pipefail\n          PYTHONPATH=v2:. python -m v2.sort_turkic_top --locked \"$RUNNER_TEMP/locked/manifest.json\" --output \"$RUNNER_TEMP/sorted\"\n          python - <<'PY'\n          import os, shutil\n          from pathlib import Path\n          root = Path(os.environ[\"RUNNER_TEMP\"]) / \"sorted\"\n          parts = Path(\"v2/playlists/parts\")\n          for p in parts.glob(\"*.m3u\"):\n              if not (root / parts / p.name).is_file():\n                  p.unlink()\n          shutil.copytree(root / parts, parts, dirs_exist_ok=True)\n          for f in (\"MADSC55_TV_IBO_CALISANLAR_TEST.m3u8\", \"v2/ibo_authorized_change.json\"):\n              shutil.copyfile(root / f, f)\n          PY\n          python v2/test_playlist_invariants.py\n          PYTHONPATH=v2 python v2/main_actions_security_gate.py\n      - name: Publish isolated physical proposal for required PR checks\n        env:\n          GH_TOKEN: ${{ github.token }}\n        run: |\n          set -euo pipefail\n          git fetch origin main\n          test \"$(git rev-parse HEAD)\" = \"$(git rev-parse origin/main)\"\n          git add -- MADSC55_TV_IBO_CALISANLAR_TEST.m3u8 v2/playlists/parts/ v2/ibo_authorized_change.json\n          if git diff --cached --quiet; then exit 0; fi\n          git config user.name \"github-actions[bot]\"\n          git config user.email \"41898282+github-actions[bot]@users.noreply.github.com\"\n          git commit -m \"build: offline Turkish Turkic archive prefix\"\n          gh auth setup-git\n          git push origin \"HEAD:refs/heads/automation/turkic-prefix-${GITHUB_RUN_ID}\"\n" else ["OFFLINE_SORT_SCOPE_CHANGED"]

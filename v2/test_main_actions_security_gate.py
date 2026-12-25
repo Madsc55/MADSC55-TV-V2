@@ -249,10 +249,36 @@ class MainActionsGateTests(unittest.TestCase):
         self.assertEqual(audit_one("run_move_685.yml",source),[])
         self.assertIn("685_UNAPPROVED_TRIGGER",
                       audit_one("run_move_685.yml",source.replace(
-                          "  workflow_dispatch:", "  workflow_dispatch:\\n  push:\\n    branches: [main]")))
+                          "\npermissions:", "\n  push:\n    branches: [main]\npermissions:")))
         self.assertIn("685_WRONG_PERMISSIONS",
                       audit_one("run_move_685.yml",source.replace(
                           "  contents: write", "  contents: read")))
+    def test_historical_branch_writers_require_explicit_owner_on_main(self):
+        from main_actions_security_gate import ROOT
+        for file,error in (
+            ("ibo-authorized-500.yml","ONE_TIME_OWNER_CONFIRMATION_REQUIRED"),
+            ("run_move_685.yml","685_OWNER_CONFIRMATION_REQUIRED")):
+            source=(ROOT/".github/workflows"/file).read_text(encoding="utf-8")
+            self.assertEqual(audit_one(file,source),[])
+            for bad in (
+                source.replace("github.actor == 'Madsc55' && ",""),
+                source.replace("github.triggering_actor == 'Madsc55' && ",""),
+                source.replace("github.ref_name == 'main'","github.ref_name != 'main'"),
+                source.replace("github.run_attempt == 1","github.run_attempt >= 1"),
+                source.replace("required: true","required: false"),
+                source.replace("required: true","required: true\n        default: OWNER_REVIEW_LEGACY_IBO_IMPORT"),
+                source.replace("inputs.confirmation ==","inputs.confirmation !=")):
+                with self.subTest(file=file):
+                    self.assertIn(error,audit_one(file,bad))
+
+    def test_historical_branch_writers_cannot_expand_to_direct_publication(self):
+        from main_actions_security_gate import ROOT
+        for file in ("ibo-authorized-500.yml","run_move_685.yml"):
+            source=(ROOT/".github/workflows"/file).read_text(encoding="utf-8")
+            for command in ("gh pr merge 1", "git push origin HEAD:main"):
+                with self.subTest(file=file,command=command):
+                    self.assertTrue(audit_one(file,source+"          "+command+"\n"))
+
     def test_cron_rejected(self):
         text=fixture("  workflow_dispatch:\n  schedule:\n    - cron: '0 2 * * *'\n")
         self.assertIn("UNAPPROVED_TRIGGER",audit_one("v2-world-discovery.yml",text))
