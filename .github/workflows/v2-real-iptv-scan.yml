@@ -78,22 +78,14 @@ jobs:
             curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --retry 3 --max-time 240 "https://huggingface.co/Systran/faster-whisper-tiny/resolve/d90ca5fe260221311c53c58e660288d3deb8d356/$name" -o "$dir/$name"
           done
           (cd "$dir" && sha256sum --check "$GITHUB_WORKSPACE/v2/foreign_whisper_tiny.sha256")
-      - name: Restore pinned positive playback history
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Restore verified historical exclusion manifest
         run: |
           set -euo pipefail
           umask 077
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15147217790/zip" > "$RUNNER_TEMP/package8-history.zip"
-          echo "42c8a2481fda6989bc8a351ae370f6af11a52207f7e64a9c3c3ca29e7a22eab5  $RUNNER_TEMP/package8-history.zip" | sha256sum --check
-          unzip -p "$RUNNER_TEMP/package8-history.zip" fresh-summary.json > "$RUNNER_TEMP/package8-history.json"
-      - name: Restore pinned historical exclusion manifest
-        uses: actions/download-artifact@v4
-        with:
-          name: v2-497-existing-audit-preview
-          run-id: 44842556117
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/package7-locked
+          mkdir -p "$RUNNER_TEMP/package7-locked"
+          echo "b001bf48f07437e9ae67ed9f73b12ea9cfcab653523973435cf3b1cee3c31fcc  v2/reports/issue497-historical-exclusion-manifest.json" | sha256sum -c -
+          cp -- "v2/reports/issue497-historical-exclusion-manifest.json" "$RUNNER_TEMP/package7-locked/manifest.json"
+          echo "b001bf48f07437e9ae67ed9f73b12ea9cfcab653523973435cf3b1cee3c31fcc  $RUNNER_TEMP/package7-locked/manifest.json" | sha256sum -c -
       - name: Run Package 8 actual AV language resolution and quality proposal
         env:
           DELETED_BROKEN_ARCHIVE_B64: ${{ secrets.DELETED_BROKEN_ARCHIVE_B64 }}

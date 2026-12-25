@@ -36,12 +36,14 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r v2/requirements-production-runtime.txt 'faster-whisper==1.2.1'
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg tesseract-ocr
-      - uses: actions/download-artifact@v4
-        with:
-          name: v2-497-existing-audit-preview
-          run-id: 44842556117
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/package7-locked
+      - name: Restore verified historical exclusion manifest
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p "$RUNNER_TEMP/package7-locked"
+          echo "b001bf48f07437e9ae67ed9f73b12ea9cfcab653523973435cf3b1cee3c31fcc  v2/reports/issue497-historical-exclusion-manifest.json" | sha256sum -c -
+          cp -- "v2/reports/issue497-historical-exclusion-manifest.json" "$RUNNER_TEMP/package7-locked/manifest.json"
+          echo "b001bf48f07437e9ae67ed9f73b12ea9cfcab653523973435cf3b1cee3c31fcc  $RUNNER_TEMP/package7-locked/manifest.json" | sha256sum -c -
       - name: Verify the canonical playlist against its authorized receipt and 22 parts
         run: PYTHONPATH=v2:. python -c "from v2.package6_setup_security import playlist_integrity; print(playlist_integrity('.'))"
       - name: Authenticated bounded discovery

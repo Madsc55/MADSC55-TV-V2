@@ -20085,5 +20085,30 @@
     "automatic_move_enabled": false,
     "automatic_merge_enabled": false,
     "daily_first_run_verified": false
+  },
+  "owner_package8_durable_history_inputs_20261225": {
+    "base_main": "99224133f6ea7832d2baa9ce9602235be2d3a843",
+    "scope": "Existing Package 8 read-only discovery and encrypted quality proposal preparation only",
+    "historical_exclusion_sha256": "b001bf48f07437e9ae67ed9f73b12ea9cfcab653523973435cf3b1cee3c31fcc",
+    "source_artifact_id": 15147217790,
+    "source_zip_sha256": "42c8a2481fda6989bc8a351ae370f6af11a52207f7e64a9c3c3ca29e7a22eab5",
+    "source_report_sha256": "dbdbdc6d1d19d343bdb1b7693649c83537d8ba40e9a6da7ad13e8374102ad99d",
+    "source_records": 1562,
+    "exact_positive_url_hashes": 143,
+    "positive_receipt_sha256": "5fe4a0580d690772e4c9affaa694c712236e6dca8d2706450f69fe71ac8a62c3",
+    "actual_original_selection_equal": true,
+    "workflow_paths": [
+      "package8-live-discovery.yml",
+      "v2-real-iptv-scan.yml"
+    ],
+    "source_and_copy_verified": true,
+    "tampered_inputs_rejected": true,
+    "local_focused_tests_passed": 135,
+    "workflow_static_audit_passed": 69,
+    "raw_report_published": false,
+    "live_discovery_executed": false,
+    "live_quality_executed": false,
+    "operation_locks_changed": false,
+    "playlist_modified": false
   }
 }
