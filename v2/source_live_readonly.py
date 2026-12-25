@@ -200,6 +200,11 @@ def search_credential_statuses(raw, expected_head):
                 allowed.update({"PUBLIC_ENDPOINT_VERIFIED", "UNVERIFIED_RESPONSE"})
             elif not presence[key]:
                 allowed.add("OPTIONAL_KEY_NOT_CONFIGURED" if provider == "youtube" else "MISSING_CONFIGURATION")
+            if provider=="codeberg" and status=="COOLDOWN_ACTIVE":
+                if (row.get("origin")!="https://codeberg.org" or type(row.get("retry_not_before")) is not int
+                        or row["retry_not_before"]<=0):
+                    raise ValueError("Invalid Codeberg cooldown")
+                allowed.add(status)
             http_error = re.fullmatch(r"HTTP_[3-5][0-9]{2}", status)
             if status not in allowed and not (http_error and (presence[key] or provider in {"gist", "codeberg"})):
                 raise ValueError("Inconsistent identity receipt")
@@ -296,7 +301,7 @@ def reviewed_public_project_identity(provider, *, cooldown=0, read=None, clock=t
     from v2.source_setup_metadata_search import observe
     alias=provider+"-project"
     row=observe((alias,),cooldowns={alias:cooldown},reader=read or read_fixture,clock=clock)["results"][0]
-    evidence={k:row[k] for k in ("expected_identity","operation","status","requests","sha256","http_status","retry_not_before") if k in row}
+    evidence={k:row[k] for k in ("expected_identity","operation","status","requests","sha256","http_status","retry_not_before","namespace_id","archival_status_verified") if k in row}
     if type(row.get("http_status")) is int:
         evidence["status"]="HTTP_"+str(row["http_status"])
     return dict(evidence,complete_coverage_verified=False,channel_search_verified=False)
@@ -466,8 +471,29 @@ def reviewed_sourceforge_project_identity(*, read=None):
     return dict(result, complete_coverage_verified=False, channel_search_verified=False)
 
 
-def provider_check(provider, *, credential_statuses=None, optional_receipts=None, neutral_dataset_probe=False, neutral_dataset_cooldown=0, neutral_project_probe=False, neutral_project_cooldown=0, neutral_sourceforge_probe=False, neutral_sourceforge_cooldown=0, delivery_receipts=None, grouped_setup_receipts=None, neutral_paste_cooldowns=None):
+def provider_check(provider, *, credential_statuses=None, optional_receipts=None, neutral_dataset_probe=False, neutral_dataset_cooldown=0, neutral_project_probe=False, neutral_project_cooldown=0, neutral_sourceforge_probe=False, neutral_sourceforge_cooldown=0, delivery_receipts=None, grouped_setup_receipts=None, neutral_paste_cooldowns=None, codeberg_cooldown=0):
     row=registry()[provider]
+    same_codeberg_origin=False
+    if provider=="forgejo":
+        try:
+            same_codeberg_origin=approved_instance(provider,os.environ)=="https://codeberg.org"
+        except ValueError:
+            pass
+    if provider=="codeberg" or same_codeberg_origin:
+        preflight=(credential_statuses or {}).get("codeberg")
+        if codeberg_cooldown>time.time() or preflight is not None:
+            held=codeberg_cooldown>time.time() or preflight=="COOLDOWN_ACTIVE"
+            status="COOLDOWN_ACTIVE" if held else (preflight if provider=="codeberg" else "CONFIGURED_ALIAS_HELD")
+            positive=provider=="codeberg" and status in {"PUBLIC_ENDPOINT_VERIFIED","ACCESS_VERIFIED"}
+            return {"provider":provider,"item":row["item"],"status":status,
+                "scope":"revision_bound_neutral_credential_receipt" if provider=="codeberg" else "configured_codeberg_alias_held",
+                "setup_disposition":"PUBLIC_DIAGNOSTIC_OBSERVED_FULL_ACCESS_PENDING" if positive else "EXTERNAL_ACCESS_PENDING",
+                "primary_failure_reason":None if positive else ("PROVIDER_RATE_LIMIT" if held else status),
+                "diagnostic_status":None,"diagnostic_failure_reason":None,
+                "distribution_rights_verified":False,"credential_presence_verified":False,
+                "configured_api_access_verified":False,"channel_search_verified":False,
+                "credential_probe_status":preflight,"origin":"https://codeberg.org",
+                **({"retry_not_before":codeberg_cooldown} if codeberg_cooldown else {})}
     if provider == "hugging-face" and neutral_dataset_probe and neutral_dataset_cooldown > time.time():
         return {"provider":provider,"item":row["item"],"status":"COOLDOWN_ACTIVE",
                 "scope":"fixed_public_setup_only","setup_disposition":"EXTERNAL_ACCESS_PENDING",
@@ -569,7 +595,7 @@ def provider_check(provider, *, credential_statuses=None, optional_receipts=None
         else:
             from v2.source_paste_setup import reviewed_paste_checker
             evidence=public_paste_setup(provider,checker=lambda f:reviewed_paste_checker(f,reader=read_fixture),
-                                        cooldown=neutral_paste_cooldowns.get(provider,0))
+                                        cooldown=neutral_paste_cooldowns.get(provider,0),current_docs=True)
         status="SETUP_FIXTURE_OK" if evidence["public_document_observed"] else evidence["observations"][0]["status"]
         return {"provider":provider,"item":row["item"],"status":status,
                 "scope":"fixed_public_paste_document_only",
@@ -997,11 +1023,20 @@ def acceptance_summary(providers,catalogues,publishers):
 def main():
     inventory=json.loads((Path(__file__).parent/"config/catalogue_access_inventory.json").read_text())
     credential_statuses = None
+    codeberg_cooldown=0
     if os.environ.get("GITHUB_EVENT_NAME") == "push" and os.environ.get("GITHUB_REF") == "refs/heads/main":
-        receipt_path = Path(os.environ["RUNNER_TEMP"], "package-a-credentials.json")
+        from v2.package_e_prior_checkpoint import prior_codeberg_cooldown,read_codeberg_row
+        temp=Path(os.environ["RUNNER_TEMP"])
+        head=os.environ.get("GITHUB_SHA")
+        codeberg_cooldown=prior_codeberg_cooldown(temp)
+        receipt_path=temp/"package-a-credentials.json"
         if receipt_path.is_file():
             with receipt_path.open("rb") as receipt:
-                credential_statuses = search_credential_statuses(receipt.read(2_000_001), os.environ.get("GITHUB_SHA"))
+                credential_statuses = search_credential_statuses(receipt.read(2_000_001), head)
+            codeberg_cooldown=max(codeberg_cooldown,read_codeberg_row(receipt_path,"credentials",head).get("retry_not_before",0))
+        pagination=temp/"package-e-pagination.json"
+        if pagination.is_file():
+            codeberg_cooldown=max(codeberg_cooldown,read_codeberg_row(pagination,"providers",head).get("retry_not_before",0))
     from v2.package3_common_engine import reviewed_setup_metadata_batch
     cooldowns = (prior_optional_cooldowns(os.environ["RUNNER_TEMP"])
                  if os.environ.get("GITHUB_EVENT_NAME") == "push" and os.environ.get("GITHUB_REF") == "refs/heads/main" else {})
@@ -1013,7 +1048,7 @@ def main():
             lambda p: reviewed_pages_deployment(p,cooldown=cooldowns.get(p,0)),PAGES_DEPLOYMENT_ORIGINS)))
         grouped_setup.update(zip(FIXED_PUBLIC_PROJECT_ORIGINS,pool.map(
             lambda p: reviewed_public_project_identity(p,cooldown=cooldowns.get(p,0)),FIXED_PUBLIC_PROJECT_ORIGINS)))
-        providers=list(pool.map(lambda p: provider_check(p, credential_statuses=credential_statuses, optional_receipts=optional, neutral_dataset_probe=True, neutral_dataset_cooldown=cooldowns.get("hugging-face",0), neutral_project_probe=True, neutral_project_cooldown=cooldowns.get("launchpad",0), neutral_sourceforge_probe=True, neutral_sourceforge_cooldown=cooldowns.get("sourceforge",0), delivery_receipts=delivery, grouped_setup_receipts=grouped_setup, neutral_paste_cooldowns=cooldowns),registry()))
+        providers=list(pool.map(lambda p: provider_check(p, credential_statuses=credential_statuses, optional_receipts=optional, neutral_dataset_probe=True, neutral_dataset_cooldown=cooldowns.get("hugging-face",0), neutral_project_probe=True, neutral_project_cooldown=cooldowns.get("launchpad",0), neutral_sourceforge_probe=True, neutral_sourceforge_cooldown=cooldowns.get("sourceforge",0), delivery_receipts=delivery, grouped_setup_receipts=grouped_setup, neutral_paste_cooldowns=cooldowns, codeberg_cooldown=codeberg_cooldown),registry()))
         dispositions=inventory.get("readonly_catalogue_dispositions",{})
         catalogues=catalogue_batch([r for r in inventory["catalogues"] if r["connector"]!="onureroz-catalogue"],
                                   dispositions=dispositions)

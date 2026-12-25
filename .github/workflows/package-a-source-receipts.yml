@@ -33,6 +33,10 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -r v2/requirements-production-runtime.txt
+      - name: Restore prior MAIN pagination checkpoint
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: PYTHONPATH=v2:. python -m v2.package_e_prior_checkpoint
       - name: Credential presence and access
         env:
           GIST_READ_API_TOKEN: ${{ secrets.GIST_TOKEN || secrets.GITHUB_READ_API_TOKEN || secrets.GH_TOKEN || github.token }}
@@ -42,10 +46,6 @@ jobs:
           BRAVE_SEARCH_API_KEY: ${{ secrets.BRAVE_SEARCH_API_KEY || secrets.BRAVE_API_KEY }}
           YOUTUBE_DATA_API_KEY: ${{ secrets.YOUTUBE_DATA_API_KEY || secrets.YOUTUBE_API_KEY || secrets.YT_API_KEY }}
         run: PYTHONPATH=v2:. python -m v2.package_a_credentials
-      - name: Restore prior MAIN pagination checkpoint
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: PYTHONPATH=v2:. python -m v2.package_e_prior_checkpoint
       - name: Package E neutral pagination receipt
         env:
           GITHUB_READ_API_TOKEN: ${{ secrets.GITHUB_READ_API_TOKEN || secrets.GH_TOKEN || github.token }}

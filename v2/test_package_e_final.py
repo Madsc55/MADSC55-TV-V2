@@ -8,6 +8,48 @@ class PackageEFinalTests(unittest.TestCase):
     def page(self, start, count, total, headers):
         return json.dumps({"incomplete_results":False,"total_count":total,"items":[{"id":i} for i in range(start,start+count)]}).encode(), headers
 
+    def test_codeberg_prior_cooldown_skips_preflight_and_pages(self):
+        from v2.package_e_pagination import codeberg_live_receipt
+        for call in (lambda reader:pagination_receipt("codeberg",{},reader,wall_clock=lambda:1000,codeberg_cooldown=1001),
+                     lambda reader:codeberg_live_receipt({},reader,wall_clock=lambda:1000,cooldown=1001)):
+            reader=Mock(side_effect=AssertionError("cooldown must not read"))
+            result=call(reader)
+            self.assertEqual(result["status"],"COOLDOWN_ACTIVE")
+            self.assertEqual(result["retry_not_before"],1001)
+            self.assertEqual(result["pages"],0)
+            self.assertEqual(result["rows_observed"],0)
+            self.assertFalse(result["full_coverage_verified"])
+            self.assertFalse(result["continuation_verified"])
+            self.assertFalse(result["rate_limit_encountered"])
+            reader.assert_not_called()
+
+    def test_codeberg_terminal_429_and_preflight_carry_server_deadline(self):
+        from urllib.error import HTTPError
+        from v2.package_e_pagination import codeberg_live_receipt
+        reader=Mock(side_effect=HTTPError("https://codeberg.org",429,"limited",{"Retry-After":"600"},None))
+        sleeper=Mock()
+        report=pagination_receipt("codeberg",{},reader,clock=lambda:0,budget_seconds=1,wall_clock=lambda:1000,sleep=sleeper)
+        self.assertEqual(report["status"],"HTTP_429")
+        self.assertEqual(report["origin"],"https://codeberg.org")
+        self.assertEqual(report["retry_not_before"],1600)
+        self.assertFalse(report["full_coverage_verified"])
+        reader.assert_called_once()
+        sleeper.assert_not_called()
+        reader.reset_mock()
+        report=codeberg_live_receipt({},reader,clock=lambda:0,wall_clock=lambda:1000,sleep=sleeper,
+                    preflight={"status":"HTTP_429","origin":"https://codeberg.org","retry_not_before":1600},cooldown=1600)
+        self.assertEqual(report["status"],"COOLDOWN_ACTIVE")
+        self.assertFalse(report["full_coverage_verified"])
+        reader.assert_not_called()
+
+    def test_codeberg_existing_preflight_not_requeried(self):
+        from v2.package_e_pagination import codeberg_live_receipt
+        reader=Mock(return_value=(b'{"ok":true,"data":[]}',{}))
+        result=codeberg_live_receipt({},reader,preflight={"status":"PUBLIC_ENDPOINT_VERIFIED"},sleep=Mock())
+        self.assertEqual(result["api_preflight"],"PUBLIC_ENDPOINT_VERIFIED")
+        self.assertTrue(all("/repos/search?" in call.args[0] for call in reader.call_args_list))
+        reader.assert_called_once()
+
     def test_missing_credential_does_not_read(self):
         reader = Mock()
         self.assertEqual(pagination_receipt("github", {}, reader)["status"], "MISSING_CONFIGURATION")

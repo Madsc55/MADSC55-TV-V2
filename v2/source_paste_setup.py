@@ -2,7 +2,7 @@
 import re
 import time
 from urllib.error import HTTPError
-from v2.source_provider_setup import FIXTURES, check_provider, read_fixture
+from v2.source_provider_setup import FIXTURES, MAX_BYTES, check_provider, read_fixture, response_matches
 from v2.discovery_provider_requests import http_error_details, provider_rate_limited, retry_not_before, service_retry_not_before
 
 ROUTES = {
@@ -10,6 +10,10 @@ ROUTES = {
     "rentry": (("rentry", "HOMEPAGE_ONLY"),),
     "dpaste": (("dpaste-connection", "HOMEPAGE_ONLY"), ("dpaste", "API_DOCUMENTATION_ONLY")),
 }
+
+DP_CURRENT_DOCS="https://docs.dpaste.org/api/"
+DP_CURRENT_FIXTURE="dpaste-docs"
+
 
 def reviewed_paste_checker(fixture, *, reader=read_fixture, clock=time.time):
     details = {}
@@ -19,7 +23,18 @@ def reviewed_paste_checker(fixture, *, reader=read_fixture, clock=time.time):
         except HTTPError as exc:
             details.update(http_error_details(exc))
             raise
-    result = check_provider(fixture,read=observed)
+    if fixture==DP_CURRENT_FIXTURE:
+        result={"provider":fixture,"endpoint":DP_CURRENT_DOCS,"status":"UNEXPECTED_RESPONSE"}
+        try:
+            kind,body=observed(DP_CURRENT_DOCS)
+            if isinstance(body,bytes) and 0<len(body)<=MAX_BYTES and response_matches("html-title","","API - Dpaste Documentation",kind,body):
+                result["status"]="SETUP_FIXTURE_OK"
+        except HTTPError as exc:
+            result["status"]="HTTP_"+str(exc.code)
+        except (OSError,ValueError,TypeError):
+            result["status"]="READ_OR_DECODE_ERROR"
+    else:
+        result = check_provider(fixture,read=observed)
     if details:
         deadline = retry_not_before(details,now=int(clock())) if provider_rate_limited(details) else service_retry_not_before(details,now=clock())
         if deadline:
@@ -27,15 +42,16 @@ def reviewed_paste_checker(fixture, *, reader=read_fixture, clock=time.time):
     return result
 
 
-def public_paste_setup(provider, *, checker=check_provider, cooldown=0, clock=time.time):
+def public_paste_setup(provider, *, checker=check_provider, cooldown=0, clock=time.time,current_docs=False):
     """Observe only reviewed, exact public documents; homepage is not API proof."""
     if provider not in ROUTES:
         raise ValueError("Unregistered paste provider")
     observations = []
     deadline = cooldown if cooldown>clock() else 0
     blocked_status = "COOLDOWN_ACTIVE" if deadline else None
-    for fixture, scope in ROUTES[provider]:
-        endpoint = FIXTURES[fixture][0]
+    routes=(("dpaste-connection","HOMEPAGE_ONLY"),(DP_CURRENT_FIXTURE,"API_DOCUMENTATION_ONLY")) if provider=="dpaste" and current_docs else ROUTES[provider]
+    for fixture, scope in routes:
+        endpoint = DP_CURRENT_DOCS if fixture==DP_CURRENT_FIXTURE else FIXTURES[fixture][0]
         if blocked_status:
             observations.append({"fixture":fixture,"endpoint":endpoint,"scope":scope,
                                  "status":"COOLDOWN_ACTIVE" if deadline else "SKIPPED_AFTER_DENIAL"})

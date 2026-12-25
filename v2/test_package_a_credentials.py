@@ -7,6 +7,25 @@ from unittest.mock import Mock, patch
 from v2.package_a_credentials import credential_receipt, main
 
 class PackageACredentialsTests(unittest.TestCase):
+    def test_codeberg_cooldown_credential_zero_requests_and_real_presence(self):
+        for env in ({},{"CODEBERG_READ_API_TOKEN":"dummy-secret"}):
+            reader=Mock(side_effect=AssertionError("cooldown must not request"))
+            row=credential_receipt("codeberg",env,reader,codeberg_cooldown=1001,clock=lambda:1000)
+            self.assertEqual(row["status"],"COOLDOWN_ACTIVE")
+            self.assertEqual(row["presence"]["CODEBERG_READ_API_TOKEN"],bool(env))
+            self.assertEqual(row["retry_not_before"],1001)
+            self.assertNotIn("dummy-secret",str(row))
+            reader.assert_not_called()
+
+    def test_codeberg_credential_429_preserves_deadline_for_both_routes(self):
+        for env in ({},{"CODEBERG_READ_API_TOKEN":"dummy-secret"}):
+            reader=Mock(side_effect=HTTPError("https://codeberg.org",429,"limited",{"Retry-After":"600"},None))
+            row=credential_receipt("codeberg",env,reader,clock=lambda:1000)
+            self.assertEqual(row["status"],"HTTP_429")
+            self.assertEqual(row["retry_not_before"],1600)
+            self.assertEqual(row["origin"],"https://codeberg.org")
+            reader.assert_called_once()
+
     def test_receipt_modules_import_without_site_packages(self):
         env = {**os.environ, "PYTHONPATH": "v2:."}
         result = subprocess.run(
