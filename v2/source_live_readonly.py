@@ -159,6 +159,7 @@ IDENTITY_KEYS = {
     "github": "GITHUB_READ_API_TOKEN",
     "gist": "GIST_READ_API_TOKEN",
     "gitlab": "GITLAB_READ_API_TOKEN",
+    "gitlab-snippets": "GITLAB_READ_API_TOKEN",
     "codeberg": "CODEBERG_READ_API_TOKEN",
     "youtube": "YOUTUBE_DATA_API_KEY",
 }
@@ -193,6 +194,8 @@ def search_credential_statuses(raw, expected_head):
             allowed = {"UNVERIFIED_RESPONSE", "ACCESS_VERIFIED"} if presence[key] else set()
             if provider == "github" and presence[key]:
                 allowed.add("REPOSITORY_METADATA_ACCESS_VERIFIED")
+            if provider == "gitlab-snippets" and presence[key]:
+                allowed = {"UNVERIFIED_RESPONSE", "PUBLIC_SNIPPET_LISTING_VERIFIED"}
             if provider == "gist" or (provider == "codeberg" and not presence[key]):
                 allowed.update({"PUBLIC_ENDPOINT_VERIFIED", "UNVERIFIED_RESPONSE"})
             elif not presence[key]:
@@ -467,6 +470,10 @@ def provider_check(provider, *, credential_statuses=None, optional_receipts=None
     if provider in IDENTITY_KEYS and credential_statuses and provider in credential_statuses:
         result["credential_probe_status"] = credential_statuses[provider]
         result["channel_search_verified"] = False
+    if provider == "gitlab-snippets":
+        result.update(global_public_listing_verified=(
+            result.get("credential_probe_status") == "PUBLIC_SNIPPET_LISTING_VERIFIED"),
+            full_snippets_api_acceptance=False)
     if provider in ITEM18_SCOPES:
         result.update(configured_api_access_verified=False,channel_search_verified=False,
                       item18_evidence=item18_evidence)

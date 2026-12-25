@@ -166,6 +166,26 @@ class SourceLiveRecheckTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 search_credential_statuses(json.dumps(doc).encode(), head)
 
+    def test_gitlab_snippet_listing_evidence_is_revision_bound_and_never_full_acceptance(self):
+        from v2.source_live_readonly import search_credential_statuses
+        import json
+        head="a"*40
+        doc=dict(head=head,channel_discovery=False,playlist_modified=False,publication_authorized=False,
+                 credentials=[dict(provider="brave-search",presence={"BRAVE_SEARCH_API_KEY":False},status="OPTIONAL_KEY_NOT_CONFIGURED"),
+                              dict(provider="gitlab-snippets",presence={"GITLAB_READ_API_TOKEN":True},status="PUBLIC_SNIPPET_LISTING_VERIFIED")])
+        accepted=search_credential_statuses(json.dumps(doc).encode(),head)
+        with patch("v2.source_live_readonly.check_provider",return_value={"status":"SETUP_FIXTURE_OK"}),patch("v2.source_live_readonly.api_read") as network:
+            row=provider_check("gitlab-snippets",credential_statuses=accepted)
+            network.assert_not_called()
+        self.assertTrue(row["global_public_listing_verified"])
+        self.assertFalse(row["full_snippets_api_acceptance"])
+        self.assertFalse(row["channel_search_verified"])
+        self.assertFalse(row["distribution_rights_verified"])
+        for presence,status in ((False,"PUBLIC_SNIPPET_LISTING_VERIFIED"),(True,"ACCESS_VERIFIED")):
+            doc["credentials"][1].update(presence={"GITLAB_READ_API_TOKEN":presence},status=status)
+            with self.assertRaises(ValueError):
+                search_credential_statuses(json.dumps(doc).encode(),head)
+
     def test_normalized_provider_http_failures_keep_primary_reason(self):
         # MAIN #1560 reported HTTP_403 for these two real providers
         # while primary_failure_reason was null. Never make another request

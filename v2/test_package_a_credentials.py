@@ -30,6 +30,30 @@ class PackageACredentialsTests(unittest.TestCase):
         self.assertNotIn("test-secret", str(result))
         read.assert_called_once_with("https://api.github.com/user", {"Authorization":"Bearer test-secret"})
 
+    def test_gitlab_public_snippet_listing_uses_existing_token_without_raw_read(self):
+        read = Mock(return_value=b'[{"id":123,"visibility":"public","raw_url":"https://not-followed.invalid","title":"not-logged"}]')
+        result = credential_receipt("gitlab-snippets", {"GITLAB_READ_API_TOKEN":"test-secret"}, read)
+        self.assertEqual(result["status"], "PUBLIC_SNIPPET_LISTING_VERIFIED")
+        self.assertNotIn("test-secret", str(result))
+        self.assertNotIn("not-logged", str(result))
+        self.assertNotIn("not-followed", str(result))
+        read.assert_called_once_with("https://gitlab.com/api/v4/snippets/public?per_page=1",
+                                     {"PRIVATE-TOKEN":"test-secret"})
+
+    def test_gitlab_snippets_fails_closed_for_missing_or_nonpublic_metadata(self):
+        read=Mock()
+        self.assertEqual(credential_receipt("gitlab-snippets", {}, read)["status"],"MISSING_CONFIGURATION")
+        read.assert_not_called()
+        for body in (b'[]', b'[{"id":true,"visibility":"public"}]',
+                     b'[{"id":1,"visibility":"private"}]', b'[{"id":1}]',
+                     b'[{"id":1,"visibility":"public"},{"id":2,"visibility":"public"}]',
+                     b'{"error":"denied"}'):
+            with self.subTest(body=body):
+                read=Mock(return_value=body)
+                self.assertEqual(credential_receipt("gitlab-snippets", {"GITLAB_READ_API_TOKEN":"test-secret"},read)["status"],
+                                 "UNVERIFIED_RESPONSE")
+                read.assert_called_once()
+
     def test_http_denial_not_accepted(self):
         read = Mock(side_effect=HTTPError("https://example.invalid",403,"secret-text",{},None))
         result = credential_receipt("codeberg", {"CODEBERG_READ_API_TOKEN":"test-secret"}, read)
