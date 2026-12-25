@@ -63,14 +63,15 @@ jobs:
       - name: Verify runtime dependency contract offline
         if: steps.move_scope.outputs.eligible != 'true'
         run: PYTHONPATH=v2:. python -m unittest -v v2.test_production_runtime_check
-      - name: Download pinned historical OWNER exclusion evidence
+      - name: Restore pinned historical OWNER exclusion evidence from repository
         if: steps.move_scope.outputs.eligible != 'true'
-        uses: actions/download-artifact@v4
-        with:
-          name: v2-497-existing-audit-preview
-          run-id: 44842749390
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/item38-locked
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p "$RUNNER_TEMP/item38-locked"
+          echo "b001bf48f07437e9ae67ed9f73b12ea9cfcab653523973435cf3b1cee3c31fcc  v2/reports/issue497-historical-exclusion-manifest.json" | sha256sum -c -
+          cp -- "v2/reports/issue497-historical-exclusion-manifest.json" "$RUNNER_TEMP/item38-locked/manifest.json"
+          echo "b001bf48f07437e9ae67ed9f73b12ea9cfcab653523973435cf3b1cee3c31fcc  $RUNNER_TEMP/item38-locked/manifest.json" | sha256sum -c -
       - name: Verify pinned OWNER exclusion and isolated command matrix
         if: steps.move_scope.outputs.eligible != 'true'
         env:
