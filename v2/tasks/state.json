@@ -19875,5 +19875,116 @@
     "playlist_modified": false,
     "archive_modified": false,
     "discovery_started": false
+  },
+  "owner_step7_third_day_signed_health_20261225": {
+    "status": "REAL_THIRD_INDEPENDENT_MANUAL_DAY_SIGNED_READBACK_VERIFIED",
+    "source_main": "bee350ab5698b709d8dc6206d6eb941366b55930",
+    "run_id": 51691215616,
+    "workflow_id": 465275836,
+    "observe_job": 159789840182,
+    "authenticate_job": 159793757418,
+    "artifact": {
+      "id": 17810164311,
+      "zip_sha256": "dcc2a1f0da729bf20629b2400e6203a7cf456463f6ef468688fd1825bd1e3d87",
+      "report_sha256": "102dfa781691525d55d382039b79bb7699b8c82cbf98dbfdaf7731077930ed28"
+    },
+    "signed_artifact": {
+      "id": 17812060676,
+      "zip_sha256": "f95fdbfc232884e8fb2168c09688403327a0c5e5afbab7d64f05027f892c36a2",
+      "signed_receipt_sha256": "9515c19d88d17725026a2bcec1de2697fbc3c265908f7b11bfcadcdeea60ba51",
+      "verification_job": 159793757418,
+      "runner_verified": true,
+      "exact_unsigned_payload_match": true
+    },
+    "manual_receipt": "v2/reports/stream-health-history/2026-12-25-step7-manual.json",
+    "manual_receipt_sha256": "e6849a0539b9e232ced756079873a5f552b37406a3798d2d66773ce6ec5e8c14",
+    "signed_receipt": "v2/reports/stream-health-history/2026-12-25-step7-day3-signed.json",
+    "signed_receipt_sha256": "9515c19d88d17725026a2bcec1de2697fbc3c265908f7b11bfcadcdeea60ba51",
+    "playlist_integrity": {
+      "playlist_sha256": "016c779c8ccb47831d3765f0abfae6b2bc4589c7533af626b95259b277aad54b",
+      "records": 18058,
+      "parts": 22,
+      "playlist_modified": false
+    },
+    "records": 1589,
+    "unique_urls": 1226,
+    "extended_unique_urls": 267,
+    "record_status_counts": {
+      "OK": 597,
+      "UNCERTAIN": 883,
+      "DEAD": 109
+    },
+    "url_status_counts": {
+      "DEAD": 82,
+      "OK": 405,
+      "UNCERTAIN": 739
+    },
+    "record_reason_counts": {
+      "decoded_av": 597,
+      "incomplete_sample": 300,
+      "http_404": 109,
+      "dns": 164,
+      "ssl": 81,
+      "timeout": 62,
+      "http_other": 195,
+      "connection": 68,
+      "unsupported": 11,
+      "invalid_manifest": 2
+    },
+    "comparison": {
+      "prior_receipt_sha256": [
+        "e73c2bb751aa788887fede535b830f77e0be411aa8954ab38f82d096ea889f3c",
+        "762b14226a0dda3858e864d66ffb7419280b805f2fe812ebb3604b0a214d7dc3"
+      ],
+      "prior_run_ids": [
+        51313473258,
+        51545315491
+      ],
+      "exact_occurrences": 1589,
+      "exact_urls": 1226,
+      "three_day_status_transitions": {
+        "UNCERTAIN->UNCERTAIN->UNCERTAIN": 842,
+        "OK->OK->OK": 577,
+        "DEAD->DEAD->DEAD": 105,
+        "OK->UNCERTAIN->UNCERTAIN": 22,
+        "UNCERTAIN->OK->OK": 12,
+        "UNCERTAIN->OK->UNCERTAIN": 4,
+        "OK->OK->UNCERTAIN": 13,
+        "UNCERTAIN->DEAD->DEAD": 4,
+        "OK->DEAD->OK": 2,
+        "OK->UNCERTAIN->OK": 1,
+        "DEAD->OK->OK": 1,
+        "DEAD->DEAD->UNCERTAIN": 2,
+        "UNCERTAIN->UNCERTAIN->OK": 4
+      },
+      "three_day_http_404_records": 105,
+      "three_day_http_404_unique_urls": 80,
+      "three_day_http_404_by_category": {
+        "FAVORILER": 1,
+        "ULUSAL-HEPSI": 5,
+        "YEDEKLER": 13,
+        "CALISMAYANLAR": 86
+      },
+      "three_day_http_404_outside_quarantine": 19,
+      "three_day_http_404_outside_unique_urls": 15,
+      "three_day_OK_records": 577,
+      "three_day_quarantine_OK_records": 12,
+      "three_day_quarantine_OK_unique_urls": 4,
+      "permanent_failures": 0,
+      "eligible_for_automatic_streaks": false,
+      "prior_manual_days_authenticated": false,
+      "physical_changes": 0
+    },
+    "three_day_recovery_candidate_records": 12,
+    "three_day_recovery_candidate_unique_urls": 4,
+    "signed_current_day": true,
+    "previous_days_signed": false,
+    "eligible_for_automatic_streaks": false,
+    "permanent_failures": 0,
+    "physical_changes": 0,
+    "production_accepted": false,
+    "discovery_started": false,
+    "automatic_move_enabled": false,
+    "automatic_merge_enabled": false
   }
 }
