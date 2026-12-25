@@ -10,8 +10,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   observe:
-    # OWNER setup-first hold: no channel probes until explicit release.
-    if: false && github.repository == 'Madsc55/MADSC55-TV-V2' && github.ref == 'refs/heads/main' && github.event_name == 'schedule' && github.run_attempt == 1 && vars.STREAM_HEALTH_DRY_RUN_ENABLED == 'true'
+    # OWNER exact Step7 daily read-only release and server variable required.
+    if: github.repository == 'Madsc55/MADSC55-TV-V2' && github.ref == 'refs/heads/main' && github.event_name == 'schedule' && github.run_attempt == 1 && vars.STREAM_HEALTH_DRY_RUN_ENABLED == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 330
     steps:
@@ -33,33 +33,14 @@ jobs:
           run-id: 44842556117
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/package7-locked
-      - name: Prepare pinned encrypted exclusion artifact
+      - name: Collect exact existing scope without mutation
         env:
           STREAM_HEALTH_DRY_RUN_ENABLED: ${{ vars.STREAM_HEALTH_DRY_RUN_ENABLED }}
           V2_ARCHIVE_PASSPHRASE: ${{ secrets.V2_ARCHIVE_PASSPHRASE }}
         run: |
           set -euo pipefail
           umask 077
-          PYTHONPATH=v2:. python -m v2.stream_health_job prepare-exclusions
-      - uses: actions/upload-artifact@v4
-        if: success()
-        with:
-          name: stream-health-encrypted-exclusion-inputs
-          path: ${{ runner.temp }}/stream-health-exclusion-inputs
-          retention-days: 90
-          if-no-files-found: error
-      - uses: actions/download-artifact@v4
-        with:
-          name: stream-health-encrypted-exclusion-inputs
-          path: ${{ runner.temp }}/stream-health-exclusion-readback
-      - name: Collect diagnostic stream observations without mutation
-        env:
-          STREAM_HEALTH_DRY_RUN_ENABLED: ${{ vars.STREAM_HEALTH_DRY_RUN_ENABLED }}
-          V2_ARCHIVE_PASSPHRASE: ${{ secrets.V2_ARCHIVE_PASSPHRASE }}
-        run: |
-          set -euo pipefail
-          umask 077
-          PYTHONPATH=v2:. python -m v2.stream_health_job probe
+          PYTHONPATH=v2:. python -m v2.stream_health_job probe-step7
       - name: Verify repository unchanged
         if: always()
         run: git diff --exit-code && git diff --cached --exit-code && test -z "$(git status --porcelain --untracked-files=no)"
@@ -71,8 +52,8 @@ jobs:
           retention-days: 90
           if-no-files-found: error
   archive-diagnostic:
-    # OWNER setup-first hold: no channel probes until explicit release.
-    if: false && github.repository == 'Madsc55/MADSC55-TV-V2' && github.ref == 'refs/heads/main' && github.event_name == 'schedule' && github.run_attempt == 1 && vars.STREAM_HEALTH_DRY_RUN_ENABLED == 'true'
+    # OWNER exact Step7 daily read-only release and server variable required.
+    if: github.repository == 'Madsc55/MADSC55-TV-V2' && github.ref == 'refs/heads/main' && github.event_name == 'schedule' && github.run_attempt == 1 && vars.STREAM_HEALTH_DRY_RUN_ENABLED == 'true'
     needs: observe
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -108,6 +89,17 @@ jobs:
         with:
           name: stream-health-history-chain
           path: ${{ runner.temp }}/stream-health-history-readback
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: stream-health-signed-day
+          path: ${{ runner.temp }}/stream-health-signed/daily-signed.json
+          retention-days: 90
+          if-no-files-found: error
+      - uses: actions/download-artifact@v4
+        with:
+          name: stream-health-signed-day
+          path: ${{ runner.temp }}/stream-health-signed-readback
       - name: Verify uploaded history and report counts only
         env:
           STREAM_HEALTH_DRY_RUN_ENABLED: ${{ vars.STREAM_HEALTH_DRY_RUN_ENABLED }}

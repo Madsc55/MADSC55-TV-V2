@@ -496,7 +496,7 @@ class CommonEngineTests(unittest.TestCase):
             if path.name!="stream-health-monitor.yml":
                 self.assertNotIn("schedule",events,path.name)
                 continue
-            # The OWNER-approved exception is exact and held. No general
+            # The OWNER-approved exception is exact and read-only. No general
             # discovery/publishing schedule, no push/PR/dispatch trigger.
             scheduled.append(path.name)
             self.assertEqual(audit_one(path.name,text),[])
@@ -504,7 +504,7 @@ class CommonEngineTests(unittest.TestCase):
             self.assertEqual(doc["permissions"],{"contents":"read","actions":"read"})
             self.assertEqual(set(doc["jobs"]),{"observe","archive-diagnostic"})
             for job in doc["jobs"].values():
-                self.assertTrue(job["if"].startswith("false && "))
+                self.assertTrue(job["if"].startswith("github.repository == "))
                 self.assertIn("vars.STREAM_HEALTH_DRY_RUN_ENABLED == 'true'",job["if"])
                 self.assertIn("github.event_name == 'schedule'",job["if"])
                 self.assertIn("github.ref == 'refs/heads/main'",job["if"])
