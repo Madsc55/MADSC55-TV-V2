@@ -21601,5 +21601,107 @@
     "channel_search_verified": false,
     "publication_allowed": false,
     "playlist_modified": false
+  },
+  "owner_codeberg_gitgud_dpaste_main_receipt_20261226": {
+    "main_commit": "9f58b4fad479e8c284909d70053ffeac6ba8425e",
+    "pull_request": 1593,
+    "security_run": 51860017015,
+    "offline_run": 51860017013,
+    "package_a_run": 51860017003,
+    "source_job": 160332562286,
+    "artifact_id": 17876854971,
+    "artifact_zip_sha256": "3bb92e5c3ed827e5a8de37e1d536c2a1b80fb1a6c403f493a47c5b5046404f7b",
+    "source_receipt_sha256": "c3f07185d3f2b7e9058deb22c8f649768a04cea6b92a81bd58886626c914f9b0",
+    "pagination_receipt_sha256": "0e91c1fb8923d2deeabe5f4b64194f3afe96ef8157805a421a41ba7d894ef26a",
+    "credential_receipt_sha256": "7e1024cea9aa0cb9088b8c32833a181d24d212361a88726bea3671ca420830ae",
+    "artifact_and_members_independently_verified": true,
+    "prior_main_artifact_run": 51857928314,
+    "codeberg": {
+      "status": "COOLDOWN_ACTIVE",
+      "credential_probe_status": "COOLDOWN_ACTIVE",
+      "credential_token_present": false,
+      "origin": "https://codeberg.org",
+      "credential_retry_not_before": 1798239115,
+      "pagination_retry_not_before": 1798239115,
+      "source_retry_not_before": 1798239129,
+      "legacy_hold_policy_seconds": 60,
+      "terminal_evidence": "PRIOR_COOLDOWN_ACTIVE",
+      "pages": 0,
+      "rows_observed": 0,
+      "rate_limit_encountered": false,
+      "full_coverage_verified": false,
+      "external_access_pending": true
+    },
+    "gitgud": {
+      "expected_identity": "gitgud/ggdl.io",
+      "operation": "PROJECT_IDENTITY",
+      "status": "FIXED_PROJECT_IDENTITY_OK",
+      "requests": 1,
+      "sha256": "a72063a2fa1241b5ceda889147eed8136e2f1681178db6738a53fa401eb3dd34",
+      "namespace_id": 145528,
+      "archival_status_verified": false,
+      "complete_coverage_verified": false,
+      "channel_search_verified": false
+    },
+    "dpaste": {
+      "provider": "dpaste",
+      "observations": [
+        {
+          "fixture": "dpaste-connection",
+          "endpoint": "https://dpaste.org/",
+          "scope": "HOMEPAGE_ONLY",
+          "status": "SETUP_FIXTURE_OK"
+        },
+        {
+          "fixture": "dpaste-docs",
+          "endpoint": "https://docs.dpaste.org/api/",
+          "scope": "API_DOCUMENTATION_ONLY",
+          "status": "SETUP_FIXTURE_OK"
+        }
+      ],
+      "public_document_observed": true,
+      "api_documentation_observed": true,
+      "api_access_verified": false,
+      "approved_catalogue_read_verified": false,
+      "paste_read_or_created": false,
+      "channel_search_ran": false,
+      "full_provider_acceptance": false
+    },
+    "catalogue_summary": {
+      "item28": {
+        "active_catalogues": 27,
+        "observed_catalogues": 27,
+        "document_access_complete": true,
+        "discovery_coverage_verified": false
+      },
+      "item29": {
+        "distribution_rights_verified": false,
+        "content_freshness_verified": false
+      },
+      "item30": {
+        "first_party_links_verified": 8,
+        "registered_publishers": 8,
+        "full_publisher_acceptance": false
+      },
+      "secret_presence_verified": false
+    },
+    "channel_discovery": false,
+    "playlist_modified": false,
+    "publication_authorized": false,
+    "production_acceptance": false,
+    "all_three_main_pass": true,
+    "main_jobs": {
+      "offline": 160332562342,
+      "security": 160332562048,
+      "package_a_offline": 160332561985,
+      "package_a_readonly": 160332562286
+    },
+    "pr_checks": {
+      "offline": 51859382849,
+      "security": 51859382909,
+      "package_a": 51859382894,
+      "branch_offline": 51859378265
+    },
+    "workflow_byte_identical_to_previous_main": true
   }
 }
