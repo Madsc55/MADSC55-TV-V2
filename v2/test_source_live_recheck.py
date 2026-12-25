@@ -277,6 +277,62 @@ class SourceLiveRecheckTests(unittest.TestCase):
         verify.assert_not_called()
         diagnostic.assert_not_called()
 
+    def test_launchpad_neutral_project_search_requires_public_canonical_rows(self):
+        from v2.source_live_readonly import reviewed_launchpad_project_search
+        from unittest.mock import Mock
+        import json
+        row = dict(name="bug-repo-syncer", private=False, active=True, information_type="Public",
+                   self_link="https://api.launchpad.net/1.0/bug-repo-syncer",
+                   web_link="https://launchpad.net/bug-repo-syncer",
+                   resource_type_link="https://api.launchpad.net/1.0/#project")
+        doc = dict(start=0,total_size=15,entries=[row],
+                   next_collection_link="https://api.launchpad.net/1.0/projects?ws.start=5")
+        read = Mock(return_value=json.dumps(doc).encode())
+        result = reviewed_launchpad_project_search(read=read)
+        self.assertEqual(result["status"],"PUBLIC_NEUTRAL_PROJECT_SEARCH_VERIFIED")
+        self.assertEqual(result["reported_total"],15)
+        self.assertFalse(result["complete_coverage_verified"])
+        self.assertFalse(result["channel_search_verified"])
+        read.assert_called_once_with("https://api.launchpad.net/1.0/projects?ws.op=search&text=launchpadlib&ws.size=5", {}, limit=256*1024)
+        for bad in (dict(doc,start=5), dict(doc,start=False), dict(doc,total_size=0), dict(doc,total_size=True),
+                    dict(doc,entries=[]), dict(doc,entries=[row]*6), dict(doc,entries=[row,row]),
+                    dict(doc,entries=[dict(row,private=True)]), dict(doc,entries=[dict(row,active=False)]),
+                    dict(doc,entries=[dict(row,information_type="Private")]),
+                    dict(doc,entries=[dict(row,self_link="https://other.invalid/project")]),
+                    dict(doc,entries=[dict(row,web_link="https://other.invalid/project")])):
+            with self.subTest(bad=bad):
+                reader = Mock(return_value=json.dumps(bad).encode())
+                self.assertEqual(reviewed_launchpad_project_search(read=reader)["status"],"UNVERIFIED_RESPONSE")
+                reader.assert_called_once()
+
+    def test_launchpad_neutral_project_search_never_retries_denial(self):
+        from v2.source_live_readonly import reviewed_launchpad_project_search
+        from urllib.error import HTTPError
+        from unittest.mock import Mock
+        for code in (403,429,503):
+            reader = Mock(side_effect=HTTPError("https://api.launchpad.net",code,"blocked",
+                {"Retry-After":"120"},None))
+            with patch("v2.source_live_readonly.time.time",return_value=1798201400):
+                result=reviewed_launchpad_project_search(read=reader)
+            self.assertEqual(result["status"], "HTTP_"+str(code))
+            self.assertFalse(result["channel_search_verified"])
+            if code==429:
+                self.assertEqual(result["retry_not_before"],1798201520)
+            reader.assert_called_once()
+
+    def test_launchpad_active_cooldown_does_not_probe_distribution_or_project(self):
+        with patch("v2.source_live_readonly.time.time",return_value=1798201400), \
+             patch("v2.source_live_readonly.api_read") as api, \
+             patch("v2.source_live_readonly.verify") as verify, \
+             patch("v2.source_live_readonly.public_diagnostic_evidence") as diagnostic:
+            result=provider_check("launchpad",neutral_project_probe=True,neutral_project_cooldown=1798201520)
+        self.assertEqual(result["status"],"COOLDOWN_ACTIVE")
+        self.assertEqual(result["item18_evidence"]["project_search"]["retry_not_before"],1798201520)
+        self.assertFalse(result["channel_search_verified"])
+        api.assert_not_called()
+        verify.assert_not_called()
+        diagnostic.assert_not_called()
+
     def test_item18_huggingface_and_launchpad_require_exact_metadata(self):
         import json
         cases=(("hugging-face",{"id":"openai-community/gpt2","private":True,"gated":False},
