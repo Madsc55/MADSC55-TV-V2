@@ -21703,5 +21703,250 @@
       "branch_offline": 51859378265
     },
     "workflow_byte_identical_to_previous_main": true
+  },
+  "owner_grouped_command_readback_reconciliation_20261226": {
+    "scope": "OWNER 3 registered acceptance items grouped",
+    "base_main": "4291c7bc9f0349930327a17fab35c0664d7f8fc1",
+    "base_main_three_checks_pass": {
+      "offline": 51861610259,
+      "security": 51861610267,
+      "package_a": 51861610273
+    },
+    "historical_chat_preview": {
+      "issue": 1428,
+      "run": 51617720111,
+      "job": 159545541879,
+      "ordered_commands": [
+        "copy",
+        "reorder"
+      ],
+      "physical_write": false
+    },
+    "historical_physical_commands": [
+      {
+        "pr": 1161,
+        "commit": "11c3e556396b42c4163ed53b7f23b96f1fba4eb9",
+        "operation": "remove",
+        "keys": [
+          "base_sha256",
+          "result_sha256",
+          "operation",
+          "request",
+          "channels"
+        ],
+        "base": "c53f62eba2241c09e743e9e3429ad146d62d215f91eb3307e8632ecb7ebe57bc",
+        "result": "4fb184fd50c8faa30285c697815794f47acfb4aa99e6ab9f14aa5af758fb13a9",
+        "channels": 1,
+        "extra": [],
+        "runs": [
+          {
+            "id": 47948902633,
+            "name": "V2 Main Production Security Gate",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "id": 47948902727,
+            "name": "Offline CI",
+            "conclusion": "success",
+            "status": "completed"
+          }
+        ]
+      },
+      {
+        "pr": 1164,
+        "commit": "c787cd749a6b78b137dc3863755099d7179e4300",
+        "operation": "remove",
+        "keys": [
+          "base_sha256",
+          "result_sha256",
+          "operation",
+          "request",
+          "channels",
+          "owner_override",
+          "command"
+        ],
+        "base": "18daa5a4ef7894200de2cda11df337e8fbc136a8a17b5a9032a1db4907caf0f3",
+        "result": "da16d117a082cc544fd8a828e7e1862e4c160046a51eae427aca05b2af506a2b",
+        "channels": 3,
+        "extra": [],
+        "runs": [
+          {
+            "id": 47958000457,
+            "name": "Offline CI",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "id": 47956515060,
+            "name": "V2 Main Production Security Gate",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "id": 47956514961,
+            "name": "Offline CI",
+            "conclusion": "success",
+            "status": "completed"
+          }
+        ]
+      },
+      {
+        "pr": 1358,
+        "commit": "1bfdb968c882812fbd442f4ed88bb32cadb79c37",
+        "operation": "restore",
+        "keys": [
+          "operation",
+          "request",
+          "base_sha256",
+          "result_sha256",
+          "channels",
+          "owner_override",
+          "command"
+        ],
+        "base": "be21b125a93607864255ddacbb6b91bcdf74c86aa453431822f43d81c9d8272c",
+        "result": "a1de3317c7140fd98023bac0949916314293b0319c6890b99fa3b15deaded53e",
+        "channels": 130,
+        "extra": [],
+        "runs": [
+          {
+            "id": 49034840187,
+            "name": "Offline CI",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "id": 49034757423,
+            "name": "Package A source setup receipts",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "id": 49034757401,
+            "name": "Offline CI",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "id": 49034757438,
+            "name": "V2 Main Production Security Gate",
+            "conclusion": "success",
+            "status": "completed"
+          }
+        ]
+      },
+      {
+        "pr": 1361,
+        "commit": "1311933bb719cc821acb25797e81d3c56980627a",
+        "operation": "restore",
+        "keys": [
+          "operation",
+          "request",
+          "base_sha256",
+          "result_sha256",
+          "channels",
+          "owner_override",
+          "command"
+        ],
+        "base": "a1de3317c7140fd98023bac0949916314293b0319c6890b99fa3b15deaded53e",
+        "result": "9a545080cc0df3d6ad05292c741915d1ac58d7e9b742dd9d2faf61d77ae14f95",
+        "channels": 125,
+        "extra": [],
+        "runs": [
+          {
+            "id": 49038134644,
+            "name": "Offline CI",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "id": 49038049565,
+            "name": "Package A source setup receipts",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "id": 49038049582,
+            "name": "Offline CI",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "id": 49038049552,
+            "name": "V2 Main Production Security Gate",
+            "conclusion": "success",
+            "status": "completed"
+          }
+        ]
+      },
+      {
+        "pr": 1485,
+        "commit": "c0df295079ef9acc7d9e2c5fb0952dd5edf9b979",
+        "operation": "move",
+        "keys": [
+          "base_sha256",
+          "result_sha256",
+          "operation",
+          "request",
+          "channels"
+        ],
+        "base": "a745d56893ed1df59f8ecebb869d0270641ad7d49fd80427785fbefbc1ceed79",
+        "result": "016c779c8ccb47831d3765f0abfae6b2bc4589c7533af626b95259b277aad54b",
+        "channels": 127,
+        "extra": [],
+        "runs": [
+          {
+            "id": 50682760388,
+            "name": "V2 Main Production Security Gate",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "id": 50682760512,
+            "name": "Package A source setup receipts",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "id": 50682760407,
+            "name": "Offline CI",
+            "conclusion": "success",
+            "status": "completed"
+          }
+        ]
+      }
+    ],
+    "historical_restore_note": "Existing archive restore; not a new externally sourced channel. PR 1361 revert_positions empty; no new URL repair accepted.",
+    "current_main_readback": {
+      "actual_package_a_job": 160337669153,
+      "artifact_id": 17878272671,
+      "zip_sha256": "1511d5592561089ba3850ff5594559a429dca3039dfe51625c4371a5e28a1cbe",
+      "package_d_sha256": "e93dfbcb70abdaf8813ba1758d664454a7d19806b4172588af53a10d2ec54f8b",
+      "canonical_sha256": "016c779c8ccb47831d3765f0abfae6b2bc4589c7533af626b95259b277aad54b",
+      "physical_records": 18058,
+      "parts": 22,
+      "categories": 17,
+      "counter_mismatches": 0,
+      "malformed_records": 0,
+      "all_25_protected_blobs_identical_to_1485": true,
+      "independently_downloaded_and_sha_verified": true,
+      "device_accepted": false
+    },
+    "code_fix": {
+      "signed_base_receipt_and_current_main_blob_readback": true,
+      "valid_squash_merge_exact_tree": true,
+      "retry_does_not_merge_again": true,
+      "mandatory_jobs_unchanged": true,
+      "local_focused_regressions_passed": 15,
+      "actual_temp_git_test": true
+    },
+    "new_physical_chat_command": false,
+    "new_source_add": false,
+    "new_url_change": false,
+    "production_accepted": false,
+    "owner_guard_unchanged": true,
+    "required_next_input": "exact OWNER intended occurrence and intended change; authenticated existing evidence for guarded actions; no arbitrary delete or URL replacement",
+    "playlist_modified": false,
+    "channel_discovery": false
   }
 }
