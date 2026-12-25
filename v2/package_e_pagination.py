@@ -10,6 +10,8 @@ from pathlib import Path
 from urllib.parse import urlencode, urlsplit, parse_qs
 from urllib.error import HTTPError
 from v2.private_source_clients import api_read, required
+from v2.package_e_prior_checkpoint import CODEBERG_ORIGIN, prior_codeberg_cooldown
+from v2.package_a_credentials import codeberg_retry_fields, complete_codeberg_credential_receipt
 
 SPECS = {
     "github": ("https://api.github.com/search/repositories", "GITHUB_READ_API_TOKEN", "Authorization", "Bearer "),
@@ -104,13 +106,16 @@ def gitlab_next_page(headers, endpoint, params, page):
     return nxt
 
 
-def pagination_receipt(provider, env, read=read_page, *, clock=time.monotonic, budget_seconds=180, query=QUERY, identities=None, sleep=time.sleep):
+def pagination_receipt(provider, env, read=read_page, *, clock=time.monotonic, budget_seconds=180, query=QUERY, identities=None, sleep=time.sleep, wall_clock=time.time, codeberg_cooldown=0):
     if provider == "google-custom-search":
         return {"provider": provider, "status": "RETIRED", "pages": 0, "continuation_verified": False, "full_coverage_verified": False, "terminal_evidence": None, "rows_observed": 0}
     endpoint, key, header, prefix = SPECS[provider]
     out = {"provider": provider, "status": "MISSING_CONFIGURATION", "pages": 0,
            "continuation_verified": False, "full_coverage_verified": False,
            "terminal_evidence": None, "rows_observed": 0}
+    if provider=="codeberg" and codeberg_cooldown>wall_clock():
+        return dict(out,status="COOLDOWN_ACTIVE",terminal_evidence="PRIOR_COOLDOWN_ACTIVE",
+                    origin=CODEBERG_ORIGIN,retry_not_before=codeberg_cooldown,rate_limit_encountered=False)
     if (not env.get(key) and provider != "codeberg") or (provider == "google-custom-search" and not env.get("GOOGLE_CUSTOM_SEARCH_ENGINE_ID")):
         if provider in {"brave-search", "google-custom-search"}:
             out["status"] = "OPTIONAL_KEY_NOT_CONFIGURED"
@@ -143,7 +148,7 @@ def pagination_receipt(provider, env, read=read_page, *, clock=time.monotonic, b
                 if clock() + 3 >= start + budget_seconds:
                     break
                 sleep(3)
-            raw, response_headers = bounded_read(provider, read, endpoint + "?" + urlencode(params), auth, clock, start + budget_seconds, sleep)
+            raw, response_headers = bounded_read(provider, read, endpoint + "?" + urlencode(params), auth, clock, start + budget_seconds, sleep, wall_clock=wall_clock)
             h = {k.lower(): str(v).strip() for k, v in response_headers.items() if v is not None}
             if not isinstance(raw, bytes) or len(raw) > 2_000_000:
                 raise ValueError("Invalid response size")
@@ -286,6 +291,7 @@ def pagination_receipt(provider, env, read=read_page, *, clock=time.monotonic, b
     except HTTPError as exc:
         out.update(status="HTTP_" + str(exc.code), terminal_evidence="HTTP_FAILURE")
         if provider == "codeberg" and exc.code == 429:
+            out.update(codeberg_retry_fields(exc,clock=wall_clock))
             out.update(rate_limited_complete=bool(out["pages"] and out["rows_observed"]),
                        rate_limit_encountered=True, full_coverage_verified=False)
             if out["rate_limited_complete"]:
@@ -321,6 +327,7 @@ def bounded_read(provider, read, url, headers, clock, deadline, sleep, *, wall_c
                 delay=max(delay,max(0,int(reset)-int(now)))
             if clock() + delay >= deadline:
                 raise
+            exc.close()
             sleep(delay)
 
 
@@ -441,19 +448,21 @@ def github_exhaustive_receipt(env, read=read_page, *, clock=time.monotonic,
         result.update(status="UNVERIFIED_RESPONSE",terminal_evidence="INVALID_RESPONSE")
     return result
 
-def codeberg_live_receipt(env, read=read_page, *, clock=time.monotonic, sleep=time.sleep):
-    # Same pinned HTTPS transport, public version endpoint and empty auth
-    # used by credential_receipt. Version success is not search coverage.
+def codeberg_live_receipt(env, read=read_page, *, clock=time.monotonic, sleep=time.sleep, wall_clock=time.time, cooldown=0, preflight=None):
+    # Same origin preflight is an independently scoped API availability receipt,
+    # not proof of search coverage. Never re-query during trusted cooldown.
+    if cooldown>wall_clock():
+        return pagination_receipt("codeberg",env,read,clock=clock,sleep=sleep,wall_clock=wall_clock,codeberg_cooldown=cooldown)
     from v2.package_a_credentials import credential_receipt
-    probe = credential_receipt("codeberg", env,
-        read=lambda url, headers: bounded_read("codeberg", read, url, headers,
-            clock, clock()+90, sleep)[0])
+    probe = preflight if preflight is not None else credential_receipt("codeberg",env,
+        read=lambda url,headers:bounded_read("codeberg",read,url,headers,clock,clock()+90,sleep,wall_clock=wall_clock)[0],clock=wall_clock)
     if probe["status"] not in {"PUBLIC_ENDPOINT_VERIFIED","ACCESS_VERIFIED"}:
         return {"provider":"codeberg","status":probe["status"],"pages":0,
-                "rows_observed":0,"full_coverage_verified":False,
-                "continuation_verified":False,"terminal_evidence":"API_PREFLIGHT_FAILED"}
+                "rows_observed":0,"full_coverage_verified":False,"continuation_verified":False,
+                "terminal_evidence":"API_PREFLIGHT_FAILED",
+                **{k:probe[k] for k in ("origin","retry_not_before") if k in probe}}
     sleep(3)
-    result = pagination_receipt("codeberg",env,read,clock=clock,sleep=sleep,budget_seconds=300)
+    result = pagination_receipt("codeberg",env,read,clock=clock,sleep=sleep,budget_seconds=300,wall_clock=wall_clock)
     result["api_preflight"] = probe["status"]
     if result["status"] == "HTTP_429":
         # OWNER accepts a controlled stop after verified API availability;
@@ -517,7 +526,11 @@ def main():
         raise SystemExit("Trusted MAIN push required")
     # Work within one trusted MAIN job; the same existing JSON artifact carries
     # the checkpoint for explicit subsequent trusted invocations. No new workflow permissions.
-    prior = Path(os.environ["RUNNER_TEMP"], "package-e-prior", "package-e-pagination.json")
+    temp=Path(os.environ["RUNNER_TEMP"])
+    cooldown=prior_codeberg_cooldown(temp)
+    preflight=complete_codeberg_credential_receipt(temp,os.environ["GITHUB_SHA"],os.environ,cooldown)
+    cooldown=max(cooldown,preflight.get("retry_not_before",0))
+    prior = temp/"package-e-prior"/"package-e-pagination.json"
     checkpoint = None
     if prior.is_file():
         previous = json.loads(prior.read_text())
@@ -533,7 +546,7 @@ def main():
     # Retry only resumable work within the existing 30-minute MAIN budget.
     if not baseline_file.is_file() and github.get("terminal_evidence") == "TIME_BUDGET_EXHAUSTED" and github.get("checkpoint"):
         github = github_exhaustive_receipt(os.environ, checkpoint=github["checkpoint"], budget_seconds=180)
-    report = {"head": os.environ.get("GITHUB_SHA"), "providers": [github if p == "github" else codeberg_live_receipt(os.environ) if p == "codeberg" else pagination_receipt(p, os.environ) for p in SPECS if p != "google-custom-search"],
+    report = {"head": os.environ.get("GITHUB_SHA"), "providers": [github if p == "github" else codeberg_live_receipt(os.environ,cooldown=cooldown,preflight=preflight) if p == "codeberg" else pagination_receipt(p, os.environ) for p in SPECS if p != "google-custom-search"],
               "channel_discovery": False, "playlist_modified": False, "publication_authorized": False}
     Path(os.environ["RUNNER_TEMP"], "package-e-pagination.json").write_text(json.dumps(report, indent=2))
     print("Neutral pagination receipts saved; full coverage requires terminal evidence.")

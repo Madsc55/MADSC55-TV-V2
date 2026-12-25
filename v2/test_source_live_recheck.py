@@ -462,7 +462,8 @@ class SourceLiveRecheckTests(unittest.TestCase):
         cases={
           "codefloe":dict(full_name="codefloe/pages-example",id=1,private=False,archived=False,
                           owner={"login":"codefloe"},html_url="https://codefloe.com/codefloe/pages-example"),
-          "gitgud":dict(id=47086,path_with_namespace="gitgud/ggdl.io",visibility="public",archived=False,web_url="https://gitgud.io/gitgud/ggdl.io"),
+          "gitgud":dict(id=47086,path_with_namespace="gitgud/ggdl.io",visibility="public",web_url="https://gitgud.io/gitgud/ggdl.io",
+                        namespace={"id":145528,"full_path":"gitgud","kind":"group"}),
           "framagit":dict(id=74147,path_with_namespace="framasoft/framaforms",visibility="public"),
           "gitee":dict(id=10919030,full_name="openharmony/docs",private=False,public=True)}
         for p,body in cases.items():
@@ -471,6 +472,13 @@ class SourceLiveRecheckTests(unittest.TestCase):
             result=reviewed_public_project_identity(p,read=reader)
             self.assertEqual(result["status"],"FIXED_PROJECT_IDENTITY_OK")
             reader.assert_called_once_with(endpoint,max_bytes=256*1024)
+            if p=="gitgud":
+                self.assertFalse(result["archival_status_verified"])
+                active=Mock(return_value=("application/json",json.dumps(dict(body,archived=False)).encode()))
+                self.assertTrue(reviewed_public_project_identity(p,read=active)["archival_status_verified"])
+                for bad_gitgud in (dict(body,archived=True),dict(body,archived="false"),dict(body,namespace={"id":1,"full_path":"gitgud","kind":"group"})):
+                    invalid=Mock(return_value=("application/json",json.dumps(bad_gitgud).encode()))
+                    self.assertNotEqual(reviewed_public_project_identity(p,read=invalid)["status"],"FIXED_PROJECT_IDENTITY_OK")
             if p=="codefloe": bad=dict(body,private=True)
             elif p=="gitee": bad=dict(body,id=1)
             else: bad=dict(body,visibility="private")
@@ -490,6 +498,18 @@ class SourceLiveRecheckTests(unittest.TestCase):
             self.assertEqual(got["status"],"HTTP_429")
             self.assertFalse(got["channel_search_verified"])
             old_page.assert_not_called()
+
+    def test_dpaste_current_docs_get_never_uses_post_creation_endpoint(self):
+        from v2.source_paste_setup import public_paste_setup,reviewed_paste_checker,DP_CURRENT_DOCS
+        from unittest.mock import Mock
+        reader=Mock(side_effect=[("text/html",b"<html><title>dpaste</title></html>"),
+                                 ("text/html",b"<html><title>API - Dpaste Documentation</title></html>")])
+        row=public_paste_setup("dpaste",checker=lambda f:reviewed_paste_checker(f,reader=reader),current_docs=True)
+        self.assertTrue(row["public_document_observed"])
+        self.assertTrue(row["api_documentation_observed"])
+        self.assertFalse(row["api_access_verified"])
+        self.assertFalse(row["paste_read_or_created"])
+        self.assertEqual([c.args[0] for c in reader.call_args_list],["https://dpaste.org/",DP_CURRENT_DOCS])
 
     def test_grouped_paste_documents_positive_secondary_and_same_origin_hold(self):
         from v2.source_paste_setup import public_paste_setup,reviewed_paste_checker
@@ -783,6 +803,56 @@ class SourceLiveRecheckTests(unittest.TestCase):
             self.assertFalse(row["configured_api_access_verified"])
             repeated.assert_not_called()
 
+    def test_codeberg_prior_cooldown_rejects_tampering_and_expiry(self):
+        import json,hashlib,tempfile
+        from pathlib import Path
+        from v2.package_e_prior_checkpoint import prior_codeberg_cooldown
+        head="a"*40
+        row=dict(provider="codeberg",status="COOLDOWN_ACTIVE",origin="https://codeberg.org",
+                 retry_not_before=1001,full_coverage_verified=False,pages=0,rows_observed=0,continuation_verified=False)
+        doc=dict(head=head,channel_discovery=False,playlist_modified=False,publication_authorized=False,providers=[row])
+        with tempfile.TemporaryDirectory() as d:
+            folder=Path(d)/"package-e-prior";folder.mkdir()
+            receipt=folder/"package-e-pagination.json"; marker=folder/"pagination-provenance.json"
+            def write(value):
+                data=json.dumps(value).encode();receipt.write_bytes(data)
+                marker.write_text(json.dumps(dict(head=head,run=1,sha256=hashlib.sha256(data).hexdigest())))
+            write(doc)
+            self.assertEqual(prior_codeberg_cooldown(d,clock=lambda:1000),1001)
+            self.assertEqual(prior_codeberg_cooldown(d,clock=lambda:1001),0)
+            legacy=dict(provider="codeberg",status="HTTP_429",pages=0,rows_observed=0,full_coverage_verified=False)
+            write(dict(doc,providers=[legacy]))
+            self.assertEqual(prior_codeberg_cooldown(d,clock=lambda:1000),1060)
+            receipt.write_bytes(b'{}')
+            with self.assertRaises(ValueError):
+                prior_codeberg_cooldown(d,clock=lambda:1000)
+            for invalid in (dict(doc,playlist_modified=True),dict(doc,providers=[row,row]),
+                            dict(doc,providers=[dict(row,origin="https://unrelated.invalid")]),
+                            dict(doc,providers=[dict(row,full_coverage_verified=True)])):
+                write(invalid)
+                with self.assertRaises(ValueError):
+                    prior_codeberg_cooldown(d,clock=lambda:1000)
+
+    def test_codeberg_source_pass_reuses_preflight_and_holds_alias(self):
+        with patch("v2.source_live_readonly.time.time",return_value=1000), \
+             patch("v2.source_live_readonly.check_provider") as check, \
+             patch("v2.source_live_readonly.read_fixture") as rf, \
+             patch("v2.source_live_readonly.api_read") as api, \
+             patch.dict("os.environ",{"V2_FORGEJO_ORIGIN":"https://codeberg.org"},clear=True):
+            for p in ("codeberg","forgejo"):
+                held=provider_check(p,codeberg_cooldown=1001,credential_statuses={"codeberg":"COOLDOWN_ACTIVE"})
+                self.assertEqual(held["status"],"COOLDOWN_ACTIVE")
+                self.assertEqual(held["retry_not_before"],1001)
+                self.assertFalse(held["channel_search_verified"])
+            reached=provider_check("codeberg",credential_statuses={"codeberg":"PUBLIC_ENDPOINT_VERIFIED"})
+            self.assertEqual(reached["status"],"PUBLIC_ENDPOINT_VERIFIED")
+            self.assertFalse(reached["configured_api_access_verified"])
+            alias=provider_check("forgejo",credential_statuses={"codeberg":"PUBLIC_ENDPOINT_VERIFIED"})
+            self.assertEqual(alias["status"],"CONFIGURED_ALIAS_HELD")
+            check.assert_not_called()
+            rf.assert_not_called()
+            api.assert_not_called()
+
     def test_prior_checkpoint_marks_only_verified_main_ancestor_source_bytes(self):
         import hashlib, json, tempfile
         from pathlib import Path
@@ -808,6 +878,9 @@ class SourceLiveRecheckTests(unittest.TestCase):
                 main()
             marker=json.loads((Path(d)/"package-e-prior/source-provenance.json").read_text())
             self.assertEqual(marker,dict(head=prior,run=123,sha256=hashlib.sha256(source).hexdigest()))
+            folder=Path(d)/"package-e-prior"
+            paginator=json.loads((folder/"pagination-provenance.json").read_text())
+            self.assertEqual(paginator,dict(head=prior,run=123,sha256=hashlib.sha256((folder/"package-e-pagination.json").read_bytes()).hexdigest()))
 
     def test_catalogue_shared_host_backoff_and_bounded_retry(self):
         from urllib.error import HTTPError

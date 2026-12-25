@@ -1,14 +1,24 @@
 """Fixed credential probes; never emit credentials, response bodies or result URLs."""
 import json
 import os
+import time
 from pathlib import Path
 from urllib.error import HTTPError
 from v2.private_source_clients import api_read, required, decode_metadata_json
 from v2.source_setup_special import search_request, validate_search_response
+from v2.package_e_prior_checkpoint import CODEBERG_ORIGIN, read_codeberg_row
 
-def credential_receipt(provider, env, read=api_read):
+
+def codeberg_retry_fields(exc, *, clock=time.time):
+    from v2.discovery_provider_requests import http_error_details, retry_not_before
+    return {"origin":CODEBERG_ORIGIN,"retry_not_before":retry_not_before(http_error_details(exc),now=clock())}
+
+def credential_receipt(provider, env, read=api_read, *, codeberg_cooldown=0, clock=time.time):
     if provider == "google-custom-search":
         return {"provider": provider, "status": "RETIRED", "presence": {}}
+    if provider=="codeberg" and codeberg_cooldown>clock():
+        return {"provider":provider,"presence":{"CODEBERG_READ_API_TOKEN":bool(env.get("CODEBERG_READ_API_TOKEN","").strip())},
+                "status":"COOLDOWN_ACTIVE","origin":CODEBERG_ORIGIN,"retry_not_before":codeberg_cooldown}
     if provider == "codeberg" and not env.get("CODEBERG_READ_API_TOKEN"):
         result = {"provider": provider, "presence": {"CODEBERG_READ_API_TOKEN": False}, "status": "UNVERIFIED_RESPONSE"}
         try:
@@ -18,6 +28,8 @@ def credential_receipt(provider, env, read=api_read):
                 result["status"] = "PUBLIC_ENDPOINT_VERIFIED"
         except HTTPError as exc:
             result["status"] = "HTTP_" + str(exc.code)
+            if exc.code==429:
+                result.update(codeberg_retry_fields(exc,clock=clock))
         except Exception:
             pass
         return result
@@ -89,15 +101,42 @@ def credential_receipt(provider, env, read=api_read):
         result["status"] = "ACCESS_VERIFIED"
     except HTTPError as exc:
         result["status"] = "HTTP_" + str(int(exc.code))
+        if provider=="codeberg" and exc.code==429:
+            result.update(codeberg_retry_fields(exc,clock=clock))
     except Exception:
         result["status"] = "UNVERIFIED_RESPONSE"
     return result
+
+def deferred_codeberg_receipt(env):
+    # The protected workflow restores the trusted prior receipt AFTER this step.
+    # Record presence only, never contact the origin until the later step.
+    return {"provider":"codeberg",
+            "presence":{"CODEBERG_READ_API_TOKEN":bool(env.get("CODEBERG_READ_API_TOKEN","").strip())},
+            "status":"DEFERRED_PENDING_PRIOR_CHECKPOINT"}
+
+
+def complete_codeberg_credential_receipt(temp, head, env, cooldown, *, read=api_read, clock=time.time):
+    path=Path(temp)/"package-a-credentials.json"
+    pending=read_codeberg_row(path,"credentials",head)
+    if pending["status"]!="DEFERRED_PENDING_PRIOR_CHECKPOINT":
+        raise ValueError("Codeberg preflight must follow prior checkpoint restoration")
+    if pending["presence"]!=deferred_codeberg_receipt(env)["presence"]:
+        raise ValueError("Codeberg credential presence changed between steps")
+    result=credential_receipt("codeberg",env,read,codeberg_cooldown=cooldown,clock=clock)
+    doc=json.loads(path.read_text())
+    doc["credentials"]=[result if r["provider"]=="codeberg" else r for r in doc["credentials"]]
+    replacement=path.with_suffix(".complete.tmp")
+    with replacement.open("x",encoding="utf-8") as handle:
+        json.dump(doc,handle,indent=2)
+    replacement.replace(path)
+    return result
+
 
 def main():
     if os.environ.get("GITHUB_EVENT_NAME") != "push" or os.environ.get("GITHUB_REF") != "refs/heads/main":
         raise SystemExit("Trusted main push required")
     providers = ("github", "gist", "gitlab", "gitlab-snippets", "codeberg", "brave-search", "youtube")
-    report = {"credentials": [credential_receipt(p, os.environ) for p in providers],
+    report = {"credentials": [deferred_codeberg_receipt(os.environ) if p=="codeberg" else credential_receipt(p, os.environ) for p in providers],
               "head": os.environ.get("GITHUB_SHA"), "channel_discovery": False,
               "playlist_modified": False, "publication_authorized": False}
     Path(os.environ["RUNNER_TEMP"], "package-a-credentials.json").write_text(json.dumps(report, indent=2))

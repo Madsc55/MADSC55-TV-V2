@@ -21205,5 +21205,401 @@
     "channel_discovery_executed": false,
     "playlist_modified": false,
     "production_acceptance": false
+  },
+  "owner_grouped_source_main_receipt_20261226": {
+    "main_commit": "cd1ca17a920180cd47efc70f0f1235bcd344b07f",
+    "pull_request": 1592,
+    "security_run": 51857928343,
+    "offline_run": 51857928296,
+    "package_a_run": 51857928314,
+    "source_job": 160325883442,
+    "all_three_main_pass": true,
+    "artifact_id": 17875429740,
+    "artifact_zip_sha256": "cb63961809adf2c930d23f31759ed83f5834d01a7834b3052f1547c6a299637d",
+    "source_receipt_sha256": "4d957ffb65a9871912fcd915ddf63f00c766255753b4620b6269969cace94ca9",
+    "pagination_receipt_sha256": "46b23d87a993f86149a6e3f35bbed4476b2f3b21799f6bef4ab4c13f872b1ca8",
+    "providers": [
+      {
+        "provider": "codefloe",
+        "status": "METADATA_IDENTITY_OK",
+        "scope": "fixed_public_project_identity",
+        "evidence": {
+          "expected_identity": "codefloe/pages-example",
+          "operation": "PROJECT_IDENTITY",
+          "status": "FIXED_PROJECT_IDENTITY_OK",
+          "requests": 1,
+          "sha256": "7d69bf5cc68f66b5caa9147debd72175307d8a11afb8a8c26223663fd0846142",
+          "complete_coverage_verified": false,
+          "channel_search_verified": false
+        }
+      },
+      {
+        "provider": "framagit",
+        "status": "METADATA_IDENTITY_OK",
+        "scope": "fixed_public_project_identity",
+        "evidence": {
+          "expected_identity": "framasoft/framaforms",
+          "operation": "PROJECT_IDENTITY",
+          "status": "FIXED_PROJECT_IDENTITY_OK",
+          "requests": 1,
+          "sha256": "98f5398db6b8c5d8ebb8a2c5bd74146a2a56429630cec21264a5905330bc49ee",
+          "complete_coverage_verified": false,
+          "channel_search_verified": false
+        }
+      },
+      {
+        "provider": "gitgud",
+        "status": "EXPECTED_IDENTITY_NOT_OBSERVED",
+        "scope": "fixed_public_project_identity",
+        "evidence": {
+          "expected_identity": "gitgud/ggdl.io",
+          "operation": "PROJECT_IDENTITY",
+          "status": "EXPECTED_IDENTITY_NOT_OBSERVED",
+          "requests": 1,
+          "complete_coverage_verified": false,
+          "channel_search_verified": false
+        }
+      },
+      {
+        "provider": "gitee",
+        "status": "METADATA_IDENTITY_OK",
+        "scope": "fixed_public_project_identity",
+        "evidence": {
+          "expected_identity": "openharmony/docs",
+          "operation": "PROJECT_IDENTITY",
+          "status": "FIXED_PROJECT_IDENTITY_OK",
+          "requests": 1,
+          "sha256": "4b42be0720f65ea05471914f177d4801fb0e26af75a0a9c59a95fd782f82f01a",
+          "complete_coverage_verified": false,
+          "channel_search_verified": false
+        }
+      },
+      {
+        "provider": "github-pages",
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "fixed_public_pages_deployment",
+        "evidence": {
+          "complete_coverage_verified": false,
+          "channel_search_verified": false,
+          "provider": "github-pages",
+          "host": "github.github.io",
+          "endpoint": "https://github.github.io/gfm/",
+          "status": "PAGES_DEPLOYMENT_OK",
+          "title": "GitHub Flavored Markdown Spec",
+          "body_sha256": "b153d814fdfc8624bb6da7449162c1cd707a637f7d1c1b636eb44b9cf63fa220"
+        }
+      },
+      {
+        "provider": "codeberg-pages",
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "fixed_public_pages_deployment",
+        "evidence": {
+          "complete_coverage_verified": false,
+          "channel_search_verified": false,
+          "provider": "codeberg-pages",
+          "host": "forgejo.codeberg.page",
+          "endpoint": "https://forgejo.codeberg.page/docs/v17.0/user/api/versions/",
+          "status": "PAGES_DEPLOYMENT_OK",
+          "title": "Forgejo numbering scheme | Forgejo – Beyond coding. We forge.",
+          "body_sha256": "48523ddb7c3e3c08ad2279c112ee2447f9bfd05263c19cfe8234883f4091d78b"
+        }
+      },
+      {
+        "provider": "cloudflare-pages",
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "fixed_public_pages_deployment",
+        "evidence": {
+          "complete_coverage_verified": false,
+          "channel_search_verified": false,
+          "provider": "cloudflare-pages",
+          "host": "submit.pages.dev",
+          "endpoint": "https://submit.pages.dev/",
+          "status": "PAGES_DEPLOYMENT_OK",
+          "title": "Cloudflare Pages | Form Demo",
+          "body_sha256": "d76a61ccde5a2d9075e1cf2fc9771bfa449dee23c498a7f853889e67062ab1c7"
+        }
+      },
+      {
+        "provider": "pastebin",
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "fixed_public_paste_document_only",
+        "evidence": {
+          "provider": "pastebin",
+          "observations": [
+            {
+              "fixture": "pastebin",
+              "endpoint": "https://pastebin.com/doc_api",
+              "scope": "API_DOCUMENTATION_ONLY",
+              "status": "SETUP_FIXTURE_OK"
+            }
+          ],
+          "public_document_observed": true,
+          "api_documentation_observed": true,
+          "api_access_verified": false,
+          "approved_catalogue_read_verified": false,
+          "paste_read_or_created": false,
+          "channel_search_ran": false,
+          "full_provider_acceptance": false
+        }
+      },
+      {
+        "provider": "rentry",
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "fixed_public_paste_document_only",
+        "evidence": {
+          "provider": "rentry",
+          "observations": [
+            {
+              "fixture": "rentry",
+              "endpoint": "https://rentry.co/",
+              "scope": "HOMEPAGE_ONLY",
+              "status": "SETUP_FIXTURE_OK"
+            }
+          ],
+          "public_document_observed": true,
+          "api_documentation_observed": false,
+          "api_access_verified": false,
+          "approved_catalogue_read_verified": false,
+          "paste_read_or_created": false,
+          "channel_search_ran": false,
+          "full_provider_acceptance": false
+        }
+      },
+      {
+        "provider": "dpaste",
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "fixed_public_paste_document_only",
+        "evidence": {
+          "provider": "dpaste",
+          "observations": [
+            {
+              "fixture": "dpaste-connection",
+              "endpoint": "https://dpaste.org/",
+              "scope": "HOMEPAGE_ONLY",
+              "status": "SETUP_FIXTURE_OK"
+            },
+            {
+              "fixture": "dpaste",
+              "endpoint": "https://dpaste.org/api/",
+              "scope": "API_DOCUMENTATION_ONLY",
+              "status": "HTTP_405"
+            }
+          ],
+          "public_document_observed": true,
+          "api_documentation_observed": false,
+          "api_access_verified": false,
+          "approved_catalogue_read_verified": false,
+          "paste_read_or_created": false,
+          "channel_search_ran": false,
+          "full_provider_acceptance": false
+        }
+      },
+      {
+        "provider": "github-raw",
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "fixed_pinned_document_bytes",
+        "evidence": {
+          "reference_commit": "d958809c972620b94404be477168c178a5fa3fcc",
+          "complete_coverage_verified": false,
+          "channel_search_verified": false,
+          "status": "PUBLIC_PINNED_DOCUMENT_BYTES_VERIFIED",
+          "bytes": 904,
+          "document_sha256": "7f5b14d9528c1aa2bf5f5071f6ef2bf41815282b14a2f7e0b0946c6c50d99c72",
+          "git_blob_sha": "e5328c061b39eb6a3ab3a4310a2a0a0dfb3b2ec8",
+          "source_provider": "github-raw",
+          "independent_provider_probe": true
+        }
+      },
+      {
+        "provider": "githubusercontent",
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "shared_pinned_raw_host_identity",
+        "evidence": {
+          "reference_commit": "d958809c972620b94404be477168c178a5fa3fcc",
+          "complete_coverage_verified": false,
+          "channel_search_verified": false,
+          "status": "PUBLIC_PINNED_DOCUMENT_BYTES_VERIFIED",
+          "bytes": 904,
+          "document_sha256": "7f5b14d9528c1aa2bf5f5071f6ef2bf41815282b14a2f7e0b0946c6c50d99c72",
+          "git_blob_sha": "e5328c061b39eb6a3ab3a4310a2a0a0dfb3b2ec8",
+          "source_provider": "github-raw",
+          "independent_provider_probe": false
+        }
+      },
+      {
+        "provider": "jsdelivr",
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "fixed_pinned_document_bytes",
+        "evidence": {
+          "reference_commit": "d958809c972620b94404be477168c178a5fa3fcc",
+          "complete_coverage_verified": false,
+          "channel_search_verified": false,
+          "status": "PUBLIC_PINNED_DOCUMENT_BYTES_VERIFIED",
+          "bytes": 904,
+          "document_sha256": "7f5b14d9528c1aa2bf5f5071f6ef2bf41815282b14a2f7e0b0946c6c50d99c72",
+          "git_blob_sha": "e5328c061b39eb6a3ab3a4310a2a0a0dfb3b2ec8",
+          "source_provider": "jsdelivr",
+          "independent_provider_probe": true
+        }
+      },
+      {
+        "provider": "statically",
+        "status": "SETUP_FIXTURE_OK",
+        "scope": "fixed_pinned_document_bytes",
+        "evidence": {
+          "reference_commit": "d958809c972620b94404be477168c178a5fa3fcc",
+          "complete_coverage_verified": false,
+          "channel_search_verified": false,
+          "status": "PUBLIC_PINNED_DOCUMENT_BYTES_VERIFIED",
+          "bytes": 904,
+          "document_sha256": "7f5b14d9528c1aa2bf5f5071f6ef2bf41815282b14a2f7e0b0946c6c50d99c72",
+          "git_blob_sha": "e5328c061b39eb6a3ab3a4310a2a0a0dfb3b2ec8",
+          "source_provider": "statically",
+          "independent_provider_probe": true
+        }
+      }
+    ],
+    "publisher_links": [
+      {
+        "publisher": "TRT Haber",
+        "status": "PUBLISHER_LINK_VERIFIED",
+        "body_sha256": "e7e2c5262cbe60a948b0dd20b3eb7882120fb0dec2c3b42165b53599a4045c68",
+        "bytes": 74173,
+        "mime": "text/html",
+        "publisher_domain_verified": true,
+        "content_freshness_verified": false
+      },
+      {
+        "publisher": "TRT Avaz",
+        "status": "PUBLISHER_LINK_VERIFIED",
+        "body_sha256": "ba4212b27230cce42b47eeff32d059798a0e9bb0975bb0a0d327b93dc0465725",
+        "bytes": 91221,
+        "mime": "text/html",
+        "publisher_domain_verified": true,
+        "content_freshness_verified": false
+      },
+      {
+        "publisher": "TRT Türk",
+        "status": "PUBLISHER_LINK_VERIFIED",
+        "body_sha256": "2c74bdcfa1a56a1f18c0bac99c0a570a939c55b61817b4781e2228b8eece4395",
+        "bytes": 68481,
+        "mime": "text/html",
+        "publisher_domain_verified": true,
+        "content_freshness_verified": false
+      },
+      {
+        "publisher": "Diyanet TV",
+        "status": "PUBLISHER_LINK_VERIFIED",
+        "body_sha256": "6f2cb3ad7ef41cd62d3f78ef7ae82ef1fc9d29891d809f8d19a8a4dd360d7877",
+        "bytes": 122705,
+        "mime": "text/html",
+        "publisher_domain_verified": true,
+        "content_freshness_verified": false
+      },
+      {
+        "publisher": "A Haber",
+        "status": "PUBLISHER_LINK_VERIFIED",
+        "body_sha256": "f03e31c76dca19027cfae70f85fb543c8b4b21f6519d006859c694981a45dffa",
+        "bytes": 334265,
+        "mime": "text/html",
+        "publisher_domain_verified": true,
+        "content_freshness_verified": false
+      },
+      {
+        "publisher": "TGRT Haber",
+        "status": "PUBLISHER_LINK_VERIFIED",
+        "body_sha256": "1dc4a5f1f13716310568f8403d97a6c412d55c2451e2b8300e825ba164aad7c4",
+        "bytes": 279537,
+        "mime": "text/html",
+        "publisher_domain_verified": true,
+        "content_freshness_verified": false
+      },
+      {
+        "publisher": "ATV",
+        "status": "PUBLISHER_LINK_VERIFIED",
+        "body_sha256": "d4ba57a8d21fe90627df45058c09ced62302e1fe6dc15dc280e6a7ef84ae07bf",
+        "bytes": 243675,
+        "mime": "text/html",
+        "publisher_domain_verified": true,
+        "content_freshness_verified": false
+      },
+      {
+        "publisher": "SÖZCÜ TV",
+        "status": "PUBLISHER_LINK_VERIFIED",
+        "body_sha256": "17ada982cdbf47226cb30da57371917901bc5e5c533c684ddc8084b8c72fd565",
+        "bytes": 137313,
+        "mime": "text/html",
+        "publisher_domain_verified": true,
+        "content_freshness_verified": false
+      }
+    ],
+    "catalogue_summary": {
+      "item28": {
+        "active_catalogues": 27,
+        "observed_catalogues": 27,
+        "document_access_complete": true,
+        "discovery_coverage_verified": false
+      },
+      "item29": {
+        "distribution_rights_verified": false,
+        "content_freshness_verified": false
+      },
+      "item30": {
+        "first_party_links_verified": 8,
+        "registered_publishers": 8,
+        "full_publisher_acceptance": false
+      },
+      "secret_presence_verified": false
+    },
+    "codeberg_previous_rate_limit": {
+      "status": "HTTP_429",
+      "pages": 0,
+      "rows": 0,
+      "server_deadline_present": false,
+      "full_coverage_verified": false
+    },
+    "channel_discovery": false,
+    "playlist_modified": false,
+    "production_acceptance": false
+  },
+  "owner_codeberg_gitgud_dpaste_corrective_batch_20261226": {
+    "base_main": "cd1ca17a920180cd47efc70f0f1235bcd344b07f",
+    "registered_tasks": [
+      "Codeberg 429 çözülmesi",
+      "GitGud kaynak kabulü",
+      "Dpaste kaynak kabulü"
+    ],
+    "status": "IMPLEMENTED_AWAITING_MAIN_RECEIPT",
+    "codeberg": {
+      "prior_receipt_scope_verified": true,
+      "cross_run_provenance": "SHA256+exact MAIN ancestor",
+      "active_deadline_zero_requests": true,
+      "legacy_429_without_deadline_policy_hold_seconds": 60,
+      "same_origin_reuse_preflight": true,
+      "workflow_order": "protected workflow unchanged; Codeberg presence only in credential step; single preflight finalized after prior restore in existing pagination step",
+      "full_search_acceptance": false
+    },
+    "gitgud_independent_public_metadata": {
+      "id": 47086,
+      "path": "gitgud/ggdl.io",
+      "web_url": "https://gitgud.io/gitgud/ggdl.io",
+      "visibility": "public",
+      "namespace_id": 145528,
+      "archived_field_present": false,
+      "archival_status_verified": false
+    },
+    "dpaste_docs": {
+      "previous_get_status": "HTTP_405",
+      "post_creation_endpoint": "https://dpaste.org/api/",
+      "official_docs": "https://docs.dpaste.org/api/",
+      "docs_only": true,
+      "paste_write_or_read": false
+    },
+    "local_isolated_tests_passed": 63,
+    "python_syntax": "PASS",
+    "full_local_import_test_not_run": true,
+    "channel_search_verified": false,
+    "publication_allowed": false,
+    "playlist_modified": false
   }
 }

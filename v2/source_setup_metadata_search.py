@@ -86,9 +86,15 @@ def exact_metadata(provider, doc, expected):
                 and isinstance(owner,dict) and owner.get("login")=="codefloe"
                 and doc.get("html_url")=="https://codefloe.com/codefloe/pages-example")
     if provider == "gitgud-project":
+        namespace=doc.get("namespace") if isinstance(doc,dict) else None
+        # The anonymous response may omit archived; public project identity
+        # remains verifiable, but absence never proves active/archive status.
         return (isinstance(doc,dict) and doc.get("id")==47086
                 and doc.get("path_with_namespace")==expected and doc.get("visibility")=="public"
-                and doc.get("archived") is False and doc.get("web_url")=="https://gitgud.io/gitgud/ggdl.io")
+                and ("archived" not in doc or doc["archived"] is False)
+                and doc.get("web_url")=="https://gitgud.io/gitgud/ggdl.io"
+                and isinstance(namespace,dict) and namespace.get("id")==145528
+                and namespace.get("full_path")=="gitgud" and namespace.get("kind")=="group")
     if provider == "gitee-project":
         from v2.source_metadata_adapters import gitee_repository
         return isinstance(doc,dict) and gitee_repository(doc,expected)["repository_id"]==10919030
@@ -182,6 +188,8 @@ def observe(providers=None, *, cooldowns=None, reader=read_fixture, clock=None):
                 row.update(status="RESPONSE_NOT_VERIFIED")
             elif exact_metadata(provider, doc, expected):
                 row.update(status=outcome_for(provider), sha256=hashlib.sha256(body).hexdigest())
+                if provider=="gitgud-project":
+                    row.update(namespace_id=145528,archival_status_verified=doc.get("archived") is False)
             else:
                 row.update(status="EXPECTED_IDENTITY_NOT_OBSERVED")
         except HTTPError as exc:

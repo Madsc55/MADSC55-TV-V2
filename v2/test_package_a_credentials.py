@@ -1,12 +1,76 @@
 import os
+import json
+import tempfile
+from pathlib import Path
 import subprocess
 import sys
 import unittest
 from urllib.error import HTTPError
 from unittest.mock import Mock, patch
-from v2.package_a_credentials import credential_receipt, main
+from v2.package_a_credentials import credential_receipt, main, deferred_codeberg_receipt, complete_codeberg_credential_receipt
 
 class PackageACredentialsTests(unittest.TestCase):
+    def test_deferred_codeberg_preserves_protected_workflow_and_skips_active_cooldown(self):
+        head="a"*40
+        env={"CODEBERG_READ_API_TOKEN":"fixture-token"}
+        deferred=deferred_codeberg_receipt(env)
+        self.assertEqual(deferred["status"],"DEFERRED_PENDING_PRIOR_CHECKPOINT")
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/"package-a-credentials.json"
+            doc={"head":head,"credentials":[{"provider":"github","status":"ACCESS_VERIFIED"},deferred],
+                 "channel_discovery":False,"playlist_modified":False,"publication_authorized":False}
+            path.write_text(json.dumps(doc))
+            reader=Mock(side_effect=AssertionError("active cooldown must not request"))
+            result=complete_codeberg_credential_receipt(folder,head,env,1600,read=reader,clock=lambda:1000)
+            self.assertEqual(result["status"],"COOLDOWN_ACTIVE")
+            self.assertEqual(json.loads(path.read_text())["credentials"],[doc["credentials"][0],result])
+            self.assertNotIn("fixture-token",path.read_text())
+            reader.assert_not_called()
+
+    def test_deferred_codeberg_invalid_presence_fails_before_network(self):
+        with tempfile.TemporaryDirectory() as folder:
+            head="a"*40
+            path=Path(folder)/"package-a-credentials.json"
+            doc={"head":head,"credentials":[deferred_codeberg_receipt({})],
+                 "channel_discovery":False,"playlist_modified":False,"publication_authorized":False}
+            path.write_text(json.dumps(doc))
+            reader=Mock()
+            with self.assertRaises(ValueError):
+                complete_codeberg_credential_receipt(folder,head,{"CODEBERG_READ_API_TOKEN":"fixture"},0,read=reader)
+            reader.assert_not_called()
+
+    def test_deferred_codeberg_after_expired_cooldown_probes_once(self):
+        with tempfile.TemporaryDirectory() as folder:
+            head="a"*40
+            path=Path(folder)/"package-a-credentials.json"
+            doc={"head":head,"credentials":[deferred_codeberg_receipt({})],
+                 "channel_discovery":False,"playlist_modified":False,"publication_authorized":False}
+            path.write_text(json.dumps(doc))
+            reader=Mock(return_value=b'{"version":"1.21.0"}')
+            result=complete_codeberg_credential_receipt(folder,head,{},900,read=reader,clock=lambda:1000)
+            self.assertEqual(result["status"],"PUBLIC_ENDPOINT_VERIFIED")
+            reader.assert_called_once_with("https://codeberg.org/api/v1/version",{})
+
+
+    def test_codeberg_cooldown_credential_zero_requests_and_real_presence(self):
+        for env in ({},{"CODEBERG_READ_API_TOKEN":"dummy-secret"}):
+            reader=Mock(side_effect=AssertionError("cooldown must not request"))
+            row=credential_receipt("codeberg",env,reader,codeberg_cooldown=1001,clock=lambda:1000)
+            self.assertEqual(row["status"],"COOLDOWN_ACTIVE")
+            self.assertEqual(row["presence"]["CODEBERG_READ_API_TOKEN"],bool(env))
+            self.assertEqual(row["retry_not_before"],1001)
+            self.assertNotIn("dummy-secret",str(row))
+            reader.assert_not_called()
+
+    def test_codeberg_credential_429_preserves_deadline_for_both_routes(self):
+        for env in ({},{"CODEBERG_READ_API_TOKEN":"dummy-secret"}):
+            reader=Mock(side_effect=HTTPError("https://codeberg.org",429,"limited",{"Retry-After":"600"},None))
+            row=credential_receipt("codeberg",env,reader,clock=lambda:1000)
+            self.assertEqual(row["status"],"HTTP_429")
+            self.assertEqual(row["retry_not_before"],1600)
+            self.assertEqual(row["origin"],"https://codeberg.org")
+            reader.assert_called_once()
+
     def test_receipt_modules_import_without_site_packages(self):
         env = {**os.environ, "PYTHONPATH": "v2:."}
         result = subprocess.run(
