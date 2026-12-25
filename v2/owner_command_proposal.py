@@ -5,6 +5,7 @@ No scheduled workflow, no channel discovery, no direct main write.
 The existing command engine and all three required PR checks remain authoritative.
 """
 import argparse
+import hashlib
 import json
 import re
 import subprocess
@@ -246,7 +247,7 @@ def verify_merged_tree(root, merge, head, base):
     run(["git", "fetch", "--no-tags", "origin", "refs/heads/main"], root)
     run(["git", "merge-base", "--is-ancestor", merge, "FETCH_HEAD"], root)
     parents = run(["git", "show", "-s", "--format=%P", merge], root)
-    if parents.split() != [base, head] or (
+    if parents.split() not in ([base, head], [base]) or (
         run(["git", "rev-parse", merge + "^{tree}"], root)
         != run(["git", "rev-parse", head + "^{tree}"], root)
     ):
@@ -258,6 +259,70 @@ def verify_merged_tree(root, merge, head, base):
                              "v2/ibo_authorized_change.json",
                              "v2/playlists/channel_status.json"], root)
     return not protected_changes
+
+
+def read_main_payload(root, merge, base):
+    """Independently read exact MAIN Git blobs, not the local worktree or preview."""
+    from v2.playlist_parts_manager import MAX_BYTES, MAX_MANIFEST_BYTES
+    from v2.package6_setup_security import playlist_integrity
+    from v2.setup_scope_guard import _unique
+
+    for revision in (merge, base):
+        if not isinstance(revision, str) or not re.fullmatch(r"[a-f0-9]{40}", revision):
+            raise ValueError("Invalid reviewed revision")
+    current = main_sha(root)
+    run(["git", "fetch", "--no-tags", "origin", "refs/heads/main"], root)
+    if run(["git", "rev-parse", "FETCH_HEAD"], root) != current:
+        raise ValueError("Main changed during payload readback")
+    run(["git", "merge-base", "--is-ancestor", merge, current], root)
+    protected = [PLAYLIST_PATH, PARTS_PATH, "v2/ibo_authorized_change.json", "v2/playlists/channel_status.json"]
+    if run(["git", "diff", "--no-renames", "--name-only", merge, current, "--", *protected], root):
+        raise ValueError("MAIN payload advanced after reviewed merge")
+    expected = {PLAYLIST_PATH:64*1024*1024, "v2/ibo_authorized_change.json":2*1024*1024,
+                PARTS_PATH+"/manifest.json":MAX_MANIFEST_BYTES}
+    expected.update({f"{PARTS_PATH}/{i:04d}.m3u":MAX_BYTES for i in range(22)})
+
+    def blobs(revision, names):
+        lines=run(["git","ls-tree","-r",revision,"--",*names],root).splitlines()
+        results={}
+        for line in lines:
+            meta, path=line.split("\t",1)
+            mode,kind,oid=meta.split()
+            if path not in names or path in results or mode!="100644" or kind!="blob" or not re.fullmatch(r"[a-f0-9]{40}",oid):
+                raise ValueError("Unexpected MAIN payload object")
+            size=int(run(["git","cat-file","-s",oid],root))
+            if not 0<size<=names[path]:
+                raise ValueError("MAIN payload object exceeds bound")
+            data=subprocess.run(["git","cat-file","blob",oid],cwd=root,check=True,
+                                stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=120).stdout
+            if len(data)!=size or hashlib.sha1(b"blob "+str(size).encode()+b"\0"+data).hexdigest()!=oid:
+                raise ValueError("MAIN payload blob mismatch")
+            results[path]=data
+        if set(results)!=set(names):
+            raise ValueError("MAIN payload is incomplete")
+        return results
+
+    # Reject extra numbered .m3u parts (including nonregular paths).
+    listing=run(["git","ls-tree","-r","--name-only",current,"--",PARTS_PATH],root).splitlines()
+    if {p for p in listing if p.endswith(".m3u")}!={p for p in expected if p.endswith(".m3u")}:
+        raise ValueError("Unexpected MAIN parts inventory")
+    data=blobs(current,expected)
+    previous=blobs(base,{PLAYLIST_PATH:expected[PLAYLIST_PATH]})[PLAYLIST_PATH]
+    authorization=json.loads(data["v2/ibo_authorized_change.json"],object_pairs_hook=_unique)
+    if not isinstance(authorization,dict) or authorization.get("base_sha256")!=checksum(previous):
+        raise ValueError("MAIN authorization is not bound to reviewed base")
+    with tempfile.TemporaryDirectory(prefix="owner-main-readback-") as folder:
+        target=Path(folder)
+        for path,payload in data.items():
+            dest=target/path
+            dest.parent.mkdir(parents=True,exist_ok=True)
+            dest.write_bytes(payload)
+        receipt=playlist_integrity(target)
+    if main_sha(root)!=current:
+        raise ValueError("MAIN moved during byte readback")
+    return {**receipt,"main_readback_commit":current,"base_sha256":checksum(previous),
+            "authorization_sha256":checksum(data["v2/ibo_authorized_change.json"]),
+            "manifest_sha256":checksum(data[PARTS_PATH+"/manifest.json"])}
 
 
 def verify_finished_proposal(root, pr, head, base, merge):
@@ -275,9 +340,10 @@ def verify_finished_proposal(root, pr, head, base, merge):
         blocker = pr_checks_blocker(root, merge, runs, event="push")
         if blocker is not None:
             return {**result, "status": "MERGED_MAIN_CHECKS_NOT_PASSED", "reason": blocker}
-    except (OSError, ValueError, subprocess.SubprocessError):
+        receipt = read_main_payload(root, merge, base)
+    except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError):
         return result
-    return {**result, "status": "MERGED"}
+    return {**result, "status": "MERGED", "physical_readback":receipt}
 
 
 def finish_proposal(root, pr, head, base):

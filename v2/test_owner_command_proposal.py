@@ -132,6 +132,7 @@ class OwnerCommandProposalTests(unittest.TestCase):
     def test_merge_readback_requires_exact_tree_and_parents(self):
         for parents, actual, expected in (("base head", "same", True),
                                            ("base head", "other", False),
+                                           ("base", "same", True),
                                            ("wrong head", "same", False)):
             with self.subTest(parents=parents, actual=actual), patch(
                 "owner_command_proposal.run",
@@ -217,11 +218,83 @@ class OwnerCommandProposalTests(unittest.TestCase):
         for blocker in ("REQUIRED_WORKFLOWS_NOT_PASSED", None):
             with patch("owner_command_proposal.verify_merged_tree",return_value=True), patch(
                     "owner_command_proposal.run", return_value=json.dumps({"workflow_runs":[]})) as run, patch(
-                    "owner_command_proposal.pr_checks_blocker",return_value=blocker) as checks:
+                    "owner_command_proposal.pr_checks_blocker",return_value=blocker) as checks, patch(
+                    "owner_command_proposal.read_main_payload",return_value={"records":22,"parts":22}) as physical:
                 result=verify_finished_proposal(".",pr,head,base,merge)
                 self.assertEqual(result["status"],"MERGED_MAIN_CHECKS_NOT_PASSED" if blocker else "MERGED")
                 self.assertIn("event=push",run.call_args.args[0])
                 checks.assert_called_once_with(".",merge,{"workflow_runs":[]},event="push")
+                if blocker:
+                    physical.assert_not_called()
+                else:
+                    physical.assert_called_once_with(".",merge,base)
+                    self.assertEqual(result["physical_readback"],{"records":22,"parts":22})
+
+    def test_actual_git_main_readback_requires_all_parts_and_base_receipt(self):
+        import json
+        import subprocess
+        import tempfile
+        from pathlib import Path
+        from owner_command_proposal import PLAYLIST_PATH, PARTS_PATH, read_main_payload
+
+        def git(root, *args):
+            return subprocess.check_output(["git", *args], cwd=root, stderr=subprocess.PIPE, text=True).strip()
+
+        with tempfile.TemporaryDirectory() as folder:
+            folder=Path(folder)
+            remote=folder/"origin.git"
+            work=folder/"work"
+            git(folder,"init","--bare",str(remote))
+            git(folder,"init","-b","main",str(work))
+            git(work,"config","user.email","owner-test@example.invalid")
+            git(work,"config","user.name","OWNER test")
+            git(work,"remote","add","origin",str(remote))
+            groups=["YEDEKLER","ANA ARŞİV"]+[f"TV {i}" for i in range(20)]
+            header=b"#EXTM3U\n"
+            rows=[(f'#EXTINF:-1 group-title="{group}" tvg-id="t{i}",Test {i}\nhttps://example.invalid/{i}.m3u8\n').encode()
+                  for i,group in enumerate(groups)]
+            original=header+b"".join(rows)
+            (work/PLAYLIST_PATH).write_bytes(original)
+            git(work,"add","--",PLAYLIST_PATH)
+            git(work,"commit","-m","base")
+            base=git(work,"rev-parse","HEAD")
+            rows[-1]=rows[-1].replace(b"Test 21",b"Test amended")
+            result=header+b"".join(rows)
+            (work/PLAYLIST_PATH).write_bytes(result)
+            parts=work/PARTS_PATH
+            parts.mkdir(parents=True)
+            entries=[]
+            for i,(group,row) in enumerate(zip(groups,rows)):
+                name=f"{i:04d}.m3u"
+                (parts/name).write_bytes(row)
+                entries.append(dict(file=name,group=group,records=1,sha256=checksum(row)))
+            (parts/"manifest.json").write_text(json.dumps(dict(version=1,header_hex=header.hex(),source_sha256=checksum(original),
+                                                                  total_records=22,entries=entries)))
+            auth=work/"v2/ibo_authorized_change.json"
+            auth.write_text(json.dumps(dict(base_sha256=checksum(original),result_sha256=checksum(result))))
+            git(work,"add","--all")
+            git(work,"commit","-m","canonical proposal")
+            merge=git(work,"rev-parse","HEAD")
+            git(work,"push","origin","main")
+            report=read_main_payload(work,merge,base)
+            self.assertEqual(report["records"],22)
+            self.assertEqual(report["parts"],22)
+            self.assertEqual(report["playlist_sha256"],checksum(result))
+            self.assertEqual(report["main_readback_commit"],merge)
+            # Corrupt only the working tree: independent Git readback stays valid.
+            (work/PLAYLIST_PATH).write_bytes(b"not the committed playlist")
+            self.assertEqual(read_main_payload(work,merge,base)["playlist_sha256"],checksum(result))
+            (work/PLAYLIST_PATH).write_bytes(result)
+            # A later protected change invalidates the previous acceptance.
+            auth.write_text(json.dumps(dict(base_sha256="0"*64,result_sha256=checksum(result))))
+            git(work,"add","--all")
+            git(work,"commit","-m","wrong authorization")
+            later=git(work,"rev-parse","HEAD")
+            git(work,"push","origin","main")
+            with self.assertRaises(ValueError):
+                read_main_payload(work,merge,base)
+            with self.assertRaises(ValueError):
+                read_main_payload(work,later,base)
 
     def test_exact_main_checks_cannot_substitute_pr_or_branch(self):
         import json
