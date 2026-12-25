@@ -15,7 +15,7 @@ from v2.playlist_parts_manager import ROOT, checksum, split_records, category
 from v2.channel_command_engine import grouped, key, record_url, record_name, parts_for, set_label
 from v2.block2_metadata_commands import edit_record
 from v2.stage1_metadata_refresh import attr, fetch, directory_index, directory_match, active_metadata_group
-from v2.stage2_unified_runner import catalogue_identity, publisher_identity, history_urls
+from v2.stage2_unified_runner import catalogue_identity, publisher_identity, HISTORY_SHA, HISTORY_PLAYLIST
 from v2.owner_metadata_filter import target_channel, excluded_metadata, eligible_catalogue_channel, excluded_record
 from v2.shared_url_identity import normalized_url, url_hashes
 from v2.package4_owner_metadata import clean_new_name
@@ -24,6 +24,26 @@ from v2.yedekler_quality_review import get_quality_decoder
 
 PLAYLIST = "MADSC55_TV_IBO_CALISANLAR_TEST.m3u8"
 BACKUP = key("YEDEKLER")
+
+# Exact hash-only projection of the authenticated 1,562-row historical report.
+# It preserves the former history_urls selection, not current live acceptance.
+POSITIVE_HISTORY_RECEIPT = "v2/reports/package8-historical-positive-receipt.json"
+POSITIVE_HISTORY_SHA256 = "5fe4a0580d690772e4c9affaa694c712236e6dca8d2706450f69fe71ac8a62c3"
+
+def positive_history(root):
+    data = (Path(root) / POSITIVE_HISTORY_RECEIPT).read_bytes()
+    if checksum(data) != POSITIVE_HISTORY_SHA256:
+        raise ValueError("Unreviewed historical positive receipt")
+    doc = json.loads(data)
+    hashes = doc.get("positive_url_sha256")
+    if (doc.get("schema") != 1 or doc.get("source_artifact_id") != 15147217790
+            or doc.get("source_report_sha256") != HISTORY_SHA
+            or doc.get("source_playlist_sha256") != HISTORY_PLAYLIST
+            or doc.get("source_records") != 1562 or not isinstance(hashes, list)
+            or len(hashes) != 143 or any(not isinstance(x,str) or not re.fullmatch(r"[a-f0-9]{64}",x) for x in hashes)
+            or hashes != sorted(set(hashes))):
+        raise ValueError("Invalid historical positive receipt")
+    return set(hashes)
 
 def write_personal_candidate_stage(path, receipt, secret):
     """Persist only encrypted private preparation; never write a playlist or PR."""
@@ -167,7 +187,7 @@ def run(root,env):
     temp=Path(env["RUNNER_TEMP"])
     secret=env["V2_ARCHIVE_PASSPHRASE"]
     blocked=authenticated_blocks(a,b,secret) | historical_blocks(root,temp) | set(decisions)
-    history=history_urls((temp/"package8-history.json").read_bytes())
+    history=positive_history(root)
     raw=(root/PLAYLIST).read_bytes()
     limit=int(env.get("MAX_STREAMS","6"))
     if limit not in (2,4,6,8,12):
