@@ -415,3 +415,46 @@ class SourceLiveRecheckTests(unittest.TestCase):
                 main()
             marker=json.loads((Path(d)/"package-e-prior/source-provenance.json").read_text())
             self.assertEqual(marker,dict(head=prior,run=123,sha256=hashlib.sha256(source).hexdigest()))
+
+    def test_catalogue_shared_host_backoff_and_bounded_retry(self):
+        from urllib.error import HTTPError
+        from unittest.mock import Mock
+        from v2.source_live_readonly import catalogue_batch
+        rows=[dict(id=str(i),connector="github-raw",url=f"https://raw.githubusercontent.com/reviewed/example/main/{i}.m3u") for i in range(3)]
+        body=b'#EXTM3U\n#EXTINF:-1,Fixture\nhttps://fixture.invalid/live.m3u8\n'
+        now=[100.0]; calls=[]
+        def sleep(seconds): now[0]+=seconds
+        def read(url, **kw):
+            calls.append((url,now[0]))
+            if len(calls)==1:
+                raise HTTPError(url,503,"temporarily unavailable",{"Retry-After":"4"},None)
+            if len(calls)==3:
+                raise HTTPError(url,429,"rate limited",{"Retry-After":"60"},None)
+            return "text/plain",body
+        with patch("v2.source_live_readonly.allowed_source",return_value=True):
+            result=catalogue_batch(rows,reader=read,sleeper=sleep,clock=lambda:now[0])
+        self.assertEqual([r["status"] for r in result],["CATALOGUE_DOCUMENT_OBSERVED","HTTP_429","COOLDOWN_ACTIVE"])
+        self.assertEqual(result[0]["http_attempts"],["HTTP_503","HTTP_200"])
+        self.assertEqual(result[1]["retry_not_before"],164)
+        self.assertEqual(calls,[(rows[0]["url"],100.0),(rows[0]["url"],104.0),(rows[1]["url"],104.0)])
+        self.assertTrue(all(not r["distribution_rights_verified"] and not r["content_freshness_verified"] for r in result))
+
+    def test_catalogue_long_maintenance_and_refusal_never_retry(self):
+        from urllib.error import HTTPError
+        from unittest.mock import Mock
+        from v2.source_live_readonly import catalogue_batch
+        rows=[dict(id=str(i),connector="github-raw",url=f"https://raw.githubusercontent.com/reviewed/example/main/{i}.m3u") for i in range(2)]
+        sleeper=Mock()
+        reader=Mock(side_effect=HTTPError(rows[0]["url"],503,"maintenance",{"Retry-After":"120"},None))
+        with patch("v2.source_live_readonly.allowed_source",return_value=True):
+            result=catalogue_batch(rows,reader=reader,sleeper=sleeper,clock=lambda:100.0)
+        self.assertEqual([r["status"] for r in result],["HTTP_503","COOLDOWN_ACTIVE"])
+        self.assertEqual(result[0]["retry_not_before"],220)
+        reader.assert_called_once()
+        sleeper.assert_not_called()
+        reader=Mock(side_effect=HTTPError(rows[0]["url"],403,"refused",{},None))
+        with patch("v2.source_live_readonly.allowed_source",return_value=True):
+            result=catalogue_batch(rows[:1],reader=reader,sleeper=sleeper,clock=lambda:100.0)
+        self.assertEqual(result[0]["status"],"HTTP_403")
+        reader.assert_called_once()
+        sleeper.assert_not_called()

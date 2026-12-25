@@ -480,22 +480,66 @@ GITLAB_COUNTERPARTS = {
 }
 
 
-def catalogue_check(row, *, dispositions=None, reader=None, sleeper=None):
+def catalogue_check(row, *, dispositions=None, reader=None, sleeper=None,
+                    cooldowns=None, clock=time.time):
     from v2.discover import parse_inventory
+    from v2.discovery_provider_requests import (
+        http_error_details, provider_rate_limited, retry_not_before, service_retry_not_before,
+    )
     reader = reader or read_fixture
     sleeper = sleeper or time.sleep
+    cooldowns = {} if cooldowns is None else cooldowns
     observation = {}
+    attempts = []
+    deadline = 0
+    host = urlsplit(row["url"]).hostname
+
     def run():
+        nonlocal deadline
         if cancelled_catalogue(row):
             return CANCELLED_STATUS
         if (dispositions or {}).get(row["id"]) in {"KALICI_404_PASIF", "PASSIVE_ALIAS"}:
             return dispositions[row["id"]]
         if not allowed_source(row["connector"], row["url"]):
             return "UNAPPROVED"
-        # Do not retry refusals, spoof identity, or follow channel URLs.
-        if row["connector"] == "onureroz-catalogue":
+        if cooldowns.get(host, 0) > clock():
+            deadline = cooldowns[host]
+            return "COOLDOWN_ACTIVE"
+        # Preserve the existing special-source pace and never retry refusals.
+        restricted = row["connector"] == "onureroz-catalogue"
+        if restricted:
             sleeper(3)
-        kind, body = reader(row["url"], max_bytes=25_000_000, observation=observation)
+        for number in range(2):
+            observation.clear()
+            try:
+                kind, body = reader(row["url"], max_bytes=25_000_000, observation=observation)
+                attempts.append("HTTP_200")
+                break
+            except HTTPError as exc:
+                status = "HTTP_"+str(exc.code)
+                attempts.append(status)
+                details = http_error_details(exc)
+                now = clock()
+                if provider_rate_limited(details):
+                    deadline = retry_not_before(details, now=int(now))
+                    cooldowns[host] = deadline
+                    return status  # no second request after quota rejection
+                if details["http_status"] != 503:
+                    return status
+                deadline = service_retry_not_before(details, now=now)
+                # One short bounded retry of 503; server maintenance windows
+                # beyond the budget are deferred, never shortened.
+                if not deadline:
+                    deadline = __import__("math").ceil(now)+3
+                cooldowns[host] = deadline
+                wait = max(0, deadline-now)
+                if restricted or number or wait > 15:
+                    return status
+                sleeper(wait)
+                if clock() < deadline:
+                    return status
+        else:
+            return "HTTP_503"
         if len(body) > 25_000_000 or kind == "text/html":
             return "UNVERIFIED_FORMAT"
         observation["sha256"] = hashlib.sha256(body).hexdigest()
@@ -505,8 +549,33 @@ def catalogue_check(row, *, dispositions=None, reader=None, sleeper=None):
             return "UNVERIFIED_FORMAT"
         return "CATALOGUE_DOCUMENT_OBSERVED" if entries else "UNVERIFIED_FORMAT"
     status = attempt(run)
-    return {"id": row["id"], "status": status, "http_observation": observation,
-            "distribution_rights_verified": False, "content_freshness_verified": False}
+    result = {"id": row["id"], "status": status, "http_observation": observation,
+              "http_attempts": attempts,
+              "distribution_rights_verified": False, "content_freshness_verified": False}
+    if deadline > clock():
+        result["retry_not_before"] = deadline
+    return result
+
+
+def catalogue_batch(rows, *, dispositions=None, reader=None, sleeper=None, clock=time.time):
+    """One in-flight catalogue request per origin; keep the input order.
+    Independent hosts may run concurrently. A shared origin retains cooldown
+    for the whole bounded audit and restricted sources keep their own pace.
+    """
+    from collections import defaultdict
+    groups = defaultdict(list)
+    for index, row in enumerate(rows):
+        groups[urlsplit(row["url"]).hostname].append((index,row))
+
+    def host_batch(group):
+        cooldowns = {}
+        return [(index,catalogue_check(row,dispositions=dispositions,reader=reader,
+                                       sleeper=sleeper,clock=clock,cooldowns=cooldowns))
+                for index,row in group]
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        results = [item for group in pool.map(host_batch,groups.values()) for item in group]
+    return [receipt for _,receipt in sorted(results)]
 
 
 def closure_catalogue_summary(inventory, receipts):
@@ -623,9 +692,11 @@ def main():
     with ThreadPoolExecutor(max_workers=4) as pool:
         providers=list(pool.map(lambda p: provider_check(p, credential_statuses=credential_statuses, optional_receipts=optional),registry()))
         dispositions=inventory.get("readonly_catalogue_dispositions",{})
-        catalogues=list(pool.map(lambda r: catalogue_check(r,dispositions=dispositions),
-                                 [r for r in inventory["catalogues"] if r["connector"]!="onureroz-catalogue"]))
-        catalogues.extend(catalogue_check(r,dispositions=dispositions) for r in inventory["catalogues"] if r["connector"]=="onureroz-catalogue")
+        catalogues=catalogue_batch([r for r in inventory["catalogues"] if r["connector"]!="onureroz-catalogue"],
+                                  dispositions=dispositions)
+        # Keep the separately reviewed special source serial and after the other hosts.
+        catalogues.extend(catalogue_batch([r for r in inventory["catalogues"] if r["connector"]=="onureroz-catalogue"],
+                                          dispositions=dispositions))
         publishers=list(pool.map(publisher_check,PUBLISHERS))
     report=dict(head=os.environ.get("GITHUB_SHA"),checked_at=dt.datetime.now(dt.timezone.utc).isoformat(),providers=providers,catalogues=catalogues,publishers=publishers,
                 channel_discovery=False,playlist_modified=False,publication_authorized=False,
