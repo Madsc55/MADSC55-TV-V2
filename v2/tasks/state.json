@@ -21576,7 +21576,7 @@
       "active_deadline_zero_requests": true,
       "legacy_429_without_deadline_policy_hold_seconds": 60,
       "same_origin_reuse_preflight": true,
-      "workflow_order": "existing prior restore step before credential access; no permission or trigger change",
+      "workflow_order": "protected workflow unchanged; Codeberg presence only in credential step; single preflight finalized after prior restore in existing pagination step",
       "full_search_acceptance": false
     },
     "gitgud_independent_public_metadata": {
@@ -21595,7 +21595,7 @@
       "docs_only": true,
       "paste_write_or_read": false
     },
-    "local_isolated_tests_passed": 60,
+    "local_isolated_tests_passed": 63,
     "python_syntax": "PASS",
     "full_local_import_test_not_run": true,
     "channel_search_verified": false,

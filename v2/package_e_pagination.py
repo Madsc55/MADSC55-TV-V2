@@ -10,8 +10,8 @@ from pathlib import Path
 from urllib.parse import urlencode, urlsplit, parse_qs
 from urllib.error import HTTPError
 from v2.private_source_clients import api_read, required
-from v2.package_e_prior_checkpoint import CODEBERG_ORIGIN, prior_codeberg_cooldown, read_codeberg_row
-from v2.package_a_credentials import codeberg_retry_fields
+from v2.package_e_prior_checkpoint import CODEBERG_ORIGIN, prior_codeberg_cooldown
+from v2.package_a_credentials import codeberg_retry_fields, complete_codeberg_credential_receipt
 
 SPECS = {
     "github": ("https://api.github.com/search/repositories", "GITHUB_READ_API_TOKEN", "Authorization", "Bearer "),
@@ -526,7 +526,11 @@ def main():
         raise SystemExit("Trusted MAIN push required")
     # Work within one trusted MAIN job; the same existing JSON artifact carries
     # the checkpoint for explicit subsequent trusted invocations. No new workflow permissions.
-    prior = Path(os.environ["RUNNER_TEMP"], "package-e-prior", "package-e-pagination.json")
+    temp=Path(os.environ["RUNNER_TEMP"])
+    cooldown=prior_codeberg_cooldown(temp)
+    preflight=complete_codeberg_credential_receipt(temp,os.environ["GITHUB_SHA"],os.environ,cooldown)
+    cooldown=max(cooldown,preflight.get("retry_not_before",0))
+    prior = temp/"package-e-prior"/"package-e-pagination.json"
     checkpoint = None
     if prior.is_file():
         previous = json.loads(prior.read_text())
@@ -542,13 +546,6 @@ def main():
     # Retry only resumable work within the existing 30-minute MAIN budget.
     if not baseline_file.is_file() and github.get("terminal_evidence") == "TIME_BUDGET_EXHAUSTED" and github.get("checkpoint"):
         github = github_exhaustive_receipt(os.environ, checkpoint=github["checkpoint"], budget_seconds=180)
-    temp=Path(os.environ["RUNNER_TEMP"])
-    cooldown=prior_codeberg_cooldown(temp)
-    preflight=None
-    credential=temp/"package-a-credentials.json"
-    if credential.is_file():
-        preflight=read_codeberg_row(credential,"credentials",os.environ["GITHUB_SHA"])
-        cooldown=max(cooldown,preflight.get("retry_not_before",0))
     report = {"head": os.environ.get("GITHUB_SHA"), "providers": [github if p == "github" else codeberg_live_receipt(os.environ,cooldown=cooldown,preflight=preflight) if p == "codeberg" else pagination_receipt(p, os.environ) for p in SPECS if p != "google-custom-search"],
               "channel_discovery": False, "playlist_modified": False, "publication_authorized": False}
     Path(os.environ["RUNNER_TEMP"], "package-e-pagination.json").write_text(json.dumps(report, indent=2))
