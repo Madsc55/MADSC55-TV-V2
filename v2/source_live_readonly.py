@@ -303,7 +303,8 @@ def provider_check(provider, *, credential_statuses=None, optional_receipts=None
             status = observed
             scope = "fixed_public_setup_only"
             if same_origin:
-                scope = "approved_instance_neutral_query" if provider == "searxng" else "approved_instance_version_only"
+                scope = ("approved_instance_neutral_query" if provider == "searxng" or observed == "PUBLIC_NEUTRAL_JSON_API_VERIFIED"
+                         else "approved_instance_version_only")
                 status = {"PUBLIC_NEUTRAL_JSON_API_VERIFIED":"ACCESS_VERIFIED",
                           "PUBLIC_VERSION_METADATA_VERIFIED":"APPROVED_INSTANCE_METADATA_ONLY"}.get(observed, observed)
             result = {"provider":provider,"item":row["item"],"status":status,
@@ -614,6 +615,35 @@ def publisher_check(row):
             "expected_domain":urlsplit(row[1]).hostname,
             "publisher_domain_verified":status=="PUBLISHER_LINK_VERIFIED" and observation.get("host")==urlsplit(row[1]).hostname}
 
+def verified_forgejo_neutral_search(api, endpoint):
+    """Fixed public repo identity from Forgejo's official contributor docs.
+    One bounded metadata page, no links followed or channel discovery.
+    """
+    if endpoint != REVIEWED_OPTIONAL_ORIGINS["forgejo"]:
+        raise ValueError("Unreviewed Forgejo origin")
+    raw = api(endpoint + "/api/v1/repos/search?q=runner&limit=20&private=false", {})
+    doc = decode_metadata_json(raw)
+    if not isinstance(doc, dict) or doc.get("ok") is not True:
+        raise ValueError("Invalid Forgejo search envelope")
+    rows = doc.get("data")
+    if not isinstance(rows, list) or not 1 <= len(rows) <= 20:
+        raise ValueError("Invalid Forgejo search page")
+    identities = set()
+    for row in rows:
+        if not isinstance(row, dict) or row.get("private") is not False:
+            raise ValueError("Invalid public repository")
+        identity = row.get("full_name")
+        if (not isinstance(identity, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", identity)
+                or identity.casefold() in identities):
+            raise ValueError("Invalid or duplicate repository identity")
+        identities.add(identity.casefold())
+    if "forgejo/runner" not in identities:
+        raise ValueError("Expected public repository not observed")
+    return {"expected_repository": "forgejo/runner", "rows": len(rows),
+            "response_sha256": hashlib.sha256(raw).hexdigest(),
+            "complete_coverage_verified": False}
+
+
 def reviewed_optional_connectivity(inventory, *, api=api_read, reader=read_fixture, cooldowns=None, clock=time.time):
     """Probe only the two active reviewed public addresses, not channel search.
 
@@ -634,11 +664,11 @@ def reviewed_optional_connectivity(inventory, *, api=api_read, reader=read_fixtu
         if not approved:
             output[provider] = {"status": "UNREGISTERED_REVIEWED_ADDRESS"}
             continue
+        evidence = {}
         def inspect():
             if provider == "forgejo":
-                from v2.source_metadata_adapters import forge_version
-                forge_version(decode_metadata_json(api(endpoint + "/api/v1/version", {})), "reviewed-public")
-                return "PUBLIC_VERSION_METADATA_VERIFIED"
+                evidence.update(verified_forgejo_neutral_search(api, endpoint))
+                return "PUBLIC_NEUTRAL_JSON_API_VERIFIED"
             if provider == "searxng":
                 request = search_request("searxng", approved_instance=endpoint)
                 validate_search_response("searxng", decode_metadata_json(api(request["endpoint"], {})))
@@ -662,6 +692,7 @@ def reviewed_optional_connectivity(inventory, *, api=api_read, reader=read_fixtu
                             "stream_catalogue_verified": False, "publication_allowed": False,
                             "channel_discovery": False}
         if deadline: output[provider]["retry_not_before"]=deadline
+        if evidence: output[provider]["neutral_repository_search"] = evidence
     return output
 
 

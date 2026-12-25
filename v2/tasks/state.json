@@ -20745,5 +20745,25 @@
     "production_acceptance": false,
     "channel_discovery_executed": false,
     "playlist_modified": false
+  },
+  "owner_forgejo_neutral_search_20261225": {
+    "base_main": "aa9216b35945d2f319ff217fd0cd1342f964d075",
+    "registered_task": "Forgejo kaynak API gerçek nötr arama kabulü",
+    "previous_evidence": "PUBLIC_VERSION_METADATA_VERIFIED",
+    "neutral_search": {
+      "origin": "https://code.forgejo.org",
+      "expected_public_identity": "forgejo/runner",
+      "page_limit": 20,
+      "official_documentation": "https://forgejo.org/docs/latest/contributor/code-forgejo-org/",
+      "api_reference": "https://forgejo.org/docs/latest/user/api/usage/",
+      "status": "IMPLEMENTED_AWAITING_MAIN_RECEIPT",
+      "complete_coverage_verified": false,
+      "channel_search_verified": false
+    },
+    "targeted_tests_passed": 111,
+    "workflow_yaml_checked": 69,
+    "channel_discovery_executed": false,
+    "playlist_modified": false,
+    "production_acceptance": false
   }
 }
