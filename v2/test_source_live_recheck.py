@@ -333,6 +333,54 @@ class SourceLiveRecheckTests(unittest.TestCase):
         verify.assert_not_called()
         diagnostic.assert_not_called()
 
+    def test_sourceforge_rest_identity_requires_exact_public_active_project(self):
+        from v2.source_live_readonly import reviewed_sourceforge_project_identity
+        from unittest.mock import Mock
+        import json
+        row=dict(shortname="sevenzip",name="7-Zip",_id="50c218025fcbc909b58b271b",private=False,
+                 status="active",moved_to_url="",url="https://sourceforge.net/p/sevenzip/",
+                 tools=[{"url":"https://sourceforge.net/p/sevenzip/files/"}])
+        read=Mock(return_value=json.dumps(row).encode())
+        result=reviewed_sourceforge_project_identity(read=read)
+        self.assertEqual(result["status"],"PUBLIC_PROJECT_REST_IDENTITY_VERIFIED")
+        self.assertFalse(result["complete_coverage_verified"])
+        self.assertFalse(result["channel_search_verified"])
+        read.assert_called_once_with("https://sourceforge.net/rest/p/sevenzip",{},limit=256*1024)
+        for bad in ([],dict(row,private=True),dict(row,status="inactive"),dict(row,moved_to_url="https://other.invalid/"),
+                    dict(row,_id="wrong"),dict(row,shortname="other"),dict(row,name="Other"),
+                    dict(row,url="https://other.invalid/")):
+            with self.subTest(bad=bad):
+                reader=Mock(return_value=json.dumps(bad).encode())
+                self.assertEqual(reviewed_sourceforge_project_identity(read=reader)["status"],"UNVERIFIED_RESPONSE")
+                reader.assert_called_once()
+
+    def test_sourceforge_rest_denial_and_cooldown_do_not_fallback_to_html(self):
+        from urllib.error import HTTPError
+        from unittest.mock import Mock
+        for code in (403,429,503):
+            reader=Mock(side_effect=HTTPError("https://sourceforge.net",code,"blocked",{"Retry-After":"120"},None))
+            with patch("v2.source_live_readonly.time.time",return_value=1798201400), \
+                 patch("v2.source_live_readonly.api_read",reader), \
+                 patch("v2.source_live_readonly.check_provider") as page, \
+                 patch("v2.source_live_readonly.verify") as verify:
+                result=provider_check("sourceforge",neutral_sourceforge_probe=True)
+                self.assertEqual(result["status"],"HTTP_"+str(code))
+                self.assertFalse(result["channel_search_verified"])
+                self.assertFalse(result["configured_api_access_verified"])
+                page.assert_not_called()
+                verify.assert_not_called()
+                reader.assert_called_once()
+                if code == 429:
+                    self.assertEqual(result["sourceforge_project_api"]["retry_not_before"],1798201520)
+            with patch("v2.source_live_readonly.time.time",return_value=1798201400), \
+                 patch("v2.source_live_readonly.api_read") as api, \
+                 patch("v2.source_live_readonly.check_provider") as page:
+                result=provider_check("sourceforge",neutral_sourceforge_probe=True,neutral_sourceforge_cooldown=1798201520)
+            self.assertEqual(result["status"],"COOLDOWN_ACTIVE")
+            self.assertEqual(result["sourceforge_project_api"]["retry_not_before"],1798201520)
+            api.assert_not_called()
+            page.assert_not_called()
+
     def test_item18_huggingface_and_launchpad_require_exact_metadata(self):
         import json
         cases=(("hugging-face",{"id":"openai-community/gpt2","private":True,"gated":False},

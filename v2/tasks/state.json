@@ -21067,5 +21067,33 @@
       "full_acceptance": false
     },
     "production_acceptance": false
+  },
+  "owner_sourceforge_neutral_rest_identity_20261226": {
+    "base_main": "b762f1add1ad6a15ef0f83f456b03a85b0389b78",
+    "registered_task": "SourceForge gerçek kaynak/API kimlik alt kabulü",
+    "previous_scope": "fixed_public_html_page_only",
+    "independent_browser_observation": {
+      "endpoint": "https://sourceforge.net/rest/p/sevenzip",
+      "project": "sevenzip",
+      "immutable_id": "50c218025fcbc909b58b271b",
+      "public": true,
+      "active": true,
+      "raw_response_persisted": false
+    },
+    "bitbucket_neutral_workspace_observation": {
+      "endpoint": "https://api.bitbucket.org/2.0/repositories/tutorials?q=slug%3D%22tutorials.bitbucket.org%22&pagelen=5",
+      "rows": 0,
+      "reported_total": 0,
+      "status": "NO_MATCHING_PUBLIC_RESULT",
+      "full_acceptance": false
+    },
+    "status": "IMPLEMENTED_AWAITING_MAIN_RECEIPT",
+    "full_coverage_verified": false,
+    "channel_search_verified": false,
+    "local_isolated_tests_passed": 2,
+    "python_syntax": "PASS",
+    "channel_discovery_executed": false,
+    "playlist_modified": false,
+    "production_acceptance": false
   }
 }
