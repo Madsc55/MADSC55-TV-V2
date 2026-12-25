@@ -77,6 +77,13 @@ class PackageSixTests(unittest.TestCase):
             for change in (dict(head_branch="dev"), dict(id=2)):
                 with self.assertRaisesRegex(ValueError, "job evidence"):
                     verify([dict(runs[0], **change), *runs[1:]], read)
+            # This is a historical setup checkpoint, not a permanent ban on
+            # later OWNER-authorized physical changes. The historical readback
+            # must reject a different current revision, not re-label it.
+            if playlist_integrity(ROOT)["playlist_sha256"] != record["playlist_sha256"]:
+                with self.assertRaisesRegex(ValueError,"Unexpected canonical playlist change"):
+                    verify(runs,read)
+                return
             report = verify(runs, read)
             self.assertEqual(report["setup_checkpoint"]["recorded_main"], record["main"])
             self.assertTrue(report["setup_checkpoint"]["playlist_matches_checkpoint"])

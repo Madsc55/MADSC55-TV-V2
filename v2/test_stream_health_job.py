@@ -121,6 +121,14 @@ class JobTests(unittest.TestCase):
               dict(url_sha256="c"*64,category="HABER",channel="News example")]
         self.assertEqual(j.daily_music_only_addresses(rows),{"a"*64,"b"*64})
 
+    def test_current_daily_scope_rejects_unapproved_playlist_revision(self):
+        from v2.playlist_parts_manager import PLAYLIST,ROOT
+        from unittest.mock import patch
+        with patch("v2.step7_existing_health.historical_snapshot") as historical:
+            with self.assertRaises(ValueError):
+                j.current_daily_scope(ROOT,PLAYLIST.read_bytes()+b"\n")
+            historical.assert_not_called()
+
     def test_actual_step7_scope_music_only_does_not_call_transport(self):
         from v2.step7_existing_health import selection
         from v2.stream_health_runner import production_probe
@@ -128,7 +136,7 @@ class JobTests(unittest.TestCase):
         from v2 import stream_health_monitor as policy
         from unittest.mock import Mock
         root=Path(__file__).resolve().parents[1]
-        _,rows,skips=selection(PLAYLIST.read_bytes())
+        _,_,rows,skips=j.current_daily_scope(root,PLAYLIST.read_bytes())
         self.assertEqual(len(rows),1589)
         self.assertEqual(len({r["url_sha256"] for r in rows}),1226)
         music=j.daily_music_only_addresses(rows)

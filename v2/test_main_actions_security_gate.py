@@ -669,7 +669,7 @@ class Step7ExistingHealthTests(unittest.TestCase):
 
     def test_step7_actual_inventory_and_exact_release(self):
         import json, copy
-        from v2.step7_existing_health import selection,existing_release,SHA,CONFIRM,RELEASE
+        from v2.step7_existing_health import selection,existing_release,historical_snapshot,SHA,CONFIRM,RELEASE
         from v2.playlist_parts_manager import PLAYLIST,ROOT
         state=json.loads((ROOT/"v2/tasks/state.json").read_text())
         env=dict(GITHUB_REPOSITORY="Madsc55/MADSC55-TV-V2",GITHUB_ACTOR="Madsc55",
@@ -682,7 +682,7 @@ class Step7ExistingHealthTests(unittest.TestCase):
             with self.assertRaises(ValueError):existing_release(state,dict(env,**{key:value}))
         change=copy.deepcopy(state); change[RELEASE]["new_discovery"]=True
         with self.assertRaises(ValueError):existing_release(change,env)
-        raw=PLAYLIST.read_bytes(); _,rows,skips=selection(raw)
+        raw=historical_snapshot(ROOT); _,rows,skips=selection(raw)
         self.assertEqual((len(rows),len({r["url_sha256"] for r in rows})),(1589,1226))
         self.assertEqual(sum(skips.values())+len(rows),18058)
         with self.assertRaises(ValueError):selection(raw+b"\n")
@@ -691,9 +691,9 @@ class Step7ExistingQualityTests(unittest.TestCase):
     def test_quality_only_working_receipt_and_release(self):
         import json,copy
         from v2.step7_existing_quality import targets,RECEIPT,CONFIRM
-        from v2.step7_existing_health import existing_release,SHA,RELEASE
+        from v2.step7_existing_health import existing_release,historical_snapshot,SHA,RELEASE
         from v2.playlist_parts_manager import ROOT,PLAYLIST
-        raw=PLAYLIST.read_bytes();receipt=(ROOT/RECEIPT).read_bytes()
+        raw=historical_snapshot(ROOT);receipt=(ROOT/RECEIPT).read_bytes()
         groups=targets(raw,receipt)
         self.assertEqual((len(groups),sum(map(len,groups.values()))),(415,615))
         with self.assertRaises(ValueError):targets(raw,receipt+b" ")

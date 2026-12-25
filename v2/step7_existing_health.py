@@ -25,14 +25,23 @@ DAY2_RECEIPT = "v2/reports/stream-health-history/2026-12-24-step7-manual.json"
 DAY2_PIN = "762b14226a0dda3858e864d66ffb7419280b805f2fe812ebb3604b0a214d7dc3"
 SCOPES = policy.ACTIVE | policy.FAVORITES | {policy.QUARANTINE}
 
-def selection(raw):
-    if checksum(raw) != SHA:
+def historical_snapshot(root=ROOT):
+    """Read the immutable historical playlist for historical receipt checks only."""
+    blob="b56449abf49b8da2f7521f2138a63ea1e7425e27"
+    raw=subprocess.check_output(["git","cat-file","blob",blob],cwd=root,timeout=30)
+    if checksum(raw)!=SHA:
+        raise ValueError("Historical Step 7 playlist digest mismatch")
+    return raw
+
+
+def scope_selection(raw, *, expected_sha, active_count, quarantine_count):
+    if checksum(raw) != expected_sha:
         raise ValueError("Step 7 authorization pinned to exact playlist")
     records = split_records(raw)[1]
     backups = [r for r in records if policy.category_key(category(r)) == "YEDEKLER"]
     counts = Counter(policy.category_key(category(r)) for r in records)
-    if (len(backups) != 1224 or counts[policy.QUARANTINE] != 139
-            or sum(counts[k] for k in policy.ACTIVE | policy.FAVORITES if k != "YEDEKLER") != 376):
+    if (len(backups) != 1224 or counts[policy.QUARANTINE] != quarantine_count
+            or sum(counts[k] for k in policy.ACTIVE | policy.FAVORITES if k != "YEDEKLER") != active_count):
         raise ValueError("Step 7 inventory mismatch")
     # Exact OWNER-confirmed foreign tail from #1484 and same-digest #1524
     # readback. Exclude its addresses from every selected occurrence.
@@ -44,6 +53,11 @@ def selection(raw):
         return metadata_scope(record) and normalized_url(record_url(record)) not in foreign
     rows, skips = inventory(raw, eligible=allowed)
     return allowed, rows, skips
+
+
+def selection(raw):
+    return scope_selection(raw,expected_sha=SHA,active_count=376,quarantine_count=139)
+
 
 def existing_release(state, env, *, confirmation=CONFIRM):
     plan = state["owner_nine_step_plan_20261223"]

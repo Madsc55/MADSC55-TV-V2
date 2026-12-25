@@ -121,6 +121,38 @@ class FastMoveScopeTests(unittest.TestCase):
             self.original, self.candidate, self.spec, self.parts))
         self.assertEqual(len(self.spec["channels"]), 2)
 
+    def test_current_owner_receipt_and_mixed_part_fast_path(self):
+        import hashlib
+        from playlist_parts_manager import category,logical,split_records
+        command={"action":"move","source":"YEDEKLER","target":"YABANCI ARŞİVİ",
+                 "range":{"start":2,"end":3},"expected_sha256":checksum(self.original),
+                 "expected_git_blob_sha":hashlib.sha1(b"blob "+str(len(self.original)).encode()+b"\0"+self.original).hexdigest(),
+                 "owner_override":True,"request":"OWNER_DIRECT_COMMAND: exact two move"}
+        candidate,_,report=operate(self.original,command)
+        spec=dict(base_sha256=checksum(self.original),result_sha256=checksum(candidate),
+                  operation="move",request=command["request"],channels=report["selected"],
+                  command=command,owner_override=True)
+        payloads,manifest=parts_for(candidate,checksum(self.original))
+        entries=manifest["entries"]
+        first,second=entries[-2:]
+        mixed=payloads[first["file"]]+payloads[second["file"]]
+        payloads[first["file"]]=mixed
+        del payloads[second["file"]]
+        first["records"]+=second["records"]
+        first["sha256"]=checksum(mixed)
+        first["groups"]=list(dict.fromkeys(logical(category(r)) for r in split_records(mixed)[1]))
+        manifest["entries"]=entries[:-1]
+        for path in self.parts.glob("*.m3u"):
+            path.unlink()
+        for name,data in payloads.items():
+            (self.parts/name).write_bytes(data)
+        (self.parts/"manifest.json").write_text(json.dumps(manifest))
+        self.assertTrue(safe_move_bytes(self.original,candidate,spec,self.parts))
+        self.assertFalse(safe_move_bytes(self.original,candidate,dict(spec,channels=["wrong","wrong"]),self.parts))
+        first["groups"]=list(reversed(first["groups"]))
+        (self.parts/"manifest.json").write_text(json.dumps(manifest))
+        self.assertFalse(safe_move_bytes(self.original,candidate,spec,self.parts))
+
     def test_unrelated_stale_count_still_disqualifies_fast_path(self):
         old = self.original.replace(b"HABER (2)", b"HABER (73)")
         new = self.candidate.replace(b"HABER (2)", b"HABER (73)")
