@@ -274,7 +274,7 @@ def prior_optional_cooldowns(temp, *, clock=time.time):
     if not isinstance(rows, dict):
         return {}  # older, pre-connectivity source receipt
     result = {}
-    for provider, origin in REVIEWED_OPTIONAL_ORIGINS.items():
+    for provider, origin in {**REVIEWED_OPTIONAL_ORIGINS, "hugging-face": "https://huggingface.co"}.items():
         row = rows.get(provider, {})
         if not isinstance(row, dict):
             raise ValueError("Invalid prior optional provider receipt")
@@ -290,8 +290,60 @@ def prior_optional_cooldowns(temp, *, clock=time.time):
     return result
 
 
-def provider_check(provider, *, credential_statuses=None, optional_receipts=None):
+def reviewed_huggingface_dataset_search(*, read=None):
+    """One fixed neutral public dataset lookup, never download dataset/media."""
+    endpoint = "https://huggingface.co/api/datasets?author=stanfordnlp&search=sst2&limit=5&full=true"
+    try:
+        raw = (read or api_read)(endpoint, {}, limit=256 * 1024)
+        if not isinstance(raw, bytes) or not 0 < len(raw) <= 256 * 1024:
+            raise ValueError("Unbounded dataset metadata")
+        rows = decode_metadata_json(raw)
+        if not isinstance(rows, list) or not 1 <= len(rows) <= 5:
+            raise ValueError("Invalid dataset search envelope")
+        identities = set()
+        expected = False
+        for row in rows:
+            if (not isinstance(row, dict) or row.get("author") != "stanfordnlp"
+                    or row.get("private") is not False or row.get("gated") is not False
+                    or row.get("disabled") is not False):
+                raise ValueError("Unverified public dataset")
+            identity = row.get("id")
+            if (not isinstance(identity, str) or not re.fullmatch(r"stanfordnlp/[A-Za-z0-9_.-]+", identity)
+                    or identity in identities):
+                raise ValueError("Invalid or duplicate dataset identity")
+            identities.add(identity)
+            if identity == "stanfordnlp/sst2":
+                if row.get("_id") != "62a7434b8780c6d7291f6774":
+                    raise ValueError("Unexpected immutable dataset identity")
+                expected = True
+        if not expected:
+            raise ValueError("Expected dataset not observed")
+        return {"status": "PUBLIC_NEUTRAL_DATASET_SEARCH_VERIFIED",
+                "expected_dataset": "stanfordnlp/sst2", "rows": len(rows),
+                "response_sha256": hashlib.sha256(raw).hexdigest(),
+                "complete_coverage_verified": False, "channel_search_verified": False}
+    except HTTPError as exc:
+        from v2.discovery_provider_requests import http_error_details, provider_rate_limited, retry_not_before, service_retry_not_before
+        details = http_error_details(exc)
+        result = {"status": "HTTP_" + str(exc.code)}
+        deadline = retry_not_before(details, now=int(time.time())) if provider_rate_limited(details) else service_retry_not_before(details, now=time.time())
+        if deadline:
+            result["retry_not_before"] = deadline
+    except (ValueError, OSError, TypeError, SafeFetchError, IncompleteRead):
+        result = {"status": "UNVERIFIED_RESPONSE"}
+    return dict(result, complete_coverage_verified=False, channel_search_verified=False)
+
+
+def provider_check(provider, *, credential_statuses=None, optional_receipts=None, neutral_dataset_probe=False, neutral_dataset_cooldown=0):
     row=registry()[provider]
+    if provider == "hugging-face" and neutral_dataset_probe and neutral_dataset_cooldown > time.time():
+        return {"provider":provider,"item":row["item"],"status":"COOLDOWN_ACTIVE",
+                "scope":"fixed_public_setup_only","setup_disposition":"EXTERNAL_ACCESS_PENDING",
+                "distribution_rights_verified":False,"credential_presence_verified":False,
+                "configured_api_access_verified":False,"channel_search_verified":False,
+                "item18_evidence":{"dataset_search":{"status":"COOLDOWN_ACTIVE",
+                    "retry_not_before":neutral_dataset_cooldown,"complete_coverage_verified":False,
+                    "channel_search_verified":False}}}
     if provider in REVIEWED_OPTIONAL_ORIGINS and optional_receipts is not None:
         configured = os.environ.get("V2_"+provider.upper()+"_ORIGIN")
         # A configured alias for the exact same origin must not re-query the
@@ -394,6 +446,8 @@ def provider_check(provider, *, credential_statuses=None, optional_receipts=None
                 proof=verify(alias,read=reader)
                 if proof.get("status")=="METADATA_IDENTITY_OK":
                     item18_evidence["identity"]=proof["metadata"]
+                    if provider == "hugging-face" and neutral_dataset_probe:
+                        item18_evidence["dataset_search"] = reviewed_huggingface_dataset_search()
                 return proof["status"]
             if provider=="framagit":
                 from v2.source_setup_metadata_search import observe as observe_fixed_project
@@ -751,7 +805,7 @@ def main():
                  if os.environ.get("GITHUB_EVENT_NAME") == "push" and os.environ.get("GITHUB_REF") == "refs/heads/main" else {})
     optional=reviewed_setup_metadata_batch(inventory,cooldowns=cooldowns)
     with ThreadPoolExecutor(max_workers=4) as pool:
-        providers=list(pool.map(lambda p: provider_check(p, credential_statuses=credential_statuses, optional_receipts=optional),registry()))
+        providers=list(pool.map(lambda p: provider_check(p, credential_statuses=credential_statuses, optional_receipts=optional, neutral_dataset_probe=True, neutral_dataset_cooldown=cooldowns.get("hugging-face",0)),registry()))
         dispositions=inventory.get("readonly_catalogue_dispositions",{})
         catalogues=catalogue_batch([r for r in inventory["catalogues"] if r["connector"]!="onureroz-catalogue"],
                                   dispositions=dispositions)
@@ -770,6 +824,11 @@ def main():
     report["named_catalogue_coverage"] = named_catalogue_coverage(
         [r for r in inventory["catalogues"] if not cancelled_catalogue(r)],
         {r["id"]:r["status"] for r in catalogues},{r["provider"]:r["status"] for r in providers})
+    dataset = next((p.get("item18_evidence",{}).get("dataset_search") for p in providers if p["provider"]=="hugging-face"),None)
+    if dataset is not None:
+        optional["hugging-face"] = dict(dataset, origin="https://huggingface.co",
+            configured_search_accepted=False, stream_catalogue_verified=False,
+            publication_allowed=False, channel_discovery=False)
     report["reviewed_optional_connectivity"] = optional
     report["owner_cancelled_catalogue_ids"] = sorted(r["id"] for r in catalogues if r["status"]==CANCELLED_STATUS)
     report["external_optional_pending"] = [r["provider"] for r in providers if r["status"] in {"OPTIONAL_API_KEY_MISSING","APPROVED_ENGINE_ID_PENDING","OFFICIAL_LINK_RESULTS_SEPARATE_API_PENDING","APPROVED_INSTANCE_PENDING","APPROVED_INSTANCE_METADATA_ONLY"}]
