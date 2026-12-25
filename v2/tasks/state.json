@@ -20765,5 +20765,41 @@
     "channel_discovery_executed": false,
     "playlist_modified": false,
     "production_acceptance": false
+  },
+  "owner_forgejo_scoped_search_fix_20261225": {
+    "base_main": "c0875cf55fac436e44e930352436375ccc7cedfc",
+    "failed_main_run": 51833236118,
+    "main_readonly_job": 160246668534,
+    "observed_main_status": "UNVERIFIED_ValueError",
+    "main_catalogue_documents_observed": 26,
+    "main_catalogues_active": 27,
+    "main_catalogue_timeout": "dearbulut-online",
+    "independent_public_browser_observation": {
+      "scope": "NEUTRAL_PUBLIC_REPOSITORY_METADATA_ONLY",
+      "broad_search": {
+        "rows": 20,
+        "public_rows": 20,
+        "unique_rows": 20,
+        "canonical_top_level_matches": 0,
+        "canonical_nested_parent_matches": 12
+      },
+      "owner_scoped_search": {
+        "rows": 1,
+        "expected_repository": "forgejo/runner",
+        "owner_id": 3,
+        "repository_id": 2,
+        "public": true,
+        "not_fork": true,
+        "not_archived": true
+      },
+      "raw_response_persisted": false,
+      "runner_acceptance": false
+    },
+    "repair": "Fixed public owner-scoped query with exact numeric identifiers; reject fork-only or wrong-owner evidence; specific non-sensitive error class.",
+    "targeted_tests_passed": 112,
+    "workflow_yaml_checked": 69,
+    "channel_discovery_executed": false,
+    "playlist_modified": false,
+    "production_acceptance": false
   }
 }

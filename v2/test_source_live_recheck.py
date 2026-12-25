@@ -10,7 +10,7 @@ class SourceLiveRecheckTests(unittest.TestCase):
         from v2.source_live_readonly import reviewed_optional_connectivity
         root = Path(__file__).resolve().parents[1]
         inventory = json.loads((root / "v2/config/catalogue_access_inventory.json").read_bytes())
-        api = Mock(side_effect=[b'{"ok":true,"data":[{"full_name":"forgejo/runner","private":false}]}',b'{"results":[{"url":"https://docs.example.invalid/"}]}'])
+        api = Mock(side_effect=[b'{"ok":true,"data":[{"full_name":"forgejo/runner","private":false,"archived":false,"fork":false,"id":2,"owner":{"id":3,"login":"forgejo"}}]}',b'{"results":[{"url":"https://docs.example.invalid/"}]}'])
         reader = Mock(side_effect=AssertionError("Cancelled directory must not be fetched"))
         result = reviewed_optional_connectivity(inventory,api=api,reader=reader)
         self.assertEqual(result["forgejo"]["status"],"PUBLIC_NEUTRAL_JSON_API_VERIFIED")
@@ -23,7 +23,7 @@ class SourceLiveRecheckTests(unittest.TestCase):
                             not row["configured_search_accepted"] and not row["stream_catalogue_verified"]
                             for row in result.values()))
         self.assertEqual(api.call_count,2)
-        self.assertEqual(api.call_args_list[0].args,("https://code.forgejo.org/api/v1/repos/search?q=runner&limit=20&private=false",{}))
+        self.assertEqual(api.call_args_list[0].args,("https://code.forgejo.org/api/v1/repos/search?q=runner&uid=3&exclusive=true&private=false&archived=false&limit=5",{}))
         self.assertTrue(api.call_args_list[1].args[0].startswith("https://search.rhscz.eu/search?"))
         self.assertEqual(api.call_args_list[1].args[1],{})
         for row in inventory["providers"]:
@@ -42,16 +42,38 @@ class SourceLiveRecheckTests(unittest.TestCase):
         from v2.source_live_readonly import verified_forgejo_neutral_search
         from unittest.mock import Mock
         import json
-        valid = dict(full_name="forgejo/runner", private=False)
+        valid = dict(full_name="forgejo/runner", private=False, archived=False, fork=False, id=2, owner={"id":3,"login":"forgejo"})
         for doc in ({"version":"9.0.1"}, {"ok":True,"data":[]},
                     {"ok":False,"data":[valid]}, {"ok":True,"data":[dict(valid,private=True)]},
                     {"ok":True,"data":[valid,dict(valid,full_name="Forgejo/Runner")]},
-                    {"ok":True,"data":[dict(valid,full_name="forgejo/other")]}):
+                    {"ok":True,"data":[dict(valid,full_name="forgejo/other")]},
+                    {"ok":True,"data":[dict(valid,id=99)]},
+                    {"ok":True,"data":[dict(valid,fork=True)]},
+                    {"ok":True,"data":[dict(valid,archived=True)]},
+                    {"ok":True,"data":[dict(valid,owner={"id":99,"login":"forgejo"})]}):
             with self.subTest(doc=doc):
                 api=Mock(return_value=json.dumps(doc).encode())
                 with self.assertRaises(ValueError):
                     verified_forgejo_neutral_search(api,"https://code.forgejo.org")
                 api.assert_called_once()
+
+    def test_forgejo_forks_do_not_establish_official_search_identity(self):
+        from v2.source_live_readonly import reviewed_optional_connectivity
+        from unittest.mock import Mock
+        import json
+        from pathlib import Path
+        inventory=json.loads((Path(__file__).parent/"config/catalogue_access_inventory.json").read_bytes())
+        # Observed broad search returned 20 public forks/related repos; the
+        # canonical runner could appear only as a nested parent. Never accept it.
+        fork=dict(full_name="external/forgejo-runner",private=False,archived=False,fork=True,id=100,
+                  owner={"id":111,"login":"external"},parent={"full_name":"forgejo/runner","id":2,"owner":{"id":3}})
+        api=Mock(side_effect=[json.dumps({"ok":True,"data":[fork]}).encode(),
+                              b'{"results":[{"url":"https://docs.example.invalid/"}]}'])
+        result=reviewed_optional_connectivity(inventory,api=api)
+        self.assertEqual(result["forgejo"]["status"],"UNVERIFIED_FORGEJO_SEARCH")
+        self.assertEqual(result["forgejo"]["neutral_search_failure_reason"],"UNEXPECTED_OWNER")
+        self.assertNotIn("neutral_repository_search",result["forgejo"])
+        self.assertFalse(result["forgejo"]["configured_search_accepted"])
 
     def test_forgejo_neutral_search_429_respects_cooldown_without_claiming_acceptance(self):
         from v2.source_live_readonly import reviewed_optional_connectivity
@@ -79,7 +101,7 @@ class SourceLiveRecheckTests(unittest.TestCase):
         from pathlib import Path
         import json
         inventory=json.loads((Path(__file__).parent/"config/catalogue_access_inventory.json").read_text())
-        api=Mock(side_effect=[b'{"ok":true,"data":[{"full_name":"forgejo/runner","private":false}]}', b'{"results":[{"url":"https://docs.example.invalid/"}]}'])
+        api=Mock(side_effect=[b'{"ok":true,"data":[{"full_name":"forgejo/runner","private":false,"archived":false,"fork":false,"id":2,"owner":{"id":3,"login":"forgejo"}}]}', b'{"results":[{"url":"https://docs.example.invalid/"}]}'])
         reader = Mock(side_effect=AssertionError("Cancelled directory must not be fetched"))
         evidence=reviewed_setup_metadata_batch(inventory,api=api,reader=reader)
         reader.assert_not_called()
@@ -382,12 +404,12 @@ class SourceLiveRecheckTests(unittest.TestCase):
             write()
             self.assertEqual(prior_optional_cooldowns(d,clock=lambda:1798201418),{"searxng":1798201431})
             self.assertEqual(prior_optional_cooldowns(d,clock=lambda:1798201431),{})
-            api=Mock(return_value=b'{"ok":true,"data":[{"full_name":"forgejo/runner","private":false}]}')
+            api=Mock(return_value=b'{"ok":true,"data":[{"full_name":"forgejo/runner","private":false,"archived":false,"fork":false,"id":2,"owner":{"id":3,"login":"forgejo"}}]}')
             cooldowns=prior_optional_cooldowns(d,clock=lambda:1798201418)
             result=reviewed_optional_connectivity(inventory,api=api,cooldowns=cooldowns,clock=lambda:1798201418)
             self.assertEqual(result["searxng"]["status"],"COOLDOWN_ACTIVE")
             self.assertEqual(result["searxng"]["retry_not_before"],1798201431)
-            api.assert_called_once_with("https://code.forgejo.org/api/v1/repos/search?q=runner&limit=20&private=false",{})
+            api.assert_called_once_with("https://code.forgejo.org/api/v1/repos/search?q=runner&uid=3&exclusive=true&private=false&archived=false&limit=5",{})
             with patch.dict("os.environ",{"V2_SEARXNG_ORIGIN":"https://search.rhscz.eu/"},clear=True),patch("v2.source_live_readonly.api_read") as network:
                 result2=provider_check("searxng",optional_receipts=result)
                 self.assertEqual(result2["status"],"COOLDOWN_ACTIVE")
@@ -414,7 +436,7 @@ class SourceLiveRecheckTests(unittest.TestCase):
         import json
         from v2.source_live_readonly import reviewed_optional_connectivity
         inventory=json.loads((Path(__file__).parent/"config/catalogue_access_inventory.json").read_bytes())
-        api=Mock(side_effect=[b'{"ok":true,"data":[{"full_name":"forgejo/runner","private":false}]}',HTTPError("https://search.rhscz.eu",429,"rate limited",{"Retry-After":"120"},None)])
+        api=Mock(side_effect=[b'{"ok":true,"data":[{"full_name":"forgejo/runner","private":false,"archived":false,"fork":false,"id":2,"owner":{"id":3,"login":"forgejo"}}]}',HTTPError("https://search.rhscz.eu",429,"rate limited",{"Retry-After":"120"},None)])
         cooldowns={}
         result=reviewed_optional_connectivity(inventory,api=api,cooldowns=cooldowns,clock=lambda:1798201400)
         self.assertEqual(result["searxng"]["status"],"HTTP_429")

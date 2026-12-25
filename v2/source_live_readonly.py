@@ -615,31 +615,48 @@ def publisher_check(row):
             "expected_domain":urlsplit(row[1]).hostname,
             "publisher_domain_verified":status=="PUBLISHER_LINK_VERIFIED" and observation.get("host")==urlsplit(row[1]).hostname}
 
+class ForgejoSearchRejected(ValueError):
+    """Fixed, non-sensitive failure reason for the reviewed neutral fixture."""
+
+
 def verified_forgejo_neutral_search(api, endpoint):
     """Fixed public repo identity from Forgejo's official contributor docs.
+    Search is scoped to the observed official organization, not its forks.
     One bounded metadata page, no links followed or channel discovery.
     """
     if endpoint != REVIEWED_OPTIONAL_ORIGINS["forgejo"]:
         raise ValueError("Unreviewed Forgejo origin")
-    raw = api(endpoint + "/api/v1/repos/search?q=runner&limit=20&private=false", {})
-    doc = decode_metadata_json(raw)
+    raw = api(endpoint + "/api/v1/repos/search?q=runner&uid=3&exclusive=true&private=false&archived=false&limit=5", {})
+    try:
+        doc = decode_metadata_json(raw)
+    except ValueError as exc:
+        raise ForgejoSearchRejected("INVALID_JSON") from exc
     if not isinstance(doc, dict) or doc.get("ok") is not True:
-        raise ValueError("Invalid Forgejo search envelope")
+        raise ForgejoSearchRejected("INVALID_ENVELOPE")
     rows = doc.get("data")
-    if not isinstance(rows, list) or not 1 <= len(rows) <= 20:
-        raise ValueError("Invalid Forgejo search page")
+    if not isinstance(rows, list) or not 1 <= len(rows) <= 5:
+        raise ForgejoSearchRejected("INVALID_PAGE")
     identities = set()
+    matched = False
     for row in rows:
-        if not isinstance(row, dict) or row.get("private") is not False:
-            raise ValueError("Invalid public repository")
+        if not isinstance(row, dict) or row.get("private") is not False or row.get("archived") is not False:
+            raise ForgejoSearchRejected("INVALID_PUBLIC_REPOSITORY")
+        owner = row.get("owner")
+        if (not isinstance(owner, dict) or type(owner.get("id")) is not int or owner["id"] != 3
+                or owner.get("login") != "forgejo"):
+            raise ForgejoSearchRejected("UNEXPECTED_OWNER")
         identity = row.get("full_name")
-        if (not isinstance(identity, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", identity)
+        if (not isinstance(identity, str) or not re.fullmatch(r"forgejo/[A-Za-z0-9_.-]+", identity)
                 or identity.casefold() in identities):
-            raise ValueError("Invalid or duplicate repository identity")
+            raise ForgejoSearchRejected("INVALID_OR_DUPLICATE_IDENTITY")
         identities.add(identity.casefold())
-    if "forgejo/runner" not in identities:
-        raise ValueError("Expected public repository not observed")
-    return {"expected_repository": "forgejo/runner", "rows": len(rows),
+        if identity == "forgejo/runner":
+            if type(row.get("id")) is not int or row["id"] != 2 or row.get("fork") is not False:
+                raise ForgejoSearchRejected("UNEXPECTED_REPOSITORY_ID")
+            matched = True
+    if not matched:
+        raise ForgejoSearchRejected("EXPECTED_REPOSITORY_NOT_OBSERVED")
+    return {"expected_repository": "forgejo/runner", "owner_id": 3, "repository_id": 2, "rows": len(rows),
             "response_sha256": hashlib.sha256(raw).hexdigest(),
             "complete_coverage_verified": False}
 
@@ -686,13 +703,19 @@ def reviewed_optional_connectivity(inventory, *, api=api_read, reader=read_fixtu
                 deadline=retry_not_before(details,now=int(clock())) if provider_rate_limited(details) else service_retry_not_before(details,now=clock())
                 if deadline: cooldowns[provider]=deadline
                 status="HTTP_"+str(exc.code)
+            except ForgejoSearchRejected as exc:
+                status="UNVERIFIED_FORGEJO_SEARCH"
+                evidence["failure_reason"] = str(exc)
             except (ValueError, OSError, TypeError, SafeFetchError, IncompleteRead) as exc:
                 status="UNVERIFIED_"+type(exc).__name__
         output[provider] = {"status": status, "origin": endpoint, "configured_search_accepted": False,
                             "stream_catalogue_verified": False, "publication_allowed": False,
                             "channel_discovery": False}
         if deadline: output[provider]["retry_not_before"]=deadline
-        if evidence: output[provider]["neutral_repository_search"] = evidence
+        if "failure_reason" in evidence:
+            output[provider]["neutral_search_failure_reason"] = evidence["failure_reason"]
+        elif evidence:
+            output[provider]["neutral_repository_search"] = evidence
     return output
 
 
