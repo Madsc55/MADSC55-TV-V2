@@ -21031,5 +21031,41 @@
     "channel_discovery_executed": false,
     "playlist_modified": false,
     "production_acceptance": false
+  },
+  "owner_launchpad_main_project_receipt_20261226": {
+    "main_commit": "04c736ec516092fdf07e5853f4e5c5ec00c58b3a",
+    "pull_request": 1588,
+    "security_run": 51851404534,
+    "offline_run": 51851404577,
+    "package_a_run": 51851404556,
+    "source_job": 160304884666,
+    "all_three_main_pass": true,
+    "artifact_id": 17874128298,
+    "artifact_zip_sha256": "58d9000114089685f15d92539a8a737f7cb4e001a28b03f887f14f57ef04c6dc",
+    "source_receipt_sha256": "ba9316780660a1e34e61867c0c49639373551864795d11f8ece77ce43d83b508",
+    "status": "PUBLIC_NEUTRAL_PROJECT_SEARCH_VERIFIED",
+    "rows": 5,
+    "reported_total": 15,
+    "response_sha256": "e402c1b4f21e371a7e15cfd6690c5f34e459b7b6d47745292c157ddafb80cf19",
+    "complete_coverage_verified": false,
+    "channel_search_verified": false,
+    "configured_search_accepted": false,
+    "stream_catalogue_verified": false,
+    "publication_allowed": false,
+    "channel_discovery": false,
+    "playlist_modified": false,
+    "source_catalogue_access": {
+      "observed": 19,
+      "active": 27,
+      "complete": false,
+      "http_503": 1,
+      "cooldown_active": 7
+    },
+    "first_party_links": {
+      "verified": 8,
+      "registered": 8,
+      "full_acceptance": false
+    },
+    "production_acceptance": false
   }
 }
