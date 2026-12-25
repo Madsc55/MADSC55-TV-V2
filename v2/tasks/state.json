@@ -19840,5 +19840,40 @@
     "real_live_recovery_accepted": false,
     "playlist_modified": false,
     "workflow_modified": false
+  },
+  "owner_locked_mechanisms_workflow_audit_20261225": {
+    "base_main": "bee350ab5698b709d8dc6206d6eb941366b55930",
+    "user_scope": "6 locked system mechanisms",
+    "workflow_files_audited": 69,
+    "jobs_audited": 125,
+    "explicit_held_jobs_count": 7,
+    "explicit_held_jobs": [
+      "build_playlist_from_parts/build",
+      "build_playlist_from_parts/command-branch",
+      "owner-turkic-prefix-live/prefix",
+      "paket-b-audit-bridge/current-turkish-audit",
+      "stream-health-monitor/observe",
+      "stream-health-monitor/archive-diagnostic",
+      "v2-yedekler-av-audit/retry"
+    ],
+    "static_gate_violations": 0,
+    "identified_gap": "Two historical branch-only manual publishers lacked explicit OWNER actor/main/first-attempt/non-default confirmation gate",
+    "fix": [
+      "ibo-authorized-500.yml",
+      "run_move_685.yml"
+    ],
+    "exact_workflow_hash_gate": true,
+    "required_owner_confirmation_no_default": true,
+    "focused_tests_passed": 69,
+    "health_day3_run_in_progress": 51691215616,
+    "daily_schedule_activated": false,
+    "parts_build_unlocked": false,
+    "owner_chat_proposal_existing": true,
+    "automatic_move_enabled": false,
+    "automatic_merge_enabled": false,
+    "actual_production_acceptance": false,
+    "playlist_modified": false,
+    "archive_modified": false,
+    "discovery_started": false
   }
 }
