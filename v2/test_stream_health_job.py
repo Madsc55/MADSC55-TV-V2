@@ -75,6 +75,85 @@ class JobTests(unittest.TestCase):
                 exclusions.assert_not_called()
                 probe.assert_not_called()
 
+    def test_step7_daily_release_pins_current_signed_day_and_keeps_holds(self):
+        from copy import deepcopy
+        from v2.step7_existing_health import SHA
+        root=Path(__file__).resolve().parents[1]
+        release=j.require_step7_daily_release(root,"2026-12-26")
+        self.assertEqual(release["playlist_sha256"],SHA)
+        self.assertFalse(release["automatic_move"])
+        self.assertFalse(release["automatic_merge"])
+        with self.assertRaises(ValueError):
+            j.require_step7_daily_release(root,"2026-12-25")
+        state=json.loads((root/"v2/tasks/state.json").read_bytes())
+        for section,key,value in (
+            (j.STEP7_DAILY_RELEASE,"physical_writes",True),
+            ("owner_nine_step_plan_20261223","channel_search_enabled",True),
+            ("owner_scope_20261222","channel_testing_on_hold",False),
+            ("owner_step7_third_day_signed_health_20261225","signed_current_day",False)):
+            with self.subTest(section=section,key=key), tempfile.TemporaryDirectory() as temp:
+                target=Path(temp)
+                (target/"v2/tasks").mkdir(parents=True)
+                changed=deepcopy(state);changed[section][key]=value
+                (target/"v2/tasks/state.json").write_text(json.dumps(changed))
+                with self.assertRaises(ValueError):
+                    j.require_step7_daily_release(target,"2026-12-26")
+        with tempfile.TemporaryDirectory() as temp:
+            target=Path(temp)
+            (target/"v2/tasks").mkdir(parents=True)
+            (target/"v2/reports/stream-health-history").mkdir(parents=True)
+            (target/"v2/tasks/state.json").write_text(json.dumps(state))
+            (target/"v2/reports/stream-health-history/2026-12-25-step7-day3-signed.json").write_bytes(b"changed")
+            with self.assertRaises(ValueError):
+                j.require_step7_daily_release(target,"2026-12-26")
+
+    def test_daily_release_failure_stops_before_any_media_io(self):
+        with patch.object(j,"source_from_env",return_value={}), \
+             patch.object(j,"require_step7_daily_release",side_effect=ValueError("held")), \
+             patch.object(j,"run_day") as probe:
+            with self.assertRaises(ValueError):
+                j.probe_step7_job(Path("."),Path("."),ENV)
+            probe.assert_not_called()
+
+    def test_known_music_only_addresses_remain_unmeasured(self):
+        rows=[dict(url_sha256="a"*64,category="MUZIK",channel="Music example"),
+              dict(url_sha256="b"*64,category="YEDEKLER",channel="Power Türk"),
+              dict(url_sha256="c"*64,category="HABER",channel="News example")]
+        self.assertEqual(j.daily_music_only_addresses(rows),{"a"*64,"b"*64})
+
+    def test_actual_step7_scope_music_only_does_not_call_transport(self):
+        from v2.step7_existing_health import selection
+        from v2.stream_health_runner import production_probe
+        from v2.playlist_parts_manager import PLAYLIST
+        from v2 import stream_health_monitor as policy
+        from unittest.mock import Mock
+        root=Path(__file__).resolve().parents[1]
+        _,rows,skips=selection(PLAYLIST.read_bytes())
+        self.assertEqual(len(rows),1589)
+        self.assertEqual(len({r["url_sha256"] for r in rows}),1226)
+        music=j.daily_music_only_addresses(rows)
+        self.assertTrue(music)
+        music_row=next(r for r in rows if r["url_sha256"] in music)
+        normal=next(r for r in rows if r["url_sha256"] not in music)
+        # New live route's network boundary is tested with no actual IO.
+        transport=Mock(return_value=policy.outcome(policy.OK,"decoded_av"))
+        def fake_run(read,**kw):
+            self.assertEqual(kw["probe"](music_row["_url"],set(),archive_complete=True),
+                             policy.outcome(policy.UNCERTAIN,"unsupported"))
+            transport.assert_not_called()
+            kw["probe"](normal["_url"],set(),archive_complete=True)
+            transport.assert_called_once()
+            return {"scope_records":1589,"skipped":skips,"unique_urls":1226}
+        with patch.object(j,"source_from_env",return_value={}), \
+             patch.object(j,"require_step7_daily_release",return_value=j.require_step7_daily_release(root,"2026-12-26")), \
+             patch("v2.step7_existing_health.existing_media_exclusions",return_value=set()), \
+             patch("v2.stream_health_runner.production_probe",transport), \
+             patch.object(j,"run_day",side_effect=fake_run), \
+             patch("v2.stream_health_history_store.validate_report"), \
+             patch.object(j,"private_report",side_effect=lambda report:report), \
+             patch.object(j,"write_output"):
+            j.probe_step7_job(root,root,ENV)
+
     def test_missing_storage_never_configuration_default(self):
         self.assertIsNone(j.configured_store({}))
     def test_local_storage_preflight_read_only_and_held(self):
@@ -176,6 +255,33 @@ class ArtifactTransportTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"readback mismatch"):
                 j.verify_archive_job(Path("."),Path("."),{"STREAM_HEALTH_HISTORY_KEY":"x"*32})
             write.assert_not_called()
+
+    def test_first_scheduled_day_preserves_signed_observation_even_when_chain_resets(self):
+        from v2.stream_health_runner import run_day
+        from v2.stream_health_history_store import unseal, private_report
+        from v2 import stream_health_monitor as policy
+        raw=b'#EXTM3U\n#EXTINF:-1 group-title="HABER (1)",Test\nhttps://example.com/a\n'
+        report=private_report(run_day(lambda:raw,expected_sha256=policy.digest(raw),
+            today="2026-12-26",blocked=set(),archive_complete=True,
+            probe=lambda *a,**k:policy.outcome(policy.OK,"decoded_av"),eligible=lambda _:True))
+        source=dict(repository=j.REPO,ref="refs/heads/main",event="schedule",
+                    head_sha=SHA,run_id=1,run_attempt=1)
+        env=dict(ENV,STREAM_HEALTH_HISTORY_KEY="x"*32)
+        with tempfile.TemporaryDirectory() as dir:
+            base=Path(dir);root=base/"repo";root.mkdir();temp=base/"temp";temp.mkdir()
+            with patch.object(j,"read_daily",return_value=(report,source)), \
+                 patch.object(j,"assert_unique_run"), \
+                 patch.object(j,"previous_history",side_effect=ValueError("no predecessor")), \
+                 patch.object(j,"source_from_env",return_value=source):
+                j.archive_job(root,temp,env)
+                signed=(temp/"stream-health-signed"/"daily-signed.json").read_bytes()
+                self.assertEqual(unseal(signed,b"x"*32),dict(version=1,report=report,source=source))
+                shutil.copytree(temp/"stream-health-history",temp/"stream-health-history-readback")
+                shutil.copytree(temp/"stream-health-signed",temp/"stream-health-signed-readback")
+                j.verify_archive_job(root,temp,env)
+                result=json.loads((temp/"stream-health-result"/"storage-and-review.json").read_text())
+                self.assertTrue(result["standalone_signed_day_verified"])
+                self.assertFalse(result["completed_durable_dry_run_day"])
 
     def test_missing_history_key_stops_before_io(self):
         with patch.object(j,"read_daily") as read:

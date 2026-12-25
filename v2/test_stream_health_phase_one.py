@@ -1,4 +1,4 @@
-"""Only an exact held read-only monitor is allowed; publisher remains denied."""
+"""Only the exact OWNER-released read-only monitor is allowed; publisher remains denied."""
 import unittest
 from pathlib import Path
 from v2.main_actions_security_gate import audit_one
@@ -16,13 +16,14 @@ class StreamHealthPhaseOne(unittest.TestCase):
                     self.assertEqual(audit_one(name, source),
                                      ["STREAM_HEALTH_WORKFLOW_NOT_ACTIVATED"])
 
-    def test_exact_held_readonly_schedule_and_drift(self):
+    def test_exact_released_readonly_schedule_and_drift(self):
         path=Path(__file__).resolve().parents[1]/".github/workflows/stream-health-monitor.yml"
         source=path.read_text(encoding="utf-8")
         self.assertEqual(audit_one(path.name,source),[])
-        self.assertEqual(source.count("if: false && github.repository"),2)
+        self.assertEqual(source.count("if: github.repository"),2)
         for altered in (
-            source.replace("if: false && ","if: "),
+            source.replace("if: github.repository","if: true || github.repository"),
+            source.replace("probe-step7","probe"),
             source.replace("23 5 * * *","0 * * * *"),
             source.replace("contents: read","contents: write"),
             source.replace("persist-credentials: false","persist-credentials: true"),

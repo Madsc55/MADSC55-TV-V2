@@ -78,10 +78,10 @@ def audit_one(filename,source):
         return [] if hashlib.sha256(source.encode("utf-8")).hexdigest() == "115ec8bd6f1bb0f3af7f39155f0ab9f1d778f2073fbc313a488279bc824503f3" else ["STEP7_EXISTING_HEALTH_SCOPE_CHANGED"]
     if filename == "owner-chat-preview.yml":
         return [] if hashlib.sha256(source.encode("utf-8")).hexdigest() == "a5200cab4be0d48d35bcf2047966d140fde593a3ca448b075ce17f663d0b9161" else ["OWNER_CHAT_PREVIEW_SCOPE_CHANGED"]
-    # Only the exact held, read-only daily observation and Monday report workflow
+    # Only the exact OWNER-released, read-only daily observation workflow
     # is admitted. No general cron exception and no move/publisher workflow.
     if filename == "stream-health-monitor.yml":
-        return [] if hashlib.sha256(source.encode("utf-8")).hexdigest() == "a2d0090cc344e622b7036d4c32d4322156873f5dec6ce9ca654de369ebca89e8" else ["STREAM_HEALTH_WORKFLOW_NOT_ACTIVATED"]
+        return [] if hashlib.sha256(source.encode("utf-8")).hexdigest() == "cab6d74baccacf614ae9b7d51dfe4052ee38d14c3ac3b142132c7bfab66fde7e" else ["STREAM_HEALTH_WORKFLOW_NOT_ACTIVATED"]
     if filename in {"stream-health-move-pr.yml", "stream-health-move.yml"}:
         return ["STREAM_HEALTH_WORKFLOW_NOT_ACTIVATED"]
     if filename == "paket-b-audit-bridge.yml":

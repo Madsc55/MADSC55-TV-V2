@@ -22,7 +22,7 @@ from v2.stream_health_runner import run_day, encode_report
 from v2.stream_health_history_store import (DailyStore, REPO, validate_report,
                                                   validate_source, weekly_review, durable_progress, strict_json,
                                                   ArtifactHistory, ARTIFACT_NAME, MAX_HISTORY,
-                                                  history_key, next_chain, private_report)
+                                                  history_key, next_chain, private_report, seal, unseal)
 
 def source_from_env(env,root,*,command=subprocess.check_output):
     if (env.get("GITHUB_REPOSITORY")!=REPO or env.get("GITHUB_REF")!="refs/heads/main"
@@ -202,6 +202,91 @@ def probe_job(root,temp,env):
     write_output(temp/"stream-health-daily"/"daily.json",{"source":source,"report":private_report(report)},root,temp)
     print("Read-only observations:",report["scope_records"],"unique URLs:",report["unique_urls"])
 
+STEP7_DAILY_RELEASE = "owner_step7_daily_readonly_release_20261225"
+STEP7_DAY3_SIGNED_SHA = "9515c19d88d17725026a2bcec1de2697fbc3c265908f7b11bfcadcdeea60ba51"
+
+
+def require_step7_daily_release(root,today):
+    """Only existing-scope signed observations, never a general scheduler release."""
+    from v2.step7_existing_health import SHA
+    policy.day(today)
+    ledger=strict_json((root/"v2/tasks/state.json").read_bytes(),limit=8*1024*1024)
+    expected=dict(owner_authorized=True,readonly=True,not_before_utc="2026-12-26",
+                  playlist_sha256=SHA,records=1589,unique_urls=1226,
+                  foreign_tail_excluded=41,discovery=False,physical_writes=False,
+                  automatic_move=False,automatic_merge=False,hourly=False,
+                  day3_signed_sha256=STEP7_DAY3_SIGNED_SHA)
+    if ledger.get(STEP7_DAILY_RELEASE)!=expected or today<expected["not_before_utc"]:
+        raise ValueError("Specific daily read-only OWNER release missing")
+    state=ledger["owner_system_first_plan_20261208"]
+    plan=ledger["owner_nine_step_plan_20261223"]
+    scope=ledger["owner_scope_20261222"]
+    day3=ledger["owner_step7_third_day_signed_health_20261225"]
+    if (any(state.get(k) is not False for k in ("channel_search_enabled",
+              "channel_transfer_enabled","section2_enabled","scheduler_enabled"))
+            or state.get("hourly_scan_cancelled") is not True
+            or plan.get("technical_setup_complete") is not True
+            or any(plan.get(k) is not False for k in ("channel_search_enabled",
+                 "automatic_merge_enabled","physical_channel_writes_enabled"))
+            or scope.get("channel_discovery_on_hold") is not True
+            or scope.get("channel_testing_on_hold") is not True
+            or day3.get("run_id")!=51691215616 or day3.get("signed_current_day") is not True
+            or day3.get("signed_receipt_sha256")!=STEP7_DAY3_SIGNED_SHA
+            or day3.get("physical_changes")!=0):
+        raise ValueError("Existing OWNER safety holds or third-day evidence changed")
+    from v2.secure_archive import _read_regular_bounded
+    signed=_read_regular_bounded(root/"v2/reports/stream-health-history/2026-12-25-step7-day3-signed.json",2*1024*1024)
+    if policy.digest(signed)!=STEP7_DAY3_SIGNED_SHA:
+        raise ValueError("Signed third-day evidence changed")
+    return expected
+
+
+def daily_music_only_addresses(rows):
+    """Never fetch a known music-only category or explicitly music-branded source."""
+    # Keep the occurrence in the report as unsupported; do not infer health.
+    music=re.compile(r"(?i)(?:\bM[ÜU]Z[İI]K\b|\bMUSIC\b|\bKRAL(?:\s*POP)?\b|\bPOWER\s*(?:T[ÜU]RK|AKUST[İI]K|TV)\b)")
+    return {row["url_sha256"] for row in rows
+            if policy.category_key(row["category"])=="MUZIK"
+            or music.search(row["channel"])}
+
+
+def probe_step7_job(root,temp,env):
+    """Resume only the previously approved exact inventory; no production mutation."""
+    from v2.step7_existing_health import selection, existing_media_exclusions, retry_targets, DAY2_RECEIPT
+    from v2.package6_setup_security import playlist_integrity
+    from v2.playlist_parts_manager import PLAYLIST
+    from v2.stream_health_runner import production_probe
+    source=source_from_env(env,root)
+    today=dt.datetime.now(dt.timezone.utc).date().isoformat()
+    release=require_step7_daily_release(root,today)
+    integrity=playlist_integrity(root)
+    raw_path=root/PLAYLIST.name
+    raw=raw_path.read_bytes()
+    eligible,rows,skips=selection(raw)
+    if (integrity["playlist_sha256"]!=release["playlist_sha256"]
+            or len(rows)!=release["records"]
+            or len({r["url_sha256"] for r in rows})!=release["unique_urls"]):
+        raise ValueError("Daily read-only playlist scope changed")
+    blocked=existing_media_exclusions(root,temp,env)
+    retries=retry_targets(raw,(root/DAY2_RECEIPT).read_bytes())
+    music_only=daily_music_only_addresses(rows)
+    def probe(address,blocks,*,archive_complete):
+        identity=policy.digest(address.encode())
+        if identity in music_only:
+            return policy.outcome(policy.UNCERTAIN,"unsupported")
+        return production_probe(address,blocks,archive_complete=archive_complete,
+                                extended=identity in retries)
+    report=run_day(raw_path.read_bytes,expected_sha256=release["playlist_sha256"],
+                   today=today,blocked=blocked,archive_complete=True,eligible=eligible,probe=probe)
+    if (playlist_integrity(root)!=integrity or source_from_env(env,root)!=source
+            or report["scope_records"]!=release["records"] or report["skipped"]!=skips):
+        raise ValueError("Daily read-only scope or integrity changed")
+    write_output(temp/"stream-health-daily"/"daily.json",
+                 {"source":source,"report":private_report(report)},root,temp)
+    print("Read-only observations:",report["scope_records"],"unique URLs:",report["unique_urls"],
+          "known music-only URLs left unmeasured:",len(music_only))
+
+
 def configured_store(env):
     names=("STREAM_HEALTH_S3_BUCKET","STREAM_HEALTH_S3_REGION","STREAM_HEALTH_S3_ACCESS_KEY",
            "STREAM_HEALTH_S3_SECRET_KEY","STREAM_HEALTH_HISTORY_KEY")
@@ -337,10 +422,14 @@ def archive_job(root, temp, env):
         # an authenticated reset (zero completed days), never today's receipt.
         blob, prior_source = None, None
     snapshot = next_chain(report, source, key, previous_blob=blob, previous_source=prior_source)
+    # Independently persist today's actual signed observation even if the
+    # separate scheduled chain must reset. Never backdate or sign old days.
+    daily_signed=seal(report,source,key)
     if source_from_env(env, root) != source:
         raise ValueError("Tracked repository files changed")
     # Exclusive creation, with exact signed bytes for upload and readback.
     write_bytes(temp/"stream-health-history"/"history.json", snapshot, root, temp)
+    write_bytes(temp/"stream-health-signed"/"daily-signed.json",daily_signed,root,temp)
     print("History checkpoint prepared; durable verification pending")
 
 def _read_snapshot(path):
@@ -401,6 +490,10 @@ def verify_archive_job(root, temp, env):
     returned = _read_snapshot(temp/"stream-health-history-readback"/"history.json")
     if original != returned:
         raise ValueError("History artifact readback mismatch")
+    daily_original=_read_snapshot(temp/"stream-health-signed"/"daily-signed.json")
+    daily_returned=_read_snapshot(temp/"stream-health-signed-readback"/"daily-signed.json")
+    if daily_original!=daily_returned or unseal(daily_returned,key)!=dict(version=1,report=report,source=source):
+        raise ValueError("Standalone signed daily readback mismatch")
     store = ArtifactHistory(returned, key)
     if store.payload["date"] != report["date"] or store.payload["source"] != source:
         raise ValueError("History artifact from another run")
@@ -408,6 +501,8 @@ def verify_archive_job(root, temp, env):
         raise ValueError("History artifact daily mismatch")
     result = review_summary(store, report["date"])
     result["daily_observations"] = daily_observation_summary(report)
+    result["standalone_signed_day_verified"]=True
+    print("STEP7_SCHEDULED_SINGLE_SIGNED_DAY_VERIFIED; previous manual days not authenticated")
     if source_from_env(env, root) != source:
         raise ValueError("Tracked repository files changed")
     write_output(temp/"stream-health-result"/"storage-and-review.json", result, root, temp)
@@ -430,7 +525,7 @@ def storage_preflight(env):
 
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument("mode",choices=("prepare-exclusions","probe","archive","verify-history","storage-preflight"))
+    parser.add_argument("mode",choices=("prepare-exclusions","probe","probe-step7","archive","verify-history","storage-preflight"))
     args=parser.parse_args()
     root=Path(__file__).resolve().parents[1]
     try:
@@ -441,7 +536,7 @@ def main():
             storage_preflight(os.environ)
             return 0
         temp=Path(os.environ["RUNNER_TEMP"]).resolve()
-        {"prepare-exclusions": prepare_exclusion_artifact, "probe": probe_job, "archive": archive_job, "verify-history": verify_archive_job}[args.mode](root,temp,os.environ)
+        {"prepare-exclusions": prepare_exclusion_artifact, "probe": probe_job, "probe-step7":probe_step7_job, "archive": archive_job, "verify-history": verify_archive_job}[args.mode](root,temp,os.environ)
         return 0
     except Exception:
         # Never print a raw transport/cloud/credential exception.
