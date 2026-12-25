@@ -20941,5 +20941,39 @@
       "isolated_helper_regressions_passed": 6,
       "actual_full_ci_pending": true
     }
+  },
+  "owner_huggingface_neutral_dataset_search_20261225": {
+    "base_main": "6e72577ec18c472b95e1788f5166e33796ac5fcf",
+    "registered_task": "Hugging Face gerçek kaynak arama API alt kabulü",
+    "previous_main_source_job": 160288540599,
+    "previous_status": "METADATA_IDENTITY_OK",
+    "previous_scope": "fixed_public_model_identity",
+    "independent_browser_observation": {
+      "endpoint": "https://huggingface.co/api/datasets?author=stanfordnlp&search=sst2&limit=5&full=true",
+      "rows": 1,
+      "expected_dataset": "stanfordnlp/sst2",
+      "immutable_id": "62a7434b8780c6d7291f6774",
+      "public": true,
+      "gated": false,
+      "disabled": false,
+      "raw_response_persisted": false
+    },
+    "status": "IMPLEMENTED_AWAITING_MAIN_RECEIPT",
+    "full_coverage_verified": false,
+    "channel_search_verified": false,
+    "local_isolated_tests_passed": 3,
+    "python_syntax": "PASS",
+    "prior_ffmpeg_ci_recovery": {
+      "main_commit": "6e72577ec18c472b95e1788f5166e33796ac5fcf",
+      "security_run": 51846308846,
+      "offline_run": 51846308916,
+      "package_a_run": 51846308807,
+      "all_three_main_pass": true,
+      "security_real_ffmpeg_install_job": 160288540946,
+      "offline_real_ffmpeg_install_job": 160288541259
+    },
+    "channel_discovery_executed": false,
+    "playlist_modified": false,
+    "production_acceptance": false
   }
 }

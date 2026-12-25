@@ -230,6 +230,53 @@ class SourceLiveRecheckTests(unittest.TestCase):
         self.assertFalse(result["paste_setup"]["api_access_verified"])
         self.assertEqual(result["setup_disposition"],"PUBLIC_DIAGNOSTIC_OBSERVED_FULL_ACCESS_PENDING")
 
+    def test_huggingface_neutral_dataset_search_requires_exact_public_identity(self):
+        from v2.source_live_readonly import reviewed_huggingface_dataset_search
+        from unittest.mock import Mock
+        import json
+        row = dict(id="stanfordnlp/sst2", _id="62a7434b8780c6d7291f6774",
+                   author="stanfordnlp", private=False, gated=False, disabled=False)
+        read = Mock(return_value=json.dumps([row]).encode())
+        result = reviewed_huggingface_dataset_search(read=read)
+        self.assertEqual(result["status"], "PUBLIC_NEUTRAL_DATASET_SEARCH_VERIFIED")
+        self.assertFalse(result["complete_coverage_verified"])
+        self.assertFalse(result["channel_search_verified"])
+        read.assert_called_once_with("https://huggingface.co/api/datasets?author=stanfordnlp&search=sst2&limit=5&full=true", {}, limit=256*1024)
+        for bad in ([], [row,row], [dict(row,private=True)], [dict(row,gated=True)],
+                    [dict(row,disabled=True)], [dict(row,_id="wrong")], [dict(row,id="stanfordnlp/other")]):
+            with self.subTest(bad=bad):
+                reader = Mock(return_value=json.dumps(bad).encode())
+                self.assertEqual(reviewed_huggingface_dataset_search(read=reader)["status"],"UNVERIFIED_RESPONSE")
+                reader.assert_called_once()
+
+    def test_huggingface_neutral_dataset_search_never_retries_denial(self):
+        from v2.source_live_readonly import reviewed_huggingface_dataset_search
+        from urllib.error import HTTPError
+        from unittest.mock import Mock
+        for code in (403,429):
+            reader = Mock(side_effect=HTTPError("https://huggingface.co",code,"blocked",
+                {"Retry-After":"120"} if code==429 else {},None))
+            with patch("v2.source_live_readonly.time.time",return_value=1798201400):
+                result=reviewed_huggingface_dataset_search(read=reader)
+            self.assertEqual(result["status"], "HTTP_"+str(code))
+            self.assertFalse(result["channel_search_verified"])
+            if code==429:
+                self.assertEqual(result["retry_not_before"],1798201520)
+            reader.assert_called_once()
+
+    def test_huggingface_active_cooldown_does_not_probe_model_or_dataset(self):
+        with patch("v2.source_live_readonly.time.time",return_value=1798201400), \
+             patch("v2.source_live_readonly.api_read") as api, \
+             patch("v2.source_live_readonly.verify") as verify, \
+             patch("v2.source_live_readonly.public_diagnostic_evidence") as diagnostic:
+            result=provider_check("hugging-face",neutral_dataset_probe=True,neutral_dataset_cooldown=1798201520)
+        self.assertEqual(result["status"],"COOLDOWN_ACTIVE")
+        self.assertEqual(result["item18_evidence"]["dataset_search"]["retry_not_before"],1798201520)
+        self.assertFalse(result["channel_search_verified"])
+        api.assert_not_called()
+        verify.assert_not_called()
+        diagnostic.assert_not_called()
+
     def test_item18_huggingface_and_launchpad_require_exact_metadata(self):
         import json
         cases=(("hugging-face",{"id":"openai-community/gpt2","private":True,"gated":False},
