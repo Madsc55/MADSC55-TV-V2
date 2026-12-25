@@ -20930,6 +20930,16 @@
     "real_main_acceptance": "PENDING_CI",
     "channel_discovery_executed": false,
     "playlist_modified": false,
-    "security_gate_controls_changed": false
+    "security_gate_controls_changed": false,
+    "regression_correction": {
+      "failed_pr_run": 51844485782,
+      "failed_branch_push_run": 51844469994,
+      "failed_test": "v2.test_fast_channel_move_scope.FastMoveScopeTests.test_fast_path_keeps_security_and_skips_only_media_on_moves",
+      "failure": "Literal timeout assertion referred to inline workflow after extraction to shared helper.",
+      "corrective_change": "Verify same exact 1200s helper call and actual helper timeout, require explicitly disabled insecure/unauthenticated modes; retain all original unrelated assertions. Add six new helper regressions to standard Makefile test target.",
+      "isolated_original_assertion_passed": true,
+      "isolated_helper_regressions_passed": 6,
+      "actual_full_ci_pending": true
+    }
   }
 }
