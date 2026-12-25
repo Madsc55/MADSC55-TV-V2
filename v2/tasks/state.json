@@ -21009,5 +21009,27 @@
       "full_acceptance": false
     },
     "production_acceptance": false
+  },
+  "owner_launchpad_neutral_project_search_20261226": {
+    "base_main": "e76319e5ac29bff7f2011af149b92d276c337644",
+    "registered_task": "Launchpad gerçek kaynak/API arama alt kabulü",
+    "previous_status": "METADATA_IDENTITY_OK",
+    "previous_scope": "fixed_public_distribution_identity",
+    "independent_browser_observation": {
+      "endpoint": "https://api.launchpad.net/1.0/projects?ws.op=search&text=launchpadlib&ws.size=5",
+      "start": 0,
+      "reported_total": 15,
+      "rows": 5,
+      "public_active_nonprivate_unique_rows": 5,
+      "raw_response_persisted": false
+    },
+    "status": "IMPLEMENTED_AWAITING_MAIN_RECEIPT",
+    "full_coverage_verified": false,
+    "channel_search_verified": false,
+    "local_isolated_tests_passed": 3,
+    "python_syntax": "PASS",
+    "channel_discovery_executed": false,
+    "playlist_modified": false,
+    "production_acceptance": false
   }
 }

@@ -274,7 +274,7 @@ def prior_optional_cooldowns(temp, *, clock=time.time):
     if not isinstance(rows, dict):
         return {}  # older, pre-connectivity source receipt
     result = {}
-    for provider, origin in {**REVIEWED_OPTIONAL_ORIGINS, "hugging-face": "https://huggingface.co"}.items():
+    for provider, origin in {**REVIEWED_OPTIONAL_ORIGINS, "hugging-face": "https://huggingface.co", "launchpad": "https://api.launchpad.net"}.items():
         row = rows.get(provider, {})
         if not isinstance(row, dict):
             raise ValueError("Invalid prior optional provider receipt")
@@ -334,7 +334,49 @@ def reviewed_huggingface_dataset_search(*, read=None):
     return dict(result, complete_coverage_verified=False, channel_search_verified=False)
 
 
-def provider_check(provider, *, credential_statuses=None, optional_receipts=None, neutral_dataset_probe=False, neutral_dataset_cooldown=0):
+def reviewed_launchpad_project_search(*, read=None):
+    """Bounded credential-free project search; never follow result links."""
+    endpoint = "https://api.launchpad.net/1.0/projects?ws.op=search&text=launchpadlib&ws.size=5"
+    try:
+        raw = (read or api_read)(endpoint, {}, limit=256 * 1024)
+        if not isinstance(raw, bytes) or not 0 < len(raw) <= 256 * 1024:
+            raise ValueError("Unbounded project metadata")
+        doc = decode_metadata_json(raw)
+        if not isinstance(doc, dict) or type(doc.get("start")) is not int or doc["start"] != 0:
+            raise ValueError("Invalid project search envelope")
+        rows, total = doc.get("entries"), doc.get("total_size")
+        if (not isinstance(rows, list) or not 1 <= len(rows) <= 5
+                or type(total) is not int or not len(rows) <= total <= 1_000_000):
+            raise ValueError("Invalid project search coverage")
+        names = set()
+        for row in rows:
+            if (not isinstance(row, dict) or row.get("private") is not False
+                    or row.get("active") is not True or row.get("information_type") != "Public"
+                    or row.get("resource_type_link") != "https://api.launchpad.net/1.0/#project"):
+                raise ValueError("Unverified public project")
+            name = row.get("name")
+            if (not isinstance(name, str) or not re.fullmatch(r"[a-z0-9][a-z0-9+.-]{0,127}", name)
+                    or name in names or row.get("self_link") != "https://api.launchpad.net/1.0/" + name
+                    or row.get("web_link") != "https://launchpad.net/" + name):
+                raise ValueError("Invalid or duplicate project identity")
+            names.add(name)
+        return {"status": "PUBLIC_NEUTRAL_PROJECT_SEARCH_VERIFIED",
+                "rows": len(rows), "reported_total": total,
+                "response_sha256": hashlib.sha256(raw).hexdigest(),
+                "complete_coverage_verified": False, "channel_search_verified": False}
+    except HTTPError as exc:
+        from v2.discovery_provider_requests import http_error_details, provider_rate_limited, retry_not_before, service_retry_not_before
+        details = http_error_details(exc)
+        result = {"status": "HTTP_" + str(exc.code)}
+        deadline = retry_not_before(details, now=int(time.time())) if provider_rate_limited(details) else service_retry_not_before(details, now=time.time())
+        if deadline:
+            result["retry_not_before"] = deadline
+    except (ValueError, OSError, TypeError, SafeFetchError, IncompleteRead):
+        result = {"status": "UNVERIFIED_RESPONSE"}
+    return dict(result, complete_coverage_verified=False, channel_search_verified=False)
+
+
+def provider_check(provider, *, credential_statuses=None, optional_receipts=None, neutral_dataset_probe=False, neutral_dataset_cooldown=0, neutral_project_probe=False, neutral_project_cooldown=0):
     row=registry()[provider]
     if provider == "hugging-face" and neutral_dataset_probe and neutral_dataset_cooldown > time.time():
         return {"provider":provider,"item":row["item"],"status":"COOLDOWN_ACTIVE",
@@ -343,6 +385,14 @@ def provider_check(provider, *, credential_statuses=None, optional_receipts=None
                 "configured_api_access_verified":False,"channel_search_verified":False,
                 "item18_evidence":{"dataset_search":{"status":"COOLDOWN_ACTIVE",
                     "retry_not_before":neutral_dataset_cooldown,"complete_coverage_verified":False,
+                    "channel_search_verified":False}}}
+    if provider == "launchpad" and neutral_project_probe and neutral_project_cooldown > time.time():
+        return {"provider":provider,"item":row["item"],"status":"COOLDOWN_ACTIVE",
+                "scope":"fixed_public_setup_only","setup_disposition":"EXTERNAL_ACCESS_PENDING",
+                "distribution_rights_verified":False,"credential_presence_verified":False,
+                "configured_api_access_verified":False,"channel_search_verified":False,
+                "item18_evidence":{"project_search":{"status":"COOLDOWN_ACTIVE",
+                    "retry_not_before":neutral_project_cooldown,"complete_coverage_verified":False,
                     "channel_search_verified":False}}}
     if provider in REVIEWED_OPTIONAL_ORIGINS and optional_receipts is not None:
         configured = os.environ.get("V2_"+provider.upper()+"_ORIGIN")
@@ -448,6 +498,8 @@ def provider_check(provider, *, credential_statuses=None, optional_receipts=None
                     item18_evidence["identity"]=proof["metadata"]
                     if provider == "hugging-face" and neutral_dataset_probe:
                         item18_evidence["dataset_search"] = reviewed_huggingface_dataset_search()
+                    if provider == "launchpad" and neutral_project_probe:
+                        item18_evidence["project_search"] = reviewed_launchpad_project_search()
                 return proof["status"]
             if provider=="framagit":
                 from v2.source_setup_metadata_search import observe as observe_fixed_project
@@ -805,7 +857,7 @@ def main():
                  if os.environ.get("GITHUB_EVENT_NAME") == "push" and os.environ.get("GITHUB_REF") == "refs/heads/main" else {})
     optional=reviewed_setup_metadata_batch(inventory,cooldowns=cooldowns)
     with ThreadPoolExecutor(max_workers=4) as pool:
-        providers=list(pool.map(lambda p: provider_check(p, credential_statuses=credential_statuses, optional_receipts=optional, neutral_dataset_probe=True, neutral_dataset_cooldown=cooldowns.get("hugging-face",0)),registry()))
+        providers=list(pool.map(lambda p: provider_check(p, credential_statuses=credential_statuses, optional_receipts=optional, neutral_dataset_probe=True, neutral_dataset_cooldown=cooldowns.get("hugging-face",0), neutral_project_probe=True, neutral_project_cooldown=cooldowns.get("launchpad",0)),registry()))
         dispositions=inventory.get("readonly_catalogue_dispositions",{})
         catalogues=catalogue_batch([r for r in inventory["catalogues"] if r["connector"]!="onureroz-catalogue"],
                                   dispositions=dispositions)
@@ -827,6 +879,11 @@ def main():
     dataset = next((p.get("item18_evidence",{}).get("dataset_search") for p in providers if p["provider"]=="hugging-face"),None)
     if dataset is not None:
         optional["hugging-face"] = dict(dataset, origin="https://huggingface.co",
+            configured_search_accepted=False, stream_catalogue_verified=False,
+            publication_allowed=False, channel_discovery=False)
+    project = next((p.get("item18_evidence",{}).get("project_search") for p in providers if p["provider"]=="launchpad"),None)
+    if project is not None:
+        optional["launchpad"] = dict(project, origin="https://api.launchpad.net",
             configured_search_accepted=False, stream_catalogue_verified=False,
             publication_allowed=False, channel_discovery=False)
     report["reviewed_optional_connectivity"] = optional
