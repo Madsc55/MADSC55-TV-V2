@@ -232,16 +232,89 @@ ITEM18_SCOPES = {
 }
 
 
+REVIEWED_OPTIONAL_ORIGINS = {
+    "forgejo": "https://code.forgejo.org",
+    "searxng": "https://search.rhscz.eu",
+}
+
+
+def prior_optional_cooldowns(temp, *, clock=time.time):
+    """Reuse only cooldown timing from the existing trusted MAIN ancestor artifact.
+    An old result is never substituted for fresh successful provider access.
+    """
+    folder = Path(temp) / "package-e-prior"
+    marker = folder / "source-provenance.json"
+    if not marker.is_file():
+        return {}
+    if marker.is_symlink() or marker.stat().st_size > 4096:
+        raise ValueError("Invalid prior source provenance")
+    proof = json.loads(marker.read_bytes())
+    if (set(proof) != {"head", "run", "sha256"}
+            or not re.fullmatch(r"[a-f0-9]{40}", str(proof["head"]))
+            or type(proof["run"]) is not int or proof["run"] <= 0):
+        raise ValueError("Invalid prior source provenance")
+    source = folder / "source-live-receipt.json"
+    if source.is_symlink() or not source.is_file() or source.stat().st_size > 2_000_000:
+        raise ValueError("Invalid prior source receipt")
+    raw = source.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != proof["sha256"]:
+        raise ValueError("Prior source receipt changed")
+    doc = json.loads(raw)
+    if (any(doc.get(k) is not False for k in ("channel_discovery","playlist_modified","publication_authorized"))
+            or doc.get("readonly_setup_only") is not True
+            or doc.get("head", proof["head"]) != proof["head"]):
+        raise ValueError("Unexpected prior source scope")
+    stamp = dt.datetime.fromisoformat(doc["checked_at"])
+    if stamp.tzinfo is None or stamp.timestamp() > clock() + 60:
+        raise ValueError("Invalid prior source time")
+    rows = doc.get("reviewed_optional_connectivity")
+    if not isinstance(rows, dict):
+        return {}  # older, pre-connectivity source receipt
+    result = {}
+    for provider, origin in REVIEWED_OPTIONAL_ORIGINS.items():
+        row = rows.get(provider, {})
+        if not isinstance(row, dict):
+            raise ValueError("Invalid prior optional provider receipt")
+        if "retry_not_before" not in row:
+            continue
+        if (row.get("status") not in {"HTTP_429", "HTTP_403", "HTTP_503", "COOLDOWN_ACTIVE"}
+                or any(row.get(k) is not False for k in ("configured_search_accepted","stream_catalogue_verified","publication_allowed","channel_discovery"))
+                or row.get("origin", origin) != origin
+                or type(row["retry_not_before"]) is not int or row["retry_not_before"] < 0):
+            raise ValueError("Invalid prior provider cooldown")
+        if row["retry_not_before"] > clock():
+            result[provider] = row["retry_not_before"]
+    return result
+
+
 def provider_check(provider, *, credential_statuses=None, optional_receipts=None):
     row=registry()[provider]
-    if provider in {"forgejo","searxng"} and optional_receipts is not None and not os.environ.get("V2_"+provider.upper()+"_ORIGIN"):
-        evidence=optional_receipts[provider]
-        return {"provider":provider,"item":row["item"],"status":evidence["status"],
-                "scope":"fixed_public_setup_only","setup_disposition":"EXTERNAL_ACCESS_PENDING",
-                "primary_failure_reason":evidence.get("status") if evidence["status"] not in {"PUBLIC_VERSION_METADATA_VERIFIED","PUBLIC_NEUTRAL_JSON_API_VERIFIED"} else None,
-                "diagnostic_status":None,"diagnostic_failure_reason":None,
-                "credential_presence_verified":False,"distribution_rights_verified":False,
-                "configured_api_access_verified":False,"channel_search_verified":False}
+    if provider in REVIEWED_OPTIONAL_ORIGINS and optional_receipts is not None:
+        configured = os.environ.get("V2_"+provider.upper()+"_ORIGIN")
+        # A configured alias for the exact same origin must not re-query the
+        # same endpoint immediately after a bounded public observation/429.
+        try:
+            same_origin = bool(configured) and approved_instance(provider, os.environ) == REVIEWED_OPTIONAL_ORIGINS[provider]
+        except ValueError:
+            same_origin = False
+        if not configured or same_origin:
+            evidence=optional_receipts[provider]
+            observed=evidence["status"]
+            status = observed
+            scope = "fixed_public_setup_only"
+            if same_origin:
+                scope = "approved_instance_neutral_query" if provider == "searxng" else "approved_instance_version_only"
+                status = {"PUBLIC_NEUTRAL_JSON_API_VERIFIED":"ACCESS_VERIFIED",
+                          "PUBLIC_VERSION_METADATA_VERIFIED":"APPROVED_INSTANCE_METADATA_ONLY"}.get(observed, observed)
+            result = {"provider":provider,"item":row["item"],"status":status,
+                    "scope":scope,"setup_disposition":setup_disposition(status,None) if same_origin else "EXTERNAL_ACCESS_PENDING",
+                    "primary_failure_reason":observed if observed not in {"PUBLIC_VERSION_METADATA_VERIFIED","PUBLIC_NEUTRAL_JSON_API_VERIFIED"} else None,
+                    "diagnostic_status":None,"diagnostic_failure_reason":None,
+                    "credential_presence_verified":False,"distribution_rights_verified":False,
+                    "configured_api_access_verified":same_origin and status=="ACCESS_VERIFIED","channel_search_verified":False}
+            if "retry_not_before" in evidence:
+                result["retry_not_before"]=evidence["retry_not_before"]
+            return result
     if row["mode"]=="retired":
         result={"provider":provider,"item":row["item"],"status":"RETIRED","scope":"none"}
         if provider=="pagure":
@@ -479,10 +552,7 @@ def reviewed_optional_connectivity(inventory, *, api=api_read, reader=read_fixtu
     they never approve an arbitrary origin, stream, or publication.
     """
     reviewed = {row["provider"]: row for row in inventory["providers"]}
-    fixed = {
-        "forgejo": "https://code.forgejo.org",
-        "searxng": "https://search.rhscz.eu",
-    }
+    fixed = REVIEWED_OPTIONAL_ORIGINS
     output = {"independent-cy-north": {"status": CANCELLED_STATUS,
                 "configured_search_accepted": False, "stream_catalogue_verified": False,
                 "publication_allowed": False, "channel_discovery": False}}
@@ -519,7 +589,7 @@ def reviewed_optional_connectivity(inventory, *, api=api_read, reader=read_fixtu
                 status="HTTP_"+str(exc.code)
             except (ValueError, OSError, TypeError, SafeFetchError, IncompleteRead) as exc:
                 status="UNVERIFIED_"+type(exc).__name__
-        output[provider] = {"status": status, "configured_search_accepted": False,
+        output[provider] = {"status": status, "origin": endpoint, "configured_search_accepted": False,
                             "stream_catalogue_verified": False, "publication_allowed": False,
                             "channel_discovery": False}
         if deadline: output[provider]["retry_not_before"]=deadline
@@ -547,7 +617,9 @@ def main():
             with receipt_path.open("rb") as receipt:
                 credential_statuses = search_credential_statuses(receipt.read(2_000_001), os.environ.get("GITHUB_SHA"))
     from v2.package3_common_engine import reviewed_setup_metadata_batch
-    optional=reviewed_setup_metadata_batch(inventory)
+    cooldowns = (prior_optional_cooldowns(os.environ["RUNNER_TEMP"])
+                 if os.environ.get("GITHUB_EVENT_NAME") == "push" and os.environ.get("GITHUB_REF") == "refs/heads/main" else {})
+    optional=reviewed_setup_metadata_batch(inventory,cooldowns=cooldowns)
     with ThreadPoolExecutor(max_workers=4) as pool:
         providers=list(pool.map(lambda p: provider_check(p, credential_statuses=credential_statuses, optional_receipts=optional),registry()))
         dispositions=inventory.get("readonly_catalogue_dispositions",{})
@@ -555,7 +627,7 @@ def main():
                                  [r for r in inventory["catalogues"] if r["connector"]!="onureroz-catalogue"]))
         catalogues.extend(catalogue_check(r,dispositions=dispositions) for r in inventory["catalogues"] if r["connector"]=="onureroz-catalogue")
         publishers=list(pool.map(publisher_check,PUBLISHERS))
-    report=dict(checked_at=dt.datetime.now(dt.timezone.utc).isoformat(),providers=providers,catalogues=catalogues,publishers=publishers,
+    report=dict(head=os.environ.get("GITHUB_SHA"),checked_at=dt.datetime.now(dt.timezone.utc).isoformat(),providers=providers,catalogues=catalogues,publishers=publishers,
                 channel_discovery=False,playlist_modified=False,publication_authorized=False,
                 rights_and_freshness_verified=False,
                 item29_status="INDEPENDENT_RIGHTS_AND_CONTENT_FRESHNESS_PENDING",

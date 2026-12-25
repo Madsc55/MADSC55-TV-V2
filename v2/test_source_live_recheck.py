@@ -319,3 +319,99 @@ class SourceLiveRecheckTests(unittest.TestCase):
         summary=acceptance_summary([],receipts+[{"status":"CATALOGUE_DOCUMENT_OBSERVED"}],[])
         self.assertEqual(summary["item28"]["active_catalogues"],1)
         self.assertTrue(summary["item28"]["document_access_complete"])
+
+    def test_prior_main_provider_cooldown_and_expiry(self):
+        import hashlib, json, tempfile
+        from pathlib import Path
+        from unittest.mock import Mock
+        from v2.source_live_readonly import prior_optional_cooldowns, reviewed_optional_connectivity
+        head="a"*40
+        row=dict(status="HTTP_429", retry_not_before=1798201431,
+                 configured_search_accepted=False, stream_catalogue_verified=False,
+                 publication_allowed=False, channel_discovery=False,
+                 origin="https://search.rhscz.eu")
+        doc=dict(head=head, checked_at="2026-12-25T12:23:37+00:00",
+                 channel_discovery=False,playlist_modified=False,publication_authorized=False,
+                 readonly_setup_only=True, reviewed_optional_connectivity={"searxng":row})
+        root=Path(__file__).parent
+        inventory=json.loads((root/"config/catalogue_access_inventory.json").read_bytes())
+        with tempfile.TemporaryDirectory() as d:
+            folder=Path(d)/"package-e-prior"; folder.mkdir()
+            marker=folder/"source-provenance.json"; source=folder/"source-live-receipt.json"
+            def write():
+                raw=json.dumps(doc).encode()
+                source.write_bytes(raw)
+                marker.write_text(json.dumps(dict(head=head,run=123,sha256=hashlib.sha256(raw).hexdigest())))
+            write()
+            self.assertEqual(prior_optional_cooldowns(d,clock=lambda:1798201418),{"searxng":1798201431})
+            self.assertEqual(prior_optional_cooldowns(d,clock=lambda:1798201431),{})
+            api=Mock(return_value=b'{"version":"9.0.1"}')
+            cooldowns=prior_optional_cooldowns(d,clock=lambda:1798201418)
+            result=reviewed_optional_connectivity(inventory,api=api,cooldowns=cooldowns,clock=lambda:1798201418)
+            self.assertEqual(result["searxng"]["status"],"COOLDOWN_ACTIVE")
+            self.assertEqual(result["searxng"]["retry_not_before"],1798201431)
+            api.assert_called_once_with("https://code.forgejo.org/api/v1/version",{})
+            with patch.dict("os.environ",{"V2_SEARXNG_ORIGIN":"https://search.rhscz.eu/"},clear=True),patch("v2.source_live_readonly.api_read") as network:
+                result2=provider_check("searxng",optional_receipts=result)
+                self.assertEqual(result2["status"],"COOLDOWN_ACTIVE")
+                self.assertEqual(result2["retry_not_before"],1798201431)
+                self.assertFalse(result2["configured_api_access_verified"])
+                self.assertFalse(result2["channel_search_verified"])
+                network.assert_not_called()
+            source.write_bytes(source.read_bytes()+b" ")
+            with self.assertRaisesRegex(ValueError,"changed"):
+                prior_optional_cooldowns(d,clock=lambda:1798201418)
+            row["origin"]="https://different.example.invalid"
+            write()
+            with self.assertRaisesRegex(ValueError,"cooldown"):
+                prior_optional_cooldowns(d,clock=lambda:1798201418)
+            row["origin"]="https://search.rhscz.eu"; doc["channel_discovery"]=True
+            write()
+            with self.assertRaisesRegex(ValueError,"scope"):
+                prior_optional_cooldowns(d,clock=lambda:1798201418)
+
+    def test_same_configured_origin_never_retries_neutral_429(self):
+        from urllib.error import HTTPError
+        from unittest.mock import Mock
+        from pathlib import Path
+        import json
+        from v2.source_live_readonly import reviewed_optional_connectivity
+        inventory=json.loads((Path(__file__).parent/"config/catalogue_access_inventory.json").read_bytes())
+        api=Mock(side_effect=[b'{"version":"9.0.1"}',HTTPError("https://search.rhscz.eu",429,"rate limited",{"Retry-After":"120"},None)])
+        cooldowns={}
+        result=reviewed_optional_connectivity(inventory,api=api,cooldowns=cooldowns,clock=lambda:1798201400)
+        self.assertEqual(result["searxng"]["status"],"HTTP_429")
+        self.assertEqual(cooldowns["searxng"],1798201520)
+        self.assertEqual(api.call_count,2)
+        with patch.dict("os.environ",{"V2_SEARXNG_ORIGIN":"https://search.rhscz.eu"},clear=True),patch("v2.source_live_readonly.api_read") as repeated:
+            row=provider_check("searxng",optional_receipts=result)
+            self.assertEqual(row["status"],"HTTP_429")
+            self.assertEqual(row["retry_not_before"],1798201520)
+            self.assertFalse(row["configured_api_access_verified"])
+            repeated.assert_not_called()
+
+    def test_prior_checkpoint_marks_only_verified_main_ancestor_source_bytes(self):
+        import hashlib, json, tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from v2.package_e_prior_checkpoint import main
+        prior="a"*40; head="b"*40
+        row=dict(head=prior,channel_discovery=False,playlist_modified=False,publication_authorized=False)
+        source=b'{"readonly_setup_only":true}'
+        baseline="6db9658330e74b321f7186790b833ed3632873af"
+        responses=[
+            {"workflow_runs":[{"id":123,"head_sha":prior,"head_branch":"main","event":"push","conclusion":"success"}]},
+            {"head_sha":baseline,"head_branch":"main","event":"push","conclusion":"success"},
+            {"status":"ahead"},{"artifacts":[]},{"status":"ahead"},
+            {"artifacts":[{"name":"package-a-source-receipts","expired":False}]}
+        ]
+        with tempfile.TemporaryDirectory() as d:
+            def download(args,timeout):
+                folder=Path(args[-1]);folder.mkdir()
+                (folder/"package-e-pagination.json").write_text(json.dumps(row))
+                (folder/"source-live-receipt.json").write_bytes(source)
+            env=dict(GITHUB_EVENT_NAME="push",GITHUB_REF="refs/heads/main",GITHUB_REPOSITORY="Madsc55/MADSC55-TV-V2",GITHUB_SHA=head,RUNNER_TEMP=d)
+            with patch.dict("os.environ",env,clear=True),patch("v2.package_e_prior_checkpoint.gh_json",side_effect=responses),patch("v2.package_e_prior_checkpoint.subprocess.check_call",side_effect=download):
+                main()
+            marker=json.loads((Path(d)/"package-e-prior/source-provenance.json").read_text())
+            self.assertEqual(marker,dict(head=prior,run=123,sha256=hashlib.sha256(source).hexdigest()))

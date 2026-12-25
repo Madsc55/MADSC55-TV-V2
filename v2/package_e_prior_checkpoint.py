@@ -1,5 +1,6 @@
 """Download only a revision-bound successful MAIN receipt; no channel discovery."""
 import json
+import hashlib
 import os
 import subprocess
 from pathlib import Path
@@ -36,7 +37,7 @@ def main():
         if github.get("rows_observed") != 14291 or github.get("pages") != 297 or len(github.get("slices",[])) != 21:
             raise ValueError("Historical receipt totals mismatch")
         print("Reviewed historical terminal baseline restored")
-        return
+        # Also restore the latest independent MAIN receipt for provider cooldowns.
     # Expired artifact cannot silently certify historic totals.
     dest = Path(os.environ["RUNNER_TEMP"], "package-e-prior")
     for run in runs:
@@ -55,6 +56,17 @@ def main():
         doc = json.loads(receipt.read_text())
         if doc.get("head") != sha or any(doc.get(k) is not False for k in ("channel_discovery","playlist_modified","publication_authorized")):
             raise ValueError("Untrusted receipt scope")
+        # The source receipt is a sibling of the revision-verified pagination
+        # receipt in the same successful ancestor run artifact. The marker
+        # binds the exact bytes for the next local setup step.
+        source = dest / "source-live-receipt.json"
+        if source.is_file():
+            if source.stat().st_size > 2_000_000:
+                raise ValueError("Oversized prior source receipt")
+            (dest / "source-provenance.json").write_text(json.dumps({
+                "head": sha, "run": run["id"],
+                "sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
+            }))
         print("Previous MAIN receipt verified; run", run["id"])
         return
     print("No eligible prior MAIN receipt; start fresh")

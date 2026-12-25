@@ -20110,5 +20110,24 @@
     "live_quality_executed": false,
     "operation_locks_changed": false,
     "playlist_modified": false
+  },
+  "owner_source_cooldown_continuity_20261225": {
+    "base_main": "68a6840f185092fcb8ad9fd90df465688809f410",
+    "scope": "Registered source API rate-limit backoff, no channel discovery or media",
+    "observed_main_run": 51784252414,
+    "source_artifact_id": 17847438268,
+    "source_zip_sha256": "166c2f9b9adddb5546291e4a68b225f510d8f1fccb2acddfdea0fb68f6fae681",
+    "source_receipt_sha256": "1f756f38122d70db0a35ed75704c54dde77b34c1a5fe9e3e3225e35d49ffd019",
+    "provider": "searxng",
+    "actual_status": "HTTP_429",
+    "retry_not_before": 1798201431,
+    "prior_main_receipt_replayed_before_and_at_deadline": true,
+    "same_origin_duplicate_network_call_prevented": true,
+    "revision_bound_ancestor_cooldown_preserved": true,
+    "local_focused_tests_passed": 164,
+    "workflow_static_audit_passed": 69,
+    "provider_access_accepted": false,
+    "live_discovery_executed": false,
+    "playlist_modified": false
   }
 }
