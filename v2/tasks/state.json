@@ -20039,5 +20039,51 @@
     "playlist_modified": false,
     "archive_modified": false,
     "channel_discovery": false
+  },
+  "owner_historical_exclusion_durable_input_20261225": {
+    "base_main": "b6e9f5a8aac1f2a8f908d52a047c2154a54c2b34",
+    "scope": "Durable exact existing hash-only historical manifest for daily and existing-channel health, mandatory Offline CI OWNER matrix, Package A OWNER review; no operation unlock",
+    "source_artifacts": [
+      {
+        "id": 14681083208,
+        "run": 44842556117,
+        "zip_sha256": "8e269517a92203131633e024c6329c8a5f9a9095746f2ee375d185e4cc3b0f45",
+        "expires_at": "2027-02-19T00:15:09Z"
+      },
+      {
+        "id": 14681388150,
+        "run": 44842749390,
+        "zip_sha256": "5e732b7066c63e0987fb22be6b28a8e08d72e8b7f1027f38b116bdeceba0cd41",
+        "expires_at": "2027-02-19T00:16:49Z"
+      }
+    ],
+    "manifest_path": "v2/reports/issue497-historical-exclusion-manifest.json",
+    "manifest_sha256": "b001bf48f07437e9ae67ed9f73b12ea9cfcab653523973435cf3b1cee3c31fcc",
+    "size_bytes": 320325,
+    "identical_bytes_from_two_artifacts": true,
+    "unique_historical_exclusion_hashes": 685,
+    "url_content_published": false,
+    "preview_playlist_published": false,
+    "historical_quarantine_count_preserved": 48,
+    "workflow_paths": [
+      "ci.yml (offline-tests item38 only)",
+      "package-a-source-receipts.yml (OWNER review only)",
+      "v2-step7-existing-health.yml",
+      "stream-health-monitor.yml"
+    ],
+    "manifest_verified_before_and_after_copy": true,
+    "tampered_manifest_rejected_before_copy": true,
+    "local_focused_tests_passed": 151,
+    "workflow_static_audit_passed": 69,
+    "item38_real_record_gate_checks": 3,
+    "item38_fixture_transformations": 10,
+    "item38_protected_occurrences": 829,
+    "legacy_unrelated_workflows_unchanged": true,
+    "playlist_modified": false,
+    "discovery_started": false,
+    "physical_changes": 0,
+    "automatic_move_enabled": false,
+    "automatic_merge_enabled": false,
+    "daily_first_run_verified": false
   }
 }
