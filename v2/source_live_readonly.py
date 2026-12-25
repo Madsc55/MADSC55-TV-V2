@@ -274,7 +274,7 @@ def prior_optional_cooldowns(temp, *, clock=time.time):
     if not isinstance(rows, dict):
         return {}  # older, pre-connectivity source receipt
     result = {}
-    for provider, origin in {**REVIEWED_OPTIONAL_ORIGINS, "hugging-face": "https://huggingface.co", "launchpad": "https://api.launchpad.net"}.items():
+    for provider, origin in {**REVIEWED_OPTIONAL_ORIGINS, "hugging-face": "https://huggingface.co", "launchpad": "https://api.launchpad.net", "sourceforge": "https://sourceforge.net"}.items():
         row = rows.get(provider, {})
         if not isinstance(row, dict):
             raise ValueError("Invalid prior optional provider receipt")
@@ -376,7 +376,36 @@ def reviewed_launchpad_project_search(*, read=None):
     return dict(result, complete_coverage_verified=False, channel_search_verified=False)
 
 
-def provider_check(provider, *, credential_statuses=None, optional_receipts=None, neutral_dataset_probe=False, neutral_dataset_cooldown=0, neutral_project_probe=False, neutral_project_cooldown=0):
+def reviewed_sourceforge_project_identity(*, read=None):
+    """Verify one known public project's REST identity, not its files or media."""
+    endpoint = "https://sourceforge.net/rest/p/sevenzip"
+    try:
+        raw = (read or api_read)(endpoint, {}, limit=256 * 1024)
+        if not isinstance(raw, bytes) or not 0 < len(raw) <= 256 * 1024:
+            raise ValueError("Unbounded project metadata")
+        doc = decode_metadata_json(raw)
+        if (not isinstance(doc, dict) or doc.get("shortname") != "sevenzip"
+                or doc.get("_id") != "50c218025fcbc909b58b271b"
+                or doc.get("name") != "7-Zip" or doc.get("private") is not False
+                or doc.get("status") != "active" or doc.get("moved_to_url") != ""
+                or doc.get("url") != "https://sourceforge.net/p/sevenzip/"):
+            raise ValueError("Unverified SourceForge project identity")
+        return {"status": "PUBLIC_PROJECT_REST_IDENTITY_VERIFIED",
+                "expected_project": "sevenzip", "response_sha256": hashlib.sha256(raw).hexdigest(),
+                "complete_coverage_verified": False, "channel_search_verified": False}
+    except HTTPError as exc:
+        from v2.discovery_provider_requests import http_error_details, provider_rate_limited, retry_not_before, service_retry_not_before
+        details = http_error_details(exc)
+        result = {"status": "HTTP_" + str(exc.code)}
+        deadline = retry_not_before(details, now=int(time.time())) if provider_rate_limited(details) else service_retry_not_before(details, now=time.time())
+        if deadline:
+            result["retry_not_before"] = deadline
+    except (ValueError, OSError, TypeError, SafeFetchError, IncompleteRead):
+        result = {"status": "UNVERIFIED_RESPONSE"}
+    return dict(result, complete_coverage_verified=False, channel_search_verified=False)
+
+
+def provider_check(provider, *, credential_statuses=None, optional_receipts=None, neutral_dataset_probe=False, neutral_dataset_cooldown=0, neutral_project_probe=False, neutral_project_cooldown=0, neutral_sourceforge_probe=False, neutral_sourceforge_cooldown=0):
     row=registry()[provider]
     if provider == "hugging-face" and neutral_dataset_probe and neutral_dataset_cooldown > time.time():
         return {"provider":provider,"item":row["item"],"status":"COOLDOWN_ACTIVE",
@@ -394,6 +423,22 @@ def provider_check(provider, *, credential_statuses=None, optional_receipts=None
                 "item18_evidence":{"project_search":{"status":"COOLDOWN_ACTIVE",
                     "retry_not_before":neutral_project_cooldown,"complete_coverage_verified":False,
                     "channel_search_verified":False}}}
+    if provider == "sourceforge" and neutral_sourceforge_probe:
+        if neutral_sourceforge_cooldown > time.time():
+            evidence = {"status":"COOLDOWN_ACTIVE","retry_not_before":neutral_sourceforge_cooldown,
+                        "complete_coverage_verified":False,"channel_search_verified":False}
+        else:
+            evidence = reviewed_sourceforge_project_identity()
+        verified = evidence["status"] == "PUBLIC_PROJECT_REST_IDENTITY_VERIFIED"
+        return {"provider":provider,"item":row["item"],
+                "status":"METADATA_IDENTITY_OK" if verified else evidence["status"],
+                "scope":"fixed_public_project_rest_identity",
+                "setup_disposition":"PUBLIC_DIAGNOSTIC_OBSERVED_FULL_ACCESS_PENDING" if verified else "EXTERNAL_ACCESS_PENDING",
+                "primary_failure_reason":None if verified else evidence["status"],
+                "diagnostic_status":None,"diagnostic_failure_reason":None,
+                "distribution_rights_verified":False,"credential_presence_verified":False,
+                "configured_api_access_verified":False,"channel_search_verified":False,
+                "sourceforge_project_api":evidence}
     if provider in REVIEWED_OPTIONAL_ORIGINS and optional_receipts is not None:
         configured = os.environ.get("V2_"+provider.upper()+"_ORIGIN")
         # A configured alias for the exact same origin must not re-query the
@@ -857,7 +902,7 @@ def main():
                  if os.environ.get("GITHUB_EVENT_NAME") == "push" and os.environ.get("GITHUB_REF") == "refs/heads/main" else {})
     optional=reviewed_setup_metadata_batch(inventory,cooldowns=cooldowns)
     with ThreadPoolExecutor(max_workers=4) as pool:
-        providers=list(pool.map(lambda p: provider_check(p, credential_statuses=credential_statuses, optional_receipts=optional, neutral_dataset_probe=True, neutral_dataset_cooldown=cooldowns.get("hugging-face",0), neutral_project_probe=True, neutral_project_cooldown=cooldowns.get("launchpad",0)),registry()))
+        providers=list(pool.map(lambda p: provider_check(p, credential_statuses=credential_statuses, optional_receipts=optional, neutral_dataset_probe=True, neutral_dataset_cooldown=cooldowns.get("hugging-face",0), neutral_project_probe=True, neutral_project_cooldown=cooldowns.get("launchpad",0), neutral_sourceforge_probe=True, neutral_sourceforge_cooldown=cooldowns.get("sourceforge",0)),registry()))
         dispositions=inventory.get("readonly_catalogue_dispositions",{})
         catalogues=catalogue_batch([r for r in inventory["catalogues"] if r["connector"]!="onureroz-catalogue"],
                                   dispositions=dispositions)
@@ -884,6 +929,11 @@ def main():
     project = next((p.get("item18_evidence",{}).get("project_search") for p in providers if p["provider"]=="launchpad"),None)
     if project is not None:
         optional["launchpad"] = dict(project, origin="https://api.launchpad.net",
+            configured_search_accepted=False, stream_catalogue_verified=False,
+            publication_allowed=False, channel_discovery=False)
+    sf_project = next((p.get("sourceforge_project_api") for p in providers if p["provider"]=="sourceforge"),None)
+    if sf_project is not None:
+        optional["sourceforge"] = dict(sf_project, origin="https://sourceforge.net",
             configured_search_accepted=False, stream_catalogue_verified=False,
             publication_allowed=False, channel_discovery=False)
     report["reviewed_optional_connectivity"] = optional
