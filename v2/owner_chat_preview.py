@@ -336,6 +336,15 @@ def handle(event, *, propose=False):
             request = ordered_request(request)
         else:
             request = single_request(request)
+            if request.get("action")=="move":
+                from v2.setup_scope_guard import _unique
+                from v2.owner_exact_quarantine_release import release_for
+                ledger=ROOT/"v2/tasks/state.json"
+                if ledger.is_file():
+                    state=json.loads(ledger.read_bytes(),object_pairs_hook=_unique)
+                    exact=dict(request,owner_override=True)
+                    if release_for(state,exact) is not None:
+                        request=exact
         comment_id = comment.get("id")
         if type(comment_id) is not int or comment_id < 1:
             raise ValueError("Invalid GitHub comment ID")
