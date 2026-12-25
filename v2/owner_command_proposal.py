@@ -174,18 +174,34 @@ def make_proposal(root, request, *, submit=False, proposal_branch=None):
         work = Path(tmp) / "checkout"
         run(["git", "worktree", "add", "--detach", str(work), base], root)
         try:
+            scoped=None
             if submit or proposal_branch:
                 from v2.package4_owner_metadata import require_owner_publication_release
                 from v2.package3_common_engine import unique_checkpoint_keys
+                from v2.owner_exact_quarantine_release import release_for
                 state=json.loads((work/"v2/tasks/state.json").read_bytes(),object_pairs_hook=unique_checkpoint_keys)
-                require_owner_publication_release(state)
+                # The exact release is available only to the authenticated chat
+                # proposal branch. No general physical or media release.
+                scoped=release_for(state,request) if proposal_branch else None
+                if scoped is None:
+                    require_owner_publication_release(state)
             old = (work / PLAYLIST_PATH).read_bytes()
             bound, report, result_sha = preflight(old, request)
             request_path = Path(tmp) / "request.json"
             request_path.write_text(json.dumps(bound, ensure_ascii=False), encoding="utf-8")
             # Trusted reviewed main code, no shell expansion of request fields.
-            run([sys.executable, "-B", "v2/channel_command_engine.py", "--request",
-                 str(request_path), "--apply"], work)
+            if scoped is not None:
+                from v2.owner_exact_quarantine_release import changed_payloads
+                payloads=changed_payloads(work,old,bound,scoped)
+                if {p:checksum(b) for p,b in payloads.items()}!=scoped["changed_file_sha256"]:
+                    raise ValueError("ONE-SHOT OWNER payload differs from reviewed release")
+                # All bytes are verified before any disposable worktree write;
+                # no publication until the existing isolated branch path.
+                for path, data in payloads.items():
+                    (work/path).write_bytes(data)
+            else:
+                run([sys.executable, "-B", "v2/channel_command_engine.py", "--request",
+                     str(request_path), "--apply"], work)
             if checksum((work / PLAYLIST_PATH).read_bytes()) != result_sha:
                 raise ValueError("Prepared and applied playlist disagree")
             # Enforce the production layout even when Python assertions are disabled.
@@ -388,7 +404,21 @@ def finish_proposal(root, pr, head, base):
     from v2.package3_common_engine import unique_checkpoint_keys
     state = json.loads(run(["git", "show", base + ":v2/tasks/state.json"], root),
                        object_pairs_hook=unique_checkpoint_keys)
-    require_owner_publication_release(state)
+    from v2.owner_exact_quarantine_release import KEY, release_for
+    scoped=None
+    if KEY in state and info["headRefName"].startswith("owner/ibo-chat-"):
+        receipt=json.loads(run(["git","show",head+":v2/ibo_authorized_change.json"],root),object_pairs_hook=unique_checkpoint_keys)
+        scoped=release_for(state,receipt.get("command"))
+    if scoped is None:
+        require_owner_publication_release(state)
+    else:
+        if set(changed)!=set(scoped["changed_file_sha256"]):
+            raise ValueError("One-shot OWNER scope differs")
+        for path,digest in scoped["changed_file_sha256"].items():
+            data=subprocess.run(["git","show",head+":"+path],cwd=root,check=True,stdout=subprocess.PIPE,
+                                stderr=subprocess.PIPE,timeout=120).stdout
+            if checksum(data)!=digest:
+                raise ValueError("One-shot OWNER payload differs")
     run(["gh", "pr", "merge", pr, "--repo", REPO, "--merge",
          "--match-head-commit", head], root)
     state = json.loads(run(["gh", "pr", "view", pr, "--repo", REPO,

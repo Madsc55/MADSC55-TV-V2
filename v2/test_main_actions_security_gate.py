@@ -10,6 +10,43 @@ def fixture(events="  workflow_dispatch:\n", perms="  contents: read\n",
     return "name: test\non:\n"+events+"permissions:\n"+perms+"jobs:\n  verify:\n"+job
 
 class MainActionsGateTests(unittest.TestCase):
+    def test_exact_chat_quarantine_release_is_owner_only_and_hash_scoped(self):
+        import json
+        import hashlib
+        from v2.owner_exact_quarantine_release import KEY, PLAY, AUTH, PARTS, is_owner_chat_pr, verify_release_files, release_for
+        command={"action":"move","source":"FAVORİLER","target":"ÇALIŞMAYANLAR","range":{"start":2,"end":3},
+                 "expected_git_blob_sha":"a"*40,"expected_sha256":"b"*64,
+                 "request":"OWNER_DIRECT_COMMAND: exact two favorites to quarantine","owner_override":True}
+        row={"status":"AUTHORIZED_ONCE","command":command,"names":["24 TV 1 1080P FHD","24 TV 3 720P HD"],
+             "source_counts":[128,126],"target_counts":[139,141],"total_records":18058,
+             "user_reported_not_working":True,"independent_three_day_failure_claimed":False,"result_sha256":hashlib.sha256(PLAY.encode()).hexdigest()}
+        repo={"full_name":"Madsc55/MADSC55-TV-V2"}
+        event={"repository":repo,"pull_request":{"user":{"login":"Madsc55"},"author_association":"OWNER",
+               "base":{"ref":"main","repo":repo},"head":{"ref":"owner/ibo-chat-123","repo":repo}}}
+        env={"GITHUB_EVENT_NAME":"pull_request","GITHUB_ACTOR":"Madsc55","GITHUB_TRIGGERING_ACTOR":"Madsc55"}
+        self.assertTrue(is_owner_chat_pr(event,env))
+        self.assertFalse(is_owner_chat_pr(event,dict(env,GITHUB_ACTOR="other")))
+        self.assertFalse(is_owner_chat_pr(event,dict(env,GITHUB_TRIGGERING_ACTOR="other")))
+        self.assertFalse(is_owner_chat_pr({"repository":repo,"pull_request":dict(event["pull_request"],author_association="CONTRIBUTOR")},env))
+        self.assertIsNone(release_for({KEY:row},dict(command,target="YABANCI ARŞİVİ")))
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            files={PLAY,AUTH,PARTS+"/manifest.json",PARTS+"/0000.m3u",PARTS+"/0014.m3u"}
+            receipt=dict(command=command,owner_override=True,operation="move",channels=row["names"],
+                         base_sha256=command["expected_sha256"],result_sha256=row["result_sha256"])
+            row["changed_file_sha256"]={}
+            for name in files:
+                path=root/name
+                path.parent.mkdir(parents=True,exist_ok=True)
+                value=json.dumps(receipt).encode() if name==AUTH else name.encode()
+                path.write_bytes(value)
+                row["changed_file_sha256"][name]=hashlib.sha256(value).hexdigest()
+            self.assertTrue(verify_release_files(root,list(files),{KEY:row}))
+            self.assertFalse(verify_release_files(root,[*files,"v2/tasks/state.json"],{KEY:row}))
+            self.assertFalse(verify_release_files(root,list(files),{}))
+            (root/(PARTS+"/0000.m3u")).write_bytes(b"tampered")
+            self.assertFalse(verify_release_files(root,list(files),{KEY:row}))
+
     def test_gitlab_manual_fixture_inputs_remain_owner_only(self):
         source = (Path(__file__).resolve().parents[1] / ".github/workflows/gitlab-manual-source-acceptance.yml").read_text()
         filename = "gitlab-manual-source-acceptance.yml"

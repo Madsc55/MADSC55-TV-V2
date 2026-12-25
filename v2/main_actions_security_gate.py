@@ -1257,7 +1257,14 @@ def audit(root=ROOT):
             base=json.loads(subprocess.check_output(["git","show","origin/main:v2/tasks/state.json"],cwd=root),object_pairs_hook=_unique)
             changed=subprocess.check_output(["git","diff","--name-only","-z","origin/main","--"],cwd=root).decode().split("\0")
             if setup_protected_diff(base,changed):
-                errors["OWNER_SETUP_HOLD"]=["PROTECTED_DATA_CHANGE_FORBIDDEN_DURING_SETUP"]
+                from v2.owner_exact_quarantine_release import is_owner_chat_pr, verify_release_files
+                # Only exact trusted-base OWNER release bytes on an authenticated
+                # chat proposal may pass this hold. Every other gate below runs.
+                event_path=os.environ.get("GITHUB_EVENT_PATH")
+                event=json.loads(Path(event_path).read_text(),object_pairs_hook=_unique) if event_path else {}
+                if not (is_owner_chat_pr(event,os.environ) and
+                        verify_release_files(root,[p for p in changed if p],base)):
+                    errors["OWNER_SETUP_HOLD"]=["PROTECTED_DATA_CHANGE_FORBIDDEN_DURING_SETUP"]
         except (OSError,ValueError,TypeError,AttributeError,subprocess.CalledProcessError):
             errors["OWNER_SETUP_HOLD"]=["TRUSTED_BASE_HOLD_UNVERIFIED"]
     if found!=expected:

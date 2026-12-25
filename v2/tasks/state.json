@@ -21948,5 +21948,55 @@
     "required_next_input": "exact OWNER intended occurrence and intended change; authenticated existing evidence for guarded actions; no arbitrary delete or URL replacement",
     "playlist_modified": false,
     "channel_discovery": false
+  },
+  "owner_exact_quarantine_release_20261226": {
+    "status": "AUTHORIZED_ONCE",
+    "command": {
+      "action": "move",
+      "source": "FAVORİLER",
+      "target": "ÇALIŞMAYANLAR",
+      "range": {
+        "start": 2,
+        "end": 3
+      },
+      "expected_git_blob_sha": "b56449abf49b8da2f7521f2138a63ea1e7425e27",
+      "expected_sha256": "016c779c8ccb47831d3765f0abfae6b2bc4589c7533af626b95259b277aad54b",
+      "request": "OWNER_DIRECT_COMMAND: FAVORİLER 24 TV 1 1080P FHD ve 24 TV 3 720P HD kayıtlarını ÇALIŞMAYANLAR sonuna taşı (kişisel cihaz arıza bildirimi).",
+      "owner_override": true
+    },
+    "names": [
+      "24 TV 1 1080P FHD",
+      "24 TV 3 720P HD"
+    ],
+    "source_counts": [
+      128,
+      126
+    ],
+    "target_counts": [
+      139,
+      141
+    ],
+    "total_records": 18058,
+    "user_reported_not_working": true,
+    "independent_three_day_failure_claimed": false,
+    "record_sha256": [
+      "8cd52ef9902b380b73200012cab720b689ba07a353c052c788688d0bcb59559f",
+      "98d3518a84bc6f2cf38c8f616b11d8444bb2a3dccabd895ab1b11f03ff449201"
+    ],
+    "result_sha256": "48a7c7bc68963d2223032ec895a9cc75690e5bc3d8d899c7b2bd781883b58bae",
+    "changed_file_sha256": {
+      "v2/playlists/parts/0000.m3u": "b02aa5ca70d206e0bdb46f812bbc8f9bbb0286c74dd9cb2d73e509bedba4674c",
+      "v2/playlists/parts/0014.m3u": "7ad996eb8e1b9399570c6cfe18c4076f3e2a92574b4b37faaead513d6cf253c0",
+      "MADSC55_TV_IBO_CALISANLAR_TEST.m3u8": "48a7c7bc68963d2223032ec895a9cc75690e5bc3d8d899c7b2bd781883b58bae",
+      "v2/playlists/parts/manifest.json": "1f1482a5f9acdacf5dd3308f2dcc374822e41c451c11506cc74dc545911752fe",
+      "v2/ibo_authorized_change.json": "193d5b2ebd4bd51cadcbbfca5791913c38ef71c37a1a85763a0959b2c5bd7415"
+    },
+    "owner_authorized": true,
+    "operation_scope": "ONLY_EXACT_FAVORITES_TWO_TO_QUARANTINE",
+    "local_production_copy_verified": true,
+    "local_tests_passed": 17,
+    "live_scan_performed": false,
+    "publication_pending": true,
+    "other_holds_unchanged": true
   }
 }
