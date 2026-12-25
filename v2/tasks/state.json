@@ -20861,5 +20861,25 @@
     "production_acceptance": false,
     "channel_discovery_executed": false,
     "playlist_modified": false
+  },
+  "owner_gitlab_snippets_public_listing_20261225": {
+    "base_main": "4c0ff5e14c43c2f2c706a5b2e385944bdaf9ec8f",
+    "registered_task": "GitLab Snippets yetkili API liste erişimi",
+    "previous_main_source_job": 160261292533,
+    "previous_gitlab_credential_status": "ACCESS_VERIFIED",
+    "previous_snippets_status": "SETUP_FIXTURE_OK",
+    "previous_gitee_status": "HTTP_403",
+    "public_listing_endpoint": "https://gitlab.com/api/v4/snippets/public?per_page=1",
+    "documentation": "https://docs.gitlab.com/api/snippets/",
+    "credential": "existing GITLAB_READ_API_TOKEN only, PRIVATE-TOKEN header",
+    "status": "IMPLEMENTED_AWAITING_MAIN_RECEIPT",
+    "raw_fixture_owner_gate_preserved": true,
+    "raw_snippet_read": false,
+    "full_snippets_api_acceptance": false,
+    "targeted_tests_passed": 68,
+    "workflow_yaml_checked": 69,
+    "channel_discovery_executed": false,
+    "playlist_modified": false,
+    "production_acceptance": false
   }
 }

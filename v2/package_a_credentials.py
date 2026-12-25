@@ -38,6 +38,7 @@ def credential_receipt(provider, env, read=api_read):
         "github": ("GITHUB_READ_API_TOKEN", "https://api.github.com/user", "Authorization", "Bearer "),
         "gist": ("GIST_READ_API_TOKEN" if env.get("GIST_READ_API_TOKEN") else "GITHUB_READ_API_TOKEN", "https://api.github.com/gists?per_page=1", "Authorization", "Bearer "),
         "gitlab": ("GITLAB_READ_API_TOKEN", "https://gitlab.com/api/v4/user", "PRIVATE-TOKEN", ""),
+        "gitlab-snippets": ("GITLAB_READ_API_TOKEN", "https://gitlab.com/api/v4/snippets/public?per_page=1", "PRIVATE-TOKEN", ""),
         "codeberg": ("CODEBERG_READ_API_TOKEN", "https://codeberg.org/api/v1/user", "Authorization", "token "),
         "youtube": ("YOUTUBE_DATA_API_KEY", "https://www.googleapis.com/youtube/v3/i18nRegions?part=snippet&hl=en_US", "X-Goog-Api-Key", ""),
         "brave-search": ("BRAVE_SEARCH_API_KEY", None, None, ""),
@@ -72,6 +73,14 @@ def credential_receipt(provider, env, read=api_read):
         elif provider == "gist":
             if not isinstance(doc, list):
                 raise ValueError("Invalid response")
+        elif provider == "gitlab-snippets":
+            # The existing manual raw-fixture acceptance remains OWNER-gated.
+            # Observe only one public metadata row, not its content or links.
+            if (not isinstance(doc, list) or len(doc) != 1 or not isinstance(doc[0], dict)
+                    or type(doc[0].get("id")) is not int or doc[0]["id"] <= 0
+                    or doc[0].get("visibility") != "public"):
+                raise ValueError("Invalid public snippet listing")
+            return dict(result, status="PUBLIC_SNIPPET_LISTING_VERIFIED")
         elif provider == "youtube":
             if not isinstance(doc, dict) or doc.get("kind") != "youtube#i18nRegionListResponse" or not doc.get("items"):
                 raise ValueError("Invalid response")
@@ -87,7 +96,7 @@ def credential_receipt(provider, env, read=api_read):
 def main():
     if os.environ.get("GITHUB_EVENT_NAME") != "push" or os.environ.get("GITHUB_REF") != "refs/heads/main":
         raise SystemExit("Trusted main push required")
-    providers = ("github", "gist", "gitlab", "codeberg", "brave-search", "youtube")
+    providers = ("github", "gist", "gitlab", "gitlab-snippets", "codeberg", "brave-search", "youtube")
     report = {"credentials": [credential_receipt(p, os.environ) for p in providers],
               "head": os.environ.get("GITHUB_SHA"), "channel_discovery": False,
               "playlist_modified": False, "publication_authorized": False}
