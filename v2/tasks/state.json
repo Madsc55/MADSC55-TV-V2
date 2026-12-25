@@ -20266,5 +20266,484 @@
     "provider_full_acceptance": false,
     "live_discovery_executed": false,
     "playlist_modified": false
+  },
+  "owner_source_catalogue_document_acceptance_20261225": {
+    "base_main": "3ee2e3d9704ae53c4673e80aeb88adbe121de609",
+    "observed_run": 51825005010,
+    "main_readonly_job": 160220435336,
+    "required_main_runs": {
+      "offline_ci": 51825005025,
+      "production_security_gate": 51825004975,
+      "package_a": 51825005010
+    },
+    "source_artifact_id": 17863119940,
+    "artifact_zip_sha256": "8b2b0501390859bdf5e30ec34c23554bd180105bba0b657478ae78c76fbbce6a",
+    "artifact_member_sha256": {
+      "package-e-pagination.json": "e6e2edc1e4a986eb96c76778f742fc1dccdb52d345cfbdfbb05e687e15c6d894",
+      "source-live-receipt.json": "7f84fb516aeadaf604499340714d5f2738828be710413861a5cd85ae0015d518",
+      "package-a-acceptance.json": "3fd4e0df77802353e30afa3c5579bd14724de2601d4e81314b457d7c041eec87"
+    },
+    "neutral_provider_statuses": {
+      "github": "SETUP_FIXTURE_OK",
+      "gist": "SETUP_FIXTURE_OK",
+      "gitlab": "SETUP_FIXTURE_OK",
+      "gitlab-snippets": "SETUP_FIXTURE_OK",
+      "codeberg": "SETUP_FIXTURE_OK",
+      "gitea": "METADATA_IDENTITY_OK",
+      "forgejo": "PUBLIC_VERSION_METADATA_VERIFIED",
+      "codefloe": "SETUP_FIXTURE_OK",
+      "notabug": "SETUP_FIXTURE_OK",
+      "disroot": "HTTP_403",
+      "bitbucket": "METADATA_IDENTITY_OK",
+      "sourceforge": "SETUP_FIXTURE_OK",
+      "sourcehut": "SETUP_FIXTURE_OK",
+      "hugging-face": "METADATA_IDENTITY_OK",
+      "gitflic": "SETUP_FIXTURE_OK",
+      "gitverse": "SETUP_FIXTURE_OK",
+      "framagit": "METADATA_IDENTITY_OK",
+      "gitgud": "SETUP_FIXTURE_OK",
+      "launchpad": "METADATA_IDENTITY_OK",
+      "pagure": "RETIRED",
+      "gitee": "SETUP_FIXTURE_OK",
+      "internet-archive": "SETUP_FIXTURE_OK",
+      "github-pages": "SETUP_FIXTURE_OK",
+      "gitlab-pages": "SETUP_FIXTURE_OK",
+      "codeberg-pages": "SETUP_FIXTURE_OK",
+      "cloudflare-pages": "SETUP_FIXTURE_OK",
+      "pastebin": "SETUP_FIXTURE_OK",
+      "rentry": "SETUP_FIXTURE_OK",
+      "dpaste": "SETUP_FIXTURE_OK",
+      "github-raw": "SETUP_FIXTURE_OK",
+      "githubusercontent": "SETUP_FIXTURE_OK",
+      "jsdelivr": "SETUP_FIXTURE_OK",
+      "statically": "SETUP_FIXTURE_OK",
+      "brave-search": "OPTIONAL_API_KEY_MISSING",
+      "searxng": "HTTP_429",
+      "google-custom-search": "RETIRED",
+      "youtube": "OFFICIAL_LINK_RESULTS_SEPARATE_API_PENDING",
+      "official-broadcasters": "PUBLISHER_RESULTS_SEPARATE",
+      "other-authorized-tv-directories": "CATALOGUE_RESULTS_SEPARATE",
+      "iptv-org": "METADATA_IDENTITY_OK",
+      "free-tv": "METADATA_IDENTITY_OK",
+      "legal-iptv": "METADATA_IDENTITY_OK",
+      "sphinxroot-iptv": "HTTP_403",
+      "onureroz-catalogue": "CATALOGUE_RESULTS_SEPARATE"
+    },
+    "catalogue_statuses": {
+      "iptv-org": {
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "http_attempts": [
+          "HTTP_200"
+        ],
+        "document_sha256": "59462029395378a527a95670313c748ebcbb2d2fe7ebbb34d66326bf54b110b2"
+      },
+      "iptv-org-tr": {
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "http_attempts": [
+          "HTTP_200"
+        ],
+        "document_sha256": "913dcc3d761fdc13c54c3d607be0067813e9e3f3532f3b9365f40f1ce74deb6f"
+      },
+      "iptv-org-se": {
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "http_attempts": [
+          "HTTP_200"
+        ],
+        "document_sha256": "fadf494a7a70b6419617202ac098a12e12528c62a2ed59ae1b18071eb1d3644f"
+      },
+      "free-tv-independent": {
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "http_attempts": [
+          "HTTP_200"
+        ],
+        "document_sha256": "68f8ee8abfff5217d8755a5bc376948471c4c201d7ce5c249ec6b71459bd0f30"
+      },
+      "turkiye-community-independent": {
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "http_attempts": [
+          "HTTP_200"
+        ],
+        "document_sha256": "c9ae129fe8873cbbe763d50dc739702d536993b4a1c3ff4c33f9792553fdc7bd"
+      },
+      "hayatiptv-tr": {
+        "status": "KALICI_404_PASIF",
+        "http_attempts": [],
+        "document_sha256": null
+      },
+      "akan1970-newlisttr": {
+        "status": "KALICI_404_PASIF",
+        "http_attempts": [],
+        "document_sha256": null
+      },
+      "dearbulut-tr": {
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "http_attempts": [
+          "HTTP_200"
+        ],
+        "document_sha256": "fe27692adfdc6b9d71a685eaf90f9b38bece97cacf3ce2bf377f4775e06753fc"
+      },
+      "dearbulut-online": {
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "http_attempts": [
+          "HTTP_200"
+        ],
+        "document_sha256": "2f0c46b8ca416df32723ed0baa69e2bef7b2fb55c16017e1e2380f124d0a7720"
+      },
+      "omerdenizhan-iptv-org-tr": {
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "http_attempts": [
+          "HTTP_200"
+        ],
+        "document_sha256": "63011990a555062b847daa83b6e7d7843f8d55f88b6b7a013dda4a6d7326d6d3"
+      },
+      "hayatiptv-tr-master": {
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "http_attempts": [
+          "HTTP_200"
+        ],
+        "document_sha256": "c4c36830ff93607e14ceecfedb95d0b65d03e883a9d253664b0333f500a19731"
+      },
+      "sayatsirinoglu-tr": {
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "http_attempts": [
+          "HTTP_200"
+        ],
+        "document_sha256": "b9705995ef9e740ebc871fff019b4a66bc1a53c8a24ed45f1ea9274330c1be36"
+      },
+      "iptv-turk-tr": {
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "http_attempts": [
+          "HTTP_200"
+        ],
+        "document_sha256": "535e0919093ba3a0ec37011effd828b4badf14f440b10b3b7d57e15443fec187"
+      },
+      "discevisita-tr": {
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "http_attempts": [
+          "HTTP_200"
+        ],
+        "document_sha256": "646cf73667683279cbd92e1c4a7920ad5167cfe26a6306a02ba61b8961c2181d"
+      },
+      "qazim-turk": {
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "http_attempts": [
+          "HTTP_200"
+        ],
+        "document_sha256": "de09660c1c0176264bc05974e2bf4bd33085129ec83e1bd4772a960b7ec86909"
+      },
+      "iptv-org-tr-streams": {
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "http_attempts": [
+          "HTTP_200"
+        ],
+        "document_sha256": "ee4b6c66e3248d0bda0a0d53650af3d0aeb853b85e0cdfc6d2cc784672763b78"
+      },
+      "iptv-org-az": {
+        "status": "OWNER_CANCELLED_SCOPE",
+        "http_attempts": [],
+        "document_sha256": null
+      },
+      "iptv-org-aze-language": {
+        "status": "OWNER_CANCELLED_SCOPE",
+        "http_attempts": [],
+        "document_sha256": null
+      },
+      "iptv-org-az-streams": {
+        "status": "OWNER_CANCELLED_SCOPE",
+        "http_attempts": [],
+        "document_sha256": null
+      },
+      "iptv-org-tur-language": {
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "http_attempts": [
+          "HTTP_200"
+        ],
+        "document_sha256": "a2e64cb91ce429a4d24eaba98ec71069211a160cd334a7d21bcba59fe44a42ed"
+      },
+      "iptv-org-region-asia": {
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "http_attempts": [
+          "HTTP_200"
+        ],
+        "document_sha256": "4166342e86515b43e380a21608f14a049e6a40ede0664108aecded74b4ad5a97"
+      },
+      "iptv-org-region-europe": {
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "http_attempts": [
+          "HTTP_200"
+        ],
+        "document_sha256": "880777a143ca21fa9055659cbbfc38b33ac461a5337ebf1d853e01650e911cf1"
+      },
+      "turktv-itasli-archive": {
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "http_attempts": [
+          "HTTP_200"
+        ],
+        "document_sha256": "20a029fbabe052e6c34b7984fce62bb8ea00fd283294ffea5ae6a2ea67c027cf"
+      },
+      "iptv-org-gitlab-tur": {
+        "status": "PASSIVE_ALIAS",
+        "http_attempts": [],
+        "document_sha256": null
+      },
+      "iptv-org-gitlab-tr": {
+        "status": "PASSIVE_ALIAS",
+        "http_attempts": [],
+        "document_sha256": null
+      },
+      "dearbulut-all-candidates": {
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "http_attempts": [
+          "HTTP_200"
+        ],
+        "document_sha256": "8a696104f2ddb2278f0e191c20c7c575449a48f6d23aefb3a6b5f1d51971acb8"
+      },
+      "dearbulut-best-ranked": {
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "http_attempts": [
+          "HTTP_200"
+        ],
+        "document_sha256": "cd0b4c657f230e77324ca35534749070112667e26f3da4ae81348c242ff2bd9c"
+      },
+      "iptv-org-region-americas": {
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "http_attempts": [
+          "HTTP_200"
+        ],
+        "document_sha256": "cef0a30ebfd3747b1be6bd95aca7bf74ece81c17ab7465778cc08eb1563c445c"
+      },
+      "iptv-org-region-africa": {
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "http_attempts": [
+          "HTTP_200"
+        ],
+        "document_sha256": "15483eba8add3623cf14120f7725a08f3e7554e47653f4d513921f757588c6f0"
+      },
+      "iptv-org-region-oceania": {
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "http_attempts": [
+          "HTTP_200"
+        ],
+        "document_sha256": "436fa42096091964c9024455a79629630a8e989838b57c7da73758a5354b01c5"
+      },
+      "iptv-org-tm": {
+        "status": "OWNER_CANCELLED_SCOPE",
+        "http_attempts": [],
+        "document_sha256": null
+      },
+      "iptv-org-kz": {
+        "status": "OWNER_CANCELLED_SCOPE",
+        "http_attempts": [],
+        "document_sha256": null
+      },
+      "iptv-org-uz": {
+        "status": "OWNER_CANCELLED_SCOPE",
+        "http_attempts": [],
+        "document_sha256": null
+      },
+      "iptv-org-kg": {
+        "status": "OWNER_CANCELLED_SCOPE",
+        "http_attempts": [],
+        "document_sha256": null
+      },
+      "iptv-org-cy-turkish-filtered": {
+        "status": "OWNER_CANCELLED_SCOPE",
+        "http_attempts": [],
+        "document_sha256": null
+      },
+      "onureroz-turk-index": {
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "http_attempts": [
+          "HTTP_200"
+        ],
+        "document_sha256": "e0aa96e0e31652c5717fcd485644ba622671ad71dd3d9546d38776b610d8ae13"
+      },
+      "onureroz-turk-all": {
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "http_attempts": [
+          "HTTP_200"
+        ],
+        "document_sha256": "adbd8b6a0e441a233b6b3bd057d3c0e87b582baceb604d7be6e274b0579e5883"
+      },
+      "onureroz-turk-karma": {
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "http_attempts": [
+          "HTTP_200"
+        ],
+        "document_sha256": "9c10a951c8edc1e2fba123b30a4f5183aaf4724bd38c2646ed5a7305900d3007"
+      },
+      "onureroz-world-index": {
+        "status": "CATALOGUE_DOCUMENT_OBSERVED",
+        "http_attempts": [
+          "HTTP_200"
+        ],
+        "document_sha256": "d7ca203d69fc532b116d6d4f64493cfcb5e2b0500033427c5730afacfea7e085"
+      }
+    },
+    "readonly_acceptance": {
+      "item28": {
+        "configured_routing_inventory_complete": true,
+        "provider_receipts_complete": true,
+        "catalogue_access_complete": true,
+        "kktc_document_observed": false,
+        "kktc_discovery_status": "OWNER_CANCELLED_SCOPE",
+        "owner_cancelled_catalogue_ids": [
+          "iptv-org-az",
+          "iptv-org-az-streams",
+          "iptv-org-aze-language",
+          "iptv-org-cy-turkish-filtered",
+          "iptv-org-kg",
+          "iptv-org-kz",
+          "iptv-org-tm",
+          "iptv-org-uz"
+        ],
+        "accepted": false
+      },
+      "item29": {
+        "accepted": false,
+        "reason": "INDEPENDENT_RIGHTS_AND_CONTENT_FRESHNESS_PENDING"
+      },
+      "item30": {
+        "registered_first_party_links_verified": true,
+        "accepted": false
+      },
+      "publication_authorized": false,
+      "channel_discovery": false
+    },
+    "summary": {
+      "item28": {
+        "active_catalogues": 27,
+        "observed_catalogues": 27,
+        "document_access_complete": true,
+        "discovery_coverage_verified": false
+      },
+      "item29": {
+        "distribution_rights_verified": false,
+        "content_freshness_verified": false
+      },
+      "item30": {
+        "first_party_links_verified": 8,
+        "registered_publishers": 8,
+        "full_publisher_acceptance": false
+      },
+      "secret_presence_verified": false
+    },
+    "named_catalogue_coverage": {
+      "iptv-org": {
+        "repository": "iptv-org/iptv",
+        "catalogue_ids": [
+          "iptv-org",
+          "iptv-org-tr",
+          "iptv-org-se",
+          "iptv-org-tr-streams",
+          "iptv-org-tur-language",
+          "iptv-org-region-asia",
+          "iptv-org-region-europe",
+          "iptv-org-region-americas",
+          "iptv-org-region-africa",
+          "iptv-org-region-oceania"
+        ],
+        "catalogue_statuses": {
+          "iptv-org": "CATALOGUE_DOCUMENT_OBSERVED",
+          "iptv-org-tr": "CATALOGUE_DOCUMENT_OBSERVED",
+          "iptv-org-se": "CATALOGUE_DOCUMENT_OBSERVED",
+          "iptv-org-tr-streams": "CATALOGUE_DOCUMENT_OBSERVED",
+          "iptv-org-tur-language": "CATALOGUE_DOCUMENT_OBSERVED",
+          "iptv-org-region-asia": "CATALOGUE_DOCUMENT_OBSERVED",
+          "iptv-org-region-europe": "CATALOGUE_DOCUMENT_OBSERVED",
+          "iptv-org-region-americas": "CATALOGUE_DOCUMENT_OBSERVED",
+          "iptv-org-region-africa": "CATALOGUE_DOCUMENT_OBSERVED",
+          "iptv-org-region-oceania": "CATALOGUE_DOCUMENT_OBSERVED"
+        },
+        "repository_status": "METADATA_IDENTITY_OK",
+        "full_integration_accepted": false,
+        "publication_allowed": false,
+        "catalogue_document_observed": true,
+        "approved_catalogue_pending": false,
+        "distribution_rights_verified": false,
+        "content_freshness_verified": false
+      },
+      "free-tv": {
+        "repository": "Free-TV/IPTV",
+        "catalogue_ids": [
+          "free-tv-independent"
+        ],
+        "catalogue_statuses": {
+          "free-tv-independent": "CATALOGUE_DOCUMENT_OBSERVED"
+        },
+        "repository_status": "METADATA_IDENTITY_OK",
+        "full_integration_accepted": false,
+        "publication_allowed": false,
+        "catalogue_document_observed": true,
+        "approved_catalogue_pending": false,
+        "distribution_rights_verified": false,
+        "content_freshness_verified": false
+      },
+      "legal-iptv": {
+        "repository": "UzunMuhalefet/Legal-IPTV",
+        "catalogue_ids": [],
+        "catalogue_statuses": {},
+        "repository_status": "METADATA_IDENTITY_OK",
+        "full_integration_accepted": false,
+        "publication_allowed": false,
+        "catalogue_document_observed": false,
+        "approved_catalogue_pending": true,
+        "distribution_rights_verified": false,
+        "content_freshness_verified": false
+      },
+      "sphinxroot-iptv": {
+        "repository": "SphinxRoot/IPTV",
+        "catalogue_ids": [],
+        "catalogue_statuses": {},
+        "repository_status": "HTTP_403",
+        "full_integration_accepted": false,
+        "publication_allowed": false,
+        "catalogue_document_observed": false,
+        "approved_catalogue_pending": true,
+        "distribution_rights_verified": false,
+        "content_freshness_verified": false
+      }
+    },
+    "neutral_pagination": {
+      "github": {
+        "status": "NEUTRAL_PAGES_COMPLETE",
+        "pages": 309,
+        "rows_observed": 14658,
+        "terminal_evidence": "ALL_CREATED_SLICES_TERMINAL"
+      },
+      "gitlab": {
+        "status": "NEUTRAL_PAGES_COMPLETE",
+        "pages": 7,
+        "terminal_evidence": "STABLE_TOTAL_MATCH",
+        "rows_observed": 316
+      },
+      "codeberg": {
+        "status": "HTTP_429",
+        "pages": 0,
+        "terminal_evidence": "HTTP_FAILURE",
+        "rows_observed": 0
+      },
+      "brave-search": {
+        "status": "OPTIONAL_KEY_NOT_CONFIGURED",
+        "pages": 0,
+        "terminal_evidence": null,
+        "rows_observed": 0
+      }
+    },
+    "positive_metadata_observations": 34,
+    "previous_catalogues_observed": 21,
+    "current_catalogues_observed": 27,
+    "previous_503_ids": [
+      "free-tv-independent",
+      "turkiye-community-independent",
+      "omerdenizhan-iptv-org-tr",
+      "hayatiptv-tr-master",
+      "sayatsirinoglu-tr",
+      "iptv-org-tr-streams"
+    ],
+    "current_503_count": 0,
+    "production_acceptance": false,
+    "channel_discovery_executed": false,
+    "playlist_modified": false
   }
 }
