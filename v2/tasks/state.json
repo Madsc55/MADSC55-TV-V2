@@ -21095,5 +21095,38 @@
     "channel_discovery_executed": false,
     "playlist_modified": false,
     "production_acceptance": false
+  },
+  "owner_sourceforge_main_rest_receipt_20261226": {
+    "main_commit": "3d1575bbd1b6bba93da8fc008e79cce8747c64f4",
+    "pull_request": 1590,
+    "security_run": 51854415335,
+    "offline_run": 51854415255,
+    "package_a_run": 51854415302,
+    "source_job": 160314554786,
+    "all_three_main_pass": true,
+    "artifact_id": 17874619822,
+    "artifact_zip_sha256": "b336661650d83eea486fda51334bab3cd03f6202faec179f12cc5933be54c828",
+    "source_receipt_sha256": "fb083b9035b23e354f4d0c681934952fb326dff4a9335ed1fdb93676beb25d6d",
+    "status": "PUBLIC_PROJECT_REST_IDENTITY_VERIFIED",
+    "expected_project": "sevenzip",
+    "response_sha256": "629d58847d570168c2ae5ccdea6d7f72753497580ae4d5d5b45711eecf6eea41",
+    "complete_coverage_verified": false,
+    "channel_search_verified": false,
+    "configured_search_accepted": false,
+    "stream_catalogue_verified": false,
+    "publication_allowed": false,
+    "channel_discovery": false,
+    "playlist_modified": false,
+    "source_catalogue_access": {
+      "observed": 27,
+      "active": 27,
+      "complete": true
+    },
+    "first_party_links": {
+      "verified": 8,
+      "registered": 8,
+      "full_acceptance": false
+    },
+    "production_acceptance": false
   }
 }
