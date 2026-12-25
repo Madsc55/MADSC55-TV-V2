@@ -241,6 +241,67 @@ REVIEWED_OPTIONAL_ORIGINS = {
 }
 
 
+# Reuse the historical fixed file, with its exact verified Git reference.
+from v2.source_setup_pinned_file import REVISION as PINNED_DELIVERY_COMMIT, SHA256 as PINNED_DELIVERY_SHA256, ENDPOINTS as PINNED_DELIVERY_ENDPOINTS
+PINNED_DELIVERY_BLOB = "e5328c061b39eb6a3ab3a4310a2a0a0dfb3b2ec8"
+PINNED_DELIVERY_SIZE = 904
+PINNED_DELIVERY_ORIGINS = {
+    p:"https://"+urlsplit(u).hostname for p,u in PINNED_DELIVERY_ENDPOINTS.items()
+}
+PINNED_DELIVERY_PATHS = {p:urlsplit(u).path for p,u in PINNED_DELIVERY_ENDPOINTS.items()}
+
+
+def reviewed_pinned_delivery(provider, *, read=None, cooldown=0, clock=time.time):
+    """Reuse the approved historical pin without duplicate channel or file reads."""
+    from v2.source_setup_pinned_file import check_pinned
+    row=check_pinned(provider,reader=read or read_fixture,max_bytes=4096,cooldown=cooldown,clock=clock)
+    evidence={"reference_commit":PINNED_DELIVERY_COMMIT,"complete_coverage_verified":False,"channel_search_verified":False}
+    if (row["status"]=="PINNED_BYTES_OK" and row.get("bytes")==PINNED_DELIVERY_SIZE
+            and row.get("sha256")==PINNED_DELIVERY_SHA256 and row.get("git_blob_sha")==PINNED_DELIVERY_BLOB):
+        return dict(evidence,status="PUBLIC_PINNED_DOCUMENT_BYTES_VERIFIED",bytes=row["bytes"],
+                    document_sha256=row["sha256"],git_blob_sha=row["git_blob_sha"])
+    status = "HTTP_"+str(row["http_status"]) if row["status"]=="HTTP_BLOCKED" else (
+        "COOLDOWN_ACTIVE" if row["status"]=="COOLDOWN_ACTIVE" else "PINNED_DOCUMENT_UNVERIFIED")
+    return dict(evidence,status=status,**({"retry_not_before":row["retry_not_before"]} if "retry_not_before" in row else {}))
+
+
+PAGES_DEPLOYMENT_ORIGINS = {
+    "github-pages":"https://github.github.io",
+    "codeberg-pages":"https://forgejo.codeberg.page",
+    "cloudflare-pages":"https://submit.pages.dev",
+}
+PASTE_DOC_ORIGINS = {
+    "pastebin":"https://pastebin.com",
+    "rentry":"https://rentry.co",
+    "dpaste":"https://dpaste.org",
+}
+FIXED_PUBLIC_PROJECT_ORIGINS = {
+    "codefloe":"https://codefloe.com",
+    "gitgud":"https://gitgud.io",
+    "framagit":"https://framagit.org",
+    "gitee":"https://gitee.com",
+}
+
+
+def reviewed_pages_deployment(provider, *, cooldown=0, read=None, clock=time.time):
+    from v2.source_pages_setup import check, MAX_PAGE_BYTES
+    evidence={"complete_coverage_verified":False,"channel_search_verified":False}
+    if cooldown>clock():
+        return dict(evidence,status="COOLDOWN_ACTIVE",retry_not_before=cooldown)
+    result=check(provider,read=lambda url:(read or read_fixture)(url,max_bytes=MAX_PAGE_BYTES),clock=clock)
+    return dict(evidence,**result)
+
+
+def reviewed_public_project_identity(provider, *, cooldown=0, read=None, clock=time.time):
+    from v2.source_setup_metadata_search import observe
+    alias=provider+"-project"
+    row=observe((alias,),cooldowns={alias:cooldown},reader=read or read_fixture,clock=clock)["results"][0]
+    evidence={k:row[k] for k in ("expected_identity","operation","status","requests","sha256","http_status","retry_not_before") if k in row}
+    if type(row.get("http_status")) is int:
+        evidence["status"]="HTTP_"+str(row["http_status"])
+    return dict(evidence,complete_coverage_verified=False,channel_search_verified=False)
+
+
 def prior_optional_cooldowns(temp, *, clock=time.time):
     """Reuse only cooldown timing from the existing trusted MAIN ancestor artifact.
     An old result is never substituted for fresh successful provider access.
@@ -274,13 +335,13 @@ def prior_optional_cooldowns(temp, *, clock=time.time):
     if not isinstance(rows, dict):
         return {}  # older, pre-connectivity source receipt
     result = {}
-    for provider, origin in {**REVIEWED_OPTIONAL_ORIGINS, "hugging-face": "https://huggingface.co", "launchpad": "https://api.launchpad.net", "sourceforge": "https://sourceforge.net"}.items():
+    for provider, origin in {**REVIEWED_OPTIONAL_ORIGINS, "hugging-face": "https://huggingface.co", "launchpad": "https://api.launchpad.net", "sourceforge": "https://sourceforge.net", **PINNED_DELIVERY_ORIGINS, **PAGES_DEPLOYMENT_ORIGINS, **FIXED_PUBLIC_PROJECT_ORIGINS, **PASTE_DOC_ORIGINS}.items():
         row = rows.get(provider, {})
         if not isinstance(row, dict):
             raise ValueError("Invalid prior optional provider receipt")
         if "retry_not_before" not in row:
             continue
-        if (row.get("status") not in {"HTTP_429", "HTTP_403", "HTTP_503", "COOLDOWN_ACTIVE"}
+        if (row.get("status") not in {"HTTP_429", "HTTP_403", "HTTP_503", "COOLDOWN_ACTIVE", "RATE_LIMITED", "SERVICE_COOLDOWN"}
                 or any(row.get(k) is not False for k in ("configured_search_accepted","stream_catalogue_verified","publication_allowed","channel_discovery"))
                 or row.get("origin", origin) != origin
                 or type(row["retry_not_before"]) is not int or row["retry_not_before"] < 0):
@@ -405,7 +466,7 @@ def reviewed_sourceforge_project_identity(*, read=None):
     return dict(result, complete_coverage_verified=False, channel_search_verified=False)
 
 
-def provider_check(provider, *, credential_statuses=None, optional_receipts=None, neutral_dataset_probe=False, neutral_dataset_cooldown=0, neutral_project_probe=False, neutral_project_cooldown=0, neutral_sourceforge_probe=False, neutral_sourceforge_cooldown=0):
+def provider_check(provider, *, credential_statuses=None, optional_receipts=None, neutral_dataset_probe=False, neutral_dataset_cooldown=0, neutral_project_probe=False, neutral_project_cooldown=0, neutral_sourceforge_probe=False, neutral_sourceforge_cooldown=0, delivery_receipts=None, grouped_setup_receipts=None, neutral_paste_cooldowns=None):
     row=registry()[provider]
     if provider == "hugging-face" and neutral_dataset_probe and neutral_dataset_cooldown > time.time():
         return {"provider":provider,"item":row["item"],"status":"COOLDOWN_ACTIVE",
@@ -423,6 +484,35 @@ def provider_check(provider, *, credential_statuses=None, optional_receipts=None
                 "item18_evidence":{"project_search":{"status":"COOLDOWN_ACTIVE",
                     "retry_not_before":neutral_project_cooldown,"complete_coverage_verified":False,
                     "channel_search_verified":False}}}
+    if delivery_receipts is not None and (provider in PINNED_DELIVERY_ORIGINS or provider=="githubusercontent"):
+        source = "github-raw" if provider=="githubusercontent" else provider
+        evidence = delivery_receipts[source]
+        verified = evidence["status"]=="PUBLIC_PINNED_DOCUMENT_BYTES_VERIFIED"
+        return {"provider":provider,"item":row["item"],
+                "status":"SETUP_FIXTURE_OK" if verified else evidence["status"],
+                "scope":"shared_pinned_raw_host_identity" if provider=="githubusercontent" else "fixed_pinned_document_bytes",
+                "setup_disposition":"PUBLIC_DIAGNOSTIC_OBSERVED_FULL_ACCESS_PENDING" if verified else "EXTERNAL_ACCESS_PENDING",
+                "primary_failure_reason":None if verified else evidence["status"],
+                "diagnostic_status":None,"diagnostic_failure_reason":None,
+                "distribution_rights_verified":False,"credential_presence_verified":False,
+                "configured_api_access_verified":False,"channel_search_verified":False,
+                "pinned_delivery":dict(evidence,source_provider=source,independent_provider_probe=provider!="githubusercontent")}
+    if grouped_setup_receipts is not None and provider in grouped_setup_receipts:
+        evidence=grouped_setup_receipts[provider]
+        pages=provider in PAGES_DEPLOYMENT_ORIGINS
+        verified=evidence["status"]==("PAGES_DEPLOYMENT_OK" if pages else "FIXED_PROJECT_IDENTITY_OK")
+        return {"provider":provider,"item":row["item"],
+                "status":("SETUP_FIXTURE_OK" if pages else "METADATA_IDENTITY_OK") if verified else evidence["status"],
+                "scope":"fixed_public_pages_deployment" if pages else "fixed_public_project_identity",
+                "setup_disposition":"PUBLIC_DIAGNOSTIC_OBSERVED_FULL_ACCESS_PENDING" if verified else "EXTERNAL_ACCESS_PENDING",
+                "primary_failure_reason":None if verified else evidence["status"],
+                "diagnostic_status":None,"diagnostic_failure_reason":None,
+                "distribution_rights_verified":False,"credential_presence_verified":False,
+                "configured_api_access_verified":False,"channel_search_verified":False,
+                "pages_deployment" if pages else "public_project_identity":evidence,
+                **({"item18_evidence":{"project_status":evidence["status"],
+                    **({"project_sha256":evidence["sha256"]} if "sha256" in evidence else {}),
+                    "public_page_status":"NOT_REPEATED_IN_GROUPED_API_ROUTE"}} if provider in {"framagit","gitgud"} else {})}
     if provider == "sourceforge" and neutral_sourceforge_probe:
         if neutral_sourceforge_cooldown > time.time():
             evidence = {"status":"COOLDOWN_ACTIVE","retry_not_before":neutral_sourceforge_cooldown,
@@ -474,8 +564,13 @@ def provider_check(provider, *, credential_statuses=None, optional_receipts=None
         return result
     from v2.source_paste_setup import ROUTES as PASTE_ROUTES, public_paste_setup
     if provider in PASTE_ROUTES:
-        evidence=public_paste_setup(provider, checker=check_provider)
-        status=evidence["observations"][0]["status"]
+        if neutral_paste_cooldowns is None:
+            evidence=public_paste_setup(provider,checker=check_provider)
+        else:
+            from v2.source_paste_setup import reviewed_paste_checker
+            evidence=public_paste_setup(provider,checker=lambda f:reviewed_paste_checker(f,reader=read_fixture),
+                                        cooldown=neutral_paste_cooldowns.get(provider,0))
+        status="SETUP_FIXTURE_OK" if evidence["public_document_observed"] else evidence["observations"][0]["status"]
         return {"provider":provider,"item":row["item"],"status":status,
                 "scope":"fixed_public_paste_document_only",
                 "setup_disposition":("PUBLIC_DIAGNOSTIC_OBSERVED_FULL_ACCESS_PENDING"
@@ -553,9 +648,10 @@ def provider_check(provider, *, credential_statuses=None, optional_receipts=None
                 item18_evidence["project_status"]=project["status"]
                 if project.get("sha256"):
                     item18_evidence["project_sha256"]=project["sha256"]
-                item18_evidence["public_page_status"]=check_provider("framagit-connection")["status"]
                 if project["status"]=="FIXED_PROJECT_IDENTITY_OK":
+                    item18_evidence["public_page_status"]=check_provider("framagit-connection")["status"]
                     return "METADATA_IDENTITY_OK"
+                item18_evidence["public_page_status"]="NOT_PROBED_AFTER_PROJECT_FAILURE"
                 if project.get("http_status"):
                     return "HTTP_"+str(project["http_status"])
                 return project["status"]
@@ -763,15 +859,24 @@ def closure_catalogue_summary(inventory, receipts):
             "independent_cy_north_status": CANCELLED_STATUS,
             "publication_authorized": False, "channel_discovery": False}
 
-def publisher_check(row):
+def publisher_check(row, *, reader=None):
+    if row not in PUBLISHERS:
+        raise ValueError("Unregistered publisher row")
     observation={}
+    evidence={}
+    expected_domain=urlsplit(row[1]).hostname
     def run():
-        _,body=read_fixture(row[1],max_bytes=2_000_000,observation=observation)
+        kind,body=(reader or read_fixture)(row[1],max_bytes=2_000_000,observation=observation)
+        if (observation.get("http_status")!=200 or observation.get("host")!=expected_domain
+                or kind not in {"text/html","application/xhtml+xml"} or not isinstance(body,bytes)
+                or not 0<len(body)<=2_000_000):
+            return "PUBLISHER_DOCUMENT_UNVERIFIED"
+        evidence.update(body_sha256=hashlib.sha256(body).hexdigest(),observed_body_bytes=len(body),observed_mime=kind)
         return "PUBLISHER_LINK_VERIFIED" if publisher_identity(row[0],body)["link_verified"] else "PUBLISHER_LINK_UNVERIFIED"
     status=attempt(run)
     return {"publisher":row[0],"status":status,"http_observation":observation,
-            "expected_domain":urlsplit(row[1]).hostname,
-            "publisher_domain_verified":status=="PUBLISHER_LINK_VERIFIED" and observation.get("host")==urlsplit(row[1]).hostname}
+            "expected_domain":expected_domain,"publisher_domain_verified":status=="PUBLISHER_LINK_VERIFIED",
+            "content_freshness_verified":False,**evidence}
 
 class ForgejoSearchRejected(ValueError):
     """Fixed, non-sensitive failure reason for the reviewed neutral fixture."""
@@ -902,7 +1007,13 @@ def main():
                  if os.environ.get("GITHUB_EVENT_NAME") == "push" and os.environ.get("GITHUB_REF") == "refs/heads/main" else {})
     optional=reviewed_setup_metadata_batch(inventory,cooldowns=cooldowns)
     with ThreadPoolExecutor(max_workers=4) as pool:
-        providers=list(pool.map(lambda p: provider_check(p, credential_statuses=credential_statuses, optional_receipts=optional, neutral_dataset_probe=True, neutral_dataset_cooldown=cooldowns.get("hugging-face",0), neutral_project_probe=True, neutral_project_cooldown=cooldowns.get("launchpad",0), neutral_sourceforge_probe=True, neutral_sourceforge_cooldown=cooldowns.get("sourceforge",0)),registry()))
+        delivery = dict(zip(PINNED_DELIVERY_ORIGINS,pool.map(
+            lambda p: reviewed_pinned_delivery(p,cooldown=cooldowns.get(p,0)),PINNED_DELIVERY_ORIGINS)))
+        grouped_setup = dict(zip(PAGES_DEPLOYMENT_ORIGINS,pool.map(
+            lambda p: reviewed_pages_deployment(p,cooldown=cooldowns.get(p,0)),PAGES_DEPLOYMENT_ORIGINS)))
+        grouped_setup.update(zip(FIXED_PUBLIC_PROJECT_ORIGINS,pool.map(
+            lambda p: reviewed_public_project_identity(p,cooldown=cooldowns.get(p,0)),FIXED_PUBLIC_PROJECT_ORIGINS)))
+        providers=list(pool.map(lambda p: provider_check(p, credential_statuses=credential_statuses, optional_receipts=optional, neutral_dataset_probe=True, neutral_dataset_cooldown=cooldowns.get("hugging-face",0), neutral_project_probe=True, neutral_project_cooldown=cooldowns.get("launchpad",0), neutral_sourceforge_probe=True, neutral_sourceforge_cooldown=cooldowns.get("sourceforge",0), delivery_receipts=delivery, grouped_setup_receipts=grouped_setup, neutral_paste_cooldowns=cooldowns),registry()))
         dispositions=inventory.get("readonly_catalogue_dispositions",{})
         catalogues=catalogue_batch([r for r in inventory["catalogues"] if r["connector"]!="onureroz-catalogue"],
                                   dispositions=dispositions)
@@ -936,6 +1047,23 @@ def main():
         optional["sourceforge"] = dict(sf_project, origin="https://sourceforge.net",
             configured_search_accepted=False, stream_catalogue_verified=False,
             publication_allowed=False, channel_discovery=False)
+    for provider, receipt in delivery.items():
+        optional[provider] = dict(receipt,origin=PINNED_DELIVERY_ORIGINS[provider],
+            configured_search_accepted=False,stream_catalogue_verified=False,
+            publication_allowed=False,channel_discovery=False)
+    for provider, receipt in grouped_setup.items():
+        origin = {**PAGES_DEPLOYMENT_ORIGINS,**FIXED_PUBLIC_PROJECT_ORIGINS}[provider]
+        optional[provider] = dict(receipt,origin=origin,
+            configured_search_accepted=False,stream_catalogue_verified=False,
+            publication_allowed=False,channel_discovery=False)
+    for row in providers:
+        p=row["provider"]
+        if p in PASTE_DOC_ORIGINS:
+            receipt=row.get("paste_setup",{})
+            if receipt.get("retry_not_before"):
+                optional[p]={"status":receipt["cooldown_status"],"retry_not_before":receipt["retry_not_before"],
+                    "origin":PASTE_DOC_ORIGINS[p],"configured_search_accepted":False,
+                    "stream_catalogue_verified":False,"publication_allowed":False,"channel_discovery":False}
     report["reviewed_optional_connectivity"] = optional
     report["owner_cancelled_catalogue_ids"] = sorted(r["id"] for r in catalogues if r["status"]==CANCELLED_STATUS)
     report["external_optional_pending"] = [r["provider"] for r in providers if r["status"] in {"OPTIONAL_API_KEY_MISSING","APPROVED_ENGINE_ID_PENDING","OFFICIAL_LINK_RESULTS_SEPARATE_API_PENDING","APPROVED_INSTANCE_PENDING","APPROVED_INSTANCE_METADATA_ONLY"}]

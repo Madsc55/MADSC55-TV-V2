@@ -4,6 +4,7 @@ import concurrent.futures
 import datetime as dt
 import json
 import hashlib
+import time
 from http.client import HTTPException
 from v2.shared_url_safe_probe import SafeFetchError
 import urllib.error
@@ -79,7 +80,7 @@ def read_page(url):
     return read_fixture(url, max_bytes=MAX_PAGE_BYTES)
 
 
-def check(provider, read=read_page):
+def check(provider, read=read_page, *, clock=time.time):
     suffix, endpoint, expected = FIXTURES[provider]
     parts = urlsplit(endpoint)
     if (parts.scheme != "https" or not parts.hostname or parts.netloc != parts.hostname
@@ -103,8 +104,11 @@ def check(provider, read=read_page):
         return dict(row, status="PAGES_DEPLOYMENT_OK", title=expected,
                     body_sha256=hashlib.sha256(body).hexdigest())
     except urllib.error.HTTPError as error:
-        error.close()
-        return dict(row, status=f"HTTP_{error.code}")
+        from v2.discovery_provider_requests import http_error_details, provider_rate_limited, retry_not_before, service_retry_not_before
+        code = error.code
+        details = http_error_details(error)
+        deadline = retry_not_before(details, now=int(clock())) if provider_rate_limited(details) else service_retry_not_before(details, now=clock())
+        return dict(row, status=f"HTTP_{code}", **({"retry_not_before":deadline} if deadline else {}))
     except (OSError, ValueError, TypeError, HTTPException, SafeFetchError) as error:
         return dict(row, status="READ_OR_DECODE_ERROR", reason=setup_failure_reason(error))
 
