@@ -20801,5 +20801,65 @@
     "channel_discovery_executed": false,
     "playlist_modified": false,
     "production_acceptance": false
+  },
+  "owner_forgejo_neutral_api_acceptance_20261225": {
+    "main_commit": "8d8c637e03f71147057c6a87ce641d2142dfeb08",
+    "source_run_id": 51835343526,
+    "source_job_id": 160253416832,
+    "artifact_id": 17868320332,
+    "artifact_zip_sha256": "0e42220d23146da6d94537980466bbb2d4461361fda526de6fffe19435007047",
+    "source_receipt_sha256": "1000afed33ff4aef8b4fb1a55ba2c1d88143324e04fcae236002117c58a4cb8d",
+    "required_main_runs": {
+      "Offline CI": 51835343639,
+      "Production Security Gate": 51835343540,
+      "Package A": 51835343526
+    },
+    "security_gate_attempt_1": "FFmpeg installation timeout 124",
+    "security_gate_retry_job": 160255681171,
+    "all_three_required_main_jobs_pass": true,
+    "forgejo": {
+      "status": "PUBLIC_NEUTRAL_JSON_API_VERIFIED",
+      "origin": "https://code.forgejo.org",
+      "configured_search_accepted": false,
+      "stream_catalogue_verified": false,
+      "publication_allowed": false,
+      "channel_discovery": false,
+      "neutral_repository_search": {
+        "expected_repository": "forgejo/runner",
+        "owner_id": 3,
+        "repository_id": 2,
+        "rows": 1,
+        "response_sha256": "bf8e108e483aa9721f7ce707dd5a07e906722022179ddda374c4cabdae442d56",
+        "complete_coverage_verified": false
+      }
+    },
+    "current_catalogue_document_access": {
+      "active_catalogues": 27,
+      "observed_catalogues": 23,
+      "document_access_complete": false,
+      "discovery_coverage_verified": false
+    },
+    "current_catalogue_failures": [
+      {
+        "id": "onureroz-turk-index",
+        "status": "HTTP_415"
+      },
+      {
+        "id": "onureroz-turk-all",
+        "status": "HTTP_415"
+      },
+      {
+        "id": "onureroz-turk-karma",
+        "status": "HTTP_415"
+      },
+      {
+        "id": "onureroz-world-index",
+        "status": "HTTP_415"
+      }
+    ],
+    "previous_catalogue_27_of_27_evidence_preserved": true,
+    "production_acceptance": false,
+    "channel_discovery_executed": false,
+    "playlist_modified": false
   }
 }
