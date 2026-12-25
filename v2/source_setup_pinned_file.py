@@ -2,6 +2,7 @@
 import datetime as dt
 import hashlib
 import json
+import time
 from http.client import HTTPException
 from urllib.error import HTTPError
 from v2.shared_url_safe_probe import SafeFetchError
@@ -21,22 +22,32 @@ ENDPOINTS = {
 FLAGS = ("channel_search_ran", "stream_requested", "playlist_modified", "full_provider_coverage_verified")
 
 
-def check_pinned(provider, reader=read_fixture):
+def check_pinned(provider, reader=read_fixture, *, max_bytes=MAX_BYTES, cooldown=0, clock=time.time):
     if provider not in ENDPOINTS:
         raise ValueError("Unregistered pinned file mirror")
     endpoint = ENDPOINTS[provider]
     row = dict(provider=provider, endpoint=endpoint)
+    if type(max_bytes) is not int or not 0 < max_bytes <= MAX_BYTES:
+        raise ValueError("Invalid pinned file size bound")
+    if cooldown>clock():
+        return dict(row,status="COOLDOWN_ACTIVE",retry_not_before=cooldown)
     try:
-        kind, body = reader(endpoint, max_bytes=MAX_BYTES)
+        kind, body = reader(endpoint, max_bytes=max_bytes)
         if (kind not in {"text/plain", "application/octet-stream"} or not isinstance(body, bytes)
-                or not 0 < len(body) <= MAX_BYTES):
+                or not 0 < len(body) <= max_bytes):
             row["status"] = "UNEXPECTED_RESPONSE"
         else:
             digest = hashlib.sha256(body).hexdigest()
-            row.update(sha256=digest, status="PINNED_BYTES_OK" if digest == SHA256 else "CONTENT_MISMATCH")
+            row.update(sha256=digest, status="PINNED_BYTES_OK" if digest == SHA256 else "CONTENT_MISMATCH",
+                       bytes=len(body),git_blob_sha=hashlib.sha1(b"blob "+str(len(body)).encode("ascii")+b"\0"+body).hexdigest())
     except HTTPError as exc:
-        exc.close()
-        row.update(status="HTTP_BLOCKED", http_status=exc.code)
+        from v2.discovery_provider_requests import http_error_details, provider_rate_limited, retry_not_before, service_retry_not_before
+        code=exc.code
+        details=http_error_details(exc)
+        row.update(status="HTTP_BLOCKED", http_status=code)
+        deadline=retry_not_before(details,now=int(clock())) if provider_rate_limited(details) else service_retry_not_before(details,now=clock())
+        if deadline:
+            row["retry_not_before"]=deadline
     except (OSError, ValueError, TypeError, HTTPException, SafeFetchError):
         row["status"] = "READ_ERROR"
     return row

@@ -1,6 +1,9 @@
 """Fixed paste-service setup observations. No paste IDs, API writes or discovery."""
 import re
-from v2.source_provider_setup import FIXTURES, check_provider
+import time
+from urllib.error import HTTPError
+from v2.source_provider_setup import FIXTURES, check_provider, read_fixture
+from v2.discovery_provider_requests import http_error_details, provider_rate_limited, retry_not_before, service_retry_not_before
 
 ROUTES = {
     "pastebin": (("pastebin", "API_DOCUMENTATION_ONLY"),),
@@ -8,13 +11,35 @@ ROUTES = {
     "dpaste": (("dpaste-connection", "HOMEPAGE_ONLY"), ("dpaste", "API_DOCUMENTATION_ONLY")),
 }
 
-def public_paste_setup(provider, *, checker=check_provider):
+def reviewed_paste_checker(fixture, *, reader=read_fixture, clock=time.time):
+    details = {}
+    def observed(url):
+        try:
+            return reader(url)
+        except HTTPError as exc:
+            details.update(http_error_details(exc))
+            raise
+    result = check_provider(fixture,read=observed)
+    if details:
+        deadline = retry_not_before(details,now=int(clock())) if provider_rate_limited(details) else service_retry_not_before(details,now=clock())
+        if deadline:
+            result["retry_not_before"]=deadline
+    return result
+
+
+def public_paste_setup(provider, *, checker=check_provider, cooldown=0, clock=time.time):
     """Observe only reviewed, exact public documents; homepage is not API proof."""
     if provider not in ROUTES:
         raise ValueError("Unregistered paste provider")
     observations = []
+    deadline = cooldown if cooldown>clock() else 0
+    blocked_status = "COOLDOWN_ACTIVE" if deadline else None
     for fixture, scope in ROUTES[provider]:
         endpoint = FIXTURES[fixture][0]
+        if blocked_status:
+            observations.append({"fixture":fixture,"endpoint":endpoint,"scope":scope,
+                                 "status":"COOLDOWN_ACTIVE" if deadline else "SKIPPED_AFTER_DENIAL"})
+            continue
         try:
             result = checker(fixture)
             status = result.get("status")
@@ -26,7 +51,13 @@ def public_paste_setup(provider, *, checker=check_provider):
         except Exception:
             status = "READ_OR_DECODE_ERROR"
         observations.append({"fixture": fixture, "endpoint": endpoint, "scope": scope, "status": status})
+        if status in {"HTTP_403","HTTP_429","HTTP_503"}:
+            blocked_status=status
+            wait=result.get("retry_not_before")
+            if type(wait) is int and wait>clock():
+                deadline=wait
     return {"provider": provider, "observations": observations,
+            **({"retry_not_before":deadline,"cooldown_status":blocked_status} if deadline else {}),
             "public_document_observed": any(r["status"] == "SETUP_FIXTURE_OK" for r in observations),
             "api_documentation_observed": any(r["scope"] == "API_DOCUMENTATION_ONLY" and r["status"] == "SETUP_FIXTURE_OK" for r in observations),
             "api_access_verified": False, "approved_catalogue_read_verified": False,

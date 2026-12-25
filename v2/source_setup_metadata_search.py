@@ -39,13 +39,16 @@ FIXTURES.update({
     "disroot-owned": (4, "https://git.disroot.org/api/v1/repos/search?q=Disroot-Privacy-Policy&uid=10&exclusive=true&private=false&archived=false&limit=5", "Disroot/Disroot-Privacy-Policy"),
     "bitbucket-project": (5, "https://api.bitbucket.org/2.0/repositories/atlassianlabs/atlassian-connect-play-scala", "atlassianlabs/atlassian-connect-play-scala"),
     "framagit-project": (6, "https://framagit.org/api/v4/projects/framasoft%2Fframaforms", "framasoft/framaforms"),
+    "codefloe-project": (4, "https://codefloe.com/api/v1/repos/codefloe/pages-example", "codefloe/pages-example"),
+    "gitgud-project": (6, "https://gitgud.io/api/v4/projects/47086", "gitgud/ggdl.io"),
+    "gitee-project": (7, "https://gitee.com/api/v5/repos/openharmony/docs", "openharmony/docs"),
 })
 ACCESS_RECHECK_PROVIDERS = {"codeberg": "codeberg", "bitbucket-project": "bitbucket", "pagure": "pagure"}
 REPOSITORY_SETUP_PROVIDERS = {"gitea-owned": "gitea", "disroot-owned": "disroot", "framagit-project": "framagit"}
 
 
 def operation_for(provider):
-    if provider in ("sourceforge", "pagure", "framagit-project", "bitbucket-project"):
+    if provider in ("sourceforge", "pagure", "framagit-project", "bitbucket-project", "codefloe-project", "gitgud-project", "gitee-project"):
         return "PROJECT_IDENTITY"
     return "OWNER_SCOPED_SEARCH" if provider in OWNER_SEARCH else "METADATA_SEARCH"
 
@@ -75,6 +78,20 @@ def exact_metadata(provider, doc, expected):
         return (row.get("id") == repo_id and isinstance(owner, dict) and owner.get("id") == owner_id
                 and owner.get("login") == expected.split("/")[0]
                 and row.get("private") is False and row.get("archived") is False)
+    if provider == "codefloe-project":
+        owner = doc.get("owner") if isinstance(doc,dict) else None
+        return (isinstance(doc,dict) and doc.get("full_name")==expected
+                and type(doc.get("id")) is int and doc["id"]>0
+                and doc.get("private") is False and doc.get("archived") is False
+                and isinstance(owner,dict) and owner.get("login")=="codefloe"
+                and doc.get("html_url")=="https://codefloe.com/codefloe/pages-example")
+    if provider == "gitgud-project":
+        return (isinstance(doc,dict) and doc.get("id")==47086
+                and doc.get("path_with_namespace")==expected and doc.get("visibility")=="public"
+                and doc.get("archived") is False and doc.get("web_url")=="https://gitgud.io/gitgud/ggdl.io")
+    if provider == "gitee-project":
+        from v2.source_metadata_adapters import gitee_repository
+        return isinstance(doc,dict) and gitee_repository(doc,expected)["repository_id"]==10919030
     if provider == "framagit-project":
         return (isinstance(doc, dict) and doc.get("path_with_namespace") == expected
                 and doc.get("id") == 74147 and doc.get("visibility") == "public")

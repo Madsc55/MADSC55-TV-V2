@@ -381,6 +381,169 @@ class SourceLiveRecheckTests(unittest.TestCase):
             api.assert_not_called()
             page.assert_not_called()
 
+    def test_pinned_delivery_exact_bytes_and_fixed_origins(self):
+        from v2.source_live_readonly import reviewed_pinned_delivery, PINNED_DELIVERY_ORIGINS, PINNED_DELIVERY_PATHS
+        from unittest.mock import Mock
+        import hashlib
+        body=b"neutral fixture\n"
+        sha=hashlib.sha256(body).hexdigest()
+        blob=hashlib.sha1(b"blob "+str(len(body)).encode("ascii")+b"\0"+body).hexdigest()
+        with patch("v2.source_live_readonly.PINNED_DELIVERY_SIZE",len(body)), \
+             patch("v2.source_live_readonly.PINNED_DELIVERY_SHA256",sha), \
+             patch("v2.source_setup_pinned_file.SHA256",sha), \
+             patch("v2.source_live_readonly.PINNED_DELIVERY_BLOB",blob):
+            for provider in PINNED_DELIVERY_ORIGINS:
+                reader=Mock(return_value=("text/plain",body))
+                result=reviewed_pinned_delivery(provider,read=reader)
+                self.assertEqual(result["status"],"PUBLIC_PINNED_DOCUMENT_BYTES_VERIFIED")
+                self.assertFalse(result["channel_search_verified"])
+                reader.assert_called_once_with(PINNED_DELIVERY_ORIGINS[provider]+PINNED_DELIVERY_PATHS[provider],max_bytes=4096)
+                for bad in (("text/html",body),("text/plain",body+b"x"),("text/plain",b"x"*len(body))):
+                    self.assertEqual(reviewed_pinned_delivery(provider,read=Mock(return_value=bad))["status"],"PINNED_DOCUMENT_UNVERIFIED")
+
+    def test_pinned_delivery_cooldown_and_same_origin_alias_do_not_retry(self):
+        from v2.source_live_readonly import reviewed_pinned_delivery
+        from urllib.error import HTTPError
+        from unittest.mock import Mock
+        reader=Mock(side_effect=HTTPError("https://raw.githubusercontent.com",429,"limited",{"Retry-After":"120"},None))
+        result=reviewed_pinned_delivery("github-raw",read=reader,clock=lambda:1798201400)
+        self.assertEqual(result["retry_not_before"],1798201520)
+        reader.assert_called_once()
+        reader.reset_mock()
+        result=reviewed_pinned_delivery("github-raw",read=reader,clock=lambda:1798201400,cooldown=1798201520)
+        self.assertEqual(result["status"],"COOLDOWN_ACTIVE")
+        reader.assert_not_called()
+        with patch("v2.source_live_readonly.read_fixture") as network,patch("v2.source_live_readonly.check_provider") as fixture:
+            alias=provider_check("githubusercontent",delivery_receipts={"github-raw":result})
+            raw=provider_check("github-raw",delivery_receipts={"github-raw":result})
+        self.assertEqual(alias["status"],raw["status"])
+        self.assertEqual(alias["pinned_delivery"]["source_provider"],"github-raw")
+        self.assertFalse(alias["pinned_delivery"]["independent_provider_probe"])
+        self.assertTrue(raw["pinned_delivery"]["independent_provider_probe"])
+        self.assertFalse(alias["channel_search_verified"])
+        network.assert_not_called()
+        fixture.assert_not_called()
+
+    def test_grouped_pages_exact_deployment_and_cooldown(self):
+        from v2.source_live_readonly import reviewed_pages_deployment,PAGES_DEPLOYMENT_ORIGINS
+        from v2.source_pages_setup import FIXTURES
+        from unittest.mock import Mock
+        from urllib.error import HTTPError
+        import hashlib
+        for p in PAGES_DEPLOYMENT_ORIGINS:
+            _,endpoint,title=FIXTURES[p]
+            body=f"<html><head><title>{title}</title></head><body></body></html>".encode()
+            reader=Mock(return_value=("text/html",body))
+            result=reviewed_pages_deployment(p,read=reader)
+            self.assertEqual(result["status"],"PAGES_DEPLOYMENT_OK")
+            self.assertEqual(result["body_sha256"],hashlib.sha256(body).hexdigest())
+            self.assertFalse(result["channel_search_verified"])
+            reader.assert_called_once_with(endpoint,max_bytes=1_000_000)
+            broken=Mock(return_value=("text/html",body.replace(b"<head>",b"<body>")))
+            self.assertEqual(reviewed_pages_deployment(p,read=broken)["status"],"UNEXPECTED_PAGE")
+            blocked=Mock(side_effect=HTTPError(endpoint,429,"limited",{"Retry-After":"120"},None))
+            receipt=reviewed_pages_deployment(p,read=blocked,clock=lambda:1798201400)
+            self.assertEqual(receipt["retry_not_before"],1798201520)
+            blocked.assert_called_once()
+            blocked.reset_mock()
+            held=reviewed_pages_deployment(p,read=blocked,cooldown=1798201520,clock=lambda:1798201400)
+            self.assertEqual(held["status"],"COOLDOWN_ACTIVE")
+            blocked.assert_not_called()
+            result=provider_check(p,grouped_setup_receipts={p:result})
+            self.assertEqual(result["status"],"SETUP_FIXTURE_OK")
+            self.assertFalse(result["configured_api_access_verified"])
+
+    def test_grouped_peer_project_exact_public_identity_and_no_second_request(self):
+        from v2.source_live_readonly import reviewed_public_project_identity
+        from v2.source_setup_metadata_search import FIXTURES
+        from unittest.mock import Mock
+        from urllib.error import HTTPError
+        import json
+        cases={
+          "codefloe":dict(full_name="codefloe/pages-example",id=1,private=False,archived=False,
+                          owner={"login":"codefloe"},html_url="https://codefloe.com/codefloe/pages-example"),
+          "gitgud":dict(id=47086,path_with_namespace="gitgud/ggdl.io",visibility="public",archived=False,web_url="https://gitgud.io/gitgud/ggdl.io"),
+          "framagit":dict(id=74147,path_with_namespace="framasoft/framaforms",visibility="public"),
+          "gitee":dict(id=10919030,full_name="openharmony/docs",private=False,public=True)}
+        for p,body in cases.items():
+            endpoint=FIXTURES[p+"-project"][1]
+            reader=Mock(return_value=("application/json",json.dumps(body).encode()))
+            result=reviewed_public_project_identity(p,read=reader)
+            self.assertEqual(result["status"],"FIXED_PROJECT_IDENTITY_OK")
+            reader.assert_called_once_with(endpoint,max_bytes=256*1024)
+            if p=="codefloe": bad=dict(body,private=True)
+            elif p=="gitee": bad=dict(body,id=1)
+            else: bad=dict(body,visibility="private")
+            wrong=Mock(return_value=("application/json",json.dumps(bad).encode()))
+            self.assertNotEqual(reviewed_public_project_identity(p,read=wrong)["status"],"FIXED_PROJECT_IDENTITY_OK")
+            blocked=Mock(side_effect=HTTPError(endpoint,429,"limited",{"Retry-After":"120"},None))
+            result=reviewed_public_project_identity(p,read=blocked,clock=lambda:1798201400)
+            self.assertEqual(result["status"],"HTTP_429")
+            self.assertEqual(result["retry_not_before"],1798201520)
+            blocked.assert_called_once()
+            blocked.reset_mock()
+            held=reviewed_public_project_identity(p,read=blocked,cooldown=1798201520,clock=lambda:1798201400)
+            self.assertEqual(held["status"],"COOLDOWN_ACTIVE")
+            blocked.assert_not_called()
+            with patch("v2.source_live_readonly.check_provider") as old_page:
+                got=provider_check(p,grouped_setup_receipts={p:result})
+            self.assertEqual(got["status"],"HTTP_429")
+            self.assertFalse(got["channel_search_verified"])
+            old_page.assert_not_called()
+
+    def test_grouped_paste_documents_positive_secondary_and_same_origin_hold(self):
+        from v2.source_paste_setup import public_paste_setup,reviewed_paste_checker
+        from v2.source_provider_setup import FIXTURES
+        from unittest.mock import Mock
+        from urllib.error import HTTPError
+        def checker(fixture):
+            return {"provider":fixture,"endpoint":FIXTURES[fixture][0],
+                    "status":"READ_OR_DECODE_ERROR" if fixture=="dpaste-connection" else "SETUP_FIXTURE_OK"}
+        with patch("v2.source_live_readonly.check_provider",side_effect=checker):
+            result=provider_check("dpaste")
+        self.assertEqual(result["status"],"SETUP_FIXTURE_OK")
+        self.assertTrue(result["paste_setup"]["api_documentation_observed"])
+        self.assertFalse(result["paste_setup"]["api_access_verified"])
+        endpoint=FIXTURES["dpaste-connection"][0]
+        reader=Mock(side_effect=HTTPError(endpoint,429,"limited",{"Retry-After":"120"},None))
+        result=public_paste_setup("dpaste",checker=lambda f:reviewed_paste_checker(f,reader=reader,clock=lambda:1798201400),clock=lambda:1798201400)
+        self.assertEqual(result["retry_not_before"],1798201520)
+        self.assertEqual(result["observations"][1]["status"],"COOLDOWN_ACTIVE")
+        reader.assert_called_once()
+        reader.reset_mock()
+        hold=public_paste_setup("dpaste",checker=reader,cooldown=1798201520,clock=lambda:1798201400)
+        self.assertFalse(hold["public_document_observed"])
+        reader.assert_not_called()
+        self.assertFalse(hold["paste_read_or_created"])
+
+    def test_grouped_publisher_roster_exact_html_and_digest_only(self):
+        from v2.source_live_readonly import publisher_check
+        from v2.official_youtube_links import PUBLISHERS
+        from unittest.mock import Mock
+        from urllib.parse import urlsplit
+        import hashlib
+        row=PUBLISHERS[0]
+        body=f'<html><a href="{row[2]}">official channel</a></html>'.encode()
+        def reader(url,*,max_bytes,observation):
+            observation.update(http_status=200,host=urlsplit(url).hostname)
+            return "text/html",body
+        result=publisher_check(row,reader=reader)
+        self.assertEqual(result["status"],"PUBLISHER_LINK_VERIFIED")
+        self.assertEqual(result["body_sha256"],hashlib.sha256(body).hexdigest())
+        self.assertFalse(result["content_freshness_verified"])
+        def wrong_mime(url,*,max_bytes,observation):
+            observation.update(http_status=200,host=urlsplit(url).hostname)
+            return "text/plain",body
+        self.assertEqual(publisher_check(row,reader=wrong_mime)["status"],"PUBLISHER_DOCUMENT_UNVERIFIED")
+        def wrong_host(url,*,max_bytes,observation):
+            observation.update(http_status=200,host="unrelated.invalid")
+            return "text/html",body
+        self.assertFalse(publisher_check(row,reader=wrong_host)["publisher_domain_verified"])
+        untouched=Mock()
+        with self.assertRaises(ValueError):
+            publisher_check((row[0],"https://unrelated.invalid/",row[2]),reader=untouched)
+        untouched.assert_not_called()
+
     def test_item18_huggingface_and_launchpad_require_exact_metadata(self):
         import json
         cases=(("hugging-face",{"id":"openai-community/gpt2","private":True,"gated":False},
