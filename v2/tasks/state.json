@@ -22159,5 +22159,54 @@
     "production_accepted": false,
     "playlist_modified": false,
     "workflow_modified": false
+  },
+  "owner_drive_retention_and_main_receipts_20261226": {
+    "base_main": "485135b43cc016ba4060011ee7c46a4075b204cc",
+    "main_checks": {
+      "offline": 160383501303,
+      "security": 160383500790,
+      "package_a_readonly": 160383501900,
+      "package_a_contract": 160383502199,
+      "all_pass": true
+    },
+    "authenticated_receipt": {
+      "artifact": 17883661574,
+      "zip_sha256": "bb80aba8bff8d56034af125338851e68b98ff713ce2b566eae0a4c8142274c86",
+      "decision_count": 152,
+      "archive_occurrences_rejected": 280,
+      "isolated_pool_rejected": 43,
+      "escaped": 0,
+      "network_requests": 0,
+      "read_only_runtime_filter_accepted": true,
+      "live_integration_accepted": false
+    },
+    "drive_revision_retention": {
+      "verified_at_utc": "2026-12-26T02:08:20Z",
+      "recovery": {
+        "bytes": 195220,
+        "sha256": "4a4c661961c526bc295715e63dae5e403c63250ef611f1131c3737db6c6c69c2",
+        "original_keep_forever": true,
+        "current_keep_forever": true
+      },
+      "history": {
+        "bytes": 22035701,
+        "sha256": "ef54521aa1d55079eef9111c521a846113cf9d346ef461448b6defbdd41b8031",
+        "original_keep_forever": true,
+        "current_keep_forever": true
+      },
+      "historical_stage4_previous_keep_forever": true,
+      "identical_new_revisions_created": 2,
+      "original_revisions_retained": 2,
+      "all_current_sha256_unchanged": true,
+      "all_four_keep_forever_verified": true
+    },
+    "direct_keyed_drive_restore_verified": false,
+    "previous_owner_equivalence_accepted": true,
+    "private_vault_restore_verified": false,
+    "isolated_real_post_promotion_recovery_verified": true,
+    "real_live_production_interruption_accepted": false,
+    "playlist_modified": false,
+    "workflow_modified": false,
+    "production_full_accepted": false
   }
 }
