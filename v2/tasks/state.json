@@ -22305,5 +22305,29 @@
     "live_automatic_build_accepted": false,
     "playlist_modified": false,
     "workflow_modified": false
+  },
+  "owner_grouped_media_engine_acceptance_20261226": {
+    "base_main": "3d9b3801b6daac78e49e75e93eb49e111a41055d",
+    "scope": "OWNER requested seven live media acceptance items; existing exact Turkish official news broadcast only",
+    "prior_technical_implementation": "#1569-#1571 retained",
+    "prior_long_quality_run": 51383811570,
+    "prior_independent_quality_urls": 205,
+    "exact_current_playlist_sha256": "48a7c7bc68963d2223032ec895a9cc75690e5bc3d8d899c7b2bd781883b58bae",
+    "exact_target_position": 217,
+    "exact_target_record_sha256": "b088cb0a979cfc95dcb398d5490b12d30ee869bdb49e26b912ccb61b6b3a01a8",
+    "exact_target_url_sha256": "7a9a514c7b93bf56a0223dfdcf289822429772e1b47eb12a06e40508a134bfa7",
+    "publisher_page_current_public_iframe_observed": true,
+    "exact_provider_link_requires_runner_verification": true,
+    "dash_existing_records": 7,
+    "dash_distinct_addresses": 6,
+    "dash_historical_http404_addresses": 5,
+    "dash_independently_verified_official_addresses": 0,
+    "explicit_program_number_records": 0,
+    "focused_offline_tests_passed": 3,
+    "one_shot_main_push_exact_base": true,
+    "real_live_run_pending": true,
+    "new_discovery": false,
+    "physical_changes": false,
+    "live_acceptance_completed": false
   }
 }

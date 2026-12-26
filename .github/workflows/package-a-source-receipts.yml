@@ -17,7 +17,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -r v2/requirements-production-runtime.txt
-      - run: PYTHONPATH=v2:. python -m unittest -v v2.test_recover_1526 v2.test_drive_recovery v2.test_package_e_final v2.test_package_a_credentials v2.test_package_a_receipt_acceptance v2.test_package_b_readonly_acceptance v2.test_legacy_entrypoint_regression v2.test_package3_common_engine v2.test_package_c_isolated_acceptance v2.test_package5_archive_ibo v2.test_authorized_vault_external_restore_acceptance v2.test_owner_physical_pr v2.test_package_d_ibo_acceptance v2.test_ibo_device_acceptance v2.test_ibo_package_acceptance v2.test_v2_setup_reconciliation
+      - run: PYTHONPATH=v2:. python -m unittest -v v2.test_recover_1526 v2.test_drive_recovery v2.test_owner_media_engine_acceptance v2.test_package_e_final v2.test_package_a_credentials v2.test_package_a_receipt_acceptance v2.test_package_b_readonly_acceptance v2.test_legacy_entrypoint_regression v2.test_package3_common_engine v2.test_package_c_isolated_acceptance v2.test_package5_archive_ibo v2.test_authorized_vault_external_restore_acceptance v2.test_owner_physical_pr v2.test_package_d_ibo_acceptance v2.test_ibo_device_acceptance v2.test_ibo_package_acceptance v2.test_v2_setup_reconciliation
   main-readonly:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
@@ -164,5 +164,64 @@ jobs:
         with:
           name: direct-drive-recovery
           path: ${{ runner.temp }}/direct-drive-recovery.json
+          if-no-files-found: error
+          retention-days: 90
+  owner-media-engine-acceptance:
+    needs: offline-contract
+    if: github.event_name == 'push' && github.event.before == '3d9b3801b6daac78e49e75e93eb49e111a41055d' && github.ref == 'refs/heads/main' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && github.triggering_actor == 'Madsc55' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Restore pinned existing-media exclusions
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p "$RUNNER_TEMP/package7-locked"
+          echo "b001bf48f07437e9ae67ed9f73b12ea9cfcab653523973435cf3b1cee3c31fcc  v2/reports/issue497-historical-exclusion-manifest.json" | sha256sum -c -
+          cp -- "v2/reports/issue497-historical-exclusion-manifest.json" "$RUNNER_TEMP/package7-locked/manifest.json"
+      - name: Install existing bounded local decoder and text models
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg tesseract-ocr tesseract-ocr-tur
+          python -m pip install -r v2/requirements-production-runtime.txt 'numpy==1.26.4' 'fasttext==0.9.3' 'faster-whisper==1.2.1' 'av==18.1.0'
+          python -m pip check
+          model_dir="$(mktemp -d "$RUNNER_TEMP/v2-media-models.XXXXXX")"
+          digest=8f3472cfe8738a7b6099e8e999c3cbfae0dcd15696aac7d7738a8039db603e83
+          curl --fail --location --silent --show-error --proto '=https' --proto-redir '=https' --connect-timeout 10 --max-time 60 --max-filesize 2000000 'https://dl.fbaipublicfiles.com/fasttext/supervised-models/lid.176.ftz' --output "$model_dir/lid.176.ftz"
+          echo "$digest  $model_dir/lid.176.ftz" | sha256sum -c -
+          chmod 0444 "$model_dir/lid.176.ftz"
+          python - "$model_dir/whisper" <<'PYMODEL'
+          import sys
+          from huggingface_hub import snapshot_download
+          snapshot_download(repo_id="Systran/faster-whisper-tiny", local_dir=sys.argv[1])
+          PYMODEL
+          printf 'V2_SUBTITLE_MODEL_PATH=%s\nV2_SUBTITLE_MODEL_SHA256=%s\nV2_AUDIT_WHISPER_MODEL=%s\n' "$model_dir/lid.176.ftz" "$digest" "$model_dir/whisper" >> "$GITHUB_ENV"
+      - name: Observe only one existing exact official spoken-news source, no publication
+        env:
+          V2_MEDIA_ACCEPTANCE_BASE: '3d9b3801b6daac78e49e75e93eb49e111a41055d'
+          V2_ARCHIVE_PASSPHRASE: ${{ secrets.V2_ARCHIVE_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          umask 077
+          PYTHONPATH=v2:. python -B -m v2.owner_media_engine_acceptance
+      - name: Verify unchanged tracked files
+        if: always()
+        run: git diff --exit-code && git diff --cached --exit-code
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: success()
+        with:
+          name: owner-media-engine-acceptance
+          path: ${{ runner.temp }}/owner-media-acceptance.json
           if-no-files-found: error
           retention-days: 90
