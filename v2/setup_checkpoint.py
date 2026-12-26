@@ -112,6 +112,34 @@ def official_setup_evidence(state, continuation, order):
     marker=f"SETUP-ITEM-EVIDENCE-20261223: {digest} | offline={len(items)} | external_pending={len(external)} | live_locked=27"
     if record["item_evidence_sha256"]!=digest or any(text.splitlines().count(marker)!=1 for text in (continuation,order)):
         raise ValueError("Three setup ledgers differ")
+    # Historical setup snapshot stays locked; current OWNER scope is a separate
+    # execution disposition, never an authorization or production acceptance.
+    cancellation=state.get("owner_country_discovery_cancellation_20261223",{})
+    from v2.owner_country_scope import CANCELLED_COUNTRIES
+    runtime=cancellation.get("step8_runtime_scope",{})
+    if (cancellation.get("status")!="OWNER_CANCELLED"
+            or cancellation.get("existing_channels_unchanged") is not True
+            or cancellation.get("turkey_discovery_retained") is not True
+            or set(runtime.get("cancelled_country_codes",[]))!=CANCELLED_COUNTRIES
+            or runtime.get("retained")!=["TR","TURKISH_LANGUAGE_DIASPORA"]
+            or state["owner_system_first_plan_20261208"].get("hourly_scan_cancelled") is not True):
+        raise ValueError("Current OWNER cancellation scope missing or changed")
+    daily=state.get("owner_step7_daily_readonly_release_20261225",{})
+    if (daily.get("owner_authorized") is not True or daily.get("readonly") is not True
+            or any(daily.get(k) is not False for k in
+                ("hourly","discovery","physical_writes","automatic_move","automatic_merge"))):
+        raise ValueError("Daily observation is not the authorized read-only scope")
+    effective={"historical_locked_ids":list(range(63,90)),
+               "owner_cancelled_live_ids":[64,87],
+               "remaining_live_locked_ids":[i for i in range(63,90) if i not in (64,87)],
+               "partial_scope":{"63":{"retained":["TR"],"cancelled":["CY","CY-NORTH"]}},
+               "owner_cancelled_country_codes":sorted(CANCELLED_COUNTRIES),
+               "hourly_health_cancelled":True,"daily_readonly_observation_separate":True,
+               "new_live_authorization":False}
+    if state.get("owner_effective_execution_scope_20261226")!=effective:
+        raise ValueError("Current execution scope differs from recorded OWNER disposition")
     return {"offline_contract_count":len(items),"technical_only_complete":len(active-external),
             "external_pending_ids":sorted(external),"inactive_ids":sorted(excluded),
-            "live_locked_count":27,"production_accepted":False,"item_evidence_sha256":digest}
+            "live_locked_count":27,"effective_live_scope":effective,
+            "remaining_live_locked_count":len(effective["remaining_live_locked_ids"]),
+            "production_accepted":False,"item_evidence_sha256":digest}

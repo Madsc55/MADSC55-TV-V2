@@ -25,8 +25,26 @@ class FinalSetupEvidenceTests(unittest.TestCase):
         self.assertEqual(result["offline_contract_count"],59)
         self.assertEqual(result["technical_only_complete"],32)
         self.assertEqual(len(result["external_pending_ids"]),27)
-        self.assertEqual(result["live_locked_count"],27)
+        self.assertEqual(result["live_locked_count"],27)  # sealed historical baseline
+        self.assertEqual(result["remaining_live_locked_count"],25)
+        scope=result["effective_live_scope"]
+        self.assertEqual(scope["owner_cancelled_live_ids"],[64,87])
+        self.assertEqual(scope["partial_scope"]["63"],{"retained":["TR"],"cancelled":["CY","CY-NORTH"]})
+        self.assertTrue(scope["daily_readonly_observation_separate"])
+        self.assertFalse(scope["new_live_authorization"])
         self.assertFalse(result["production_accepted"])
+        wrong=copy.deepcopy(state)
+        wrong["owner_effective_execution_scope_20261226"]["owner_cancelled_live_ids"]=[]
+        with self.assertRaises(ValueError):
+            official_setup_evidence(wrong,note,order)
+        wrong=copy.deepcopy(state)
+        wrong["owner_country_discovery_cancellation_20261223"]["step8_runtime_scope"]["cancelled_country_codes"].remove("AZ")
+        with self.assertRaises(ValueError):
+            official_setup_evidence(wrong,note,order)
+        wrong=copy.deepcopy(state)
+        wrong["owner_step7_daily_readonly_release_20261225"]["hourly"]=True
+        with self.assertRaises(ValueError):
+            official_setup_evidence(wrong,note,order)
         missing=copy.deepcopy(state)
         del missing["official_setup_review_20261223"]["items"]["1"]
         with self.assertRaises(ValueError):

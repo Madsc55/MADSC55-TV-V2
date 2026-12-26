@@ -83,7 +83,7 @@ Durum: planlanan iş, henüz kod/üretim kabulü tamamlanmadı. Playlist, arşiv
 - [ ] 34. Tek aday snapshot
 - [ ] 35. Kalıcı karar hafızası entegrasyonu
 - [ ] 36. Yetkili otomatik ekleme ve fiziksel yayın zinciri hazırlığı
-- [ ] 37. Saatlik üretim kabulü hazırlığı; zamanlama kapalı
+- 37. **İPTAL (OWNER)** — saatlik otomasyon; yapılmayacak.
 
 ## Paket 4 — OWNER ve metadata
 
@@ -101,7 +101,7 @@ Durum: planlanan iş, henüz kod/üretim kabulü tamamlanmadı. Playlist, arşiv
 - [ ] 46. DELETED_BROKEN_ARCHIVE bağımsız restore
 - [ ] 47. DEDUP_ARCHIVE bağımsız restore
 - [ ] 48. Şifreli özel kanal kasası bağımsız restore
-- [ ] 49. AWS S3 gerçek yedek/restore kabulü
+- 49. **İPTAL (OWNER)** — AWS S3; Google Drive tek harici yedek.
 - [ ] 50. V2 kimlik/karar hafızası ve mevcut arşiv hash bütünlüğü
 - [ ] 51. Kayıpsız arşiv ve restore garantisi
 - [ ] 52. İBO #693 görünürlük/önbellek/sayaç
@@ -121,8 +121,8 @@ Durum: planlanan iş, henüz kod/üretim kabulü tamamlanmadı. Playlist, arşiv
 
 ## Paket 7 — Gerçek keşif (KİLİTLİ)
 
-- [ ] 63. TR/KKTC tam keşif
-- [ ] 64. AZ/TM/KZ/UZ/KG tam keşif
+- [ ] 63. Türkiye tam keşif (KKTC kapsamı OWNER emriyle iptal).
+- 64. **İPTAL (OWNER)** — AZ/TM/KZ/UZ/KG keşifleri; mevcut kayıtlar korunur.
 - [ ] 65. Avrupa Türk diasporası
 - [ ] 66. Dünya Türk diasporası
 - [ ] 67. Yabancı isimli Türkçe TV kimliği
@@ -151,12 +151,14 @@ Durum: planlanan iş, henüz kod/üretim kabulü tamamlanmadı. Playlist, arşiv
 
 - [ ] 85. Gerçek İBO AV/favori cihaz kabulü
 - [ ] 86. Gerçek kanıtlı paket cihaz/bütünlük kabulü
-- [ ] 87. Saatlik sağlık/kalite üretim kabulü
+- 87. **İPTAL (OWNER)** — saatlik sağlık/kalite; günlük 08:23 TSİ salt-okunur gözlem ayrı yetkilendirildi.
 - [ ] 88. Kesinti ve bağımsız restore uçtan uca
 - [ ] 89. Issue #905 gerçek nihai kabul
 
 ## Kanıt sınırları
 
 - 7 Aralık görev kayıtları ve güncel keşif kodu esas alındı. Eski kayıtlar idari/offline/canlı kabul ayrımıyla korunur.
-- GitLab yetkili Snippets kabulü, Codeberg 429, GitFlic 403, GitVerse token, paste kaynakları ve gerçek cihaz/harici restore eksikleri açık. GS TV/KANAL D2 fiziksel taşıma kabulü ayrı beklemede; sistem kurulumu sırasında uygulanmaz.
+- GitLab yetkili Snippets kabulü, Codeberg 429, GitFlic 403, GitVerse token, paste kaynakları ve gerçek cihaz/harici restore eksikleri açık. GS TV/KANAL D2 özel fiziksel taşıma kabulü OWNER emriyle iptal; yeniden açılmaz.
 - DEVAM_NOTU.md tam içerik okuması kesilme uyarısı içerdiğinden dosya üzerine yazılmayacak; bu yeni dosya ve state/remaining bağlantısı devir kaydıdır.
+
+Güncel OWNER kapsamı: tarihsel 27 kilitli canlı madde kanıtı korunur; 64 ve 87 iptal, 63 yalnız Türkiye olacak şekilde daraltıldı. 25 kalan kilitli canlı başlık, yeni çalışma yetkisi değildir.
