@@ -22329,5 +22329,54 @@
     "new_discovery": false,
     "physical_changes": false,
     "live_acceptance_completed": false
+  },
+  "owner_grouped_media_actual_receipt_20261226": {
+    "main": "f41cdf2b56b7bd88600aacc7997f3f5bf17e501b",
+    "pr": 1607,
+    "actual_run": 51944281815,
+    "actual_job": 160601952086,
+    "artifact_id": 17910522044,
+    "artifact_zip_sha256": "970610fe56b202be0eb841d6292992769a92ceee526f724450dc64cc0222e19e",
+    "receipt_json_sha256": "bca9703bbd4f5ca312658b2ddcac8804e104f352488a363947e4d8f1f9836cb7",
+    "receipt_path": "v2/reports/owner-media-engine-acceptance-20261226.json",
+    "main_checks": {
+      "Offline CI": 51944281817,
+      "Production Security Gate": 51944281843,
+      "Package A": 51944281815
+    },
+    "publisher_exact_official_source_verified": true,
+    "distinct_actual_samples": 2,
+    "acceptance": {
+      "asr_live_turkish_samples_verified": true,
+      "av_timestamp_alignment_verified": true,
+      "dash_live_accepted": false,
+      "independent_subtitle_language_verified": false,
+      "mpts_live_pid_accepted": false,
+      "ocr_live_branding_verified": false,
+      "perceptual_lip_sync_verified": false,
+      "publication_authorized": false,
+      "publisher_page_and_broadcast_identity_verified": false,
+      "quality_metrics_verified": true
+    },
+    "publisher": {
+      "player_page_sha256": "08224ca120d5f65016afb8bcdf97decbef9e784cd34bd81373bc54622c016227",
+      "publisher_page_sha256": "83cb977f5ebbd1318f3c73f50eed81368987d419685ba597962cf9f3450dfbe2",
+      "publisher_url_confirmed": true,
+      "status": "EXACT_OFFICIAL_PLAYER_SOURCE"
+    },
+    "subtitle_status": "NO_RENDITION",
+    "dash_scope": {
+      "eligible_official_addresses": 0,
+      "historical_http404_addresses": 5,
+      "unverified_third_party_addresses": 6
+    },
+    "mpts_scope": {
+      "explicit_program_records": 0
+    },
+    "playlist_sha256": "48a7c7bc68963d2223032ec895a9cc75690e5bc3d8d899c7b2bd781883b58bae",
+    "new_discovery": false,
+    "physical_changes": false,
+    "live_generic_production_accepted": false,
+    "full_section_accepted": false
   }
 }
