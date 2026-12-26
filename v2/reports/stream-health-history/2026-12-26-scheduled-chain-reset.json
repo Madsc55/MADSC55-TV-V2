@@ -1,0 +1,1 @@
+{"hmac_sha256":"6f82b41bb2a745c61fcc2db86828597e5d9f2215df3ab623182c8200f93fc303","payload":{"date":"2026-12-26","previous_sha256":null,"receipts":[],"reset":true,"source":{"event":"schedule","head_sha":"3d9b3801b6daac78e49e75e93eb49e111a41055d","ref":"refs/heads/main","repository":"Madsc55/MADSC55-TV-V2","run_attempt":1,"run_id":51943272786},"version":1}}

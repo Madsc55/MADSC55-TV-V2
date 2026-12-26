@@ -22378,5 +22378,82 @@
     "physical_changes": false,
     "live_generic_production_accepted": false,
     "full_section_accepted": false
+  },
+  "owner_first_scheduled_signed_health_20261226": {
+    "recorded_main": "4960a81652480fb508497dd728bd663948c819ae",
+    "actual_schedule": {
+      "run": 51943272786,
+      "event": "schedule",
+      "head_sha": "3d9b3801b6daac78e49e75e93eb49e111a41055d",
+      "run_attempt": 1,
+      "configured_cron": "23 5 * * *",
+      "actual_created_at": "2026-12-26T11:47:44Z",
+      "observe_job": 160598475388,
+      "archive_job": 160600675754,
+      "conclusion": "success"
+    },
+    "date": "2026-12-26",
+    "playlist_sha256": "48a7c7bc68963d2223032ec895a9cc75690e5bc3d8d899c7b2bd781883b58bae",
+    "scope_records": 1589,
+    "unique_urls": 1226,
+    "record_status_counts": {
+      "OK": 546,
+      "UNCERTAIN": 935,
+      "DEAD": 108
+    },
+    "url_status_counts": {
+      "OK": 380,
+      "UNCERTAIN": 765,
+      "DEAD": 81
+    },
+    "record_reason_counts": {
+      "connection": 61,
+      "decoded_av": 546,
+      "dns": 164,
+      "http_404": 108,
+      "http_other": 177,
+      "incomplete_sample": 301,
+      "invalid_manifest": 2,
+      "ssl": 78,
+      "timeout": 62,
+      "unsupported": 90
+    },
+    "signed_artifact": {
+      "id": 17910471979,
+      "zip_sha256": "bd7d3850f0c3c43350d52025e10d9f829b3a8562e87cba1a6c67a8a3b3b02eb9",
+      "receipt_json_sha256": "e845244254fbc5b3f248d0698fe07f68e73d7abc6d9d55bcc444e30b036f4a52",
+      "path": "v2/reports/stream-health-history/2026-12-26-scheduled-signed.json"
+    },
+    "review_artifact": {
+      "id": 17909674836,
+      "zip_sha256": "39d12bfc479b3547fd4e023aa279ae1dfc1f5aedb33f92b2cca41ee33d4ea3fb",
+      "json_sha256": "a8e14ec2597c5439899a2030df9b718fac75819b99f29ff530fcb1d3224bb2e4",
+      "path": "v2/reports/stream-health-history/2026-12-26-scheduled-review.json"
+    },
+    "chain_artifact": {
+      "id": 17910547779,
+      "zip_sha256": "ec217a7070046f143ce62d45b34bbc3bcdd86802d9d422ebedcc379814819609",
+      "json_sha256": "2db5f4d1d16f11f0c8710901a233e378d775a9e8e7d54b5a82a5554c3e30fb8d",
+      "path": "v2/reports/stream-health-history/2026-12-26-scheduled-chain-reset.json"
+    },
+    "daily_artifact": {
+      "id": 17910049786,
+      "zip_sha256": "4a6486703cd011b6d73d1633f63528beb522f7c28d834257058ae634247fda8b",
+      "json_sha256": "f0f6c4b5b35c71aca0419be1a35e756fc8e97ab12e5bdfd785a313d717e331cd",
+      "signed_payload_report_equal": true
+    },
+    "runner_hmac_readback_verified": true,
+    "standalone_signed_day_verified": true,
+    "first_eligible_scheduled_execution_accepted": true,
+    "chain_reset": true,
+    "completed_durable_dry_run_day": false,
+    "consecutive_complete_durable_days": 0,
+    "automatic_move_allowed": false,
+    "automatic_merge_allowed": false,
+    "candidate_count": 0,
+    "playlist_modified": false,
+    "archive_modified": false,
+    "discovery_started": false,
+    "manual_days_backdated_or_signed": false
   }
 }
