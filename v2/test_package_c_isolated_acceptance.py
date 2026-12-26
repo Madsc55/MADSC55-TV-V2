@@ -2,6 +2,18 @@ import unittest
 from unittest.mock import Mock,patch
 from v2.package_c_isolated_acceptance import logo_receipt,attempt,main,restore_decisions,restore_vault
 class PackageCIsolatedTests(unittest.TestCase):
+    def test_vault_readiness_separates_missing_inputs_from_failed_authentication(self):
+        from v2.package_c_isolated_acceptance import vault_readiness
+        self.assertEqual(vault_readiness({}, None)["missing_components"], ["ciphertext", "digest", "key"])
+        env = {"V2_AUTHORIZED_VAULT_FERNET_KEY": "redacted-secret"}
+        self.assertEqual(vault_readiness(env, None)["missing_components"], ["ciphertext", "digest"])
+        env.update(V2_AUTHORIZED_VAULT_SHA256="invalid", V2_AUTHORIZED_VAULT_SOURCE_B64="not-base64")
+        report = vault_readiness(env, None)
+        self.assertFalse(report["external_storage_verified"])
+        self.assertEqual(report["missing_components"], [])
+        self.assertEqual(report["status"], "MISSING_OR_UNVERIFIED_EVIDENCE")
+        self.assertNotIn("redacted-secret", str(report))
+
     def test_transient_logo_read_retries_once_but_other_failures_do_not(self):
         entry = {"logo_url": "https://example.invalid/logo.png", "logo_sha256": "a" * 64}
         reader = Mock(side_effect=[TimeoutError(), ConnectionResetError()])
