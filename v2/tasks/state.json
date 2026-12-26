@@ -23048,5 +23048,34 @@
     "hourly_health_cancelled": true,
     "daily_readonly_observation_separate": true,
     "new_live_authorization": false
+  },
+  "owner_existing_media_eligibility_one_shot_20261226": {
+    "base_main": "74cd525bbf6642c21a7910f24f66b3af013ac312",
+    "scope": "EXISTING_RECORD_OFFICIAL_PAGE_METADATA_ONLY",
+    "registered_open_media_items": [
+      "DASH",
+      "MPTS_PID",
+      "AV_SYNC",
+      "PUBLISHER_IDENTITY",
+      "ASR_OCR",
+      "SUBTITLE_LANGUAGE"
+    ],
+    "publishers": [
+      "TGRT Haber",
+      "Habertürk",
+      "Diyanet TV"
+    ],
+    "local_safe_html_read_status": "DNS_UNVERIFIED",
+    "existing_playlist_sha256": "48a7c7bc68963d2223032ec895a9cc75690e5bc3d8d899c7b2bd781883b58bae",
+    "exact_main_one_shot_only": true,
+    "focused_tests_passed": 73,
+    "manifest_requested": false,
+    "media_requested": false,
+    "subtitle_requested": false,
+    "channel_discovery": false,
+    "playlist_modified": false,
+    "live_accepted": false,
+    "publication_authorized": false,
+    "main_receipt_pending": true
   }
 }

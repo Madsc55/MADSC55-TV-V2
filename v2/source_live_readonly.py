@@ -1096,6 +1096,11 @@ def main():
                 rights_and_freshness_verified=False,
                 item29_status="INDEPENDENT_RIGHTS_AND_CONTENT_FRESHNESS_PENDING",
                 item30_status="PUBLISHER_LINK_IDENTITY_ONLY")
+    from v2.owner_media_eligibility import run_if_authorized as media_eligibility
+    from v2.playlist_parts_manager import ROOT
+    eligibility=media_eligibility(ROOT,os.environ)
+    if eligibility is not None:
+        report["owner_media_eligibility"]=eligibility
     report["acceptance_summary"]=acceptance_summary(providers,catalogues,publishers)
     report["package_e_catalogue_closure"] = closure_catalogue_summary(inventory, catalogues)
     from v2.catalogue_repository_coverage import named_catalogue_coverage
