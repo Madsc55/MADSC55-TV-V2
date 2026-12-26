@@ -22480,11 +22480,51 @@
     "two_distinct_capture_and_matching_frame_hashes_required": true,
     "turkish_subtitle_independent_classifier": true,
     "focused_offline_tests_passed": 4,
-    "real_live_followup_pending": true,
+    "real_live_followup_pending": false,
     "repeated_quality_acceptance_claimed": false,
     "publication_authorized": false,
     "physical_changes": false,
     "new_discovery": false,
     "dash_mpts_live_acceptance_still_open": true
+  },
+  "owner_ocr_subtitle_followup_actual_20261226": {
+    "status": "OBSERVED_PARTIAL_ACCEPTANCE_NOT_COMPLETE",
+    "main": "ef0f207feca35b0154619072666c4c51e6764909",
+    "pr": 1610,
+    "pr_checks_passed": 3,
+    "main_checks": {
+      "offline": 51951526272,
+      "security": 51951526326,
+      "package_a": 51951526101
+    },
+    "run_id": 51951526101,
+    "job_id": 160624683930,
+    "run_attempt": 1,
+    "artifact_id": 17913652012,
+    "artifact_zip_sha256": "58cef1cc4bd495e2f5a9f2a93ebc27ae1f8d9f25f09d979328955a5f6a3fd12d",
+    "json_sha256": "965363810e26a7bc2333dc0adf5774b7db2419a28d55ca23416ca4ceed1024e4",
+    "report": "v2/reports/owner-ocr-subtitle-followup-20261226.json",
+    "playlist_sha256": "48a7c7bc68963d2223032ec895a9cc75690e5bc3d8d899c7b2bd781883b58bae",
+    "ilke": {
+      "publisher_exact_verified": true,
+      "distinct_captures": 2,
+      "frames_observed": 6,
+      "ocr_attempts": 24,
+      "matching_captures": 1,
+      "ocr_live_branding_verified": false,
+      "independent_subtitle_language_verified": false,
+      "subtitle_status": "NO_RENDITION"
+    },
+    "trt_haber": {
+      "publisher_exact_verified": false,
+      "captures": 0,
+      "subtitle_status": "NOT_ATTEMPTED",
+      "status": "EXACT_PLAYER_SOURCE_NOT_VERIFIED"
+    },
+    "same_capture_full_identity_verified": false,
+    "publication_authorized": false,
+    "physical_changes": false,
+    "new_discovery": false,
+    "repeated_quality_acceptance_claimed": false
   }
 }
