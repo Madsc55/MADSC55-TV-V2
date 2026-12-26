@@ -7,6 +7,7 @@ import json
 import os
 import re
 import stat
+import tempfile
 from collections import Counter
 from pathlib import Path
 
@@ -165,12 +166,72 @@ def verified_parts(parts_dir):
     return data, manifest
 
 
+def _publish_rebuilt_playlist(path, original, result):
+    """Keep a durable, exact local recovery copy before atomic replacement."""
+    path = Path(path)
+    if any(p.is_symlink() for p in (path, *path.parents)):
+        raise ValueError("Symlinked canonical playlist")
+    limit = 64 * 1024 * 1024
+    if _read_part_file(path, limit) != original:
+        raise ValueError("Canonical playlist changed before backup")
+    backup = path.with_name("." + path.name + ".before-" + checksum(original) + ".bak")
+    if not backup.exists() and not backup.is_symlink():
+        # Use the standard library only: the builder does not encrypt data or
+        # need the archive crypto runtime to preserve an existing playlist.
+        backup_fd, backup_temporary = tempfile.mkstemp(prefix=".canonical-backup-", dir=path.parent)
+        try:
+            with os.fdopen(backup_fd, "wb") as stream:
+                stream.write(original)
+                stream.flush()
+                os.fsync(stream.fileno())
+            try:
+                os.link(backup_temporary, backup)  # Atomic no-clobber publication.
+            except FileExistsError:
+                pass  # A concurrent retry is accepted only if bytes match below.
+            directory = os.open(path.parent, os.O_RDONLY)
+            try:
+                os.fsync(directory)
+            finally:
+                os.close(directory)
+        finally:
+            if os.path.exists(backup_temporary):
+                os.unlink(backup_temporary)
+    if _read_part_file(backup, limit) != original:
+        raise ValueError("Existing recovery backup does not match canonical source")
+    fd, temporary = tempfile.mkstemp(prefix=".canonical-build-", dir=path.parent)
+    try:
+        with os.fdopen(fd, "wb") as stream:
+            os.fchmod(stream.fileno(), stat.S_IMODE(path.stat().st_mode))
+            stream.write(result)
+            stream.flush()
+            os.fsync(stream.fileno())
+        if _read_part_file(Path(temporary), limit) != result:
+            raise ValueError("Staged canonical playlist mismatch")
+        if _read_part_file(path, limit) != original:
+            raise ValueError("Canonical playlist changed before promotion")
+        os.replace(temporary, path)
+        directory = os.open(path.parent, os.O_RDONLY)
+        try:
+            os.fsync(directory)
+        finally:
+            os.close(directory)
+        if _read_part_file(path, limit) != result:
+            raise ValueError("Canonical playlist readback mismatch; recovery backup retained")
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+
+
 def build():
-    data, _ = verified_parts(PARTS)
-    if _read_part_file(PLAYLIST,64*1024*1024) != data:
+    data, manifest = verified_parts(PARTS)
+    original = _read_part_file(PLAYLIST, 64 * 1024 * 1024)
+    if original != data:
         from v2.setup_scope_guard import require_setup_release
         require_setup_release("physical")
-        PLAYLIST.write_bytes(data)
+        # Never turn stale part files into an unreviewed overwrite of MAIN.
+        if manifest["source_sha256"] != checksum(original):
+            raise ValueError("Parts are not bound to the current canonical source")
+        _publish_rebuilt_playlist(PLAYLIST, original, data)
     return data
 
 if __name__ == "__main__":
