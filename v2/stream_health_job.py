@@ -272,6 +272,13 @@ def current_daily_scope(root,raw):
         from v2.playlist_parts_manager import verified_parts
         if not policy_enabled(ledger):
             raise ValueError("Daily read-only playlist scope changed")
+        # Reject a tampered or unbound current revision before reading historical evidence.
+        rebuilt,manifest=verified_parts(root/"v2/playlists/parts")
+        receipt=strict_json((root/"v2/ibo_authorized_change.json").read_bytes(),limit=1024*1024)
+        if (rebuilt!=raw or len(manifest["entries"])!=22 or
+                receipt.get("result_sha256")!=checksum(raw) or
+                receipt.get("operation")!="move" or receipt.get("owner_override") is not True):
+            raise ValueError("Daily move scope or receipt changed")
         previous=historical_snapshot(root)
         previous_header,old_groups,_=grouped(previous)
         current_header,new_groups,_=grouped(raw)
@@ -284,13 +291,8 @@ def current_daily_scope(root,raw):
         def movable_identity(groups):
             return Counter(set_label(r,"") for group,records in groups.items()
                            if group in moving for r in records)
-        rebuilt,manifest=verified_parts(root/"v2/playlists/parts")
-        receipt=strict_json((root/"v2/ibo_authorized_change.json").read_bytes(),limit=1024*1024)
-        if (rebuilt!=raw or len(manifest["entries"])!=22 or
-                movable_identity(old_groups)!=movable_identity(new_groups) or
-                receipt.get("result_sha256")!=checksum(raw) or
-                receipt.get("operation")!="move" or receipt.get("owner_override") is not True):
-            raise ValueError("Daily move scope or receipt changed")
+        if movable_identity(old_groups)!=movable_identity(new_groups):
+            raise ValueError("Daily movable identity changed")
         from v2.step7_existing_health import policy
         # Derive counts from actual policy keys rather than hard-coded old ranks.
         from v2.playlist_parts_manager import split_records,category
