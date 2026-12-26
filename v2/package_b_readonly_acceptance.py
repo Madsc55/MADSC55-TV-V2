@@ -97,6 +97,20 @@ def main():
             "runtime_integration_accepted": False,
             "discovery_ran": False,
         }
+    root=Path(__file__).resolve().parents[1]
+    if report["archives"].get("status")=="ARCHIVE_INPUTS_AUTHENTICATED":
+        from v2.backup_runtime_acceptance import decision_filter_receipt,post_promotion_recovery
+        if readback_status is None:
+            try:
+                report["decision_runtime_filter"]=decision_filter_receipt(deleted,dedup,inputs,root)
+            except Exception:
+                report["decision_runtime_filter"]={"status":"AUTHENTICATED_RUNTIME_FILTER_UNVERIFIED",
+                                                   "runtime_integration_accepted":False}
+        try:
+            report["post_promotion_recovery"]=post_promotion_recovery(root)
+        except Exception:
+            report["post_promotion_recovery"]={"status":"REAL_PAYLOAD_POST_PROMOTION_RESTART_UNVERIFIED",
+                                                "real_live_production_interruption_accepted":False}
     (Path(os.environ["RUNNER_TEMP"])/"package-b-acceptance.json").write_text(json.dumps(report,indent=2))
 if __name__ == "__main__":
     main()

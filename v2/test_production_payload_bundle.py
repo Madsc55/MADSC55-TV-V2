@@ -144,3 +144,46 @@ class PublicationBundleTests(unittest.TestCase):
             self.assertEqual(list(Path(temp).iterdir()),[])
             materialize_bundle(path,files,checksum(raw),expected_parts=22)
             self.assertEqual(load_bundle(path,checksum(raw),expected_parts=22),files)
+
+    def test_explicit_recovery_after_atomic_promotion_preserves_exact_target(self):
+        import multiprocessing
+        import os
+        import signal
+        from v2 import production_payload_bundle as bundle
+        raw,result,auth=self.fixture()
+        files=build_payloads(raw,result,auth,expected_parts=22)
+        with tempfile.TemporaryDirectory() as temp:
+            path=Path(temp)/"proposal"
+            def child():
+                original=bundle._promote_no_replace
+                def after_rename(*args):
+                    original(*args)
+                    os.kill(os.getpid(),signal.SIGKILL)
+                bundle._promote_no_replace=after_rename
+                materialize_bundle(path,files,checksum(raw),expected_parts=22)
+            p=multiprocessing.get_context("fork").Process(target=child)
+            p.start()
+            p.join(15)
+            if p.is_alive():
+                p.kill()
+                p.join(5)
+                self.fail("Child timeout")
+            self.assertEqual(p.exitcode,-signal.SIGKILL)
+            self.assertEqual(load_bundle(path,checksum(raw),expected_parts=22),files)
+            inode=path.stat().st_ino
+            with self.assertRaises(FileExistsError):
+                materialize_bundle(path,files,checksum(raw),expected_parts=22)
+            receipt=materialize_bundle(path,files,checksum(raw),expected_parts=22,resume_exact=True)
+            self.assertEqual(receipt["status"],"EXACT_PROMOTED_PAYLOAD_RECONCILED")
+            self.assertEqual(path.stat().st_ino,inode)
+            self.assertEqual(list(Path(temp).iterdir()),[path])
+            (path/"unexpected").mkdir()
+            with self.assertRaises(ValueError):
+                materialize_bundle(path,files,checksum(raw),expected_parts=22,resume_exact=True)
+            self.assertTrue((path/"unexpected").is_dir())
+            (path/"unexpected").rmdir()
+            damaged=path/PLAYLIST
+            damaged.write_bytes(result+b"corrupt")
+            with self.assertRaises(ValueError):
+                materialize_bundle(path,files,checksum(raw),expected_parts=22,resume_exact=True)
+            self.assertEqual(damaged.read_bytes(),result+b"corrupt")
