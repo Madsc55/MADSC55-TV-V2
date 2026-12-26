@@ -22963,5 +22963,90 @@
     "playlist_modified": false,
     "publication_authorized": false,
     "readonly_setup_only": true
+  },
+  "owner_effective_execution_scope_20261226": {
+    "historical_locked_ids": [
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77,
+      78,
+      79,
+      80,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87,
+      88,
+      89
+    ],
+    "owner_cancelled_live_ids": [
+      64,
+      87
+    ],
+    "remaining_live_locked_ids": [
+      63,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77,
+      78,
+      79,
+      80,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      88,
+      89
+    ],
+    "partial_scope": {
+      "63": {
+        "retained": [
+          "TR"
+        ],
+        "cancelled": [
+          "CY",
+          "CY-NORTH"
+        ]
+      }
+    },
+    "owner_cancelled_country_codes": [
+      "AZ",
+      "CY",
+      "CY-NORTH",
+      "KG",
+      "KZ",
+      "TM",
+      "UZ"
+    ],
+    "hourly_health_cancelled": true,
+    "daily_readonly_observation_separate": true,
+    "new_live_authorization": false
   }
 }
