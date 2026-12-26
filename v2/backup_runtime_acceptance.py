@@ -102,9 +102,31 @@ def read_snapshot(root):
         raise ValueError("Current encrypted snapshot mismatch")
     return files,pins,len(split_records(raw)[1])
 
+def interrupt_after_promotion(target, files, verify):
+    """Terminate only the disposable worker after rename, before acknowledgement."""
+    from v2 import production_payload_bundle as bundle
+    def child():
+        original=bundle._promote_no_replace
+        def killed_after_promote(*args):
+            original(*args)
+            os.kill(os.getpid(),signal.SIGKILL)
+        bundle._promote_no_replace=killed_after_promote
+        bundle.materialize_isolated_files(target,files,verify)
+    ctx=multiprocessing.get_context("fork")
+    p=ctx.Process(target=child)
+    p.start()
+    p.join(30)
+    if p.is_alive():
+        p.kill()
+        p.join(5)
+        raise ValueError("Recovery child did not reach promotion")
+    if p.exitcode!=-signal.SIGKILL or not target.is_dir():
+        raise ValueError("Post-promotion loss not observed")
+    return p.exitcode
+
+
 def post_promotion_recovery(root):
     """Real MAIN bytes; kill only a disposable child after atomic rename, reconcile exact bytes."""
-    from v2 import production_payload_bundle as bundle
     files,pins,count=read_snapshot(root)
     def verify(path):
         actual={n:_read_regular_bounded(path/n,MAX_FILE) for n in files}
@@ -116,23 +138,7 @@ def post_promotion_recovery(root):
         return actual
     with tempfile.TemporaryDirectory(prefix="owner-post-commit-recovery-") as tmp:
         target=Path(tmp)/"restored"
-        def child():
-            original=bundle._promote_no_replace
-            def killed_after_promote(*args):
-                original(*args)
-                os.kill(os.getpid(),signal.SIGKILL)
-            bundle._promote_no_replace=killed_after_promote
-            bundle.materialize_isolated_files(target,files,verify)
-        ctx=multiprocessing.get_context("fork")
-        p=ctx.Process(target=child)
-        p.start()
-        p.join(30)
-        if p.is_alive():
-            p.kill()
-            p.join(5)
-            raise ValueError("Recovery child did not reach promotion")
-        if p.exitcode!=-signal.SIGKILL or not target.is_dir():
-            raise ValueError("Post-promotion loss not observed")
+        exit_code=interrupt_after_promotion(target,files,verify)
         if verify(target)!=files:
             raise ValueError("Partial output after atomic promotion")
         inode=target.stat().st_ino
@@ -146,6 +152,6 @@ def post_promotion_recovery(root):
     return {"status":"REAL_PAYLOAD_POST_PROMOTION_RESTART_VERIFIED",
             "snapshot_files":len(files),"parts":22,"encrypted_archives":3,
             "playlist_records":count,"playlist_sha256":checksum(files[PLAYLIST.name]),
-            "actual_child_exit":p.exitcode,"all_bytes_identical":True,"already_promoted_target_preserved":True,
+            "actual_child_exit":exit_code,"all_bytes_identical":True,"already_promoted_target_preserved":True,
             "source_unchanged":True,"recognized_staging_cleaned":True,
             "production_written":False,"real_live_production_interruption_accepted":False}

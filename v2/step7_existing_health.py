@@ -95,9 +95,13 @@ def existing_media_exclusions(root, temp, env):
     from v2.package_a_transaction import authenticated_blocks
     from v2.package7_production_proposal import historical_blocks
     resolved, deleted, dedup, decisions = sealed_runtime_inputs(root, env)
-    return (historical_blocks(root, temp)
-            | authenticated_blocks(deleted, dedup, resolved["V2_ARCHIVE_PASSPHRASE"])
-            | set(decisions))
+    blocked = (historical_blocks(root, temp)
+               | authenticated_blocks(deleted, dedup, resolved["V2_ARCHIVE_PASSPHRASE"])
+               | set(decisions))
+    if env.get("GITHUB_EVENT_NAME") == "schedule":
+        print("Step 7 authenticated decisions:", len(decisions),
+              "combined exclusions:", len(blocked), flush=True)
+    return blocked
 
 def retry_targets(raw, receipt):
     if checksum(receipt) != DAY2_PIN:

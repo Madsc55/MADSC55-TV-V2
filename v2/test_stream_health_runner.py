@@ -57,6 +57,10 @@ class ReadonlyRunnerTests(unittest.TestCase):
                    "v2.package7_production_proposal.historical_blocks", return_value=historical):
             blocked = existing_media_exclusions(None, None, {})
             self.assertEqual(quality_exclusions(None, None, {}), blocked)
+            with patch("builtins.print") as log:
+                self.assertEqual(existing_media_exclusions(None, None, {"GITHUB_EVENT_NAME": "schedule"}), blocked)
+                log.assert_called_once_with("Step 7 authenticated decisions:", 2,
+                                            "combined exclusions:", len(blocked), flush=True)
         self.assertEqual(blocked, archived | historical | set(decisions))
         with owner_iptv_scope(root, blocked, {root}, active_audit=True,
                               diagnostic_current_root=True):

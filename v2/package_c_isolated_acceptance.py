@@ -149,6 +149,18 @@ def attempt(fn):
     except Exception:
         return {"status":"MISSING_OR_UNVERIFIED_EVIDENCE"}
 
+def vault_readiness(env, tmp):
+    """Distinguish unavailable inputs from a failed keyed restore without publishing secrets."""
+    names = ("V2_AUTHORIZED_VAULT_SOURCE_B64", "V2_AUTHORIZED_VAULT_SHA256",
+             "V2_AUTHORIZED_VAULT_FERNET_KEY")
+    missing = [key for key, name in zip(("ciphertext", "digest", "key"), names)
+               if not env.get(name)]
+    if missing:
+        return {"status": "MISSING_OR_UNVERIFIED_EVIDENCE", "missing_components": missing,
+                "isolated_restore_verified": False, "external_storage_verified": False}
+    result = attempt(lambda: restore_vault(env, tmp))
+    return dict(result, missing_components=[], external_storage_verified=False)
+
 def archive_restore_receipts(root, tmp, env):
     """Reuse the production input resolver for actual sealed archive restore evidence."""
     from v2.package8_repository_inputs import NAMES, repository_inputs
@@ -191,7 +203,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="package-c-") as directory:
         tmp=Path(directory)
         report.update(archive_restore_receipts(ROOT,tmp,os.environ))
-        report["item48"]=attempt(lambda:restore_vault(os.environ,tmp))
+        report["item48"]=vault_readiness(os.environ,tmp)
     entries=list(approved_entries((ROOT/"v2/approved_logo_sources.json").read_bytes()).values())
     # Deduplicate approved identical images to avoid repeated upstream traffic.
     assets={(r["logo_url"],r["logo_sha256"]):r for r in entries}
