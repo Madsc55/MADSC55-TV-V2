@@ -17,7 +17,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -r v2/requirements-production-runtime.txt
-      - run: PYTHONPATH=v2:. python -m unittest -v v2.test_recover_1526 v2.test_drive_recovery v2.test_owner_media_engine_acceptance v2.test_owner_ocr_subtitle_followup v2.test_owner_trt_variant_ocr v2.test_package_e_final v2.test_package_a_credentials v2.test_package_a_receipt_acceptance v2.test_package_b_readonly_acceptance v2.test_legacy_entrypoint_regression v2.test_package3_common_engine v2.test_package_c_isolated_acceptance v2.test_package5_archive_ibo v2.test_authorized_vault_external_restore_acceptance v2.test_owner_physical_pr v2.test_package_d_ibo_acceptance v2.test_ibo_device_acceptance v2.test_ibo_package_acceptance v2.test_v2_setup_reconciliation
+      - run: PYTHONPATH=v2:. python -m unittest -v v2.test_recover_1526 v2.test_drive_recovery v2.test_owner_media_engine_acceptance v2.test_owner_ocr_subtitle_followup v2.test_owner_trt_variant_ocr v2.test_owner_tvnet_identity_acceptance v2.test_package_e_final v2.test_package_a_credentials v2.test_package_a_receipt_acceptance v2.test_package_b_readonly_acceptance v2.test_legacy_entrypoint_regression v2.test_package3_common_engine v2.test_package_c_isolated_acceptance v2.test_package5_archive_ibo v2.test_authorized_vault_external_restore_acceptance v2.test_owner_physical_pr v2.test_package_d_ibo_acceptance v2.test_ibo_device_acceptance v2.test_ibo_package_acceptance v2.test_v2_setup_reconciliation
   main-readonly:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
@@ -326,5 +326,61 @@ jobs:
         with:
           name: owner-trt-variant-ocr
           path: ${{ runner.temp }}/owner-trt-variant-ocr.json
+          if-no-files-found: error
+          retention-days: 90
+
+  owner-tvnet-identity-acceptance:
+    needs: offline-contract
+    if: github.event_name == 'push' && github.event.before == 'c486e9d5e1030ec04e51f65b2f1c15da9b09aeb7' && github.ref == 'refs/heads/main' && github.repository == 'Madsc55/MADSC55-TV-V2' && github.actor == 'Madsc55' && github.triggering_actor == 'Madsc55' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Restore pinned existing-media exclusions
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p "$RUNNER_TEMP/package7-locked"
+          echo "b001bf48f07437e9ae67ed9f73b12ea9cfcab653523973435cf3b1cee3c31fcc  v2/reports/issue497-historical-exclusion-manifest.json" | sha256sum -c -
+          cp -- "v2/reports/issue497-historical-exclusion-manifest.json" "$RUNNER_TEMP/package7-locked/manifest.json"
+      - name: Install existing bounded video OCR and speech decoder
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg tesseract-ocr tesseract-ocr-tur
+          python -m pip install -r v2/requirements-production-runtime.txt 'numpy==1.26.4' 'faster-whisper==1.2.1' 'av==18.1.0'
+          python -m pip check
+          model_dir="$(mktemp -d "$RUNNER_TEMP/v2-tvnet-model.XXXXXX")"
+          python - "$model_dir/whisper" <<'PYMODEL'
+          import sys
+          from huggingface_hub import snapshot_download
+          snapshot_download(repo_id="Systran/faster-whisper-tiny", local_dir=sys.argv[1])
+          PYMODEL
+          printf 'V2_AUDIT_WHISPER_MODEL=%s\n' "$model_dir/whisper" >> "$GITHUB_ENV"
+      - name: Verify the exact TVNET publisher source and observe same-capture identity
+        env:
+          V2_TVNET_IDENTITY_BASE: 'c486e9d5e1030ec04e51f65b2f1c15da9b09aeb7'
+          V2_ARCHIVE_PASSPHRASE: ${{ secrets.V2_ARCHIVE_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          umask 077
+          PYTHONPATH=v2:. python -B -m v2.owner_tvnet_identity_acceptance
+      - name: Verify unchanged tracked files
+        if: always()
+        run: git diff --exit-code && git diff --cached --exit-code
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: success()
+        with:
+          name: owner-tvnet-identity-acceptance
+          path: ${{ runner.temp }}/owner-tvnet-identity-acceptance.json
           if-no-files-found: error
           retention-days: 90
