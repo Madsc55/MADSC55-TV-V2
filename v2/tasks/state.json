@@ -22675,9 +22675,61 @@
     "stop_after_first_qualifying_distinct_clean_sample": true,
     "prior_flagged_sample_eligible": false,
     "focused_and_security_tests_passed": 74,
-    "strict_acceptance_pending": true,
+    "strict_acceptance_pending": false,
     "new_discovery": false,
     "physical_changes": false,
     "url_changed": false
+  },
+  "owner_tvnet_identity_completion_actual_20261226": {
+    "status": "OBSERVED_NEW_CLEAN_ASR_NO_NEW_BRANDING_MATCH",
+    "main": "bbcb8790c1f9618ff0a750f95d90bb128efab6b7",
+    "pr": 1615,
+    "pr_checks_passed": 3,
+    "main_checks": {
+      "offline": 51975865491,
+      "security": 51975865478,
+      "package_a": 51975865677
+    },
+    "run_id": 51975865677,
+    "job_id": 160701462312,
+    "run_attempt": 1,
+    "artifact_id": 17923430477,
+    "artifact_zip_sha256": "a4ee5a62a46d7f7ea4ec95e5e272b6eaef2815a3126dfdd4509a639a7744fffb",
+    "json_sha256": "e425fa9b586c510d7ae2644f3943f3e7d7e2b7b91d2041ca736d4e77c1dc0d9a",
+    "report": "v2/reports/owner-tvnet-identity-completion-20261226.json",
+    "playlist_sha256": "48a7c7bc68963d2223032ec895a9cc75690e5bc3d8d899c7b2bd781883b58bae",
+    "target_url_sha256": "9837791759889078ced6b6da31f282014546f750cdfec7e29c20b0ba6113dfbd",
+    "target_record_sha256": "a1d28422b194944afb5d8eb7fc19efa87a3a017ebd001f805d7c43b9343a2807",
+    "prior_receipt_sha256": "4c96492cc2817c4adf68266426f0226ba30851222ed9e6347e1dd2686d01f8ff",
+    "prior_clean_sample_sha256": "46381faa7b847e964b705e40a39a05a981fac2fec76071bb3ae62b981edd20be",
+    "prior_flagged_sample_reused": false,
+    "publisher_page_url_verified": true,
+    "new_clean_distinct_samples": 2,
+    "new_turkish_asr_confidence": [
+      0.9899,
+      0.9953
+    ],
+    "new_ocr_frames_checked": 6,
+    "new_ocr_attempts": 24,
+    "new_ocr_matching_frames": 0,
+    "combined_observation_counts": {
+      "distinct_actual_speech_samples": 4,
+      "clean_av_samples": 3,
+      "ocr_positive_samples": 2,
+      "ocr_matching_frame_hashes": 5
+    },
+    "standalone_live_asr_observed": true,
+    "standalone_live_ocr_observed": true,
+    "strict_asr_ocr_identity_accepted": false,
+    "publisher_page_and_broadcast_identity_verified": false,
+    "same_capture_full_identity_verified": false,
+    "accepted_new_sample_sha256": null,
+    "independent_subtitle_language_verified": false,
+    "perceptual_lip_sync_verified": false,
+    "new_quality_acceptance_claimed": false,
+    "publication_authorized": false,
+    "physical_changes": false,
+    "url_changed": false,
+    "new_discovery": false
   }
 }
