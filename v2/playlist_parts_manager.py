@@ -168,7 +168,6 @@ def verified_parts(parts_dir):
 
 def _publish_rebuilt_playlist(path, original, result):
     """Keep a durable, exact local recovery copy before atomic replacement."""
-    from v2.secure_archive import atomic_write
     path = Path(path)
     if any(p.is_symlink() for p in (path, *path.parents)):
         raise ValueError("Symlinked canonical playlist")
@@ -177,7 +176,26 @@ def _publish_rebuilt_playlist(path, original, result):
         raise ValueError("Canonical playlist changed before backup")
     backup = path.with_name("." + path.name + ".before-" + checksum(original) + ".bak")
     if not backup.exists() and not backup.is_symlink():
-        atomic_write(backup, original)
+        # Use the standard library only: the builder does not encrypt data or
+        # need the archive crypto runtime to preserve an existing playlist.
+        backup_fd, backup_temporary = tempfile.mkstemp(prefix=".canonical-backup-", dir=path.parent)
+        try:
+            with os.fdopen(backup_fd, "wb") as stream:
+                stream.write(original)
+                stream.flush()
+                os.fsync(stream.fileno())
+            try:
+                os.link(backup_temporary, backup)  # Atomic no-clobber publication.
+            except FileExistsError:
+                pass  # A concurrent retry is accepted only if bytes match below.
+            directory = os.open(path.parent, os.O_RDONLY)
+            try:
+                os.fsync(directory)
+            finally:
+                os.close(directory)
+        finally:
+            if os.path.exists(backup_temporary):
+                os.unlink(backup_temporary)
     if _read_part_file(backup, limit) != original:
         raise ValueError("Existing recovery backup does not match canonical source")
     fd, temporary = tempfile.mkstemp(prefix=".canonical-build-", dir=path.parent)
