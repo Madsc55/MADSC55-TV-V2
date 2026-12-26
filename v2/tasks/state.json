@@ -22455,5 +22455,36 @@
     "archive_modified": false,
     "discovery_started": false,
     "manual_days_backdated_or_signed": false
+  },
+  "owner_ocr_subtitle_two_source_followup_20261226": {
+    "base_main": "36e6e23557e6c9421497a7a1542b959639ac4f8e",
+    "prior_signed_health_pr": 1609,
+    "prior_signed_health_main_checks": {
+      "Offline CI": 51950335499,
+      "Security Gate": 51950335547,
+      "Package A": 51950335570
+    },
+    "prior_media_pr": 1608,
+    "scope": "ONLY remaining OCR branding and independent subtitle language on two exact existing official news candidates",
+    "existing_signed_health_date": "2026-12-26",
+    "signed_health_run": 51943272786,
+    "signed_health_json_sha256": "e845244254fbc5b3f248d0698fe07f68e73d7abc6d9d55bcc444e30b036f4a52",
+    "target_urls": [
+      "7a9a514c7b93bf56a0223dfdcf289822429772e1b47eb12a06e40508a134bfa7",
+      "4c5ca8294e02df6c52a7c406378996158a28df835cd85d3385b0a77a09221beb"
+    ],
+    "both_actual_signed_daily_ok": true,
+    "exact_publisher_link_reverification_required": true,
+    "authenticated_exclusions_required": true,
+    "ocr_three_frame_four_corner_detector": true,
+    "two_distinct_capture_and_matching_frame_hashes_required": true,
+    "turkish_subtitle_independent_classifier": true,
+    "focused_offline_tests_passed": 4,
+    "real_live_followup_pending": true,
+    "repeated_quality_acceptance_claimed": false,
+    "publication_authorized": false,
+    "physical_changes": false,
+    "new_discovery": false,
+    "dash_mpts_live_acceptance_still_open": true
   }
 }
