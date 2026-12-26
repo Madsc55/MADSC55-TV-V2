@@ -267,7 +267,49 @@ def current_daily_scope(root,raw):
     row=ledger.get(KEY,{})
     command=row.get("command")
     if release_for(ledger,command) is None or checksum(raw)!=row["result_sha256"]:
-        raise ValueError("Daily read-only playlist scope changed")
+        from v2.owner_chat_move import SAFE_ACTIVE,QUARANTINE,policy_enabled
+        from v2.channel_command_engine import grouped,set_label
+        from v2.playlist_parts_manager import verified_parts
+        if not policy_enabled(ledger):
+            raise ValueError("Daily read-only playlist scope changed")
+        # Reject a tampered or unbound current revision before reading historical evidence.
+        rebuilt,manifest=verified_parts(root/"v2/playlists/parts")
+        receipt=strict_json((root/"v2/ibo_authorized_change.json").read_bytes(),limit=1024*1024)
+        if (rebuilt!=raw or len(manifest["entries"])!=22 or
+                receipt.get("result_sha256")!=checksum(raw) or
+                receipt.get("operation")!="move" or receipt.get("owner_override") is not True):
+            raise ValueError("Daily move scope or receipt changed")
+        previous=historical_snapshot(root)
+        previous_header,old_groups,_=grouped(previous)
+        current_header,new_groups,_=grouped(raw)
+        moving=SAFE_ACTIVE|{QUARANTINE}
+        if previous_header!=current_header or list(old_groups)!=list(new_groups):
+            raise ValueError("Daily categories or header changed")
+        for group,records in old_groups.items():
+            if group not in moving and new_groups[group]!=records:
+                raise ValueError("Daily protected records changed")
+        def movable_identity(groups):
+            return Counter(set_label(r,"") for group,records in groups.items()
+                           if group in moving for r in records)
+        if movable_identity(old_groups)!=movable_identity(new_groups):
+            raise ValueError("Daily movable identity changed")
+        from v2.step7_existing_health import policy
+        # Derive counts from actual policy keys rather than hard-coded old ranks.
+        from v2.playlist_parts_manager import split_records,category
+        counts=Counter(policy.category_key(category(r)) for r in split_records(raw)[1])
+        active_count=sum(counts[k] for k in policy.ACTIVE|policy.FAVORITES if k!="YEDEKLER")
+        quarantine_count=counts[policy.QUARANTINE]
+        if active_count+quarantine_count!=515:
+            raise ValueError("Daily scope total changed")
+        _,old_rows,old_skips=selection(previous)
+        eligible,rows,skips=scope_selection(raw,expected_sha=checksum(raw),
+                                           active_count=active_count,quarantine_count=quarantine_count)
+        def addresses(items):
+            return Counter((r["url_sha256"],r["channel"]) for r in items)
+        if (addresses(old_rows)!=addresses(rows) or old_skips!=skips or
+                daily_music_only_addresses(old_rows)!=daily_music_only_addresses(rows)):
+            raise ValueError("Daily network scope changed")
+        return previous,eligible,rows,skips
     previous=historical_snapshot(root)
     replayed,_=verify_move(previous,command,row)
     if replayed!=raw or not verify_release_files(root,list(row["changed_file_sha256"]),ledger):

@@ -1262,8 +1262,11 @@ def audit(root=ROOT):
                 # chat proposal may pass this hold. Every other gate below runs.
                 event_path=os.environ.get("GITHUB_EVENT_PATH")
                 event=json.loads(Path(event_path).read_text(),object_pairs_hook=_unique) if event_path else {}
+                from v2.owner_chat_move import policy_enabled,verify_candidate
+                paths=[p for p in changed if p]
                 if not (is_owner_chat_pr(event,os.environ) and
-                        verify_release_files(root,[p for p in changed if p],base)):
+                        (verify_release_files(root,paths,base) or
+                         (policy_enabled(base) and verify_candidate(root,paths,event)))):
                     errors["OWNER_SETUP_HOLD"]=["PROTECTED_DATA_CHANGE_FORBIDDEN_DURING_SETUP"]
         except (OSError,ValueError,TypeError,AttributeError,subprocess.CalledProcessError):
             errors["OWNER_SETUP_HOLD"]=["TRUSTED_BASE_HOLD_UNVERIFIED"]

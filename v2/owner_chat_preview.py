@@ -328,6 +328,12 @@ def handle(event, *, propose=False):
         if len(body) > 8192 or not body.startswith(prefix):
             raise ValueError("Expected a bounded OWNER proposal")
         request = json.loads(body[len(prefix):], object_pairs_hook=reject_duplicate_fields)
+        if isinstance(request,dict) and "owner_move" in request:
+            from v2.owner_chat_move import parse_comment
+            comment_id=comment.get("id")
+            envelope=parse_comment(comment,comment_id)
+            return make_proposal(ROOT, envelope["owner_move"],
+                                 proposal_branch=f"owner/ibo-chat-{comment_id}", move_envelope=envelope)
         if isinstance(request,dict) and ("command_text" in request or "command_texts" in request):
             request,guard=text_request(PLAYLIST.read_bytes(),request)
             if guard:

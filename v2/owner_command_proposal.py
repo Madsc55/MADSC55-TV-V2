@@ -155,13 +155,15 @@ def reuse_chat_proposal(work, branch, base):
     return head
 
 
-def make_proposal(root, request, *, submit=False, proposal_branch=None):
+def make_proposal(root, request, *, submit=False, proposal_branch=None, move_envelope=None):
     if isinstance(request, dict) and request.get("action") in {"batch", "rename", "logo", "url"} and submit:
         raise BatchCommandError("OWNER batch, rename, logo or URL requires the isolated chat proposal path")
     if run(["git", "remote", "get-url", "origin"], root) not in REMOTE_URLS:
         raise ValueError("Unexpected origin repository")
     if proposal_branch is not None and (submit or not re.fullmatch(r"owner/ibo-chat-[1-9][0-9]*", proposal_branch)):
         raise ValueError("Invalid chat proposal branch")
+    if move_envelope is not None and (not proposal_branch or submit):
+        raise ValueError("Reusable OWNER move requires authenticated chat path")
     if (submit or proposal_branch) and run(["git", "remote", "get-url", "--push", "origin"], root) not in REMOTE_URLS:
         raise ValueError("Unexpected push repository")
     run(["git", "fetch", "--no-tags", "origin", "refs/heads/main"], root)
@@ -175,6 +177,7 @@ def make_proposal(root, request, *, submit=False, proposal_branch=None):
         run(["git", "worktree", "add", "--detach", str(work), base], root)
         try:
             scoped=None
+            exact_payloads=None
             if submit or proposal_branch:
                 from v2.package4_owner_metadata import require_owner_publication_release
                 from v2.package3_common_engine import unique_checkpoint_keys
@@ -183,14 +186,24 @@ def make_proposal(root, request, *, submit=False, proposal_branch=None):
                 # The exact release is available only to the authenticated chat
                 # proposal branch. No general physical or media release.
                 scoped=release_for(state,request) if proposal_branch else None
-                if scoped is None:
+                if move_envelope is not None:
+                    from v2.owner_chat_move import candidate_payloads, parse_comment, get_comment
+                    comment_id=int(proposal_branch.rsplit("-",1)[1])
+                    verified=parse_comment(get_comment(comment_id),comment_id)
+                    if verified!=move_envelope:
+                        raise ValueError("OWNER comment changed")
+                    request,exact_payloads=candidate_payloads(work,verified,base,state)
+                elif scoped is None:
                     require_owner_publication_release(state)
             old = (work / PLAYLIST_PATH).read_bytes()
             bound, report, result_sha = preflight(old, request)
             request_path = Path(tmp) / "request.json"
             request_path.write_text(json.dumps(bound, ensure_ascii=False), encoding="utf-8")
             # Trusted reviewed main code, no shell expansion of request fields.
-            if scoped is not None:
+            if exact_payloads is not None:
+                for path,data in exact_payloads.items():
+                    (work/path).write_bytes(data)
+            elif scoped is not None:
                 from v2.owner_exact_quarantine_release import changed_payloads
                 payloads=changed_payloads(work,old,bound,scoped)
                 if {p:checksum(b) for p,b in payloads.items()}!=scoped["changed_file_sha256"]:
@@ -410,7 +423,18 @@ def finish_proposal(root, pr, head, base):
         receipt=json.loads(run(["git","show",head+":v2/ibo_authorized_change.json"],root),object_pairs_hook=unique_checkpoint_keys)
         scoped=release_for(state,receipt.get("command"))
     if scoped is None:
-        require_owner_publication_release(state)
+        from v2.owner_chat_move import policy_enabled,expected_from_base
+        try:
+            require_owner_publication_release(state)
+        except ValueError:
+            if not policy_enabled(state) or not info["headRefName"].startswith("owner/ibo-chat-"):
+                raise
+            expected=expected_from_base(root,base,info["headRefName"])
+            if set(changed)!=set(expected):
+                raise ValueError("Reusable OWNER scope differs")
+            for path,data in expected.items():
+                if subprocess.check_output(["git","show",head+":"+path],cwd=root,timeout=20)!=data:
+                    raise ValueError("Reusable OWNER payload differs")
     else:
         if set(changed)!=set(scoped["changed_file_sha256"]):
             raise ValueError("One-shot OWNER scope differs")

@@ -59,16 +59,15 @@ def verify_move(raw, command, release):
             raise ValueError("Unrelated OWNER record changed")
     return result,report
 
-def payloads_for(root, raw, command, release):
+def move_payloads(root, raw, command, result, report):
     root=Path(root)
-    result,report=verify_move(raw,command,release)
     parts=root/PARTS
     rebuilt,previous=verified_parts(parts)
     if rebuilt!=raw or len(previous["entries"])!=22:
         raise ValueError("Invalid original physical parts")
     _,after,labels=grouped(result)
     from v2.channel_command_engine import key
-    source=lookup_category("FAVORİLER",after); target=lookup_category("ÇALIŞMAYANLAR",after)
+    source=lookup_category(command["source"],after); target=lookup_category(command["target"],after)
     entries=[]
     payloads={}
     seen=set()
@@ -101,13 +100,18 @@ def payloads_for(root, raw, command, release):
         raise ValueError("Missing exact changed parts")
     manifest=dict(previous,source_sha256=checksum(raw),entries=entries)
     if (bytes.fromhex(manifest["header_hex"])+b"".join(payloads[f'{PARTS}/{e["file"]}'] for e in entries)!=result
-            or sum(e["records"] for e in entries)!=18058):
+            or sum(e["records"] for e in entries)!=report["before_total"]):
         raise ValueError("OWNER physical reconstruction mismatch")
     receipt={"base_sha256":checksum(raw),"result_sha256":checksum(result),"operation":"move",
              "request":command["request"],"channels":report["selected"],"owner_override":True,"command":command}
     encode=lambda obj:(json.dumps(obj,ensure_ascii=False,indent=2)+"\n").encode()
     payloads.update({PLAY:result,f"{PARTS}/manifest.json":encode(manifest),AUTH:encode(receipt)})
     return payloads
+
+
+def payloads_for(root, raw, command, release):
+    result,report=verify_move(raw,command,release)
+    return move_payloads(root,raw,command,result,report)
 
 def changed_payloads(root, raw, command, release):
     payloads=payloads_for(root,raw,command,release)

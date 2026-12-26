@@ -22070,5 +22070,33 @@
     "new_url_repair_accepted": false,
     "independent_three_day_failure_claimed": false,
     "production_full_acceptance": false
+  },
+  "owner_authenticated_existing_move_v1": {
+    "enabled": true,
+    "operation": "move",
+    "maximum_records": 10,
+    "protected_groups_unchanged": true,
+    "explicit_owner_comment": true
+  },
+  "owner_24tv_postfix_and_reusable_move_20261226": {
+    "base_main": "c605b2fdc4f387f7c167ed940735275e20dd375f",
+    "main_tests": {
+      "offline": 160363604239,
+      "security": 160363603262,
+      "package_a_contract": 160363603333,
+      "package_a_readonly": 160363603612,
+      "all_pass": true
+    },
+    "reusable_move_scope": "EXPLICIT_AUTHENTICATED_EXISTING_ACTIVE_MOVE_ONLY",
+    "local_isolated_real_snapshot": {
+      "records": 18058,
+      "parts": 22,
+      "candidate_files": 5,
+      "physical_publication": false,
+      "regression_tests_passed": 5,
+      "existing_proposal_tests_passed": 15
+    },
+    "new_reusable_live_command_accepted": false,
+    "full_production_accepted": false
   }
 }
