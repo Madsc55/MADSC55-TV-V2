@@ -1,0 +1,104 @@
+{
+  "checkpoint_main": "d3589f17ea6755fa25b41f865c7dec98e38fbbff",
+  "counts": {
+    "motor_live_evidence_verified": 4,
+    "no_eligible_live_evidence": 3,
+    "partial_live_evidence": 3,
+    "strict_accepted": 1,
+    "total": 7
+  },
+  "items": {
+    "asr_ocr_live": {
+      "distinct_all_speech_samples": 6,
+      "distinct_tvnet_ocr_matching_frames": 5,
+      "distinct_tvnet_ocr_positive_samples": 2,
+      "distinct_tvnet_speech_samples": 4,
+      "motor_live_evidence_verified": true,
+      "sample_quality_flags_preserved": true,
+      "strict_acceptance": false
+    },
+    "av_synchronization": {
+      "distinct_aligned_samples": 6,
+      "motor_live_evidence_verified": true,
+      "perceptual_lip_sync_verified": false,
+      "strict_acceptance": false,
+      "timestamp_alignment_verified": true
+    },
+    "dash_live": {
+      "motor_live_evidence_verified": false,
+      "reason": "NO_ELIGIBLE_OFFICIAL_DASH",
+      "scope": {
+        "eligible_official_addresses": 0,
+        "historical_http404_addresses": 5,
+        "unverified_third_party_addresses": 6
+      },
+      "strict_acceptance": false
+    },
+    "independent_broadcaster_identity": {
+      "clean_same_capture_samples": 1,
+      "motor_live_evidence_verified": true,
+      "official_exact_tvnet_source_verified": true,
+      "same_capture_observed_samples": 2,
+      "strict_acceptance": false,
+      "strict_production_gate_unchanged": true
+    },
+    "mpts_pid_live": {
+      "motor_live_evidence_verified": false,
+      "reason": "NO_VERIFIED_MULTIPROGRAM_INPUT",
+      "scope": {
+        "explicit_program_records": 0
+      },
+      "strict_acceptance": false
+    },
+    "new_quality_metrics": {
+      "motor_live_evidence_verified": true,
+      "source_run": 51944281815,
+      "strict_acceptance": true
+    },
+    "subtitle_language_live": {
+      "motor_live_evidence_verified": false,
+      "reason": "NO_ACTUAL_VERIFIED_SUBTITLE_CUES",
+      "strict_acceptance": false
+    }
+  },
+  "network_requests": 0,
+  "new_discovery": false,
+  "playlist_modified": false,
+  "playlist_sha256": "48a7c7bc68963d2223032ec895a9cc75690e5bc3d8d899c7b2bd781883b58bae",
+  "production_admission_authorized": false,
+  "read_only": true,
+  "schema": 1,
+  "source_receipts": {
+    "ilke_media": {
+      "head_sha": "f41cdf2b56b7bd88600aacc7997f3f5bf17e501b",
+      "path": "v2/reports/owner-media-engine-acceptance-20261226.json",
+      "run_id": 51944281815,
+      "sha256": "bca9703bbd4f5ca312658b2ddcac8804e104f352488a363947e4d8f1f9836cb7"
+    },
+    "ilke_ocr": {
+      "head_sha": "ef0f207feca35b0154619072666c4c51e6764909",
+      "path": "v2/reports/owner-ocr-subtitle-followup-20261226.json",
+      "run_id": 51951526101,
+      "sha256": "965363810e26a7bc2333dc0adf5774b7db2419a28d55ca23416ca4ceed1024e4"
+    },
+    "trt_exclusion": {
+      "head_sha": "d443d8049f3cd52b34d95a44a566afc6f90c7542",
+      "path": "v2/reports/owner-trt-variant-ocr-20261226.json",
+      "run_id": 51968136374,
+      "sha256": "7338138fa696fa05c4c4445366f12f7156a2c52f85bd82b2ffe99ad54fd446ce"
+    },
+    "tvnet_completion": {
+      "head_sha": "bbcb8790c1f9618ff0a750f95d90bb128efab6b7",
+      "path": "v2/reports/owner-tvnet-identity-completion-20261226.json",
+      "run_id": 51975865677,
+      "sha256": "e425fa9b586c510d7ae2644f3943f3e7d7e2b7b91d2041ca736d4e77c1dc0d9a"
+    },
+    "tvnet_initial": {
+      "head_sha": "96ec03064fd794926db8176f183b2de16d694be0",
+      "path": "v2/reports/owner-tvnet-identity-acceptance-20261226.json",
+      "run_id": 51974233268,
+      "sha256": "4c96492cc2817c4adf68266426f0226ba30851222ed9e6347e1dd2686d01f8ff"
+    }
+  },
+  "strict_gate_changed": false
+}

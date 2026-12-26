@@ -34,4 +34,46 @@ class MediaAcceptanceTests(unittest.TestCase):
             self.assertFalse(m.summarize(rows,proof,sub)['quality_metrics_verified'])
         self.assertFalse(m.summarize([a,b],{},sub)['publisher_page_and_broadcast_identity_verified'])
         self.assertFalse(m.summarize([a,b],proof,{})['independent_subtitle_language_verified'])
+
+    def test_duplicates_do_not_inflate_evidence_or_mix_sources(self):
+        import copy
+        from v2.media_engine_live_evidence import load_receipts, observed_samples, TVNET
+        from v2.playlist_parts_manager import ROOT
+        receipt=load_receipts(ROOT)["tvnet_initial"]
+        self.assertEqual(len(observed_samples([receipt,receipt])[TVNET]),2)
+        mixed=copy.deepcopy(receipt);mixed["target_url_sha256"]="a"*64
+        with self.assertRaises(ValueError):observed_samples([receipt,mixed])
+
+
+class ActualMotorEvidenceReconciliationTests(unittest.TestCase):
+    def test_exact_actual_receipts_and_no_strict_gate_upgrade(self):
+        from v2.media_engine_live_evidence import reconcile, serialized, OUTPUT
+        from v2.playlist_parts_manager import ROOT
+        result=reconcile(ROOT)
+        self.assertEqual(result["counts"],{
+            "total":7,"motor_live_evidence_verified":4,"strict_accepted":1,
+            "partial_live_evidence":3,"no_eligible_live_evidence":3})
+        self.assertEqual(result["items"]["asr_ocr_live"]["distinct_tvnet_speech_samples"],4)
+        self.assertEqual(result["items"]["asr_ocr_live"]["distinct_tvnet_ocr_positive_samples"],2)
+        self.assertEqual(result["items"]["asr_ocr_live"]["distinct_tvnet_ocr_matching_frames"],5)
+        self.assertEqual(result["items"]["independent_broadcaster_identity"]["clean_same_capture_samples"],1)
+        self.assertFalse(result["items"]["independent_broadcaster_identity"]["strict_acceptance"])
+        self.assertFalse(result["items"]["asr_ocr_live"]["strict_acceptance"])
+        self.assertFalse(result["production_admission_authorized"])
+        self.assertFalse(result["strict_gate_changed"])
+        self.assertEqual(serialized(ROOT),(ROOT/OUTPUT).read_text(encoding="utf-8"))
+
+    def test_receipt_tampering_refused(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from v2.media_engine_live_evidence import load_receipts, INPUTS
+        from v2.playlist_parts_manager import ROOT
+        with TemporaryDirectory() as work:
+            folder=Path(work)/"v2/reports";folder.mkdir(parents=True)
+            for filename,*_ in INPUTS.values():
+                (folder/filename).write_bytes((ROOT/"v2/reports"/filename).read_bytes())
+            self.assertEqual(len(load_receipts(work)),5)
+            p=folder/INPUTS["tvnet_initial"][0];p.write_bytes(p.read_bytes()+b" ")
+            with self.assertRaises(ValueError):load_receipts(work)
+
 if __name__=='__main__':unittest.main()
