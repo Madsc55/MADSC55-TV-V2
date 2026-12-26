@@ -21998,5 +21998,77 @@
     "live_scan_performed": false,
     "publication_pending": true,
     "other_holds_unchanged": true
+  },
+  "owner_24tv_exact_chat_move_main_20261226": {
+    "status": "PHYSICAL_MOVE_VERIFIED_MAIN_READBACK",
+    "source": "OWNER explicit personal-device report, authenticated issue #1428 comment",
+    "comment_id": 8079378469,
+    "chat_run": 51866408921,
+    "chat_job": 160353079897,
+    "original_chat_head": "241391507ba8b23bcd74d67db4c03d8e1f574119",
+    "rebase_head": "b571ef75660f118ed7bec520f980ffdd9c0c36e7",
+    "pull_request": 1597,
+    "merge": "bffd1f772d3c829a83cf1ac713939b94daa42602",
+    "tree": "6ffd3f873a29c07cff9df7a0265304f1cc572c98",
+    "command_names": [
+      "24 TV 1 1080P FHD",
+      "24 TV 3 720P HD"
+    ],
+    "source_category": "FAVORİLER",
+    "destination_category": "ÇALIŞMAYANLAR",
+    "before_favorites": 128,
+    "after_favorites": 126,
+    "before_quarantine": 139,
+    "after_quarantine": 141,
+    "record_delta": 0,
+    "deleted": 0,
+    "added_new_urls": 0,
+    "changed_url": 0,
+    "parts": 22,
+    "original_base_sha256": "016c779c8ccb47831d3765f0abfae6b2bc4589c7533af626b95259b277aad54b",
+    "result_sha256": "48a7c7bc68963d2223032ec895a9cc75690e5bc3d8d899c7b2bd781883b58bae",
+    "canonical_git_blob": "4423229bce2bd834900a9686d2d5caa8216b526c",
+    "all_five_payload_hashes_independently_verified": true,
+    "actual_main_readback": {
+      "zip": "e9828455ad7144587b226edc24e7b9a04c622419144331d36ee2fddcd7249d96",
+      "package_d_sha256": "772eacbf91f42b107ab2d9533e2a207ad7e7d4a46fac7a2f8959c707bcd81cfa",
+      "playlist_sha256": "48a7c7bc68963d2223032ec895a9cc75690e5bc3d8d899c7b2bd781883b58bae",
+      "records": 18058,
+      "parts": 22,
+      "categories": 17,
+      "favorites": 126,
+      "quarantine": 141,
+      "counter_mismatches": 0,
+      "malformed": 0,
+      "device_verified": false
+    },
+    "artifact_id": 17881020515,
+    "pr_jobs": {
+      "security": 160357709329,
+      "offline": 160357710469,
+      "package_a": 160357709897,
+      "fast_scope": true,
+      "all_three_pass": true
+    },
+    "main_jobs": {
+      "security": 160359263786,
+      "package_a_contract": 160359263722,
+      "package_a_readonly": 160359263914,
+      "playlist_invariants": 160359263364,
+      "offline": 160359264520,
+      "offline_status": "FAIL_HISTORICAL_STEP7_PIN_TESTS",
+      "all_three_pass": false
+    },
+    "post_main_fix": {
+      "historical_third_day_tests_use_exact_git_snapshot": true,
+      "local_targeted_tests_passed": 3
+    },
+    "no_repeat": true,
+    "real_chat_physical_move_accepted": true,
+    "real_main_readback_accepted": true,
+    "new_source_add_accepted": false,
+    "new_url_repair_accepted": false,
+    "independent_three_day_failure_claimed": false,
+    "production_full_acceptance": false
   }
 }

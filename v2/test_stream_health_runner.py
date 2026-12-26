@@ -156,9 +156,9 @@ if __name__=="__main__":
 class Step7ThirdDayTests(unittest.TestCase):
     def test_pin_scope_and_owner_date(self):
         from v2.step7_existing_health import (retry_targets, require_day3_date,
-            DAY2_RECEIPT, DAY3_CONFIRM, DAY3_DATE, SHA, RELEASE, existing_release)
+            DAY2_RECEIPT, DAY3_CONFIRM, DAY3_DATE, SHA, RELEASE, existing_release, historical_snapshot)
         from v2.playlist_parts_manager import ROOT, PLAYLIST
-        raw = PLAYLIST.read_bytes()
+        raw = historical_snapshot(ROOT)
         receipt = (ROOT/DAY2_RECEIPT).read_bytes()
         self.assertEqual(len(retry_targets(raw, receipt)), 267)
         with self.assertRaises(ValueError):
@@ -194,11 +194,11 @@ class Step7ThirdDayTests(unittest.TestCase):
                 inspector=inspector,decoder="test"),p.outcome(p.UNCERTAIN,"incomplete_sample"))
 
     def test_new_signed_day_cannot_relabel_old_unsigned_day(self):
-        from v2.step7_existing_health import (selection, DAY3_CONFIRM,DAY3_DATE,SHA)
+        from v2.step7_existing_health import (selection, DAY3_CONFIRM,DAY3_DATE,SHA,historical_snapshot)
         from v2.stream_health_history_store import private_report, seal, unseal
         from v2.step7_day3_receipt import validated_receipt
         from v2.playlist_parts_manager import ROOT, PLAYLIST
-        raw=PLAYLIST.read_bytes()
+        raw=historical_snapshot(ROOT)
         allowed,_,_=selection(raw)
         # Explicitly synthetic offline unit fixture, never uploaded as evidence.
         report=private_report(r.run_day(lambda:raw,expected_sha256=SHA,today=DAY3_DATE,
