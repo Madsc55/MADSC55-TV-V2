@@ -91,7 +91,10 @@ def neutral_observation(provider, reader, clock):
             # Do not let a second error handler consume the same response.
             raise OSError("Fixed setup request failed") from None
 
-    if name == "sourcehut-scdoc":
+    if provider in {"gitflic", "gitverse"}:
+        from v2.source_public_git_heads import reviewed_public_git_head
+        row = reviewed_public_git_head(provider, read=bounded_read, clock=clock)
+    elif name == "sourcehut-scdoc":
         row = check_sourcehut_head(bounded_read)
     elif name in PAGES:
         row = check_pages(name, lambda url: bounded_read(url, max_bytes=MAX_PAGE_BYTES))

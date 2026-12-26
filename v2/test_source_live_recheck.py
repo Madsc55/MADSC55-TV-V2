@@ -924,3 +924,48 @@ class SourceLiveRecheckTests(unittest.TestCase):
         self.assertEqual(result[0]["status"],"HTTP_403")
         reader.assert_called_once()
         sleeper.assert_not_called()
+
+class FixedPublicGitHeadTests(unittest.TestCase):
+    def test_bounded_exact_advertisement_and_no_api_claim(self):
+        from v2.source_public_git_heads import reviewed_public_git_head, ROUTES, MIME, LIMIT
+        from v2.source_live_readonly import provider_check
+        from v2.source_setup_contracts import neutral_observation
+        from unittest.mock import Mock, patch
+        def pkt(b): return ("%04x"%(len(b)+4)).encode()+b
+        body=pkt(b"# service=git-upload-pack\n")+b"0000"+pkt(b"a"*40+b" HEAD\0symref=HEAD:refs/heads/master\n")+pkt(b"a"*40+b" refs/heads/master\n")+b"0000"
+        for provider,(_,identity,endpoint) in ROUTES.items():
+            reader=Mock(return_value=(MIME,body))
+            row=reviewed_public_git_head(provider,read=reader)
+            self.assertEqual(row["status"],"PUBLIC_GIT_HEAD_ADVERTISED")
+            self.assertEqual(row["revision"],"a"*40)
+            self.assertEqual(row["expected_identity"],identity)
+            self.assertFalse(row["configured_api_access_verified"])
+            self.assertFalse(row["repository_objects_fetched"])
+            reader.assert_called_once_with(endpoint,max_bytes=LIMIT)
+            with patch("v2.source_live_readonly.check_provider") as fallback:
+                observed=provider_check(provider,grouped_setup_receipts={provider:row})
+            fallback.assert_not_called()
+            self.assertEqual(observed["scope"],"fixed_public_git_head_advertisement")
+            self.assertFalse(observed["channel_search_verified"])
+            self.assertFalse(observed["configured_api_access_verified"])
+            forged=dict(row,revision="0"*40)
+            self.assertEqual(provider_check(provider,grouped_setup_receipts={provider:forged})["status"],"UNVERIFIED_RESPONSE")
+            reader.reset_mock()
+            self.assertEqual(neutral_observation(provider,reader,lambda:100)["status"],"PUBLIC_GIT_HEAD_ADVERTISED")
+            reader.assert_called_once_with(endpoint,max_bytes=LIMIT)
+            self.assertNotEqual(reviewed_public_git_head(provider,read=lambda *_a,**_k:("text/html",body))["status"],"PUBLIC_GIT_HEAD_ADVERTISED")
+            self.assertNotEqual(reviewed_public_git_head(provider,read=lambda *_a,**_k:(MIME,body[:-2]))["status"],"PUBLIC_GIT_HEAD_ADVERTISED")
+
+    def test_cooldown_prevents_second_request(self):
+        from v2.source_public_git_heads import reviewed_public_git_head, ROUTES
+        from unittest.mock import Mock
+        from urllib.error import HTTPError
+        for provider,(_,_,endpoint) in ROUTES.items():
+            reader=Mock(side_effect=HTTPError(endpoint,429,"limited",{"Retry-After":"120"},None))
+            row=reviewed_public_git_head(provider,read=reader,clock=lambda:1798201400)
+            self.assertEqual(row["status"],"HTTP_429")
+            self.assertEqual(row["retry_not_before"],1798201520)
+            reader.assert_called_once()
+            reader.reset_mock()
+            self.assertEqual(reviewed_public_git_head(provider,read=reader,cooldown=1798201520,clock=lambda:1798201400)["status"],"COOLDOWN_ACTIVE")
+            reader.assert_not_called()

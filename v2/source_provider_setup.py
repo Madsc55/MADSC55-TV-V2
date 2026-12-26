@@ -111,7 +111,10 @@ def read_fixture(url, *, max_bytes=MAX_BYTES, observation=None):
                 "User-Agent":"MADSC55-TV-V2/2.0 (read-only metadata client)",
                 "Accept":("application/vnd.github+json" if host=="api.github.com" else
                           "application/x-git-upload-pack-advertisement"
-                          if host=="git.sr.ht" and path.endswith("/info/refs?service=git-upload-pack") else
+                          if ((host=="git.sr.ht" and path.endswith("/info/refs?service=git-upload-pack"))
+                              or (host,path) in {
+                                  ("gitflic.ru","/project/gitflic/documentation.git/info/refs?service=git-upload-pack"),
+                                  ("gitverse.ru","/gitverse/rest-api-description.git/info/refs?service=git-upload-pack")}) else
                           "application/vnd.apple.mpegurl, application/x-mpegURL, audio/x-mpegurl, text/plain, application/octet-stream" if host=="onureroz.com" else
                           "application/json, text/plain, text/html, image/png"),
                 "Accept-Encoding":"identity",

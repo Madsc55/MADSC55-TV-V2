@@ -280,6 +280,7 @@ PASTE_DOC_ORIGINS = {
     "rentry":"https://rentry.co",
     "dpaste":"https://dpaste.org",
 }
+from v2.source_public_git_heads import ORIGINS as PUBLIC_GIT_HEAD_ORIGINS, ROUTES as PUBLIC_GIT_HEAD_ROUTES, reviewed_public_git_head
 FIXED_PUBLIC_PROJECT_ORIGINS = {
     "codefloe":"https://codefloe.com",
     "gitgud":"https://gitgud.io",
@@ -340,7 +341,7 @@ def prior_optional_cooldowns(temp, *, clock=time.time):
     if not isinstance(rows, dict):
         return {}  # older, pre-connectivity source receipt
     result = {}
-    for provider, origin in {**REVIEWED_OPTIONAL_ORIGINS, "hugging-face": "https://huggingface.co", "launchpad": "https://api.launchpad.net", "sourceforge": "https://sourceforge.net", **PINNED_DELIVERY_ORIGINS, **PAGES_DEPLOYMENT_ORIGINS, **FIXED_PUBLIC_PROJECT_ORIGINS, **PASTE_DOC_ORIGINS}.items():
+    for provider, origin in {**REVIEWED_OPTIONAL_ORIGINS, "hugging-face": "https://huggingface.co", "launchpad": "https://api.launchpad.net", "sourceforge": "https://sourceforge.net", **PINNED_DELIVERY_ORIGINS, **PAGES_DEPLOYMENT_ORIGINS, **FIXED_PUBLIC_PROJECT_ORIGINS, **PUBLIC_GIT_HEAD_ORIGINS, **PASTE_DOC_ORIGINS}.items():
         row = rows.get(provider, {})
         if not isinstance(row, dict):
             raise ValueError("Invalid prior optional provider receipt")
@@ -525,6 +526,27 @@ def provider_check(provider, *, credential_statuses=None, optional_receipts=None
                 "pinned_delivery":dict(evidence,source_provider=source,independent_provider_probe=provider!="githubusercontent")}
     if grouped_setup_receipts is not None and provider in grouped_setup_receipts:
         evidence=grouped_setup_receipts[provider]
+        if provider in PUBLIC_GIT_HEAD_ORIGINS:
+            origin, identity, endpoint = PUBLIC_GIT_HEAD_ROUTES[provider]
+            verified=(evidence["status"]=="PUBLIC_GIT_HEAD_ADVERTISED"
+                      and evidence.get("origin")==origin and evidence.get("expected_identity")==identity
+                      and evidence.get("endpoint")==endpoint and evidence.get("requests")==1
+                      and re.fullmatch(r"[a-f0-9]{40}",str(evidence.get("revision"))) is not None
+                      and evidence.get("revision")!="0"*40
+                      and re.fullmatch(r"[a-f0-9]{64}",str(evidence.get("sha256"))) is not None
+                      and type(evidence.get("bytes")) is int and 0<evidence["bytes"]<=192000
+                      and all(evidence.get(k) is False for k in ("configured_api_access_verified",
+                          "repository_objects_fetched","complete_coverage_verified","channel_search_verified")))
+            status = ("UNVERIFIED_RESPONSE" if evidence["status"]=="PUBLIC_GIT_HEAD_ADVERTISED" and not verified else evidence["status"])
+            return {"provider":provider,"item":row["item"],
+                    "status":"SETUP_FIXTURE_OK" if verified else status,
+                    "scope":"fixed_public_git_head_advertisement",
+                    "setup_disposition":"PUBLIC_DIAGNOSTIC_OBSERVED_FULL_ACCESS_PENDING" if verified else "EXTERNAL_ACCESS_PENDING",
+                    "primary_failure_reason":None if verified else status,
+                    "diagnostic_status":None,"diagnostic_failure_reason":None,
+                    "distribution_rights_verified":False,"credential_presence_verified":False,
+                    "configured_api_access_verified":False,"channel_search_verified":False,
+                    "public_git_head":evidence}
         pages=provider in PAGES_DEPLOYMENT_ORIGINS
         verified=evidence["status"]==("PAGES_DEPLOYMENT_OK" if pages else "FIXED_PROJECT_IDENTITY_OK")
         return {"provider":provider,"item":row["item"],
@@ -1048,6 +1070,8 @@ def main():
             lambda p: reviewed_pages_deployment(p,cooldown=cooldowns.get(p,0)),PAGES_DEPLOYMENT_ORIGINS)))
         grouped_setup.update(zip(FIXED_PUBLIC_PROJECT_ORIGINS,pool.map(
             lambda p: reviewed_public_project_identity(p,cooldown=cooldowns.get(p,0)),FIXED_PUBLIC_PROJECT_ORIGINS)))
+        grouped_setup.update(zip(PUBLIC_GIT_HEAD_ORIGINS,pool.map(
+            lambda p: reviewed_public_git_head(p,cooldown=cooldowns.get(p,0)),PUBLIC_GIT_HEAD_ORIGINS)))
         providers=list(pool.map(lambda p: provider_check(p, credential_statuses=credential_statuses, optional_receipts=optional, neutral_dataset_probe=True, neutral_dataset_cooldown=cooldowns.get("hugging-face",0), neutral_project_probe=True, neutral_project_cooldown=cooldowns.get("launchpad",0), neutral_sourceforge_probe=True, neutral_sourceforge_cooldown=cooldowns.get("sourceforge",0), delivery_receipts=delivery, grouped_setup_receipts=grouped_setup, neutral_paste_cooldowns=cooldowns, codeberg_cooldown=codeberg_cooldown),registry()))
         dispositions=inventory.get("readonly_catalogue_dispositions",{})
         catalogues=catalogue_batch([r for r in inventory["catalogues"] if r["connector"]!="onureroz-catalogue"],
@@ -1087,7 +1111,7 @@ def main():
             configured_search_accepted=False,stream_catalogue_verified=False,
             publication_allowed=False,channel_discovery=False)
     for provider, receipt in grouped_setup.items():
-        origin = {**PAGES_DEPLOYMENT_ORIGINS,**FIXED_PUBLIC_PROJECT_ORIGINS}[provider]
+        origin = {**PAGES_DEPLOYMENT_ORIGINS,**FIXED_PUBLIC_PROJECT_ORIGINS,**PUBLIC_GIT_HEAD_ORIGINS}[provider]
         optional[provider] = dict(receipt,origin=origin,
             configured_search_accepted=False,stream_catalogue_verified=False,
             publication_allowed=False,channel_discovery=False)
