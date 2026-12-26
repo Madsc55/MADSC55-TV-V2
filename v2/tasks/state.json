@@ -22553,10 +22553,56 @@
     "signed_health_run": 51943272786,
     "focused_tests_passed": 8,
     "real_runner_exact_source_reverification_required": true,
-    "live_ocr_pending": true,
+    "live_ocr_pending": false,
     "subtitle_acceptance": false,
     "new_discovery": false,
     "url_changed": false,
     "physical_changes": false
+  },
+  "owner_trt_official_variants_ocr_actual_20261226": {
+    "status": "AUTHENTICATED_EXCLUSION_BLOCKED_BEFORE_MEDIA",
+    "main": "d443d8049f3cd52b34d95a44a566afc6f90c7542",
+    "pr": 1612,
+    "pr_checks_passed": 3,
+    "main_checks": {
+      "offline": 51968136384,
+      "security": 51968136401,
+      "package_a": 51968136374
+    },
+    "run_id": 51968136374,
+    "job_id": 160676965293,
+    "run_attempt": 1,
+    "artifact_id": 17919657711,
+    "artifact_zip_sha256": "960575ef678445af48dc8896d8c5d71425133411b9492574ce5ac23a3c2c45bf",
+    "json_sha256": "7338138fa696fa05c4c4445366f12f7156a2c52f85bd82b2ffe99ad54fd446ce",
+    "report": "v2/reports/owner-trt-variant-ocr-20261226.json",
+    "playlist_sha256": "48a7c7bc68963d2223032ec895a9cc75690e5bc3d8d899c7b2bd781883b58bae",
+    "master_url_sha256": "76b663c6a225827812a66ad78808eba26c4015588574faeced73684c8fc48d53",
+    "authenticated_exclusion_match": true,
+    "individual_archive_or_decision_source_identified": false,
+    "targets": [
+      {
+        "position": 345,
+        "url_sha256": "fd47978b37ad69740dbde58b2c8e53fc05e4ffc6fec651380007237a096abf40",
+        "captures": 0
+      },
+      {
+        "position": 1267,
+        "url_sha256": "f4953401db258c27a0de01d4972ad26d95cd330b401de820e2954067e530428c",
+        "captures": 0
+      }
+    ],
+    "runner_publisher_verified": false,
+    "ocr_live_branding_verified": false,
+    "same_capture_full_identity_verified": false,
+    "independent_subtitle_language_verified": false,
+    "subtitle_status": "NOT_ATTEMPTED_OCR_ONLY",
+    "no_media_requested": true,
+    "prior_independent_metadata_observed": true,
+    "publication_authorized": false,
+    "physical_changes": false,
+    "url_changed": false,
+    "new_discovery": false,
+    "repeated_quality_acceptance_claimed": false
   }
 }
