@@ -890,281 +890,285 @@ http://europlayiptv.de/live/alinihsan/da9Cmdy3n2/e112125c-9be4-4b93-8e60-5850d86
 http://45.159.95.10:8880/STORE/DIZI.SON.BOLUMLER/Yalan.SON.mkv
 #EXTINF:-1 tvg-name="Yalı Çapkını" group-title="TÜRK ARŞİVİ (446)",YALI ÇAPKINI
 http://45.159.95.10:8880/STORE/DIZI.SON.BOLUMLER/Yali.Capkini.SON.mkv
-#EXTINF:-1 tvg-id="ArasTV.tr@SD" tvg-logo="https://i.imgur.com/JsDCyWG.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",ARAS TV (576P) [NOT 24/7]
+#EXTINF:-1 tvg-id="ArasTV.tr@SD" tvg-logo="https://i.imgur.com/JsDCyWG.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",ARAS TV (576P) [NOT 24/7]
 http://1.rtmp.org/tv217/yayin.stream/playlist.m3u8
-#EXTINF:-1 tvg-id="ArasTV.tr@SD" tvg-logo="https://i.imgur.com/JsDCyWG.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",ARAS TV (576P) [NOT 24/7]
+#EXTINF:-1 tvg-id="ArasTV.tr@SD" tvg-logo="https://i.imgur.com/JsDCyWG.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",ARAS TV (576P) [NOT 24/7]
 http://1.rtmp.org/tv217/yayin.stream/playlist.m3u8
-#EXTINF:-1 tvg-id="ArasTV.tr@SD" tvg-logo="https://i.imgur.com/JsDCyWG.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",ARAS TV 576P SD
+#EXTINF:-1 tvg-id="ArasTV.tr@SD" tvg-logo="https://i.imgur.com/JsDCyWG.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",ARAS TV 576P SD
 http://1.rtmp.org/tv217/yayin.stream/playlist.m3u8
-#EXTINF:-1 tvg-name="ATV" tvg-id="ATV.tr" tvg-logo="https://i.ibb.co/DwFJ0vn/atv.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",ATV
+#EXTINF:-1 tvg-name="ATV" tvg-id="ATV.tr" tvg-logo="https://i.ibb.co/DwFJ0vn/atv.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",ATV
 http://116.202.238.88/ATV_TR/tracks-v1a1/index.m3u8
-#EXTINF:-1 tvg-id="NOWTV.tr@SD" group-title="⚠️ ÇALIŞMAYANLAR (139)",NOW TV
+#EXTINF:-1 tvg-id="NOWTV.tr@SD" group-title="⚠️ ÇALIŞMAYANLAR (141)",NOW TV
 http://116.202.238.88/FOXTV_TR/index.m3u8
-#EXTINF:-1 tvg-name="POWER TV [TEST]" tvg-logo="" group-title="⚠️ ÇALIŞMAYANLAR (139)",POWER TV [TEST]
+#EXTINF:-1 tvg-name="POWER TV [TEST]" tvg-logo="" group-title="⚠️ ÇALIŞMAYANLAR (141)",POWER TV [TEST]
 http://92.114.85.87:8010/play/a00k/index.m3u8
-#EXTINF:-1 group-title="⚠️ ÇALIŞMAYANLAR (139)",KÖNÜL TV
+#EXTINF:-1 group-title="⚠️ ÇALIŞMAYANLAR (141)",KÖNÜL TV
 http://cdn-konultvazerbaijan.yayin.com.tr/konultvazerbaijan/konultvazerbaijan/playlist.m3u8
-#EXTINF:-1 group-title="⚠️ ÇALIŞMAYANLAR (139)",SAMSUN HABER TV
+#EXTINF:-1 group-title="⚠️ ÇALIŞMAYANLAR (141)",SAMSUN HABER TV
 http://cdn-samsuncanlihabertv.yayin.com.tr/samsuncanlihabertv/samsuncanlihabertv/playlist.m3u8
-#EXTINF:-1 tvg-name="TRT BELGESEL" group-title="⚠️ ÇALIŞMAYANLAR (139)" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTTAv3CFSoF-CswpDf6HEnAekqOLmQ_t002VrW-MN1iHEWFXK4XtDG_Hm6g7f8by6bBGBI&usqp=CAU",TRT BELGESEL
+#EXTINF:-1 tvg-name="TRT BELGESEL" group-title="⚠️ ÇALIŞMAYANLAR (141)" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTTAv3CFSoF-CswpDf6HEnAekqOLmQ_t002VrW-MN1iHEWFXK4XtDG_Hm6g7f8by6bBGBI&usqp=CAU",TRT BELGESEL
 http://medotv.nl:8000/RAMBOfoundedoninternetsoIchangedTheFuckinguSERNAMelol123/5caU9cN5jFjZ/678
-#EXTINF:-1 group-title="⚠️ ÇALIŞMAYANLAR (139)",KANAL D
+#EXTINF:-1 group-title="⚠️ ÇALIŞMAYANLAR (141)",KANAL D
 http://mfe.cliptv.az/dash/Kanal_D_HD.ism/playlist.mpd
-#EXTINF:-1 group-title="⚠️ ÇALIŞMAYANLAR (139)",NTV
+#EXTINF:-1 group-title="⚠️ ÇALIŞMAYANLAR (141)",NTV
 http://mfe.cliptv.az/dash/NTV_HD.ism/playlist.mpd
-#EXTINF:-1 group-title="⚠️ ÇALIŞMAYANLAR (139)",SHOW TV
+#EXTINF:-1 group-title="⚠️ ÇALIŞMAYANLAR (141)",SHOW TV
 http://mfe.cliptv.az/dash/Show_HD.ism/playlist.mpd
-#EXTINF:-1 group-title="⚠️ ÇALIŞMAYANLAR (139)",TRT 1
+#EXTINF:-1 group-title="⚠️ ÇALIŞMAYANLAR (141)",TRT 1
 http://mfe.cliptv.az/dash/TRT_1_HD.ism/playlist.mpd
-#EXTINF:-1 group-title="⚠️ ÇALIŞMAYANLAR (139)",TRT ÇOCUK
+#EXTINF:-1 group-title="⚠️ ÇALIŞMAYANLAR (141)",TRT ÇOCUK
 http://mfe.cliptv.az/dash/TRT_Cocuk_HD.ism/playlist.mpd
-#EXTINF:-1 tvg-logo="https://i.imgur.com/UpsQsbd.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",TV 4
+#EXTINF:-1 tvg-logo="https://i.imgur.com/UpsQsbd.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",TV 4
 http://turkmedya-live.ercdn.net/tv4/tv4.m3u8
-#EXTINF:-1 group-title="⚠️ ÇALIŞMAYANLAR (139)" tvg-logo="https://www.turkmedya.com.tr/assets/img/logo/logo_tv4_yeni_2.png",TV4
+#EXTINF:-1 group-title="⚠️ ÇALIŞMAYANLAR (141)" tvg-logo="https://www.turkmedya.com.tr/assets/img/logo/logo_tv4_yeni_2.png",TV4
 http://turkmedya-live.ercdn.net/tv4/tv4_720p.m3u8
-#EXTINF:-1 group-title="⚠️ ÇALIŞMAYANLAR (139)",FLUX TV
+#EXTINF:-1 group-title="⚠️ ÇALIŞMAYANLAR (141)",FLUX TV
 https://a8.radyotelekom.com.tr:3232/stream/play.m3u8
-#EXTINF:-1 tvg-id="6vs4sg9183gdxth" tvg-name="TEVE2" tvg-logo="https://static.teve2.com.tr/assets/img/teve2logo.png?v=1" group-title="⚠️ ÇALIŞMAYANLAR (139)",TEVE2 1080P FHD
+#EXTINF:-1 tvg-id="6vs4sg9183gdxth" tvg-name="TEVE2" tvg-logo="https://static.teve2.com.tr/assets/img/teve2logo.png?v=1" group-title="⚠️ ÇALIŞMAYANLAR (141)",TEVE2 1080P FHD
 https://ackaxsqacw.turknet.ercdn.net/ozfkfbbjba/teve2/teve2.m3u8
-#EXTINF:-1 tvg-id="6vs4sg9183gdxth" tvg-name="TEVE2" tvg-logo="https://static.teve2.com.tr/assets/img/teve2logo.png?v=1" group-title="⚠️ ÇALIŞMAYANLAR (139)",TEVE2 1080P FHD
+#EXTINF:-1 tvg-id="6vs4sg9183gdxth" tvg-name="TEVE2" tvg-logo="https://static.teve2.com.tr/assets/img/teve2logo.png?v=1" group-title="⚠️ ÇALIŞMAYANLAR (141)",TEVE2 1080P FHD
 https://ackaxsqacw.turknet.ercdn.net/ozfkfbbjba/teve2/teve2.m3u8
-#EXTINF:-1 tvg-id="6vs4sg9183gdxth" tvg-name="TEVE2" tvg-logo="https://static.teve2.com.tr/assets/img/teve2logo.png?v=1" group-title="⚠️ ÇALIŞMAYANLAR (139)",TEVE2 1080P FHD
+#EXTINF:-1 tvg-id="6vs4sg9183gdxth" tvg-name="TEVE2" tvg-logo="https://static.teve2.com.tr/assets/img/teve2logo.png?v=1" group-title="⚠️ ÇALIŞMAYANLAR (141)",TEVE2 1080P FHD
 https://ackaxsqacw.turknet.ercdn.net/ozfkfbbjba/teve2/teve2.m3u8
-#EXTINF:-1 tvg-id="6vs4sg9183gdxth" tvg-name="TEVE2" tvg-logo="https://static.teve2.com.tr/assets/img/teve2logo.png?v=1" group-title="⚠️ ÇALIŞMAYANLAR (139)",TEVE2 1080P FHD
+#EXTINF:-1 tvg-id="6vs4sg9183gdxth" tvg-name="TEVE2" tvg-logo="https://static.teve2.com.tr/assets/img/teve2logo.png?v=1" group-title="⚠️ ÇALIŞMAYANLAR (141)",TEVE2 1080P FHD
 https://ackaxsqacw.turknet.ercdn.net/ozfkfbbjba/teve2/teve2.m3u8
-#EXTINF:-1 tvg-id="6vs4sg9183gdxth" tvg-name="TEVE2 1" tvg-logo="https://static.teve2.com.tr/assets/img/teve2logo.png?v=1" group-title="⚠️ ÇALIŞMAYANLAR (139)",TEVE2 1 1080P FHD
+#EXTINF:-1 tvg-id="6vs4sg9183gdxth" tvg-name="TEVE2 1" tvg-logo="https://static.teve2.com.tr/assets/img/teve2logo.png?v=1" group-title="⚠️ ÇALIŞMAYANLAR (141)",TEVE2 1 1080P FHD
 https://ackaxsqacw.turknet.ercdn.net/ozfkfbbjba/teve2/teve2_1080p.m3u8
-#EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/teve2-tr.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",TEVE2
+#EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/teve2-tr.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",TEVE2
 https://ackaxsqacw.turknet.ercdn.net/ozfkfbbjba/teve2/teve2_1080p.m3u8#all
-#EXTINF:-1 tvg-id="6vs4sg9183gdxth" tvg-name="TEVE2 1" tvg-logo="https://static.teve2.com.tr/assets/img/teve2logo.png?v=1" group-title="⚠️ ÇALIŞMAYANLAR (139)",TEVE2 1 1080P FHD
+#EXTINF:-1 tvg-id="6vs4sg9183gdxth" tvg-name="TEVE2 1" tvg-logo="https://static.teve2.com.tr/assets/img/teve2logo.png?v=1" group-title="⚠️ ÇALIŞMAYANLAR (141)",TEVE2 1 1080P FHD
 https://ackaxsqacw.turknet.ercdn.net/ozfkfbbjba/teve2/teve2_1080p.m3u8
-#EXTINF:-1 group-title="⚠️ ÇALIŞMAYANLAR (139)",SIFIR TV
+#EXTINF:-1 group-title="⚠️ ÇALIŞMAYANLAR (141)",SIFIR TV
 https://ahr7chck.rocketcdn.com/sifirtv.stream/chunklist.m3u8
-#EXTINF:-1 group-title="⚠️ ÇALIŞMAYANLAR (139)",SEMERKAND TV WAY
+#EXTINF:-1 group-title="⚠️ ÇALIŞMAYANLAR (141)",SEMERKAND TV WAY
 https://b01c02nl.mediatriple.net/videoonlylive/mtisvwurbfcyslive/broadcast_6409fdaa68111.smil/playlist.m3u8
-#EXTINF:-1 group-title="⚠️ ÇALIŞMAYANLAR (139)" tvg-logo="https://www.numberone.com.tr/wp-content/uploads/2015/12/turk-tv-logo.jpg",NR 1 TURK
+#EXTINF:-1 group-title="⚠️ ÇALIŞMAYANLAR (141)" tvg-logo="https://www.numberone.com.tr/wp-content/uploads/2015/12/turk-tv-logo.jpg",NR 1 TURK
 https://b01c02nl.mediatriple.net/videoonlylive/mtkgeuihrlfwlive/broadcast_5c9e187770143.smil/chunklist_b400000.m3u8
-#EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/nr1-turk-tr.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",NUMBER 1 TÜRK
+#EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/nr1-turk-tr.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",NUMBER 1 TÜRK
 https://b01c02nl.mediatriple.net/videoonlylive/mtkgeuihrlfwlive/broadcast_5c9e187770143.smil/chunklist_b400000.m3u8#all
-#EXTINF:-1 tvg-logo="https://i.ibb.co/wSPFds2/nr1turk.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",NUMBER ONE TÜRK
+#EXTINF:-1 tvg-logo="https://i.ibb.co/wSPFds2/nr1turk.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",NUMBER ONE TÜRK
 https://b01c02nl.mediatriple.net/videoonlylive/mtkgeuihrlfwlive/broadcast_5c9e187770143.smil/playlist.m3u8
-#EXTINF:-1 tvg-id="TGRTHaber.tr@SD" group-title="⚠️ ÇALIŞMAYANLAR (139)",TGRT HABER (360P) [NOT 24/7]
+#EXTINF:-1 tvg-id="TGRTHaber.tr@SD" group-title="⚠️ ÇALIŞMAYANLAR (141)",TGRT HABER (360P) [NOT 24/7]
 https://b01c02nl.mediatriple.net/videoonlylive/mtsxxkzwwuqtglive/broadcast_5fe4598be8e5d.smil/playlist.m3u8
-#EXTINF:-1 tvg-id="" tvg-name="TGRT BELGESEL" tvg-logo="http://epg.one/img/3915.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",TGRT BELGESEL
+#EXTINF:-1 tvg-id="" tvg-name="TGRT BELGESEL" tvg-logo="http://epg.one/img/3915.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",TGRT BELGESEL
 https://b01c02nl.mediatriple.net/videoonlylive/mtsxxkzwwuqtglive/broadcast_5fe462afc6a0e.smil/playlist.m3u8
-#EXTINF:-1 tvg-id="" tvg-name="TGRT BELGESEL" tvg-logo="http://epg.one/img/3915.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",TGRT BELGESEL
+#EXTINF:-1 tvg-id="" tvg-name="TGRT BELGESEL" tvg-logo="http://epg.one/img/3915.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",TGRT BELGESEL
 https://b01c02nl.mediatriple.net/videoonlylive/mtsxxkzwwuqtglive/broadcast_5fe462afc6a0e.smil/playlist.m3u8
-#EXTINF:-1 tvg-id="" tvg-name="TGRT BELGESEL" tvg-logo="http://epg.one/img/3915.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",TGRT BELGESEL
+#EXTINF:-1 tvg-id="" tvg-name="TGRT BELGESEL" tvg-logo="http://epg.one/img/3915.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",TGRT BELGESEL
 https://b01c02nl.mediatriple.net/videoonlylive/mtsxxkzwwuqtglive/broadcast_5fe462afc6a0e.smil/playlist.m3u8
-#EXTINF:-1 tvg-id="BursaTV.tr@SD" tvg-logo="https://i.imgur.com/9cl1MR8.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",BURSA TV (720P) [NOT 24/7]
+#EXTINF:-1 tvg-id="BursaTV.tr@SD" tvg-logo="https://i.imgur.com/9cl1MR8.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",BURSA TV (720P) [NOT 24/7]
 https://cdn-bursatv.yayin.com.tr/bursatv/bursatv/playlist.m3u8
-#EXTINF:-1 tvg-name="SAMSUN CANLI HABER TV 1" group-title="⚠️ ÇALIŞMAYANLAR (139)",SAMSUN CANLI HABER TV 1
+#EXTINF:-1 tvg-name="SAMSUN CANLI HABER TV 1" group-title="⚠️ ÇALIŞMAYANLAR (141)",SAMSUN CANLI HABER TV 1
 https://cdn-samsuncanlihabertv.yayin.com.tr/samsuncanlihabertv/samsuncanlihabertv/playlist.m3u8
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/TRT_World.svg/960px-TRT_World.svg.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",TRT WORLD 1080P FHD
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/TRT_World.svg/960px-TRT_World.svg.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",TRT WORLD 1080P FHD
 https://cdn.pishow.tv/ott/live/266/master.m3u8
-#EXTINF:-1 group-title="⚠️ ÇALIŞMAYANLAR (139)",BODRUM KENT TV
+#EXTINF:-1 group-title="⚠️ ÇALIŞMAYANLAR (141)",BODRUM KENT TV
 https://edge2.taksimbilisim.com/bodrumkenttv/bant1/playlist.m3u8
-#EXTINF:-1 tvg-name="Diyanet TV" group-title="⚠️ ÇALIŞMAYANLAR (139)",DIYANET TV
+#EXTINF:-1 tvg-name="Diyanet TV" group-title="⚠️ ÇALIŞMAYANLAR (141)",DIYANET TV
 https://eustr73.mediatriple.net/videoonlylive/mtikoimxnztxlive/broadcast_5e3bf95a47e07.smil/rz1dvIHz4QFoG_0.m3u8
-#EXTINF:-1 group-title="⚠️ ÇALIŞMAYANLAR (139)",TRT WORLD 576P SD
+#EXTINF:-1 group-title="⚠️ ÇALIŞMAYANLAR (141)",TRT WORLD 576P SD
 https://fta.ektv.in/live/416/master.m3u8
-#EXTINF:-1 tvg-name="GZT" group-title="⚠️ ÇALIŞMAYANLAR (139)",GZT
+#EXTINF:-1 tvg-name="GZT" group-title="⚠️ ÇALIŞMAYANLAR (141)",GZT
 https://gzttv-live.lg.mncdn.com/gzttv/gzttv/chunklist.m3u8
-#EXTINF:-1 tvg-name="GZT" group-title="⚠️ ÇALIŞMAYANLAR (139)" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/GZT_logo.svg/960px-GZT_logo.svg.png",GZT
+#EXTINF:-1 tvg-name="GZT" group-title="⚠️ ÇALIŞMAYANLAR (141)" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/GZT_logo.svg/960px-GZT_logo.svg.png",GZT
 https://gzttv-live.lg.mncdn.com/gzttv/gzttv/playlist.m3u8
-#EXTINF:-1 tvg-logo="https://i.ibb.co/8HZyRDN/Ekran-g-r-nt-s-2026-07-25-103937.jpg" group-title="⚠️ ÇALIŞMAYANLAR (139)",MEDYAHABER TV
+#EXTINF:-1 tvg-logo="https://i.ibb.co/8HZyRDN/Ekran-g-r-nt-s-2026-07-25-103937.jpg" group-title="⚠️ ÇALIŞMAYANLAR (141)",MEDYAHABER TV
 https://hlspackager.akamaized.net/live/DB/MEDYA_HABER/HLS/MEDYA_HABER.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/SJNDksF.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",SILK WAY (1080P)
+#EXTINF:-1 tvg-logo="https://i.imgur.com/SJNDksF.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",SILK WAY (1080P)
 https://hlspackager.akamaized.net/live/DB/SILKWAY/SILKWAY/SILKWAY.m3u8
-#EXTINF:-1 tvg-id="" tvg-name="CNBC-E" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/cnbc-e-tr.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",CNBC-E 1080P FHD
+#EXTINF:-1 tvg-id="" tvg-name="CNBC-E" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/cnbc-e-tr.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",CNBC-E 1080P FHD
 https://hnpsechtsc.turknet.ercdn.net/xpnvudnlsv/cnbc-e/cnbc-e.m3u8
-#EXTINF:-1 tvg-id="" tvg-name="CNBC-E" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/cnbc-e-tr.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",CNBC-E 1080P FHD
+#EXTINF:-1 tvg-id="" tvg-name="CNBC-E" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/cnbc-e-tr.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",CNBC-E 1080P FHD
 https://hnpsechtsc.turknet.ercdn.net/xpnvudnlsv/cnbc-e/cnbc-e.m3u8
-#EXTINF:-1 tvg-id="" tvg-name="CNBC-E" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/cnbc-e-tr.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",CNBC-E 1080P FHD
+#EXTINF:-1 tvg-id="" tvg-name="CNBC-E" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/cnbc-e-tr.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",CNBC-E 1080P FHD
 https://hnpsechtsc.turknet.ercdn.net/xpnvudnlsv/cnbc-e/cnbc-e.m3u8
-#EXTINF:-1 tvg-id="" tvg-name="CNBC-E" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/cnbc-e-tr.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",CNBC-E 1080P FHD
+#EXTINF:-1 tvg-id="" tvg-name="CNBC-E" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/cnbc-e-tr.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",CNBC-E 1080P FHD
 https://hnpsechtsc.turknet.ercdn.net/xpnvudnlsv/cnbc-e/cnbc-e.m3u8
-#EXTINF:-1 group-title="⚠️ ÇALIŞMAYANLAR (139)",CNBC-E
+#EXTINF:-1 group-title="⚠️ ÇALIŞMAYANLAR (141)",CNBC-E
 https://hnpsechtsc.turknet.ercdn.net/xpnvudnlsv/cnbc-e/cnbc-e.m3u8#all
-#EXTINF:-1 group-title="⚠️ ÇALIŞMAYANLAR (139)",CNBC-E
+#EXTINF:-1 group-title="⚠️ ÇALIŞMAYANLAR (141)",CNBC-E
 https://hnpsechtsc.turknet.ercdn.net/xpnvudnlsv/cnbc-e/cnbc-e.m3u8#ulusal
-#EXTINF:-1 tvg-id="" tvg-name="CNBC-E" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/cnbc-e-tr.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",CNBC-E 1080P FHD
+#EXTINF:-1 tvg-id="" tvg-name="CNBC-E" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/cnbc-e-tr.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",CNBC-E 1080P FHD
 https://hnpsechtsc.turknet.ercdn.net/xpnvudnlsv/cnbc-e/cnbc-e.m3u8
-#EXTINF:-1 tvg-name="Cine5 TV" group-title="⚠️ ÇALIŞMAYANLAR (139)",CINE5 TV
+#EXTINF:-1 tvg-name="Cine5 TV" group-title="⚠️ ÇALIŞMAYANLAR (141)",CINE5 TV
 https://host.onlineradyotv.net:8081/cine5/tracks-v1a1/mono.m3u8
-#EXTINF:-1 tvg-name="KAÇKAR TV" group-title="⚠️ ÇALIŞMAYANLAR (139)",KAÇKAR TV GLOBAL ADAY
+#EXTINF:-1 tvg-name="KAÇKAR TV" group-title="⚠️ ÇALIŞMAYANLAR (141)",KAÇKAR TV GLOBAL ADAY
 https://kackartv.ozelip.com:3898/hybrid/play.m3u8
-#EXTINF:-1 tvg-name="POWER DANCE" tvg-id="" tvg-logo="https://i.ibb.co/5hwZ7xw/power-dance.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",POWER DANCE
+#EXTINF:-1 tvg-name="POWER DANCE" tvg-id="" tvg-logo="https://i.ibb.co/5hwZ7xw/power-dance.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",POWER DANCE
 https://listen.powerapp.com.tr/dance/dance.smil/chunklist_b1028000_sltur.m3u8
-#EXTINF:-1 tvg-name="POWER LOVE" tvg-id="" tvg-logo="https://i.ibb.co/bJL1VnX/power-love.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",POWER LOVE
+#EXTINF:-1 tvg-name="POWER LOVE" tvg-id="" tvg-logo="https://i.ibb.co/bJL1VnX/power-love.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",POWER LOVE
 https://listen.powerapp.com.tr/plove/love.smil/chunklist_b1028000_sltur.m3u8
-#EXTINF:-1 tvg-name="POWER TURK AKUSTIK" tvg-id="" tvg-logo="https://i.ibb.co/XFY7dCW/powerturk-akustik.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",POWER TURK AKUSTIK
+#EXTINF:-1 tvg-name="POWER TURK AKUSTIK" tvg-id="" tvg-logo="https://i.ibb.co/XFY7dCW/powerturk-akustik.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",POWER TURK AKUSTIK
 https://listen.powerapp.com.tr/pturkakustik/akustik.smil/chunklist_b1028000_sltur.m3u8
-#EXTINF:-1 tvg-name="POWER TURK SLOW" tvg-id="" tvg-logo="https://i.ibb.co/R4pcKqK/powerturk-slow.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",POWER TURK SLOW
+#EXTINF:-1 tvg-name="POWER TURK SLOW" tvg-id="" tvg-logo="https://i.ibb.co/R4pcKqK/powerturk-slow.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",POWER TURK SLOW
 https://listen.powerapp.com.tr/pturkslow/slow.smil/chunklist_b1028000_sltur.m3u8
-#EXTINF:-1 tvg-id="" tvg-name="SPACETOON TURKEY 720P" tvg-logo="https://upload.wikimedia.org/wikipedia/tr/2/2b/Spacetoon_logo.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",SPACETOON TURKEY 720P
+#EXTINF:-1 tvg-id="" tvg-name="SPACETOON TURKEY 720P" tvg-logo="https://upload.wikimedia.org/wikipedia/tr/2/2b/Spacetoon_logo.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",SPACETOON TURKEY 720P
 https://live-tr-next.spacetoongo.com/ST_TR_NEXT/hls/h7qefeiwfbjn1.m3u8
-#EXTINF:-1 tvg-id="" tvg-name="SPACETOON TURKEY 720P" tvg-logo="https://upload.wikimedia.org/wikipedia/tr/2/2b/Spacetoon_logo.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",SPACETOON TURKEY 720P
+#EXTINF:-1 tvg-id="" tvg-name="SPACETOON TURKEY 720P" tvg-logo="https://upload.wikimedia.org/wikipedia/tr/2/2b/Spacetoon_logo.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",SPACETOON TURKEY 720P
 https://live-tr-next.spacetoongo.com/ST_TR_NEXT/hls/h7qefeiwfbjn1.m3u8
-#EXTINF:-1 tvg-logo="https://spacetoon.com/logo.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",SPACETOON TURKEY
+#EXTINF:-1 tvg-logo="https://spacetoon.com/logo.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",SPACETOON TURKEY
 https://live-tr-next.spacetoongo.com/ST_TR_NEXT/hls/h7qefeiwfbjn1.m3u8#all
-#EXTINF:-1 tvg-id="" tvg-name="SPACETOON TURKEY 720P" tvg-logo="https://upload.wikimedia.org/wikipedia/tr/2/2b/Spacetoon_logo.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",SPACETOON TURKEY 720P HD
+#EXTINF:-1 tvg-id="" tvg-name="SPACETOON TURKEY 720P" tvg-logo="https://upload.wikimedia.org/wikipedia/tr/2/2b/Spacetoon_logo.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",SPACETOON TURKEY 720P HD
 https://live-tr-next.spacetoongo.com/ST_TR_NEXT/hls/h7qefeiwfbjn1.m3u8
-#EXTINF:-1 tvg-id="KentTurk.tr@SD" group-title="⚠️ ÇALIŞMAYANLAR (139)",KENT TÜRK TV (720P) [NOT 24/7]
+#EXTINF:-1 tvg-id="KentTurk.tr@SD" group-title="⚠️ ÇALIŞMAYANLAR (141)",KENT TÜRK TV (720P) [NOT 24/7]
 https://live.artidijitalmedya.com/artidijital_38kenttv/38kenttv/playlist.m3u8
-#EXTINF:-1 tvg-id="BirTV.tr" group-title="⚠️ ÇALIŞMAYANLAR (139)",BIR TV (720P)
+#EXTINF:-1 tvg-id="BirTV.tr" group-title="⚠️ ÇALIŞMAYANLAR (141)",BIR TV (720P)
 https://live.artidijitalmedya.com/artidijital_birtv/birtv/playlist.m3u8
-#EXTINF:-1 tvg-name="CİNE1 TV" tvg-id="Cine.1.tr" tvg-logo="https://i.ibb.co/zhxTBMR/cine1.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",CINE1
+#EXTINF:-1 tvg-name="CİNE1 TV" tvg-id="Cine.1.tr" tvg-logo="https://i.ibb.co/zhxTBMR/cine1.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",CINE1
 https://live.artidijitalmedya.com/artidijital_cine1/cine1/playlist.m3u8
-#EXTINF:-1 tvg-id="DehaTV.tr@SD" tvg-logo="https://i.imgur.com/Dlsm9XP.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",DEHA TV (720P) [GEO-BLOCKED]
+#EXTINF:-1 tvg-id="DehaTV.tr@SD" tvg-logo="https://i.imgur.com/Dlsm9XP.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",DEHA TV (720P) [GEO-BLOCKED]
 https://live.artidijitalmedya.com/artidijital_dehatv/dehatv/playlist.m3u8
-#EXTINF:-1 tvg-name="ER TV" group-title="⚠️ ÇALIŞMAYANLAR (139)",ER TV
+#EXTINF:-1 tvg-name="ER TV" group-title="⚠️ ÇALIŞMAYANLAR (141)",ER TV
 https://live.artidijitalmedya.com/artidijital_ertv/ertv/playlist.m3u8
-#EXTINF:-1 tvg-id="GRT.tr" group-title="⚠️ ÇALIŞMAYANLAR (139)",GRT (900P)
+#EXTINF:-1 tvg-id="GRT.tr" group-title="⚠️ ÇALIŞMAYANLAR (141)",GRT (900P)
 https://live.artidijitalmedya.com/artidijital_grt/grt1/playlist.m3u8
-#EXTINF:-1 tvg-id="On6.tr" group-title="⚠️ ÇALIŞMAYANLAR (139)",ON 6 (1080P)
+#EXTINF:-1 tvg-id="On6.tr" group-title="⚠️ ÇALIŞMAYANLAR (141)",ON 6 (1080P)
 https://live.artidijitalmedya.com/artidijital_kanal16/kanal16/playlist.m3u8
-#EXTINF:-1 tvg-logo="https://i.ibb.co/mHt7rQf/Tryerel.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",KANAL 3 AFYONKARAHİSAR
+#EXTINF:-1 tvg-logo="https://i.ibb.co/mHt7rQf/Tryerel.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",KANAL 3 AFYONKARAHİSAR
 https://live.artidijitalmedya.com/artidijital_kanal3/kanal3/chunks.m3u8
-#EXTINF:-1 tvg-id="" tvg-name="KANAL 3 1080P" tvg-logo="https://i.imgur.com/eXErSv0.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",KANAL 3 1080P
+#EXTINF:-1 tvg-id="" tvg-name="KANAL 3 1080P" tvg-logo="https://i.imgur.com/eXErSv0.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",KANAL 3 1080P
 https://live.artidijitalmedya.com/artidijital_kanal3/kanal3/playlist.m3u8
-#EXTINF:-1 tvg-id="" tvg-name="KANAL 3 1080P" tvg-logo="https://i.imgur.com/eXErSv0.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",KANAL 3 1080P
+#EXTINF:-1 tvg-id="" tvg-name="KANAL 3 1080P" tvg-logo="https://i.imgur.com/eXErSv0.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",KANAL 3 1080P
 https://live.artidijitalmedya.com/artidijital_kanal3/kanal3/playlist.m3u8
-#EXTINF:-1 tvg-id="" tvg-name="KANAL 3 1080P" tvg-logo="https://i.imgur.com/eXErSv0.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",KANAL 3 1080P FHD
+#EXTINF:-1 tvg-id="" tvg-name="KANAL 3 1080P" tvg-logo="https://i.imgur.com/eXErSv0.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",KANAL 3 1080P FHD
 https://live.artidijitalmedya.com/artidijital_kanal3/kanal3/playlist.m3u8
-#EXTINF:-1 tvg-logo="https://m.yilmaztv.cc/logo/kanal-3.jpg?t=1696665170" group-title="⚠️ ÇALIŞMAYANLAR (139)",KANAL 3 AFYONKARAHİSAR
+#EXTINF:-1 tvg-logo="https://m.yilmaztv.cc/logo/kanal-3.jpg?t=1696665170" group-title="⚠️ ÇALIŞMAYANLAR (141)",KANAL 3 AFYONKARAHİSAR
 https://live.artidijitalmedya.com/artidijital_kanal3/kanal3/supersatforum_chunks.m3u8
-#EXTINF:-1 tvg-id="Kanal68.tr" group-title="⚠️ ÇALIŞMAYANLAR (139)",KANAL 68 (720P) [NOT 24/7]
+#EXTINF:-1 tvg-id="Kanal68.tr" group-title="⚠️ ÇALIŞMAYANLAR (141)",KANAL 68 (720P) [NOT 24/7]
 https://live.artidijitalmedya.com/artidijital_kanal68/kanal68/playlist.m3u8
-#EXTINF:-1 tvg-id="KanalZ.tr" group-title="⚠️ ÇALIŞMAYANLAR (139)",KANAL Z (1080P) [GEO-BLOCKED]
+#EXTINF:-1 tvg-id="KanalZ.tr" group-title="⚠️ ÇALIŞMAYANLAR (141)",KANAL Z (1080P) [GEO-BLOCKED]
 https://live.artidijitalmedya.com/artidijital_kanalz/kanalz/playlist.m3u8
-#EXTINF:-1 tvg-id="KayTV.tr" group-title="⚠️ ÇALIŞMAYANLAR (139)",KAY TV (900P) [GEO-BLOCKED]
+#EXTINF:-1 tvg-id="KayTV.tr" group-title="⚠️ ÇALIŞMAYANLAR (141)",KAY TV (900P) [GEO-BLOCKED]
 https://live.artidijitalmedya.com/artidijital_kaytv/kaytv1/playlist.m3u8
-#EXTINF:-1 tvg-name="TATLISES TV" tvg-id="Tatlıses.Tv.tr" tvg-logo="https://i.ibb.co/yRy9zwt/tatlises-tv.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",TATLISES TV
+#EXTINF:-1 tvg-name="TATLISES TV" tvg-id="Tatlıses.Tv.tr" tvg-logo="https://i.ibb.co/yRy9zwt/tatlises-tv.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",TATLISES TV
 https://live.artidijitalmedya.com/artidijital_tatlisestv/tatlisestv/chunks.m3u8
-#EXTINF:-1 tvg-id="TatlisesTV.tr" group-title="⚠️ ÇALIŞMAYANLAR (139)",TATLISES TV (1080P) [NOT 24/7]
+#EXTINF:-1 tvg-id="TatlisesTV.tr" group-title="⚠️ ÇALIŞMAYANLAR (141)",TATLISES TV (1080P) [NOT 24/7]
 https://live.artidijitalmedya.com/artidijital_tatlisestv/tatlisestv/playlist.m3u8
-#EXTINF:-1 tvg-id="TrakyaTurk.tr" group-title="⚠️ ÇALIŞMAYANLAR (139)",TRAKYA TÜRK TV (720P)
+#EXTINF:-1 tvg-id="TrakyaTurk.tr" group-title="⚠️ ÇALIŞMAYANLAR (141)",TRAKYA TÜRK TV (720P)
 https://live.artidijitalmedya.com/artidijital_trakyaturk/trakyaturk/playlist.m3u8
-#EXTINF:-1 tvg-name="TV ADANA" group-title="⚠️ ÇALIŞMAYANLAR (139)",TV ADANA
+#EXTINF:-1 tvg-name="TV ADANA" group-title="⚠️ ÇALIŞMAYANLAR (141)",TV ADANA
 https://live.artidijitalmedya.com/artidijital_tva/tva/playlist.m3u8
-#EXTINF:-1 tvg-logo="https://i.ibb.co/mHt7rQf/Tryerel.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",BURSA ON6 TV
+#EXTINF:-1 tvg-logo="https://i.ibb.co/mHt7rQf/Tryerel.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",BURSA ON6 TV
 https://live.euromediacenter.com/on6tvyayin/index.m3u8
-#EXTINF:-1 group-title="⚠️ ÇALIŞMAYANLAR (139)",KANAL HAYAT [TEKNIK TEST - KANAL KIMLIGI DOGRULANMADI]
+#EXTINF:-1 group-title="⚠️ ÇALIŞMAYANLAR (141)",KANAL HAYAT [TEKNIK TEST - KANAL KIMLIGI DOGRULANMADI]
 https://livecdn.use1-0004.jwplive.com/live/sites/WpgVdplm/media/icNwL50b/live.isml/live.m3u8
-#EXTINF:-1 tvg-name="Power TV" tvg-id="PowerTV.tr" tvg-logo="https://i.ibb.co/JrXDQJy/power-tv.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",POWER TV
+#EXTINF:-1 tvg-name="Power TV" tvg-id="PowerTV.tr" tvg-logo="https://i.ibb.co/JrXDQJy/power-tv.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",POWER TV
 https://livetv.powerapp.com.tr/powerTV/powerhd.smil/chunklist_b2650000_sltur.m3u8
-#EXTINF:-1 tvg-name="PowerTurk TV" tvg-id="PowerTurkTV.tr" tvg-logo="https://i.ibb.co/xXcBD2C/powerturk.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",POWER TURK
+#EXTINF:-1 tvg-name="PowerTurk TV" tvg-id="PowerTurkTV.tr" tvg-logo="https://i.ibb.co/xXcBD2C/powerturk.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",POWER TURK
 https://livetv.powerapp.com.tr/powerturkTV/powerturkhd.smil/chunklist_b5250000_sltur.m3u8
-#EXTINF:-1 tvg-name="GS TV HD" tvg-id="GSTV.tr" tvg-logo="https://i.ibb.co/6RqMpGT/gs-tv.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",GS TV HD
+#EXTINF:-1 tvg-name="GS TV HD" tvg-id="GSTV.tr" tvg-logo="https://i.ibb.co/6RqMpGT/gs-tv.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",GS TV HD
 https://owifavo5.rocketcdn.com/gstv/gstv.smil/chunklist_b1828000_sltur.m3u8
-#EXTINF:-1 tvg-id="ShowTurk.tr@SD" group-title="⚠️ ÇALIŞMAYANLAR (139)",SHOW TURK (1080P)
+#EXTINF:-1 tvg-id="ShowTurk.tr@SD" group-title="⚠️ ÇALIŞMAYANLAR (141)",SHOW TURK (1080P)
 https://raw.githubusercontent.com/bnyusuf67-crypto/streams/refs/heads/main/streams/shturk.m3u8
-#EXTINF:-1 tvg-name="EUROSTAR" group-title="⚠️ ÇALIŞMAYANLAR (139)" tvg-logo="https://upload.wikimedia.org/wikipedia/tr/3/37/Euro_Star_logosu.png",EUROSTAR
+#EXTINF:-1 tvg-name="EUROSTAR" group-title="⚠️ ÇALIŞMAYANLAR (141)" tvg-logo="https://upload.wikimedia.org/wikipedia/tr/3/37/Euro_Star_logosu.png",EUROSTAR
 https://raw.githubusercontent.com/ipstreet312/freeiptv/master/ressources/tur/estar.m3u8
-#EXTINF:-1 tvg-name="STAR TV" tvg-id="StarTV.tr" tvg-logo="https://i.ibb.co/hY3Z8zx/star-tv.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",STAR TV
+#EXTINF:-1 tvg-name="STAR TV" tvg-id="StarTV.tr" tvg-logo="https://i.ibb.co/hY3Z8zx/star-tv.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",STAR TV
 https://raw.githubusercontent.com/ipstreet312/freeiptv/refs/heads/master/ressources/tur/star.m3u8
-#EXTINF:-1 tvg-name="CNBC-E" tvg-id="CNBC-E.tr" tvg-logo="https://i.ibb.co/5FjLh2Z/cnbc-e.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",CNBC-E
+#EXTINF:-1 tvg-name="CNBC-E" tvg-id="CNBC-E.tr" tvg-logo="https://i.ibb.co/5FjLh2Z/cnbc-e.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",CNBC-E
 https://raw.githubusercontent.com/tecotv2025/tecotv/refs/heads/main/playlist/CNBC_E.m3u8
-#EXTINF:-1 tvg-id="madsc.candidate.69a8bb5fe41db0e9ed98" tvg-name="FTV TÜRK" tvg-logo="https://raw.githubusercontent.com/Madsc55/madsc-tv/main/logos/onayli-red-bull-tv-20261012.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",FTV TÜRK 540P SD
+#EXTINF:-1 tvg-id="madsc.candidate.69a8bb5fe41db0e9ed98" tvg-name="FTV TÜRK" tvg-logo="https://raw.githubusercontent.com/Madsc55/madsc-tv/main/logos/onayli-red-bull-tv-20261012.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",FTV TÜRK 540P SD
 https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master_1660.m3u8
-#EXTINF:-1 tvg-id="madsc.candidate.69a8bb5fe41db0e9ed98" tvg-name="FTV TÜRK" tvg-logo="https://raw.githubusercontent.com/Madsc55/madsc-tv/main/logos/onayli-red-bull-tv-20261012.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",FTV TÜRK 540P SD
+#EXTINF:-1 tvg-id="madsc.candidate.69a8bb5fe41db0e9ed98" tvg-name="FTV TÜRK" tvg-logo="https://raw.githubusercontent.com/Madsc55/madsc-tv/main/logos/onayli-red-bull-tv-20261012.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",FTV TÜRK 540P SD
 https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master_1660.m3u8
-#EXTINF:-1 tvg-id="madsc.candidate.69a8bb5fe41db0e9ed98" tvg-name="FTV TÜRK" tvg-logo="https://raw.githubusercontent.com/Madsc55/madsc-tv/main/logos/onayli-red-bull-tv-20261012.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",FTV TÜRK 540P SD
+#EXTINF:-1 tvg-id="madsc.candidate.69a8bb5fe41db0e9ed98" tvg-name="FTV TÜRK" tvg-logo="https://raw.githubusercontent.com/Madsc55/madsc-tv/main/logos/onayli-red-bull-tv-20261012.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",FTV TÜRK 540P SD
 https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master_1660.m3u8
-#EXTINF:-1 group-title="⚠️ ÇALIŞMAYANLAR (139)",ASPOR
+#EXTINF:-1 group-title="⚠️ ÇALIŞMAYANLAR (141)",ASPOR
 https://trkvz-live.daioncdn.net/aspor/aspor.m3u8
-#EXTINF:-1 group-title="⚠️ ÇALIŞMAYANLAR (139)",MINIKA GO
+#EXTINF:-1 group-title="⚠️ ÇALIŞMAYANLAR (141)",MINIKA GO
 https://trkvz-live.daioncdn.net/minikago/minikago_720p.m3u8
-#EXTINF:-1 tvg-name="SÖZCÜ TV" group-title="⚠️ ÇALIŞMAYANLAR (139)",SÖZCÜ TV
+#EXTINF:-1 tvg-name="SÖZCÜ TV" group-title="⚠️ ÇALIŞMAYANLAR (141)",SÖZCÜ TV
 https://trn03.tulix.tv/gt-sozcu-tv/playlist.m3u8
-#EXTINF:-1 tvg-name="TRT SPOR" group-title="⚠️ ÇALIŞMAYANLAR (139)" tvg-logo="https://cdn-i.pr.trt.com.tr/trtspor/webp/w170/h26/q75/19964450.png",TRT SPOR
+#EXTINF:-1 tvg-name="TRT SPOR" group-title="⚠️ ÇALIŞMAYANLAR (141)" tvg-logo="https://cdn-i.pr.trt.com.tr/trtspor/webp/w170/h26/q75/19964450.png",TRT SPOR
 https://trn03.tulix.tv/gt-trtspor-1/playlist.m3u8
-#EXTINF:-1 tvg-id="9b7ltozvb9c333g" tvg-name="24 TV 2" tvg-logo="https://i.ibb.co/PhwYjQ7/24tv.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",24 TV 2 720P HD
+#EXTINF:-1 tvg-id="9b7ltozvb9c333g" tvg-name="24 TV 2" tvg-logo="https://i.ibb.co/PhwYjQ7/24tv.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",24 TV 2 720P HD
 https://turkmedya-live.ercdn.net/tv24/tv24.m3u8
-#EXTINF:-1 tvg-id="9b7ltozvb9c333g" tvg-name="24 TV 2" tvg-logo="https://i.ibb.co/PhwYjQ7/24tv.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",24 TV 2 720P HD
+#EXTINF:-1 tvg-id="9b7ltozvb9c333g" tvg-name="24 TV 2" tvg-logo="https://i.ibb.co/PhwYjQ7/24tv.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",24 TV 2 720P HD
 https://turkmedya-live.ercdn.net/tv24/tv24.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/8FO41es.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",24 TV
+#EXTINF:-1 tvg-logo="https://i.imgur.com/8FO41es.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",24 TV
 https://turkmedya-live.ercdn.net/tv24/tv24.m3u8#all
-#EXTINF:-1 tvg-logo="https://i.imgur.com/8FO41es.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",24 TV
+#EXTINF:-1 tvg-logo="https://i.imgur.com/8FO41es.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",24 TV
 https://turkmedya-live.ercdn.net/tv24/tv24.m3u8#top50
-#EXTINF:-1 tvg-id="9b7ltozvb9c333g" tvg-name="24 TV 2" tvg-logo="https://i.ibb.co/PhwYjQ7/24tv.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",24 TV 2 720P HD
+#EXTINF:-1 tvg-id="9b7ltozvb9c333g" tvg-name="24 TV 2" tvg-logo="https://i.ibb.co/PhwYjQ7/24tv.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",24 TV 2 720P HD
 https://turkmedya-live.ercdn.net/tv24/tv24.m3u8
-#EXTINF:-1 tvg-id="9b7ltozvb9c333g" tvg-name="24 TV" tvg-logo="https://i.ibb.co/PhwYjQ7/24tv.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",24 TV 1080P FHD
+#EXTINF:-1 tvg-id="9b7ltozvb9c333g" tvg-name="24 TV" tvg-logo="https://i.ibb.co/PhwYjQ7/24tv.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",24 TV 1080P FHD
 https://turkmedya-live.ercdn.net/tv24/tv24_1080p.m3u8
-#EXTINF:-1 tvg-id="9b7ltozvb9c333g" tvg-name="24 TV" tvg-logo="https://i.ibb.co/PhwYjQ7/24tv.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",24 TV 1080P FHD
+#EXTINF:-1 tvg-id="9b7ltozvb9c333g" tvg-name="24 TV" tvg-logo="https://i.ibb.co/PhwYjQ7/24tv.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",24 TV 1080P FHD
 https://turkmedya-live.ercdn.net/tv24/tv24_1080p.m3u8
-#EXTINF:-1 tvg-id="9b7ltozvb9c333g" tvg-name="24 TV" tvg-logo="https://i.ibb.co/PhwYjQ7/24tv.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",24 TV 1080P FHD
+#EXTINF:-1 tvg-id="9b7ltozvb9c333g" tvg-name="24 TV" tvg-logo="https://i.ibb.co/PhwYjQ7/24tv.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",24 TV 1080P FHD
 https://turkmedya-live.ercdn.net/tv24/tv24_1080p.m3u8
-#EXTINF:-1 tvg-id="9b7ltozvb9c333g" tvg-name="24 TV" tvg-logo="https://i.ibb.co/PhwYjQ7/24tv.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",24 TV 1080P FHD
+#EXTINF:-1 tvg-id="9b7ltozvb9c333g" tvg-name="24 TV" tvg-logo="https://i.ibb.co/PhwYjQ7/24tv.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",24 TV 1080P FHD
 https://turkmedya-live.ercdn.net/tv24/tv24_1080p.m3u8
-#EXTINF:-1 tvg-id="9b7ltozvb9c333g" tvg-name="24 TV" tvg-logo="https://i.ibb.co/PhwYjQ7/24tv.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",24 TV 1080P FHD
+#EXTINF:-1 tvg-id="9b7ltozvb9c333g" tvg-name="24 TV" tvg-logo="https://i.ibb.co/PhwYjQ7/24tv.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",24 TV 1080P FHD
 https://turkmedya-live.ercdn.net/tv24/tv24_1080p.m3u8
-#EXTINF:-1 tvg-logo="https://i.ibb.co/tHQpWvn/24.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",24
+#EXTINF:-1 tvg-logo="https://i.ibb.co/tHQpWvn/24.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",24
 https://turkmedya-live.ercdn.net/tv24/tv24_720p.m3u8
-#EXTINF:-1 group-title="⚠️ ÇALIŞMAYANLAR (139)" tvg-logo="https://www.yirmidort.tv/assets/televizyon/img/logo.png",24 TV HD
+#EXTINF:-1 group-title="⚠️ ÇALIŞMAYANLAR (141)" tvg-logo="https://www.yirmidort.tv/assets/televizyon/img/logo.png",24 TV HD
 https://turkmedya-live.ercdn.net/tv24/tv24_720p.m3u8?checkedby:iptvcat.net
-#EXTINF:-1 tvg-id="cphtdpl9j70cn3a" tvg-name="360" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/360-tr.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",360 720P HD
+#EXTINF:-1 tvg-id="cphtdpl9j70cn3a" tvg-name="360" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/360-tr.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",360 720P HD
 https://turkmedya-live.ercdn.net/tv360/tv360.m3u8
-#EXTINF:-1 tvg-id="cphtdpl9j70cn3a" tvg-name="360" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/360-tr.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",360 720P HD
+#EXTINF:-1 tvg-id="cphtdpl9j70cn3a" tvg-name="360" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/360-tr.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",360 720P HD
 https://turkmedya-live.ercdn.net/tv360/tv360.m3u8
-#EXTINF:-1 tvg-id="cphtdpl9j70cn3a" tvg-name="360" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/360-tr.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",360 720P HD
+#EXTINF:-1 tvg-id="cphtdpl9j70cn3a" tvg-name="360" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/360-tr.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",360 720P HD
 https://turkmedya-live.ercdn.net/tv360/tv360.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/agn47sQ.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",360
+#EXTINF:-1 tvg-logo="https://i.imgur.com/agn47sQ.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",360
 https://turkmedya-live.ercdn.net/tv360/tv360.m3u8#all
-#EXTINF:-1 tvg-logo="https://i.imgur.com/agn47sQ.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",360
+#EXTINF:-1 tvg-logo="https://i.imgur.com/agn47sQ.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",360
 https://turkmedya-live.ercdn.net/tv360/tv360.m3u8#top50
-#EXTINF:-1 tvg-id="cphtdpl9j70cn3a" tvg-name="360" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/360-tr.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",360 720P HD
+#EXTINF:-1 tvg-id="cphtdpl9j70cn3a" tvg-name="360" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/360-tr.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",360 720P HD
 https://turkmedya-live.ercdn.net/tv360/tv360.m3u8
-#EXTINF:-1 tvg-id="cphtdpl9j70cn3a" tvg-name="360" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/360-tr.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",360 1080P FHD
+#EXTINF:-1 tvg-id="cphtdpl9j70cn3a" tvg-name="360" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/360-tr.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",360 1080P FHD
 https://turkmedya-live.ercdn.net/tv360/tv360_1080p.m3u8
-#EXTINF:-1 tvg-id="cphtdpl9j70cn3a" tvg-name="360" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/360-tr.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",360 1080P FHD
+#EXTINF:-1 tvg-id="cphtdpl9j70cn3a" tvg-name="360" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/360-tr.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",360 1080P FHD
 https://turkmedya-live.ercdn.net/tv360/tv360_1080p.m3u8
-#EXTINF:-1 tvg-id="cphtdpl9j70cn3a" tvg-name="360 2" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/360-tr.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",360 2 720P HD
+#EXTINF:-1 tvg-id="cphtdpl9j70cn3a" tvg-name="360 2" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/360-tr.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",360 2 720P HD
 https://turkmedya-live.ercdn.net/tv360/tv360_720p.m3u8
-#EXTINF:-1 tvg-id="cphtdpl9j70cn3a" tvg-name="360 2" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/360-tr.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",360 2 720P HD
+#EXTINF:-1 tvg-id="cphtdpl9j70cn3a" tvg-name="360 2" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/360-tr.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",360 2 720P HD
 https://turkmedya-live.ercdn.net/tv360/tv360_720p.m3u8
-#EXTINF:-1 tvg-id="TV4.tr@SD" tvg-name="TV4 2" tvg-logo="https://i.postimg.cc/FKkHW8KK/tv4.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",TV4 2 720P HD
+#EXTINF:-1 tvg-id="TV4.tr@SD" tvg-name="TV4 2" tvg-logo="https://i.postimg.cc/FKkHW8KK/tv4.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",TV4 2 720P HD
 https://turkmedya-live.ercdn.net/tv4/tv4.m3u8
-#EXTINF:-1 tvg-id="TV4.tr@SD" tvg-name="TV4 2" tvg-logo="https://i.postimg.cc/FKkHW8KK/tv4.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",TV4 2 720P HD
+#EXTINF:-1 tvg-id="TV4.tr@SD" tvg-name="TV4 2" tvg-logo="https://i.postimg.cc/FKkHW8KK/tv4.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",TV4 2 720P HD
 https://turkmedya-live.ercdn.net/tv4/tv4.m3u8
-#EXTINF:-1 tvg-id="" tvg-name="TV4 2" tvg-logo="https://i.postimg.cc/FKkHW8KK/tv4.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",TV4 2 720P HD
+#EXTINF:-1 tvg-id="" tvg-name="TV4 2" tvg-logo="https://i.postimg.cc/FKkHW8KK/tv4.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",TV4 2 720P HD
 https://turkmedya-live.ercdn.net/tv4/tv4.m3u8
-#EXTINF:-1 tvg-id="" tvg-name="TV4" tvg-logo="https://i.postimg.cc/FKkHW8KK/tv4.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",TV4 1080P FHD
+#EXTINF:-1 tvg-id="" tvg-name="TV4" tvg-logo="https://i.postimg.cc/FKkHW8KK/tv4.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",TV4 1080P FHD
 https://turkmedya-live.ercdn.net/tv4/tv4_1080p.m3u8
-#EXTINF:-1 tvg-id="" tvg-name="TV4" tvg-logo="https://i.postimg.cc/FKkHW8KK/tv4.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",TV4 1080P FHD
+#EXTINF:-1 tvg-id="" tvg-name="TV4" tvg-logo="https://i.postimg.cc/FKkHW8KK/tv4.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",TV4 1080P FHD
 https://turkmedya-live.ercdn.net/tv4/tv4_1080p.m3u8
-#EXTINF:-1 tvg-id="" tvg-name="TV4" tvg-logo="https://i.postimg.cc/FKkHW8KK/tv4.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",TV4 1080P FHD
+#EXTINF:-1 tvg-id="" tvg-name="TV4" tvg-logo="https://i.postimg.cc/FKkHW8KK/tv4.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",TV4 1080P FHD
 https://turkmedya-live.ercdn.net/tv4/tv4_1080p.m3u8
-#EXTINF:-1 tvg-id="" tvg-name="TV4" tvg-logo="https://i.postimg.cc/FKkHW8KK/tv4.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",TV4 1080P FHD
+#EXTINF:-1 tvg-id="" tvg-name="TV4" tvg-logo="https://i.postimg.cc/FKkHW8KK/tv4.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",TV4 1080P FHD
 https://turkmedya-live.ercdn.net/tv4/tv4_1080p.m3u8
-#EXTINF:-1 tvg-id="" tvg-name="TV4 4" tvg-logo="https://i.postimg.cc/FKkHW8KK/tv4.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",TV4 4 720P HD
+#EXTINF:-1 tvg-id="" tvg-name="TV4 4" tvg-logo="https://i.postimg.cc/FKkHW8KK/tv4.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",TV4 4 720P HD
 https://turkmedya-live.ercdn.net/tv4/tv4_720p.m3u8
-#EXTINF:-1 tvg-id="" tvg-name="TV4 4" tvg-logo="https://i.postimg.cc/FKkHW8KK/tv4.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",TV4 4 720P HD
+#EXTINF:-1 tvg-id="" tvg-name="TV4 4" tvg-logo="https://i.postimg.cc/FKkHW8KK/tv4.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",TV4 4 720P HD
 https://turkmedya-live.ercdn.net/tv4/tv4_720p.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/CRBfZi4.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",TRT EBA ILKOKUL (720P)
+#EXTINF:-1 tvg-logo="https://i.imgur.com/CRBfZi4.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",TRT EBA ILKOKUL (720P)
 https://tv-e-okul00.medya.trt.com.tr/master.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/vj2L2L2.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",TRT EBA LİSE (720P)
+#EXTINF:-1 tvg-logo="https://i.imgur.com/vj2L2L2.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",TRT EBA LİSE (720P)
 https://tv-e-okul02.medya.trt.com.tr/master.m3u8
-#EXTINF:-1 tvg-logo="https://i.imgur.com/JrWFwBd.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",TRT 3 (720P)
+#EXTINF:-1 tvg-logo="https://i.imgur.com/JrWFwBd.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",TRT 3 (720P)
 https://tv-trt3.live.trt.com.tr/master.m3u8
-#EXTINF:-1 group-title="⚠️ ÇALIŞMAYANLAR (139)",TV5
+#EXTINF:-1 group-title="⚠️ ÇALIŞMAYANLAR (141)",TV5
 https://tv5-live.ercdn.net/tv5/tv5.m3u8
-#EXTINF:-1 tvg-name="TVNET" group-title="⚠️ ÇALIŞMAYANLAR (139)",TVNET
+#EXTINF:-1 tvg-name="TVNET" group-title="⚠️ ÇALIŞMAYANLAR (141)",TVNET
 https://tvnet-live.lg.mncdn.com/tvnet/tvnet/chunklist.m3u8
-#EXTINF:-1 tvg-name="TVNET" group-title="⚠️ ÇALIŞMAYANLAR (139)" tvg-logo="http://assets.tvcdn.net/542d8afd-1bf7-44bd-8dfe-0b8e9ea2d3ec.png",TVNET
+#EXTINF:-1 tvg-name="TVNET" group-title="⚠️ ÇALIŞMAYANLAR (141)" tvg-logo="http://assets.tvcdn.net/542d8afd-1bf7-44bd-8dfe-0b8e9ea2d3ec.png",TVNET
 https://tvnet-live.lg.mncdn.com/tvnet/tvnet/playlist.m3u8
-#EXTINF:-1 tvg-id="UUTV2.tr" group-title="⚠️ ÇALIŞMAYANLAR (139)",ÜÜ TV ÜSKÜDAR ÜNIVERSITESI TV (1080P) [NOT 24/7]
+#EXTINF:-1 tvg-id="UUTV2.tr" group-title="⚠️ ÇALIŞMAYANLAR (141)",ÜÜ TV ÜSKÜDAR ÜNIVERSITESI TV (1080P) [NOT 24/7]
 https://uskudarunv.mediatriple.net/uskudarunv/uskudar2/playlist.m3u8
-#EXTINF:-1 tvg-id="" tvg-name="ERZURUM WEB TV 720P" tvg-logo="https://i.imgur.com/HF7N4Li.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",ERZURUM WEB TV 720P
+#EXTINF:-1 tvg-id="" tvg-name="ERZURUM WEB TV 720P" tvg-logo="https://i.imgur.com/HF7N4Li.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",ERZURUM WEB TV 720P
 https://win29.yayin.com.tr/erzurumwebtv/erzurumwebtv/iptvdelisi.m3u8
-#EXTINF:-1 tvg-id="" tvg-name="ERZURUM WEB TV 720P" tvg-logo="https://i.imgur.com/HF7N4Li.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",ERZURUM WEB TV 720P
+#EXTINF:-1 tvg-id="" tvg-name="ERZURUM WEB TV 720P" tvg-logo="https://i.imgur.com/HF7N4Li.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",ERZURUM WEB TV 720P
 https://win29.yayin.com.tr/erzurumwebtv/erzurumwebtv/iptvdelisi.m3u8
-#EXTINF:-1 tvg-id="" tvg-name="ERZURUM WEB TV 720P" tvg-logo="https://i.imgur.com/HF7N4Li.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",ERZURUM WEB TV 720P HD
+#EXTINF:-1 tvg-id="" tvg-name="ERZURUM WEB TV 720P" tvg-logo="https://i.imgur.com/HF7N4Li.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",ERZURUM WEB TV 720P HD
 https://win29.yayin.com.tr/erzurumwebtv/erzurumwebtv/iptvdelisi.m3u8
-#EXTINF:-1 group-title="⚠️ ÇALIŞMAYANLAR (139)",SLOW KARADENIZ TV
+#EXTINF:-1 group-title="⚠️ ÇALIŞMAYANLAR (141)",SLOW KARADENIZ TV
 https://yayin.slowkaradeniztv.com:3390/multi_web/play.m3u8
-#EXTINF:-1 tvg-name="DİYAR TV" group-title="⚠️ ÇALIŞMAYANLAR (139)",DİYAR TV
+#EXTINF:-1 tvg-name="DİYAR TV" group-title="⚠️ ÇALIŞMAYANLAR (141)",DİYAR TV
 https://yayin30.haber100.com/live/diyartv/playlist.m3u8
-#EXTINF:-1 tvg-id="sozcu.tr" tvg-name="SÖZCÜ TV.tr" tvg-logo="https://i.ibb.co/B40rjP3/szc1.png" group-title="⚠️ ÇALIŞMAYANLAR (139)",SÖZCÜ TV
+#EXTINF:-1 tvg-id="sozcu.tr" tvg-name="SÖZCÜ TV.tr" tvg-logo="https://i.ibb.co/B40rjP3/szc1.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",SÖZCÜ TV
 https://yt.tecostream.xyz/live/sozcutelevizyonu?m3u8
+#EXTINF:-1 tvg-id="9b7ltozvb9c333g" tvg-name="24 TV 1" tvg-logo="https://i.ibb.co/PhwYjQ7/24tv.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",24 TV 1 1080P FHD
+http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/WCSZMUM84X4689VHGC7UDAQQ/2319/index.m3u8
+#EXTINF:-1 tvg-id="9b7ltozvb9c333g-ibo-alt1" tvg-name="24 TV 3" tvg-logo="https://i.ibb.co/PhwYjQ7/24tv.png" group-title="⚠️ ÇALIŞMAYANLAR (141)",24 TV 3 720P HD
+https://tv.ensonhaber.com/tv24/tv24.m3u8

@@ -1,14 +1,14 @@
 {
   "version": 1,
   "header_hex": "234558544d33550a",
-  "source_sha256": "a745d56893ed1df59f8ecebb869d0270641ad7d49fd80427785fbefbc1ceed79",
+  "source_sha256": "016c779c8ccb47831d3765f0abfae6b2bc4589c7533af626b95259b277aad54b",
   "total_records": 18058,
   "entries": [
     {
       "file": "0000.m3u",
-      "group": "⭐ FAVORİLER (128)",
-      "records": 128,
-      "sha256": "a967727db6ad70b80711d0ce7b57633378f590982141a0b5dee0ca7aa5887c5f"
+      "group": "⭐ FAVORİLER (126)",
+      "records": 126,
+      "sha256": "b02aa5ca70d206e0bdb46f812bbc8f9bbb0286c74dd9cb2d73e509bedba4674c"
     },
     {
       "file": "0001.m3u",
@@ -91,11 +91,11 @@
     {
       "file": "0014.m3u",
       "group": "TÜRK ARŞİVİ (446)",
-      "records": 585,
-      "sha256": "b8fa12d02bf3e05043a9717c219d38cf622d9f8d709d15349e4ff56f15d447e5",
+      "records": 587,
+      "sha256": "7ad996eb8e1b9399570c6cfe18c4076f3e2a92574b4b37faaead513d6cf253c0",
       "groups": [
         "TÜRK ARŞİVİ (446)",
-        "⚠️ ÇALIŞMAYANLAR (139)"
+        "⚠️ ÇALIŞMAYANLAR (141)"
       ]
     },
     {
