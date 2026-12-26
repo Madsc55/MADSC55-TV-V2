@@ -23076,6 +23076,83 @@
     "playlist_modified": false,
     "live_accepted": false,
     "publication_authorized": false,
-    "main_receipt_pending": true
+    "main_receipt_pending": false
+  },
+  "owner_existing_media_eligibility_main_receipt_20261226": {
+    "source_main": "6ce03fb063888d1bb3f6a8c589cddfc9333c1f70",
+    "checked_at": "2026-12-26T20:11:45.113308+00:00",
+    "artifact_id": 17933287265,
+    "artifact_sha256": "dfb51f07ec0e22a0884b9d4a158c2eace177501f7fd4f96405d3705af07d6bcc",
+    "source_json_sha256": "b6a30856351e94504f42f88ecd5aa5a660b74bcb537e89384a572d4117f678c8",
+    "run_id": 52002032567,
+    "eligibility": {
+      "scope": "EXISTING_RECORD_OFFICIAL_PAGE_METADATA_ONLY",
+      "head": "6ce03fb063888d1bb3f6a8c589cddfc9333c1f70",
+      "playlist_sha256": "48a7c7bc68963d2223032ec895a9cc75690e5bc3d8d899c7b2bd781883b58bae",
+      "results": [
+        {
+          "publisher": "tgrt haber",
+          "page": "https://www.tgrthaber.com/canli",
+          "manifest_requested": false,
+          "media_requested": false,
+          "subtitle_requested": false,
+          "live_accepted": false,
+          "publication_authorized": false,
+          "eligible_existing_metadata_rows": 10,
+          "status": "OFFICIAL_HTML_OBSERVED",
+          "page_sha256": "d93fca3db97eb44d91bdd4f2f29a711febf6cc15295613825abe4ad58983b8b7",
+          "exact_existing_links": [],
+          "page_subtitle_markup_hint": false
+        },
+        {
+          "publisher": "haberturk",
+          "page": "https://www.haberturk.com/canliyayin/",
+          "manifest_requested": false,
+          "media_requested": false,
+          "subtitle_requested": false,
+          "live_accepted": false,
+          "publication_authorized": false,
+          "eligible_existing_metadata_rows": 9,
+          "status": "OFFICIAL_HTML_OBSERVED",
+          "page_sha256": "a6b62c6835000af8ea321a8535384176dbd5614890f418a831615377e9fd88ac",
+          "exact_existing_links": [],
+          "page_subtitle_markup_hint": false
+        },
+        {
+          "publisher": "diyanet tv",
+          "page": "https://www.diyanet.tv/",
+          "manifest_requested": false,
+          "media_requested": false,
+          "subtitle_requested": false,
+          "live_accepted": false,
+          "publication_authorized": false,
+          "eligible_existing_metadata_rows": 6,
+          "status": "OFFICIAL_HTML_OBSERVED",
+          "page_sha256": "6f2cb3ad7ef41cd62d3f78ef7ae82ef1fc9d29891d809f8d19a8a4dd360d7877",
+          "exact_existing_links": [],
+          "page_subtitle_markup_hint": false
+        }
+      ],
+      "channel_discovery": false,
+      "playlist_modified": false,
+      "manifest_requested": false,
+      "media_requested": false,
+      "subtitle_requested": false,
+      "live_accepted": false,
+      "publication_authorized": false
+    },
+    "main_checks": {
+      "security_gate": 52002032550,
+      "offline_ci": 52002032637,
+      "package_a": 52002032567
+    },
+    "all_three_main_pass": true,
+    "exact_existing_link_count": 0,
+    "eligible_metadata_rows_reviewed": 25,
+    "strict_media_acceptance_unchanged": {
+      "complete": 1,
+      "partial": 3,
+      "awaiting_eligible_input": 3
+    }
   }
 }
