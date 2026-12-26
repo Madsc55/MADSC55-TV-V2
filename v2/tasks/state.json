@@ -22526,5 +22526,37 @@
     "physical_changes": false,
     "new_discovery": false,
     "repeated_quality_acceptance_claimed": false
+  },
+  "owner_trt_official_variants_ocr_20261226": {
+    "base_main": "9513328f828e56d02abd6a95f8c9e23e4849cdaf",
+    "prior_result_pr": 1611,
+    "local_official_metadata_only": {
+      "publisher_page_sha256": "e5f85df6b016b610ac5f14f76a1ab51cf90f90a3b08dbdda88cfc7d28c865198",
+      "master_sha256": "6f56181b3884c0826fb9e94eff0d6fc964e912972bf1be8c57b44d461700722e",
+      "exact_player_source_observed": true,
+      "two_exact_existing_variants_observed": true,
+      "prior_1440p_variant_not_listed": true,
+      "subtitle_rendition_declared": false,
+      "media_segments_requested": false
+    },
+    "targets": [
+      {
+        "position": 345,
+        "url_sha256": "fd47978b37ad69740dbde58b2c8e53fc05e4ffc6fec651380007237a096abf40"
+      },
+      {
+        "position": 1267,
+        "url_sha256": "f4953401db258c27a0de01d4972ad26d95cd330b401de820e2954067e530428c"
+      }
+    ],
+    "signed_current_health_ok": true,
+    "signed_health_run": 51943272786,
+    "focused_tests_passed": 8,
+    "real_runner_exact_source_reverification_required": true,
+    "live_ocr_pending": true,
+    "subtitle_acceptance": false,
+    "new_discovery": false,
+    "url_changed": false,
+    "physical_changes": false
   }
 }
