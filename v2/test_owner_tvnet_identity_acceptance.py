@@ -45,4 +45,28 @@ class TVNETIdentityTests(unittest.TestCase):
         self.assertNotIn("private",str(m.redact([a])))
         self.assertEqual(m.redact([a])[0][0]["local"]["ocr_frames"]["matching_frame_hashes"],["b"*64])
 
+
+    def test_existing_actual_receipt_uses_only_clean_capture(self):
+        raw = (ROOT / m.PRIOR_REPORT).read_bytes()
+        prior = m.verified_prior(raw)
+        self.assertEqual(prior[0]["local"]["sample_sha256"], m.PRIOR_CLEAN_SAMPLE)
+        with self.assertRaises(ValueError):
+            m.verified_prior(raw + b" ")
+        fresh = copy.deepcopy(prior)
+        fresh[0]["local"]["sample_sha256"] = "2"*64
+        fresh[0]["local"]["ocr_frames"]["matching_frame_hashes"] = ["e"*64]
+        publisher = {"publisher_url_confirmed": True}
+        result = m.complete_identity(prior, [fresh], publisher)
+        self.assertTrue(result["same_capture_full_identity_verified"])
+        self.assertFalse(result["new_quality_acceptance_claimed"])
+        self.assertFalse(m.complete_identity(prior, [prior], publisher)["same_capture_full_identity_verified"])
+        flagged = copy.deepcopy(fresh)
+        flagged[0]["quality_flags"] = ["SILENCE_INTERVAL"]
+        self.assertFalse(m.complete_identity(prior, [flagged], publisher)["same_capture_full_identity_verified"])
+        self.assertTrue(m.complete_identity(prior, [flagged, fresh], publisher)["same_capture_full_identity_verified"])
+        mismatch = copy.deepcopy(fresh)
+        mismatch[0]["local"]["program_sha256"] = "3"*64
+        self.assertFalse(m.complete_identity(prior, [mismatch], publisher)["same_capture_full_identity_verified"])
+        self.assertFalse(m.complete_identity(prior, [fresh], {})["same_capture_full_identity_verified"])
+
 if __name__ == "__main__": unittest.main()

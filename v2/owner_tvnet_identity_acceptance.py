@@ -11,6 +11,10 @@ from v2.owner_media_engine_acceptance import OfficialPage, label_key, sha, summa
 from v2.owner_ocr_subtitle_followup import current_targets, ocr_frames, PLAYLIST_SHA, SIGNED
 
 BASE = "c486e9d5e1030ec04e51f65b2f1c15da9b09aeb7"
+COMPLETION_BASE = "96ec03064fd794926db8176f183b2de16d694be0"
+PRIOR_REPORT = "v2/reports/owner-tvnet-identity-acceptance-20261226.json"
+PRIOR_SHA = "4c96492cc2817c4adf68266426f0226ba30851222ed9e6347e1dd2686d01f8ff"
+PRIOR_CLEAN_SAMPLE = "46381faa7b847e964b705e40a39a05a981fac2fec76071bb3ae62b981edd20be"
 PAGE = "https://www.tvnet.com.tr/canli-yayin"
 TARGET = (1377, "a1d28422b194944afb5d8eb7fc19efa87a3a017ebd001f805d7c43b9343a2807",
           "9837791759889078ced6b6da31f282014546f750cdfec7e29c20b0ba6113dfbd", ("TVNET", "TV NET"))
@@ -66,6 +70,75 @@ def redact(attempts):
     return output
 
 
+
+def clean_identity_sample(rows):
+    """Use only the original quality gate's complete, clean, decoded evidence."""
+    if not isinstance(rows, list) or len(rows) != 1 or not isinstance(rows[0], dict):
+        return None
+    r = rows[0]
+    l = r.get("local", {})
+    timing = r.get("av_timestamp_evidence", {})
+    frames = l.get("ocr_frames", {}).get("matching_frame_hashes", [])
+    from v2.owner_media_engine_acceptance import finite_number
+    def digest(v): return isinstance(v, str) and re.fullmatch(r"[a-f0-9]{64}", v) is not None
+    if not (r.get("video") is True and r.get("audio") is True and r.get("full_sample") is True
+            and r.get("contiguous_timestamps") is True and r.get("quality_flags") == []
+            and timing.get("status") == "AV_TIMESTAMP_ALIGNED" and l.get("status") == "CAPTURED"
+            and l.get("single_av_program") is True and l.get("program_count") == 1
+            and digest(l.get("sample_sha256")) and digest(l.get("program_sha256"))
+            and l.get("speech_detected") is True and l.get("language") in {"tr", "tur"}
+            and finite_number(l.get("confidence"), .8, 1)
+            and l.get("branding_seen") is True and l.get("ocr_frames", {}).get("branding_seen") is True
+            and isinstance(frames, list) and frames and all(digest(x) for x in frames)):
+        return None
+    return l
+
+
+def verified_prior(raw):
+    """Authenticate and reuse one previously qualified actual capture, never the flagged one."""
+    from v2.setup_scope_guard import _unique
+    if sha(raw) != PRIOR_SHA:
+        raise ValueError("Prior actual receipt changed")
+    prior = json.loads(raw, object_pairs_hook=_unique)
+    source = prior.get("source", {})
+    if (source != {"repository":"Madsc55/MADSC55-TV-V2", "head_sha":COMPLETION_BASE,
+                    "run_id":51974233268, "event":"push", "run_attempt":1}
+        or prior.get("playlist_sha256") != PLAYLIST_SHA or prior.get("target_url_sha256") != TARGET[2]
+        or prior.get("target_record_sha256") != TARGET[1]
+        or prior.get("publisher", {}).get("publisher_url_confirmed") is not True
+        or prior.get("physical_changes") is not False):
+        raise ValueError("Prior actual receipt source mismatch")
+    rows = prior["attempts"]
+    if len(rows) != 2 or clean_identity_sample(rows[1]) is not None or rows[1][0].get("quality_flags") != ["SILENCE_INTERVAL"]:
+        raise ValueError("Expected distinct prior clean and flagged samples")
+    clean = clean_identity_sample(rows[0])
+    if not clean or clean["sample_sha256"] != PRIOR_CLEAN_SAMPLE:
+        raise ValueError("Prior clean sample unavailable")
+    return rows[0]
+
+
+def complete_identity(prior_rows, new_attempts, publisher):
+    """Strict pair across independent actual runs, no reclassification of the flagged sample."""
+    prior = clean_identity_sample(prior_rows)
+    accepted = None
+    if prior and publisher.get("publisher_url_confirmed") is True:
+        for rows in new_attempts:
+            fresh = clean_identity_sample(rows)
+            if (fresh and fresh["sample_sha256"] != prior["sample_sha256"]
+                and fresh["program_sha256"] == prior["program_sha256"]
+                and len(set(fresh["ocr_frames"]["matching_frame_hashes"]) |
+                        set(prior["ocr_frames"]["matching_frame_hashes"])) >= 2):
+                accepted = fresh["sample_sha256"]
+                break
+    ok = accepted is not None
+    return {"publisher_page_url_verified": publisher.get("publisher_url_confirmed") is True,
+            "asr_live_turkish_samples_verified": ok, "ocr_live_branding_verified": ok,
+            "publisher_page_and_broadcast_identity_verified": ok, "same_capture_full_identity_verified": ok,
+            "prior_clean_sample_sha256": prior["sample_sha256"] if prior else None,
+            "accepted_new_sample_sha256": accepted, "independent_subtitle_language_verified": False,
+            "perceptual_lip_sync_verified": False, "publication_authorized": False,
+            "new_quality_acceptance_claimed": False}
+
 def main():
     from v2.playlist_parts_manager import ROOT, PLAYLIST
     from v2.package6_setup_security import playlist_integrity
@@ -80,14 +153,18 @@ def main():
     from faster_whisper import WhisperModel
 
     env = os.environ
+    selected_base = env.get("V2_TVNET_IDENTITY_BASE")
+    if selected_base not in (BASE, COMPLETION_BASE):
+        raise ValueError("Unknown OWNER one-shot profile")
+    completion = selected_base == COMPLETION_BASE
     expected = {"GITHUB_REPOSITORY": "Madsc55/MADSC55-TV-V2", "GITHUB_ACTOR": "Madsc55",
                 "GITHUB_TRIGGERING_ACTOR": "Madsc55", "GITHUB_REF": "refs/heads/main",
-                "GITHUB_EVENT_NAME": "push", "GITHUB_RUN_ATTEMPT": "1", "V2_TVNET_IDENTITY_BASE": BASE}
+                "GITHUB_EVENT_NAME": "push", "GITHUB_RUN_ATTEMPT": "1", "V2_TVNET_IDENTITY_BASE": selected_base}
     if any(env.get(k) != v for k, v in expected.items()):
         raise ValueError("Exact OWNER one-shot required")
     event = json.loads(Path(env["GITHUB_EVENT_PATH"]).read_bytes(), object_pairs_hook=_unique)
     head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-    if (event.get("before") != BASE or event.get("after") != head or head != env["GITHUB_SHA"]
+    if (event.get("before") != selected_base or event.get("after") != head or head != env["GITHUB_SHA"]
         or subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=no"], cwd=ROOT, text=True).strip()):
         raise ValueError("Unverified MAIN")
     state = json.loads((ROOT / "v2/tasks/state.json").read_bytes(), object_pairs_hook=_unique)
@@ -99,6 +176,7 @@ def main():
     integrity = playlist_integrity(ROOT)
     targets = current_targets(PLAYLIST.read_bytes(), (ROOT / SIGNED).read_bytes(), (TARGET,))
     address, labels = targets[TARGET[2]]
+    prior_rows = verified_prior((ROOT / PRIOR_REPORT).read_bytes()) if completion else None
     temp = Path(env["RUNNER_TEMP"]).resolve()
     if temp == ROOT or ROOT in temp.parents or not temp.is_dir():
         raise ValueError("Isolated runner required")
@@ -132,14 +210,21 @@ def main():
             with owner_iptv_scope(address, blocked, {address}, active_audit=True):
                 for _ in range(2):
                     attempts.append(inspect(address, exe, seconds=20, timeout=180, language_probe=capture))
+                    if completion and complete_identity(prior_rows, redact(attempts), publisher)["same_capture_full_identity_verified"]:
+                        break
     if playlist_integrity(ROOT) != integrity:
         raise ValueError("Playlist changed")
     report = {"source": {"repository": env["GITHUB_REPOSITORY"], "head_sha": head, "run_id": int(env["GITHUB_RUN_ID"]),
                          "event": "push", "run_attempt": 1}, "playlist_sha256": PLAYLIST_SHA,
               "target_url_sha256": TARGET[2], "target_record_sha256": TARGET[1], "publisher": publisher,
               "attempts": redact(attempts), "subtitle": {"status": "NOT_ATTEMPTED_IDENTITY_ONLY"},
-              "acceptance": identity_acceptance(attempts, publisher), "new_discovery": False, "physical_changes": False}
-    write_output(temp / "owner-tvnet-identity-acceptance.json", report, ROOT, temp)
+              "acceptance": complete_identity(prior_rows, redact(attempts), publisher) if completion else identity_acceptance(attempts, publisher),
+              "new_discovery": False, "physical_changes": False}
+    if completion:
+        report["prior_receipt_sha256"] = PRIOR_SHA
+        report["prior_receipt_run"] = 51974233268
+        report["prior_flagged_sample_reused"] = False
+    write_output(temp / ("owner-tvnet-identity-completion.json" if completion else "owner-tvnet-identity-acceptance.json"), report, ROOT, temp)
     print("OWNER_TVNET_IDENTITY_OBSERVED", publisher.get("status"), len(attempts), flush=True)
 
 

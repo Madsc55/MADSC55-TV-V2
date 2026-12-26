@@ -22624,10 +22624,60 @@
     "signed_health_run": 51943272786,
     "focused_tests_passed": 3,
     "runtime_exact_source_and_authenticated_exclusions_required": true,
-    "same_capture_identity_pending": true,
+    "same_capture_identity_pending": false,
     "subtitle_acceptance": false,
     "new_discovery": false,
     "url_changed": false,
     "physical_changes": false
+  },
+  "owner_tvnet_identity_actual_20261226": {
+    "main": "96ec03064fd794926db8176f183b2de16d694be0",
+    "pr": 1614,
+    "pr_checks_passed": 3,
+    "main_checks": {
+      "offline": 51974233356,
+      "security": 51974233295,
+      "package_a": 51974233268
+    },
+    "run_id": 51974233268,
+    "job_id": 160696241504,
+    "artifact_id": 17921837805,
+    "artifact_zip_sha256": "83caa507bae8b4b43f9040b2bde9217b7d169153726449eada0fe90a5879db24",
+    "json_sha256": "4c96492cc2817c4adf68266426f0226ba30851222ed9e6347e1dd2686d01f8ff",
+    "report": "v2/reports/owner-tvnet-identity-acceptance-20261226.json",
+    "publisher_page_url_verified": true,
+    "actual_distinct_samples": 2,
+    "actual_matching_ocr_frames": 5,
+    "actual_turkish_asr_confidence": [
+      0.9898,
+      0.9871
+    ],
+    "same_av_program": true,
+    "av_timestamp_aligned_samples": 2,
+    "clean_identity_samples": 1,
+    "flagged_sample_quality_flags": [
+      "SILENCE_INTERVAL"
+    ],
+    "strict_asr_ocr_identity_accepted": false,
+    "same_capture_full_identity_verified": false,
+    "subtitle_acceptance": false,
+    "new_quality_acceptance_claimed": false,
+    "new_discovery": false,
+    "physical_changes": false
+  },
+  "owner_tvnet_identity_missing_clean_sample_20261226": {
+    "base_main": "96ec03064fd794926db8176f183b2de16d694be0",
+    "prior_exact_receipt_sha256": "4c96492cc2817c4adf68266426f0226ba30851222ed9e6347e1dd2686d01f8ff",
+    "prior_clean_sample_sha256": "46381faa7b847e964b705e40a39a05a981fac2fec76071bb3ae62b981edd20be",
+    "target_url_sha256": "9837791759889078ced6b6da31f282014546f750cdfec7e29c20b0ba6113dfbd",
+    "target_record_sha256": "a1d28422b194944afb5d8eb7fc19efa87a3a017ebd001f805d7c43b9343a2807",
+    "max_new_samples": 2,
+    "stop_after_first_qualifying_distinct_clean_sample": true,
+    "prior_flagged_sample_eligible": false,
+    "focused_and_security_tests_passed": 74,
+    "strict_acceptance_pending": true,
+    "new_discovery": false,
+    "physical_changes": false,
+    "url_changed": false
   }
 }
