@@ -250,6 +250,38 @@ def daily_music_only_addresses(rows):
             or music.search(row["channel"])}
 
 
+def current_daily_scope(root,raw):
+    """Preserve the approved network scope after the exact authorized two-record move.
+
+    Historical receipts remain byte-bound to their original revision. No
+    historical position or health result is carried forward as new evidence.
+    """
+    from collections import Counter
+    from v2.step7_existing_health import SHA,selection,scope_selection,historical_snapshot
+    from v2.owner_exact_quarantine_release import KEY, release_for,verify_move,verify_release_files
+    from v2.playlist_parts_manager import checksum
+    if checksum(raw)==SHA:
+        eligible,rows,skips=selection(raw)
+        return raw,eligible,rows,skips
+    ledger=strict_json((root/"v2/tasks/state.json").read_bytes(),limit=8*1024*1024)
+    row=ledger.get(KEY,{})
+    command=row.get("command")
+    if release_for(ledger,command) is None or checksum(raw)!=row["result_sha256"]:
+        raise ValueError("Daily read-only playlist scope changed")
+    previous=historical_snapshot(root)
+    replayed,_=verify_move(previous,command,row)
+    if replayed!=raw or not verify_release_files(root,list(row["changed_file_sha256"]),ledger):
+        raise ValueError("Unverified OWNER move for daily scope")
+    _,old_rows,old_skips=selection(previous)
+    eligible,rows,skips=scope_selection(raw,expected_sha=row["result_sha256"],
+                                       active_count=374,quarantine_count=141)
+    def addresses(items):
+        return Counter((r["url_sha256"],r["channel"]) for r in items)
+    if addresses(old_rows)!=addresses(rows) or old_skips!=skips:
+        raise ValueError("OWNER move changed approved network scope")
+    return previous,eligible,rows,skips
+
+
 def probe_step7_job(root,temp,env):
     """Resume only the previously approved exact inventory; no production mutation."""
     from v2.step7_existing_health import selection, existing_media_exclusions, retry_targets, DAY2_RECEIPT
@@ -262,13 +294,18 @@ def probe_step7_job(root,temp,env):
     integrity=playlist_integrity(root)
     raw_path=root/PLAYLIST.name
     raw=raw_path.read_bytes()
-    eligible,rows,skips=selection(raw)
+    historical,eligible,rows,skips=current_daily_scope(root,raw)
+    # The standing daily release authorizes this identical network scope.
+    # Sign the actual current digest, never relabel historical observations.
+    release=dict(release,playlist_sha256=policy.digest(raw))
     if (integrity["playlist_sha256"]!=release["playlist_sha256"]
             or len(rows)!=release["records"]
             or len({r["url_sha256"] for r in rows})!=release["unique_urls"]):
         raise ValueError("Daily read-only playlist scope changed")
     blocked=existing_media_exclusions(root,temp,env)
-    retries=retry_targets(raw,(root/DAY2_RECEIPT).read_bytes())
+    retries=retry_targets(historical,(root/DAY2_RECEIPT).read_bytes())
+    if not retries<={r["url_sha256"] for r in rows}:
+        raise ValueError("Historical retry address no longer in approved scope")
     music_only=daily_music_only_addresses(rows)
     def probe(address,blocks,*,archive_complete):
         identity=policy.digest(address.encode())

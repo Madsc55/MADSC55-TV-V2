@@ -38,10 +38,15 @@ def subsequence(shorter, longer):
 
 def safe_move_bytes(original, candidate, spec, parts_dir=PARTS):
     """Require exactly one move: source loses N and target gains the SAME N records."""
-    if not isinstance(spec, dict) or set(spec) != {
-        "base_sha256", "result_sha256", "operation", "request", "channels"
-    }:
+    fields={"base_sha256","result_sha256","operation","request","channels"}
+    if not isinstance(spec,dict) or set(spec) not in (fields,fields|{"owner_override","command"}):
         return False
+    if "command" in spec:
+        from main_actions_security_gate import safe_owner_command_replay
+        if (spec.get("owner_override") is not True or not isinstance(spec["command"],dict)
+                or spec["command"].get("action")!="move"
+                or not safe_owner_command_replay(original,candidate,spec)):
+            return False
     if spec["operation"] != "move" or not isinstance(spec["request"], str) or len(spec["request"].strip()) < 12:
         return False
     selected = spec["channels"]
@@ -109,9 +114,10 @@ def verified_candidate_parts(original, candidate, h1, r1, parts_dir):
         if checksum(payload) != entry["sha256"]:
             return False
         _, rows = split_records(payload)
-        if len(rows) != entry["records"] or any(
-            logical(category(row)) != entry["group"] for row in rows
-        ):
+        actual_groups=list(dict.fromkeys(logical(category(row)) for row in rows))
+        if (len(rows)!=entry["records"] or not actual_groups
+                or actual_groups!=entry.get("groups",[entry["group"]])
+                or actual_groups[0]!=entry["group"]):
             return False
         names.append(name)
         parts.append(payload)
