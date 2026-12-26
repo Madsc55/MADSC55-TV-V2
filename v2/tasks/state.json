@@ -22910,11 +22910,58 @@
     },
     "strict_receipt_binding": true,
     "focused_tests_passed": 122,
-    "main_actual_receipt_pending": true,
+    "main_actual_receipt_pending": false,
     "configured_api_access_verified": false,
     "channel_search_verified": false,
     "complete_coverage_verified": false,
     "physical_changes": false,
     "new_discovery": false
+  },
+  "owner_gitlab_pages_sourcehut_main_receipt_20261226": {
+    "source_main": "c380d6c49b9cd057e6c2dd8cfef693c05b17e59a",
+    "checked_at": "2026-12-26T19:13:49.954744+00:00",
+    "run_id": 51995161093,
+    "job_id": 160762203706,
+    "artifact_id": 17930775526,
+    "artifact_sha256": "42f88d7bb67fc0c26d8b5b29ad41874e418fdfbccba83de49d1baefe1dbe6261",
+    "source_live_receipt_sha256": "620cf2c04177ced9b5ddee6c6174a44ef51fafa09f45314d8478948bbfc36af7",
+    "main_checks": {
+      "security_gate": 51995161115,
+      "offline_ci": 51995161082,
+      "package_a": 51995161093
+    },
+    "all_three_main_pass": true,
+    "providers": {
+      "gitlab-pages": {
+        "complete_coverage_verified": false,
+        "channel_search_verified": false,
+        "provider": "gitlab-pages",
+        "host": "pages.gitlab.io",
+        "endpoint": "https://pages.gitlab.io/plain-html/",
+        "status": "PAGES_DEPLOYMENT_OK",
+        "title": "Plain HTML site using GitLab Pages",
+        "body_sha256": "5784fd92b4bf82d4915933d8517a9a8de21b68c2a3532551ad5067780458a478"
+      },
+      "sourcehut": {
+        "expected_identity": "~sircmpwn/scdoc",
+        "endpoint": "https://git.sr.ht/~sircmpwn/scdoc/info/refs?service=git-upload-pack",
+        "origin": "https://git.sr.ht",
+        "complete_coverage_verified": false,
+        "channel_search_verified": false,
+        "configured_api_access_verified": false,
+        "repository_objects_fetched": false,
+        "status": "PUBLIC_GIT_HEAD_ADVERTISED",
+        "requests": 1,
+        "revision": "3187b438ca5432bf7c97f68a53875409e374c5bd",
+        "bytes": 5267,
+        "sha256": "90488c29548fd38ee50fdc19c2dde6258cd2c0a1052c150387ddc55cdad7e65a"
+      }
+    },
+    "gitlab_pages_historical_digest_matched": true,
+    "configured_api_access_verified": false,
+    "channel_discovery": false,
+    "playlist_modified": false,
+    "publication_authorized": false,
+    "readonly_setup_only": true
   }
 }
