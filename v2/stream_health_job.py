@@ -332,7 +332,9 @@ def probe_step7_job(root,temp,env):
     from v2.stream_health_runner import production_probe
     source=source_from_env(env,root)
     today=dt.datetime.now(dt.timezone.utc).date().isoformat()
+    print("Step 7: checking the scheduled release and signed baseline", flush=True)
     release=require_step7_daily_release(root,today)
+    print("Step 7: checking canonical parts and pre-move scope", flush=True)
     integrity=playlist_integrity(root)
     raw_path=root/PLAYLIST.name
     raw=raw_path.read_bytes()
@@ -344,6 +346,7 @@ def probe_step7_job(root,temp,env):
             or len(rows)!=release["records"]
             or len({r["url_sha256"] for r in rows})!=release["unique_urls"]):
         raise ValueError("Daily read-only playlist scope changed")
+    print("Step 7: checking encrypted exclusions and historical retry scope", flush=True)
     blocked=existing_media_exclusions(root,temp,env)
     retries=retry_targets(historical,(root/DAY2_RECEIPT).read_bytes())
     if not retries<={r["url_sha256"] for r in rows}:
@@ -355,6 +358,7 @@ def probe_step7_job(root,temp,env):
             return policy.outcome(policy.UNCERTAIN,"unsupported")
         return production_probe(address,blocks,archive_complete=archive_complete,
                                 extended=identity in retries)
+    print("Step 7: collecting read-only observations", flush=True)
     report=run_day(raw_path.read_bytes,expected_sha256=release["playlist_sha256"],
                    today=today,blocked=blocked,archive_complete=True,eligible=eligible,probe=probe)
     if (playlist_integrity(root)!=integrity or source_from_env(env,root)!=source
@@ -469,6 +473,34 @@ def previous_history(read, date, *, now):
         blob = archive.read(entries[0])
     return blob, source
 
+def verify_daily_inventory(root, report):
+    """Bind the redacted upload to every approved occurrence before signing it.
+
+    Internal totals alone cannot detect a missing record if a truncated report
+    has internally consistent counters. Derive positions and hashes from MAIN.
+    No network access or archive passphrase is needed by the signing job.
+    """
+    from v2.package6_setup_security import playlist_integrity
+    from v2.playlist_parts_manager import PLAYLIST
+    expected = require_step7_daily_release(root, report["date"])
+    raw = (root / PLAYLIST.name).read_bytes()
+    if (report["playlist_sha256"] != policy.digest(raw)
+            or report["playlist_sha256"] != playlist_integrity(root)["playlist_sha256"]
+            or report["archive_complete"] is not True
+            or report["scope_records"] != expected["records"]
+            or report["unique_urls"] != expected["unique_urls"]):
+        raise ValueError("Daily artifact playlist or scope mismatch")
+    _, _, rows, skipped = current_daily_scope(root, raw)
+    occurrences = [dict({k: v for k, v in row.items() if k != "_url"},
+                        channel="KAYIT", category=policy.category_key(row["category"]))
+                   for row in rows]
+    if report["records"] != occurrences or report["skipped"] != skipped:
+        raise ValueError("Daily artifact occurrence mismatch")
+    for identity in daily_music_only_addresses(rows):
+        if report["observations"][identity]["samples"] != [policy.outcome(policy.UNCERTAIN, "unsupported")]:
+            raise ValueError("Unexpected observation for excluded media")
+
+
 def read_daily(root, temp, env):
     source = source_from_env(env, root)
     path = temp/"stream-health-daily"/"daily.json"
@@ -478,12 +510,11 @@ def read_daily(root, temp, env):
         wrapper = strict_json(handle.read(8*1024*1024+1))
     if not isinstance(wrapper, dict) or set(wrapper) != {"source", "report"} or wrapper["source"] != source:
         raise ValueError("Daily artifact is not from this MAIN run")
+    validate_source(wrapper["source"])
     report = validate_report(wrapper["report"])
     if private_report(report) != report:
         raise ValueError("Daily diagnostic is not redacted")
-    from v2.package6_setup_security import playlist_integrity
-    if report["playlist_sha256"] != playlist_integrity(root)["playlist_sha256"]:
-        raise ValueError("Daily artifact playlist mismatch")
+    verify_daily_inventory(root, report)
     today = dt.datetime.now(dt.timezone.utc).date()
     if policy.day(report["date"]) not in {today, today-dt.timedelta(days=1)}:
         raise ValueError("Daily artifact calendar mismatch")

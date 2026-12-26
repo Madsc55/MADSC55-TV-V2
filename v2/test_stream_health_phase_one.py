@@ -74,6 +74,7 @@ class StreamHealthPhaseOne(unittest.TestCase):
         self.assertEqual(audit_one(path.name,source),[])
         self.assertEqual(source.count("if: github.repository"),2)
         for altered in (
+            source.replace("fetch-depth: 0","fetch-depth: 1"),
             source.replace("if: github.repository","if: true || github.repository"),
             source.replace("probe-step7","probe"),
             source.replace("23 5 * * *","0 * * * *"),
@@ -87,6 +88,18 @@ class StreamHealthPhaseOne(unittest.TestCase):
             self.assertEqual(audit_one(path.name,altered),["STREAM_HEALTH_WORKFLOW_NOT_ACTIVATED"])
         self.assertTrue(audit_one("stream-health-move-pr.yml",source))
         self.assertTrue(audit_one("stream-health-move.yml",source))
+
+    def test_both_daily_jobs_can_read_the_approved_pre_move_revision(self):
+        import yaml
+        from v2.step7_existing_health import historical_snapshot
+        root = Path(__file__).resolve().parents[1]
+        workflow = yaml.load((root/".github/workflows/stream-health-monitor.yml").read_text(),
+                             Loader=yaml.BaseLoader)
+        self.assertEqual(set(workflow["jobs"]), {"observe", "archive-diagnostic"})
+        for job in workflow["jobs"].values():
+            checkouts = [s["with"] for s in job["steps"] if s.get("uses") == "actions/checkout@v4"]
+            self.assertEqual(checkouts, [{"fetch-depth":"0", "persist-credentials":"false"}])
+        historical_snapshot(root)
 
 
 if __name__ == "__main__":
