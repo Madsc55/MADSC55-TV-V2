@@ -22098,5 +22098,66 @@
     },
     "new_reusable_live_command_accepted": false,
     "full_production_accepted": false
+  },
+  "owner_backup_security_runtime_recovery_20261226": {
+    "base_main": "06cce8fc27682e83941a61444ae86d1e29cf59dc",
+    "scope": "OWNER backup and data safety five-item grouped acceptance",
+    "current_main_receipt": {
+      "run": 51871905731,
+      "artifact": 17881902758,
+      "zip_sha256": "23b488b1b8155fecd33798148c9fb4e7aad0018b697124ac7fd4a7cd7de3d629",
+      "archive_counts": [
+        257,
+        23
+      ],
+      "decision_count": 152,
+      "private_vault_status": "MISSING_OR_UNVERIFIED_EVIDENCE"
+    },
+    "direct_drive_encrypted_read": {
+      "zip_sha256": "4a4c661961c526bc295715e63dae5e403c63250ef611f1131c3737db6c6c69c2",
+      "bytes": 195220,
+      "zip_crc_pass": true,
+      "member_hashes_match_manifest": true,
+      "independently_retrieved": true,
+      "keyed_decryption_of_direct_drive_bytes": false
+    },
+    "authenticated_history_drive": {
+      "sha256": "ef54521aa1d55079eef9111c521a846113cf9d346ef461448b6defbdd41b8031",
+      "bytes": 22035701
+    },
+    "revision_retention": {
+      "recovery_current_keep_forever": false,
+      "history_current_keep_forever": false,
+      "historical_stage4_keep_forever": true,
+      "no_file_modified": true
+    },
+    "post_promotion_real_payload": {
+      "files": 27,
+      "parts": 22,
+      "encrypted_archives": 3,
+      "source_archive_copy": "DIRECT_DRIVE_CIPHERTEXT",
+      "records": 18058,
+      "playlist_sha256": "48a7c7bc68963d2223032ec895a9cc75690e5bc3d8d899c7b2bd781883b58bae",
+      "actual_child_exit": -9,
+      "already_promoted_target_preserved": true,
+      "all_bytes_identical": true,
+      "source_unchanged": true,
+      "recognized_staging_cleaned": true,
+      "production_written": false,
+      "real_live_production_interruption_accepted": false
+    },
+    "decision_runtime_filter": {
+      "actual_authenticated_main_receipt_pending": true,
+      "isolated_fixture_regressions_passed": true,
+      "real_live_integration_accepted": false,
+      "discovery_ran": false
+    },
+    "local_targeted_tests_passed": 18,
+    "private_vault_independent_copy_verified": false,
+    "private_vault_restore_verified": false,
+    "owner_equivalence_previously_accepted": true,
+    "production_accepted": false,
+    "playlist_modified": false,
+    "workflow_modified": false
   }
 }

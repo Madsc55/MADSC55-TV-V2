@@ -161,10 +161,60 @@ def materialize_isolated_files(output, files, verify, *, max_file=MAX_FILE):
             os.close(parent_fd)
 
 
-def materialize_bundle(output, files, expected_sha, *, expected_parts=None):
+def reconcile_isolated_files(output, files, verify, *, max_file=MAX_FILE):
+    """Acknowledge an already promoted exact package after process loss; never overwrite."""
+    import fcntl
+    import os
+    import stat
+    from v2.secure_archive import MAX_INPUT
+    output=Path(output)
+    if (type(max_file) is not int or not 0<max_file<=MAX_INPUT or not files
+            or any(p.is_symlink() for p in (output,*output.parents))
+            or output.resolve()==ROOT or ROOT in output.resolve().parents
+            or any(not isinstance(n,str) or not n or Path(n).is_absolute()
+                   or Path(n).as_posix()!=n or ".." in Path(n).parts or "\\" in n
+                   or not isinstance(d,bytes) or len(d)>max_file for n,d in files.items())):
+        raise ValueError("Invalid exact recovery input")
+    parent_fd=os.open(output.parent,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
+    try:
+        fcntl.flock(parent_fd,fcntl.LOCK_EX)
+        st=output.lstat()
+        if (not stat.S_ISDIR(st.st_mode) or st.st_uid!=os.getuid()
+                or stat.S_IMODE(st.st_mode)!=0o700):
+            raise ValueError("Recovery target not an owned private directory")
+        expected_dirs={p.as_posix() for n in files for p in Path(n).parents if p!=Path(".")}
+        seen_dirs=set()
+        actual={}
+        for path in output.rglob("*"):
+            name=path.relative_to(output).as_posix()
+            st=path.lstat()
+            if stat.S_ISDIR(st.st_mode):
+                seen_dirs.add(name)
+            elif stat.S_ISREG(st.st_mode) and st.st_uid==os.getuid() and st.st_nlink==1:
+                actual[name]=_read_regular_bounded(path,max_file)
+            else:
+                raise ValueError("Unsafe recovery target entry")
+        if seen_dirs!=expected_dirs or actual!=files or verify(output)!=files:
+            raise ValueError("Existing output does not match exact prepared payload")
+        # Previous writer may have died after rename but before parent fsync.
+        os.fsync(parent_fd)
+        prefix,marker=_staging_identity(output)
+        _remove_owned_staging(output.parent,prefix,marker)
+        os.fsync(parent_fd)
+        return {"status":"EXACT_PROMOTED_PAYLOAD_RECONCILED","files":len(files),
+                "rewritten":False}
+    finally:
+        os.close(parent_fd)
+
+
+def materialize_bundle(output, files, expected_sha, *, expected_parts=None, resume_exact=False):
     validate_bundle(files,expected_sha,expected_parts=expected_parts)
-    materialize_isolated_files(output,files,
-        lambda path:load_bundle(path,expected_sha,expected_parts=expected_parts))
+    if type(resume_exact) is not bool:
+        raise ValueError("Explicit exact resume flag required")
+    verifier=lambda path:load_bundle(path,expected_sha,expected_parts=expected_parts)
+    if resume_exact and Path(output).exists():
+        return reconcile_isolated_files(output,files,verifier)
+    return materialize_isolated_files(output,files,verifier)
 
 def load_bundle(output, expected_sha, *, expected_parts=None):
     output=Path(output)

@@ -61,6 +61,58 @@ class PackageBReadOnlyAcceptanceTests(unittest.TestCase):
                 self.assertFalse(result["runtime_integration_accepted"])
                 self.assertNotIn("private detail", str(report))
 
+
+    def test_authenticated_runtime_filter_rejects_real_decrypted_fixture_inputs(self):
+        import base64
+        import hashlib
+        import json
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from v2.backup_runtime_acceptance import decision_filter_receipt
+        from v2.dedup_archive import SCHEMA
+        from v2.playlist_parts_manager import PLAYLIST,checksum
+        from v2.secure_archive import encrypt
+        secret="local-test-passphrase"
+        def record(n):
+            return f'#EXTINF:-1 tvg-country="TR" group-title="TÜRK",Fixture {n}\nhttps://example.invalid/{n}\n'.encode()
+        def archive(schema,n):
+            raw=record(n)
+            url=f"https://example.invalid/{n}"
+            row={"record_b64":base64.b64encode(raw).decode(),"record_sha256":checksum(raw),
+                 "url_sha256":hashlib.sha256(url.encode()).hexdigest(),"reason":"HISTORICAL_SNAPSHOT"}
+            return encrypt(json.dumps({"schema":schema,"entries":{str(n):row}}).encode(),secret),row["url_sha256"]
+        first,h1=archive(1,1)
+        second,h2=archive(SCHEMA,2)
+        def env(extra=False):
+            decisions={h1:"REJECT",h2:"REJECT"}
+            if extra:
+                decisions["a"*64]="REJECT"
+            encrypted=encrypt(json.dumps({"schema":"MADSC55-COMMON-DECISIONS-1","decisions":decisions}).encode(),secret)
+            return {"V2_ARCHIVE_PASSPHRASE":secret,"DELETED_BROKEN_ARCHIVE_SHA256":checksum(first),
+                    "DEDUP_ARCHIVE_SHA256":checksum(second),"V2_COMMON_DECISIONS_B64":base64.b64encode(encrypted).decode(),
+                    "V2_COMMON_DECISIONS_SHA256":checksum(encrypted)}
+        with TemporaryDirectory() as directory:
+            root=Path(directory)
+            canonical=b"#EXTM3U\n"+record(3)
+            backup=b"#EXTM3U\n"+record(4)
+            (root/PLAYLIST.name).write_bytes(canonical)
+            (root/"YEDEKLER_PLAYLISTESI.m3u8").write_bytes(backup)
+            result=decision_filter_receipt(first,second,env(),root)
+            self.assertEqual(result["status"],"AUTHENTICATED_RUNTIME_FILTER_ENFORCEMENT_VERIFIED")
+            self.assertEqual(result["decision_filter_rejected_occurrences"],2)
+            self.assertEqual(result["isolated_candidate_pool_decision_rejected"],2)
+            self.assertEqual(result["current_production_pool_escaped_archive_records"],0)
+            self.assertFalse(result["runtime_integration_accepted"])
+            self.assertEqual(result["network_requests"],0)
+            self.assertNotIn("example.invalid",str(result))
+            self.assertEqual((root/PLAYLIST.name).read_bytes(),canonical)
+            self.assertEqual((root/"YEDEKLER_PLAYLISTESI.m3u8").read_bytes(),backup)
+            partial=decision_filter_receipt(first,second,env(True),root)
+            self.assertFalse(partial["all_decisions_linked"])
+            self.assertFalse(partial["read_only_runtime_filter_accepted"])
+            with self.assertRaises(ValueError):
+                decision_filter_receipt(first,second,dict(env(),DEDUP_ARCHIVE_SHA256="0"*64),root)
+
     def test_pr_cannot_read_private_inputs(self):
         with patch.dict("os.environ",{"GITHUB_EVENT_NAME":"pull_request","GITHUB_REF":"refs/heads/main"},clear=True):
             with self.assertRaises(SystemExit):
