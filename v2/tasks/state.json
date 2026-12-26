@@ -22604,5 +22604,30 @@
     "url_changed": false,
     "new_discovery": false,
     "repeated_quality_acceptance_claimed": false
+  },
+  "owner_tvnet_identity_followup_20261226": {
+    "base_main": "c486e9d5e1030ec04e51f65b2f1c15da9b09aeb7",
+    "prior_trt_receipt_pr": 1613,
+    "local_official_metadata_only": {
+      "publisher_page_sha256": "532791ed0351c126f863c0df1dec735b888c1a6fce7dfd1965e931a8ffb8718a",
+      "master_sha256": "8fb238ade272d51a7f651d96aa39a96da646a729070c1062cffbe1e5aa6a3630",
+      "exact_video_source_observed": true,
+      "variant_count": 1,
+      "master_subtitle_declared": false,
+      "master_encryption_indicated": false,
+      "media_segments_requested": false
+    },
+    "target_position": 1377,
+    "record_sha256": "a1d28422b194944afb5d8eb7fc19efa87a3a017ebd001f805d7c43b9343a2807",
+    "url_sha256": "9837791759889078ced6b6da31f282014546f750cdfec7e29c20b0ba6113dfbd",
+    "signed_current_health_ok": true,
+    "signed_health_run": 51943272786,
+    "focused_tests_passed": 3,
+    "runtime_exact_source_and_authenticated_exclusions_required": true,
+    "same_capture_identity_pending": true,
+    "subtitle_acceptance": false,
+    "new_discovery": false,
+    "url_changed": false,
+    "physical_changes": false
   }
 }
