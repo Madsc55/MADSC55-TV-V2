@@ -22803,5 +22803,37 @@
     "physical_changes": false,
     "strict_gate_changed": false,
     "publication_authorized": false
+  },
+  "owner_gitflic_gitverse_public_head_20261226": {
+    "base_main": "cca902219b3871d7aa688670743114429b732006",
+    "scope": "FIXED_PUBLIC_GIT_HEAD_ADVERTISEMENT_ONLY",
+    "local_actual_receipts": {
+      "gitflic": {
+        "project": "gitflic/documentation",
+        "revision": "2a62464bb87fe5f056cd17ef2121c869c49ea988",
+        "bytes": 4481,
+        "sha256": "e1f7afdfd1446b9e2ac8c1cbcc1b792bf9cfa7bb431005ccb7644cc50263fb75",
+        "http_status": 200,
+        "git_ls_remote_matched": true
+      },
+      "gitverse": {
+        "project": "gitverse/rest-api-description",
+        "revision": "f302cbef9a0e738d982ffdcaca9b94612aa53402",
+        "bytes": 435,
+        "sha256": "ed8ec43b402576b652f78daffe93d27f1662363c9c36cd014a30339f74285b1f",
+        "http_status": 200,
+        "git_ls_remote_matched": true
+      }
+    },
+    "metadata_only": true,
+    "repository_objects_fetched": false,
+    "credential_required_for_native_api": true,
+    "configured_api_access_verified": false,
+    "channel_search_verified": false,
+    "complete_coverage_verified": false,
+    "focused_tests_passed": 107,
+    "main_actual_receipt_pending": true,
+    "physical_changes": false,
+    "new_discovery": false
   }
 }
