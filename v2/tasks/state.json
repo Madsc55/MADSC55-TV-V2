@@ -22278,5 +22278,32 @@
     "playlist_modified": false,
     "workflow_modified": false,
     "discovery_started": false
+  },
+  "owner_canonical_build_recovery_20261226": {
+    "base_main": "b8308e5022f5b190f5a4f8668b43c89b360a5cfc",
+    "registered_task": "Otomatik playlist üretim mekanizması kesinti/yedek güvenliği",
+    "prior_audit_pr": 1605,
+    "prior_audit_auto_merge_verified": true,
+    "prior_audit_main_checks": {
+      "Offline CI": 51938065900,
+      "Security Gate": 51938065866,
+      "Package A": 51938065901
+    },
+    "identified_gap": "Legacy build() overwrote canonical playlist directly after physical gate; old parts not explicitly bound to before hash.",
+    "implemented": "Exact before SHA guard; durable non-overwriting local recovery copy; fsynced staging; atomic promotion; readback; existing setup guard unchanged.",
+    "real_isolated_historical_source_commit": "4dc9dbb0bc410fddda65f28663b3eb67192c3698",
+    "real_source_sha256": "016c779c8ccb47831d3765f0abfae6b2bc4589c7533af626b95259b277aad54b",
+    "real_result_sha256": "48a7c7bc68963d2223032ec895a9cc75690e5bc3d8d899c7b2bd781883b58bae",
+    "real_isolated_records": 18058,
+    "real_isolated_parts": 22,
+    "isolated_backup_byte_equal": true,
+    "focused_regression_tests_passed": 3,
+    "previous_real_owner_physical_pr": 1597,
+    "generic_automatic_build_enabled": false,
+    "automatic_health_move_enabled": false,
+    "production_written": false,
+    "live_automatic_build_accepted": false,
+    "playlist_modified": false,
+    "workflow_modified": false
   }
 }

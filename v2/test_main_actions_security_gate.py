@@ -645,6 +645,56 @@ class ApprovedLogoFillTests(unittest.TestCase):
                 approved_entries(json.dumps(doc).encode())
 
 
+
+
+class CanonicalBuildRecoveryTests(unittest.TestCase):
+    def test_interruption_before_promotion_preserves_source_and_backup_then_retries(self):
+        from unittest.mock import patch
+        from v2.playlist_parts_manager import _publish_rebuilt_playlist, checksum
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "playlist.m3u8"
+            before, after = b"original", b"verified parts result"
+            path.write_bytes(before)
+            backup = path.with_name("." + path.name + ".before-" + checksum(before) + ".bak")
+            with patch("v2.playlist_parts_manager.os.replace", side_effect=OSError("interrupted")):
+                with self.assertRaises(OSError):
+                    _publish_rebuilt_playlist(path, before, after)
+            self.assertEqual(path.read_bytes(), before)
+            self.assertEqual(backup.read_bytes(), before)
+            self.assertEqual(list(path.parent.glob(".canonical-build-*")), [])
+            _publish_rebuilt_playlist(path, before, after)
+            self.assertEqual(path.read_bytes(), after)
+            self.assertEqual(backup.read_bytes(), before)
+
+    def test_stale_parts_or_existing_bad_backup_refused(self):
+        from unittest.mock import patch
+        from v2 import playlist_parts_manager as manager
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "playlist.m3u8"
+            before, after = b"original", b"verified result"
+            path.write_bytes(before)
+            with patch.object(manager, "PLAYLIST", path), patch.object(manager, "verified_parts", return_value=(after, {"source_sha256": "0" * 64})), patch("v2.setup_scope_guard.require_setup_release"):
+                with self.assertRaisesRegex(ValueError, "not bound"):
+                    manager.build()
+            self.assertEqual(path.read_bytes(), before)
+            self.assertEqual(list(path.parent.iterdir()), [path])
+            backup = path.with_name("." + path.name + ".before-" + manager.checksum(before) + ".bak")
+            backup.write_bytes(b"corrupt backup")
+            with self.assertRaisesRegex(ValueError, "does not match"):
+                manager._publish_rebuilt_playlist(path, before, after)
+            self.assertEqual(path.read_bytes(), before)
+            self.assertEqual(backup.read_bytes(), b"corrupt backup")
+
+    def test_current_verified_parts_are_noop_under_hold(self):
+        from unittest.mock import patch
+        from v2 import playlist_parts_manager as manager
+        before = manager.PLAYLIST.read_bytes()
+        with patch("v2.setup_scope_guard.require_setup_release") as release:
+            self.assertEqual(manager.build(), before)
+            release.assert_not_called()
+        self.assertEqual(manager.PLAYLIST.read_bytes(), before)
+
+
 if __name__=="__main__":
     unittest.main()
 
