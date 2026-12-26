@@ -272,6 +272,7 @@ def reviewed_pinned_delivery(provider, *, read=None, cooldown=0, clock=time.time
 
 PAGES_DEPLOYMENT_ORIGINS = {
     "github-pages":"https://github.github.io",
+    "gitlab-pages":"https://pages.gitlab.io",
     "codeberg-pages":"https://forgejo.codeberg.page",
     "cloudflare-pages":"https://submit.pages.dev",
 }
@@ -549,11 +550,21 @@ def provider_check(provider, *, credential_statuses=None, optional_receipts=None
                     "public_git_head":evidence}
         pages=provider in PAGES_DEPLOYMENT_ORIGINS
         verified=evidence["status"]==("PAGES_DEPLOYMENT_OK" if pages else "FIXED_PROJECT_IDENTITY_OK")
+        failed_status=evidence["status"]
+        if pages and verified:
+            from v2.source_pages_setup import FIXTURES as PAGE_FIXTURES
+            _, endpoint, title=PAGE_FIXTURES[provider]
+            verified=(evidence.get("provider")==provider and evidence.get("endpoint")==endpoint
+                      and evidence.get("host")==urlsplit(endpoint).hostname and evidence.get("title")==title
+                      and re.fullmatch(r"[a-f0-9]{64}",str(evidence.get("body_sha256"))) is not None
+                      and all(evidence.get(k) is False for k in ("complete_coverage_verified","channel_search_verified")))
+            if not verified:
+                failed_status="UNVERIFIED_RESPONSE"
         return {"provider":provider,"item":row["item"],
-                "status":("SETUP_FIXTURE_OK" if pages else "METADATA_IDENTITY_OK") if verified else evidence["status"],
+                "status":("SETUP_FIXTURE_OK" if pages else "METADATA_IDENTITY_OK") if verified else failed_status,
                 "scope":"fixed_public_pages_deployment" if pages else "fixed_public_project_identity",
                 "setup_disposition":"PUBLIC_DIAGNOSTIC_OBSERVED_FULL_ACCESS_PENDING" if verified else "EXTERNAL_ACCESS_PENDING",
-                "primary_failure_reason":None if verified else evidence["status"],
+                "primary_failure_reason":None if verified else failed_status,
                 "diagnostic_status":None,"diagnostic_failure_reason":None,
                 "distribution_rights_verified":False,"credential_presence_verified":False,
                 "configured_api_access_verified":False,"channel_search_verified":False,

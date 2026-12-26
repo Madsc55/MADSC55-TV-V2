@@ -69,7 +69,6 @@ NEUTRAL_ROUTES = {
 
 def neutral_observation(provider, reader, clock):
     """Use only the existing bounded setup adapters. Discard all payload fields."""
-    from v2.sourcehut_head_setup import check_sourcehut_head
     from v2.discovery_provider_requests import service_retry_not_before
     name = NEUTRAL_ROUTES[provider]
     delay = {}
@@ -91,11 +90,9 @@ def neutral_observation(provider, reader, clock):
             # Do not let a second error handler consume the same response.
             raise OSError("Fixed setup request failed") from None
 
-    if provider in {"gitflic", "gitverse"}:
+    if provider in {"gitflic", "gitverse", "sourcehut"}:
         from v2.source_public_git_heads import reviewed_public_git_head
         row = reviewed_public_git_head(provider, read=bounded_read, clock=clock)
-    elif name == "sourcehut-scdoc":
-        row = check_sourcehut_head(bounded_read)
     elif name in PAGES:
         row = check_pages(name, lambda url: bounded_read(url, max_bytes=MAX_PAGE_BYTES))
     elif name in PINNED_ENDPOINTS:
