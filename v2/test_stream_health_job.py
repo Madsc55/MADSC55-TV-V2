@@ -164,6 +164,43 @@ class JobTests(unittest.TestCase):
 
     def test_missing_storage_never_configuration_default(self):
         self.assertIsNone(j.configured_store({}))
+
+    def test_signing_rebuilds_every_occurrence_and_rejects_relabelled_or_truncated_reports(self):
+        import copy
+        from v2.playlist_parts_manager import ROOT, PLAYLIST
+        from v2.stream_health_history_store import private_report, validate_report
+        from v2.stream_health_runner import run_day
+        raw = PLAYLIST.read_bytes()
+        _, eligible, rows, _ = j.current_daily_scope(ROOT, raw)
+        music = j.daily_music_only_addresses(rows)
+        def sample(address, *_args, **_kw):
+            if j.policy.digest(address.encode()) in music:
+                return j.policy.outcome(j.policy.UNCERTAIN, "unsupported")
+            return j.policy.outcome(j.policy.OK, "decoded_av")
+        report = private_report(run_day(lambda: raw, expected_sha256=j.policy.digest(raw),
+            today="2026-12-26", blocked=set(), archive_complete=True, eligible=eligible, probe=sample))
+        j.verify_daily_inventory(ROOT, report)
+        duplicate = next(i for i, row in enumerate(rows)
+                         if any(other["url_sha256"] == row["url_sha256"] for other in rows[i+1:]))
+        for change in ("missing", "substituted", "exclusions", "music", "archive"):
+            altered = copy.deepcopy(report)
+            if change == "missing":
+                altered["records"].pop(duplicate)
+                altered["scope_records"] -= 1
+            elif change == "substituted":
+                altered["records"][0]["record_sha256"] = "0"*64
+            elif change == "exclusions":
+                altered["skipped"]["OUTSIDE_SCOPE"] += 1
+            elif change == "music":
+                excluded = altered["observations"][next(iter(music))]
+                excluded["samples"][0] = j.policy.outcome(j.policy.UNCERTAIN, "timeout")
+                excluded["day_result"] = excluded["samples"][0]
+            else:
+                altered["archive_complete"] = False
+            with self.subTest(change=change):
+                validate_report(altered)
+                with self.assertRaises(ValueError):
+                    j.verify_daily_inventory(ROOT, altered)
     def test_local_storage_preflight_read_only_and_held(self):
         from unittest.mock import Mock
         store=Mock()

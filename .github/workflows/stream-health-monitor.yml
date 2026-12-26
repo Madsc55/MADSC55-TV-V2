@@ -17,6 +17,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          # A reviewed move changes HEAD. Scope verification needs the pinned pre-move blob.
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -24,8 +26,11 @@ jobs:
       - name: Install existing bounded decoder
         run: |
           set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          if [ ! -x /usr/bin/ffmpeg ] || [ ! -x /usr/bin/ffprobe ]; then
+            bash scripts/install_ci_ffmpeg.sh 420s
+          fi
+          /usr/bin/ffmpeg -version >/dev/null
+          /usr/bin/ffprobe -version >/dev/null
           python -m pip install -r v2/requirements-production-runtime.txt
       - name: Restore pinned historical OWNER exclusion evidence from repository
         run: |
@@ -62,6 +67,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          # Rebuild the approved occurrence set independently before signing.
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
