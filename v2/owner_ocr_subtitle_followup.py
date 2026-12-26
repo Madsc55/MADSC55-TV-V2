@@ -49,7 +49,7 @@ def trt_publisher(address,read,blocked):
  variants={urljoin(TRT_PARENT,line) for prev,line in zip(lines,lines[1:]) if prev.startswith('#EXT-X-STREAM-INF:') and line and not line.startswith('#')}
  return {'status':'EXACT_OFFICIAL_VARIANT' if address in variants else 'EXACT_PLAYER_SOURCE_NOT_VERIFIED','publisher_url_confirmed':address in variants,'publisher_page_sha256':sha(b),'master_sha256':sha(manifest)}
 
-def current_targets(raw,signed):
+def current_targets(raw,signed,targets=TARGETS):
  from v2.step7_existing_health import scope_selection
  from v2.stream_health_monitor import category_key,QUARANTINE
  from v2.setup_scope_guard import _unique
@@ -59,7 +59,7 @@ def current_targets(raw,signed):
  if report['date']!='2026-12-26':raise ValueError('Wrong scheduled day')
  _,rows,_=scope_selection(raw,expected_sha=PLAYLIST_SHA,active_count=374,quarantine_count=141)
  out={}
- for pos,record,url,labels in TARGETS:
+ for pos,record,url,labels in targets:
   matches=[r for r in rows if r['position']==pos and r['record_sha256']==record and r['url_sha256']==url]
   if len(matches)!=1 or category_key(matches[0]['category'])==QUARANTINE or sha(matches[0]['_url'].encode())!=url:raise ValueError('Changed target')
   if report['observations'][url]['day_result']['status']!='OK':raise ValueError('No matching decoded scheduled evidence')
