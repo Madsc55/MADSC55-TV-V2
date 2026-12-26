@@ -22884,5 +22884,37 @@
     "playlist_modified": false,
     "publication_authorized": false,
     "readonly_setup_only": true
+  },
+  "owner_gitlab_pages_sourcehut_fixed_routes_20261226": {
+    "base_main": "683ec64c8c8ca3a612b8b18ca8c9417cdd3e62d9",
+    "scope": "REGISTERED_FIXED_READ_ONLY_SETUP_ONLY",
+    "previous_gitlab_pages_identity_receipt": {
+      "source": "primary_provider_connection_recheck_20261224",
+      "endpoint": "https://pages.gitlab.io/plain-html/",
+      "http_status": 200,
+      "body_sha256": "5784fd92b4bf82d4915933d8517a9a8de21b68c2a3532551ad5067780458a478"
+    },
+    "current_local_observations": {
+      "gitlab-pages": {
+        "status": "READ_OR_DECODE_ERROR",
+        "reason": "DNS_UNVERIFIED"
+      },
+      "sourcehut": {
+        "status": "READ_OR_DECODE_ERROR",
+        "reason": "DNS_UNVERIFIED"
+      }
+    },
+    "main_routes": {
+      "gitlab-pages": "FIXED_PUBLIC_PAGES_DEPLOYMENT",
+      "sourcehut": "FIXED_PUBLIC_GIT_HEAD_ADVERTISEMENT"
+    },
+    "strict_receipt_binding": true,
+    "focused_tests_passed": 122,
+    "main_actual_receipt_pending": true,
+    "configured_api_access_verified": false,
+    "channel_search_verified": false,
+    "complete_coverage_verified": false,
+    "physical_changes": false,
+    "new_discovery": false
   }
 }

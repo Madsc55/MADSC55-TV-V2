@@ -1,10 +1,10 @@
-"""Fixed public Git HEAD observations: GitFlic and GitVerse, no clone or search."""
+"""Fixed public Git HEAD observations: GitFlic, GitVerse and SourceHut; no clone or search."""
 import hashlib
 import time
 from http.client import HTTPException
 from urllib.error import HTTPError
 from v2.shared_url_safe_probe import SafeFetchError
-from v2.sourcehut_head_setup import advertised_head, LIMIT, MIME
+from v2.sourcehut_head_setup import advertised_head, LIMIT, MIME, ENDPOINT as SOURCEHUT_ENDPOINT
 from v2.source_provider_setup import read_fixture
 from v2.source_setup_failure import setup_failure_reason
 from v2.discovery_provider_requests import (
@@ -12,6 +12,7 @@ from v2.discovery_provider_requests import (
 )
 
 ROUTES = {
+    "sourcehut": ("https://git.sr.ht", "~sircmpwn/scdoc", SOURCEHUT_ENDPOINT),
     "gitflic": ("https://gitflic.ru", "gitflic/documentation",
                 "https://gitflic.ru/project/gitflic/documentation.git/info/refs?service=git-upload-pack"),
     "gitverse": ("https://gitverse.ru", "gitverse/rest-api-description",

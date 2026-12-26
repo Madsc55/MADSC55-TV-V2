@@ -449,9 +449,14 @@ class SourceLiveRecheckTests(unittest.TestCase):
             held=reviewed_pages_deployment(p,read=blocked,cooldown=1798201520,clock=lambda:1798201400)
             self.assertEqual(held["status"],"COOLDOWN_ACTIVE")
             blocked.assert_not_called()
-            result=provider_check(p,grouped_setup_receipts={p:result})
-            self.assertEqual(result["status"],"SETUP_FIXTURE_OK")
-            self.assertFalse(result["configured_api_access_verified"])
+            with patch("v2.source_live_readonly.check_provider") as fallback:
+                observed=provider_check(p,grouped_setup_receipts={p:result})
+            fallback.assert_not_called()
+            self.assertEqual(observed["status"],"SETUP_FIXTURE_OK")
+            self.assertFalse(observed["configured_api_access_verified"])
+            for forged in (dict(result, endpoint="https://example.invalid/"), dict(result, body_sha256="bad"),
+                           dict(result, channel_search_verified=True), dict(result, title="Wrong")):
+                self.assertEqual(provider_check(p,grouped_setup_receipts={p:forged})["status"],"UNVERIFIED_RESPONSE")
 
     def test_grouped_peer_project_exact_public_identity_and_no_second_request(self):
         from v2.source_live_readonly import reviewed_public_project_identity

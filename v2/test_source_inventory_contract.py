@@ -40,7 +40,11 @@ class SourceInventoryContract(unittest.TestCase):
                 self.assertIsNone(parsed.username)
                 self.assertIsNone(parsed.password)
                 self.assertFalse(parsed.fragment)
-                self.assertIn(source["scope"], ("TR", "AZ", "SE", "world", "candidate"))
+                from v2.owner_country_scope import CANCELLED_COUNTRIES, cancelled_catalogue
+                if source["scope"] in CANCELLED_COUNTRIES:
+                    self.assertTrue(cancelled_catalogue(source))
+                else:
+                    self.assertIn(source["scope"], ("TR", "SE", "world", "candidate"))
 
     def test_core_source_families_not_dropped(self):
         self.assertFalse(REQUIRED - {s["id"] for s in self.sources},
