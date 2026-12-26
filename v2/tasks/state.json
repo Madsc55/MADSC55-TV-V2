@@ -22208,5 +22208,75 @@
     "playlist_modified": false,
     "workflow_modified": false,
     "production_full_accepted": false
+  },
+  "owner_system_mechanisms_current_main_audit_20261226": {
+    "audited_main": "722909729cf91458f39e7196fb683210be489122",
+    "audited_pr": 1604,
+    "audit_utc": "2026-12-26T10:52:00Z",
+    "tracked_files": 2954,
+    "files_read": 2954,
+    "unread_files": 0,
+    "scanned_code_config_files": 779,
+    "code_config_lines": 177961,
+    "python_files": 583,
+    "json_files": 126,
+    "python_syntax_errors": 0,
+    "json_parse_errors": 0,
+    "yaml_parse_errors": 0,
+    "shell_syntax_errors": 0,
+    "todo_fixme_notimplemented_placeholder_stub_hits": 0,
+    "mock_dummy_occurrences_are_test_or_evidence_guards": true,
+    "workflow_files": 69,
+    "workflow_jobs": 125,
+    "workflow_security_audit": "MAIN_WORKFLOW_FILE_LOCK_PASS",
+    "unexpected_workflow_writes": 0,
+    "playlist_invariants": "PASS",
+    "canonical_playlist_sha256": "48a7c7bc68963d2223032ec895a9cc75690e5bc3d8d899c7b2bd781883b58bae",
+    "playlist_records": 18058,
+    "parts": 22,
+    "scheduled_observation": {
+      "cron_utc": "23 5 * * *",
+      "latest_observed_schedule_run": 51784653306,
+      "latest_observed_schedule_date": "2026-12-25",
+      "first_eligible_current_schedule_observed": false,
+      "daily_run_is_readonly": true
+    },
+    "playlist_generation": {
+      "real_owner_physical_readback_pr": 1597,
+      "canonical_and_parts_verified": true,
+      "generic_automatic_build_locked": true,
+      "automatic_production_accepted": false
+    },
+    "automatic_health_move_accepted": false,
+    "explicit_owner_move_previously_verified": true,
+    "automatic_merge_enabled": false,
+    "automatic_merge_accepted": false,
+    "latest_main_checks": {
+      "Offline CI": {
+        "run": 51934499019,
+        "conclusion": "success"
+      },
+      "Production Security Gate": {
+        "run": 51934498830,
+        "conclusion": "success"
+      },
+      "Package A": {
+        "run": 51934498865,
+        "conclusion": "failure",
+        "job": 160571139846,
+        "error": "iam.serviceAccounts.getAccessToken PERMISSION_DENIED"
+      }
+    },
+    "drive_current_reader_permissions_verified": true,
+    "drive_sha256_unchanged": true,
+    "direct_keyed_drive_restore_verified": false,
+    "private_vault_restore_verified": false,
+    "real_live_interruption_accepted": false,
+    "previous_owner_equivalence_accepted": true,
+    "full_code_and_ledger_audit_performed": true,
+    "production_full_accepted": false,
+    "playlist_modified": false,
+    "workflow_modified": false,
+    "discovery_started": false
   }
 }
